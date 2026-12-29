@@ -332,7 +332,7 @@ A topology with many routes, such as with `--external`, Kamelets or utility rout
     
 -   `compact`: a box per route with one line of text, the count of its messages (with `--metric`) in its border, the routes closer together
     
--   `bare`: no boxes, a route is a mark and its name (`●`, an external system `◌`; in `ascii` `*` and `o`); `overview` is drawn as `bare`
+-   `bare`: no boxes, a route is a mark and its name (`●`, an external system `◌`; in `ascii` `*` and `o`), with `↺` (`@`) after the name when it calls itself; `overview` is drawn as `bare`
     
 -   `fit`: the most detailed level in which the topology fits the rows of `--rows`: by default the height of the terminal, or 40 rows when the topology is written to a file
     
@@ -352,6 +352,8 @@ camel cmd route-topology orders.camel.yaml --theme=unicode --zoom=bare
      ▼                   ▼
      ● billing           ● shipping
 ```
+
+The lines of the calls from different routes cross without joining: lines are only joined when each of their routes calls all the routes that they go to. When that takes more than 6 lines above each other between two layers, the lines there are drawn as one, so the diagram does not get too high.
 
 The error handling (`--errors`) zooms with the topology. The developer console takes the same in topology mode (`?mode=topology&format=unicode&zoom=bare`, or `zoom=fit&rows=30`), and the `camel_render_route_topology` MCP tool draws the topology of source files with the same `zoom` and `rows`. A topology image is always drawn detailed.
 

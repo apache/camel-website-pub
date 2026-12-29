@@ -6,6 +6,17 @@
 
 The Milvus Component provides support for interacting with the [Milvus Vector Database](https://milvus.io/).
 
+Maven users will need to add the following dependency to their `pom.xml` for this component:
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-milvus</artifactId>
+    <version>x.x.x</version>
+    <!-- use the same version as your Camel core version -->
+</dependency>
+```
+
 ## URI format
 
 milvus:collection\[?options\]

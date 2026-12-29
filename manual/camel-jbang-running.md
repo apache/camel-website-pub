@@ -86,6 +86,19 @@ camel run --source-dir=mycode --dev
 
 Running a directory is the same as `--source-dir`, so `camel run . --dev` and `camel run mycode --dev` also reload changed files and pick up new ones. A directory with a `pom.xml` (an existing Maven project), and the Spring Boot and Quarkus runtimes, run the files in the directory instead.
 
+The following folders of the directory are not run, as [camel export](camel-jbang-projects.md) leaves them out too:
+
+-   hidden folders
+    
+-   `target`, with the output of a build
+    
+-   the `test` folder of the directory
+    
+-   a folder with a Maven or Gradle project of its own, such as an earlier export
+    
+
+Name such a folder to run it, for example `camel run test`. Use `--exclude` to leave out more, such as `camel run . --exclude='old/**'`.
+
 Without `--source-dir`, Camel only watches the specific files you listed on the command line.
 
 > **Note**

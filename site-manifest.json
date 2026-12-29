@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1798541619888,
+  "generated": 1798575543305,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -36281,6 +36281,12 @@
               "path": "jbang-commands/camel-jbang-cmd-reload.adoc",
               "url": "/manual/jbang-commands/camel-jbang-cmd-reload.html",
               "title": "camel cmd reload"
+            },
+            {
+              "module": "ROOT",
+              "path": "jbang-commands/camel-jbang-cmd-replay.adoc",
+              "url": "/manual/jbang-commands/camel-jbang-cmd-replay.html",
+              "title": "camel cmd replay"
             },
             {
               "module": "ROOT",

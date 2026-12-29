@@ -29,7 +29,7 @@ camel trace [options]
 | `--prefix` | Print prefix with running Camel integration name. auto=only prefix when running multiple integrations. true=always prefix. false=prefix off. | auto | String |
 | `--pretty` | Pretty print message body when using JSon or XML format |  | boolean |
 | `--route` | The id of the route whose input messages --save saves |  | String |
-| `--save` | Save the messages that entered the route of --route, as the tracer traced them, as a folder that camel cmd send --body=file:<folder> sends again: 001.json (or .xml, .txt) with the body and 001.properties with the headers. The messages may hold personal data and secrets: use --mask, and do not commit the folder |  | String |
+| `--save` | Save the messages that entered the route of --route, as the tracer traced them, as a folder that camel cmd send --body=file:<folder> sends again: 001.json (or .xml, .txt) with the body and 001.properties with the headers. Of a message that came in over HTTP also the request, as 001.request.properties, for camel cmd replay. The messages may hold personal data and secrets: use --mask, and do not commit the folder |  | String |
 | `--show-attachments` | Show the metadata of the attachments (name, content type, file name and headers) in traced messages | true | boolean |
 | `--show-body` | Show message body in traced messages | true | boolean |
 | `--show-exception` | Show exception and stacktrace for failed messages | true | boolean |
@@ -42,4 +42,5 @@ camel trace [options]
 | `--tail` | The number of traces from the end of the trace to show. Use -1 to read from the beginning. Use 0 to read only new lines. Defaults to showing all traces from beginning. | \-1 | int |
 | `--timeout` | How long to wait for the integration to answer, in millis or as a duration such as 30s | 10000 | long |
 | `--timestamp` | Print timestamp. | true | boolean |
+| `--with-reply` | With --save, also save what the route answered to each message (001.reply.json), for camel cmd replay to compare with |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |

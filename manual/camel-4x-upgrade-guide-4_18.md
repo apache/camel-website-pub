@@ -5,10 +5,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-239 entries in this guide:
+240 entries in this guide:
 
 -   136 Breaking
--   94 Behavior change
+-   95 Behavior change
 -   4 Deprecation
 -   5 Good to know
 
@@ -388,6 +388,14 @@ With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dyn
     
 -   This change comes with `camel-sql` itself, in addition to the components listed in the `camel-core` note above.
     
+
+### camel-telemetry, camel-tracing - the db.statement attribute of a MongoDB span has only the operation options
+
+Behavior change
+
+The `db.statement` attribute of the spans of `camel-mongodb` endpoints has only the options that describe the operation, always in this order: `operation`, `database`, `collection`, `collectionIndex` and `consumerType`. An option that is not set on the endpoint is left out, and the attribute is not added when none of them is set. For example, `mongodb:myDb?database=flights&collection=tickets&operation=findOneByQuery&maxPoolSize=10` gives `{operation=findOneByQuery, database=flights, collection=tickets}`. Before, the attribute had all the options of the endpoint, in no defined order. If you use its value in queries, dashboards or alerts, adapt them. The `db.system` and `db.name` attributes and the name of the span do not change.
+
+The `connectionUriString` option is now shown as `connectionUriString=xxxxxx` in an endpoint URI, for example in the log and in JMX.
 
 ### camel-undertow - https and wss endpoints need an SSL configuration, shared handler beans, rest-dsl binding options
 

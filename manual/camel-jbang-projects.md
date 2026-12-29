@@ -31,6 +31,8 @@ camel export --runtime=spring-boot --packaging=war --gav=com.foo:acme:1.0-SNAPSH
 camel export --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT
 ```
 
+Without files, as here, the export has what was last run with `camel run` in the directory, or else all the files of the directory. Use `camel export .` to export the files of the directory in any case, or name the files. After `camel run` of a directory, such as `camel run .`, the export has the files that are in that directory now, without those that `--exclude` left out of the run. The dependencies are those of the run: when you have added a component to a route since then, use `camel export .`.
+
 The exported project builds and runs with the Maven Wrapper that comes with it (`./mvnw package`), and its `readme.md` tells how to run it and build a container image. For example, a Camel Main export of one YAML route has:
 
 ```text

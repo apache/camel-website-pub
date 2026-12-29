@@ -552,6 +552,7 @@ Browsing does not take the messages off the queue. Use `--show-headers=false`, `
 | `camel cmd browse` | Show the messages waiting in endpoints (see [Browsing pending messages](#_browsing_pending_messages)) |
 | `camel cmd stub` | Show the endpoints that `camel run --stub` replaced, and their messages |
 | `camel cmd send, receive` | Send messages to endpoints, and receive messages from them (see [Development Tools](camel-jbang-devtools.md)) |
+| `camel cmd replay` | Send recorded messages again, and compare the answers (see [Replaying recorded messages and comparing the answers](#_replaying_recorded_messages_and_comparing_the_answers)) |
 | `camel cmd logger` | Show or change the logging levels (see [Configuring logging levels](#_configuring_logging_levels)) |
 | `camel cmd reload, load` | Reload the routes, or load more routes (see [Running](camel-jbang-running.md)) |
 | `camel cmd route-diagram, route-topology` | Draw the routes, and how they connect (see [Visualizing routes](#_visualizing_routes)) |
@@ -889,6 +890,8 @@ WARN: The messages may hold personal data and secrets: do not commit feeds/order
 
 The folder has a file per message, in the order they came: `001.json` (or `.xml`, or `.txt` for any other body) with the body, and `001.properties` with its headers. The headers of Camel (`Camel*`) are left out, as they would change what a send does. `--mask` replaces the values of sensitive headers, such as `Authorization` or an API key, with `xxxxxx`. This includes any header whose name ends with a word such as `key` or `token`, for example `partitionKey`. To send such a message with a real value, edit it in the `.properties` file first.
 
+Of a message that came in over HTTP, to a route that starts from `platform-http` or is one of the Rest DSL, the folder also has the request: `001.request.properties` with the `method`, the `path` and the `query` that the client sent. Only `camel cmd replay` uses it.
+
 -   `--save` takes the messages traced so far, and with `--follow` (the default in a terminal) waits for more, until `--count` messages (default 20) are saved, `--duration` ends, or you press Enter. Tracing must be started first.
     
 -   The folder must not hold messages already, so two recordings do not mix.
@@ -901,6 +904,97 @@ The folder has a file per message, in the order they came: `001.json` (or `.xml`
 The messages are real data: they may hold personal data and secrets. Keep the folder out of version control, or check and edit the files before you commit them.
 
 A chaos experiment sends such a folder with `--body=file:<folder>` (see [Chaos](../components/next/others/chaos.md)).
+
+### Replaying recorded messages and comparing the answers
+
+Record what a route answers today, change the route, and check that it still answers the same. This also compares an application that you migrated with the behavior you recorded before.
+
+First record the messages with their answers. `--with-reply` saves what the route answered next to each message: `001.reply.json` has the body and `001.reply.properties` the headers. When the route failed, `001.reply.properties` has the exception:
+
+```bash
+camel run shop.camel.yaml --backlog-trace --stub=sql
+camel trace shop --save=recordings/orders --route=orders --with-reply --mask
+Saved 3 messages of route orders in recordings/orders
+Send them again: camel cmd send shop --endpoint=orders --body=file:recordings/orders
+Compare the answers: camel cmd replay shop --endpoint=orders --from=recordings/orders
+```
+
+Then change the route, run it again, and replay the messages:
+
+```bash
+camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/createdAt,/lines/*/id
+001  same
+002  same
+003  different
+     body /total
+       recorded  120.50
+       now       99.00
+2 of 3 the same
+```
+
+The command exits with `1` when an answer is different, and with `2` when it refuses to replay, so a build can use it. `--json` prints the outcome as JSON.
+
+-   JSON is compared by its structure, so the order of the keys and the whitespace do not matter. Any other body is compared as text.
+    
+-   `--ignore` leaves out the values in a JSON answer that are different each time, such as a time or a generated id. A `*` stands for any key or index.
+    
+-   Of the headers, only `Content-Type` and the HTTP status code (`CamelHttpResponseCode`) are compared, when they were recorded.
+    
+-   When every message was skipped, such as when no answer was recorded, the command exits with `1` as well.
+    
+
+A replay really runs the route. The command therefore refuses when the route, or a route or Kamelet that it calls, sends to an external system that is not stubbed:
+
+```bash
+ERROR: Route orders calls systems that are not stubbed, and a replay would call them for real:
+  sql:insert into orders ...
+Start the integration with --stub=sql, or add --allow-remote to call them
+```
+
+The check reads the endpoints of the routes: it does not see what the code of a bean or a processor calls.
+
+How a message gets to the route depends on where the route starts from:
+
+-   `platform-http` and the Rest DSL: the command sends the recorded request over HTTP to the running integration (see [Replaying HTTP requests](#_replaying_http_requests)).
+    
+-   `direct` and `seda`: the message is sent to the endpoint.
+    
+-   An external system, such as Kafka or a queue in the cloud: the message is not sent to that system. Start the integration with a stub in its place, such as `--stub=kafka`, and the message goes to the same route through the stub. The headers that the real system sets (`Camel*`) are not there, and the body is the recorded text: a route that reads those headers, or a row of a database as a `Map`, answers differently.
+    
+-   A timer makes its own messages, so there is nothing to replay: replay to a route that it calls.
+    
+
+A stubbed system gives no data back, so a route whose answer comes from that system answers differently than with the real one: use the same stubs when you record and when you replay.
+
+### Replaying HTTP requests
+
+A route that starts from `platform-http`, or is one of the Rest DSL, gets the recorded request over HTTP, as a client sends it. The command finds the port of the running integration by itself:
+
+```bash
+camel run api.camel.yaml --backlog-trace
+camel trace api --save=recordings/orders --route=get-order --with-reply
+camel cmd replay api --endpoint=get-order --from=recordings/orders
+001  same  GET /orders/42
+002  different  GET /orders/43
+     status code
+       recorded  200
+       now       404
+     body
+       recorded  {"id": 43, "total": 120.50}
+       now       {"error": "No such order"}
+1 of 2 the same
+```
+
+The status code, the `Content-Type` and the body of the response are compared. When the route failed with an exception, only the status code is compared, as the HTTP server makes the body of such a response.
+
+-   A request is only sent when its method and path are those of the route. Otherwise another route could run, so the command shows it as different.
+    
+-   With `--mask`, and when Camel itself checks the credentials of the client, the recording does not have them. The answer is then `401`: add the header, such as `Authorization`, to the `001.properties` file first.
+    
+-   A form is sent again with its fields. A multipart form, such as an upload, is skipped.
+    
+-   You can edit the files, or write them yourself, for example with requests to the application you migrate from.
+    
 
 ### OpenTelemetry spans
 

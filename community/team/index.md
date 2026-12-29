@@ -205,6 +205,7 @@ If you have been contributing to the Apache Camel project, and you want your nam
 | Sandeep N |  |
 | Sanjiv Jivan |  |
 | Saravanakumar Selvaraj | SK Integration Solutions |
+| Spencer Li |  |
 | Stanislav Deviatov | EPAM Systems |
 | Steven Marcus |  |
 | Taariq Levack |  |

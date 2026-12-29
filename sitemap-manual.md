@@ -1,4 +1,4 @@
-urls[430]{loc,lastmod}:
+urls[431]{loc,lastmod}:
   https://camel.apache.org/manual/advanced-configuration-of-camelcontext-using-spring.md,
   https://camel.apache.org/manual/advice-with.md,
   https://camel.apache.org/manual/ai.md,
@@ -192,6 +192,7 @@ urls[430]{loc,lastmod}:
   https://camel.apache.org/manual/jbang-commands/camel-jbang-cmd-memory-leak.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-cmd-receive.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-cmd-reload.md,
+  https://camel.apache.org/manual/jbang-commands/camel-jbang-cmd-replay.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-cmd-reset-stats.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-cmd-resume-route.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-cmd-route-diagram.md,

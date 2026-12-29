@@ -34,6 +34,7 @@ camel cmd [options]
 | [memory-leak](camel-jbang-cmd-memory-leak.md) | Diagnose memory leaks in a running Camel integration |
 | [receive](camel-jbang-cmd-receive.md) | Receive and dump messages from remote endpoints |
 | [reload](camel-jbang-cmd-reload.md) | Trigger reloading Camel |
+| [replay](camel-jbang-cmd-replay.md) | Send recorded messages to a route again and compare the answers with the recorded ones |
 | [reset-stats](camel-jbang-cmd-reset-stats.md) | Reset performance statistics |
 | [resume-route](camel-jbang-cmd-resume-route.md) | Resume Camel routes |
 | [route-diagram](camel-jbang-cmd-route-diagram.md) | Display Camel route diagram in the terminal |

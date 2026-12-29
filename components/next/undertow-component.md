@@ -200,6 +200,7 @@ Enum values:
 | **CamelHttpPath** (common) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_PATH) | Consumer: the path of the request after the path of the endpoint. Producer: a path that is appended to the path of the endpoint URI. |  | String |
 | **CamelHttpQuery** (common) Constant: [`HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_QUERY) | Consumer: the query string of the request. Producer: the query string to send, instead of the one of the endpoint URI. |  | String |
 | **CamelHttpRawQuery** (consumer) Constant: [`HTTP_RAW_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_RAW_QUERY) | The query string of the request in the raw form it arrived in, before URL decoding. |  | String |
+| **CamelAttachmentsSize** (consumer) Constant: [`ATTACHMENTS_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#ATTACHMENTS_SIZE) | The number of files that a multipart/form-data request uploads. Not set when it has none. |  | Integer |
 | **CamelHttpUrl** (consumer) Constant: [`HTTP_URL`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_URL) | The URL of the request, with the scheme, host and port, without the query string. |  | String |
 | **CamelAuthentication** (consumer) Constant: [`AUTHENTICATION`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#AUTHENTICATION) | Set to Basic when the Authorization header of the request carries HTTP Basic credentials. |  | String |
 | **CamelRestHttpUri** (producer) Constant: [`REST_HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#REST_HTTP_URI) | The URI to call, set by the REST producer. It takes precedence over the endpoint URI, and the producer removes the header when it uses it. |  | String |
@@ -330,6 +331,14 @@ The consumer reads the body of a request of any method that has one (a Content-L
 The body of a reply (consumer) or a request (producer) is sent as bytes. Text is written in the charset that the `Content-Type` declares (UTF-8 otherwise), and a number, a boolean, a character or an enum as its text. A Map, a List or an object must be marshalled first (for example with `marshal().json()`): the consumer answers `500` for such a reply, and the producer fails the exchange for a request with such a body. Only a GET, HEAD, DELETE, OPTIONS or TRACE is sent, without the body.
 
 The producer gives a null body for a `204` or `304` response and for the response to a HEAD request.
+
+### Multipart uploads
+
+The consumer reads a `multipart/form-data` request into a `Map` body, with the form fields by name. The text fields are also message headers, and each uploaded file is an attachment of the message, keyed by its form field name.
+
+When several files have the same field name, such as the files of `<input type="file" name="files" multiple>`, the first one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on. In the `Map` body, `files` is then a `List` of the `DataHandler` of each file. The `CamelAttachmentsSize` header is the number of files.
+
+`DataHandler.getName()` is the file name that the client sent, or the field name when it is empty, as when no file is chosen in the form. As the client chooses this name, do not use it as a file path without a check.
 
 ### Using localhost as host
 

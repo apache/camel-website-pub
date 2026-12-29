@@ -5,10 +5,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-486 entries in this guide:
+497 entries in this guide:
 
--   187 Breaking
--   264 Behavior change
+-   188 Breaking
+-   274 Behavior change
 -   22 Deprecation
 -   13 Good to know
 
@@ -472,6 +472,12 @@ When these options are set, the encrypted values (`ENC(…​)`) of the Camel op
 Deprecation
 
 The options `camel.opentelemetry2.encoding` and `camel.opentelemetry2.instrumentationName` are deprecated, and will be removed in a future release. They were never used: `camel-opentelemetry2` always encodes the dashes in the names of the trace context headers of JMS messages, always names the instrumentation scope `camel`, and has no such options. Setting one of them failed the start (unless `camel.main.autoConfigurationFailFast=false`), as Camel Main sets the `camel.opentelemetry2` options on the tracer. Now they are ignored, with a WARN. Remove them from `application.properties`.
+
+### camel-main - connectionUriString is a sensitive key
+
+Breaking
+
+The `camel.security.secretPolicy` check now also reports a property named `connectionUriString` (such as `camel.beans.myOptions.connectionUriString`) when it is configured as plain text: a warning by default, and the startup fails with `camel.main.profile=prod`. Configure it with a property placeholder or a vault reference instead. The option in the endpoint URI of a route is not checked.
 
 ### camel-main - durationMaxIdleSeconds counts completion and failure events as activity, also without durationMaxMessages
 
@@ -2086,6 +2092,31 @@ Before, such a `toD` decoded `%252F` in the path to `%2F`. If its uri has a valu
 
 A plain `to`, and a `toD` without the optimization, can still send `/a%2Fb` as `/a/b`. Camel can still decode the path when it normalizes the uri of an endpoint. A `toD` that camel-undertow optimizes still decodes the path that it takes from its uri. A class of your own that extends `HttpSendDynamicAware` of camel-http-base can get the raw path too. It can override `parsePath` to keep the decoded path.
 
+### camel-http-starter - the SSL bundle of the HTTP component is applied
+
+Behavior change
+
+`camel.component.http.ssl-bundle` had no effect with SSL bundles that are defined with the `spring.ssl.bundle.*` properties. The bundle is now set on the `http` and `https` components. If your application has this option, check the following:
+
+-   When the bundle has a trust store, only the certificates of this trust store are accepted, no longer the ones of the JDK.
+    
+-   An endpoint of these components uses HTTPS, also when its URI starts with `http`. This is the same as with `camel.component.http.ssl-context-parameters`. If the application also calls services with plain HTTP, do not set the bundle on the component: use the `sslContextParameters` option of the endpoints that need it.
+    
+-   The bundle is used instead of `camel.component.http.ssl-context-parameters` and of the global SSL parameters. An endpoint that has its own `sslContextParameters` keeps them. A `clientConnectionManager` that is set on the component does not use the bundle, and a warning is logged.
+    
+-   The application does not start when there is no bundle with this name.
+    
+
+To keep the previous behavior, remove the option.
+
+### camel-http-starter, camel-cli-connector-starter - the options of the SSL bundle are applied
+
+Behavior change
+
+The Spring Boot starters of HTTP and of the CLI connector now apply the options of the SSL bundle set with `camel.component.http.ssl-bundle` and `camel.cli.websocket.ssl-bundle`: `spring.ssl.bundle.*.options.ciphers` and `spring.ssl.bundle.*.options.enabled-protocols`. Before, these options had no effect, and the connections used the defaults of the JDK.
+
+If the bundle has options, check that the servers you connect to support one of the enabled protocols and ciphers, otherwise the TLS handshake now fails. The application does not start when the options cannot be applied: the JDK does not know one of the names, none of the ciphers can be used with the enabled protocols, or (with HTTP) all the enabled protocols are older than TLSv1.2. A cipher that is disabled in the JDK is left out, with a warning in the log. To keep the previous behavior, remove the options, or use another bundle without options.
+
 ### camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
 Behavior change
@@ -3212,6 +3243,22 @@ Breaking
 
 Camel now uses Jolokia 2.7.0. Jolokia runs its own calls to the MBean server as a JAAS subject with a principal of the class `org.jolokia.server.core.auth.JolokiaAgentPrincipal`. Before, the name of this principal was `JolokiaAgentPrincipal`; now it is `jolokia`, which Jolokia takes from its new `jaasInternalRoleNames` option (default `jolokia`). A deployment that authorizes JMX operations by the name of the principal must now allow `jolokia`, or set the system property `-Djolokia.jaasInternalRoleNames=JolokiaAgentPrincipal` to keep the old name.
 
+### camel-platform-http-starter - the exception of a failed route is in the HTTP server metrics and traces
+
+Behavior change
+
+When a `platform-http` route on Spring Boot fails with a 5xx response, its exception is now on the HTTP server observation of Spring, as Spring MVC does it for controllers since Spring Framework 7.1. The `error` and `exception` keys of the `http.server.requests` metric are now the name of the exception class, and the server span of the request is marked as failed. Before, both keys were `none`. With `management.observations.conventions=open-telemetry` this is the `error.type` key of `http.server.request.duration`.
+
+The same applies when Camel cannot read the request or write the response. Camel does not record an exception that the route handles, a failure whose response has another status, or a client that closes the connection. Check dashboards and alerts that select these requests by `error="none"` or `exception="none"`, or that count failed spans.
+
+### camel-platform-http-starter - routes without httpMethodRestrict serve QUERY requests
+
+Behavior change
+
+Spring Framework 7.1 (Spring Boot 4.2) supports the HTTP `QUERY` method (RFC 10008), and a `platform-http` route on Spring Boot without the `httpMethodRestrict` option is mapped for it. In Camel 4.24 most of these requests failed with 500, and with older versions they were answered with 405. They now reach the route: the request body is the message body, and a form (`application/x-www-form-urlencoded`) is handled as the form of a `PUT` or a `PATCH`.
+
+To serve only specific methods, set them with `httpMethodRestrict`, such as `httpMethodRestrict=GET,POST`. With Spring Security on the classpath, its default `StrictHttpFirewall` rejects `QUERY` with 400 before Camel is called.
+
 ### camel-platform-http-starter - several uploaded files with the same field name are all bound
 
 Behavior change
@@ -3237,6 +3284,21 @@ A platform-http consumer on the Vert.x engine no longer decodes an `application/
 The route now gets such a body as it is: the form fields no longer become message headers, and the body is not a `Map` of them with `populateBodyWithForm`. A `multipart/form-data` body has no form fields and no attachments, and as Vert.x does not keep the raw body of a multipart request, the message body is empty, or `null` when the `preallocateBodyBuffer` option of the body handler is `false`; on Camel Quarkus it is `null`. With `useStreaming=true` the body of such a request is streamed as it is, and a `multipart/form-data` request no longer fails.
 
 Unchanged: a consumer whose `consumes` is not set (and not derived from the binding mode), contains a form content type or contains a wildcard (such as `application/*` or `*/*`) still decodes a form body with these limits, also when `consumes` names only the other form content type than the one of the request. With `serverRequestValidation=true`, the default, the HTTP server answers a form request to a consumer whose `consumes` accepts no form with 415 before the body is read, as before; a contract-first API with `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
+
+### camel-platform-http-vertx - an API without a base path has a route per operation
+
+Behavior change
+
+A contract-first API (`rest-openapi` or the `openApi` of the Rest DSL) whose OpenAPI specification has no base path (no `servers`, or the server `/`) was one HTTP route for all paths on the HTTP server of Camel Main. It now has an HTTP route per operation, as an API with a base path has:
+
+-   A request that matches no operation is answered by the HTTP server with the status 404 or 405, and no longer by Camel. Set `unmatchedRequestHandling=camel` to let Camel answer these requests, such as when you have a `RestUnmatchedRequestHandler` or a `clientError` template for them.
+    
+-   A request with a `Content-Type` or `Accept` header that does not match the operation is answered with the status 415 or 406. Before, the route was called. Set `serverRequestValidation=false` on the `platform-http` component to turn this check off.
+    
+-   Other `platform-http` routes that start after the API are now called. Before, the API answered their requests with 404.
+    
+
+When CORS is enabled in the rest configuration (`enableCORS=true`), a preflight request to an operation is now answered for every contract-first API. Before, an API with a base path answered it with 405, unless `unmatchedRequestHandling=camel` was set.
 
 ### camel-platform-http-vertx - several uploaded files with the same field name are all bound
 
@@ -3934,15 +3996,17 @@ Deprecation
 
 The `proxyType` option of `camel-telegram` is deprecated, as it has no effect: the component always connects through an HTTP proxy (set with `proxyHost` and `proxyPort`), and the Java HTTP client it uses does not support SOCKS proxies, so `SOCKS4` and `SOCKS5` were never applied. Remove the option from your endpoints. To use another kind of proxy, set the `client` option to a `java.net.http.HttpClient` that you configure yourself.
 
-### camel-telemetry, camel-opentelemetry2, camel-micrometer-observability, camel-telemetry-dev - stable HTTP semantic conventions
+### camel-telemetry, camel-opentelemetry2, camel-micrometer-observability, camel-telemetry-dev - stable HTTP and database semantic conventions
 
 Good to know
 
-The tracers have a new option `stableSemanticConventions`. Set it to `http` to give the spans of the HTTP components the attribute names of the stable OpenTelemetry semantic conventions, such as `http.request.method`, `http.response.status_code` and `url.full` instead of `http.method`, `http.status_code` and `http.url`. `server.address` is then the host and not the service URL of the endpoint, and `server.port` is new. For example, with `camel-opentelemetry2`:
+The tracers have a new option `stableSemanticConventions`. Set it to `http` to give the spans of the HTTP components the attribute names of the stable OpenTelemetry semantic conventions, such as `http.request.method`, `http.response.status_code` and `url.full` instead of `http.method`, `http.status_code` and `http.url`. `server.address` is then the host and not the service URL of the endpoint, and `server.port` is new. A response with an error status code then marks the span as failed and sets `error.type`, also without an exception. For example, with `camel-opentelemetry2`:
 
 ```properties
 camel.opentelemetry2.stableSemanticConventions = http
 ```
+
+Set it to `database` to give the spans of the database components, such as `sql`, `mongodb` and `aws2-ddb`, the attributes `db.system.name`, `db.namespace` and `db.collection.name` instead of `db.system`, `db.name` and `db.statement`. The attribute `db.query.text` is not set. Use `http,database` for both areas.
 
 Without the option, the attributes do not change. Before you set it, adapt the queries, dashboards and alerts that use the old names and values. See the [camel-telemetry](../components/4.22.x/others/telemetry.md) documentation for all the names.
 
@@ -3953,6 +4017,14 @@ Behavior change
 With `traceHeadersInclusion=true`, the tracer now also keeps the trace and span id of the current span on the exchange, as the exchange properties `CamelTelemetryTraceId` and `CamelTelemetrySpanId`. When `camel.mdc.customExchangeHeaders` selects `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` and the message has no `CAMEL_TRACE_ID` header, camel-mdc now puts the kept ids into the MDC. Before, the steps after `removeHeaders("*")`, or in an `onException` that uses `useOriginalMessage()`, logged without trace id until the next endpoint was called. A `CAMEL_TRACE_ID` header that is present still takes precedence, and the message is not changed.
 
 The two exchange properties are new: they show up where all the properties of an exchange are listed, for example with `camel.mdc.customExchangeProperties=*`. Nothing changes when `traceHeadersInclusion` is `false` (the default).
+
+### camel-telemetry, camel-tracing - the db.statement attribute of a MongoDB span has only the operation options
+
+Behavior change
+
+The `db.statement` attribute of the spans of `camel-mongodb` endpoints has only the options that describe the operation, always in this order: `operation`, `database`, `collection`, `collectionIndex` and `consumerType`. An option that is not set on the endpoint is left out, and the attribute is not added when none of them is set. For example, `mongodb:myDb?database=flights&collection=tickets&operation=findOneByQuery&maxPoolSize=10` gives `{operation=findOneByQuery, database=flights, collection=tickets}`. Before, the attribute had all the options of the endpoint, in no defined order. If you use its value in queries, dashboards or alerts, adapt them. The `db.system` and `db.name` attributes and the name of the span do not change.
+
+The `connectionUriString` option is now shown as `connectionUriString=xxxxxx` in an endpoint URI, for example in the log and in JMX.
 
 ### camel-test-junit5, camel-test-junit6 - a CamelTestSupport class with @CamelSpringBootTest fails at setup
 
@@ -4043,6 +4115,14 @@ A consumer, or a WebSocket producer, with an `https` or `wss` URI now fails to s
 A handler bean of the `handlers` option can now be shared by several endpoints, for example with `restConfiguration().endpointProperty("handlers", "#myHandler")`: each request continues with the handlers, options and route of the endpoint it was sent to. Before, the endpoint that started last set the next handler of the bean, so the requests to the other endpoints that use the bean continued with the handlers, options and route of that endpoint. A handler bean now always gets an internal handler as its next handler, which continues with the chain of the endpoint of the request; a bean that keeps the next handler should call it as before.
 
 The rest-dsl consumers now apply the `headerFilterStrategy` and `transferException` options of the endpoint, for example set with `restConfiguration().endpointProperty(…​)`. Before, only `muteException` was applied, and the default header filter strategy and `transferException=false` were used.
+
+### camel-undertow - several uploaded files with the same field name are all bound, empty files
+
+Behavior change
+
+Files of a `multipart/form-data` request that have the same field name, such as the files of `<input type="file" name="files" multiple>`, used to replace each other, so the route got only the last one. Now the first one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on. A route that reads the attachment by the field name gets the first file instead of the last one. In the `Map` body, `files` is a `List` of the `DataHandler` of each file when there are several, and still the `DataHandler` when there is one.
+
+A form with an empty file, or with a file input that has no file chosen, is now accepted, with the empty file as an attachment. Before, the consumer answered `500`. The `CamelAttachmentsSize` header is now set to the number of files.
 
 ### camel-undertow - the producer fails a QUERY or a WebDAV request with a body that is not an HTTP body
 
@@ -4235,6 +4315,12 @@ On Java 25 or newer, `bin/camel.sh` and `bin/camel.bat` give the short commands 
 
 The scripts now also follow a `java` that is a symbolic link (such as `update-alternatives` on Linux, or Homebrew) to the `release` file of its JDK, to read the Java version without running `java -version`.
 
+### Camel CLI - camel cmd send prefers the route with the exact id
+
+Behavior change
+
+`camel cmd send --endpoint=orders`, and the `send` dev console, now send to the route with the id `orders`. Before, they sent to the first route whose id starts with `orders`, which could be `orders-eu`. A text that is not the id of a route still matches as a prefix.
+
 ### Camel CLI - camel debug steps into the Kamelets of the integration
 
 Behavior change
@@ -4276,6 +4362,23 @@ When a Java file has a package that is not in the package of the project, the pr
 Behavior change
 
 An option given to `camel export` (and to `camel dependency list` and `camel sbom`) on the command line now wins over the same setting in `application.properties` and the profile file, as for `camel run` since 4.24. Before, the file won: with `camel.jbang.camel-version=4.10.0` in the file, `camel export --camel-version=4.18.0` exported a project with Camel 4.10.0. This applies to `--runtime`, `--gav`, `--parent-pom`, `--java-version`, `--camel-version`, `--kamelets-version`, `--local-kamelet-dir`, `--spring-boot-version`, `--camel-spring-boot-version`, `--maven-wrapper`, `--camel-wrapper`, `--dir`, `--open-api`, `--exclude` and the Maven settings options. An option that is not given still takes its value from the file. A value of the user configuration (`camel config set`) is not given on the command line: the file wins over it, with `camel export` and also with `camel run`, where in 4.24 the user configuration won over the file.
+
+### Camel CLI - camel export without files has the routes of the directory
+
+Behavior change
+
+`camel export` without files exports what was last run with `camel run` in the directory, or else the files of the directory, as `camel export .` does. This did not work in two cases:
+
+-   With an `application.properties` in the directory, the exported project had no routes.
+    
+-   When the directory was exported before, the files and the options of that export were used again, so a route that was added since then, or an option such as `--observe`, was left out.
+    
+
+Both now export the files of the directory. To export the files of the directory after a `camel run`, use `camel export .`. An export without files needs `--gav` or `--name`, or `camel.jbang.gav` in `application.properties`, also when there is an `application.properties`.
+
+`camel kubernetes export` without files had no routes, and now always exports the files of the directory.
+
+After `camel run` of a directory, such as `camel run .`, an export without files also had no routes. It now has the routes of the directory that was run.
 
 ### Camel CLI - camel generate rest --openapi-version is deprecated
 
@@ -4346,6 +4449,23 @@ Behavior change
 If you call your routes on port `9876` when running with `--observe`, then use port `8080` (or the one you configured) instead. To have both on one port, set `--management-port` and `--port` to the same port.
 
 `camel export` also exports the port of `camel.server.port` (as `server.port` with Spring Boot, and `quarkus.http.port` with Quarkus) when used with `--observe` or `--console`, or with `camel.server.enabled=true`.
+
+### Camel CLI - camel run of a directory leaves out target, test and other projects
+
+Behavior change
+
+`camel run .`, `camel run` of another directory, `--source-dir` and `camel dev` no longer run the routes in these subfolders, which `camel export` of the directory leaves out too:
+
+-   `target`, with the output of a build
+    
+-   the `test` folder of the directory
+    
+-   a folder with a Maven or Gradle project of its own, such as an earlier export
+    
+
+Before, their routes were started as well, or the run failed with `Duplicate route ids detected` when such a folder had a copy of a route. To run the routes of one of these folders, name it, such as `camel run test`, or move the routes to a folder with another name.
+
+When `application.properties` has `camel.main.routesExcludePattern`, `--exclude` now also applies to a directory. Before, it had no effect then.
 
 ### Camel CLI - camel run --profile=prod of an existing Maven project runs with the prod profile
 
