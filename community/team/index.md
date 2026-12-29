@@ -119,6 +119,7 @@ If you have been contributing to the Apache Camel project, and you want your nam
 | Axel Hohaus |  |
 | Arjan Moraal |  |
 | Ashish Nayyar |  |
+| Ayush Kulshreshtha |  |
 | Bahaa Zaid |  |
 | Barry Kaplan |  |
 | Bartosz Popiela | bp |
