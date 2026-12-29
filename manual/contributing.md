@@ -344,4 +344,12 @@ PR descriptions for AI-assisted contributions should also clearly identify the A
 
 ## Becoming a committer
 
-Once you have become sufficiently involved with the community, we may well invite you to be a committer. See [How do I become a committer](faq/how-do-i-become-a-committer.md) for more details.
+Once you have been involved with the community for a while, and your work is good, the Camel PMC may vote to invite you to be a committer. This is not only about code: helping others on the [mailing lists](/community/mailing-list/) and the chat, improving the documentation, and working on the issue tracker count as well.
+
+You get the invitation by email, with instructions on how to proceed. When you have accepted it:
+
+-   Read the [guide for new committers](https://www.apache.org/dev/new-committers-guide.md) of the Apache Software Foundation, and its information [for committers](https://www.apache.org/dev/committers.md).
+    
+-   Add yourself to the [Team](/community/team/) page.
+    
+-   Send your JIRA and GitHub usernames to the dev mailing list, to get the permissions you need there.

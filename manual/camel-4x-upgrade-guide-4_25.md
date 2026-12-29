@@ -5,10 +5,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-484 entries in this guide:
+486 entries in this guide:
 
 -   187 Breaking
--   262 Behavior change
+-   264 Behavior change
 -   22 Deprecation
 -   13 Good to know
 
@@ -135,6 +135,16 @@ Some components evaluate an endpoint option as an expression for each message, f
 Behavior change
 
 When an exchange fails before the first step of a route runs, such as an invalid request body in the rest-dsl binding, a failed input type validation, or a consumer failure with `bridgeErrorHandler`, the failure is now reported at the route input: the `Failed delivery …​ at` log, and the `CamelFailureNodeId` and `CamelFailureLocation` exchange properties, name the route id and the line of its `from`. Before, they named the first step of the route, which did not run.
+
+### camel-core - a route dump has the rest configuration, and the error handler of all the routes
+
+Behavior change
+
+A route dump (`camel.main.dumpRoutes`) that includes `rests` or `all` now starts with the `restConfiguration`, which was left out before. A dump as XML or Java also has the error handler that is set for all the routes, written in each route and route template, as these formats had no error handler unless the route has its own. A dump as YAML had it already. A tool that compares or reads the dumps may have to be updated.
+
+`camel transform route` of the Camel CLI uses the route dump, and now also keeps the `restConfiguration`, the `errorHandler` and the route templates. It warns about what it does not write, such as `sslContextParameters`.
+
+`org.apache.camel.model.Model` has the new methods `getRestConfigurationDefinitions` and `addRestConfigurationDefinition`, which a custom implementation of `Model` must have.
 
 ### camel-core - adviceWith no longer merges the route configurations into the route a second time
 
@@ -4250,6 +4260,16 @@ The Rest DSL that `camel export --open-api` (or `camel.jbang.openApi` in `applic
 Behavior change
 
 `camel export` now also exports the files in subfolders that the routes refer to by their path, such as `map/hello.groovy` in `resource:classpath:map/hello.groovy`. Such a file is exported with its folder, to `src/main/resources/map/hello.groovy`. Before, it was left out, or exported to `src/main/resources/hello.groovy` (or `src/main/resources/camel-groovy/hello.groovy`) when it was given to the export by name, so the exported application did not find it.
+
+### Camel CLI - camel export of a directory has the routes of its subfolders
+
+Behavior change
+
+When you export a directory, such as with `camel export .`, the routes, Kamelets and Java files in its subfolders are exported too, as `camel run .` runs them. Before, only the files of the directory itself were exported, without a warning. This also applies to `camel kubernetes`, to `camel dependency`, and to `camel run .` with Spring Boot or Quarkus.
+
+Hidden folders, `target`, the `test` folder of the directory, and folders with a Maven or Gradle project of their own are left out. Use `--exclude`, such as `--exclude='old/**'`, for other folders that are not for the project. The export fails when two route files have the same name, as they would be the same file of the project.
+
+When a Java file has a package that is not in the package of the project, the project now scans it for routes. Camel Main scans the package that both have in common, such as `com.acme` for `com.acme.demo` and `com.acme.routes`. Set `camel.main.basePackageScan` in `application.properties` to scan another package.
 
 ### Camel CLI - camel export options win over application.properties
 

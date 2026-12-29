@@ -4,7 +4,7 @@
 
 If you run into a problem with Camel, ask on the [mailing list](../../community/mailing-list/index.md) or in the [Zulip chat](https://camel.zulipchat.com). Questions there reach the whole community, so you usually get an answer faster than from any single person, and the answer helps the next person with the same question.
 
-Many questions are already answered in the [FAQ](../../manual/faq/index.md), the [user manual](../../manual/index.md) and the [component reference](../../components/next/index.md), and searching the mailing list archives often turns up an earlier discussion.
+The [user manual](../../manual/index.md) and the [component reference](../../components/next/index.md) answer many questions: the search at the top of every page covers both. Searching the mailing list archives often turns up an earlier discussion.
 
 ### Check that your version is supported
 

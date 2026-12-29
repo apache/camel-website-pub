@@ -406,7 +406,7 @@ You can also render diagrams directly from source files (no running process need
 camel cmd route-diagram my-route.yaml
 ```
 
-Show how routes connect to each other and to external systems with the topology view:
+Show how routes connect to each other and to external systems with the topology view. The routes that a route calls are drawn from left to right in the order it calls them:
 
 ```bash
 camel cmd route-topology myApp

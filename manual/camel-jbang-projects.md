@@ -253,8 +253,24 @@ The files in subfolders that your integration refers to by their path are export
 
 The path must be written in full. For a name that is computed when the route runs, such as `classpath:map/${header.name}.groovy`, include the whole directory with `--resource-dir=map`.
 
-> **Note**
-> When you export a directory, the routes in its subfolders are not exported. Give them by name, such as `camel export hello.camel.yaml routes/orders.camel.yaml`.
+### Exporting a directory with subfolders
+
+When you export a directory, such as with `camel export .`, the routes, Kamelets and Java files in its subfolders are exported as well, as `camel run .` runs them. The routes of all folders are in `src/main/resources/camel` of the project, so two route files cannot have the same name: the export then fails and tells which files to rename.
+
+The following folders are left out:
+
+-   hidden folders
+    
+-   `target`, with the output of a build
+    
+-   the `test` folder of the directory
+    
+-   a folder with a Maven or Gradle project of its own, such as an earlier export
+    
+
+Use `--exclude` to leave out more, such as `camel export . --exclude='old/**'`.
+
+A Java file with a `package` keeps it, and the project scans that package as well.
 
 ### Including resource directories
 

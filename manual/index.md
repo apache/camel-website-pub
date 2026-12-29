@@ -10,7 +10,7 @@ Apache Camel™ is an open source integration framework based on the known [Ente
 | You want to | Start with |
 | --- | --- |
 | Try Camel in a few minutes | [Getting Started](getting-started.md) |
-| Know if Camel fits your project | [What is Camel?](faq/what-is-camel.md) |
+| Know if Camel fits your project | [What is Camel?](/what-is-apache-camel/) |
 | Connect to a system, such as Kafka or a database | [Components](../components/4.22.x/index.md) |
 | Build integrations with an AI assistant, or let AI agents use your routes | [AI](ai.md) |
 | Take an application to production | [Runtimes and Deployment](runtimes-and-deployment.md) |
@@ -82,4 +82,4 @@ The manual has the same parts as the menu on the left:
     
 -   [Reference](reference.md): components, data formats, languages, EIPs, commands and API documentation.
     
--   [FAQ](faq/index.md) and [Legal Notice](https://github.com/apache/camel/blob/main/NOTICE.txt)
+-   [Legal Notice](https://github.com/apache/camel/blob/main/NOTICE.txt)

@@ -28,7 +28,6 @@
 
 -   [Getting Started](../manual/getting-started.md)
 -   [User Manual](../manual/index.md)
--   [Frequently Asked Questions](../manual/faq/index.md)
 -   [Component Reference](../components/next/index.md)
 -   [Data Formats](../components/next/dataformats/index.md)
 -   [Enterprise Integration Patterns](../components/next/eips/enterprise-integration-patterns.md)

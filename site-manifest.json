@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1798539427112,
+  "generated": 1798541619888,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -35103,48 +35103,6 @@
           "displayVersion": "default",
           "url": "/manual/index.html",
           "pages": [
-            {
-              "module": "faq",
-              "path": "can-i-get-commercial-support.adoc",
-              "url": "/manual/faq/can-i-get-commercial-support.html",
-              "title": "Can I get commercial support?"
-            },
-            {
-              "module": "faq",
-              "path": "how-can-i-get-the-source-code.adoc",
-              "url": "/manual/faq/how-can-i-get-the-source-code.html",
-              "title": "How can I get the source code?"
-            },
-            {
-              "module": "faq",
-              "path": "how-do-i-become-a-committer.adoc",
-              "url": "/manual/faq/how-do-i-become-a-committer.html",
-              "title": "How can I become a committer"
-            },
-            {
-              "module": "faq",
-              "path": "how-do-i-edit-the-website.adoc",
-              "url": "/manual/faq/how-do-i-edit-the-website.html",
-              "title": "How do I edit the website?"
-            },
-            {
-              "module": "faq",
-              "path": "index.adoc",
-              "url": "/manual/faq/index.html",
-              "title": "Frequently Asked Questions"
-            },
-            {
-              "module": "faq",
-              "path": "what-is-camel.adoc",
-              "url": "/manual/faq/what-is-camel.html",
-              "title": "What is Camel?"
-            },
-            {
-              "module": "faq",
-              "path": "why-the-name-camel.adoc",
-              "url": "/manual/faq/why-the-name-camel.html",
-              "title": "Why did you choose the name Camel?"
-            },
             {
               "module": "ROOT",
               "path": "advanced-configuration-of-camelcontext-using-spring.adoc",

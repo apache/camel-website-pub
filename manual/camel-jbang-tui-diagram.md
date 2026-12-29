@@ -33,7 +33,7 @@ The Diagram tab draws the route topology with box-drawing characters. It shows h
 
 ### Topology View
 
-The topology shows all routes as boxes, connected by arrows:
+The topology shows all routes as boxes, connected by arrows. The routes that a route calls are drawn from left to right in the order it calls them:
 
 -   **Trigger routes** (timer, cron, etc.) appear at the top
     

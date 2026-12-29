@@ -569,6 +569,8 @@ Output:
 </camel>
 ```
 
+What the file has beside its routes is transformed too: the `restConfiguration`, the `rest` services, the route configurations and route templates, the beans and the data formats. In XML and Java an `errorHandler` for all the routes of the file is written in each route. What is not transformed, such as `sslContextParameters` or a `templatedRoute`, is named in a warning (in Java in a comment at the top of the class), so that you can add it yourself. A Kamelet is only in YAML: a `.kamelet.yaml` file is left out with a warning when the output is XML or YAML, and becomes a route template in Java.
+
 > **Tip**
 > When all input files share the same extension (e.g., `.yaml`), the target format defaults to the other DSL (XML) and vice versa.
 
@@ -626,7 +628,7 @@ camel transform route --format=yaml src/main/java/com/acme/OrderRoute.java
 
 The Java sources are read without compiling or running them: the routes are read into the model by the Java DSL parser, with the constants of the other classes in the same folder, `String.format` and the Endpoint DSL resolved, and written as a running Camel would dump them. This takes a fraction of a second, and no code of the project runs.
 
-What the route builder declares for all its routes is kept: `onException`, `onCompletion` and the intercepts are written before the routes in YAML, and in each route in XML. So is the `errorHandler`, which is written in each route in YAML too when the routes of the file do not all have the same. A statement that is not read, such as `super.configure()`, is reported as a warning, as it may declare error handling too.
+What the route builder declares for all its routes is kept: `onException`, `onCompletion` and the intercepts are written before the routes in YAML, and in each route in XML. So is the `restConfiguration`, before the `rest` services, and the `errorHandler`, which is written in each route in YAML too when the routes of the file do not all have the same. A statement that is not read, such as `super.configure()`, is reported as a warning, as it may declare error handling too.
 
 When a route cannot be read completely that way, for example a processor written as a lambda, a value only known at runtime, or an `interceptFrom` for a route with a property placeholder in its URI, the routes are compiled and started to dump them, which takes a few seconds and may download dependencies. The same happens with `--resolve-placeholders`. Use `--compile` to always compile and start the routes.
 

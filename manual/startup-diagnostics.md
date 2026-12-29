@@ -156,7 +156,7 @@ Source: hello.camel.yaml
 | Option | Default | Description |
 | --- | --- | --- |
 | `camel.main.dumpRoutes` |  | The format: `xml`, `yaml` or `java` (Camel DSL, needs `camel-xml-io`, `camel-yaml-io` or `camel-java-io`), `json` (the structure of the routes, for tools) or `png` (route diagrams, needs `camel-diagram`). |
-| `camel.main.dumpRoutesInclude` | `routes` | What to dump, comma separated: `routes`, `rests`, `routeConfigurations`, `routeTemplates`, `beans`, `dataFormats`, or `all`. |
+| `camel.main.dumpRoutesInclude` | `routes` | What to dump, comma separated: `routes`, `rests` (with the `restConfiguration`), `routeConfigurations`, `routeTemplates`, `beans`, `dataFormats`, or `all`. |
 | `camel.main.dumpRoutesLog` | `true` | Whether to write the dump to the log. |
 | `camel.main.dumpRoutesOutput` |  | A file or directory to save the dump to. A directory gets one file per source file of the routes. |
 | `camel.main.dumpRoutesResolvePlaceholders` | `true` | Whether to resolve the property placeholders in the dump. |

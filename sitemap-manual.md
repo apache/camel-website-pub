@@ -1,4 +1,4 @@
-urls[437]{loc,lastmod}:
+urls[430]{loc,lastmod}:
   https://camel.apache.org/manual/advanced-configuration-of-camelcontext-using-spring.md,
   https://camel.apache.org/manual/advice-with.md,
   https://camel.apache.org/manual/ai.md,
@@ -148,13 +148,6 @@ urls[437]{loc,lastmod}:
   https://camel.apache.org/manual/exposing-routes-to-ai-agents.md,
   https://camel.apache.org/manual/expression.md,
   https://camel.apache.org/manual/extending-camel.md,
-  https://camel.apache.org/manual/faq/can-i-get-commercial-support.md,
-  https://camel.apache.org/manual/faq/how-can-i-get-the-source-code.md,
-  https://camel.apache.org/manual/faq/how-do-i-become-a-committer.md,
-  https://camel.apache.org/manual/faq/how-do-i-edit-the-website.md,
-  https://camel.apache.org/manual/faq/index.md,
-  https://camel.apache.org/manual/faq/what-is-camel.md,
-  https://camel.apache.org/manual/faq/why-the-name-camel.md,
   https://camel.apache.org/manual/first-maven-project.md,
   https://camel.apache.org/manual/getting-started.md,
   https://camel.apache.org/manual/governed-ai-agents.md,

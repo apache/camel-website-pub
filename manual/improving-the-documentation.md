@@ -7,7 +7,18 @@ The Apache Camel project loves your help with the documentation: a typo fix, a b
 
 ## Simple changes
 
-To fix a typo or reword a sentence, use the **Edit this page** button at the top of the page, as described in [How do I edit the website](faq/how-do-i-edit-the-website.md). This does not work for a page that is copied or generated: such a page starts with a comment that says so.
+To fix a typo or reword a sentence, you only need a browser and a GitHub account:
+
+1.  Click **Edit this Page** at the top of the page. It opens the source of the page on GitHub.
+    
+2.  Make your change, and look at it in the **Preview** tab.
+    
+3.  Click **Commit changes**, describe what you changed and why, and propose the change.
+    
+4.  Create the pull request that GitHub then offers.
+    
+
+This does not work for a page that is copied or generated: such a page starts with a comment that says so.
 
 For anything bigger, such as changing xrefs, adding, removing or renaming pages, or reorganizing content, follow the rest of this page.
 
@@ -21,7 +32,7 @@ The pages are `.adoc` files in the Camel repositories. Most pages you edit direc
 | Camel components, data formats, languages | The `src/main/docs` folder of the module. They are symlinked under `docs/components`. |
 | EIPs | `core/camel-core-engine/src/main/docs` |
 | Core languages | `core/camel-core-languages/src/main/docs` (many other languages are under `components`) |
-| User manual and FAQ | `docs/user-manual` |
+| User manual | `docs/user-manual` |
 | Camel Spring Boot | Most of it is generated and appended to the component page it applies to. Editable pages are under `docs/spring-boot`, `core/camel-spring-boot/src/main/docs` and `core/camel-spring-boot-xml/src/main/docs` of `camel-spring-boot`. |
 | Camel Karaf, Camel K, Camel Quarkus, Camel Quarkus examples | The `docs` folder of the repository. In `camel-quarkus`, the pages under `docs/modules/ROOT/pages/reference/components` and `docs/modules/ROOT/pages/reference/extensions` are generated, including optional snippets from, for example, `extensions/activemq/src/main/doc`. |
 | Camel Kafka Connector | Editable pages are under `docs`. Most pages are generated from the JSON files of each connector under `connectors/<connector-name>/src/generated/resources`. |

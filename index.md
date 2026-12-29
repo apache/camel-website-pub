@@ -25,7 +25,7 @@ camel run hello.yaml
 
 ### Spring Boot
 
-Generate a Spring Boot project with Camel from Spring Initializr, then add starters for any of the 350+ components as you need them.
+Generate a Spring Boot project with Camel from Spring Initializr, then add the starters of the components you need.
 
 ```sh
 curl https://start.spring.io/starter.tgz -d dependencies=camel \
@@ -37,10 +37,12 @@ cd camel-app && ./mvnw spring-boot:run
 
 ### Quarkus
 
-Cloud-native Camel with fast startup and native compilation. Add extensions to your Quarkus project.
+Cloud-native Camel with fast startup and native compilation. Create a project with the Quarkus CLI, then add the extensions you need.
 
 ```sh
-quarkus ext add camel-quarkus-kafka
+quarkus create app com.acme:camel-app \
+  -x camel-quarkus-log,camel-quarkus-timer
+cd camel-app && quarkus dev
 ```
 
 [Start with Quarkus](https://camel.apache.org/camel-quarkus/latest/)
@@ -57,12 +59,10 @@ Prompt:
 
 ## Project activity
 
-[In production at 100+ known organizations](https://camel.apache.org/community/user-stories/index.md).
-
-- Since 2007 in production
+- [100+ known organizations in production](https://camel.apache.org/community/user-stories/index.md)
+- Since 2007 open source
 - 99.8% of reported bugs fixed
 - 1,500+ contributors
-- 350+ components
 
 ## Route messages from Kafka to a database
 
@@ -165,9 +165,6 @@ More Camel projects: [Camel K](https://camel.apache.org/camel-k/latest/), [Camel
 - 28 December 2026: [Finding your way in the Camel upgrade guides](https://camel.apache.org/blog/2026/12/upgrade-guides-impact/index.md)
 - 25 December 2026: [What 4,300 Stack Overflow questions taught us about Camel](https://camel.apache.org/blog/2026/12/stackoverflow-review/index.md)
 - 15 December 2026: [A new search on the Camel website](https://camel.apache.org/blog/2026/12/website-search/index.md)
-- 11 December 2026: [Camel K 2.12.0](https://camel.apache.org/blog/2026/12/camel-k-2-12/index.md)
-- 10 December 2026: [Kamelets 4.24: documented, tested, and with data types that fit together](https://camel.apache.org/blog/2026/12/kamelets-424/index.md)
-- 9 December 2026: [Round 5: a new local model, and one week from 74 to 93 percent](https://camel.apache.org/blog/2026/12/camel-local-model-benchmark-round-5/index.md)
 
 [Read the blog](https://camel.apache.org/blog/)
 
