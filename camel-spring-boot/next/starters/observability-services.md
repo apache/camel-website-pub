@@ -39,9 +39,9 @@ This is the full set of properties the starter contributes. Every one of them ca
 | `management.endpoints.web.base-path` | `/observe` | Replaces the `/actuator` base path. |
 | `management.endpoints.web.path-mapping.prometheus` | `metrics` | Serves the Prometheus endpoint at `/observe/metrics`. |
 | `camel.metrics.log-metrics-on-shutdown` | `true` | Dumps a metrics summary to the log when the application stops. |
-| `camel.metrics.log-metrics-on-shutdown-filters` | `app.info,camel.exchanges.*,process.cpu.usage,jvm.memory.max,jvm.memory.used` | Which metrics that summary contains. |
+| `camel.metrics.log-metrics-on-shutdown-filters` | `app.info,camel.exchanges.*,process.cpu.usage,jvm.memory.max,jvm.memory.used` | Which metrics that summary contains. See [Shutdown summary with OpenTelemetry conventions](#_shutdown_summary_with_opentelemetry_conventions). |
 | `camel.metrics.log-metrics-on-shutdown-format` | `prometheus` | Format of that summary. |
-| `camel.opentelemetry2.enabled` | `true` | Enables the OpenTelemetry tracing instrumentation. |
+| `camel.opentelemetry2.enabled` | `true` | Enables the OpenTelemetry tracing instrumentation. See [camel-opentelemetry2-starter](opentelemetry2.html#_usage) to export the spans. |
 | `management.endpoint.health.probes.enabled` | `true` | Enables the liveness and readiness health groups. |
 | `management.health.livenessState.enabled` | `true` | Registers the `livenessState` indicator. |
 | `management.health.readinessState.enabled` | `true` | Registers the `readinessState` indicator. |
@@ -50,6 +50,15 @@ This is the full set of properties the starter contributes. Every one of them ca
 | `management.endpoint.health.group.live.show-details` | `always` | See [Health detail exposure](#_health_detail_exposure). |
 | `management.endpoint.health.group.ready.include` | `readinessState,camelReadinessState` | Contents of `/observe/health/ready`. |
 | `management.endpoint.health.group.ready.show-details` | `always` | See [Health detail exposure](#_health_detail_exposure). |
+
+### Shutdown summary with OpenTelemetry conventions
+
+The default filter of the summary is shared with the other Camel runtimes, and has the Micrometer names of the metrics. With `management.observations.conventions=open-telemetry`, Spring Boot registers `jvm.cpu.recent_utilization` instead of `process.cpu.usage`, and `jvm.memory.limit` instead of `jvm.memory.max`, so the summary has neither the CPU load nor the memory limit. Set the filter together with the conventions to have them:
+
+```properties
+management.observations.conventions=open-telemetry
+camel.metrics.log-metrics-on-shutdown-filters=app.info,camel.exchanges.*,jvm.cpu.recent_utilization,jvm.memory.limit,jvm.memory.used
+```
 
 ### Health detail exposure
 

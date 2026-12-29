@@ -456,6 +456,14 @@ public class MyRouteTemplates extends RouteBuilder {
 
 <table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>This is supported and the simple expression as a String literal can be used as-is in all the Camel DSL.</td></tr></tbody></table>
 
+### Error handling of the routes created from a route template
+
+A route created from a route template has the `errorHandler` of the `RouteBuilder` (or of the YAML file) that has the route template. The `onException`, `onCompletion`, `intercept`, `interceptFrom` and `interceptSendToEndpoint` of that `RouteBuilder` or file are only for its routes, and not for the routes created from its route templates.
+
+Write them in the route of the route template instead, or in a [route configuration](route-configuration.md), which is also for the routes created from route templates.
+
+Camel logs a WARN for a `RouteBuilder` or a file that has any of these, and has no routes they are for.
+
 ### Using hardcoded node IDs in route templates
 
 Route templates can contain hardcoded node IDs. Camel gives every route created from a template its own prefix for the node IDs, so two or more routes created from the same template do not have duplicate IDs. However, if you create two routes with the same prefix, then you will have _duplicate id detected_ error.

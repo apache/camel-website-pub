@@ -820,7 +820,7 @@ The `http.proxyHost` and `http.proxyPort` properties apply to `http` targets onl
 
 Without `useSystemProperties`, the HTTP Client does not read these properties, with one exception: it uses the default trust store of the JVM, so the `javax.net.ssl.trustStore` properties apply unless `sslContextParameters` is set.
 
-You can set `useSystemProperties` on the endpoint, or on the component for all its endpoints, such as with `camel.component.http.use-system-properties=true`. The `https` component is configured on its own, such as with `camel.component.https.use-system-properties=true`.
+You can set `useSystemProperties` on the endpoint, or on the component for all its endpoints, such as with `camel.component.http.use-system-properties=true`. With Camel Main and Quarkus, the `https` component is configured on its own, such as with `camel.component.https.use-system-properties=true`. With Spring Boot, the `camel.component.http` prefix configures both components, and the `camel.component.https` prefix is ignored.
 
 ### Response code
 
@@ -1094,11 +1094,13 @@ A NAT, firewall or load balancer that drops an idle connection silently does not
 -   `connectionTimeToLive` (component option, milliseconds): the maximum age of a connection, counted from its creation, whether it was busy or idle. Below the idle timeout of the NAT or firewall it works too, at the cost of reconnecting busy connections as well.
     
 
-For example, in `application.properties`, for a NAT that drops connections idle for 5 minutes:
+For example, in `application.properties` with Camel Main or Quarkus, for a NAT that drops connections idle for 5 minutes:
 
 ```properties
 camel.component.https.connection-idle-timeout=240000
 ```
+
+With Spring Boot, use `camel.component.http.connection-idle-timeout` instead, for both `http` and `https` endpoints: the `camel.component.https` prefix is ignored.
 
 ### Configuring a Proxy
 

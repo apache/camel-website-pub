@@ -651,6 +651,28 @@ The conversion either produces a script that gives the same result as the DataWe
 -   A construct that cannot be converted, and any function or variable the converter does not know, makes the route fail to start with a `DataWeaveConversionException`, instead of running a script that gives a different result. The error names these constructs. The CLI transpiler emits them as a `TODO` comment and `null`, and reports how many need manual review.
     
 
+### Mule errors and the correlation id
+
+A DataWeave script of a Mule error handler reads the variables `error` and `correlationId`. Camel gives them these values:
+
+ 
+| DataWeave | Camel |
+| --- | --- |
+| `correlationId` | The message header `X-Correlation-ID`, or the exchange id when the message does not have it. |
+| `error.description` | The message of the exception that Camel caught, or `null` without one. The text is not the same as in Mule. |
+| `error.errorType.namespace`, `error.errorType.identifier` | The two parts of the exchange variable `errorType`, such as `HTTP:NOT_FOUND`. The route must set this variable. |
+
+A Camel exception does not have a Mule error type, and Camel does not guess one: a script that reads `error.errorType` fails when the variable is not set, also when a `default` follows. Set it where the route handles the exception:
+
+```java
+onException(OrderNotFoundException.class)
+    .handled(true)
+    .setVariable("errorType", constant("ORDER:NOT_FOUND"))
+    .transform(datasonnet("resource:classpath:dw/error.dwl", String.class, "application/json", "application/json"));
+```
+
+In a DataSonnet script these values are `cml.correlationId()`, `cml.errorDescription()` and `cml.errorType('identifier')`.
+
 ### Supported Constructs
 
 -   **Header**: `%dw`, `output` (JSON, XML, CSV, Java and text; for JSON the writer properties `skipNullOn`, `indent` and `encoding`, for XML `writeDeclaration`, `skipNullOn` (`elements`, `attributes` or `everywhere`), `indent`, `encoding` and `inlineCloseOn`), `input`, `ns` namespace declarations, `import` of the `dw::core` modules and of custom modules, `var` and `fun` declarations (also with default parameters, recursive and calling each other), and `type` declarations (ignored). An argument is converted to the type of the parameter (`String`, `Number`, `Boolean`, `Array`, `Object` and the dates), and fails when that is not possible, such as for `null`. The other types are ignored.
@@ -659,7 +681,7 @@ The conversion either produces a script that gives the same result as the DataWe
     
 -   **Selectors**: `.field`, `."quoted field"`, `[index]` (negative from the end), `[from to to]`, `["key"]`, `.*field`, `..field`, `..*field`, `.@attribute`, `.@` (all the attributes), `.ns#field` (in the namespace declared as `ns`), `field?` and `[?(condition)]`.
     
--   **Mule variables and attributes**: `payload` is the message body, `vars.name` (or `vars["name"]`) an exchange variable, and `attributes.headers`, `attributes.queryParams` and `attributes.uriParams` message headers. `attributes.method`, `requestPath`, `requestUri`, `queryString`, `statusCode` and `reasonPhrase` are the corresponding Camel HTTP headers.
+-   **Mule variables and attributes**: `payload` is the message body, `vars.name` (or `vars["name"]`) an exchange variable, and `attributes.headers`, `attributes.queryParams` and `attributes.uriParams` message headers. `attributes.method`, `requestPath`, `requestUri`, `queryString`, `statusCode` and `reasonPhrase` are the corresponding Camel HTTP headers. `correlationId`, `error.description` and `error.errorType` are described in [Mule errors and the correlation id](#_mule_errors_and_the_correlation_id).
     
 -   **Operators**, with the DataWeave precedence: arithmetic, comparison, `~=`, `and`, `or`, `not`, `++`, `--`, removing a key with `-`, the time zone shift `>>` (`now() >> "America/Sao_Paulo"`), `default`, `if`/`else`, `unless`/`else`, `match` (literal, `is Type`, `matches /regex/`, `if` guards and `else` cases), `do` blocks and `using`.
     
@@ -682,7 +704,7 @@ The expected output of the DataWeave scripts in the tests of the conversion is v
 
 A decimal number of the result has 15 to 17 digits, where DataWeave has 34 (`1 / 3`).
 
-These constructs are not converted (the conversion fails): secure properties (`p("secure::name")`), a period from two dates (`date - date`), comparing a date with a string literal, a period added in a time zone that is not a literal, the Mule variables `error` and `correlationId`, the `update` operator, `try` (`dw::Runtime`), overloaded functions, `as` with a custom type, an alias of a DataWeave function (`import capitalize as cap from dw::core::Strings`), the `..@` selector, a namespace prefix that is not declared, and writer properties other than the ones listed above.
+These constructs are not converted (the conversion fails): secure properties (`p("secure::name")`), a period from two dates (`date - date`), comparing a date with a string literal, a period added in a time zone that is not a literal, the other fields of the Mule variable `error`, the `update` operator, `try` (`dw::Runtime`), overloaded functions, `as` with a custom type, an alias of a DataWeave function (`import capitalize as cap from dw::core::Strings`), the `..@` selector, a namespace prefix that is not declared, and writer properties other than the ones listed above.
 
 A DataSonnet object can not repeat a key, so where DataWeave repeats a key in a JSON or Java output, the converted script gives an array of the values: for elements that repeat under the same name (in an XML input, such as `payload.order` with two `item` elements), and for the text of mixed content (`__text`). An XML output does repeat the elements.
 
