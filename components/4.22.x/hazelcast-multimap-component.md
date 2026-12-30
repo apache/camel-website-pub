@@ -70,7 +70,9 @@ The Hazelcast Multimap component supports the following options which are listed
 
 The Hazelcast Multimap endpoint is configured using URI syntax:
 
+```
 hazelcast-multimap:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -232,18 +234,15 @@ The multimap producer provides eight operations:
 
 ### Example for **put**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:put")
     .setHeader("CamelHazelcastOperationType", constant("put"))
     .to("hazelcast-multimap:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -255,6 +254,8 @@ from("direct:put")
     <to uri="hazelcast-multimap:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -270,18 +271,15 @@ from("direct:put")
 
 ### Example for **removevalue**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:removevalue")
     .setHeader("CamelHazelcastOperationType", constant("removeValue"))
     .to("hazelcast-multimap:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -293,6 +291,8 @@ from("direct:removevalue")
     <to uri="hazelcast-multimap:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -310,12 +310,7 @@ To remove a value you have to provide the value you want to remove inside the me
 
 ### Example for **get**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:get")
@@ -323,6 +318,8 @@ from("direct:get")
     .to("hazelcast-multimap:bar")
     .to("seda:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -335,6 +332,8 @@ from("direct:get")
     <to uri="seda:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -352,18 +351,15 @@ from("direct:get")
 
 ### Example for **delete**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:delete")
     .setHeader("CamelHazelcastOperationType", constant("delete"))
     .to("hazelcast-multimap:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -375,6 +371,8 @@ from("direct:delete")
     <to uri="hazelcast-multimap:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -400,12 +398,7 @@ template.sendBodyAndHeader("direct:[put|get|removevalue|delete]", "my-foo", "Cam
 
 For the multimap cache this component provides the same listeners / variables as for the map cache consumer (except the update and eviction listener). The only difference is the **multimap** prefix inside the URI. Here is a sample:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("hazelcast-multimap:bar")
@@ -420,6 +413,8 @@ from("hazelcast-multimap:bar")
         .otherwise()
             .log("fail!");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -442,6 +437,8 @@ from("hazelcast-multimap:bar")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

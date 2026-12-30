@@ -122,6 +122,7 @@ java -Dknowledge.index.collection-id=my-vendor \
 
 Collections are cached in isolated directories to prevent cache deletion during updates:
 
+```
 ~/.camel-kit/knowledge-index-v2/           # apache-camel collection
   v2@2024.11.29-120000/
   current
@@ -130,6 +131,7 @@ Collections are cached in isolated directories to prevent cache deletion during 
   my-vendor/
     v2@2026.11.30-150000/
     current
+```
 
 ### Inspecting collection provenance
 
@@ -152,8 +154,10 @@ Use `camel_docs_index_info` to see the loaded collection:
 
 When a required collection is unavailable:
 
+```
 Collection mismatch: requested 'my-vendor' but index contains 'apache-camel'.
 Available collections may be cached at: ~/.camel-kit/knowledge-index-v2-collections/my-vendor/
+```
 
 Resolution steps:
 

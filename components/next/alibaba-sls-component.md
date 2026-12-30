@@ -63,16 +63,15 @@ public class SlsLogs {
 
 The route calls the bean before `putLogs`:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .bean(SlsLogs.class, "toLogGroup")
     .to("alibaba-sls:putLogs?project=my-project&logStoreName=my-logstore&region=cn-hangzhou&endpoint=cn-hangzhou.log.aliyuncs.com&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -95,10 +94,7 @@ from("direct:start")
 
 Query logs:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -107,6 +103,8 @@ from("direct:start")
     .setHeader("CamelAlibabaSlsTo", constant(1700003600))
     .to("alibaba-sls:getLogs?project=my-project&logStoreName=my-logstore&region=cn-hangzhou&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -140,15 +138,14 @@ from("direct:start")
 
 List log stores:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("alibaba-sls:listLogStores?project=my-project&region=cn-hangzhou&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -178,7 +175,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Alibaba Simple Log Service (SLS) endpoint is configured using URI syntax:
 
+```
 alibaba-sls:operation
+```
 
 With the following _path_ and _query_ parameters:
 

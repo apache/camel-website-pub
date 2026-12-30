@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-metrics:\[ meter | counter | histogram | timer | gauge \]:metricname\[?options\]
+```
+metrics:[ meter | counter | histogram | timer | gauge ]:metricname[?options]
+```
 
 ## Configuring Options
 
@@ -81,7 +83,9 @@ The Metrics component supports 3 options, which are listed below.
 
 The Metrics endpoint is configured using URI syntax:
 
+```
 metrics:metricsType:metricsName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -175,10 +179,7 @@ Camel Metrics component uses by default a `MetricRegistry` instance with a `Slf4
 
 For example:
 
--   Java (Spring)
-    
--   Java (CDI)
-    
+**Java (Spring)**
 
 ```java
 @Configuration
@@ -202,6 +203,8 @@ public static class MyConfig extends SingleRouteCamelConfiguration {
     }
 }
 ```
+
+**Java (CDI)**
 
 ```java
 class MyBean extends RouteBuilder {
@@ -247,7 +250,9 @@ All Metrics specific headers are removed from the message once Metrics endpoint 
 
 ### Metrics type counter
 
-metrics:counter:metricname\[?options\]
+```
+metrics:counter:metricname[?options]
+```
 
 #### Options
 
@@ -308,7 +313,9 @@ from("direct:in")
 
 ### Metric type histogram
 
-metrics:histogram:metricname\[?options\]
+```
+metrics:histogram:metricname[?options]
+```
 
 #### Options
 
@@ -352,7 +359,9 @@ from("direct:in")
 
 ### Metric type meter
 
-metrics:meter:metricname\[?options\]
+```
+metrics:meter:metricname[?options]
+```
 
 #### Options
 
@@ -396,7 +405,9 @@ from("direct:in")
 
 ### Metrics type timer
 
-metrics:timer:metricname\[?options\]
+```
+metrics:timer:metricname[?options]
+```
 
 #### Options
 
@@ -436,7 +447,9 @@ from("direct:in")
 
 ### Metric type gauge
 
-metrics:gauge:metricname\[?options\]
+```
+metrics:gauge:metricname[?options]
+```
 
 #### Options
 
@@ -496,8 +509,7 @@ The `MetricsRoutePolicyFactory` and `MetricsRoutePolicy` supports the following 
   
 | Name | Default | Description |
 | --- | --- | --- |
-| useJmx | false | Whether to report fine-grained statistics to JMX by using the `com.codahale.metrics.JmxReporter`.  
-Notice that if JMX is enabled on CamelContext then a `MetricsRegistryService` mbean is enlisted under the services type in the JMX tree. That mbean has a single operation to output the statistics using json. Setting `useJmx` to true is only needed if you want fine-grained mbeans per statistics type. |
+| useJmx | false | Whether to report fine-grained statistics to JMX by using the `com.codahale.metrics.JmxReporter`. Notice that if JMX is enabled on CamelContext then a `MetricsRegistryService` mbean is enlisted under the services type in the JMX tree. That mbean has a single operation to output the statistics using json. Setting `useJmx` to true is only needed if you want fine-grained mbeans per statistics type. |
 | jmxDomain | org.apache.camel.metrics | The JMX domain name |
 | prettyPrint | false | Whether to use pretty print when outputting statistics in json format |
 | metricsRegistry |  | Allow using a shared `com.codahale.metrics.MetricRegistry`. If none is provided, then Camel will create a shared instance used by the CamelContext. |
@@ -537,8 +549,7 @@ The following options are supported on the factory:
   
 | Name | Default | Description |
 | --- | --- | --- |
-| useJmx | false | Whether to report fine-grained statistics to JMX by using the `com.codahale.metrics.JmxReporter`.  
-Notice that if JMX is enabled on CamelContext then a `MetricsRegistryService` mbean is enlisted under the services type in the JMX tree. That mbean has a single operation to output the statistics using json. Setting `useJmx` to true is only needed if you want fine-grained mbeans per statistics type. |
+| useJmx | false | Whether to report fine-grained statistics to JMX by using the `com.codahale.metrics.JmxReporter`. Notice that if JMX is enabled on CamelContext then a `MetricsRegistryService` mbean is enlisted under the services type in the JMX tree. That mbean has a single operation to output the statistics using json. Setting `useJmx` to true is only needed if you want fine-grained mbeans per statistics type. |
 | jmxDomain | org.apache.camel.metrics | The JMX domain name |
 | prettyPrint | false | Whether to use pretty print when outputting statistics in json format |
 | metricsRegistry |  | Allow using a shared `com.codahale.metrics.MetricRegistry`. If none is provided, then Camel will create a shared instance used by the CamelContext. |

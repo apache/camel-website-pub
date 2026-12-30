@@ -9,16 +9,15 @@ Camel’s tracer is used for logging message details during routing, where you c
 
 The logging tracing is easily enabled by setting a single flag.
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 You enable tracing on the `CamelContext`:
 
 ```java
 context.setTracing(true);
 ```
+
+**Application Properties**
 
 For example when using Spring Boot or Quarkus
 
@@ -35,14 +34,13 @@ By default, Camel optimizes and opt-out tracing. Therefore, you would either hav
 
 To set tracing in standby mode you can do:
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 ```java
 context.setTracingStandby(true);
 ```
+
+**Application Properties**
 
 For example when using Spring Boot or Quarkus
 
@@ -82,14 +80,13 @@ This output is assembled using the following default format:
 
 The default format can be customized using, for example to use wider columns:
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 ```java
 context.setTracingLoggingFormat("%-4.4s [%-30.30s] [%-50.50s]");
 ```
+
+**Application Properties**
 
 ```properties
 camel.main.tracing-logging-format = %-4.4s [%-30.30s] [%-50.50s]
@@ -107,16 +104,15 @@ You will see this in the log as:
 01234567890123456789... [Body clipped after 20 chars, total length is 1000]
 ```
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 In Java you can set the maximum length as a global option.
 
 ```java
 context.getGlobalOptions().put(Exchange.LOG_DEBUG_BODY_MAX_CHARS, "500");
 ```
+
+**Application Properties**
 
 You can also set the limit in `application.properties`.
 

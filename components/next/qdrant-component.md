@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-qdrant:collection\[?options\]
+```
+qdrant:collection[?options]
+```
 
 Where **collection** represents a named set of points (vectors with a payload) defined in your database.
 
@@ -35,10 +37,7 @@ In the route below, we use the Qdrant component to create a collection named _my
 
 #### Create Collection
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
@@ -51,6 +50,8 @@ from("direct:in")
                 .setDistance(Collections.Distance.Cosine).build())
     .to("qdrant:myCollection");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -78,10 +79,7 @@ from("direct:in")
 
 In the route below, we use the Qdrant component to delete a collection named _myCollection_:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
@@ -89,6 +87,8 @@ from("direct:in")
         .constant(QdrantAction.DELETE_COLLECTION)
     .to("qdrant:myCollection");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -108,10 +108,7 @@ from("direct:in")
 
 In the route below, we use the qdrant component to get information about the collection named `myCollection`:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
@@ -120,6 +117,8 @@ from("direct:in")
     .to("qdrant:myCollection")
     .process(this::process);
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -145,10 +144,7 @@ If there is a collection, you will receive a reply of type `Collections.Collecti
 
 In the route below we use the qdrant component to perform insert + updates (upsert) on points in the collection named _myCollection_:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
@@ -165,6 +161,8 @@ from("direct:in")
                 .build())
     .to("qdrant:myCollection");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -194,10 +192,7 @@ from("direct:in")
 
 In the route below, we use the Qdrant component to retrieve information of a single point by id from the collection named _myCollection_:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
@@ -207,6 +202,8 @@ from("direct:in")
         .constant(PointIdFactory.id(8))
     .to("qdrant:myCollection");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -230,10 +227,7 @@ from("direct:in")
 
 In the route below, we use the qdrant component to delete points from the collection named `myCollection` according to a criteria:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
@@ -243,6 +237,8 @@ from("direct:in")
         .constant(ConditionFactory.matchKeyword("foo", "hello"))
     .to("qdrant:myCollection");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -272,7 +268,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Qdrant endpoint is configured using URI syntax:
 
+```
 qdrant:collection
+```
 
 With the following _path_ and _query_ parameters:
 

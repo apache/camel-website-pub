@@ -16,15 +16,14 @@ Another alternative is to bridge systems using [Change Data Capture](change-data
 
 A basic bridge between two messaging systems (such as WebsphereMQ and [JMS](../jms-component.md) broker) can be done with a single Camel route:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("mq:queue:foo")
   .to("jms:queue:foo")
 ```
+
+**XML**
 
 ```xml
 <route>

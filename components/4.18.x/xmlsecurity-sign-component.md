@@ -108,7 +108,9 @@ The XML Security Sign component supports 30 options, which are listed below.
 
 The XML Security Sign endpoint is configured using URI syntax:
 
+```
 xmlsecurity-sign:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -267,8 +269,10 @@ In the **enveloping XML signature** case, the supported generated XML signature 
 
 The camel component consists of two endpoints which have the following URI format:
 
-xmlsecurity-sign:name\[?options\]
-xmlsecurity-verify:name\[?options\]
+```
+xmlsecurity-sign:name[?options]
+xmlsecurity-verify:name[?options]
+```
 
 -   With the signer endpoint, you can generate a XML signature for the body of the in-message which can be either a XML document or a plain text. The enveloped, enveloping, or detached (as of 12.14) XML signature(s) will be set to the body of the out-message.
     

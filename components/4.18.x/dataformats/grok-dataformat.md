@@ -44,10 +44,7 @@ This component comes with preregistered patterns, which are based on Logstash pa
 
 Camel Grok DataFormat supports plugable patterns, which are auto loaded from Camel Registry. You can register patterns with Java DSL and Spring DSL:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 public class MyRouteBuilder extends RouteBuilder {
@@ -62,6 +59,8 @@ public class MyRouteBuilder extends RouteBuilder {
     }
 }
 ```
+
+**Spring XML**
 
 ```xml
 <beans>

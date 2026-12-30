@@ -23,9 +23,11 @@ For Spring Boot and Quarkus the skill compiles every target module from the proj
 
 On failure the skill classifies the error with the shipped taxonomy and applies the fix that taxonomy entry owns, then retries, up to 15 compile attempts or 6 Camel Main startup attempts. A fix that leaves the same error in place short-circuits to the promotion rules below instead of consuming the budget. An unclassified error is escalated with a bounded diagnostic rather than guessed at.
 
+```
 Build attempt 1: FAIL  -> missing dependency, added the runtime's Kafka artifact
 Build attempt 2: FAIL  -> version conflict, aligned the platform BOM
 Build attempt 3: PASS
+```
 
 ## Phase 2: tests
 
@@ -52,6 +54,7 @@ Promotion has two tiers. After one failed fix, the skill checks the catalog for 
 
 ## Phase 3: report
 
+```
 VERIFICATION REPORT
 Runtime:          Spring Boot
 Maven:            ./mvnw (wrapper)
@@ -60,10 +63,11 @@ Phase 1 - Build / Startup Smoke:  PASS (1 fix)
 Phase 2 - Test:   PASS: 8/8 tests passed
 
 Fixes applied:
-  1. \[Build\] Added the verified runtime dependency required by a migrated route
+  1. [Build] Added the verified runtime dependency required by a migrated route
 
 Skipped checks:
   (none)
+```
 
 A failed phase adds its last error as a bounded diagnostic with its classification, the fix attempted and the escalation. Each iteration is also appended to `.camel-kit/verify-log.md` with its findings, classified as critical (build fails, route does not start, data loss risk), warning (route starts but behaves incorrectly) or info.
 

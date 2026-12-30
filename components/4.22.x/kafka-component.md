@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-kafka:topic\[?options\]
+```
+kafka:topic[?options]
+```
 
 ## Configuring Options
 
@@ -339,7 +341,9 @@ Enum values:
 
 The Kafka endpoint is configured using URI syntax:
 
+```
 kafka:topic
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -757,12 +761,7 @@ _XML: registering the bean_
 </bean>
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:performInsert")
@@ -770,6 +769,8 @@ from("direct:performInsert")
         .to("sql:INSERT INTO ...")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -780,6 +781,8 @@ from("direct:performInsert")
   </idempotentConsumer>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -940,16 +943,15 @@ An exception is thrown if no previous offset is found. Use this to detect accide
 
 **(Kafka 4.0+)** The consumer starts at the first offset with a timestamp at or after `now - duration`. For example, `by_duration:PT1H` starts one hour back and `by_duration:P1D` starts one day back. Like the other values, this only takes effect when the group has no committed offset.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // New consumer group starting 1 hour back (only on first run)
 from("kafka:orders?brokers=localhost:9092&groupId=reporting&autoOffsetReset=by_duration:PT1H")
     .log("Order received: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -998,17 +1000,14 @@ When consuming messages from Kafka, headers will be propagated to camel exchange
 
 Since kafka headers allow only `byte[]` values, in order camel exchange header to be propagated its value should be serialized to `bytes[]`, otherwise header will be skipped. The following header value types are supported: `String`, `Integer`, `Long`, `Double`, `Boolean`, `byte[]`. Note: all headers propagated **from** kafka **to** camel exchange will contain `byte[]` value by default. To override default functionality, these uri parameters can be set: `headerDeserializer` for `from` route and `headerSerializer` for `to` route. For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my_topic?headerDeserializer=#myDeserializer")
     .to("kafka:my_topic?headerSerializer=#mySerializer");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1016,6 +1015,8 @@ from("kafka:my_topic?headerDeserializer=#myDeserializer")
   <to uri="kafka:my_topic?headerSerializer=#mySerializer"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1032,17 +1033,14 @@ from("kafka:my_topic?headerDeserializer=#myDeserializer")
 
 By default, all headers are being filtered by `KafkaHeaderFilterStrategy`. Strategy filters out headers which start with `Camel` or `org.apache.camel` prefixes. Default strategy can be overridden by using `headerFilterStrategy` uri parameter in both `to` and `from` routes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my_topic?headerFilterStrategy=#myStrategy")
     .to("kafka:my_topic?headerFilterStrategy=#myStrategy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1050,6 +1048,8 @@ from("kafka:my_topic?headerFilterStrategy=#myStrategy")
   <to uri="kafka:my_topic?headerFilterStrategy=#myStrategy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1070,17 +1070,14 @@ from("kafka:my_topic?headerFilterStrategy=#myStrategy")
 
 You need to add `transactionalId=<tx-id>` or `transacted=true` to enable kafka transaction with the producer.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:transaction")
 .to("kafka:my_topic?transacted=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1088,6 +1085,8 @@ from("direct:transaction")
   <to uri="kafka:my_topic?transacted=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1150,17 +1149,14 @@ The following authentication types are supported:
 
 **SCRAM Authentication Example**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my-topic?brokers=localhost:9092&saslAuthType=SCRAM_SHA_512&saslUsername=myuser&saslPassword=mypassword")
     .to("log:received");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1168,6 +1164,8 @@ from("kafka:my-topic?brokers=localhost:9092&saslAuthType=SCRAM_SHA_512&saslUsern
   <to uri="log:received"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1193,17 +1191,14 @@ camel.component.kafka.sasl-password=mypassword
 
 **OAuth Authentication Example**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my-topic?brokers=localhost:9092&saslAuthType=OAUTH&oauthClientId=my-client&oauthClientSecret=my-secret&oauthTokenEndpointUri=https://auth.example.com/oauth/token")
     .to("log:received");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1211,6 +1206,8 @@ from("kafka:my-topic?brokers=localhost:9092&saslAuthType=OAUTH&oauthClientId=my-
   <to uri="log:received"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1231,17 +1228,14 @@ from("kafka:my-topic?brokers=localhost:9092&saslAuthType=OAUTH&oauthClientId=my-
 
 When using AWS MSK with IAM authentication, ensure the `aws-msk-iam-auth` library is on the classpath:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my-topic?brokers=b-1.mycluster.kafka.us-east-1.amazonaws.com:9098&saslAuthType=AWS_MSK_IAM")
     .to("log:received");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1249,6 +1243,8 @@ from("kafka:my-topic?brokers=b-1.mycluster.kafka.us-east-1.amazonaws.com:9098&sa
   <to uri="log:received"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1421,12 +1417,7 @@ The behavior is consistent with streaming mode, ensuring that error handling pat
 
 Example with automatic commits:
 
--   Java DSL
-    
--   YAML
-    
--   Processor Implementation
-    
+**Java DSL**
 
 ```java
 from("kafka:topic?groupId=myGroup&pollTimeoutMs=1000&batching=true&maxPollRecords=10&breakOnFirstError=true&autoCommitEnable=true")
@@ -1438,6 +1429,8 @@ from("kafka:topic?groupId=myGroup&pollTimeoutMs=1000&batching=true&maxPollRecord
         }
     }).to("mock:result");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1456,6 +1449,8 @@ from("kafka:topic?groupId=myGroup&pollTimeoutMs=1000&batching=true&maxPollRecord
       - to:
           uri: mock:result
 ```
+
+**Processor Implementation**
 
 ```java
 @Component("batchProcessor")
@@ -1495,12 +1490,7 @@ public class BatchProcessor implements Processor {
 
 Example with manual commits:
 
--   Java DSL
-    
--   YAML
-    
--   Processor Implementations
-    
+**Java DSL**
 
 ```java
 // Error handler that performs manual commit before reconnection
@@ -1530,6 +1520,8 @@ from("kafka:topic?groupId=myGroup&batching=true&breakOnFirstError=true&autoCommi
     .to("mock:result");
 ```
 
+**YAML**
+
 ```yaml
 - route:
     on-exception:
@@ -1554,6 +1546,8 @@ from("kafka:topic?groupId=myGroup&batching=true&breakOnFirstError=true&autoCommi
       - to:
           uri: mock:result
 ```
+
+**Processor Implementations**
 
 ```java
 @Component("batchProcessorManual")
@@ -1714,17 +1708,14 @@ Due to the inherent complexity of each possible system and endpoint, it may not 
 
 To utilize this solution, you need to modify the route URI on the consumer end of the pipeline by including the `headerDeserializer` option. For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:topic?headerDeserializer=#class:org.apache.camel.component.kafka.consumer.support.interop.JMSDeserializer")
     .to("direct:process");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1732,6 +1723,8 @@ from("kafka:topic?headerDeserializer=#class:org.apache.camel.component.kafka.con
   <to uri="direct:process"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1748,18 +1741,15 @@ from("kafka:topic?headerDeserializer=#class:org.apache.camel.component.kafka.con
 
 If the producer is performing too slowly for your needs, you may want to aggregate the exchanges before sending.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .aggregate(constant(true), new GroupedExchangeAggregationStrategy())
     .to("kafka:my-topic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1772,6 +1762,8 @@ from("direct:start")
   </aggregate>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1806,12 +1798,7 @@ The reason for this is related to how the producer handles the two different cas
 
 Here is the minimal route you need to read messages from Kafka.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:test?brokers=localhost:9092")
@@ -1821,6 +1808,8 @@ from("kafka:test?brokers=localhost:9092")
     .log("    with the offset ${headers[CamelKafkaOffset]}")
     .log("    with the key ${headers[CamelKafkaKey]}")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1832,6 +1821,8 @@ from("kafka:test?brokers=localhost:9092")
   <log message="    with the key ${headers[CamelKafkaKey]}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1849,12 +1840,7 @@ from("kafka:test?brokers=localhost:9092")
 
 If you need to consume messages from multiple topics, you can use a comma separated list of topic names.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:test,test1,test2?brokers=localhost:9092")
@@ -1864,6 +1850,8 @@ from("kafka:test,test1,test2?brokers=localhost:9092")
     .log("    with the offset ${headers[CamelKafkaOffset]}")
     .log("    with the key ${headers[CamelKafkaKey]}")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1875,6 +1863,8 @@ from("kafka:test,test1,test2?brokers=localhost:9092")
   <log message="    with the key ${headers[CamelKafkaKey]}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1892,12 +1882,7 @@ from("kafka:test,test1,test2?brokers=localhost:9092")
 
 It’s also possible to subscribe to multiple topics giving a pattern as the topic name and using the `topicIsPattern` option.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:test.*?brokers=localhost:9092&topicIsPattern=true")
@@ -1907,6 +1892,8 @@ from("kafka:test.*?brokers=localhost:9092&topicIsPattern=true")
     .log("    with the offset ${headers[CamelKafkaOffset]}")
     .log("    with the key ${headers[CamelKafkaKey]}")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1918,6 +1905,8 @@ from("kafka:test.*?brokers=localhost:9092&topicIsPattern=true")
   <log message="    with the key ${headers[CamelKafkaKey]}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1949,17 +1938,14 @@ Registry registry = createCamelRegistry();
 registry.bind("offsetRepo", repository);
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my-topic?brokers=localhost:9092&groupId=A&autoOffsetReset=earliest&offsetRepository=#offsetRepo")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1967,6 +1953,8 @@ from("kafka:my-topic?brokers=localhost:9092&groupId=A&autoOffsetReset=earliest&o
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1986,12 +1974,7 @@ from("kafka:my-topic?brokers=localhost:9092&groupId=A&autoOffsetReset=earliest&o
 
 Here is the minimal route you need to produce messages to Kafka.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -1999,6 +1982,8 @@ from("direct:start")
     .setHeader("CamelKafkaKey", constant("Camel"))
     .to("kafka:test?brokers=localhost:9092");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -2012,6 +1997,8 @@ from("direct:start")
   <to uri="kafka:test?brokers=localhost:9092"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -2038,17 +2025,14 @@ You have two different ways to configure the SSL communication on the Kafka comp
 
 The first way is through the many SSL endpoint parameters:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my-topic?brokers=localhost:9092&groupId=A&sslKeystoreLocation=/path/to/keystore.jks&sslKeystorePassword=changeit&sslKeyPassword=changeit&securityProtocol=SSL")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -2056,6 +2040,8 @@ from("kafka:my-topic?brokers=localhost:9092&groupId=A&sslKeystoreLocation=/path/
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -2091,17 +2077,14 @@ Registry registry = createCamelRegistry();
 registry.bind("ssl", scp);
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my-topic?brokers=localhost:9092&groupId=A&sslContextParameters=#ssl&securityProtocol=SSL")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -2109,6 +2092,8 @@ from("kafka:my-topic?brokers=localhost:9092&groupId=A&sslContextParameters=#ssl&
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

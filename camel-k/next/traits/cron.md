@@ -15,7 +15,9 @@ The rules for using a Kubernetes CronJob are the following:
     
 -   `cron`, `quartz`: when the cron expression does not contain seconds (or the "seconds" part is set to 0). E.g.
     
-    \`cron:tab?schedule=0/2 \* \* \* ?\` or \`quartz:trigger?cron=0 0/2 \* \* \* ?\`.
+    ```
+    `cron:tab?schedule=0/2 * * * ?` or `quartz:trigger?cron=0 0/2 * * * ?`.
+    ```
     
 
 This trait is available in the following profiles: **Kubernetes, Knative, OpenShift**.

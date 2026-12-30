@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-vertx:address\[?options\]
+```
+vertx:address[?options]
+```
 
 ## Usage
 
@@ -101,7 +103,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Vert.x endpoint is configured using URI syntax:
 
+```
 vertx:address
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -24,18 +24,15 @@ The Convert Body To eip has no exchange properties.
 
 A common use-case is for converting the message body to a `String`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .convertBodyTo(String.class)
   .log("The file content: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -44,6 +41,8 @@ from("file:inbox")
   <log message="The file content: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:

@@ -8,7 +8,9 @@ The Browse component provides a simple BrowsableEndpoint which can be useful for
 
 ## URI format
 
-browse:someId\[?options\]
+```
+browse:someId[?options]
+```
 
 Where _someId_ can be any string to uniquely identify the endpoint.
 
@@ -16,16 +18,13 @@ Where _someId_ can be any string to uniquely identify the endpoint.
 
 In the route below, we insert a `browse:` component to be able to browse the Exchanges that are passing through:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:order.in").to("browse:orderReceived").to("bean:processOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -34,6 +33,8 @@ from("activemq:order.in").to("browse:orderReceived").to("bean:processOrder");
   <to uri="bean:processOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -80,7 +81,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Browse endpoint is configured using URI syntax:
 
+```
 browse:name
+```
 
 With the following _path_ and _query_ parameters:
 

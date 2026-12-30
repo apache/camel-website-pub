@@ -86,18 +86,15 @@ The Java type of a variable value determines the XQuery type it is passed as:
 
 ## Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("queue:foo")
   .filter().xquery("//foo")
   .to("queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -108,6 +105,8 @@ from("queue:foo")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -125,17 +124,14 @@ from("queue:foo")
 
 You can also use functions inside your query, in which case you need an explicit type conversion, or you will get an `org.w3c.dom.DOMException: HIERARCHY_REQUEST_ERR`). You need to pass in the expected output type of the function. For example, the concat function returns a `String` which is done as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .recipientList().xquery("concat('mock:foo.', /person/@city)", String.class);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -145,6 +141,8 @@ from("direct:start")
   </recipientList>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -162,12 +160,7 @@ from("direct:start")
 
 An XQuery expression that uses a namespace prefix needs the namespace declared. In Java DSL use `org.apache.camel.support.builder.Namespaces`, which is passed to `xquery` as the second parameter. In XML DSL declare the prefix on a root element (`routes` or `route`), and in YAML DSL list the namespaces on the expression:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 Namespaces ns = new Namespaces("c", "http://acme.com/cheese");
@@ -176,6 +169,8 @@ from("direct:start")
   .filter().xquery("/c:person[@name='James']", ns)
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:c="http://acme.com/cheese">
@@ -188,6 +183,8 @@ from("direct:start")
   </route>
 </routes>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -256,12 +253,7 @@ Several namespaces can also be given inline in one string, with the `namespaceMa
 
 Declaring the prefixes on the XML root tag only works when the route itself is written in XML. To share one set of prefix to URI mappings across several expressions, register a `org.apache.camel.support.builder.Namespaces` bean and refer to it with the `namespacesRef` option:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 @BindToRegistry("myNamespaces")
@@ -272,6 +264,8 @@ from("direct:start")
     .filter(expression().xquery("/c:person[@name='James']").namespacesRef("myNamespaces").end())
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <camel xmlns="http://camel.apache.org/schema/xml-io">
@@ -293,6 +287,8 @@ from("direct:start")
 
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -322,17 +318,14 @@ If an expression declares namespaces inline as well, then the inline namespaces 
 
 We can do a message translation using transform or setBody in the route, as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").
    transform().xquery("/people/person");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -342,6 +335,8 @@ from("direct:start").
   </transform>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -356,17 +351,14 @@ from("direct:start").
 
 Notice that xquery will use DOMResult by default, so if we want to grab the value of the person node, using `text()` we need to tell XQuery to use String as the result type, as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .transform().xquery("/people/person/text()", String.class);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -376,6 +368,8 @@ from("direct:start")
   </transform>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -391,18 +385,15 @@ from("direct:start")
 
 If you want to use Camel variables like headers, you have to explicitly declare them in the XQuery expression.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .transform().xquery("declare variable $in.headers.foo external; element item {$in.headers.foo}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -416,6 +407,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

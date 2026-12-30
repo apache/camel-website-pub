@@ -6,17 +6,14 @@
 
 You need to add `transactionalId=<tx-id>` or `transacted=true` to enable Kafka transactions with the producer. The generated ID used by `transacted=true` is based on the endpoint and route IDs; it is not unique across replicas of the same application. For read-process-write exactly-once processing, configure an explicit `transactionalId` that is unique per producer instance and stable across restarts of that instance.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:transaction")
 .to("kafka:my_topic?transacted=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -24,6 +21,8 @@ from("direct:transaction")
   <to uri="kafka:my_topic?transacted=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

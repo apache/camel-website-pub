@@ -106,7 +106,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The MLLP endpoint is configured using URI syntax:
 
+```
 mllp:hostname:port
+```
 
 With the following _path_ and _query_ parameters:
 

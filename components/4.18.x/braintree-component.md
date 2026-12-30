@@ -78,7 +78,9 @@ The Braintree component supports 3 options, which are listed below.
 
 The Braintree endpoint is configured using URI syntax:
 
+```
 braintree:apiName/methodName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -262,7 +264,9 @@ Enum values:
 
 The Braintree endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
+```
 braintree:apiName/methodName
+```
 
 There are 17 API names as listed in the table below:
 

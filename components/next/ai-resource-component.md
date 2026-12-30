@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-ai-resource:resourceName?resourceUri=uri\[&options\]
+```
+ai-resource:resourceName?resourceUri=uri[&options]
+```
 
 Where **resourceName** is the human-readable label shown in resource listings, and **resourceUri** is the address clients use to read the resource. The uri must be unique within each tag, or within the default pool for a resource without tags. For a family of resources, use `uriTemplate` instead of `resourceUri`; the two options are mutually exclusive.
 
@@ -35,12 +37,7 @@ Always give `pollEnrich` an explicit `timeout` - it is a parameter of the EIP, n
 
 ### Textual resource
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ai-resource:app_config"
@@ -51,6 +48,8 @@ from("ai-resource:app_config"
     .pollEnrich("file:config?fileName=app.json&noop=true&idempotent=false", 5000);
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="ai-resource:app_config?resourceUri=camel:///config/app.json&amp;tags=crm&amp;description=Current application configuration&amp;mimeType=application/json"/>
@@ -59,6 +58,8 @@ from("ai-resource:app_config"
   </pollEnrich>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -129,7 +130,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AI Resource endpoint is configured using URI syntax:
 
+```
 ai-resource:resourceName
+```
 
 With the following _path_ and _query_ parameters:
 

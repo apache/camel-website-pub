@@ -12,7 +12,9 @@ You must have a valid IBM Cloud account and an instance of the Watson Text to Sp
 
 ## URI Format
 
-ibm-watson-text-to-speech:label\[?options\]
+```
+ibm-watson-text-to-speech:label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -108,7 +110,9 @@ Enum values:
 
 The IBM Watson Text to Speech endpoint is configured using URI syntax:
 
+```
 ibm-watson-text-to-speech:label
+```
 
 With the following _path_ and _query_ parameters:
 

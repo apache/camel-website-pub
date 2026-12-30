@@ -43,11 +43,15 @@ String endpoint = "google-bigquery://project-id:datasetId[:tableId]?serviceAccou
 
 Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 
-export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
+export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
 
 ## URI Format
 
-google-bigquery://project-id:datasetId\[:tableId\]?\[options\]
+```
+google-bigquery://project-id:datasetId[:tableId]?[options]
+```
 
 ## Configuring Options
 
@@ -111,7 +115,9 @@ The Google BigQuery component supports 5 options, which are listed below.
 
 The Google BigQuery endpoint is configured using URI syntax:
 
+```
 google-bigquery:projectId:datasetId:tableId
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -122,18 +122,15 @@ body.put("bar", 123);
 
 and this route definition:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .marshal().csv()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -144,6 +141,8 @@ from("direct:start")
     <to uri="mock:result" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -158,7 +157,9 @@ from("direct:start")
 
 then it will produce
 
+```
 abc,123
+```
 
 ### Unmarshalling a CSV message into a Java List
 
@@ -176,18 +177,15 @@ Lucky Luke, 120, capturing the Daltons
 
 We can now use the CSV component to unmarshal this file:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:src/test/resources/?fileName=daltons.csv&noop=true")
     .unmarshal().csv()
     .to("mock:daltons");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -198,6 +196,8 @@ from("file:src/test/resources/?fileName=daltons.csv&noop=true")
     <to uri="mock:daltons"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -249,18 +249,15 @@ public void doHandleCsvData(List<List<String>> csvData)
 1.  your route then looks as follows
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///some/path/to/pickup/csvfiles?delete=true&delay=10000")
     .unmarshal().csv()
     .to("bean:myCsvHandler?method=doHandleCsvData");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -270,6 +267,8 @@ from("file:///some/path/to/pickup/csvfiles?delete=true&delay=10000")
   <to uri="bean:myCsvHandler?method=doHandleCsvData"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -301,18 +300,15 @@ body.put("bar", 123);
 
 And this Java route definition:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .marshal(new CsvDataFormat().setDelimiter(&#39;|&#39;))
     .to("mock:result")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -323,6 +319,8 @@ from("direct:start")
   <to uri="mock:result" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -338,7 +336,9 @@ from("direct:start")
 
 Then it will produce:
 
+```
 abc|123
+```
 
 Using autogenColumns, configRef and strategyRef attributes inside XML == DSL
 
@@ -346,12 +346,7 @@ Using autogenColumns, configRef and strategyRef attributes inside XML == DSL
 
 You can customize the CSV Data Format to make use of your own `CSVConfig` and/or `CSVStrategy`. Also note that the default value of the `autogenColumns` option is true. The following example should illustrate this customization.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 CsvDataFormat csv = new CsvDataFormat();
@@ -363,6 +358,8 @@ from("direct:start")
     .convertBodyTo(String.class)
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -392,6 +389,8 @@ from("direct:start")
   <property name="staticField" value="org.apache.commons.csv.CSVStrategy.EXCEL_STRATEGY" />
 </bean>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -426,12 +425,7 @@ from("direct:start")
 
 \*For Camel >= 2.16.5 The instruction for CSV Data format to skip headers or first line is the following. Using the DSL:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 CsvDataFormat csv = new CsvDataFormat();
@@ -442,6 +436,8 @@ from("direct:start")
     .to("bean:myCsvHandler?method=doHandleCsv");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:start" />
@@ -451,6 +447,8 @@ from("direct:start")
   <to uri="bean:myCsvHandler?method=doHandleCsv" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -470,12 +468,7 @@ from("direct:start")
 
 You can instruct the CSV Data Format to skip the first line which contains the CSV headers. Using the Spring/XML DSL:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 CsvDataFormat csv = new CsvDataFormat();
@@ -486,6 +479,8 @@ from("direct:start")
 .to("bean:myCsvHandler?method=doHandleCsv");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:start" />
@@ -495,6 +490,8 @@ from("direct:start")
   <to uri="bean:myCsvHandler?method=doHandleCsv" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -512,12 +509,7 @@ from("direct:start")
 
 ### Unmarshaling with a pipe as delimiter
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 CsvDataFormat csv = new CsvDataFormat();
@@ -541,6 +533,8 @@ from("direct:start")
   .to("bean:myCsvHandler?method=doHandleCsv");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:start" />
@@ -550,6 +544,8 @@ from("direct:start")
   <to uri="bean:myCsvHandler?method=doHandleCsv" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

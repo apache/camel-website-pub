@@ -34,7 +34,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-pubnub:channel\[?options\]
+```
+pubnub:channel[?options]
+```
 
 Where **channel** is the PubNub channel to publish or subscribe to.
 
@@ -129,7 +131,9 @@ Enum values:
 
 The PubNub endpoint is configured using URI syntax:
 
+```
 pubnub:channel
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -254,18 +258,15 @@ from("pubnub:eon-map-geolocation-output?subscribeKey=mysubkey)
 
 The following snippet listens for events on the iot channel. If you can add the option withPresence, you will also receive channel Join, Leave asf events.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("pubnub:iot?subscribeKey=mySubscribeKey")
     .log("${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -274,6 +275,8 @@ from("pubnub:iot?subscribeKey=mySubscribeKey")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -293,18 +296,15 @@ from("pubnub:iot?subscribeKey=mySubscribeKey")
 -   `herenow`: obtain information about the current state of a channel including a list of unique user-ids currently subscribed to the channel and the total occupancy count of the channel:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:control")
     .to("pubnub:myChannel?publishKey=mypublishKey&subscribeKey=mySubscribeKey&operation=herenow")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -313,6 +313,8 @@ from("direct:control")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -332,18 +334,15 @@ from("direct:control")
 -   `wherenow`: obtain information about the current list of channels to which a uuid is subscribed:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:control")
     .to("pubnub:myChannel?publishKey=mypublishKey&subscribeKey=mySubscribeKey&operation=wherenow&uuid=spyonme")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -352,6 +351,8 @@ from("direct:control")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -383,17 +384,14 @@ from("direct:control")
 -   `gethistory`: Fetches historical messages of a channel:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:control")
     .to("pubnub:myChannel?publishKey=mypublishKey&subscribeKey=mySubscribeKey&operation=gethistory");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -401,6 +399,8 @@ from("direct:control")
   <to uri="pubnub:myChannel?publishKey=mypublishKey&amp;subscribeKey=mySubscribeKey&amp;operation=gethistory"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

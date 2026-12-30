@@ -20,7 +20,9 @@ This component is intended for use in Camel route unit and integration tests.
 
 ## URI format
 
-citrus:operation/name\[?options\]
+```
+citrus:operation/name[?options]
+```
 
 Where `operation` is `validate` or `receive`, and `name` is an optional identifier to distinguish multiple Citrus endpoints in the same route.
 
@@ -398,7 +400,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Citrus endpoint is configured using URI syntax:
 
+```
 citrus:operation/name
+```
 
 With the following _path_ and _query_ parameters:
 

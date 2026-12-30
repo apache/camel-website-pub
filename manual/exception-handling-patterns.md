@@ -65,17 +65,14 @@ Using **`onException`** to handle known exceptions is a very powerful feature in
 
 For instance to mark all **`ValidationException`** as being handled we can do this:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(ValidationException.class)
     .handled(true);
 ```
+
+**XML**
 
 ```xml
 <routeConfiguration>
@@ -87,6 +84,8 @@ onException(ValidationException.class)
     </onException>
 </routeConfiguration>
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -312,17 +311,14 @@ The option `continued` allows you to both **`handle`** and **`continue`** routin
 
 For example: to ignore and continue when the **`IDontCareException`** was thrown we can do this:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(IDontCareException.class)
     .continued(true);
 ```
+
+**XML**
 
 ```xml
 <routeConfiguration>
@@ -334,6 +330,8 @@ onException(IDontCareException.class)
     </onException>
 </routeConfiguration>
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -350,12 +348,7 @@ You can maybe compare continued with a having a **`try …​ catch`** block aro
 
 In this route below we want to do special handling of all **`IllegalArgumentException`** as we just want to continue routing.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(IllegalArgumentException.class).continued(true);
@@ -365,6 +358,8 @@ from("direct:start")
   .throwException(new IllegalArgumentException("Forced"))
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <camel>
@@ -384,6 +379,8 @@ from("direct:start")
     </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -417,12 +414,7 @@ The option **`useOriginalMessage`** is used for routing the original input messa
 
 For example: if you have this route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:order:input")
@@ -430,6 +422,8 @@ from("jms:queue:order:input")
     .to("bean:transformOrder")
     .to("bean:handleOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -439,6 +433,8 @@ from("jms:queue:order:input")
     <to uri="bean:handleOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -455,12 +451,7 @@ from("jms:queue:order:input")
 
 The route listen for JMS messages and validates, transforms and handle it. During this the [Exchange](exchange.md) payload is transformed/modified. So in case something goes wrong and we want to move the message to another JMS destination, then we can add an **`onException`**. But when we move the [Exchange](exchange.md) to this destination we do not know in which state the message is in. Did the error happen in before the **`transformOrder`** or after? So to be sure we want to move the original input message we received from `jms:queue:order:input`. So we can do this by enabling the **`useOriginalMessage`** option as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // will use original input message (body and headers)
@@ -474,6 +465,8 @@ from("jms:queue:order:input")
     .to("bean:transformOrder")
     .to("bean:handleOrder");
 ```
+
+**XML**
 
 ```xml
 <camel>
@@ -495,6 +488,8 @@ from("jms:queue:order:input")
     </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -534,12 +529,7 @@ The `useOriginalBody` is similar to `useOriginalMessage` as documented above. Yo
 
 For example: if you have this route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // will use original input body
@@ -554,6 +544,8 @@ from("jms:queue:order:input")
     .to("bean:transformOrder")
     .to("bean:handleOrder");
 ```
+
+**XML**
 
 ```xml
 <camel>
@@ -578,6 +570,8 @@ from("jms:queue:order:input")
     </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - onException:

@@ -48,16 +48,15 @@ You can define as many thread pool profiles as you like. But there must be only 
 
 You can configure the default thread pool profile as shown:
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 ```java
 ThreadPoolProfile profile = camelContext.getExecutorServiceManager().getDefaultThreadPoolProfile();
 profile.setPoolSize(5);
 profile.setMaxPoolSize(10);
 ```
+
+**Application Properties**
 
 You can also configure the thread pools in `application.properties`. The default pool can easily be configured as follows:
 
@@ -71,10 +70,7 @@ camel.threadpool.max-pool-size = 5
 
 Suppose you want to use a custom thread pool profile for a Multicast EIP pattern in a Camel route you can do it using the `executorService` option as shown:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 In Java DSL you can use `ThreadPoolProfileBuilder` to create a profile and then register the profile:
 
@@ -90,6 +86,8 @@ camelContext.getExecutorServiceManager().registerThreadPoolProfile(builder.build
 from("direct:start")
   .multicast().aggregationStrategy("myStrategy").executorService("fooProfile").to("xxx");
 ```
+
+**YAML**
 
 To create a new profile, use the `camel.threadpool.config[profileId]` syntax in `application.properties`:
 
@@ -157,10 +155,7 @@ In the pattern you can use the following placeholders
 -   `#longName#` - The long thread name which can include endpoint parameters etc.
     
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 In Java you set the pattern on the `ExecutorServiceManager` as shown:
 
@@ -168,6 +163,8 @@ In Java you set the pattern on the `ExecutorServiceManager` as shown:
 CamelContext camel = ...
 camel.getExecutorServiceManager().setThreadNamePattern("Riding the thread #counter#")
 ```
+
+**Application Properties**
 
 And with camel-main, Spring Boot or Quarkus you can configure this in the `application.properties|yaml` file:
 

@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ### URI format and paths
 
-sftp://\[username@\]hostname\[:port\]/directoryname\[?options\]
+```
+sftp://[username@]hostname[:port]/directoryname[?options]
+```
 
 The `directoryname` is relative to the directory the user logs in to, usually its home directory. For example, `sftp://admin@host/inbox` uses the `inbox` directory in the home directory of `admin`.
 
@@ -76,17 +78,14 @@ Endpoint-level configurations will override component-level settings. This allow
 
 To enable strict host key checking at the endpoint level, set `strictHostKeyChecking=yes` and provide a known hosts file:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("sftp://host:22/path?username=myuser&password=secret&knownHostsFile=/path/to/known_hosts&strictHostKeyChecking=yes")
     .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -94,6 +93,8 @@ from("sftp://host:22/path?username=myuser&password=secret&knownHostsFile=/path/t
   <to uri="direct:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -111,17 +112,14 @@ from("sftp://host:22/path?username=myuser&password=secret&knownHostsFile=/path/t
 
 Alternatively, load the known hosts from the classpath:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("sftp://host:22/path?username=myuser&privateKeyFile=/path/to/id_rsa&knownHostsUri=classpath:known_hosts&strictHostKeyChecking=yes")
     .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -129,6 +127,8 @@ from("sftp://host:22/path?username=myuser&privateKeyFile=/path/to/id_rsa&knownHo
   <to uri="direct:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -146,17 +146,14 @@ from("sftp://host:22/path?username=myuser&privateKeyFile=/path/to/id_rsa&knownHo
 
 If you do not have a known hosts file, you can create one by connecting to the server using the `ssh` command, which will add the host key to `~/.ssh/known_hosts`. By default, the SFTP component will use this file if `useUserKnownHostsFile=true` (which is the default).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("sftp://host:22/path?username=myuser&privateKeyFile=/path/to/id_rsa&strictHostKeyChecking=yes")
     .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -164,6 +161,8 @@ from("sftp://host:22/path?username=myuser&privateKeyFile=/path/to/id_rsa&strictH
   <to uri="direct:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -203,17 +202,14 @@ Camel supports OpenSSH certificate-based authentication for SFTP connections, wh
 
 To use certificate authentication, provide the certificate file alongside the private key:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("sftp://host:22/path?username=myuser&privateKeyFile=/path/to/user_key&certFile=/path/to/user_key-cert.pub")
     .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -221,6 +217,8 @@ from("sftp://host:22/path?username=myuser&privateKeyFile=/path/to/user_key&certF
   <to uri="direct:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -237,17 +235,14 @@ from("sftp://host:22/path?username=myuser&privateKeyFile=/path/to/user_key&certF
 
 The certificate can also be loaded from a classpath resource using `certUri`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("sftp://host:22/path?username=myuser&privateKeyFile=/path/to/user_key&certUri=classpath:user_key-cert.pub")
     .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -255,6 +250,8 @@ from("sftp://host:22/path?username=myuser&privateKeyFile=/path/to/user_key&certU
   <to uri="direct:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -318,7 +315,9 @@ JSch.setConfig("kex", JSch.getConfig("kex") + ",diffie-hellman-group1-sha1,diffi
 
 Note that the key types and algorithms your server supports may differ than the above example. You can use the following command to inspect your server’s configuration:
 
-ssh -vvv <server\_address>
+```
+ssh -vvv <server_address>
+```
 
 ### Connection errors
 
@@ -398,7 +397,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The SFTP endpoint is configured using URI syntax:
 
+```
 sftp:host:port/directoryName
+```
 
 With the following _path_ and _query_ parameters:
 

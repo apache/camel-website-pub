@@ -12,7 +12,9 @@ You can find more features when using the [Timer](timer-component.md) component,
 
 ## URI format
 
-once:name\[?options\]
+```
+once:name[?options]
+```
 
 Where `name` is a logical name.
 
@@ -77,7 +79,9 @@ The Once component supports the following options which are listed below.
 
 The Once endpoint is configured using URI syntax:
 
+```
 once:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -122,16 +126,13 @@ Enum values:
 
 To set up a route that generates an event every 60 seconds:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("once:foo?body=file:data.json").to("bean:myBean?method=someMethodName");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -139,6 +140,8 @@ from("once:foo?body=file:data.json").to("bean:myBean?method=someMethodName");
   <to uri="bean:myBean?method=someMethodName"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -159,17 +162,14 @@ The above route will trigger once and load the `data.json` from file system and 
 
 You can also specify headers and variables using _multivalue_, where each header is prefixed with `header.<key>`. In the sample below we set 2 headers as follows: `foo=abc` and `bar=123`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("once:tick?body=world&header.foo=abc&header.bar=123")
     .to("bean:myBean");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -177,6 +177,8 @@ from("once:tick?body=world&header.foo=abc&header.bar=123")
   <to uri="bean:myBean"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -231,17 +233,14 @@ This makes it possible to use groovy or simple language for setting the message 
 
 For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("once:tick?body=language:groovy:file:src/test/resources/calc.groovy&variable.amount=123")
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -249,6 +248,8 @@ from("once:tick?body=language:groovy:file:src/test/resources/calc.groovy&variabl
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -287,16 +288,13 @@ And for any other its `String` or the output from executing a language.
 
 By default, the component is fired after 1 seconds when Camel has been fully started. If you want to fire messages in a Camel route as soon as possible, you can use a negative delay:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("once:foo?body=file.data.json&delay=-1").to("bean:myBean?method=someMethodName");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -304,6 +302,8 @@ from("once:foo?body=file.data.json&delay=-1").to("bean:myBean?method=someMethodN
   <to uri="bean:myBean?method=someMethodName"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

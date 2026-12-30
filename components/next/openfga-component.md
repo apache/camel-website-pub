@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their `pom.xml`.
 
 ## URI Format
 
-openfga:operation\[?options\]
+```
+openfga:operation[?options]
+```
 
 Where `operation` is one of `check`, `batchCheck`, `listObjects`, `streamedListObjects`, `listRelations`, `listUsers`, `readTuples`, `readChanges`, `expand`, `writeTuples`, `deleteTuples` or `write`.
 
@@ -33,10 +35,7 @@ Where `operation` is one of `check`, `batchCheck`, `listObjects`, `streamedListO
 
 `user`, `object` and `relation` are evaluated as [Simple](languages/simple-language.md) expressions against each Exchange, so a literal is used as written and an expression resolves per message:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 to("openfga:check"
@@ -45,6 +44,8 @@ to("openfga:check"
         + "&user=user:${exchangeProperty.CamelKeycloakTokenSubject}"
         + "&object=document:${header.documentId}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -79,10 +80,7 @@ The component evaluates these itself, per Exchange, so a plain `to()` is enough 
 
 The `check` operation records the verdict in the `CamelOpenFgaAllowed` header and leaves the message body untouched, so the route decides what to do with it:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/documents")
@@ -95,6 +93,8 @@ from("platform-http:/documents")
             .otherwise()
                 .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(403));
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -130,10 +130,7 @@ from("platform-http:/documents")
 
 `OpenFgaSecurityPolicy` is an `AuthorizationPolicy`, so the check guards a section of the route and a denial throws `CamelAuthorizationException` for the usual `onException` machinery to handle:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 OpenFgaSecurityPolicy policy = new OpenFgaSecurityPolicy();
@@ -148,6 +145,8 @@ from("platform-http:/documents")
         .policy(policy)
         .to("direct:updateDocument");
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -204,16 +203,15 @@ The bounded wait accounts for the number of HTTP-request waves in the selected m
 
 `listObjects` answers the same question from the other end — ask OpenFGA which objects the subject can reach, rather than filtering a list you already have:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 to("openfga:listObjects?storeId={{fga.store}}&relation=reader"
    + "&user=user:${exchangeProperty.CamelKeycloakTokenSubject}&type=document");
 // body becomes [document:budget, document:roadmap]
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -238,10 +236,7 @@ to("openfga:listObjects?storeId={{fga.store}}&relation=reader"
 
 Use a streaming splitter to process each object incrementally:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:enumerate")
@@ -252,6 +247,8 @@ from("direct:enumerate")
         .to("direct:processObject")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -286,10 +283,7 @@ The operation preserves `authorizationModelId`, `consistency`, `conditionContext
 
 A route that creates a resource usually has to grant access to it too. `writeTuples` takes its tuple from the endpoint’s `user`/`relation`/`object` when they are configured, and from the body only when none of them is — the configured tuple is the shape that reads best right after a resource was created:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createDocument")
@@ -298,6 +292,8 @@ from("direct:createDocument")
             + "&user=user:${exchangeProperty.CamelKeycloakTokenSubject}&relation=owner"
             + "&object=document:${header.documentId}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -418,10 +414,7 @@ No check is registered for an injected `openFgaClient`, which can point anywhere
 
 `contextualTuples` hands OpenFGA relationships that are true for one request and never stored — a group membership that lives in the token rather than in the graph, or a fact about the request such as which network it arrived on. It takes semicolon-separated `user,relation,object` triples, each part a Simple expression:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // both the subject and the team come from exchange properties the route's own token-validating step set.
@@ -433,6 +426,8 @@ to("openfga:check?storeId={{fga.store}}&relation=reader"
    + "&contextualTuples=user:${exchangeProperty.CamelKeycloakTokenSubject},member,"
    + "team:${exchangeProperty.tokenTeam}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -462,10 +457,7 @@ It applies to `check`, `batchCheck`, `listObjects`, `streamedListObjects`, `list
 
 YAML, like a properties file, hands every value over as a string, the entries of a map included. OpenFGA converts a string for an `int`, `uint`, `double`, `duration`, `timestamp` or `ipaddress` parameter, so those can be written as they are, but it rejects one for a `bool` parameter: give that as `#valueAs(boolean):true`. A `list` or `map` parameter cannot be written inline at all; declare it as a bean of its own and refer to it with `#bean:`:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 Map<String, Object> networkContext = Map.of(
@@ -478,6 +470,8 @@ from("direct:checkFromTrustedNetwork")
         + "&user=user:${exchangeProperty.CamelKeycloakTokenSubject}"
         + "&object=document:${header.documentId}&conditionContext=#networkContext");
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -542,16 +536,15 @@ Contextual tuples supplied by the **message** are deliberately not supported. If
 
 `readTuples` answers "what access exists", as opposed to ``check’s "may this subject do this". Here `user``, `relation` and `object` are a **filter** rather than a subject, and the body comes back as a list of maps keyed `user`, `relation`, `object` and `timestamp`, plus a `condition` map of `name` and `context` when the stored tuple has one — deliberately the keys `writeTuples` and `deleteTuples` accept, so a route can revoke what it just read, or re-grant it with its condition intact, without reshaping anything:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:revokeEverythingBobHas")
         .to("openfga:readTuples?storeId={{fga.store}}&object=document:&user=user:bob")
         .to("openfga:deleteTuples?storeId={{fga.store}}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -598,10 +591,7 @@ Only `readChanges` supports consumption. It polls one bounded page per scheduled
 
 Register an application-provided `org.apache.camel.spi.StateRepository<String, String>` as `changeCheckpoints`. A repository that is a Camel service, such as `FileStateRepository`, is started by the consumer when the application has not started it, and stopped again when the route stops; a repository the application started stays under the application’s control. A repository that several routes share, each with its own `checkpointKey`, should be started and stopped by the application: otherwise the first route to start owns it and stops it with that route, and a stopped `FileStateRepository` answers `null` to the other routes, which then start again from `startTime` or the beginning:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("openfga:readChanges?storeId={{fga.store}}&type=document"
@@ -611,6 +601,8 @@ from("openfga:readChanges?storeId={{fga.store}}&type=document"
         .to("direct:applyChange")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -672,10 +664,7 @@ The `readChanges` producer remains available for manual polling. Its caller owns
 
 Guarding an HTTP endpoint, with the identity coming from an authentication step earlier in the route:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/orders/{orderId}")
@@ -687,6 +676,8 @@ from("platform-http:/orders/{orderId}")
         .filter(header("CamelOpenFgaAllowed").isEqualTo(true))
             .to("direct:serveOrder");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -744,7 +735,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The OpenFGA endpoint is configured using URI syntax:
 
+```
 openfga:operation
+```
 
 With the following _path_ and _query_ parameters:
 

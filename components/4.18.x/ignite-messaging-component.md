@@ -69,7 +69,9 @@ The Ignite Messaging component supports 6 options, which are listed below.
 
 The Ignite Messaging endpoint is configured using URI syntax:
 
+```
 ignite-messaging:topic
+```
 
 With the following _path_ and _query_ parameters:
 

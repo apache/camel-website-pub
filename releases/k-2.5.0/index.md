@@ -22,9 +22,11 @@ This version supports Java 17.
 
 Release is tagged with `v2.5.0` in the Git, to fetch it use:
 
+```
 git clone https://github.com/apache/camel-k.git
 cd camel-k
 git checkout v2.5.0
+```
 
 ## Resolved issues
 

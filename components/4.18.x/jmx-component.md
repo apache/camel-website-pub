@@ -70,7 +70,9 @@ The JMX component supports 2 options, which are listed below.
 
 The JMX endpoint is configured using URI syntax:
 
+```
 jmx:serverURL
+```
 
 With the following _path_ and _query_ parameters:
 

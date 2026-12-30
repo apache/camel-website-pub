@@ -147,18 +147,15 @@ body.put("bar", 123);
 
 and this route definition:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .marshal().csv()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -169,6 +166,8 @@ from("direct:start")
     <to uri="mock:result" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -183,7 +182,9 @@ from("direct:start")
 
 then it will produce
 
+```
 abc,123
+```
 
 ### Unmarshalling a CSV message into a Java List
 
@@ -201,18 +202,15 @@ Lucky Luke, 120, capturing the Daltons
 
 We can now use the CSV component to unmarshal this file:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:src/test/resources/?fileName=daltons.csv&noop=true")
     .unmarshal().csv()
     .to("mock:daltons");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -223,6 +221,8 @@ from("file:src/test/resources/?fileName=daltons.csv&noop=true")
     <to uri="mock:daltons"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -267,12 +267,7 @@ Every row is written with all the columns seen so far, so the output grows with 
 
 Set `headerFromMapKeys` to write a header line with the keys of the first Map when no `header` is configured, such as when turning JSON rows into CSV:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 CsvDataFormat csv = new CsvDataFormat();
@@ -283,6 +278,8 @@ from("direct:start")
     .marshal(csv)
     .to("file:out?fileName=rows.csv");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -296,6 +293,8 @@ from("direct:start")
     <to uri="file:out?fileName=rows.csv"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -315,9 +314,11 @@ from("direct:start")
 
 The JSON `[{"id": 1, "name": "Alice"}, {"id": 2, "name": "Bob"}]` is then written as:
 
+```
 id,name
 1,Alice
 2,Bob
+```
 
 The keys of the first Map are the columns of all the rows, as if they were given with `header`: a row without one of these keys gets an empty field, and a key that only later rows have is not written. A body whose first row is not a Map (such as a List of Lists) gets no header line, and `skipHeaderRecord` leaves the header line out.
 
@@ -349,9 +350,11 @@ from("direct:orders")
 
 Two exchanges, with the rows `{id=1, name=Alice}` and `{id=2, name=Bob}`, then give:
 
+```
 id,name
 1,Alice
 2,Bob
+```
 
 The check and the write are two steps, so use this when one exchange at a time writes to the file.
 
@@ -374,18 +377,15 @@ public void doHandleCsvData(List<List<String>> csvData)
 1.  your route then looks as follows
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///some/path/to/pickup/csvfiles?delete=true&delay=10000")
     .unmarshal().csv()
     .to("bean:myCsvHandler?method=doHandleCsvData");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -395,6 +395,8 @@ from("file:///some/path/to/pickup/csvfiles?delete=true&delay=10000")
   <to uri="bean:myCsvHandler?method=doHandleCsvData"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -426,18 +428,15 @@ body.put("bar", 123);
 
 And this Java route definition:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .marshal(new CsvDataFormat().setDelimiter('|'))
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -448,6 +447,8 @@ from("direct:start")
   <to uri="mock:result" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -463,7 +464,9 @@ from("direct:start")
 
 Then it will produce:
 
+```
 abc|123
+```
 
 ### Collecting header record
 
@@ -484,12 +487,7 @@ from("direct:start")
 
 To skip the header record, set the `skipHeaderRecord` option:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 CsvDataFormat csv = new CsvDataFormat();
@@ -500,6 +498,8 @@ from("direct:start")
     .to("bean:myCsvHandler?method=doHandleCsv");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:start" />
@@ -509,6 +509,8 @@ from("direct:start")
   <to uri="bean:myCsvHandler?method=doHandleCsv" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -526,12 +528,7 @@ from("direct:start")
 
 ### Unmarshaling with a pipe as delimiter
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 CsvDataFormat csv = new CsvDataFormat();
@@ -542,6 +539,8 @@ from("direct:start")
   .to("bean:myCsvHandler?method=doHandleCsv");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:start" />
@@ -551,6 +550,8 @@ from("direct:start")
   <to uri="bean:myCsvHandler?method=doHandleCsv" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -580,12 +581,7 @@ id,item,qty
 
 and this route definition:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 CsvDataFormat csv = new CsvDataFormat();
@@ -597,6 +593,8 @@ from("file:inbox")
         .log("${body[item]}: ${body[qty]}")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -610,6 +608,8 @@ from("file:inbox")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -658,9 +658,11 @@ from("file:inbox")
 
 With the CSV of the previous example, the file written to `outbox` is:
 
+```
 id,item,qty
 1,apple,6
 2,pear,10
+```
 
 ### Reading large files
 
@@ -668,12 +670,7 @@ By default, unmarshal reads all the rows into one `List`, so the whole file is i
 
 `lazyLoad` works together with `useMaps` and `useOrderedMaps`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 CsvDataFormat csv = new CsvDataFormat();
@@ -687,6 +684,8 @@ from("file:inbox")
     .end();
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="file:inbox"/>
@@ -699,6 +698,8 @@ from("file:inbox")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -8,7 +8,9 @@ The LangChain4j embeddings component provides support for compute embeddings usi
 
 ## URI format
 
-langchain4j-embeddings:embeddingId\[?options\]
+```
+langchain4j-embeddings:embeddingId[?options]
+```
 
 Where **embeddingId** can be any string to uniquely identify the endpoint
 
@@ -73,7 +75,9 @@ The LangChain4j Embeddings component supports the following options which are li
 
 The LangChain4j Embeddings endpoint is configured using URI syntax:
 
+```
 langchain4j-embeddings:embeddingId
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -173,17 +177,14 @@ langchain4j:
 
 The `EmbeddingModel` bean will be automatically configured and available in the Spring context. Use it in your Camel routes:
 
--   Java
-    
--   YAML
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:embeddings")
     .to("langchain4j-embeddings:test?embeddingModel=#embeddingModel");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -195,6 +196,8 @@ from("direct:embeddings")
           parameters:
             embeddingModel: "#embeddingModel"
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -250,15 +253,14 @@ context.getRegistry().bind("myEmbeddingModel", embeddingModel);
 
 Use the model in the Camel LangChain4j Embeddings Producer:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:embeddings")
     .to("langchain4j-embeddings:test?embeddingModel=#myEmbeddingModel");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -279,10 +281,7 @@ The LangChain4j Embeddings component works seamlessly with vector databases for 
 
 This example shows how to embed text and store it in Qdrant vector database:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:store")
@@ -292,6 +291,8 @@ from("direct:store")
     .transformDataType(new DataType("qdrant:embeddings"))
     .to("qdrant:myCollection");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -316,10 +317,7 @@ from("direct:store")
 
 Retrieve relevant content using similarity search:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
@@ -330,6 +328,8 @@ from("direct:search")
     .to("qdrant:myCollection")
     .transformDataType(new DataType("qdrant:rag"));
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -356,10 +356,7 @@ from("direct:search")
 
 This example shows how to embed text and store it in PostgreSQL with pgvector:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:store")
@@ -368,6 +365,8 @@ from("direct:store")
     .transformDataType(new DataType("pgvector:embeddings"))
     .to("pgvector:myCollection");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -387,10 +386,7 @@ from("direct:store")
 
 Similarity search with PGVector and RAG:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
@@ -400,6 +396,8 @@ from("direct:search")
     .to("pgvector:myCollection")
     .transformDataType(new DataType("pgvector:rag"));
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -423,10 +421,7 @@ from("direct:search")
 
 For a simpler integration, use the `langchain4j-embeddingstore` component which provides a unified interface:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:store")
@@ -437,6 +432,8 @@ from("direct:search")
     .to("langchain4j-embeddings:embed")
     .to("langchain4j-embeddingstore:myStore?action=SEARCH&maxResults=5&returnTextContent=true");
 ```
+
+**YAML**
 
 ```yaml
 - route:

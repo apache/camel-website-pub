@@ -16,17 +16,14 @@ jms:queue:foo
 
 The following shows a little route snippet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:foo")
     .to("jms:queue:foo")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -34,6 +31,8 @@ from("file:foo")
   <to uri="jms:queue:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

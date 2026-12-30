@@ -72,7 +72,9 @@ The Ignite Compute component supports the following options which are listed bel
 
 The Ignite Compute endpoint is configured using URI syntax:
 
+```
 ignite-compute:endpointId
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -14,8 +14,10 @@ The Logging trait is used to configure Integration runtime logging options (such
 
 Migration example:
 
+```
 Before: traits.logging.level=DEBUG
 After:  -p quarkus.log.level=DEBUG
+```
 
 This trait is available in the following profiles: **Kubernetes, Knative, OpenShift**.
 

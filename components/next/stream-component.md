@@ -19,12 +19,14 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-stream:in\[?options\]
-stream:out\[?options\]
-stream:err\[?options\]
-stream:header\[?options\]
+```
+stream:in[?options]
+stream:out[?options]
+stream:err[?options]
+stream:header[?options]
 stream:file?fileName=/foo/bar.txt
 stream:http?httpUrl=http:myserver:8080/data
+```
 
 If the `stream:header` URI is specified, the `stream` header is used to find the stream to write to. This option is available only for stream producers (that is, it cannot appear in `from()`). A message without a `stream` header, or with one that is not a `java.io.OutputStream`, fails with a `NoSuchHeaderException`.
 
@@ -40,16 +42,13 @@ See samples for an example.
 
 In the following sample we route messages from the `direct:in` endpoint to the `System.out` stream:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in").to("stream:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -57,6 +56,8 @@ from("direct:in").to("stream:out");
   <to uri="stream:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -71,17 +72,14 @@ The following sample demonstrates how the header type can be used to determine w
 
 The following sample demonstrates how to continuously read a file stream (analogous to the UNIX `tail` command):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("stream:file?fileName=/server/logs/server.log&scanStream=true&scanStreamDelay=1000")
     .to("bean:logService?method=parseLogLine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -89,6 +87,8 @@ from("stream:file?fileName=/server/logs/server.log&scanStream=true&scanStreamDel
   <to uri="bean:logService?method=parseLogLine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -107,17 +107,14 @@ from("stream:file?fileName=/server/logs/server.log&scanStream=true&scanStreamDel
 
 If you want to re-load the file if it roll over/rewritten then you should also turn on the `fileWatcher` and `retry` options.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("stream:file?fileName=/server/logs/server.log&scanStream=true&scanStreamDelay=1000&retry=true&fileWatcher=true")
     .to("bean:logService?method=parseLogLine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -125,6 +122,8 @@ from("stream:file?fileName=/server/logs/server.log&scanStream=true&scanStreamDel
   <to uri="bean:logService?method=parseLogLine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -149,17 +148,14 @@ When a scanned stream cannot be opened or read (such as a `stream:http` server t
 
 The camel-stream component has basic support for connecting to a remote HTTP server and read streaming data (chunk of data separated by new-line).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("stream:http?scanStream=true&httpUrl=http://localhost:8500")
   .to("log:input");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -167,6 +163,8 @@ from("stream:http?scanStream=true&httpUrl=http://localhost:8500")
   <to uri="log:input"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -190,7 +188,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Stream endpoint is configured using URI syntax:
 
+```
 stream:kind
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -23,7 +23,9 @@ To use the PDF component, Maven users will need to add the following dependency 
 
 The PDF component only supports producer endpoints.
 
-pdf:operation\[?options\]
+```
+pdf:operation[?options]
+```
 
 ## Configuring Options
 
@@ -84,7 +86,9 @@ The PDF component supports 2 options, which are listed below.
 
 The PDF endpoint is configured using URI syntax:
 
+```
 pdf:operation
+```
 
 With the following _path_ and _query_ parameters:
 

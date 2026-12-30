@@ -8,7 +8,9 @@ Communicate with the Flowable Event Registry for sending and receiving messages 
 
 ## URI format
 
-flowable:channelKey\[?options\]
+```
+flowable:channelKey[?options]
+```
 
 Where **channelKey** is the unique key value of the channel model deployed in the Flowable Event Registry.
 
@@ -72,7 +74,9 @@ The Flowable component supports the following options which are listed below.
 
 The Flowable endpoint is configured using URI syntax:
 
+```
 flowable:channelKey
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -127,16 +131,13 @@ A route that sends to `flowable:channelKey` can start before the inbound channel
 
 The following example sends an event to the Flowable event registry for further processing:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").to("flowable:exampleChannel");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -144,6 +145,8 @@ from("direct:start").to("flowable:exampleChannel");
   <to uri="flowable:exampleChannel"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

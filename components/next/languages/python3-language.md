@@ -93,12 +93,7 @@ camelContext.getRegistry().bind("python3", python3);
 
 ## Usage
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 import static org.apache.camel.language.python3.Python3Language.python3;
@@ -114,6 +109,8 @@ public class MyRouteBuilder extends RouteBuilder {
 }
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:start"/>
@@ -128,6 +125,8 @@ public class MyRouteBuilder extends RouteBuilder {
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

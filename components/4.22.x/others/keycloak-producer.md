@@ -24,8 +24,7 @@ The Keycloak component supports four authentication methods:
 
 Use this when you have a pre-obtained access token from an external authentication system:
 
--   Java
-    
+**Java**
 
 ```java
 // Configure Keycloak component with access token
@@ -41,8 +40,7 @@ keycloak.setConfiguration(config);
 
 Use this for long-running sessions that need to maintain authentication without storing credentials. The refresh token will be used to automatically obtain new access tokens when needed:
 
--   Java
-    
+**Java**
 
 ```java
 // Configure Keycloak component with refresh token
@@ -64,8 +62,7 @@ keycloak.setConfiguration(config);
 
 Use this for admin user authentication:
 
--   Java
-    
+**Java**
 
 ```java
 // Configure Keycloak component
@@ -82,8 +79,7 @@ keycloak.setConfiguration(config);
 
 Use this for service-to-service authentication:
 
--   Java
-    
+**Java**
 
 ```java
 // Configure Keycloak component with client credentials
@@ -145,8 +141,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=<operationName>", null, he
 
 ## User Operations
 
--   Java
-    
+**Java**
 
 ```java
 // Create a new user
@@ -182,10 +177,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=deleteUser", null, deleteH
 
 ## Role Operations
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create a new role
@@ -218,6 +210,8 @@ deleteRoleHeaders.put("CamelKeycloakRoleName", "old-role");
 
 template.sendBodyAndHeaders("keycloak:admin?operation=deleteRole", null, deleteRoleHeaders);
 ```
+
+**YAML**
 
 ```yaml
 # Create role route
@@ -480,10 +474,7 @@ The operation supports two modes:
 
 ### Usage Examples
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Evaluate all permissions for a user
@@ -511,6 +502,8 @@ Map<String, Object> resourceResult = template.requestBodyAndHeaders(
         + "&clientId=myapp&clientSecret=secret&operation=evaluatePermission",
     null, resourceHeaders, Map.class);
 ```
+
+**YAML**
 
 ```yaml
 # Evaluate permissions for a user
@@ -569,10 +562,7 @@ Bulk operations allow you to perform multiple operations in a single request, im
 
 ### Bulk Create Users
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create multiple users at once
@@ -600,6 +590,8 @@ System.out.println("Total: " + result.get("total"));
 System.out.println("Success: " + result.get("success"));
 System.out.println("Failed: " + result.get("failed"));
 ```
+
+**YAML**
 
 ```yaml
 # Bulk create users route
@@ -669,10 +661,7 @@ All bulk operations return a consistent response format:
 
 ## Complete Producer Example
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Configure Keycloak component
@@ -716,6 +705,8 @@ from("direct:setup-user-environment")
 
     .transform().constant("User environment setup completed successfully");
 ```
+
+**YAML**
 
 ```yaml
 # Complete Keycloak producer configuration

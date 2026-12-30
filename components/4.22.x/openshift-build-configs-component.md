@@ -66,7 +66,9 @@ The OpenShift Build Config component supports the following options which are li
 
 The OpenShift Build Config endpoint is configured using URI syntax:
 
+```
 openshift-build-configs:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -134,18 +136,15 @@ The OpenShift Build Config component supports the following message header(s), w
 -   `listBuilds`: this operation lists the build configs on an Openshift cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("openshift-build-configs:///?kubernetesClient=#kubernetesClient&operation=listBuildConfigs")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -154,6 +153,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

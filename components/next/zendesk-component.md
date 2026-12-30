@@ -54,7 +54,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Zendesk endpoint is configured using URI syntax:
 
+```
 zendesk:methodName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -964,7 +966,9 @@ All 10 component options
 
 The Zendesk endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `methodName` path parameters:
 
+```
 zendesk:methodName
+```
 
 There are 1 API names as listed in the table below:
 

@@ -96,7 +96,9 @@ Press `Space` to fold a block (a choice, one of its branches, a split, a doTry, 
 
 The Diagram tab shows one diagram at three levels, and the line above it says which one you see (zooming with `+` and `-` is something else: how much room the steps of the topology or a route take, see [Zoom and Folding](#_zoom_and_folding)):
 
+```
  v  ◇ Architecture ›  ◆ Topology  › ◇ Route    b  business   g  group ●   m  metrics ●   e  external ○   +/-  compact 3/4
+```
 
 -   **Architecture** — the routes grouped by what they do for the business (see below);
     

@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-elasticsearch://clusterName\[?options\]
+```
+elasticsearch://clusterName[?options]
+```
 
 ## Message Operations
 
@@ -123,17 +125,14 @@ spring:
 
 Below is a simple INDEX example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:index")
     .to("elasticsearch://elasticsearch?operation=Index&indexName=twitter");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -141,6 +140,8 @@ from("direct:index")
     <to uri="elasticsearch://elasticsearch?operation=Index&amp;indexName=twitter"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -170,17 +171,14 @@ String indexId = template.requestBody("direct:index", map, String.class);
 
 Searching on specific field(s) and value use the Operation ´Search´. Pass in the search request as a JSON String or a Map: its size, sort, aggregations and the other members are used with its query.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
     .to("elasticsearch://elasticsearch?operation=Search&indexName=twitter");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -188,6 +186,8 @@ from("direct:search")
     <to uri="elasticsearch://elasticsearch?operation=Search&amp;indexName=twitter"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -226,17 +226,14 @@ HitsMetadata<?> response = template.requestBody("direct:search", query, HitsMeta
 
 Search using Elasticsearch scroll api to fetch all results.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
     .to("elasticsearch://elasticsearch?operation=Search&indexName=twitter&useScroll=true&scrollKeepAliveMs=30000");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -244,6 +241,8 @@ from("direct:search")
     <to uri="elasticsearch://elasticsearch?operation=Search&amp;indexName=twitter&amp;useScroll=true&amp;scrollKeepAliveMs=30000"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -272,12 +271,7 @@ The iterator sends a scroll request for each page while it is read, and clears t
 
 [Split EIP](eips/split-eip.md) can also be used.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
@@ -286,6 +280,8 @@ from("direct:search")
         .to("mock:output")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -297,6 +293,8 @@ from("direct:search")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -324,17 +322,14 @@ from("direct:search")
 
 MultiSearching on specific field(s) and value uses the Operation ´MultiSearch´. Pass in the MultiSearchRequest instance
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:multiSearch")
     .to("elasticsearch://elasticsearch?operation=MultiSearch");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -342,6 +337,8 @@ from("direct:multiSearch")
     <to uri="elasticsearch://elasticsearch?operation=MultiSearch"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -408,7 +405,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Elasticsearch endpoint is configured using URI syntax:
 
+```
 elasticsearch:clusterName
+```
 
 With the following _path_ and _query_ parameters:
 

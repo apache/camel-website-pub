@@ -12,7 +12,9 @@ Refer to the [Saga EIP](eips/saga-eip.md) documentation for help on using sagas 
 
 ## URI format
 
+```
 saga:action
+```
 
 ## Configuring Options
 
@@ -73,7 +75,9 @@ The Saga component supports 2 options, which are listed below.
 
 The Saga endpoint is configured using URI syntax:
 
+```
 saga:action
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -115,12 +115,7 @@ context.setStreamCaching(false);
 
 or on routes (here it is turned on for a single route, when it is off on the `CamelContext`):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
@@ -128,12 +123,16 @@ from("file:inbox")
   .to("bean:foo");
 ```
 
+**XML**
+
 ```xml
 <route streamCache="true">
     <from uri="file:inbox"/>
     <to uri="bean:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -218,15 +217,14 @@ boolean shouldSpoolCache(long length);
 
 The `length` is the length of the stream. To use the rule then add it to the `StreamCachingStrategy` as shown below:
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 ```java
 SpoolRule mySpoolRule = ...
 context.getStreamCachingStrategy().addSpoolRule(mySpoolRule);
 ```
+
+**Application Properties**
 
 When using Spring Boot or Camel Standalone you can also configure in `application.properties`:
 

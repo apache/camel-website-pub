@@ -24,7 +24,9 @@ This component can only be used to define producer endpoints, which means that y
 
 ## URI format
 
-jdbc:dataSourceName\[?options\]
+```
+jdbc:dataSourceName[?options]
+```
 
 ## Configuring Options
 
@@ -87,7 +89,9 @@ The JDBC component supports the following options which are listed below.
 
 The JDBC endpoint is configured using URI syntax:
 
+```
 jdbc:dataSourceName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -171,12 +175,7 @@ Using generated keys does not work together with named parameters.
 
 In the given route below, we want to get all the projects from the `projects` table. Notice the SQL query has two named parameters, `:?lic` and `:?min`. Camel will then look up these parameters from the message headers. Notice in the example above we set two headers with constant value for the named parameters:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:projects")
@@ -185,6 +184,8 @@ from("direct:projects")
     .setBody("select * from projects where license = :?lic and id > :?min order by id")
     .to("jdbc:myDataSource?useHeadersAsParameters=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -201,6 +202,8 @@ from("direct:projects")
     <to uri="jdbc:myDataSource?useHeadersAsParameters=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -239,17 +242,14 @@ context.getRegistry().bind("testdb", db);
 
 Then we configure a route that routes to the JDBC component, so the SQL will be executed. Note how we refer to the `testdb` datasource that was bound in the previous step:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:hello")
     .to("jdbc:testdb");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -257,6 +257,8 @@ from("direct:hello")
   <to uri="jdbc:testdb"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -282,12 +284,7 @@ Exchange out = template.send(endpoint, exchange);
 
 If you want to work on the rows one by one instead of the entire ResultSet at once, you need to use the Splitter EIP such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:hello")
@@ -300,6 +297,8 @@ from("direct:hello")
   .to("mock:result");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:hello"/>
@@ -310,6 +309,8 @@ from("direct:hello")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -333,12 +334,7 @@ from("direct:hello")
 
 If we want to poll a database using the JDBC component, we need to combine it with a polling scheduler such as the [Timer](timer-component.md) or [Quartz](quartz-component.md) etc. In the following example, we retrieve data from the database every 60 seconds:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer://foo?period=60000")
@@ -346,6 +342,8 @@ from("timer://foo?period=60000")
     .to("jdbc:testdb")
     .to("activemq:queue:customers");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -357,6 +355,8 @@ from("timer://foo?period=60000")
     <to uri="activemq:queue:customers"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

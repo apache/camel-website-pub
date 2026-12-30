@@ -23,7 +23,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-openfeature:domain\[/evaluationType\]\[?options\]
+```
+openfeature:domain[/evaluationType][?options]
+```
 
 Where **domain** is the OpenFeature domain to bind the provider to and **evaluationType** is an optional path parameter that selects the evaluation type (`boolean`, `variant`, or `isEnabled`).
 
@@ -81,10 +83,12 @@ When `evaluationType` appears both as a path parameter and as a query parameter 
 
 Examples:
 
+```
 openfeature:flags/boolean?flagKey=enrichment-enabled
 openfeature:flags/isEnabled?flagKey=enrichment-enabled
 openfeature:flags/variant?flagKey=checkout-banner
 openfeature:flags?flagKey=enrichment-enabled&evaluationType=boolean
+```
 
 When `evaluationType` is not set at all, the type is inferred from `defaultValue`:
 
@@ -150,10 +154,7 @@ A boolean flag enables or disables a feature. The flag definition declares two v
 
 The route evaluates the flag and stores the result in an exchange property so the original message body is preserved:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -165,6 +166,8 @@ from("direct:start")
             .to("direct:skip-enrichment")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -211,16 +214,15 @@ A variant flag returns a string value rather than a boolean. Set `evaluationType
 }
 ```
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("openfeature:flags/variant?flagKey=checkout-banner&resultProperty=banner")
     .log("Banner: ${exchangeProperty.banner}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -265,10 +267,7 @@ A fractional targeting rule splits traffic across variants by percentage. The pr
 
 The route passes a targeting key so each order ID is consistently assigned to the same variant:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -276,6 +275,8 @@ from("direct:start")
     .to("openfeature:flags/variant?flagKey=routing-algorithm&resultProperty=algorithm")
     .toD("direct:route-${exchangeProperty.algorithm}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -323,16 +324,15 @@ A targeted rule uses evaluation context attributes to decide which variant to re
 
 The route stores the result in an exchange property and routes dynamically:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("openfeature:flags/variant?flagKey=order-compliance-v2&resultProperty=orderVariant")
     .toD("direct:orders-${exchangeProperty.orderVariant}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -350,10 +350,7 @@ from("direct:start")
 
 The evaluation context is provided via a header — useful when the message body carries business data:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -363,6 +360,8 @@ from("direct:start")
     .to("openfeature:flags/variant?flagKey=order-compliance-v2&resultProperty=orderVariant")
     .toD("direct:orders-${exchangeProperty.orderVariant}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -392,10 +391,7 @@ In YAML, the Groovy expression `[customer_tier: 'ENTERPRISE']` makes the map of 
 
 Alternatively, enable `contextFromBody=true` to use a `Map` body as the evaluation context:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -403,6 +399,8 @@ from("direct:start")
         + "&resultProperty=orderVariant&contextFromBody=true")
     .toD("direct:orders-${exchangeProperty.orderVariant}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -447,16 +445,15 @@ To use a custom provider, add the provider’s Maven dependency to your project 
 
 Register the provider as a bean named `flags` (the default lookup name) or with a custom name:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 import dev.openfeature.contrib.providers.envvar.EnvVarProvider;
 
 registry.bind("flags", new EnvVarProvider());
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -466,15 +463,14 @@ registry.bind("flags", new EnvVarProvider());
 
 Routes then use the provider without any additional configuration:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("openfeature:flags?flagKey=MY_FEATURE_FLAG&resultProperty=flagValue");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -490,15 +486,14 @@ from("direct:start")
 
 Or reference a named provider bean explicitly:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("openfeature:myDomain?flagKey=enrichment-enabled&provider=#myFlagProvider");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -532,15 +527,14 @@ registry.bind("flags", provider);
 
 Routes then use the provider without any additional configuration:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("openfeature:flags?flagKey=feature-x");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -557,10 +551,7 @@ from("direct:start")
 
 For boolean predicates in EIP constructs, use the [OpenFeature language](languages/openfeature-language.md):
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -568,6 +559,8 @@ from("direct:start")
         .to("direct:enrich-order")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -594,7 +587,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The OpenFeature endpoint is configured using URI syntax:
 
+```
 openfeature:domain/evaluationType
+```
 
 With the following _path_ and _query_ parameters:
 

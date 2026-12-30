@@ -176,14 +176,13 @@ By default, event timestamps are not included and the `getTimestamp()` method re
 
 Timestamps can be enabled as follows:
 
--   Application Properties
-    
--   Java
-    
+**Application Properties**
 
 ```properties
 camel.main.camelEventsTimestampEnabled = true
 ```
+
+**Java**
 
 ```java
 context.getManagementStrategy().getEventFactory().setTimestampEnabled(true);

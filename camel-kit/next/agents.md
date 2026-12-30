@@ -58,7 +58,9 @@ Use `--ai bob2` for both Bob Shell and Bob IDE; the generated assets are verifie
 
 In Launcher mode, Kit sets each Bob MCP server’s `cwd` to `.`, which Bob IDE resolves against the open workspace. In Bob Shell, start from the project root, open `/skills` or type `$camel-`, and select one of the eleven public skills: `camel-start`, `camel-brainstorm`, `camel-migrate`, `camel-plan`, `camel-execute`, `camel-validate`, `camel-ship`, `camel-knowledge`, `camel-debug`, `camel-citrus` and `camel-prototype`. Enter the request after the skill name:
 
+```
 $camel-migrate MuleSoft flows in src/main/mule
+```
 
 Bob Shell’s native skill picker uses `$camel-*`; its `/` picker holds built-in commands and MCP prompts, so a `/camel-*` name in this documentation corresponds to a `$camel-*` skill there. Bob IDE exposes the same skills as `/camel-*`. Legacy command stubs stay installed for compatibility. The four internal helper skills are hidden.
 

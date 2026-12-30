@@ -33,18 +33,15 @@ The following EIPs does this:
 
 The following example uses a request/reply pattern in the [JMS](../jms-component.md) component, where correlation identifiers are automatically handled:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to(ExchangePattern.InOut, "jms:queue:foo")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -53,6 +50,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

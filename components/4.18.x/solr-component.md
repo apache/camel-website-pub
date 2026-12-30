@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-solr://host\[:port\]?\[options\]
+```
+solr://host[:port]?[options]
+```
 
 ## Configuring Options
 
@@ -89,7 +91,9 @@ The Solr component supports 11 options, which are listed below.
 
 The Solr endpoint is configured using URI syntax:
 
+```
 solr:host:port/basePath
+```
 
 With the following _path_ and _query_ parameters:
 

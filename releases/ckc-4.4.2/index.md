@@ -31,9 +31,11 @@ Source distribution contains all the artifacts Apache Camel project distributes 
 
 Release is tagged with `camel-kafka-connector4.4.2` in the Git, to fetch it use:
 
+```
 git clone https://github.com/apache/camel-kafka-connector.git
 cd camel-kafka-connector
 git checkout camel-kafka-connector-4.4.2
+```
 
 ## Resolved issues
 

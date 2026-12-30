@@ -18,7 +18,9 @@ Maven users will need to add the following dependency to their `pom.xml`:
 
 ## URI format
 
-spring-ai-image:imageId\[?options\]
+```
+spring-ai-image:imageId[?options]
+```
 
 Where **imageId** can be any string to uniquely identify the endpoint.
 
@@ -98,12 +100,7 @@ template.sendBody("spring-ai-image:gen?imageModel=#imageModel&width=512&height=5
 
 The component includes a built-in `TypeConverter` that automatically converts `Image` objects to `byte[]`. This means you can pipe generated images directly to the `file:` component without any intermediate processing:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Generate and save — no processor needed
@@ -112,6 +109,8 @@ from("direct:generate")
     .to("file:output?fileName=generated.png");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:generate"/>
@@ -119,6 +118,8 @@ from("direct:generate")
     <to uri="file:output?fileName=generated.png"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -163,18 +164,15 @@ ImageModel imageModel = OpenAiImageModel.builder()
 
 Then use the Camel endpoint to control resolution:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:generate")
     .to("spring-ai-image:gen?imageModel=#imageModel&width=512&height=512")
     .to("file:output?fileName=camel-image.png");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -183,6 +181,8 @@ from("direct:generate")
     <to uri="file:output?fileName=camel-image.png"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -242,7 +242,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Spring AI Image endpoint is configured using URI syntax:
 
+```
 spring-ai-image:imageId
+```
 
 With the following _path_ and _query_ parameters:
 

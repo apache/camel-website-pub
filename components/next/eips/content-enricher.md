@@ -21,18 +21,15 @@ The most natural Camel approach is using [Enrich](enrich-eip.md) EIP.
 
 You can consume a message from one destination, transform it with something like [Velocity](../velocity-component.md) or [XQuery](../xquery-component.md), and then send it on to another destination.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("velocity:com/acme/MyResponse.vm")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -41,6 +38,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -65,18 +64,15 @@ from("direct:start")
 
 The fluent builder is not available in XML or YAML DSL, instead you can use [Simple](../languages/simple-language.md) language:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody(simple("${body} World!"))
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -87,6 +83,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -136,18 +134,15 @@ public class MyProcessor implements Processor {
 
 Then you can refer to this processor by its id.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .process("myProcessor")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -156,6 +151,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -172,18 +169,15 @@ from("direct:start")
 
 We can use [Bean EIP](bean-eip.md) to use any Java method on any bean to act as content enricher:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .bean("myBeanName", "doTransform")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -192,6 +186,8 @@ from("activemq:My.Queue")
     <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

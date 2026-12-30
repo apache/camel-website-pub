@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-string-template:templateName\[?options\]
+```
+string-template:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template.
 
@@ -85,7 +87,9 @@ The String Template component supports the following options which are listed be
 
 The String Template endpoint is configured using URI syntax:
 
+```
 string-template:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -169,17 +173,14 @@ exchange.getIn().setHeader("CamelStringTemplateVariableMap", variableMap);
 
 For example, you could use a string template as follows in order to formulate a response to a message:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("string-template:com/acme/MyResponse.tm");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -187,6 +188,8 @@ from("activemq:My.Queue")
   <to uri="string-template:com/acme/MyResponse.tm"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -201,9 +204,11 @@ from("activemq:My.Queue")
 
 In this sample, we want to use a string template to send an order confirmation email. The email template is laid out in `StringTemplate` as:
 
+```
 Dear <headers.lastName>, <headers.firstName>
 
 Thanks for the order of <headers.item>.
 
 Regards Camel Riders Bookstore
 <body>
+```

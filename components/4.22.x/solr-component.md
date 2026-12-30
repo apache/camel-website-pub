@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-solr://host\[:port\]?\[options\]
+```
+solr://host[:port]?[options]
+```
 
 ## Configuring Options
 
@@ -91,7 +93,9 @@ The Solr component supports the following options which are listed below.
 
 The Solr endpoint is configured using URI syntax:
 
+```
 solr:host:port/basePath
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -194,12 +198,7 @@ The following Solr operations are currently supported. Set an exchange header wi
 
 Below is a simple `INSERT`, `DELETE` and `SEARCH` example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:insert")
@@ -215,6 +214,8 @@ from("direct:search")
     .setHeader("CamelSolrOperation", constant("SEARCH"))
     .to("solr://localhost:8983/solr");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -242,6 +243,8 @@ from("direct:search")
     <to uri="solr://localhost:8983/solr"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

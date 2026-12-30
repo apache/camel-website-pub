@@ -36,7 +36,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-stripe:operation\[?options\]
+```
+stripe:operation[?options]
+```
 
 Where `operation` is one of the following:
 
@@ -144,7 +146,9 @@ The Stripe component supports 4 options, which are listed below.
 
 The Stripe endpoint is configured using URI syntax:
 
+```
 stripe:operation
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -298,7 +302,9 @@ from("direct:start")
 
 Then in `application.properties`:
 
-stripe.apiKey=sk\_test\_...
+```
+stripe.apiKey=sk_test_...
+```
 
 #### Option 3: System Property (Recommended for Production)
 
@@ -309,7 +315,9 @@ from("direct:start")
 
 Set via system property:
 
-mvn camel:run -DSTRIPE\_API\_KEY=sk\_test\_...
+```
+mvn camel:run -DSTRIPE_API_KEY=sk_test_...
+```
 
 ## Usage Examples
 

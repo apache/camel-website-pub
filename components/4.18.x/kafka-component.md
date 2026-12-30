@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-kafka:topic\[?options\]
+```
+kafka:topic[?options]
+```
 
 ## Configuring Options
 
@@ -339,7 +341,9 @@ Enum values:
 
 The Kafka endpoint is configured using URI syntax:
 
+```
 kafka:topic
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -1126,12 +1130,7 @@ The behavior is consistent with streaming mode, ensuring that error handling pat
 
 Example with automatic commits:
 
--   Java DSL
-    
--   YAML
-    
--   Processor Implementation
-    
+**Java DSL**
 
 ```java
 from("kafka:topic?groupId=myGroup&pollTimeoutMs=1000&batching=true&maxPollRecords=10&breakOnFirstError=true&autoCommitEnable=true")
@@ -1143,6 +1142,8 @@ from("kafka:topic?groupId=myGroup&pollTimeoutMs=1000&batching=true&maxPollRecord
         }
     }).to("mock:result");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1160,6 +1161,8 @@ from("kafka:topic?groupId=myGroup&pollTimeoutMs=1000&batching=true&maxPollRecord
           ref: "batchProcessor"
       - to: "mock:result"
 ```
+
+**Processor Implementation**
 
 ```java
 @Component("batchProcessor")
@@ -1199,12 +1202,7 @@ public class BatchProcessor implements Processor {
 
 Example with manual commits:
 
--   Java DSL
-    
--   YAML
-    
--   Processor Implementations
-    
+**Java DSL**
 
 ```java
 // Error handler that performs manual commit before reconnection
@@ -1234,6 +1232,8 @@ from("kafka:topic?groupId=myGroup&batching=true&breakOnFirstError=true&autoCommi
     .to("mock:result");
 ```
 
+**YAML**
+
 ```yaml
 - route:
     on-exception:
@@ -1257,6 +1257,8 @@ from("kafka:topic?groupId=myGroup&batching=true&breakOnFirstError=true&autoCommi
           ref: "successCommitProcessor"
       - to: "mock:result"
 ```
+
+**Processor Implementations**
 
 ```java
 @Component("batchProcessorManual")

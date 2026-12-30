@@ -26,18 +26,15 @@ The Convert Header To eip has no exchange properties.
 
 For example, to convert the foo header to `String`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:foo")
   .convertHeaderTo("foo", String.class)
   .log("The header content: ${header.foo}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -46,6 +43,8 @@ from("seda:foo")
   <log message="The header content: ${header.foo}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -63,18 +62,15 @@ from("seda:foo")
 
 By default, the converted value is replaced in the existing header. However, you can tell Camel to store the result into another header, such as shown below where the value is stored in the `bar` header:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:foo")
   .convertHeaderTo("foo", "bar", String.class)
   .log("The header content: ${header.bar}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -83,6 +79,8 @@ from("seda:foo")
   <log message="The header content: ${header.bar}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -114,18 +112,15 @@ Suppose you have multiple headers:
 
 And that region points to either `emea`, `na` or `pacific`, which has some order details. Then you can use dynamic header to convert the header of choice. Now suppose that the region header has value `emea`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:foo")
   .convertHeaderTo("${header.region}", String.class)
   .log("Order from EMEA: ${header.emea}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -134,6 +129,8 @@ from("seda:foo")
   <log message="Order from EMEA: ${header.emea}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 To send a notification.
 
-hwcloud-smn:service\[?options\]
+```
+hwcloud-smn:service[?options]
+```
 
 ## Configuring Options
 
@@ -82,7 +84,9 @@ The Huawei Simple Message Notification (SMN) component supports 2 options, which
 
 The Huawei Simple Message Notification (SMN) endpoint is configured using URI syntax:
 
+```
 hwcloud-smn:smnService
+```
 
 With the following _path_ and _query_ parameters:
 

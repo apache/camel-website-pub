@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-paho:topic\[?options\]
+```
+paho:topic[?options]
+```
 
 Where `topic` is the name of the topic.
 
@@ -126,7 +128,9 @@ Enum values:
 
 The Paho endpoint is configured using URI syntax:
 
+```
 paho:topic
+```
 
 With the following _path_ and _query_ parameters:
 

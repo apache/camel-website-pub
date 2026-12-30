@@ -8,7 +8,9 @@ The Stub component provides a simple way to stub out any physical endpoints whil
 
 ## URI format
 
+```
 stub:someUri
+```
 
 Where **`someUri`** can be any URI with any query parameters.
 
@@ -81,7 +83,9 @@ The Stub component supports 12 options, which are listed below.
 
 The Stub endpoint is configured using URI syntax:
 
+```
 stub:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -156,8 +160,10 @@ Internally, the Stub component creates [Seda](seda-component.md) endpoints. The 
 
 Here are a few samples of stubbing endpoint uris
 
+```
 stub:smtp://somehost.foo.com?user=whatnot&something=else
 stub:http://somehost.bar.com/something
+```
 
 ## Spring Boot Auto-Configuration
 

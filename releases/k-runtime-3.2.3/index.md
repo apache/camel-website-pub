@@ -16,9 +16,11 @@ This version supports Java 17.
 
 Release is tagged with `camel-k-runtime-parent-3.2.3` in the Git, to fetch it use:
 
+```
 git clone https://github.com/apache/camel-k-runtime.git
 cd camel-k-runtime
 git checkout camel-k-runtime-parent-3.2.3
+```
 
 ## Resolved issues
 

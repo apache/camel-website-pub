@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml`.
 
 ## URI Format
 
-dhis2://operation/method\[?options\]
+```
+dhis2://operation/method[?options]
+```
 
 > **Note**
 > This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
@@ -34,10 +36,7 @@ The `get/collection` consumer sends one message per item of the collection, a `D
 
 -   Fetch an organisation unit by ID:
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     from("direct:getResource")
@@ -45,6 +44,8 @@ The `get/collection` consumer sends one message per item of the collection, a `D
         .unmarshal()
         .json(org.hisp.dhis.api.model.v40_2_2.OrganisationUnit.class);
     ```
+    
+    **YAML**
     
     ```yaml
     - route:
@@ -65,10 +66,7 @@ The `get/collection` consumer sends one message per item of the collection, a `D
     
 -   Fetch all organisation units:
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     from("direct:getCollection")
@@ -76,6 +74,8 @@ The `get/collection` consumer sends one message per item of the collection, a `D
         .split().body()
         .convertBodyTo(org.hisp.dhis.api.model.v40_2_2.OrganisationUnit.class).log("${body}");
     ```
+    
+    **YAML**
     
     ```yaml
     - route:
@@ -103,10 +103,7 @@ The `get/collection` consumer sends one message per item of the collection, a `D
     
 -   Fetch all organisation unit codes:
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     from("direct:getCollection")
@@ -114,6 +111,8 @@ The `get/collection` consumer sends one message per item of the collection, a `D
         .split().body()
         .convertBodyTo(org.hisp.dhis.api.model.v40_2_2.OrganisationUnit.class).log("${body}");
     ```
+    
+    **YAML**
     
     ```yaml
     - route:
@@ -142,10 +141,7 @@ The `get/collection` consumer sends one message per item of the collection, a `D
     
 -   Fetch users with a phone number:
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     from("direct:getCollection")
@@ -154,6 +150,8 @@ The `get/collection` consumer sends one message per item of the collection, a `D
         .convertBodyTo(org.hisp.dhis.api.model.v40_2_2.User.class)
         .log("${body}");
     ```
+    
+    **YAML**
     
     ```yaml
     - route:
@@ -182,10 +180,7 @@ The `get/collection` consumer sends one message per item of the collection, a `D
     
 -   Save a data value set
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     from("direct:postResource")
@@ -202,6 +197,8 @@ The `get/collection` consumer sends one message per item of the collection, a `D
             .log(LoggingLevel.ERROR, "Import error from DHIS2 while saving data value set => ${body}")
         .end();
     ```
+    
+    **YAML**
     
     ```yaml
     - route:
@@ -236,10 +233,7 @@ The `get/collection` consumer sends one message per item of the collection, a `D
     
 -   Update an organisation unit
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     from("direct:putResource")
@@ -251,6 +245,8 @@ The `get/collection` consumer sends one message per item of the collection, a `D
             .log(LoggingLevel.ERROR, "Import error from DHIS2 while updating org unit => ${body}")
         .end();
     ```
+    
+    **YAML**
     
     ```yaml
     - route:
@@ -283,10 +279,7 @@ The `get/collection` consumer sends one message per item of the collection, a `D
     
 -   Delete an organisation unit
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     from("direct:deleteResource")
@@ -297,6 +290,8 @@ The `get/collection` consumer sends one message per item of the collection, a `D
             .log(LoggingLevel.ERROR, "Import error from DHIS2 while deleting org unit => ${body}")
         .end();
     ```
+    
+    **YAML**
     
     ```yaml
     - route:
@@ -323,15 +318,14 @@ The `get/collection` consumer sends one message per item of the collection, a `D
     
 -   Run analytics
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     from("direct:resourceTablesAnalytics")
         .to("dhis2://resourceTables/analytics?skipAggregate=false&skipEvents=true&lastYears=1&username=admin&password=district&baseApiUrl=https://play.im.dhis2.org/stable-2-40-5/api");
     ```
+    
+    **YAML**
     
     ```yaml
     - route:
@@ -351,10 +345,7 @@ The `get/collection` consumer sends one message per item of the collection, a `D
     
 -   Reference DHIS2 client
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     Dhis2Client dhis2Client = Dhis2ClientBuilder.newClient("https://play.im.dhis2.org/stable-2-40-5/api", "admin", "district").build();
@@ -363,6 +354,8 @@ The `get/collection` consumer sends one message per item of the collection, a `D
     from("direct:resourceTablesAnalytics")
         .to("dhis2://resourceTables/analytics?skipAggregate=true&skipEvents=true&lastYears=1&client=#dhis2Client");
     ```
+    
+    **YAML**
     
     ```yaml
     - beans:
@@ -387,16 +380,15 @@ The `get/collection` consumer sends one message per item of the collection, a `D
     
 -   Set custom query parameters
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     from("direct:clearCache")
         .setHeader("CamelDhis2.queryParams", constant(Map.of("cacheClear", "true")))
         .to("dhis2://post/resource?path=maintenance&client=#dhis2Client");
     ```
+    
+    **YAML**
     
     ```yaml
     - route:
@@ -424,7 +416,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The DHIS2 endpoint is configured using URI syntax:
 
+```
 dhis2:apiName/methodName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -574,7 +568,9 @@ All 9 component options
 
 The DHIS2 endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
+```
 dhis2:apiName/methodName
+```
 
 There are 5 API names as listed in the table below:
 

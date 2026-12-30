@@ -168,16 +168,15 @@ Both `enrich` and `pollEnrich` supports using dynamic uris computed based on inf
 
 For example to `pollEnrich` from an endpoint that uses a header to indicate a SEDA queue name:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
   .pollEnrich().simple("seda:${header.queueName}")
   .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>

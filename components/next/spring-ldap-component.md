@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-spring-ldap:springLdapTemplate\[?options\]
+```
+spring-ldap:springLdapTemplate[?options]
+```
 
 Where **springLdapTemplate** is the name of the [Spring LDAP Template bean](http://static.springsource.org/spring-ldap/site/apidocs/org/springframework/ldap/core/LdapTemplate.html). In this bean, you configure the URL and the credentials for your LDAP access.
 
@@ -124,7 +126,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Spring LDAP endpoint is configured using URI syntax:
 
+```
 spring-ldap:templateName
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -224,18 +224,15 @@ camelContext.getRegistry().put("MyJoorConfig", config);
 
 For example, to transform the message using jOOR language to the upper case
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:orders")
   .transform().java("message.getBody(String.class).toUpperCase()")
   .to("seda:upper");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -246,6 +243,8 @@ from("seda:orders")
   <to uri="seda:upper"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -319,7 +318,9 @@ The Java language has special support for defining an `org.apache.camel.Aggregat
 
 To use this, then the Java language script must be in the following syntax:
 
+```
 (e1, e2) -> { }
+```
 
 Where `e1` and `e2` are the _old_ Exchange and _new_ Exchange from the `aggregate` method in the `AggregationStrategy`. The returned value is used as the aggregated message body, or use `null` to skip this.
 

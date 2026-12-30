@@ -109,17 +109,14 @@ Here we show some examples of producer using camel-kubernetes.
 
 ### Create a pod
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createPod")
     .to("kubernetes-pods://{{kubernetes-host}}?oauthToken={{kubernetes-token}}&operation=createPod");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -127,6 +124,8 @@ from("direct:createPod")
   <to uri="kubernetes-pods://{{kubernetes-host}}?oauthToken={{kubernetes-token}}&amp;operation=createPod"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -144,17 +143,14 @@ By using the `CamelKubernetesPodSpec` header, you can specify your PodSpec and p
 
 ### Delete a pod
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deletePod")
     .to("kubernetes-pods://{{kubernetes-host}}?oauthToken={{kubernetes-token}}&operation=deletePod");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -162,6 +158,8 @@ from("direct:deletePod")
   <to uri="kubernetes-pods://{{kubernetes-host}}?oauthToken={{kubernetes-token}}&amp;operation=deletePod"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

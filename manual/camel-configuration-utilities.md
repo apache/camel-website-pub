@@ -407,12 +407,7 @@ SSLContextClientParameters contains the following elements:
 
 You can setup SSL in XML DSL as follows:
 
--   XML
-    
--   YAML
-    
--   Spring Boot
-    
+**XML**
 
 ```xml
 <camel xmlns="http://camel.apache.org/schema/xml-io">
@@ -425,6 +420,8 @@ You can setup SSL in XML DSL as follows:
     </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - sslContextParameters:
@@ -440,6 +437,8 @@ You can setup SSL in XML DSL as follows:
         - to:
             uri: mock:ssl
 ```
+
+**Spring Boot**
 
 ```properties
 camel.ssl.key-managers.key-store.password=changeit

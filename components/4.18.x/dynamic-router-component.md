@@ -39,7 +39,9 @@ For some use cases, the core Dynamic Router will be more appropriate. In other c
 
 ## URI format
 
-dynamic-router:channel\[?options\]
+```
+dynamic-router:channel[?options]
+```
 
 The `channel` is the routing channel that allows messaging to be logically separate from other channels. Any string that can be included in a URI is a valid channel name. Each channel can have a set of participant subscriptions, and can consume messages to be routed to appropriate recipients. The only reserved channel is the `control` channel. This is a single channel that handles control messages for participants to subscribe or unsubscribe for messaging over a desired channel.
 
@@ -104,7 +106,9 @@ The Dynamic Router component supports 2 options, which are listed below.
 
 The Dynamic Router endpoint is configured using URI syntax:
 
+```
 dynamic-router:channel
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -177,10 +181,7 @@ implementation group: 'org.apache.camel', name: 'camel-dynamic-router', version:
 
 The Dynamic Router component is used in the same way that other components are used. Include the dynamic-router URI as a consumer in a route, along with the channel name.
 
--   Java
-    
--   Spring XML
-    
+**Java**
 
 Example Java DSL Route Definition
 
@@ -188,6 +189,8 @@ Example Java DSL Route Definition
 // Send a message to the Dynamic Router channel named "orders"
 from("direct:start").to("dynamic-router:orders");
 ```
+
+**Spring XML**
 
 Example XML Route Definition
 

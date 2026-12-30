@@ -123,7 +123,9 @@ Enum values:
 
 The LangChain4j Embedding Store endpoint is configured using URI syntax:
 
+```
 langchain4j-embeddingstore:embeddingStoreId
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -220,10 +222,7 @@ When an `EmbeddingModel` is configured (either explicitly or via autowiring from
 
 If the `CamelLangChain4jEmbeddingsEmbedding` header is present, it always takes precedence over auto-embedding.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:store")
@@ -232,6 +231,8 @@ from("direct:store")
 from("direct:search")
     .to("langchain4j-embeddingstore:myStore?action=SEARCH&returnTextContent=true");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -259,16 +260,15 @@ This eliminates the need for a separate `langchain4j-embeddings:embed` step in t
 
 Store embeddings with optional text segments. Without `embeddingModel`, a pre-computed embedding must be provided via the `langchain4j-embeddings` component:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:store")
     .to("langchain4j-embeddings:embed")
     .to("langchain4j-embeddingstore:myStore?action=ADD");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -289,16 +289,15 @@ The response body contains the generated embedding ID.
 
 Perform similarity search to find relevant content. Without `embeddingModel`, a pre-computed query embedding must be provided:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
     .to("langchain4j-embeddings:embed")
     .to("langchain4j-embeddingstore:myStore?action=SEARCH&maxResults=5&minScore=0.7");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -321,10 +320,7 @@ The response contains a list of `EmbeddingMatch` objects with the matching text 
 
 Use the `returnTextContent` option to get a list of strings instead of `EmbeddingMatch` objects:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
@@ -332,6 +328,8 @@ from("direct:search")
     .to("langchain4j-embeddingstore:myStore?action=SEARCH&maxResults=5&returnTextContent=true")
     .log("Found texts: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -354,16 +352,15 @@ from("direct:search")
 
 Delete embeddings by their ID:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:remove")
     .setBody(simple("${header.embeddingId}"))
     .to("langchain4j-embeddingstore:myStore?action=REMOVE");
 ```
+
+**YAML**
 
 ```yaml
 - route:

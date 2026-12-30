@@ -27,7 +27,9 @@ Use State Store when:
 
 ## URI Format
 
-state-store:storeName\[?options\]
+```
+state-store:storeName[?options]
+```
 
 Where `storeName` is a logical name for the store. Endpoints with the same `storeName` share the same backend instance within the same `CamelContext`.
 
@@ -59,7 +61,9 @@ You can set a TTL (in milliseconds) for entries in two ways:
 
 -   **Endpoint option**: applies to all `put`/`putIfAbsent` operations on that endpoint.
     
+    ```
     state-store:myStore?operation=put&ttl=60000
+    ```
     
 -   **Per-message header**: the header `CamelStateStoreTtl` (Long) overrides the endpoint TTL for that message.
     
@@ -77,12 +81,7 @@ A TTL of `0` (default) means no expiry.
 
 ### Java DSL
 
--   Put and Get
-    
--   Dynamic operation via header
-    
--   Put if absent
-    
+**Put and Get**
 
 ```java
 from("direct:store")
@@ -94,12 +93,16 @@ from("direct:retrieve")
     .to("state-store:myStore?operation=get");
 ```
 
+**Dynamic operation via header**
+
 ```java
 from("direct:dynamic")
     .setHeader("CamelStateStoreOperation", constant("put"))
     .setHeader("CamelStateStoreKey", constant("myKey"))
     .to("state-store:myStore");
 ```
+
+**Put if absent**
 
 ```java
 from("direct:init")
@@ -170,7 +173,9 @@ This ensures that:
 
 To opt out of namespacing (for example, to read existing un-namespaced keys written in Camel 4.23 without key migration), set `namespaced=false` on the endpoint or component:
 
+```
 state-store:orders?namespaced=false
+```
 
 ## Configuring Options
 
@@ -182,7 +187,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The State Store endpoint is configured using URI syntax:
 
+```
 state-store:storeName
+```
 
 With the following _path_ and _query_ parameters:
 

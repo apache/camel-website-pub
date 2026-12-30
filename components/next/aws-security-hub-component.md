@@ -14,7 +14,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws-security-hub://label\[?options\]
+```
+aws-security-hub://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -166,18 +168,15 @@ Get information about the Security Hub configuration in your account.
 
 By default the producer describes the hub of the account in the region of the client. To describe the hub of a given ARN, set the `CamelAwsSecurityHubHubArn` header.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:describeHub")
     .to("aws-security-hub://hub?operation=describeHub")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -186,6 +185,8 @@ from("direct:describeHub")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -244,7 +245,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Security Hub endpoint is configured using URI syntax:
 
+```
 aws-security-hub:label
+```
 
 With the following _path_ and _query_ parameters:
 

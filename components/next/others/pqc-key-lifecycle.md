@@ -1103,10 +1103,7 @@ for (KeyMetadata metadata : allKeys) {
 
 The key lifecycle manager can be registered in the Camel registry and used in routes:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 @BindToRegistry("keyLifecycleManager")
@@ -1121,6 +1118,8 @@ public KeyPair createSigningKey() throws Exception {
         PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-44"));
 }
 ```
+
+**YAML**
 
 ```yaml
 camel:
@@ -1141,10 +1140,7 @@ camel:
 
 **Using in Routes:**
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:check-rotation?period=86400000") // Check daily
@@ -1158,6 +1154,8 @@ from("timer:check-rotation?period=86400000") // Check daily
             .log("Key rotation not needed")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -24,23 +24,31 @@ Maven users must add the following dependency to their `pom.xml` for this compon
 
 There are two URI formats for this endpoint: **cxfEndpoint** and **someAddress**.
 
-cxf:bean:cxfEndpoint\[?options\]
+```
+cxf:bean:cxfEndpoint[?options]
+```
 
 Where **cxfEndpoint** represents a bean ID that references a bean in the Spring bean registry. With this URI format, most of the endpoint details are specified in the bean definition.
 
-cxf://someAddress\[?options\]
+```
+cxf://someAddress[?options]
+```
 
 Where `someAddress` specifies the CXF endpoint’s address. With this URI format, most of the endpoint details are specified using options.
 
 A producer can leave out the address when it has a `wsdlURL`: it then sends the requests to the address that the WSDL gives for the port (the `location` of its `soap:address`). Set `serviceName` and `portName` when the WSDL has more than one service or port:
 
+```
 cxf://?wsdlURL=classpath:wsdl/orders.wsdl&serviceName={http://example.com/orders}OrderService&portName={http://example.com/orders}OrderPort&dataFormat=PAYLOAD
+```
 
 The producer reads the WSDL of `wsdlURL` when the route starts, as it creates the CXF client then. So a remote WSDL that cannot be read stops the route, and the CamelContext, from starting. Keep a copy of the WSDL on the classpath (`wsdlURL=classpath:…​`), or set `lazyStartProducer=true` to create the client, and read the WSDL, with the first message. That message then fails when the WSDL cannot be read, and the next message tries again.
 
 For either style above, you can append options to the URI as follows:
 
-cxf:bean:cxfEndpoint?wsdlURL=wsdl/hello\_world.wsdl&dataFormat=PAYLOAD
+```
+cxf:bean:cxfEndpoint?wsdlURL=wsdl/hello_world.wsdl&dataFormat=PAYLOAD
+```
 
 The `serviceName` and `portName` are [QNames](http://en.wikipedia.org/wiki/QName), so if you provide them be sure to prefix them with their _{namespace}_ as shown in the examples above.
 
@@ -107,10 +115,7 @@ Global system property: you can add a system property of `org.apache.camel.compo
 
 The Camel CXF component supports the generic [CXF dispatch mode](https://cxf.apache.org/docs/jax-ws-dispatch-api.html) that can transport messages of arbitrary structures (i.e., not bound to a specific XML schema). To use this mode, you omit specifying the `wsdlURL` and `serviceClass` attributes of the CXF endpoint.
 
--   Java (Quarkus)
-    
--   XML (Spring)
-    
+**Java (Quarkus)**
 
 ```java
 import org.apache.camel.component.cxf.common.DataFormat;
@@ -131,6 +136,8 @@ CxfEndpoint dispatchEndpoint() {
     return result;
 }
 ```
+
+**XML (Spring)**
 
 ```xml
 <cxf:cxfEndpoint id="dispatchEndpoint" address="http://localhost:9000/SoapContext/SoapAnyPort">
@@ -199,12 +206,7 @@ The `cxf` consumer returns the headers of the reply message as HTTP response hea
 
 The other headers are returned, both the ones the route set for the reply and the other headers of the request, such as a custom `X-` header, as well as the headers that a producer in the route received, for example from a backend service. A route that should not return them removes them before the reply, for example with `removeHeaders`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("cxf:bean:serviceEndpoint")
@@ -212,6 +214,8 @@ from("cxf:bean:serviceEndpoint")
     .removeHeaders("X-*")
     .setHeader("X-Reply", constant("done"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -223,6 +227,8 @@ from("cxf:bean:serviceEndpoint")
     </setHeader>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -307,17 +313,14 @@ _XML-only: Spring bean definition for CxfHeaderFilterStrategy_
 
 Then, your endpoint can reference the `CxfHeaderFilterStrategy`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("cxf:bean:routerNoRelayEndpoint?headerFilterStrategy=#dropAllMessageHeadersStrategy")
     .to("cxf:bean:serviceNoRelayEndpoint?headerFilterStrategy=#dropAllMessageHeadersStrategy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -325,6 +328,8 @@ from("cxf:bean:routerNoRelayEndpoint?headerFilterStrategy=#dropAllMessageHeaders
     <to uri="cxf:bean:serviceNoRelayEndpoint?headerFilterStrategy=#dropAllMessageHeadersStrategy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -387,7 +392,9 @@ So when the application has an SLF4J binding, such as Logback or `log4j-slf4j2-i
 
 If you are using some SOAP client such as PHP, you will get this kind of error because CXF doesn’t add the XML processing instruction `<?xml version="1.0" encoding="utf-8"?>`:
 
-Error:sendSms: SoapFault exception: \[Client\] looks like we got no XML document in \[...\]
+```
+Error:sendSms: SoapFault exception: [Client] looks like we got no XML document in [...]
+```
 
 To resolve this issue, you need to tell `StaxOutInterceptor` to write the XML start document for you, as in the [WriteXmlDeclarationInterceptor](https://github.com/apache/camel/blob/main/components/camel-cxf/camel-cxf-soap/src/test/java/org/apache/camel/component/cxf/jaxws/WriteXmlDeclarationInterceptor.java) below:
 
@@ -589,7 +596,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The CXF endpoint is configured using URI syntax:
 
+```
 cxf:beanId:address
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -31,7 +31,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-rest-openapi:\[specificationPath#\]operationId
+```
+rest-openapi:[specificationPath#]operationId
+```
 
 Where `operationId` is the ID of the operation in the OpenApi specification, and `specificationPath` is the path to the specification. If the `specificationPath` is not specified it defaults to `openapi.json`. The lookup mechanism uses Camels `ResourceHelper` to load the resource, which means that you can use CLASSPATH resources (`classpath:my-specification.json`), files (`file:/some/path.json`), the web (`http://api.example.com/openapi.json`) or reference a bean (`ref:nameOfBean`) or use a method of a bean (`bean:nameOfBean.methodName`) to get the specification resource, failing that OpenApi’s own resource loading support.
 
@@ -56,12 +58,7 @@ The endpoint parameters that are not REST operation’s parameters are passed to
 
 To serve the operations of an OpenAPI contract, use the Rest DSL in _contract-first_ mode rather than a `rest-openapi` consumer endpoint. Camel loads the contract at startup and routes every operation to the route that starts from `direct:` and its _operation id_; see [REST DSL with contract-first OpenAPI](../../manual/rest-dsl-openapi.md).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 rest().openApi("petstore-v3.json");
@@ -69,6 +66,8 @@ rest().openApi("petstore-v3.json");
 from("direct:getPetById")
     .setBody(simple("{\"id\": ${header.petId}, \"name\": \"Rex\"}"));
 ```
+
+**XML**
 
 ```xml
 <rest>
@@ -81,6 +80,8 @@ from("direct:getPetById")
   </setBody>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -107,12 +108,7 @@ To call an API by its contract, send to a `rest-openapi` endpoint with the contr
 
 The server comes from the `servers` of the contract; set `host` to call another one (for example `[http://localhost:8080](http://localhost:8080)` while developing). The HTTP call itself is done by an HTTP component on the classpath, such as `camel-http`; set `componentName` when there is more than one.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:pets?repeatCount=1")
@@ -125,6 +121,8 @@ from("timer:pets?repeatCount=1")
     .to("rest-openapi:petstore-v3.json#addPet?host={{petstore.url}}")
     .log("Added ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -147,6 +145,8 @@ from("timer:pets?repeatCount=1")
   <log message="Added ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -206,17 +206,14 @@ rest().openApi("petstore-v3.json");
 
 For direct `rest-openapi` consumer routes, pass the delegate endpoint option directly on the consumer endpoint URI. Consumer URIs identify the OpenAPI specification and do not include an `#operationId` fragment.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rest-openapi:petstore-v3.json?consumerComponentName=platform-http&oauthProfile=myprofile")
     .to("direct:businessLogic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -224,6 +221,8 @@ from("rest-openapi:petstore-v3.json?consumerComponentName=platform-http&oauthPro
   <to uri="direct:businessLogic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -288,10 +287,7 @@ A request that matches an operation but whose `Content-Type` or `Accept` header 
 
 To let Camel answer these requests instead, set the `unmatchedRequestHandling` option to `camel` on the rest-openapi consumer endpoint or via the rest DSL `openApi` section. The rest-openapi component then registers a catch-all for the API base path on the HTTP layer so requests that match no operation are routed to Camel, where they are answered by the unmatched request handler.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rest-openapi:petstore-v3.json?missingOperation=ignore&unmatchedRequestHandling=camel")
@@ -304,6 +300,8 @@ rest().openApi()
     .missingOperation("ignore")
     .unmatchedRequestHandling("camel");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -432,7 +430,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The REST OpenApi endpoint is configured using URI syntax:
 
+```
 rest-openapi:specificationUri#operationId
+```
 
 With the following _path_ and _query_ parameters:
 

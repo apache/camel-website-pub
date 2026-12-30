@@ -33,7 +33,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The URI scheme for a DNS component is as follows
 
-dns://operation\[?options\]
+```
+dns://operation[?options]
+```
 
 ## Configuring Options
 
@@ -94,7 +96,9 @@ The DNS component supports 2 options, which are listed below.
 
 The DNS endpoint is configured using URI syntax:
 
+```
 dns:dnsType
+```
 
 With the following _path_ and _query_ parameters:
 

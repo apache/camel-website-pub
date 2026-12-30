@@ -27,17 +27,14 @@ You can also configure it on both camel context and per route as you like. Per r
 
 For example, the route below is only the first route that has a delayer with 200 milliseconds.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").delayer(200)
     .to("mock:result")
 ```
+
+**XML**
 
 ```xml
 <route delayer="200">
@@ -48,6 +45,8 @@ from("direct:start").delayer(200)
  ...
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

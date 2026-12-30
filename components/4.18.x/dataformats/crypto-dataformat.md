@@ -101,10 +101,7 @@ or with spring, suppling a reference to a byte\[\]
 
 The same vector is required in both the encryption and decryption phases. As it is not necessary to keep the IV a secret, the DataFormat allows for it to be inlined into the encrypted data and subsequently read out in the decryption phase to initialize the Cipher. To inline the IV set the `Inline` flag.
 
--   Java
-    
--   Spring XML
-    
+**Java**
 
 ```java
 KeyGenerator generator = KeyGenerator.getInstance("DES");
@@ -123,6 +120,8 @@ from("direct:inline")
     .unmarshal(decryptFormat)
     .to("mock:unencrypted");
 ```
+
+**Spring XML**
 
 ```xml
 <crypto id="inline" algorithm="DES/CBC/PKCS5Padding" keyRef="desKey" initVectorRef="initializationVector"
@@ -143,10 +142,7 @@ For more information about the use of Initialization Vectors, consult
 
 To avoid attacks against the encrypted data while it is in transit, the CryptoDataFormat can also calculate a Message Authentication Code for the encrypted exchange contents based on a configurable MAC algorithm. The calculated HMAC is appended to the stream after encryption. It is separated from the stream in the decryption phase. The MAC is recalculated and verified against the transmitted version to ensure nothing was tampered with in transit. For more information on Message Authentication Codes see [http://en.wikipedia.org/wiki/HMAC](http://en.wikipedia.org/wiki/HMAC)
 
--   Java
-    
--   Spring XML
-    
+**Java**
 
 ```java
 KeyGenerator generator = KeyGenerator.getInstance("DES");
@@ -161,16 +157,15 @@ from("direct:hmac")
     .to("mock:unencrypted");
 ```
 
+**Spring XML**
+
 ```xml
 <crypto id="hmac" algorithm="DES" keyRef="desKey" shouldAppendHMAC="true" />
 ```
 
 By default, the HMAC is calculated using the HmacSHA1 mac algorithm, though this can be easily changed by supplying a different algorithm name. See here for how to check what algorithms are available through the configured security providers
 
--   Java
-    
--   Spring XML
-    
+**Java**
 
 ```java
 KeyGenerator generator = KeyGenerator.getInstance("DES");
@@ -186,6 +181,8 @@ from("direct:hmac-algorithm")
     .to("mock:unencrypted");
 ```
 
+**Spring XML**
+
 ```xml
 <crypto id="hmac-algorithm" algorithm="DES" keyRef="desKey" macAlgorithm="HmacMD5" shouldAppendHMAC="true" />
 ```
@@ -197,10 +194,7 @@ When using a Recipient list or similar EIP, the recipient of an exchange can var
 -   CryptoDataFormat.KEY "CamelCryptoKey"
     
 
--   Java
-    
--   Spring XML
-    
+**Java**
 
 ```java
 CryptoDataFormat cryptoFormat = new CryptoDataFormat("DES", null);
@@ -223,6 +217,8 @@ from("direct:key-in-header-decrypt").unmarshal(cryptoFormat).process(new Process
     }
 }).to("mock:unencrypted");
 ```
+
+**Spring XML**
 
 ```xml
 <crypto id="nokey" algorithm="DES" />

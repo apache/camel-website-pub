@@ -37,4 +37,6 @@ There are two different configuration approaches:
 -   Provide client/clients for camel registry (e.g. CDI producer/bean) and reference them from endpoint.
     
 
+```
 minio:foo?minioClient=#minioClient
+```

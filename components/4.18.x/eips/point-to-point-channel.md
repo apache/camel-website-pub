@@ -30,10 +30,7 @@ There is also messaging based in the cloud from cloud providers such as Amazon, 
 
 The following example demonstrates point to point messaging using the [JMS](../jms-component.md) component:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -42,6 +39,8 @@ from("direct:start")
 from("jms:queue:foo")
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <routes>

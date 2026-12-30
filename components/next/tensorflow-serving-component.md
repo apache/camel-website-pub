@@ -19,7 +19,9 @@ To use the TensorFlow Serving component, Maven users will need to add the follow
 
 ## URI format
 
-tensorflow-serving:api\[?options\]
+```
+tensorflow-serving:api[?options]
+```
 
 Where `api` represents one of the [TensorFlow Serving Client API (gPRC)](https://github.com/tensorflow/serving/blob/2.18.0/tensorflow_serving/apis/prediction_service.proto). While its RESTful Client API is not directly supported by the component, you can refer to the [doc](https://www.tensorflow.org/tfx/serving/api_rest) to get an idea of each API that TensorFlow Serving provides.
 
@@ -29,33 +31,18 @@ Set `rpcDeadline` in milliseconds to limit how long each gRPC call may run. For 
 
 The component supports the following APIs.
 
-tensorflow-serving:<api>\[?options\]
+```
+tensorflow-serving:<api>[?options]
+```
 
     
 | API | Description | Options | Input (Message Body) | Result (Message Body) |
 | --- | --- | --- | --- | --- |
-| `model-status` | Return the status of a model in the Model server. | `modelName`  
-`modelVersion`  
-`modelVersionLabel` | `GetModelStatusRequest` \[[1](#_footnotedef_1 "View footnote.")\]  
-(optional) | `GetModelStatusResponse` \[[2](#_footnotedef_2 "View footnote.")\] |
-| `model-metadata` | Return the metadata of a model in the Model server. | `modelName`  
-`modelVersion`  
-`modelVersionLabel` | `GetModelMetadataRequest` \[[3](#_footnotedef_3 "View footnote.")\]  
-(optional) | `GetModelMetadataResponse` \[[4](#_footnotedef_4 "View footnote.")\] |
-| `classify` | Run a classification with a model in the Model server. | `modelName`  
-`modelVersion`  
-`modelVersionLabel`  
-`signatureName` | `ClassificationRequest` \[[5](#_footnotedef_5 "View footnote.")\]  
-`Input` \[[6](#_footnotedef_6 "View footnote.")\] | `ClassificationResponse` \[[7](#_footnotedef_7 "View footnote.")\] |
-| `regress` | Run a regression with a model in the Model server. | `modelName`  
-`modelVersion`  
-`modelVersionLabel`  
-`signatureName` | `RegressionRequest` \[[8](#_footnotedef_8 "View footnote.")\]  
-`Input` \[[9](#_footnotedef_9 "View footnote.")\] | `RegressionResponse` \[[10](#_footnotedef_10 "View footnote.")\] |
-| `predict` | Provide generic access to a model in the Model server. | `modelName`  
-`modelVersion`  
-`modelVersionLabel`  
-`signatureName` | `PredictRequest` \[[11](#_footnotedef_11 "View footnote.")\] | `PredictResponse` \[[12](#_footnotedef_12 "View footnote.")\] |
+| `model-status` | Return the status of a model in the Model server. | `modelName` `modelVersion` `modelVersionLabel` | `GetModelStatusRequest` \[[1](#_footnotedef_1 "View footnote.")\] (optional) | `GetModelStatusResponse` \[[2](#_footnotedef_2 "View footnote.")\] |
+| `model-metadata` | Return the metadata of a model in the Model server. | `modelName` `modelVersion` `modelVersionLabel` | `GetModelMetadataRequest` \[[3](#_footnotedef_3 "View footnote.")\] (optional) | `GetModelMetadataResponse` \[[4](#_footnotedef_4 "View footnote.")\] |
+| `classify` | Run a classification with a model in the Model server. | `modelName` `modelVersion` `modelVersionLabel` `signatureName` | `ClassificationRequest` \[[5](#_footnotedef_5 "View footnote.")\] `Input` \[[6](#_footnotedef_6 "View footnote.")\] | `ClassificationResponse` \[[7](#_footnotedef_7 "View footnote.")\] |
+| `regress` | Run a regression with a model in the Model server. | `modelName` `modelVersion` `modelVersionLabel` `signatureName` | `RegressionRequest` \[[8](#_footnotedef_8 "View footnote.")\] `Input` \[[9](#_footnotedef_9 "View footnote.")\] | `RegressionResponse` \[[10](#_footnotedef_10 "View footnote.")\] |
+| `predict` | Provide generic access to a model in the Model server. | `modelName` `modelVersion` `modelVersionLabel` `signatureName` | `PredictRequest` \[[11](#_footnotedef_11 "View footnote.")\] | `PredictResponse` \[[12](#_footnotedef_12 "View footnote.")\] |
 
 The input body is the protobuf request of the API or its `Builder`, and for `classify` and `regress` also an `Input` or its `Builder`. The component does not parse any other body that is not empty, such as text, JSON, bytes or a `Map`: the exchange fails with an `InvalidPayloadException` that names the request type of the API, so build the protobuf request before the endpoint. Without a body, or with an empty one (a blank `String` or an empty `byte[]`), the request is built from the options and headers only, which is all that `model-status` and `model-metadata` need.
 
@@ -65,18 +52,15 @@ The input body is the protobuf request of the API or its `Builder`, and for `cla
 
 Check model status
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:model-status")
     .to("tensorflow-serving:model-status?modelName=half_plus_two&modelVersion=123")
     .log("Status: ${body.getModelVersionStatus(0).state}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -85,6 +69,8 @@ from("direct:model-status")
   <log message="Status: ${body.getModelVersionStatus(0).state}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -102,12 +88,7 @@ from("direct:model-status")
 
 Specify the model name and version with headers
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:model-status-with-headers")
@@ -116,6 +97,8 @@ from("direct:model-status-with-headers")
     .to("tensorflow-serving:model-status")
     .log("Status: ${body.getModelVersionStatus(0).state}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -130,6 +113,8 @@ from("direct:model-status-with-headers")
   <log message="Status: ${body.getModelVersionStatus(0).state}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -160,18 +145,15 @@ The component asks for `signature_def`, unless the `GetModelMetadataRequest` in 
 
 Fetch model metadata
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:model-metadata")
     .to("tensorflow-serving:model-metadata?modelName=half_plus_two&modelVersion=123")
     .log("Metadata: ${body.getMetadataOrThrow('signature_def')}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -180,6 +162,8 @@ from("direct:model-metadata")
   <log message="Metadata: ${body.getMetadataOrThrow('signature_def')}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -197,12 +181,7 @@ from("direct:model-metadata")
 
 Specify the model name and version with headers
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:model-metadata-with-headers")
@@ -211,6 +190,8 @@ from("direct:model-metadata-with-headers")
     .to("tensorflow-serving:model-metadata")
     .log("Metadata: ${body.getMetadataOrThrow('signature_def')}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -225,6 +206,8 @@ from("direct:model-metadata-with-headers")
   <log message="Metadata: ${body.getMetadataOrThrow('signature_def')}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -381,7 +364,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The TensorFlow Serving endpoint is configured using URI syntax:
 
+```
 tensorflow-serving:api
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -122,7 +122,9 @@ Enum values:
 
 The LangChain4j Embedding Store endpoint is configured using URI syntax:
 
+```
 langchain4j-embeddingstore:embeddingStoreId
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -243,16 +245,15 @@ context.getRegistry().bind("myEmbeddingStore", embeddingStore);
 
 Store embeddings with optional text segments:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:store")
     .to("langchain4j-embeddings:embed")
     .to("langchain4j-embeddingstore:myStore?action=ADD");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -269,16 +270,15 @@ The response body contains the generated embedding ID.
 
 Perform similarity search to find relevant content:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
     .to("langchain4j-embeddings:embed")
     .to("langchain4j-embeddingstore:myStore?action=SEARCH&maxResults=5&minScore=0.7");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -295,10 +295,7 @@ The response contains a list of `EmbeddingMatch` objects with the matching text 
 
 Use the `returnTextContent` option to get a list of strings instead of `EmbeddingMatch` objects:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
@@ -306,6 +303,8 @@ from("direct:search")
     .to("langchain4j-embeddingstore:myStore?action=SEARCH&maxResults=5&returnTextContent=true")
     .log("Found texts: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -321,16 +320,15 @@ from("direct:search")
 
 Delete embeddings by their ID:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:remove")
     .setBody(simple("${header.embeddingId}"))
     .to("langchain4j-embeddingstore:myStore?action=REMOVE");
 ```
+
+**YAML**
 
 ```yaml
 - route:

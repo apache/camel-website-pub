@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-http:hostname\[:port\]\[/resourceUri\]\[?options\]
+```
+http:hostname[:port][/resourceUri][?options]
+```
 
 Will by default use port 80 for HTTP and 443 for HTTPS.
 
@@ -160,7 +162,9 @@ Enum values:
 
 The HTTP endpoint is configured using URI syntax:
 
+```
 http://httpUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -675,17 +679,14 @@ When `followRedirects=true`, a redirect to another host does not receive the cre
 
 The following example sends a bearer token, read from a property, with each request:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("https://api.example.com/orders?authMethod=Bearer&authBearerToken={{orders.token}}&authenticationPreemptive=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -693,6 +694,8 @@ from("direct:start")
   <to uri="https://api.example.com/orders?authMethod=Bearer&amp;authBearerToken={{orders.token}}&amp;authenticationPreemptive=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -955,7 +958,7 @@ The component supports 52 options, which are listed below.
 | **camel.component.http.skip-request-headers** | Whether to skip mapping all the Camel headers as HTTP request headers. This is useful when you know that calling the HTTP service should not include any custom headers. | false | Boolean |
 | **camel.component.http.skip-response-headers** | Whether to skip mapping all the HTTP response headers to Camel headers. | false | Boolean |
 | **camel.component.http.so-timeout** | Determines the default socket timeout (in millis) value for blocking I/O operations. | 180000 | Long |
-| **camel.component.http.ssl-bundle** | The name of the Spring Boot SSL bundle to use for configuring SSL on the HTTP component. When set, the SSL bundle’s trust material and key material will be used to create the SSLContext for HTTPS connections. |  | String |
+| **camel.component.http.ssl-bundle** | The name of the Spring Boot SSL bundle to use for configuring SSL on the HTTP component. When set, the SSL bundle’s trust material and key material will be used to create the SSLContext for HTTPS connections. The options of the bundle (ciphers and enabled-protocols) are applied to these connections. |  | String |
 | **camel.component.http.ssl-bundle-hot-reload** | Whether to enable hot-reload of SSL certificates when the SSL bundle is updated. When enabled, certificate changes trigger recreation of the connection manager so new connections use the updated certificates. Requires the SSL bundle to have reload-on-update enabled in Spring Boot configuration. | false | Boolean |
 | **camel.component.http.ssl-context-parameters** | To configure security using SSLContextParameters. Important: Only one instance of org.apache.camel.support.jsse.SSLContextParameters is supported per HttpComponent. If you need to use 2 or more different instances, you need to define a new HttpComponent per instance you need. The option is a org.apache.camel.support.jsse.SSLContextParameters type. |  | SSLContextParameters |
 | **camel.component.http.use-global-ssl-context-parameters** | Enable usage of global SSL context parameters. | false | Boolean |

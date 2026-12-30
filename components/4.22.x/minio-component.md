@@ -12,24 +12,23 @@ You must have valid credentials for authorized access to the buckets/folders. Mo
 
 ## URI Format
 
-minio://bucketName\[?options\]
+```
+minio://bucketName[?options]
+```
 
 The bucket will be created if it doesn’t already exist.  
 You can append query options to the URI in the following format: `?options=value&option2=value&…​`
 
 For example, to read file `hello.txt` from the bucket `helloBucket`, use the following snippet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("minio://helloBucket?accessKey=yourAccessKey&secretKey=yourSecretKey&objectName=hello.txt")
   .to("file:/var/downloaded");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -37,6 +36,8 @@ from("minio://helloBucket?accessKey=yourAccessKey&secretKey=yourSecretKey&object
   <to uri="file:/var/downloaded"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -187,7 +188,9 @@ Enum values:
 
 The Minio endpoint is configured using URI syntax:
 
+```
 minio:bucketName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -460,17 +463,14 @@ Camel-Minio component provides the following operation on the producer side:
 
 If your Camel Application is running behind a firewall or if you need to have more control over the `MinioClient` instance configuration, you can create your own instance and refer to it in your Camel minio component configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("minio://MyBucket?minioClient=#client&delay=5000&maxMessagesPerPoll=5")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -478,6 +478,8 @@ from("minio://MyBucket?minioClient=#client&delay=5000&maxMessagesPerPoll=5")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -497,12 +499,7 @@ from("minio://MyBucket?minioClient=#client&delay=5000&maxMessagesPerPoll=5")
 -   `CopyObject`: this operation copies an object from one bucket to a different one
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -512,6 +509,8 @@ from("direct:start")
     .to("minio://mycamelbucket?minioClient=#minioClient&operation=copyObject")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -529,6 +528,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -558,12 +559,7 @@ This operation will copy the object with the name expressed in the header camelD
 -   `DeleteObject`: this operation deletes an object from a bucket
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -571,6 +567,8 @@ from("direct:start")
     .to("minio://mycamelbucket?minioClient=#minioClient&operation=deleteObject")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -582,6 +580,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -605,18 +605,15 @@ This operation will delete the object camelKey from the bucket mycamelbucket.
 -   `ListBuckets`: this operation lists the buckets for this account in this region
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("minio://mycamelbucket?minioClient=#minioClient&operation=listBuckets")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -625,6 +622,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -645,18 +644,15 @@ This operation will list the buckets for this account
 -   `DeleteBucket`: this operation deletes the bucket specified as URI parameter or header
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("minio://mycamelbucket?minioClient=#minioClient&operation=deleteBucket")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -665,6 +661,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -685,18 +683,15 @@ This operation will delete the bucket mycamelbucket
 -   `ListObjects`: this operation list object in a specific bucket
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("minio://mycamelbucket?minioClient=#minioClient&operation=listObjects")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -705,6 +700,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -725,12 +722,7 @@ This operation will list the objects in the mycamelbucket bucket
 -   `GetObject`: this operation gets a single object in a specific bucket
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -738,6 +730,8 @@ from("direct:start")
     .to("minio://mycamelbucket?minioClient=#minioClient&operation=getObject")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -749,6 +743,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -772,12 +768,7 @@ This operation will return a MinioObject instance related to the camelKey object
 -   `GetObjectRange`: this operation gets a single object range in a specific bucket
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -787,6 +778,8 @@ from("direct:start")
     .to("minio://mycamelbucket?minioClient=#minioClient&operation=getObjectRange")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -804,6 +797,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -833,12 +828,7 @@ This operation will return a MinioObject instance related to the camelKey object
 -   `createDownloadLink`: this operation will return a presigned url through which a file can be downloaded using GET method
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -847,6 +837,8 @@ from("direct:start")
     .to("minio://mycamelbucket?minioClient=#minioClient&operation=createDownloadLink")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -861,6 +853,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -885,12 +879,7 @@ from("direct:start")
 -   `createUploadLink`: this operation will return a presigned url through which a file can be uploaded using PUT method
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -899,6 +888,8 @@ from("direct:start")
     .to("minio://mycamelbucket?minioClient=#minioClient&operation=createUploadLink")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -913,6 +904,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -952,17 +945,14 @@ Some users like to consume stuff from a bucket and move the content in a differe
 
 In addition to `deleteAfterRead`, it has been added another option, `moveAfterRead`. With this option enabled, the consumed object will be moved to a target `destinationBucket` instead of being only deleted. This will require specifying the destinationBucket option. As example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("minio://mycamelbucket?minioClient=#minioClient&moveAfterRead=true&destinationBucketName=myothercamelbucket")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -970,6 +960,8 @@ from("minio://mycamelbucket?minioClient=#minioClient&moveAfterRead=true&destinat
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

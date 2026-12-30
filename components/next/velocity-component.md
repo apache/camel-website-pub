@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-velocity:templateName\[?options\]
+```
+velocity:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (e.g.: `file://folder/myfile.vm`).
 
@@ -27,7 +29,9 @@ Headers set during the Velocity evaluation are kept on the message, so a templat
 
 For example, to set the header `fruit` in the Velocity template:
 
+```
 $headers.put("fruit", "Apple")
+```
 
 The `fruit` header is now set on the message after the velocity endpoint. With `allowContextMapAll=true`, the template can also use `$in.setHeader("fruit", "Apple")`, as the `in` entry is only in the Velocity context with that option.
 
@@ -76,18 +80,15 @@ First, add the Velocity Tools dependency to your project (Camel does not ship it
 
 Then register an `EscapeTool` as a bean, pass it to the template in an exchange variable, and call it from the template:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
     .setVariable("esc", constant(new EscapeTool()))
     .to("velocity:com/acme/order.vm");
 ```
+
+**XML**
 
 ```xml
 <bean id="esc" class="org.apache.velocity.tools.generic.EscapeTool"/>
@@ -100,6 +101,8 @@ from("direct:order")
   <to uri="velocity:com/acme/order.vm"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -157,17 +160,14 @@ Camel provides two headers by which you can define a different resource location
 
 For example, you could use something like
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("velocity:com/acme/MyResponse.vm");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -175,6 +175,8 @@ from("activemq:My.Queue")
   <to uri="velocity:com/acme/MyResponse.vm"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -189,18 +191,15 @@ To use a Velocity template to formulate a response to a message for InOut messag
 
 If you want to use InOnly and consume the message and send it to another destination, you could use the following route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("velocity:com/acme/MyResponse.vm")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -209,6 +208,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -223,18 +224,15 @@ from("activemq:My.Queue")
 
 And to use the content cache, e.g., for use in production, where the `.vm` template never changes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("velocity:com/acme/MyResponse.vm?contentCache=true")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -243,6 +241,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -259,18 +259,15 @@ from("activemq:My.Queue")
 
 And a file-based resource:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("velocity:file://myfolder/MyResponse.vm?contentCache=true")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -279,6 +276,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -295,18 +294,15 @@ from("activemq:My.Queue")
 
 It’s possible to specify what template the component should use dynamically via a header, so for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("CamelVelocityResourceUri").constant("path/to/my/template.vm")
     .to("velocity:dummy?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -317,6 +313,8 @@ from("direct:in")
   <to uri="velocity:dummy?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -336,18 +334,15 @@ from("direct:in")
 
 It’s possible to specify a template directly as a header. The component should use it dynamically via a header, so for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("CamelVelocityTemplate").constant("Hi this is a velocity template that can do templating ${body}")
     .to("velocity:dummy?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -358,6 +353,8 @@ from("direct:in")
   <to uri="velocity:dummy?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -431,7 +428,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Velocity endpoint is configured using URI syntax:
 
+```
 velocity:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

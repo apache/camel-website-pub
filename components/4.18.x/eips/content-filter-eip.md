@@ -34,18 +34,15 @@ from("direct:start")
 
 We can use [Bean EIP](bean-eip.md) to use any Java method on any bean to act as a content filter:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .bean("myBeanName", "doFilter")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -54,6 +51,8 @@ from("activemq:My.Queue")
     <to uri="activemq:Output"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -72,18 +71,15 @@ Some languages like [XPath](../languages/xpath-language.md), and [XQuery](../lan
 
 In the example we use xpath to filter a XML message to select all the `<foo><bar>` elements:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:Input")
   .setBody().xpath("//foo:bar")
   .to("activemq:Output");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -94,6 +90,8 @@ from("activemq:Input")
   <to uri="activemq:Output"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:

@@ -107,12 +107,7 @@ For instance, consider that you need to limit the API usage of Salesforce so tha
 
 Notice how multiplying `1.0` with the integer value held in `body.dailyApiRequests.remaining` makes the expression evaluate as with floating point arithmetic, without it - it would end up making integral division which would result with either `0` (some API limits consumed) or `1` (no API limits consumed).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:querySalesforce")
@@ -124,6 +119,8 @@ from("direct:querySalesforce")
             .setBody(constant("Used up Salesforce API limits, leaving 10% for critical routes"))
     .endChoice();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -142,6 +139,8 @@ from("direct:querySalesforce")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -181,12 +180,7 @@ Type: `List<RecentItem>`
 
 To fetch the recent items use `salesforce:recent` operation. This operation returns an `java.util.List` of `org.apache.camel.component.salesforce.api.dto.RecentItem` objects (`List<RecentItem>`) that in turn contain the `Id`, `Name` and `Attributes` (with `type` and `url` properties). You can limit the number of returned items by specifying `limit` parameter set to maximum number of records to return. For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:fetchRecentItems")
@@ -194,6 +188,8 @@ from("direct:fetchRecentItems")
     .split(body())
         .log("${body.name} at ${body.attributes.url}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -205,6 +201,8 @@ from("direct:fetchRecentItems")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -501,12 +499,7 @@ For example, to send one record for approval using values in headers use:
 
 Given a route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:example1")
@@ -514,6 +507,8 @@ from("direct:example1")
     .setHeader("approval.NextApproverIds", simple("${body['nextApproverIds']}"))
     .to("salesforce:approval?approval.actionType=Submit&approval.comments=this is a test&approval.processDefinitionNameOrId=Test_Account_Process&approval.skipEntryCriteria=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -527,6 +522,8 @@ from("direct:example1")
   <to uri="salesforce:approval?approval.actionType=Submit&amp;approval.comments=this is a test&amp;approval.processDefinitionNameOrId=Test_Account_Process&amp;approval.skipEntryCriteria=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -635,18 +632,20 @@ It’s possible to directly call Salesforce composite by preparing the Salesforc
 
 For instance, you can have the following route:
 
-from("timer:fire?period=2000").setBody(constant("{\\n" +
-     " \\"allOrNone\\" : true,\\n" +
-     " \\"records\\" : \[ { \\n" +
-     "   \\"attributes\\" : {\\"type\\" : \\"FOO\\"},\\n" +
-     "   \\"Name\\" : \\"123456789\\",\\n" +
-     "   \\"FOO\\" : \\"XXXX\\",\\n" +
-     "   \\"ACCOUNT\\" : 2100.0\\n" +
-     "   \\"ExternalID\\" : \\"EXTERNAL\\"\\n"
-     " }\]\\n" +
+```
+from("timer:fire?period=2000").setBody(constant("{\n" +
+     " \"allOrNone\" : true,\n" +
+     " \"records\" : [ { \n" +
+     "   \"attributes\" : {\"type\" : \"FOO\"},\n" +
+     "   \"Name\" : \"123456789\",\n" +
+     "   \"FOO\" : \"XXXX\",\n" +
+     "   \"ACCOUNT\" : 2100.0\n" +
+     "   \"ExternalID\" : \"EXTERNAL\"\n"
+     " }]\n" +
      "}")
    .to("salesforce:composite?rawPayload=true")
    .log("${body}");
+```
 
 The route directly creates the body as JSON and directly submit to salesforce endpoint using `rawPayload=true` option.
 

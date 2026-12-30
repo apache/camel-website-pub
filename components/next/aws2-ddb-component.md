@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-ddb://tableName\[?options\]
+```
+aws2-ddb://tableName[?options]
+```
 
 The `tableName` is the DynamoDB table the operations work on. The `CamelAwsDdbTableName` header, when set, names another table for a message.
 
@@ -402,7 +404,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS DynamoDB endpoint is configured using URI syntax:
 
+```
 aws2-ddb:tableName
+```
 
 With the following _path_ and _query_ parameters:
 

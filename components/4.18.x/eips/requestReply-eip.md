@@ -41,15 +41,14 @@ foo:bar?exchangePattern=InOut
 
 In the example below the message will be forced as a request reply message as the consumer is in `InOut` mode.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("jms:someQueue?exchangePattern=InOut")
   .to("bean:processMessage");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -62,16 +61,15 @@ from("jms:someQueue?exchangePattern=InOut")
 
 You can specify the [Exchange Pattern](../../../manual/exchange-pattern.md) using `setExchangePattern` in the DSL.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:foo")
   .setExchangePattern(ExchangePattern.InOut)
   .to("jms:queue:cheese");
 ```
+
+**XML**
 
 ```xml
 <route>

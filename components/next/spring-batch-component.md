@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-spring-batch:jobName\[?options\]
+```
+spring-batch:jobName[?options]
+```
 
 Where **jobName** represents the name of the Spring Batch job. When a `jobRegistry` is set (on the endpoint or the component), the job is looked up in that `JobRegistry` first; a job that is not in it, or every job when no `JobRegistry` is set, is looked up in the Camel registry as a `Job` bean.
 
@@ -59,17 +61,14 @@ By default, the job to launch is the one named in the endpoint URI. To pick the 
 
 Triggering the Spring Batch job execution:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:startBatch")
     .to("spring-batch:myJob");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -77,6 +76,8 @@ from("direct:startBatch")
   <to uri="spring-batch:myJob"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -89,17 +90,14 @@ from("direct:startBatch")
 
 Triggering the Spring Batch job execution with the `JobOperator` set explicitly.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:startBatch")
     .to("spring-batch:myJob?jobOperator=#myJobOperator");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -107,6 +105,8 @@ from("direct:startBatch")
   <to uri="spring-batch:myJob?jobOperator=#myJobOperator"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -252,7 +252,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Spring Batch endpoint is configured using URI syntax:
 
+```
 spring-batch:jobName
+```
 
 With the following _path_ and _query_ parameters:
 

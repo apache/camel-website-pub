@@ -64,18 +64,15 @@ The [log](../log-component.md) component is meant for logging the message conten
 
 The log component provides fine-grained control over which parts of the exchange are logged or not. However, it’s possible to quickly log a formatted exchange using the Log EIP:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:foo")
   .log("${logExchange}")
   .to("mock:foo");
 ```
+
+**XML**
 
 ```xml
 <route id="foo">
@@ -84,6 +81,8 @@ from("direct:foo")
     <to uri="mock:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -103,18 +102,15 @@ You can use the log EIP which allows you to use [Simple](../languages/simple-lan
 
 For example, you can do
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Processing ${id}")
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -123,6 +119,8 @@ from("direct:start")
   <to uri="bean:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -141,12 +139,7 @@ This will be evaluated using the [Simple](../languages/simple-language.md) to co
 
 If the message body is stream based, then logging the message body may cause the message body to be empty afterward. For streamed messages, you can use [Stream caching](../../../manual/stream-caching.md) to allow logging the message body and be able to read the message body afterward again.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 In Java DSL the Log EIP has overloaded methods to set the logging level and/or name as well.
 
@@ -156,6 +149,8 @@ from("direct:start")
     .to("bean:foo");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:start"/>
@@ -163,6 +158,8 @@ from("direct:start")
     <to uri="bean:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -178,18 +175,15 @@ from("direct:start")
 
 And to set a logger name:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log(LoggingLevel.DEBUG, "com.mycompany.MyCoolRoute", "Processing ${id}")
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -198,6 +192,8 @@ from("direct:start")
     <to uri="bean:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -224,18 +220,15 @@ from("direct:start")
 
 The Log EIP can also be used to log the file name being processed if you consume files.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://target/files")
     .log("Processing file ${file:name}")
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -244,6 +237,8 @@ from("file://target/files")
     <to uri="bean:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -260,12 +255,7 @@ from("file://target/files")
 
 It is possible to reference an existing logger instance. For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 Logger myLogger = org.slf4j.LoggerFactory.getLogger("com.mycompany.mylogger");
@@ -274,6 +264,8 @@ from("direct:moo")
     .log(myLogger, "Me Got ${body}")
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <bean id="myLogger" class="org.slf4j.LoggerFactory" factory-method="getLogger">
@@ -286,6 +278,8 @@ from("direct:moo")
     <to uri="mock:baz"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -306,18 +300,15 @@ The log message will be logged at `INFO` level using the route id as the logger 
 
 To use `fooRoute` as the route id, you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").routeId("fooRoute")
     .log("Processing ${id}")
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route id="fooRoute">
@@ -326,6 +317,8 @@ from("direct:start").routeId("fooRoute")
   <to uri="bean:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -354,16 +347,13 @@ You can configure a global log name that is used instead of the route id, by set
 
 In Java, you can do:
 
--   Java
-    
--   Spring XML
-    
--   Application Properties
-    
+**Java**
 
 ```java
 camelContext.getGlobalOptions().put(Exchange.LOG_EIP_NAME, "com.foo.myapp");
 ```
+
+**Spring XML**
 
 ```xml
 <camelContext>
@@ -372,6 +362,8 @@ camelContext.getGlobalOptions().put(Exchange.LOG_EIP_NAME, "com.foo.myapp");
   </properties>
 </camelContext>
 ```
+
+**Application Properties**
 
 It is often easier to configure this in the `application.properties` file:
 
@@ -383,18 +375,15 @@ camel.main.globalOptions[CamelLogEipName] = com.foo.myapp
 
 You can enable security masking for logging by setting `logMask` flag to `true`. Note that this option also affects the [Log](../log-component.md) component.
 
--   Java
-    
--   Spring XML
-    
--   Application Properties
-    
+**Java**
 
 To enable mask in Java DSL at CamelContext level:
 
 ```java
 camelContext.setLogMask(true);
 ```
+
+**Spring XML**
 
 And in XML you set the option on `<camelContext>`:
 
@@ -404,6 +393,8 @@ And in XML you set the option on `<camelContext>`:
 </camelContext>
 ```
 
+**Application Properties**
+
 It is often easier to configure this in the `application.properties` file:
 
 ```properties
@@ -412,18 +403,15 @@ camel.main.logMask = true
 
 You can also turn it on|off at route level. To enable mask in at route level:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").logMask()
     .log("Processing ${id}")
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route logMask="true">
@@ -432,6 +420,8 @@ from("direct:start").logMask()
     <to uri="bean:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

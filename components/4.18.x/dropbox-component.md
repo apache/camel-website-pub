@@ -27,7 +27,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-dropbox://\[operation\]?\[options\]
+```
+dropbox://[operation]?[options]
+```
 
 Where **operation** is the specific action (typically is a CRUD action) to perform on Dropbox remote folder.
 
@@ -104,7 +106,9 @@ The Dropbox component supports 3 options, which are listed below.
 
 The Dropbox endpoint is configured using URI syntax:
 
+```
 dropbox:operation
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -332,10 +336,7 @@ Below are listed the options for this operation:
 | --- | --- | --- |
 | `uploadMode` | `true` | add or force this option specifies how a file should be saved on dropbox: in the case of `add`, the new file will be renamed if a file with the same name already exists on dropbox. In the case of `force`, if a file with the same name already exists on dropbox, this will be overwritten. |
 | `localPath` | `false` | Folder or file to upload on Dropbox from the local filesystem. If this option has been configured, then it takes precedence over uploading as a single file with content from the Camel message body (the message body is converted into a byte array). The `CamelDropboxLocalPath` header overrides this option only when the endpoint sets `allowLocalPathFromHeader=true`; otherwise a put with this header fails. |
-| `remotePath` | `false` | Folder destination on Dropbox. If the property is not set, the component will upload the file on a remote path equal to the local path. With Windows or without an absolute localPath you may run into an exception like the following: Caused by: java.lang.IllegalArgumentException: 'path': bad path: must start with "/": "C:/My/File"  
-OR  
-Caused by: java.lang.IllegalArgumentException: 'path': bad path: must start with "/": "MyFile"  
- |
+| `remotePath` | `false` | Folder destination on Dropbox. If the property is not set, the component will upload the file on a remote path equal to the local path. With Windows or without an absolute localPath you may run into an exception like the following: Caused by: java.lang.IllegalArgumentException: 'path': bad path: must start with "/": "C:/My/File" OR Caused by: java.lang.IllegalArgumentException: 'path': bad path: must start with "/": "MyFile" |
 
 Examples
 

@@ -82,7 +82,9 @@ The Huawei Cloud Face Recognition Service (FRS) component supports the following
 
 The Huawei Cloud Face Recognition Service (FRS) endpoint is configured using URI syntax:
 
+```
 hwcloud-frs:operation
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -156,18 +158,15 @@ With the following _path_ and _query_ parameters:
 
 #### faceDetection
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
   .setProperty(FaceRecognitionProperties.FACE_IMAGE_URL, constant("https://xxxx"))
   .to("hwcloud-frs:faceDetection?accessKey=*********&secretKey=********&projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&region=cn-north-4")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -178,6 +177,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-frs:faceDetection?accessKey=*********&amp;secretKey=********&amp;projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&amp;region=cn-north-4"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -200,12 +201,7 @@ from("direct:triggerRoute")
 
 #### faceVerification
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
@@ -213,6 +209,8 @@ from("direct:triggerRoute")
   .setProperty(FaceRecognitionProperties.ANOTHER_FACE_IMAGE_BASE64, constant("/9j/4AAQSkZJRgABAQAAAQABAAD/..."))
   .to("hwcloud-frs:faceVerification?accessKey=*********&secretKey=********&projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&region=cn-north-4")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -226,6 +224,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-frs:faceVerification?accessKey=*********&amp;secretKey=********&amp;projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&amp;region=cn-north-4"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -253,12 +253,7 @@ from("direct:triggerRoute")
 
 #### faceLiveDetection
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
@@ -266,6 +261,8 @@ from("direct:triggerRoute")
   .setProperty(FaceRecognitionProperties.FACE_VIDEO_ACTIONS, constant("1,3,2"))
   .to("hwcloud-frs:faceLiveDetection?accessKey=*********&secretKey=********&projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&region=cn-north-4")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -279,6 +276,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-frs:faceLiveDetection?accessKey=*********&amp;secretKey=********&amp;projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&amp;region=cn-north-4"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

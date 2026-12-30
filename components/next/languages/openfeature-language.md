@@ -26,10 +26,7 @@ The language does not modify the exchange — it reads targeting context from me
 
 ### Filter
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -37,6 +34,8 @@ from("direct:start")
         .to("direct:enrich-order")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -55,10 +54,7 @@ from("direct:start")
 
 ### Choice
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -69,6 +65,8 @@ from("direct:start")
             .to("direct:skip-enrichment")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -94,10 +92,7 @@ from("direct:start")
 
 The language can also be used as an expression to store the evaluation result in an exchange property. This is a lightweight alternative to the component’s `resultProperty` option — it avoids a full `to()` call and keeps the message body untouched:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -105,6 +100,8 @@ from("direct:start")
     .setProperty("routingAlgorithm").language("openfeature", "new-routing-algorithm")
     .toD("direct:route-${exchangeProperty.routingAlgorithm}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -141,10 +138,7 @@ Set the targeting key and context attributes as message headers before the langu
 -   `CamelOpenFeatureEvaluationContext` (header): a `Map<String, Object>` of additional context key-value pairs.
     
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -154,6 +148,8 @@ from("direct:start")
         .to("direct:enrich-order")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:

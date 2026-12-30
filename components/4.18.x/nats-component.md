@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-nats:topic\[?options\]
+```
+nats:topic[?options]
+```
 
 Where **topic** is the topic name
 
@@ -139,7 +141,9 @@ Enum values:
 
 The Nats endpoint is configured using URI syntax:
 
+```
 nats:topic
+```
 
 With the following _path_ and _query_ parameters:
 

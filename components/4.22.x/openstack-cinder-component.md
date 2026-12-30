@@ -24,7 +24,9 @@ where `${camel-version`} must be replaced by the actual version of Camel.
 
 ## URI Format
 
-openstack-cinder://hosturl\[?options\]
+```
+openstack-cinder://hosturl[?options]
+```
 
 ## Configuring Options
 
@@ -85,7 +87,9 @@ The OpenStack Cinder component supports the following options which are listed b
 
 The OpenStack Cinder endpoint is configured using URI syntax:
 
+```
 openstack-cinder:host
+```
 
 With the following _path_ and _query_ parameters:
 

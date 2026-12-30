@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws-parameter-store://label\[?options\]
+```
+aws-parameter-store://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -99,17 +101,14 @@ camel.vault.aws.region = region
 
 At this point, you’ll be able to reference a property in the following way:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{aws-parameterstore:/myapp/config/endpoint}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -119,6 +118,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -133,17 +134,14 @@ Where `/myapp/config/endpoint` will be the name (path) of the parameter stored i
 
 You could specify a default value in case the parameter is not present on AWS Parameter Store:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{aws-parameterstore:/myapp/config/endpoint:http://localhost:8080}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -153,6 +151,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -169,12 +169,7 @@ In this case, if the parameter doesn’t exist, the property will fall back to "
 
 AWS Parameter Store supports hierarchical parameter names. You can organize parameters into hierarchies using forward slashes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -182,6 +177,8 @@ from("direct:start")
     .log("Database port is {{aws-parameterstore:/myapp/database/port}}")
     .log("Database user is {{aws-parameterstore:/myapp/database/username}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -193,6 +190,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -211,17 +210,14 @@ from("direct:start")
 
 AWS Parameter Store supports SecureString parameters which are encrypted using AWS KMS. The Parameter Store properties function automatically decrypts SecureString parameters:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("API Key is {{aws-parameterstore:/myapp/secrets/api-key}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -231,6 +227,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -279,18 +277,15 @@ Camel-AWS-Parameter-Store component provides the following operation on the prod
 
 This operation retrieves a single parameter value by name.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getParameter")
     .setHeader(ParameterStoreConstants.PARAMETER_NAME, constant("/myapp/config/endpoint"))
     .to("aws-parameter-store://test?operation=getParameter");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -301,6 +296,8 @@ from("direct:getParameter")
     <to uri="aws-parameter-store://test?operation=getParameter"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -320,18 +317,15 @@ from("direct:getParameter")
 
 This operation retrieves multiple parameters by their names.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getParameters")
     .setHeader(ParameterStoreConstants.PARAMETER_NAMES, constant("/myapp/config/host,/myapp/config/port"))
     .to("aws-parameter-store://test?operation=getParameters");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -342,6 +336,8 @@ from("direct:getParameters")
     <to uri="aws-parameter-store://test?operation=getParameters"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -361,12 +357,7 @@ from("direct:getParameters")
 
 This operation retrieves all parameters within a hierarchy.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getParametersByPath")
@@ -374,6 +365,8 @@ from("direct:getParametersByPath")
     .setHeader(ParameterStoreConstants.RECURSIVE, constant(true))
     .to("aws-parameter-store://test?operation=getParametersByPath");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -387,6 +380,8 @@ from("direct:getParametersByPath")
     <to uri="aws-parameter-store://test?operation=getParametersByPath"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -409,12 +404,7 @@ from("direct:getParametersByPath")
 
 This operation creates or updates a parameter.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:putParameter")
@@ -423,6 +413,8 @@ from("direct:putParameter")
     .setBody(constant("http://localhost:8080"))
     .to("aws-parameter-store://test?operation=putParameter");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -439,6 +431,8 @@ from("direct:putParameter")
     <to uri="aws-parameter-store://test?operation=putParameter"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -461,12 +455,7 @@ from("direct:putParameter")
 
 For SecureString parameters:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:putSecureParameter")
@@ -475,6 +464,8 @@ from("direct:putSecureParameter")
     .setBody(constant("my-secret-api-key"))
     .to("aws-parameter-store://test?operation=putParameter");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -491,6 +482,8 @@ from("direct:putSecureParameter")
     <to uri="aws-parameter-store://test?operation=putParameter"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -515,18 +508,15 @@ from("direct:putSecureParameter")
 
 This operation deletes a single parameter.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteParameter")
     .setHeader(ParameterStoreConstants.PARAMETER_NAME, constant("/myapp/config/old-endpoint"))
     .to("aws-parameter-store://test?operation=deleteParameter");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -537,6 +527,8 @@ from("direct:deleteParameter")
     <to uri="aws-parameter-store://test?operation=deleteParameter"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -556,18 +548,15 @@ from("direct:deleteParameter")
 
 This operation deletes multiple parameters.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteParameters")
     .setHeader(ParameterStoreConstants.PARAMETER_NAMES, constant("/myapp/config/old1,/myapp/config/old2"))
     .to("aws-parameter-store://test?operation=deleteParameters");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -578,6 +567,8 @@ from("direct:deleteParameters")
     <to uri="aws-parameter-store://test?operation=deleteParameters"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -597,18 +588,15 @@ from("direct:deleteParameters")
 
 This operation lists parameter metadata.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:describeParameters")
     .setHeader(ParameterStoreConstants.MAX_RESULTS, constant(10))
     .to("aws-parameter-store://test?operation=describeParameters");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -619,6 +607,8 @@ from("direct:describeParameters")
     <to uri="aws-parameter-store://test?operation=describeParameters"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -638,18 +628,15 @@ from("direct:describeParameters")
 
 This operation retrieves the history of a parameter.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getParameterHistory")
     .setHeader(ParameterStoreConstants.PARAMETER_NAME, constant("/myapp/config/endpoint"))
     .to("aws-parameter-store://test?operation=getParameterHistory");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -660,6 +647,8 @@ from("direct:getParameterHistory")
     <to uri="aws-parameter-store://test?operation=getParameterHistory"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -701,7 +690,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Parameter Store endpoint is configured using URI syntax:
 
+```
 aws-parameter-store:label
+```
 
 With the following _path_ and _query_ parameters:
 

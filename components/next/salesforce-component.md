@@ -123,11 +123,15 @@ With `lazyLogin=true`, the component does not log in when it starts, but when a 
 
 When used as a consumer, receiving streaming events, the URI scheme is:
 
+```
 salesforce:subscribe:topic?options
+```
 
 When used as a producer, invoking the Salesforce REST APIs, the URI scheme is:
 
+```
 salesforce:operationName?options
+```
 
 As a general example on using the operations in this salesforce component, the following producer endpoint uses the upsertSObject API, with the sObjectIdName parameter specifying 'Name' as the external id field. The request message body should be an SObject DTO generated using the maven plugin.
 
@@ -210,7 +214,9 @@ You can [expose your Apex class and methods](https://developer.salesforce.com/do
 
 The URI format for invoking Apex REST is:
 
-salesforce:apexCall\[/yourApexRestUrl\]\[?options\]
+```
+salesforce:apexCall[/yourApexRestUrl][?options]
+```
 
 You can supply the apexUrl either in the endpoint (see above), or as the `apexUrl` option as listed in the table below. In either case the Apex URL can contain placeholders in the format of `{headerName}`. E.g., for the Apex URL `MyApexClass/{id}`, the value of the header named `id` will be used to replace the placeholder. If `rawPayload` is false and neither `sObjectClass` nor `sObjectName` are set, Camel will attempt to determine the correct `AbstractQueryRecordsBase` sublcass based on the response.
 
@@ -270,26 +276,32 @@ Type: `InputStream`
 
 In this example we’ll send a query to the REST API. The query must be passed in a URL parameter called "q", so we’ll create a message header called q and tell the raw operation to include that message header as a URL parameter:
 
+```
 from("direct:queryExample")
   .setHeader("q", "SELECT Id, LastName FROM Contact")
   .to("salesforce:raw?format=JSON&rawMethod=GET&rawQueryParameters=q&rawPath=/services/data/v51.0/query")
   // deserialize JSON results or handle in some other way
+```
 
 ##### SObject example
 
 In this example, we’ll pass a Contact the REST API in a `create` operation. Since the `raw` operation does not perform any serialization, we make sure to pass XML in the message body
 
+```
 from("direct:createAContact")
   .setBody(constant("<Contact><LastName>TestLast</LastName></Contact>"))
   .to("salesforce:raw?format=XML&rawMethod=POST&rawPath=/services/data/v51.0/sobjects/Contact")
+```
 
 The response is:
 
+```
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Result>
     <id>0034x00000RnV6zAAF</id>
     <success>true</success>
 </Result>
+```
 
 ### Uploading a document to a ContentWorkspace
 
@@ -425,7 +437,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Salesforce endpoint is configured using URI syntax:
 
+```
 salesforce:operationName:topicName
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -17,7 +17,9 @@ The Git component allows you to work with a generic Git repository.
 
 **URI Format**
 
-git://localRepositoryPath\[?options\]
+```
+git://localRepositoryPath[?options]
+```
 
 ## URI Options
 
@@ -48,17 +50,14 @@ The `add` operation stages a file that is already in the working tree of the rep
 
 Below is an example route of a consumer that consumes commit:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("git:///tmp/testRepo?type=commit")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -66,6 +65,8 @@ from("git:///tmp/testRepo?type=commit")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -88,17 +89,14 @@ A poll counts only the items that it marked consumed. After a poll whose items a
 
 Use the `depth` option to perform a shallow clone, fetching only a limited number of commits. This reduces clone time and disk usage for large repositories when full history is not needed.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:clone")
     .to("git:///tmp/myRepo?operation=clone&remotePath=https://github.com/example/repo.git&depth=1");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -106,6 +104,8 @@ from("direct:clone")
   <to uri="git:///tmp/myRepo?operation=clone&amp;remotePath=https://github.com/example/repo.git&amp;depth=1"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -149,7 +149,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Git endpoint is configured using URI syntax:
 
+```
 git:localPath
+```
 
 With the following _path_ and _query_ parameters:
 

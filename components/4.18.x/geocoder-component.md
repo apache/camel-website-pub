@@ -21,8 +21,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-geocoder:address:name\[?options\]
-geocoder:latlng:latitude,longitude\[?options\]
+```
+geocoder:address:name[?options]
+geocoder:latlng:latitude,longitude[?options]
+```
 
 ## Configuring Options
 
@@ -84,7 +86,9 @@ The Geocoder component supports 3 options, which are listed below.
 
 The Geocoder endpoint is configured using URI syntax:
 
+```
 geocoder:address:latlng
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -218,7 +222,9 @@ from("direct:start")
 
 Which will log
 
+```
 Location 285 Bedford Avenue, Brooklyn, NY 11211, USA is at lat/lng: 40.71412890,-73.96140740 and in country US
+```
 
 To get the current location using the Google GeoCoder, you can use "current" as the address as shown:
 

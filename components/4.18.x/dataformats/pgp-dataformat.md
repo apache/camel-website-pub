@@ -60,16 +60,15 @@ The following sample uses the popular PGP format for encrypting/decrypting files
 
 The following sample performs signing + encryption, and then signature verification + decryption. It uses the same keyring for both signing and encryption, but you can obviously use different keys:
 
--   Java
-    
--   Spring XML
-    
+**Java**
 
 ```java
 from("direct:pgp-encrypt")
     .marshal().pgp("file:pubring.gpg", "alice@example.com")
     .unmarshal().pgp("file:secring.gpg", "alice@example.com", "letmein");
 ```
+
+**Spring XML**
 
 ```xml
 <route>

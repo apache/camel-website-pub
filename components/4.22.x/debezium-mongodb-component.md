@@ -27,7 +27,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-mongodb:name\[?options\]
+```
+debezium-mongodb:name[?options]
+```
 
 ## Configuring Options
 
@@ -176,7 +178,9 @@ The Debezium MongoDB Connector component supports the following options which ar
 
 The Debezium MongoDB Connector endpoint is configured using URI syntax:
 
+```
 debezium-mongodb:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -330,12 +334,7 @@ See below for more details.
 
 Here is a basic route that you can use to listen to Debezium events from MongoDB connector:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("debezium-mongodb:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat&mongodbHosts=rs0/localhost:27017&mongodbUser=debezium&mongodbPassword=dbz&mongodbName=dbserver1&databaseHistoryFileFilename=/usr/history-file-1.dat")
@@ -352,6 +351,8 @@ from("debezium-mongodb:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat&m
          .end()
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -371,6 +372,8 @@ from("debezium-mongodb:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat&m
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

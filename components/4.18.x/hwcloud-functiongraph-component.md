@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI Format
 
-hwcloud-functiongraph:operation\[?options\]
+```
+hwcloud-functiongraph:operation[?options]
+```
 
 ## Configuring Options
 
@@ -80,7 +82,9 @@ The Huawei FunctionGraph component supports 2 options, which are listed below.
 
 The Huawei FunctionGraph endpoint is configured using URI syntax:
 
+```
 hwcloud-functiongraph:operation
+```
 
 With the following _path_ and _query_ parameters:
 

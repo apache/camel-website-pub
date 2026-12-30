@@ -24,7 +24,9 @@ where `${camel-version`} must be replaced by the actual version of Camel.
 
 ## URI Format
 
-openstack-swift://hosturl\[?options\]
+```
+openstack-swift://hosturl[?options]
+```
 
 ## Configuring Options
 
@@ -85,7 +87,9 @@ The OpenStack Swift component supports the following options which are listed be
 
 The OpenStack Swift endpoint is configured using URI syntax:
 
+```
 openstack-swift:host
+```
 
 With the following _path_ and _query_ parameters:
 

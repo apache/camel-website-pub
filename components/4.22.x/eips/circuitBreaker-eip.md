@@ -51,12 +51,7 @@ Below is an example route showing a circuit breaker endpoint that protects again
 
 In this example, the circuit breaker protects against slow operation by falling back to the in-lined fallback route.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -67,6 +62,8 @@ from("direct:start")
     .end()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -82,6 +79,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

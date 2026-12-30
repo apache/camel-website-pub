@@ -17,9 +17,11 @@ To run the packaged Qwen acceptance test from a source checkout, use a shell wit
 
 The distribution configures these runner coordinates.
 
+```
 camel            org.apache.camel:camel-jbang-mcp:4.22.3:runner
 camel-knowledge  io.github.luigidemasi:camel-kit-knowledge-mcp:0.0.2:runner
 citrus           org.citrusframework:citrus-mcp-server:5.0.1:runner
+```
 
 The JBang configuration uses this form in the target’s JSON or TOML schema.
 

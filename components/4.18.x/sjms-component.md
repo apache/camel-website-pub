@@ -19,19 +19,27 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-sjms:\[queue:|topic:\]destinationName\[?options\]
+```
+sjms:[queue:|topic:]destinationName[?options]
+```
 
 Where `destinationName` is a JMS queue or topic name. By default, the `destinationName` is interpreted as a queue name. For example, to connect to the queue, `FOO.BAR` use:
 
+```
 sjms:FOO.BAR
+```
 
 You can include the optional `queue:` prefix, if you prefer:
 
+```
 sjms:queue:FOO.BAR
+```
 
 To connect to a topic, you _must_ include the `topic:` prefix. For example, to connect to the topic, `Stocks.Prices`, use:
 
+```
 sjms:topic:Stocks.Prices
+```
 
 ## Configuring Options
 
@@ -105,7 +113,9 @@ The Simple JMS component supports 15 options, which are listed below.
 
 The Simple JMS endpoint is configured using URI syntax:
 
+```
 sjms:destinationType:destinationName
+```
 
 With the following _path_ and _query_ parameters:
 

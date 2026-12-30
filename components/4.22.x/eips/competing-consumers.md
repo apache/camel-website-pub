@@ -19,17 +19,14 @@ To enable Competing Consumers, you need to set the `concurrentConsumers` propert
 
 For example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:MyQueue?concurrentConsumers=5")
   .to("bean:someBean");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -37,6 +34,8 @@ from("jms:MyQueue?concurrentConsumers=5")
   <to uri="bean:someBean"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -55,17 +54,14 @@ You can simulate competing consumers by using a thread pool which then continue 
 
 Suppose we have this route where we poll a folder for new files, process the files and afterward move the files to a backup folder when complete.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?move=../backup-${date:now:yyyyMMdd}")
   .to("bean:calculateBean");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -73,6 +69,8 @@ from("file://inbox?move=../backup-${date:now:yyyyMMdd}")
   <to uri="bean:calculateBean"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -97,18 +95,15 @@ What if the processing of the file itself is the bottleneck, i.e., the `calculat
 
 We can use the [Threads EIP](threads-eip.md), so if we insert it in the route we get:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?move=../backup-${date:now:yyyyMMdd}")
   .threads(10)
   .to("bean:calculateBean");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -117,6 +112,8 @@ from("file://inbox?move=../backup-${date:now:yyyyMMdd}")
   <to uri="bean:calculateBean"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

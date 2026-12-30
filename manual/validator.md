@@ -39,18 +39,15 @@ All validators have the following common option to specify which data type is su
 
 Here is an example to specify a validation predicate:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 validator()
     .type("csv:CSVOrder")
     .withExpression(simple("${body} contains '{name:XOrder}'"));
 ```
+
+**XML**
 
 ```xml
 <validators>
@@ -59,6 +56,8 @@ validator()
     </predicateValidator>
 </validators>
 ```
+
+**YAML**
 
 ```yaml
 - validators:
@@ -79,12 +78,7 @@ validator()
 
 Here is an example to specify endpoint URI in Java DSL:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 validator()
@@ -92,11 +86,15 @@ validator()
     .withUri("validator:xsd/schema.xsd");
 ```
 
+**XML**
+
 ```xml
 <validators>
     <endpointValidator uri="validator:xsd/schema.xsd" type="xml"/>
 </validators>
 ```
+
+**YAML**
 
 ```yaml
 - validators:
@@ -119,12 +117,7 @@ The validator must be an implementation of `org.apache.camel.spi.Validator`
 
 Here is an example to specify custom Validator class (use `withBean("myValidator")` in Java to refer to a bean instead):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 validator()
@@ -132,11 +125,15 @@ validator()
     .withJava(com.example.MyCustomValidator.class);
 ```
 
+**XML**
+
 ```xml
 <validators>
     <customValidator className="com.example.MyCustomValidator" type="json"/>
 </validators>
 ```
+
+**YAML**
 
 ```yaml
 - validators:
@@ -149,12 +146,7 @@ validator()
 
 For example to declare the Endpoint Validator which uses validator component to validate `xml:ABCOrder`, we can do as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 validator()
@@ -162,11 +154,15 @@ validator()
     .withUri("validator:xsd/schema.xsd");
 ```
 
+**XML**
+
 ```xml
 <validators>
     <endpointValidator uri="validator:xsd/schema.xsd" type="xml:ABCOrder"/>
 </validators>
 ```
+
+**YAML**
 
 ```yaml
 - validators:
@@ -177,18 +173,15 @@ validator()
 
 If you have the following route definition, above validator will be applied when `direct:abc` endpoint receives the message. Note that `inputTypeWithValidate` is used instead of `inputType` in Java DSL, and the `validate` attribute on the inputType declaration is set to `true` in XML DSL:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:abc")
     .inputTypeWithValidate("xml:ABCOrder")
     .log("${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -197,6 +190,8 @@ from("direct:abc")
     <log message="${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

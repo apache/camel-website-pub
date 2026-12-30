@@ -27,7 +27,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws-config://label\[?options\]
+```
+aws-config://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -107,7 +109,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Config Service endpoint is configured using URI syntax:
 
+```
 aws-config:label
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-clickup:workspaceId\[?options\]
+```
+clickup:workspaceId[?options]
+```
 
 ## Usage
 

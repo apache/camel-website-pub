@@ -14,15 +14,14 @@ Camel supports Return Address by messaging [Components](../index.md) that provid
 
 In the example below we send a message to the JMS cheese queue using `InOut` mode, this means that Camel will automatically configure the `JMSReplyTo` header with a temporary queue as the Return Address.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:foo")
   .to(ExchangePattern.InOut, "jms:queue:cheese");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -33,15 +32,14 @@ from("direct:foo")
 
 You can also specify a named reply queue with the `replyTo` option (instead of a temporary queue). When doing so then `InOut` mode is implied:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:foo")
   .to("jms:queue:cheese?replyTo=myReplyQueue");
 ```
+
+**XML**
 
 ```xml
 <route>

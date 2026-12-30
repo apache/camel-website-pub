@@ -35,18 +35,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 A common use-case is for converting the message body to a `String`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .convertBodyTo(String.class)
   .log("The file content: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -55,6 +52,8 @@ from("file:inbox")
   <log message="The file content: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -82,12 +81,7 @@ A file consumer with the `charset` option set reads the file with that charset, 
 
 For example, to read a file as UTF-8 text and write it as ISO-8859-1:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
@@ -95,6 +89,8 @@ from("file:inbox")
   .convertBodyTo(byte[].class, "ISO-8859-1")
   .to("file:outbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -104,6 +100,8 @@ from("file:inbox")
   <to uri="file:outbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

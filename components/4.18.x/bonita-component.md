@@ -8,7 +8,9 @@ Used for communicating with a remote Bonita BPM process engine.
 
 ## URI format
 
-bonita://\[operation\]?\[options\]
+```
+bonita://[operation]?[options]
+```
 
 Where **operation** is the specific action to perform on Bonita.
 
@@ -71,7 +73,9 @@ The Bonita component supports 2 options, which are listed below.
 
 The Bonita endpoint is configured using URI syntax:
 
+```
 bonita:operation
+```
 
 With the following _path_ and _query_ parameters:
 

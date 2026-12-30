@@ -40,17 +40,14 @@ On a consumer endpoint (in `from`), the option sets the pattern of the exchanges
 
 In the example below the message will be forced as a request reply message as the consumer is in `InOut` mode.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:someQueue?exchangePattern=InOut")
   .to("bean:processMessage");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -58,6 +55,8 @@ from("jms:someQueue?exchangePattern=InOut")
     <to uri="bean:processMessage"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -82,18 +81,15 @@ Whether a component acts on the pattern depends on the component. Components tha
 
 You can specify the [Exchange Pattern](../../../manual/exchange-pattern.md) using `setExchangePattern` in the DSL.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:foo")
   .setExchangePattern(ExchangePattern.InOut)
   .to("jms:queue:cheese");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -102,6 +98,8 @@ from("direct:foo")
     <to uri="jms:queue:cheese"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -118,12 +116,7 @@ When using `setExchangePattern` then the [Exchange Pattern](../../../manual/exch
 
 This means you can change the pattern back again at a later point:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:foo")
@@ -133,6 +126,8 @@ from("direct:foo")
   .to("jms:queue:in-and-out")
   .log("InOut MEP received ${body}");
 ```
+
+**XML**
 
 ```xml
     <route>
@@ -144,6 +139,8 @@ from("direct:foo")
         <log message="InOut MEP received ${body}"/>
     </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

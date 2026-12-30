@@ -52,12 +52,7 @@ That is messages are collected into a batch (either by a maximum number of messa
 
 In the example below, we re-order the message based on the content of the message body. The default batch modes will collect up to 100 messages per batch, or timeout every second.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -73,6 +68,8 @@ from("direct:start")
     .to("mock:result");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:start"/>
@@ -82,6 +79,8 @@ from("direct:start")
     </resequence>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -99,18 +98,15 @@ from("direct:start")
 
 The batch resequencer can be further configured via the `size()` and `timeout()` methods:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .resequence(body()).batch().size(300).timeout(4000L)
     .to("mock:result")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -122,6 +118,8 @@ from("direct:start")
     </resequence>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -144,18 +142,15 @@ This sets the batch size to 300 and the batch timeout to 4000 ms (by default, th
 
 So the above example will reorder messages in order of their bodies. Typically, you’d use a header rather than the body to order things; or maybe a part of the body. So you could replace this expression with:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .resequence(header("mySeqNo"))
     .to("mock:result")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -166,6 +161,8 @@ from("direct:start")
     </resequence>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -200,18 +197,15 @@ When allowing duplicates, then the resequencer retains the duplicate message ins
 
 In batch mode, you can turn on duplicates as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .resequence(header("mySeqNo")).allowDuplicates()
     .to("mock:result")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -223,6 +217,8 @@ from("direct:start")
     </resequence>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -246,18 +242,15 @@ You can reverse the expression ordering. By default, the order is based on `0..9
 
 In batch mode, you can turn on reverse as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .resequence(header("mySeqNo")).reverse()
     .to("mock:result")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -269,6 +262,8 @@ from("direct:start")
     </resequence>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -294,12 +289,7 @@ You can ignore these kinds of errors, and let the Resequencer skip the invalid E
 
 To do this, you do as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -308,6 +298,8 @@ from("direct:start")
         .ignoreInvalidExchanges()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -319,6 +311,8 @@ from("direct:start")
     </resequence>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -344,12 +338,7 @@ It’s now much easier to use the Resequencer to resequence messages from JMS qu
 
 Notice this is **only** possible in the `batch` mode of the Resequencer.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:foo")
@@ -359,6 +348,8 @@ from("jms:queue:foo")
     .resequence(header("JMSPriority")).batch().timeout(3000).allowDuplicates().reverse()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -370,6 +361,8 @@ from("jms:queue:foo")
     </resequence>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -397,18 +390,15 @@ The streaming mode requires the messages to be re-ordered based on integer numer
 
 The following example uses the header seqnum for the ordering:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .resequence(header("seqnum")).stream()
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -420,6 +410,8 @@ from("direct:start")
     </resequence>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -438,18 +430,15 @@ from("direct:start")
 
 The Resequencer keeps a backlog of pending messages in a backlog. The default capacity is 1000 elements, which can be configured:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .resequence(header("seqnum")).stream().capacity(5000).timeout(4000)
     .to("mock:result")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -461,6 +450,8 @@ from("direct:start")
     </resequence>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -523,18 +514,15 @@ public class MyFileNameExpression implements Expression {
 
 And then you can use this expression in a Camel route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .resequence(new MyFileNameExpression()).stream().timeout(2000)
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -546,6 +534,8 @@ from("direct:start")
     </resequence>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -573,18 +563,15 @@ This provides an extra level of control in regard to delayed message ordering.
 
 In the example below, old messages are rejected:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .resequence(header("seqno")).stream().timeout(1000).rejectOld()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -596,6 +583,8 @@ from("direct:start")
     </resequence>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

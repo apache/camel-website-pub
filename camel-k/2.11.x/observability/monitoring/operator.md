@@ -11,7 +11,9 @@ You need to create the resources required to let Prometheus to interact with the
 
 We have prepared a base configuration you can quickly apply executing:
 
+```
 kubectl apply -k github.com/apache/camel-k/install/base/config/prometheus?ref=v2.11.1
+```
 
 > **Note**
 > change the ref value with the installation version tag you want to install.

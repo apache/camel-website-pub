@@ -61,10 +61,7 @@ public class MyService {
 
 The bean `MyService` has a property named `serviceEndpoint` which has getter/setter for the property. Now we want to use the bean for [POJO Consuming](#), and hence why we use `@Consume` in the `onService` method. Notice how we use the `property = "serviceEndpoint"` to configure the property that has the endpoint url.
 
--   XML
-    
--   YAML
-    
+**XML**
 
 ```xml
 <bean name="myService" type="com.foo.MyService">
@@ -73,6 +70,8 @@ The bean `MyService` has a property named `serviceEndpoint` which has getter/set
     </properties>
 </bean>
 ```
+
+**YAML**
 
 ```yaml
 - beans:

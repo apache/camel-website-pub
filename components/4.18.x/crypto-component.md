@@ -34,8 +34,10 @@ Camel uses the Signature service from the Java Cryptographic Extension to do all
 
 As mentioned, Camel provides a pair of crypto endpoints to create and verify signatures
 
-crypto:sign:name\[?options\]
-crypto:verify:name\[?options\]
+```
+crypto:sign:name[?options]
+crypto:verify:name[?options]
+```
 
 -   `crypto:sign` creates the signature and stores it in the Header keyed by the constant `org.apache.camel.component.crypto.DigitalSignatureConstants.SIGNATURE`, i.e., `"CamelDigitalSignature"`.
     
@@ -124,7 +126,9 @@ The Crypto (JCE) component supports 21 options, which are listed below.
 
 The Crypto (JCE) endpoint is configured using URI syntax:
 
+```
 crypto:cryptoOperation:name
+```
 
 With the following _path_ and _query_ parameters:
 

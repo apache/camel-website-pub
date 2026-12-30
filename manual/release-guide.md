@@ -195,30 +195,38 @@ Take these steps to create a new Camel release:
 
 1.  Get the latest source from Git, check out the branch to build from (`BRANCH_NAME`), and create a release branch from it:
     
+    ```
     $ git clone https://gitbox.apache.org/repos/asf/camel.git
     $ cd camel
-    $ git checkout BRANCH\_NAME
+    $ git checkout BRANCH_NAME
     $ git checkout -b release/NEW-VERSION
+    ```
     
 2.  Make sure the catalog has the latest Apache Camel security advisories and known releases of camel-website, as the release ships them (the CVE audit of the Camel CLI and the Camel Maven plugins reads them). Run the [Sync catalog with camel-website](https://github.com/apache/camel/actions/workflows/sync-catalog-website.yml) workflow (**Run workflow**) and merge the PR it opens for the branch, if any, before you go on. It also runs every Monday. Or sync locally and commit the changes:
     
+    ```
     $ ./mvnw -Dquickly install -pl tooling/maven/camel-package-maven-plugin -am
     $ ./mvnw -pl catalog/camel-catalog camel-package:update-security-advisories camel-package:update-camel-releases
+    ```
     
     -   On an LTS branch older than 4.24, run only `camel-package:update-camel-releases`: those branches have no advisories in the catalog.
         
     
 3.  Perform a license check with [Apache Rat](http://creadur.apache.org/rat/apache-rat-plugin):
     
+    ```
     ./mvnw -e org.apache.rat:apache-rat-plugin:check
     grep -e ' !?????' target/rat.txt
+    ```
     
     -   The second command lists all files without a valid license header. The list should be empty. Otherwise, add valid license headers and run the commands again before you go on.
         
     
 4.  Do a release dry run to check for problems:
     
+    ```
     ./mvnw release:prepare -DdryRun -Prelease
+    ```
     
     -   The release plugin will prompt for a release version, an SCM tag and the next release version.
         
@@ -230,22 +238,28 @@ Take these steps to create a new Camel release:
         
     -   Check the generated signature files:
         
+        ```
         $ gpg --verify core/target/core-4.25.0-SNAPSHOT.pom.asc
         gpg: assuming signed data in 'core/target/core-4.25.0-SNAPSHOT.pom'
         gpg: Signature made Thu 08 Jan 2026 10:07:47 AM CET
         gpg:                using EDDSA key D5A8412A12BFEBD9C7362CD8CED552456D5000FB
-        gpg: Good signature from "Your Name <you@apache.org>" \[ultimate\]
+        gpg: Good signature from "Your Name <you@apache.org>" [ultimate]
+        ```
         
     
 5.  Prepare the release:
     
     -   First clean up the dry run results:
         
+        ```
         $ ./mvnw release:clean -Prelease
+        ```
         
     -   Next prepare the release:
         
+        ```
         $ ./mvnw release:prepare -Prelease
+        ```
         
     -   This command:
         
@@ -263,15 +277,19 @@ Take these steps to create a new Camel release:
     
 6.  Perform the release and publish to the Apache staging repository:
     
+    ```
     $ ./mvnw release:perform -Prelease
+    ```
     
 7.  Stage the WinGet payload in the Apache development distribution repository:
     
     -   `release:perform` builds the non-attached WinGet ZIP in its release checkout. Prepare the candidate with the same candidate number used in the vote:
         
-        cd ${CAMEL\_ROOT\_DIR}/etc/scripts
-        ./stage-winget-distro.sh <Camel version> <candidate number> \\
-          ${CAMEL\_ROOT\_DIR}/target/checkout/dsl/camel-jbang/camel-launcher/target/camel-launcher-<Camel version>-winget-bin.zip
+        ```
+        cd ${CAMEL_ROOT_DIR}/etc/scripts
+        ./stage-winget-distro.sh <Camel version> <candidate number> \
+          ${CAMEL_ROOT_DIR}/target/checkout/dsl/camel-jbang/camel-launcher/target/camel-launcher-<Camel version>-winget-bin.zip
+        ```
         
     -   Review the printed `svn status`, commit the working copy only after checking the ZIP, `.asc`, and `.sha512`, and include the resulting `dist/dev` candidate URL together with the Nexus staging repository URL in the vote email. The WinGet ZIP is not present in the Nexus staging repository.
         
@@ -295,16 +313,20 @@ Release camel-spring-boot after Camel, with the same version. Take these steps:
 
 1.  Get the latest source from Git and check out the branch to build from (`BRANCH_NAME`):
     
+    ```
     $ git clone https://gitbox.apache.org/repos/asf/camel-spring-boot.git
     $ cd camel-spring-boot
-    $ git checkout BRANCH\_NAME
+    $ git checkout BRANCH_NAME
+    ```
     
 2.  camel-spring-boot uses `camel-dependencies` as its parent. In the root [pom.xml](https://github.com/apache/camel-spring-boot/blob/main/pom.xml), set the version of that parent to the version you just released from the main Camel repository.
     
 3.  Perform a license check with [Apache Rat](http://creadur.apache.org/rat/apache-rat-plugin):
     
+    ```
     ./mvnw -e org.apache.rat:apache-rat-plugin:check
     grep -e ' !?????' target/rat.txt
+    ```
     
     -   The second command lists all files without a valid license header. The list should be empty. Otherwise, add valid license headers and run the commands again before you go on.
         
@@ -313,34 +335,44 @@ Release camel-spring-boot after Camel, with the same version. Take these steps:
     
 5.  Do a release dry run to check for problems:
     
+    ```
     ./mvnw release:prepare -DdryRun -Prelease
+    ```
     
     -   The release plugin asks for a release version, an SCM tag and the next development version, as for Camel.
         
     -   Check the generated signature files:
         
+        ```
         $ gpg --verify core/camel-spring-boot/target/camel-spring-boot-4.25.0-SNAPSHOT.jar.asc
         gpg: assuming signed data in 'core/camel-spring-boot/target/camel-spring-boot-4.25.0-SNAPSHOT.jar'
         gpg: Signature made ...
         gpg: Good signature from "Your Name <you@apache.org>"
+        ```
         
     
 6.  Prepare the release:
     
     -   First clean up the dry run results:
         
+        ```
         $ ./mvnw release:clean -Prelease
+        ```
         
     -   Next prepare the release:
         
+        ```
         $ ./mvnw release:prepare -Prelease
+        ```
         
     -   This command creates the tag and updates all POM files with the given version.
         
     
 7.  Perform the release and publish to the Apache staging repository:
     
+    ```
     $ ./mvnw release:perform -Prelease
+    ```
     
 8.  Close the Apache staging repository:
     
@@ -369,8 +401,10 @@ Release camel-spring-boot after Camel, with the same version. Take these steps:
     
 3.  Copy the distribution to the Apache dist repository:
     
-    cd ${CAMEL\_ROOT\_DIR}/etc/scripts
+    ```
+    cd ${CAMEL_ROOT_DIR}/etc/scripts
     ./release-distro.sh <Camel version> <temp-directory> <WinGet candidate number> <WinGet SHA-512>
+    ```
     
     -   The script exports the voted WinGet ZIP, signature, and SHA-512 checksum from `dist/dev`, verifies them, and adds the exact files to the local `dist/release` working copy. It does not rebuild the ZIP. Review and commit the combined working copy using the commands printed by the script.
         
@@ -380,23 +414,31 @@ Release camel-spring-boot after Camel, with the same version. Take these steps:
         
     -   Remove the promoted candidate after the release copy is committed:
         
-        svn rm https://dist.apache.org/repos/dist/dev/camel/apache-camel/<Camel version>-rc<WinGet candidate number> \\
+        ```
+        svn rm https://dist.apache.org/repos/dist/dev/camel/apache-camel/<Camel version>-rc<WinGet candidate number> \
           -m "Remove promoted Apache Camel <Camel version> WinGet candidate"
+        ```
         
     
 4.  Copy the SBOMs to the Apache dist repository. The script downloads the CycloneDX SBOMs of the release from Nexus, signs them, and imports them as `apache-camel-<version>-sbom.json` and `.xml`:
     
-    cd ${CAMEL\_ROOT\_DIR}/etc/scripts
+    ```
+    cd ${CAMEL_ROOT_DIR}/etc/scripts
     ./release-sbom.sh <Camel version>
+    ```
     
 5.  Remove the old distribution version from the Apache dist repository:
     
-    svn rm https://dist.apache.org/repos/dist/release/camel/apache-camel/OLD\_CAMEL\_VERSION -m "Removed the old release"
+    ```
+    svn rm https://dist.apache.org/repos/dist/release/camel/apache-camel/OLD_CAMEL_VERSION -m "Removed the old release"
+    ```
     
 6.  Copy the new schema files to the website (see [Publish the schemas](#Publish-xsd-schemas)):
     
-    cd ${CAMEL\_ROOT\_DIR}/etc/scripts
+    ```
+    cd ${CAMEL_ROOT_DIR}/etc/scripts
     ./release-website.sh <Camel version>
+    ```
     
     -   The script clones `camel-website` into a temporary folder and copies the schemas into it. Then review, commit and push the changes with the commands it prints.
         
@@ -412,23 +454,29 @@ Release camel-spring-boot after Camel, with the same version. Take these steps:
     
 8.  Merge the release branch back into its base branch (for example, merge `release/4.22.3` into `camel-4.22.x`):
     
-    git checkout BASE\_BRANCH
+    ```
+    git checkout BASE_BRANCH
     git pull
     git merge --no-ff release/VERSION
     git push
+    ```
     
 9.  Delete the local and remote release branch:
     
+    ```
     git branch -D release/VERSION
     git push origin --delete release/VERSION
+    ```
     
 
 ## Publishing camel-cli packages
 
 When the binary artifacts of `camel-launcher` (`camel-launcher-<version>-bin.tar.gz` and `.zip`) are built and staged, `camel-publish.sh` publishes the camel-cli packages with JReleaser. It is one script that you can resume; you do not run it once per destination.
 
-cd ${CAMEL\_ROOT\_DIR}/dsl/camel-jbang/camel-launcher/src/jreleaser/bin
-./camel-publish.sh <Camel version> --channel stable|lts \[--lts-line X.Y\]
+```
+cd ${CAMEL_ROOT_DIR}/dsl/camel-jbang/camel-launcher/src/jreleaser/bin
+./camel-publish.sh <Camel version> --channel stable|lts [--lts-line X.Y]
+```
 
 -   `--channel lts` requires `--lts-line X.Y` (e.g. `--lts-line 4.18`) and targets a versioned Homebrew formula (`apache-camel@X.Y`); `--channel stable` targets the unversioned formula (`apache-camel`).
     
@@ -479,19 +527,27 @@ When the release train (Camel and Camel Spring Boot) has been voted and publishe
     
 2.  Check that everything builds:
     
+    ```
     $ ./mvnw clean install
+    ```
     
 3.  Commit, push, and tag (use `camel-examples-$version` or `camel-spring-boot-examples-$version` as the tag):
     
+    ```
     $ git commit -a
     $ git push origin main   # or the branch of the release, for example camel-4.22.x
     $ git tag -a camel-examples-$version -m "$version"
     $ git push origin camel-examples-$version
+    ```
     
 4.  Advance the versions in the root `pom.xml` to the next version, and replace the old version in the other files of the repository:
     
-    $ find . -type f -not -path './.git/\*' -exec sed -i "s/${oldVersion}/${newVersion}/g" {} +
+    ```
+    $ find . -type f -not -path './.git/*' -exec sed -i "s/${oldVersion}/${newVersion}/g" {} +
+    ```
     
 5.  Check that everything builds again:
     
+    ```
     $ ./mvnw clean install
+    ```

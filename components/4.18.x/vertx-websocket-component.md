@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-vertx-websocket://hostname\[:port\]\[/resourceUri\]\[?options\]
+```
+vertx-websocket://hostname[:port][/resourceUri][?options]
+```
 
 ## Configuring Options
 
@@ -89,7 +91,9 @@ The Vert.x WebSocket component supports 11 options, which are listed below.
 
 The Vert.x WebSocket endpoint is configured using URI syntax:
 
+```
 vertx-websocket:host:port/path
+```
 
 With the following _path_ and _query_ parameters:
 

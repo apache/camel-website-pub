@@ -44,12 +44,7 @@ Map, collection and array results are rejected with an `IllegalArgumentException
 
 This route reads the `department` header. The body is passed unchanged to the selected destination. Each case has a separate `direct:` handling route. Replace the logging steps with the application’s processing. The examples on this page are independent; load one at a time.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:tickets")
@@ -63,6 +58,8 @@ from("direct:billing").log("Billing: ${body}");
 from("direct:technical").log("Technical: ${body}");
 from("direct:review").log("Review: ${body}");
 ```
+
+**XML**
 
 ```xml
 <routes xmlns="http://camel.apache.org/schema/xml-io">
@@ -80,6 +77,8 @@ from("direct:review").log("Review: ${body}");
     <route><from uri="direct:review"/><log message="Review: ${body}"/></route>
 </routes>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -152,12 +151,7 @@ from(direct("tickets"))
 
 A [Semantic](../languages/semantic-language.md) choice question returns a category string that Switch can match against its literal cases. Configure `camel-semantic` and register an expert bean named `decisions` as described in the language documentation. This example uses one reference, `ref:department`, to evaluate the message body once and route the result. Load it alongside the `direct:billing`, `direct:technical`, and `direct:review` handling routes shown above.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 import static org.apache.camel.semantic.SemanticEvaluationsBuilder.semanticEvaluations;
@@ -178,6 +172,8 @@ from("direct:classify")
         .otherwise("direct:review")
     .end();
 ```
+
+**XML**
 
 ```xml
 <routes xmlns="http://camel.apache.org/schema/xml-io">
@@ -200,6 +196,8 @@ from("direct:classify")
     </route>
 </routes>
 ```
+
+**YAML**
 
 ```yaml
 - semantic:

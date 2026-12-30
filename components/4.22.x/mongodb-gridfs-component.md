@@ -17,7 +17,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-mongodb-gridfs:connectionBean?database=databaseName&bucket=bucketName\[&moreOptions...\]
+```
+mongodb-gridfs:connectionBean?database=databaseName&bucket=bucketName[&moreOptions...]
+```
 
 ## Configuring Options
 
@@ -79,7 +81,9 @@ The MongoDB GridFS component supports the following options which are listed bel
 
 The MongoDB GridFS endpoint is configured using URI syntax:
 
+```
 mongodb-gridfs:connectionBean
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -221,11 +225,13 @@ Integer count = template.requestBodyAndHeaders("direct:count", query, headers);
 
 Returns a Reader that lists all the filenames and their IDs in a tab separated stream.
 
+```
 // from("direct:listAll").to("mongodb-gridfs?database=tickets&operation=listAll");
 Reader result = template.requestBodyAndHeader("direct:listAll", "irrelevantBody");
 
 filename1.txt   1252314321
 filename2.txt   2897651254
+```
 
 #### findOne
 
@@ -275,18 +281,15 @@ The following route defined in Spring XML executes the operation [**findOne**](#
 
 **Get a file from GridFS**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("mongodb-gridfs:mongoBean?database=${mongodb.database}&operation=findOne")
     .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -296,6 +299,8 @@ from("direct:start")
   <to uri="direct:result" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

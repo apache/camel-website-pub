@@ -131,12 +131,7 @@ Here’s an example showing some of these functions in use.
 
 If you prefer to configure your routes in your Spring XML file, then you can use XPath expressions as follows
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 Namespaces ns = new Namespaces("foo", "http://example.com/person");
@@ -145,6 +140,8 @@ from("activemq:MyQueue")
     .filter(xpath("/foo:person[@name='James']", ns))
         .to("mqseries:SomeOtherQueue");
 ```
+
+**XML**
 
 ```xml
 <beans xmlns="http://www.springframework.org/schema/beans"
@@ -165,6 +162,8 @@ from("activemq:MyQueue")
   </camelContext>
 </beans>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -188,18 +187,15 @@ If the message body is stream based, which means the input it receives is submit
 
 You often need to access the data multiple times when you use [XPath](#) as a [Message Filter](#) or Content-Based Router. Then, you should use Stream Caching or convert the message body to a `String` prior, which is safe to be re-read multiple times.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("queue:foo")
   .filter().xpath("//foo")
   .to("queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -210,6 +206,8 @@ from("queue:foo")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -225,18 +223,15 @@ from("queue:foo")
                   uri: queue:bar
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("queue:foo")
   .choice().when(xpath("//foo")).to("queue:bar")
   .otherwise().to("queue:others");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -252,6 +247,8 @@ from("queue:foo")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -323,18 +320,15 @@ xpath("/invoice/@orderType = 'premium'", "invoiceDetails")
 
 Here is a simple example using an XPath expression as a predicate in a [Message Filter](../eips/filter-eip.md):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .filter().xpath("/person[@name='James']")
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -345,6 +339,8 @@ from("direct:start")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -496,12 +492,16 @@ This unit test shows how this can be done to use Saxon instead:
 
 Camel will log at `INFO` level if it uses a non-default `XPathFactory` such as:
 
+```
 XPathBuilder  INFO  Using system property javax.xml.xpath.XPathFactory:http://saxon.sf.net/jaxp/xpath/om with value:
                     net.sf.saxon.xpath.XPathFactoryImpl when creating XPathFactory
+```
 
 To use Apache Xerces, you can configure the system property
 
-\-Djavax.xml.xpath.XPathFactory=org.apache.xpath.jaxp.XPathFactoryImpl
+```
+-Djavax.xml.xpath.XPathFactory=org.apache.xpath.jaxp.XPathFactoryImpl
+```
 
 ### Enabling Saxon from XML DSL
 
@@ -587,9 +587,11 @@ XML DSL:
 
 The result of the auditing will be appeared at the INFO level under the `org.apache.camel.language.xpath.XPathBuilder` logger and will look like the following:
 
-2012-01-16 13:23:45,878 \[stSaxonWithFlag\] INFO  XPathBuilder  - Namespaces discovered in message:
-{xmlns:a=\[http://apache.org/camel\], DEFAULT=\[http://apache.org/default\],
-xmlns:b=\[http://apache.org/camelA, http://apache.org/camelB\]}
+```
+2012-01-16 13:23:45,878 [stSaxonWithFlag] INFO  XPathBuilder  - Namespaces discovered in message:
+{xmlns:a=[http://apache.org/camel], DEFAULT=[http://apache.org/default],
+xmlns:b=[http://apache.org/camelA, http://apache.org/camelB]}
+```
 
 ## Loading script from external resource
 
@@ -631,12 +633,7 @@ Which you want to transform to a smaller structure:
 
 Then you can use simple as template and XPath to grab the content from the message payload, as shown in the route snippet below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -648,6 +645,8 @@ from("direct:start")
                 </user>""")
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -662,6 +661,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -683,18 +684,15 @@ Notice how we use `${xpath(exp}` syntax in the simple template to use xpath that
 
 Since the simple language can output anything, you can also use this to output in plain text or JSON, etc.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
         .transform().simple("The order ${xpath(/order/@id)} is being shipped to ${xpath(/order/address/co/text())}")
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -705,6 +703,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

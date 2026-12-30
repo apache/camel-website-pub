@@ -9,7 +9,9 @@
 
 ## URI format
 
-service:serviceName:endpoint\[?options\]
+```
+service:serviceName:endpoint[?options]
+```
 
 ## Configuring Options
 
@@ -72,7 +74,9 @@ The Service component supports 4 options, which are listed below.
 
 The Service endpoint is configured using URI syntax:
 
+```
 service:delegateUri
+```
 
 With the following _path_ and _query_ parameters:
 

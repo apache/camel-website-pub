@@ -17,12 +17,7 @@ The Sticky Load Balancer eip supports the following options which are listed bel
 
 In this case, we are using the header myKey as correlation expression:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -32,6 +27,8 @@ from("direct:start")
         .to("seda:z")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -48,6 +45,8 @@ from("direct:start")
     </loadBalance>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

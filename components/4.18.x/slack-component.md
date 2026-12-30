@@ -21,11 +21,15 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 To send a message to a channel.
 
-slack:#channel\[?options\]
+```
+slack:#channel[?options]
+```
 
 To send a direct message to a Slack user.
 
-slack:@userID\[?options\]
+```
+slack:@userID[?options]
+```
 
 ## Configuring Options
 
@@ -91,7 +95,9 @@ The Slack component supports 7 options, which are listed below.
 
 The Slack endpoint is configured using URI syntax:
 
+```
 slack:channel
+```
 
 With the following _path_ and _query_ parameters:
 

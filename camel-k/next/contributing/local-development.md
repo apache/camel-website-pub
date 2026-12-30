@@ -63,7 +63,9 @@ With the steps above you should have available a local operator into CRC and pro
 
 Camel K integrations are based on [Camel K runtime](https://github.com/apache/camel-k-runtime), generally paired with the operator release. If you need to specify a different runtime, or you have a local Camel K Runtime that you want to test you need to build a Camel K version bundled with the local Camel K Runtime bits
 
-make images CAMEL\_K\_RUNTIME\_DIR=<path/to/local/ck-runtime/project>
+```
+make images CAMEL_K_RUNTIME_DIR=<path/to/local/ck-runtime/project>
+```
 
 Once this is done you need to re-install via `make install-k8s-global`.
 
@@ -71,6 +73,8 @@ Once this is done you need to re-install via `make install-k8s-global`.
 
 Since Camel K version 2 we’re introducing the support for multiple architecture. If you want to build your container image operator for a specific architecture, you can provide a parameter, `IMAGE_ARCH`. See the example:
 
-IMAGE\_ARCH=arm64 make images
+```
+IMAGE_ARCH=arm64 make images
+```
 
 With this configuration, you will build an ARM64 architecture container image that you can reference later as `apache/camel-k:<version>-arm64`.

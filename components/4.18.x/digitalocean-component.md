@@ -14,7 +14,9 @@ You must have a valid DigitalOcean account and a valid OAuth token. You can gene
 
 The **DigitalOcean Component** uses the following URI format:
 
-digitalocean://endpoint?\[options\]
+```
+digitalocean://endpoint?[options]
+```
 
 where `endpoint` is a DigitalOcean resource type.
 
@@ -77,7 +79,9 @@ The DigitalOcean component supports 2 options, which are listed below.
 
 The DigitalOcean endpoint is configured using URI syntax:
 
+```
 digitalocean:operation
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -378,30 +382,16 @@ DigitalOcean REST API encapsulated by camel-digitalocean component is subjected 
 | `list` | list all the Block Storage volumes available on your account | 
  | `List<com.myjeeva.digitalocean.pojo.Volume>` |
 | `get` | show information about a Block Storage volume | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Volume` |
-| `get` | show information about a Block Storage volume by name | `CamelDigitalOceanName` _String_,  
-`CamelDigitalOceanRegion` _String_ | `com.myjeeva.digitalocean.pojo.Volume` |
+| `get` | show information about a Block Storage volume by name | `CamelDigitalOceanName` _String_, `CamelDigitalOceanRegion` _String_ | `com.myjeeva.digitalocean.pojo.Volume` |
 | `listSnapshots` | retrieve the snapshots that have been created from a volume | `CamelDigitalOceanId` _Integer_ | `List<com.myjeeva.digitalocean.pojo.Snapshot>` |
-| `create` | create a new volume | `CamelDigitalOceanVolumeSizeGigabytes` _Integer_,  
-`CamelDigitalOceanName` _String_,  
-`CamelDigitalOceanDescription`\* _String_,  
-`CamelDigitalOceanRegion`\* _String_ | `com.myjeeva.digitalocean.pojo.Volume` |
+| `create` | create a new volume | `CamelDigitalOceanVolumeSizeGigabytes` _Integer_, `CamelDigitalOceanName` _String_, `CamelDigitalOceanDescription`\* _String_, `CamelDigitalOceanRegion`\* _String_ | `com.myjeeva.digitalocean.pojo.Volume` |
 | `delete` | delete a Block Storage volume, destroying all data and removing it from your account | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Delete` |
-| `delete` | delete a Block Storage volume by name | `CamelDigitalOceanName` _String_,  
-`CamelDigitalOceanRegion` _String_ | `com.myjeeva.digitalocean.pojo.Delete` |
-| `attach` | attach a Block Storage volume to a Droplet | `CamelDigitalOceanId` _Integer_,  
-`CamelDigitalOceanDropletId` _Integer_,  
-`CamelDigitalOceanDropletRegion` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
-| `attach` | attach a Block Storage volume to a Droplet by name | `CamelDigitalOceanName` _String_,  
-`CamelDigitalOceanDropletId` _Integer_,  
-`CamelDigitalOceanDropletRegion` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
-| `detach` | detach a Block Storage volume from a Droplet | `CamelDigitalOceanId` _Integer_,  
-`CamelDigitalOceanDropletId` _Integer_,  
-`CamelDigitalOceanDropletRegion` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
-| `attach` | detach a Block Storage volume from a Droplet by name | `CamelDigitalOceanName` _String_,  
-`CamelDigitalOceanDropletId` _Integer_,  
-`CamelDigitalOceanDropletRegion` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
-| `resize` | resize a Block Storage volume | `CamelDigitalOceanVolumeSizeGigabytes` _Integer_,  
-`CamelDigitalOceanRegion` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
+| `delete` | delete a Block Storage volume by name | `CamelDigitalOceanName` _String_, `CamelDigitalOceanRegion` _String_ | `com.myjeeva.digitalocean.pojo.Delete` |
+| `attach` | attach a Block Storage volume to a Droplet | `CamelDigitalOceanId` _Integer_, `CamelDigitalOceanDropletId` _Integer_, `CamelDigitalOceanDropletRegion` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
+| `attach` | attach a Block Storage volume to a Droplet by name | `CamelDigitalOceanName` _String_, `CamelDigitalOceanDropletId` _Integer_, `CamelDigitalOceanDropletRegion` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
+| `detach` | detach a Block Storage volume from a Droplet | `CamelDigitalOceanId` _Integer_, `CamelDigitalOceanDropletId` _Integer_, `CamelDigitalOceanDropletRegion` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
+| `attach` | detach a Block Storage volume from a Droplet by name | `CamelDigitalOceanName` _String_, `CamelDigitalOceanDropletId` _Integer_, `CamelDigitalOceanDropletRegion` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
+| `resize` | resize a Block Storage volume | `CamelDigitalOceanVolumeSizeGigabytes` _Integer_, `CamelDigitalOceanRegion` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
 | `listActions` | retrieve all actions that have been executed on a volume | `CamelDigitalOceanId` _Integer_ | `List<com.myjeeva.digitalocean.pojo.Action>` |
 
 ### Droplets endpoint
@@ -411,28 +401,8 @@ DigitalOcean REST API encapsulated by camel-digitalocean component is subjected 
 | --- | --- | --- | --- |
 | `list` | list all Droplets in your account |  | `List<com.myjeeva.digitalocean.pojo.Droplet>` |
 | `get` | show an individual droplet | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Droplet` |
-| `create` | create a new Droplet | `CamelDigitalOceanName` _String_,  
-`CamelDigitalOceanDropletImage` _String_,  
-`CamelDigitalOceanRegion` _String_,  
-`CamelDigitalOceanDropletSize` _String_,  
-`CamelDigitalOceanDropletSSHKeys`\* _List<String>_,  
-`CamelDigitalOceanDropletEnableBackups`\* _Boolean_,  
-`CamelDigitalOceanDropletEnableIpv6`\* _Boolean_,  
-`CamelDigitalOceanDropletEnablePrivateNetworking`\* _Boolean_,  
-`CamelDigitalOceanDropletUserData`\* _String_,  
-`CamelDigitalOceanDropletVolumes`\* _List<String>_,  
-`CamelDigitalOceanDropletTags` _List<String>_ | `com.myjeeva.digitalocean.pojo.Droplet` |
-| `create` | create multiple Droplets | `CamelDigitalOceanNames` _List<String>_,  
-`CamelDigitalOceanDropletImage` _String_,  
-`CamelDigitalOceanRegion` _String_,  
-`CamelDigitalOceanDropletSize` _String_,  
-`CamelDigitalOceanDropletSSHKeys`\* _List<String>_,  
-`CamelDigitalOceanDropletEnableBackups`\* _Boolean_,  
-`CamelDigitalOceanDropletEnableIpv6`\* _Boolean_,  
-`CamelDigitalOceanDropletEnablePrivateNetworking`\* _Boolean_,  
-`CamelDigitalOceanDropletUserData`\* _String_,  
-`CamelDigitalOceanDropletVolumes`\* _List<String>_,  
-`CamelDigitalOceanDropletTags` _List<String>_ | `com.myjeeva.digitalocean.pojo.Droplet` |
+| `create` | create a new Droplet | `CamelDigitalOceanName` _String_, `CamelDigitalOceanDropletImage` _String_, `CamelDigitalOceanRegion` _String_, `CamelDigitalOceanDropletSize` _String_, `CamelDigitalOceanDropletSSHKeys`\* _List<String>_, `CamelDigitalOceanDropletEnableBackups`\* _Boolean_, `CamelDigitalOceanDropletEnableIpv6`\* _Boolean_, `CamelDigitalOceanDropletEnablePrivateNetworking`\* _Boolean_, `CamelDigitalOceanDropletUserData`\* _String_, `CamelDigitalOceanDropletVolumes`\* _List<String>_, `CamelDigitalOceanDropletTags` _List<String>_ | `com.myjeeva.digitalocean.pojo.Droplet` |
+| `create` | create multiple Droplets | `CamelDigitalOceanNames` _List<String>_, `CamelDigitalOceanDropletImage` _String_, `CamelDigitalOceanRegion` _String_, `CamelDigitalOceanDropletSize` _String_, `CamelDigitalOceanDropletSSHKeys`\* _List<String>_, `CamelDigitalOceanDropletEnableBackups`\* _Boolean_, `CamelDigitalOceanDropletEnableIpv6`\* _Boolean_, `CamelDigitalOceanDropletEnablePrivateNetworking`\* _Boolean_, `CamelDigitalOceanDropletUserData`\* _String_, `CamelDigitalOceanDropletVolumes`\* _List<String>_, `CamelDigitalOceanDropletTags` _List<String>_ | `com.myjeeva.digitalocean.pojo.Droplet` |
 | `delete` | delete a Droplet, | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Delete` |
 | `enableBackups` | enable backups on an existing Droplet | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
 | `disableBackups` | disable backups on an existing Droplet | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
@@ -443,23 +413,15 @@ DigitalOcean REST API encapsulated by camel-digitalocean component is subjected 
 | `shutdown` | shutdown a Droplet | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
 | `powerOff` | power off a Droplet | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
 | `powerOn` | power on a Droplet | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
-| `restore` | shutdown a Droplet | `CamelDigitalOceanId` _Integer_,  
-`CamelDigitalOceanImageId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
+| `restore` | shutdown a Droplet | `CamelDigitalOceanId` _Integer_, `CamelDigitalOceanImageId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
 | `passwordReset` | reset the password for a Droplet | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
-| `resize` | resize a Droplet | `CamelDigitalOceanId` _Integer_,  
-`CamelDigitalOceanDropletSize` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
-| `rebuild` | rebuild a Droplet | `CamelDigitalOceanId` _Integer_,  
-`CamelDigitalOceanImageId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
-| `rename` | rename a Droplet | `CamelDigitalOceanId` _Integer_,  
-`CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
-| `changeKernel` | change the kernel of a Droplet | `CamelDigitalOceanId` _Integer_,  
-`CamelDigitalOceanKernelId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
-| `takeSnapshot` | snapshot a Droplet | `CamelDigitalOceanId` _Integer_,  
-`CamelDigitalOceanName`\* _String_ | `com.myjeeva.digitalocean.pojo.Action` |
-| `tag` | tag a Droplet | `CamelDigitalOceanId` _Integer_,  
-`CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Response` |
-| `untag` | untag a Droplet | `CamelDigitalOceanId` _Integer_,  
-`CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Response` |
+| `resize` | resize a Droplet | `CamelDigitalOceanId` _Integer_, `CamelDigitalOceanDropletSize` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
+| `rebuild` | rebuild a Droplet | `CamelDigitalOceanId` _Integer_, `CamelDigitalOceanImageId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
+| `rename` | rename a Droplet | `CamelDigitalOceanId` _Integer_, `CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
+| `changeKernel` | change the kernel of a Droplet | `CamelDigitalOceanId` _Integer_, `CamelDigitalOceanKernelId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
+| `takeSnapshot` | snapshot a Droplet | `CamelDigitalOceanId` _Integer_, `CamelDigitalOceanName`\* _String_ | `com.myjeeva.digitalocean.pojo.Action` |
+| `tag` | tag a Droplet | `CamelDigitalOceanId` _Integer_, `CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Response` |
+| `untag` | untag a Droplet | `CamelDigitalOceanId` _Integer_, `CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Response` |
 | `listKernels` | retrieve a list of all kernels available to a Droplet | `CamelDigitalOceanId` _Integer_ | `List<com.myjeeva.digitalocean.pojo.Kernel>` |
 | `listSnapshots` | retrieve the snapshots that have been created from a Droplet | `CamelDigitalOceanId` _Integer_ | `List<com.myjeeva.digitalocean.pojo.Snapshot>` |
 | `listBackups` | retrieve any backups associated with a Droplet | `CamelDigitalOceanId` _Integer_ | `List<com.myjeeva.digitalocean.pojo.Backup>` |
@@ -477,11 +439,9 @@ DigitalOcean REST API encapsulated by camel-digitalocean component is subjected 
 | `listActions` | retrieve all actions that have been executed on an Image | `CamelDigitalOceanId` _Integer_ | `List<com.myjeeva.digitalocean.pojo.Action>` |
 | `get` | retrieve information about an image (public or private) by id | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Image` |
 | `get` | retrieve information about a public image by slug | `CamelDigitalOceanDropletImage` _String_ | `com.myjeeva.digitalocean.pojo.Image` |
-| `update` | update an image | `CamelDigitalOceanId` _Integer_,  
-`CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Image` |
+| `update` | update an image | `CamelDigitalOceanId` _Integer_, `CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Image` |
 | `delete` | delete an image | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Delete` |
-| `transfer` | transfer an image to another region | `CamelDigitalOceanId` _Integer_,  
-`CamelDigitalOceanRegion` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
+| `transfer` | transfer an image to another region | `CamelDigitalOceanId` _Integer_, `CamelDigitalOceanRegion` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
 | `convert` | convert an image, for example, a backup to a snapshot | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
 
 ### Snapshots endpoint
@@ -501,10 +461,8 @@ DigitalOcean REST API encapsulated by camel-digitalocean component is subjected 
 | `list` | list all the keys in your account |  | `List<com.myjeeva.digitalocean.pojo.Key>` |
 | `get` | retrieve information about a key by id | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Key` |
 | `get` | retrieve information about a key by fingerprint | `CamelDigitalOceanKeyFingerprint` _String_ | `com.myjeeva.digitalocean.pojo.Key` |
-| `update` | update a key by id | `CamelDigitalOceanId` _Integer_,  
-`CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Key` |
-| `update` | update a key by fingerprint | `CamelDigitalOceanKeyFingerprint` _String_,  
-`CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Key` |
+| `update` | update a key by id | `CamelDigitalOceanId` _Integer_, `CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Key` |
+| `update` | update a key by fingerprint | `CamelDigitalOceanKeyFingerprint` _String_, `CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Key` |
 | `delete` | delete a key by id | `CamelDigitalOceanId` _Integer_ | `com.myjeeva.digitalocean.pojo.Delete` |
 | `delete` | delete a key by fingerprint | `CamelDigitalOceanKeyFingerprint` _String_ | `com.myjeeva.digitalocean.pojo.Delete` |
 
@@ -532,8 +490,7 @@ DigitalOcean REST API encapsulated by camel-digitalocean component is subjected 
 | `create` | create a new Floating IP assigned to a Region | `CamelDigitalOceanRegion` _String_ | `List<com.myjeeva.digitalocean.pojo.FloatingIP>` |
 | `get` | retrieve information about a Floating IP | `CamelDigitalOceanFloatingIPAddress` _String_ | `com.myjeeva.digitalocean.pojo.Key` |
 | `delete` | delete a Floating IP and remove it from your account | `CamelDigitalOceanFloatingIPAddress` _String_ | `com.myjeeva.digitalocean.pojo.Delete` |
-| `assign` | assign a Floating IP to a Droplet | `CamelDigitalOceanFloatingIPAddress` _String_,  
-`CamelDigitalOceanDropletId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
+| `assign` | assign a Floating IP to a Droplet | `CamelDigitalOceanFloatingIPAddress` _String_, `CamelDigitalOceanDropletId` _Integer_ | `com.myjeeva.digitalocean.pojo.Action` |
 | `unassign` | un-assign a Floating IP | `CamelDigitalOceanFloatingIPAddress` _String_ | `com.myjeeva.digitalocean.pojo.Action` |
 | `listActions` | retrieve all actions that have been executed on a Floating IP | `CamelDigitalOceanFloatingIPAddress` _String_ | `List<com.myjeeva.digitalocean.pojo.Action>` |
 
@@ -546,8 +503,7 @@ DigitalOcean REST API encapsulated by camel-digitalocean component is subjected 
 | `create` | create a Tag | `CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Tag` |
 | `get` | retrieve an individual tag | `CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Tag` |
 | `delete` | delete a tag | `CamelDigitalOceanName` _String_ | `com.myjeeva.digitalocean.pojo.Delete` |
-| `update` | update a tag | `CamelDigitalOceanName` _String_,  
-`CamelDigitalOceanNewName` _String_ | `com.myjeeva.digitalocean.pojo.Tag` |
+| `update` | update a tag | `CamelDigitalOceanName` _String_, `CamelDigitalOceanNewName` _String_ | `com.myjeeva.digitalocean.pojo.Tag` |
 
 ## Examples
 

@@ -28,16 +28,15 @@ Because the component speaks the OpenAI API, you do not need a separate componen
 ollama run llama3.2
 ```
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .setBody(constant("What is Apache Camel?"))
     .to("openai:chat-completion?baseUrl=http://127.0.0.1:11434/v1&model=llama3.2");
 ```
+
+**YAML**
 
 ```yaml
 steps:
@@ -55,17 +54,14 @@ For local embeddings, use an embedding model such as `nomic-embed-text` (see the
 
 [LM Studio](https://lmstudio.ai) serves the model currently loaded in the app. Set `model` to the identifier shown in its UI.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("openai:chat-completion?baseUrl=http://127.0.0.1:1234/v1&model=local-model");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -73,6 +69,8 @@ from("direct:chat")
   <to uri="openai:chat-completion?baseUrl=http://127.0.0.1:1234/v1&amp;model=local-model"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -94,12 +92,7 @@ from("direct:chat")
 vllm serve meta-llama/Llama-3.1-8B-Instruct --port 8000
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -107,12 +100,16 @@ from("direct:chat")
         + "&model=meta-llama/Llama-3.1-8B-Instruct");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="openai:chat-completion?baseUrl=http://127.0.0.1:8000/v1&amp;model=meta-llama/Llama-3.1-8B-Instruct"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -138,12 +135,7 @@ vllm-mlx serve mlx-community/Qwen2.5-7B-Instruct-4bit --port 8000
 
 [OpenRouter](https://openrouter.ai) is an OpenAI-compatible gateway that routes requests across many model providers. Set `baseUrl` to its endpoint and select a model with a cross-provider identifier:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -152,12 +144,16 @@ from("direct:chat")
         + "&model=anthropic/claude-sonnet-4-20250514");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="openai:chat-completion?baseUrl=https://openrouter.ai/api/v1&amp;apiKey={{openrouter.api.key}}&amp;model=anthropic/claude-sonnet-4-20250514"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

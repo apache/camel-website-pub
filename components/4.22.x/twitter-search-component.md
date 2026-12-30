@@ -76,7 +76,9 @@ The Twitter Search component supports the following options which are listed bel
 
 The Twitter Search endpoint is configured using URI syntax:
 
+```
 twitter-search:keywords
+```
 
 With the following _path_ and _query_ parameters:
 

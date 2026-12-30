@@ -70,7 +70,9 @@ The Hazelcast Multimap component supports 5 options, which are listed below.
 
 The Hazelcast Multimap endpoint is configured using URI syntax:
 
+```
 hazelcast-multimap:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -232,16 +234,15 @@ The multimap producer provides eight operations:
 
 ### Example for **put**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:put")
 .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.PUT))
 .to(String.format("hazelcast-%sbar", HazelcastConstants.MULTIMAP_PREFIX));
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -256,16 +257,15 @@ from("direct:put")
 
 ### Example for **removevalue**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:removevalue")
 .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.REMOVE_VALUE))
 .toF("hazelcast-%sbar", HazelcastConstants.MULTIMAP_PREFIX);
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -282,10 +282,7 @@ To remove a value you have to provide the value you want to remove inside the me
 
 ### Example for **get**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:get")
@@ -293,6 +290,8 @@ from("direct:get")
 .toF("hazelcast-%sbar", HazelcastConstants.MULTIMAP_PREFIX)
 .to("seda:out");
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -308,16 +307,15 @@ from("direct:get")
 
 ### Example for **delete**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:delete")
 .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.DELETE))
 .toF("hazelcast-%sbar", HazelcastConstants.MULTIMAP_PREFIX);
 ```
+
+**Spring XML**
 
 ```xml
 <route>

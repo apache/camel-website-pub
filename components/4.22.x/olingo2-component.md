@@ -31,7 +31,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 ## URI format
 
-olingo2://endpoint/<resource-path>?\[options\]
+```
+olingo2://endpoint/<resource-path>?[options]
+```
 
 ## Configuring Options
 
@@ -108,7 +110,9 @@ The Olingo2 component supports the following options which are listed below.
 
 The Olingo2 endpoint is configured using URI syntax:
 
+```
 olingo2:apiName/methodName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -238,7 +242,9 @@ Enum values:
 
 The Olingo2 endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
+```
 olingo2:apiName/methodName
+```
 
 There are 1 API names as listed in the table below:
 
@@ -477,17 +483,14 @@ from("direct:...")
 
 The following route creates Manufacturer entry using the `java.util.Map<String, Object>` in the body message.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:...")
     .to("olingo2://create/Manufacturers");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -495,6 +498,8 @@ from("direct:...")
     <to uri="olingo2://create/Manufacturers"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -507,17 +512,14 @@ from("direct:...")
 
 The following route polls Manufacturer [delta feed](http://olingo.apache.org/doc/tutorials/deltaClient.html) every 30 seconds. The bean **blah** updates the bean **paramsBean** to add an updated **!deltatoken** property with the value returned in the **ODataDeltaFeed** result. Since the initial delta token is not known, the consumer endpoint will produce an **ODataFeed** value the first time, and **ODataDeltaFeed** on subsequent polls.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("olingo2://read/Manufacturers?queryParams=#paramsBean&timeUnit=SECONDS&delay=30")
     .to("bean:blah");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -525,6 +527,8 @@ from("olingo2://read/Manufacturers?queryParams=#paramsBean&timeUnit=SECONDS&dela
     <to uri="bean:blah"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

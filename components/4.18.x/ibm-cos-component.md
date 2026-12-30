@@ -12,7 +12,9 @@ You must have a valid IBM Cloud account, and be signed up to use IBM Cloud Objec
 
 ## URI Format
 
-ibm-cos://bucketName\[?options\]
+```
+ibm-cos://bucketName[?options]
+```
 
 The bucket will be created if it doesn’t already exist.
 
@@ -138,7 +140,9 @@ Enum values:
 
 The IBM Cloud Object Storage endpoint is configured using URI syntax:
 
+```
 ibm-cos:bucketName
+```
 
 With the following _path_ and _query_ parameters:
 

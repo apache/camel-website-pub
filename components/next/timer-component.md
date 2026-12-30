@@ -8,7 +8,9 @@ The Timer component is used to generate message exchanges when a timer fires. Yo
 
 ## URI format
 
-timer:name\[?options\]
+```
+timer:name[?options]
+```
 
 Where `name` is the name of the `Timer` object, which is created and shared across endpoints. So if you use the same name for all your timer endpoints, only one `Timer` object and thread will be used.
 
@@ -55,16 +57,13 @@ Each instance of the application runs its own timer. To fire on one node of a cl
 
 To set up a route that generates an event every 60 seconds:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer://foo?fixedRate=true&period=60000").to("bean:myBean?method=someMethodName");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -72,6 +71,8 @@ from("timer://foo?fixedRate=true&period=60000").to("bean:myBean?method=someMetho
   <to uri="bean:myBean?method=someMethodName"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -93,16 +94,13 @@ The above route will generate an event and then invoke the `someMethodName` meth
 
 You may want to fire messages in a Camel route as soon as possible, you can use a negative delay:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer://foo?delay=-1").to("bean:myBean?method=someMethodName");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -110,6 +108,8 @@ from("timer://foo?delay=-1").to("bean:myBean?method=someMethodName");
   <to uri="bean:myBean?method=someMethodName"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -134,16 +134,13 @@ If you don’t specify a `repeatCount` then the timer will continue firing messa
 
 You may want to fire a message in a Camel route only once, such as when starting the route. To do that, you use the `repeatCount` option as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer://foo?repeatCount=1").to("bean:myBean?method=someMethodName");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -151,6 +148,8 @@ from("timer://foo?repeatCount=1").to("bean:myBean?method=someMethodName");
   <to uri="bean:myBean?method=someMethodName"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -175,7 +174,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Timer endpoint is configured using URI syntax:
 
+```
 timer:timerName
+```
 
 With the following _path_ and _query_ parameters:
 

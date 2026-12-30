@@ -30,12 +30,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 To use the Pausable EIP, you need an instance of a consumer listener along with a predicate that tests whether consumption should continue.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:topic")
@@ -43,6 +38,8 @@ from("kafka:topic")
     .process(exchange -> LOG.info("Received: {}", exchange.getMessage().getBody()))
     .to("direct:destination");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -52,6 +49,8 @@ from("kafka:topic")
     <to uri="direct:destination"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -74,12 +73,7 @@ from("kafka:topic")
 
 You can also integrate the Pausable EIP with the [Circuit Breaker EIP](circuitBreaker-eip.md) to pause consumption based on downstream system availability:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:topic")
@@ -89,6 +83,8 @@ from("kafka:topic")
         .to("direct:downstream")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -100,6 +96,8 @@ from("kafka:topic")
     </circuitBreaker>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

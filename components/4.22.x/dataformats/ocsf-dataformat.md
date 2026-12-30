@@ -48,18 +48,15 @@ All event classes extend `OcsfEvent` which provides common attributes like `time
 
 ### Marshalling OCSF Events
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .marshal().ocsf()
     .to("kafka:security-events");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -70,6 +67,8 @@ from("direct:start")
   <to uri="kafka:security-events"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -84,18 +83,15 @@ from("direct:start")
 
 ### Unmarshalling OCSF Events
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:security-events")
     .unmarshal().ocsf()
     .to("direct:process");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -106,6 +102,8 @@ from("kafka:security-events")
   <to uri="direct:process"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -120,18 +118,15 @@ from("kafka:security-events")
 
 ### Unmarshalling to a Specific Event Class
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:security-events")
     .unmarshal().ocsf(DetectionFinding.class)
     .to("direct:process");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -142,6 +137,8 @@ from("kafka:security-events")
   <to uri="direct:process"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -159,12 +156,7 @@ from("kafka:security-events")
 
 AWS Security Hub now outputs findings in OCSF format. You can use this data format to process those findings:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws-securityhub:findings")
@@ -175,6 +167,8 @@ from("aws-securityhub:findings")
         .otherwise()
             .to("direct:normal-severity");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -193,6 +187,8 @@ from("aws-securityhub:findings")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

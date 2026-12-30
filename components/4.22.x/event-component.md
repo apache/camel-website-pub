@@ -8,20 +8,24 @@ The Event component allows you to subscribe to Camel internal events such as rou
 
 ## URI format
 
-event:eventTypes\[?options\]
+```
+event:eventTypes[?options]
+```
 
 Where `eventTypes` is a comma-separated list of event types to subscribe to. Event types correspond to `CamelEvent.Type` enum values (case-insensitive).
 
 Wildcard patterns are supported using a `*` suffix:
 
-event:Route\*                          <-- all route events
-event:Exchange\*                       <-- all exchange events
-event:CamelContext\*                   <-- all context events
-event:Step\*                           <-- all step events
-event:Service\*                        <-- all service events
-event:\*                               <-- all events
+```
+event:Route*                          <-- all route events
+event:Exchange*                       <-- all exchange events
+event:CamelContext*                   <-- all context events
+event:Step*                           <-- all step events
+event:Service*                        <-- all service events
+event:*                               <-- all events
 event:RouteStarted,RouteStopped       <-- specific events
-event:Route\*,Exchange\*                <-- combine wildcards
+event:Route*,Exchange*                <-- combine wildcards
+```
 
 ## Configuring Options
 
@@ -82,7 +86,9 @@ The Event component supports the following options which are listed below.
 
 The Event endpoint is configured using URI syntax:
 
+```
 event:events
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -267,12 +273,7 @@ The following event types are available (corresponding to `org.apache.camel.spi.
 
 Instead of listing each event type individually, you can use wildcard patterns with a `*` suffix to match all event types that start with a given prefix.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Subscribe to all route events (RouteStarted, RouteStopped, RouteAdded, etc.)
@@ -291,6 +292,8 @@ from("event:*")
 from("event:Route*,ExchangeFailed")
     .log("Event: ${header.CamelEventType}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -313,6 +316,8 @@ from("event:Route*,ExchangeFailed")
   <log message="Event: ${header.CamelEventType}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -350,20 +355,26 @@ You can filter events using the `include` option. For route events, this matches
 
 For example, to only receive events for routes `myRoute1` and `myRoute2`:
 
+```
 event:RouteStarted,RouteStopped?include=myRoute1,myRoute2
+```
 
 ### Exclusion Filter
 
 The `exclude` option allows you to exclude events from specific routes. This can be used on its own or combined with the `include` option.
 
+```
 event:ExchangeCompleted?exclude=internalRoute
-event:Route\*?include=myRoute1,myRoute2&exclude=myRoute2
+event:Route*?include=myRoute1,myRoute2&exclude=myRoute2
+```
 
 ### Custom Event Class Filter
 
 The `customEventClass` option allows filtering by a specific custom event class. When subscribing to `Custom` events, this restricts delivery to only events that are instances of the specified class.
 
+```
 event:Custom?customEventClass=com.example.MyCustomEvent
+```
 
 ## Message Headers
 
@@ -443,17 +454,14 @@ The message body contains the `CamelEvent` object, which can be cast to the spec
 
 Subscribe to route started and stopped events:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("event:RouteStarted,RouteStopped")
     .log("Route ${header.CamelEventRouteId} event: ${header.CamelEventType}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -461,6 +469,8 @@ from("event:RouteStarted,RouteStopped")
   <log message="Route ${header.CamelEventRouteId} event: ${header.CamelEventType}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -473,17 +483,14 @@ from("event:RouteStarted,RouteStopped")
 
 Subscribe to all route events using a wildcard:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("event:Route*")
     .log("Route ${header.CamelEventRouteId} event: ${header.CamelEventType}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -491,6 +498,8 @@ from("event:Route*")
   <log message="Route ${header.CamelEventRouteId} event: ${header.CamelEventType}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -503,17 +512,14 @@ from("event:Route*")
 
 Subscribe to exchange completed events for a specific route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("event:ExchangeCompleted?include=myRoute")
     .log("Exchange completed on route myRoute");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -521,6 +527,8 @@ from("event:ExchangeCompleted?include=myRoute")
   <log message="Exchange completed on route myRoute"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -535,17 +543,14 @@ from("event:ExchangeCompleted?include=myRoute")
 
 Monitor exchange failures with error details:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("event:ExchangeFailed")
     .log("Exchange ${header.CamelEventExchangeId} failed on route ${header.CamelEventRouteId}: ${header.CamelEventException}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -553,6 +558,8 @@ from("event:ExchangeFailed")
   <log message="Exchange ${header.CamelEventExchangeId} failed on route ${header.CamelEventRouteId}: ${header.CamelEventException}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -565,17 +572,14 @@ from("event:ExchangeFailed")
 
 Monitor exchange latency using ExchangeSent events:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("event:ExchangeSent")
     .log("Exchange sent to ${header.CamelEventEndpointUri} took ${header.CamelEventDuration}ms");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -583,6 +587,8 @@ from("event:ExchangeSent")
   <log message="Exchange sent to ${header.CamelEventEndpointUri} took ${header.CamelEventDuration}ms"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -595,17 +601,14 @@ from("event:ExchangeSent")
 
 Exclude internal routes from monitoring:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("event:ExchangeCompleted?exclude=internalRoute1,internalRoute2")
     .log("Exchange completed on route ${header.CamelEventRouteId}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -613,6 +616,8 @@ from("event:ExchangeCompleted?exclude=internalRoute1,internalRoute2")
   <log message="Exchange completed on route ${header.CamelEventRouteId}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -627,17 +632,14 @@ from("event:ExchangeCompleted?exclude=internalRoute1,internalRoute2")
 
 Subscribe to specific custom events:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("event:Custom?customEventClass=com.example.MyCustomEvent")
     .log("Custom event received: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -645,6 +647,8 @@ from("event:Custom?customEventClass=com.example.MyCustomEvent")
   <log message="Custom event received: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -665,12 +669,7 @@ To process events asynchronously, set the `async` option to `true`. This dispatc
 
 Use the `asyncPoolSize` option to control the maximum number of concurrent event processing threads (default: 10).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Process events asynchronously with default pool size (10)
@@ -681,6 +680,8 @@ from("event:ExchangeCompleted?async=true")
 from("event:Exchange*?async=true&asyncPoolSize=5")
     .log("Exchange event: ${header.CamelEventType}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -693,6 +694,8 @@ from("event:Exchange*?async=true&asyncPoolSize=5")
   <log message="Exchange event: ${header.CamelEventType}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -726,12 +729,7 @@ When async processing is enabled, events are placed into a bounded blocking queu
 -   `Fail` — throws an exception.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Async with a small queue and Drop policy (discard events when overloaded)
@@ -742,6 +740,8 @@ from("event:ExchangeCompleted?async=true&asyncQueueSize=100&backpressurePolicy=D
 from("event:Exchange*?async=true&asyncQueueSize=500&backpressurePolicy=Fail")
     .log("Exchange event: ${header.CamelEventType}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -754,6 +754,8 @@ from("event:Exchange*?async=true&asyncQueueSize=500&backpressurePolicy=Fail")
   <log message="Exchange event: ${header.CamelEventType}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -787,12 +789,7 @@ Set `batchSize` to the number of events per batch. The `batchTimeout` option (de
 
 When batching is enabled, the `CamelEventBatchSize` header is set with the number of events in the batch.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Collect events in batches of 50, flush every 2 seconds
@@ -803,6 +800,8 @@ from("event:ExchangeCompleted?batchSize=50&batchTimeout=2000")
 from("event:Exchange*?async=true&batchSize=100&batchTimeout=5000")
     .log("Batch of ${header.CamelEventBatchSize} exchange events");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -815,6 +814,8 @@ from("event:Exchange*?async=true&batchSize=100&batchTimeout=5000")
   <log message="Batch of ${header.CamelEventBatchSize} exchange events"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -883,12 +884,7 @@ camel run event-monitor.yaml
 
 The Event component captures events within a single CamelContext (JVM). To propagate events across multiple Camel instances, use standard Camel routes to forward events to a messaging system:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Producer side: capture local events and publish to Kafka
@@ -900,6 +896,8 @@ from("event:RouteStarted,RouteStopped,ExchangeFailed")
 from("kafka:camel-events")
     .to("log:distributed-events");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -915,6 +913,8 @@ from("kafka:camel-events")
   <to uri="log:distributed-events"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

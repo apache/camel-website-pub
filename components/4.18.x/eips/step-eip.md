@@ -77,12 +77,7 @@ In XML, you use the `<step>` tag:
 
 You can have multiple steps:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:SomeQueue")
@@ -95,6 +90,8 @@ from("activemq:SomeQueue")
       .to("log:Something")
     .end()
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -109,6 +106,8 @@ from("activemq:SomeQueue")
   </step>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -116,12 +116,7 @@ _XML-only: Spring bean definition for ServiceInterfaceStrategy_
 
 And in the Camel route
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 SoapDataFormat soap = new SoapDataFormat("com.example.customerservice", new ServiceInterfaceStrategy(CustomerService.class));
@@ -130,6 +125,8 @@ from("direct:start")
     .marshal(soap)
     .to("jms:myQueue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -140,6 +137,8 @@ from("direct:start")
   <to uri="jms:myQueue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

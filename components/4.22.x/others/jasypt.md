@@ -111,10 +111,7 @@ jasyptPropertiesParser.setPassword("sysenv:CAMEL_ENCRYPTION_PASSWORD");
 
 ## Example configuration
 
--   Java
-    
--   XML (Spring)
-    
+**Java**
 
 On the Spring Boot and Quarkus runtimes, Camel Jasypt can be configured via configuration properties. Refer to their respective documentation pages for more information.
 
@@ -153,6 +150,8 @@ The properties file `secret.properties` will contain your encrypted configuratio
 ```text
 my.secret.password=ENC(bsW9uV37gQ0QHFu7KO03Ww==)
 ```
+
+**XML (Spring)**
 
 In Spring XML you need to configure the `JasyptPropertiesParser` which is shown below. Then the Camel [Properties](../properties-component.md) component is told to use `jasypt` as the property parser, which means Jasypt has its chance to decrypt values looked up in the properties file.
 

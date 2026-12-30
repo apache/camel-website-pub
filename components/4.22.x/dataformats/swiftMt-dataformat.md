@@ -28,18 +28,15 @@ _XML-only: Spring XML data format configuration_
 
 Then you can use it later by its reference:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:startEncode")
     .marshal("swiftInJson")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -48,6 +45,8 @@ from("direct:startEncode")
      <to uri="mock:result" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -62,18 +61,15 @@ from("direct:startEncode")
 
 Most of the time, you won’t need to declare the data format if you use the default options. In that case, you can declare the data format inline as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:startEncode")
     .marshal().swiftMt()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -84,6 +80,8 @@ from("direct:startEncode")
     <to uri="mock:result" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -100,18 +98,15 @@ from("direct:startEncode")
 
 In this example, we marshal the messages read from a JMS queue in SWIFT format before storing the result into a file.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms://myqueue")
     .marshal().swiftMt()
     .to("file://data.bin");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -122,6 +117,8 @@ from("jms://myqueue")
   <to uri="file://data.bin"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -140,18 +137,15 @@ The unmarshaller converts the input data into the concrete class of type `com.pr
 
 In this example, we unmarshal the content of a file to get SWIFT MT objects before processing them with the `newOrder` processor.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://data.bin")
     .unmarshal().swiftMt()
     .process("newOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -162,6 +156,8 @@ from("file://data.bin")
   <to uri="bean:newOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -32,18 +32,15 @@ _XML-only: Spring XML data format configuration_
 
 Then you can use it later by its reference:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:startEncode")
     .marshal("base64withLineLength64")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -52,6 +49,8 @@ from("direct:startEncode")
      <to uri="mock:result" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -70,18 +69,15 @@ Most of the time, you won’t need to declare the data format if you use the def
 
 In this example, we marshal the file content to a base64 object.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://data.bin")
     .marshal().base64()
     .to("jms://myqueue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -92,6 +88,8 @@ from("file://data.bin")
   <to uri="jms://myqueue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -108,18 +106,15 @@ from("file://data.bin")
 
 In this example, we unmarshal the payload from the JMS queue to a byte\[\] object, before its processed by the `newOrder` processor.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms://queue/order")
     .unmarshal().base64()
     .process("newOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -130,6 +125,8 @@ from("jms://queue/order")
   <to uri="bean:newOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

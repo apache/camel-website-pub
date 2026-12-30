@@ -8,7 +8,9 @@ The Dapr Component provides support for interacting with the [Dapr Building Bloc
 
 ## URI format
 
-dapr:operation\[?options\]
+```
+dapr:operation[?options]
+```
 
 Where **operation** indicates the specific Dapr building block to interact with.
 
@@ -205,7 +207,9 @@ Enum values:
 
 The Dapr endpoint is configured using URI syntax:
 
+```
 dapr:operation
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-asterisk:name\[?options\]
+```
+asterisk:name[?options]
+```
 
 ## Configuring Options
 
@@ -83,7 +85,9 @@ The Asterisk component supports the following options which are listed below.
 
 The Asterisk endpoint is configured using URI syntax:
 
+```
 asterisk:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -182,17 +186,14 @@ Supported actions are:
 
 ### Producer Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
   .to("asterisk://myVoIP?hostname=hostname&username=username&password=password&action=EXTENSION_STATE");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -200,6 +201,8 @@ from("direct:in")
   <to uri="asterisk://myVoIP?hostname=hostname&amp;username=username&amp;password=password&amp;action=EXTENSION_STATE"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -217,17 +220,14 @@ from("direct:in")
 
 ### Consumer Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("asterisk:myVoIP?hostname=hostname&username=username&password=password")
   .log("Received a message - ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -235,6 +235,8 @@ from("asterisk:myVoIP?hostname=hostname&username=username&password=password")
   <log message="Received a message - ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

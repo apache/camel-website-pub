@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-grpc:host:port/service\[?options\]
+```
+grpc:host:port/service[?options]
+```
 
 ## Usage
 
@@ -119,17 +121,14 @@ It is not possible to create a universal proxy-route for all methods, so you nee
 
 For unary requests, it is enough to write the following code:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong")
     .toD("grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=${header.CamelGrpcMethodName}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -137,6 +136,8 @@ from("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong")
   <toD uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=${header.CamelGrpcMethodName}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -166,12 +167,7 @@ Server streaming may be done by the same approach as unary, but in that configur
 
 Example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?routeControlledStreamObserver=true")
@@ -180,6 +176,8 @@ from("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?routeContro
 from("direct:next")
     .to("grpc://dummy:0/?toRouteControlledStreamObserver=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -191,6 +189,8 @@ from("direct:next")
   <to uri="grpc://dummy:0/?toRouteControlledStreamObserver=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -232,12 +232,7 @@ But there is another thing: requests also come in streaming mode. So you need th
 
 Example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?routeControlledStreamObserver=true&consumerStrategy=DELEGATION&forwardOnError=true&forwardOnCompleted=true")
@@ -246,6 +241,8 @@ from("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?routeContro
 from("direct:next")
     .to("grpc://dummy:0/?toRouteControlledStreamObserver=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -257,6 +254,8 @@ from("direct:next")
   <to uri="grpc://dummy:0/?toRouteControlledStreamObserver=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -291,17 +290,14 @@ from("direct:next")
 
 Below is a simple synchronous method invoke with host and port parameters
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:grpc-sync")
     .to("grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=sendPing&synchronous=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -309,6 +305,8 @@ from("direct:grpc-sync")
   <to uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=sendPing&amp;synchronous=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -324,17 +322,14 @@ from("direct:grpc-sync")
 
 An asynchronous method invoke
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:grpc-async")
     .to("grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=pingAsyncResponse");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -342,6 +337,8 @@ from("direct:grpc-async")
   <to uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=pingAsyncResponse"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -356,17 +353,14 @@ from("direct:grpc-async")
 
 gRPC service consumer with propagation consumer strategy
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?consumerStrategy=PROPAGATION")
     .to("direct:grpc-service");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -374,6 +368,8 @@ from("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?consumerStr
   <to uri="direct:grpc-service"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -388,12 +384,7 @@ from("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?consumerStr
 
 gRPC service producer with streaming producer strategy (requires a service that uses "stream" mode as input and output)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:grpc-request-stream")
@@ -402,6 +393,8 @@ from("direct:grpc-request-stream")
 from("direct:grpc-response-stream")
     .log("Response received: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -413,6 +406,8 @@ from("direct:grpc-response-stream")
   <log message="Response received: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -434,17 +429,14 @@ from("direct:grpc-response-stream")
 
 gRPC service consumer TLS/SSL security negotiation enabled
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?consumerStrategy=PROPAGATION&negotiationType=TLS&keyCertChainResource=file:src/test/resources/certs/server.pem&keyResource=file:src/test/resources/certs/server.key&trustCertCollectionResource=file:src/test/resources/certs/ca.pem")
     .to("direct:tls-enable");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -452,6 +444,8 @@ from("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?consumerStr
   <to uri="direct:tls-enable"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -470,17 +464,14 @@ from("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?consumerStr
 
 gRPC service producer with TLS, where only the server is authenticated. The server certificate is verified with `trustCertCollectionResource`, or with the default trust store of the JVM when that option is not set. Add `keyCertChainResource` and `keyResource` only when the server requires a client certificate (mutual TLS).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:grpc-tls")
     .to("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?method=pingSyncSync&synchronous=true&negotiationType=TLS&trustCertCollectionResource=file:src/test/resources/certs/ca.pem");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -488,6 +479,8 @@ from("direct:grpc-tls")
   <to uri="grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?method=pingSyncSync&amp;synchronous=true&amp;negotiationType=TLS&amp;trustCertCollectionResource=file:src/test/resources/certs/ca.pem"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -505,17 +498,14 @@ from("direct:grpc-tls")
 
 gRPC service producer with custom JSON Web Token (JWT) implementation authentication
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:grpc-jwt")
     .to("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?method=pingSyncSync&synchronous=true&authenticationType=JWT&jwtSecret=supersecuredsecret");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -523,6 +513,8 @@ from("direct:grpc-jwt")
   <to uri="grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?method=pingSyncSync&amp;synchronous=true&amp;authenticationType=JWT&amp;jwtSecret=supersecuredsecret"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -600,7 +592,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The gRPC endpoint is configured using URI syntax:
 
+```
 grpc:host:port/service
+```
 
 With the following _path_ and _query_ parameters:
 

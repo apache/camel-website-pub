@@ -47,10 +47,7 @@ The exchange properties are set on the `Exchange` by the EIP, unless otherwise s
 
 The following example shows how to take a request from the `direct:a` endpoint, then multicast these requests to `direct:x`, `direct:y`, and `direct:z`.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -59,6 +56,8 @@ from("direct:a")
     .to("direct:y")
     .to("direct:z");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -79,10 +78,7 @@ You can enable parallel processing with Multicast EIP so each multicasted messag
 
 The example below enabled parallel mode:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -91,6 +87,8 @@ from("direct:a")
     .to("direct:y")
     .to("direct:z");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -112,10 +110,7 @@ You may want to continue routing the exchange after the Multicast EIP.
 
 In the example below, then sending to `mock:result` happens after the Multicast EIP has finished. In other words, `direct:x`, `direct:y`, and `direct:z` should be completed first, before the message continues.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -128,6 +123,8 @@ from("direct:a")
 ```
 
 Note that you need to use `end()` to mark where multicast ends, and where other EIPs can be added to continue the route.
+
+**XML**
 
 ```xml
 <route>
@@ -147,10 +144,7 @@ The `AggregationStrategy` is used for aggregating all the multicasted exchanges 
 
 The example now aggregates with the `MyAggregationStrategy` class:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -161,6 +155,8 @@ from("direct:start")
   .end()
   .to("mock:result");
 ```
+
+**XML**
 
 We can refer to the FQN class name with `#class:` syntax as shown below:
 
@@ -188,10 +184,7 @@ For example, if you want to multicast to three destinations and the second desti
 
 But sometimes you want Camel to stop and let the exception be propagated back, and let the Camel [Error Handler](../../../manual/error-handler.md) handle it. You can do this by specifying that it should stop in case of an exception occurred. This is done by the `stopOnException` option as shown below:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -206,6 +199,8 @@ from("direct:start")
 
     from("direct:baz").to("mock:baz");
 ```
+
+**XML**
 
 ```xml
 <routes>

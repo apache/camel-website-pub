@@ -100,12 +100,7 @@ public class ReadNewLines implements Processor {
 
 The route uses both by name:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:{{log.dir}}?fileName=app.log&noop=true&idempotent=false&delay=5000")
@@ -115,6 +110,8 @@ from("file:{{log.dir}}?fileName=app.log&noop=true&idempotent=false&delay=5000")
         .log("New lines: ${body}")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -127,6 +124,8 @@ from("file:{{log.dir}}?fileName=app.log&noop=true&idempotent=false&delay=5000")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -199,18 +198,15 @@ from("file:/var/log/app?fileName=app.log&noop=true&idempotent=false")
 
 When an exchange completes without a `CamelOffset` header, it fails with a `NoOffsetException`, as a forgotten offset would otherwise go unnoticed. If the route sets the offset only now and then, such as after every 100 records, turn on the intermittent mode, so a missing offset is ignored:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:/var/log/app?fileName=app.log&noop=true&idempotent=false")
     .resumable().resumeStrategy("fileOffsets").intermittent(true)
     .process("readNewLines");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -219,6 +215,8 @@ from("file:/var/log/app?fileName=app.log&noop=true&idempotent=false")
   <process ref="readNewLines"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -269,12 +267,7 @@ When using the converters with the file component, beware of the differences in 
 
 For instance, the behavior of:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:{{input.dir}}?noop=true&fileName={{input.file}}")
@@ -282,6 +275,8 @@ from("file:{{input.dir}}?noop=true&fileName={{input.file}}")
     .convertBodyTo(Reader.class)
     .process(this::process);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -291,6 +286,8 @@ from("file:{{input.dir}}?noop=true&fileName={{input.file}}")
     <process ref="myProcessor"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -310,12 +307,7 @@ from("file:{{input.dir}}?noop=true&fileName={{input.file}}")
 
 It is different from the behavior of:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:{{input.dir}}?noop=true&fileName={{input.file}}")
@@ -323,6 +315,8 @@ from("file:{{input.dir}}?noop=true&fileName={{input.file}}")
     .convertBodyTo(InputStream.class)
     .process(this::process);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -332,6 +326,8 @@ from("file:{{input.dir}}?noop=true&fileName={{input.file}}")
     <process ref="myProcessor"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -369,12 +365,7 @@ To use the API, it needs an instance of a Consumer listener along with a predica
 
 Usage example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:topic")
@@ -382,6 +373,8 @@ from("kafka:topic")
     .process(exchange -> LOG.info("Received an exchange: {}", exchange.getMessage().getBody()))
     .to("direct:destination");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -391,6 +384,8 @@ from("kafka:topic")
     <to uri="direct:destination"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -448,12 +443,7 @@ getCamelContext().getRegistry().bind("pausableCircuit", circuitBreaker);
 
 The route then uses the circuit breaker by its name in the registry, `pausableCircuit`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:topic")
@@ -466,6 +456,8 @@ from("kafka:topic")
     .end();
 ```
 
+**XML**
+
 ```xml
 <route id="pausable-it">
     <from uri="kafka:topic"/>
@@ -477,6 +469,8 @@ from("kafka:topic")
     </circuitBreaker>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -9,11 +9,15 @@ The Flatpack component supports fixed width and delimited file parsing via the [
 
 ## URI format
 
-flatpack:\[delim|fixed\]:flatPackConfig.pzmap.xml\[?options\]
+```
+flatpack:[delim|fixed]:flatPackConfig.pzmap.xml[?options]
+```
 
 Or for a delimited file handler with no configuration file just use
 
-flatpack:someName\[?options\]
+```
+flatpack:someName[?options]
+```
 
 ## Configuring Options
 
@@ -75,7 +79,9 @@ The Flatpack component supports the following options which are listed below.
 
 The Flatpack endpoint is configured using URI syntax:
 
+```
 flatpack:type:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -272,12 +278,7 @@ The example below illustrates this fact that we have a header and a trailer. You
 
 A common use case is sending a file to this endpoint for further processing in a separate route. For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://someDirectory")
@@ -286,6 +287,8 @@ from("file://someDirectory")
 from("flatpack:foo")
     ...
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -298,6 +301,8 @@ from("flatpack:foo")
     ...
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

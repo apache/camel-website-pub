@@ -22,7 +22,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-mysql:name\[?options\]
+```
+debezium-mysql:name[?options]
+```
 
 > **Note**
 > Due to licensing issues, you will need to add the dependency for `mysql-connector-j` if you are using MySQL connector, add the following to your POM file:
@@ -215,7 +217,9 @@ The Debezium MySQL Connector component supports 123 options, which are listed be
 
 The Debezium MySQL Connector endpoint is configured using URI syntax:
 
+```
 debezium-mysql:name
+```
 
 With the following _path_ and _query_ parameters:
 

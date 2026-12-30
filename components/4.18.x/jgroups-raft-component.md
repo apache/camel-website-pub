@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jgroups-raft:clusterName\[?options\]
+```
+jgroups-raft:clusterName[?options]
+```
 
 Where **clusterName** represents the name of the JGroups-raft cluster, the component should connect to.
 
@@ -89,7 +91,9 @@ The JGroups raft component supports 7 options, which are listed below.
 
 The JGroups raft endpoint is configured using URI syntax:
 
+```
 jgroups-raft:clusterName
+```
 
 With the following _path_ and _query_ parameters:
 

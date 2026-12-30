@@ -71,17 +71,14 @@ camel.oauth.keycloak.client-secret=camel-client-secret
 camel.oauth.keycloak.token-endpoint=https://keycloak.example.com/realms/camel/protocol/openid-connect/token
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:agent")
     .to("langchain4j-agent:myAgent?mcpServer.tools.transportType=http&mcpServer.tools.url=https://mcp.internal/mcp&mcpServer.tools.oauthProfile=keycloak");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -89,6 +86,8 @@ from("direct:agent")
   <to uri="langchain4j-agent:myAgent?mcpServer.tools.transportType=http&amp;mcpServer.tools.url=https://mcp.internal/mcp&amp;mcpServer.tools.oauthProfile=keycloak"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -269,7 +268,9 @@ A tag may have `input` routes, `output` routes or both: once the context has sta
 
 -   **Startup check**: a tag with no route at all fails the start of the agent route when it starts with the context, or at each start with the supervising route controller, so the agent is never silently unguarded. The startup logs one `INFO` line per tag and producer (two routes that send to the same endpoint URI each log it):
     
+    ```
     ai-guardrail: agent support: tag 'support': input=1 route(s), output=0 route(s)
+    ```
     
 -   **Late routes**: the split by type is made once all routes are started (or at the first call of an agent route added or restarted later), and made again at the next call once a tag has a route of a type it had none of. So the guardrail routes may be defined after the agent route, or added later; one with `autoStartup=false` counts, and fails the calls closed until it starts. A call before all routes are started checks both types for every tag, so a type with no route yet fails it closed. The calls of an agent route added later fail closed until the tag has a route.
     
@@ -444,17 +445,14 @@ context.getRegistry().bind("simpleAgent", simpleAgent);
 
 Use the agent in your Camel route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-agent:test?agent=#simpleAgent")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -462,6 +460,8 @@ from("direct:chat")
   <to uri="langchain4j-agent:test?agent=#simpleAgent"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -529,17 +529,14 @@ AgentConfiguration config = new AgentConfiguration()
 context.getRegistry().bind("myConfig", config);
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-agent:assistant?agentConfiguration=#myConfig");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -547,6 +544,8 @@ from("direct:chat")
   <to uri="langchain4j-agent:assistant?agentConfiguration=#myConfig"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -577,17 +576,14 @@ AgentConfiguration config = new AgentConfiguration()
 context.getRegistry().bind("myConfig", config);
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-agent:assistant?agentConfiguration=#myConfig");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -595,6 +591,8 @@ from("direct:chat")
   <to uri="langchain4j-agent:assistant?agentConfiguration=#myConfig"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -613,17 +611,14 @@ If an `agentFactory` is also configured on the endpoint, the factory takes prece
 
 For simple chat interactions, you can use an agent without memory.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-agent:simple?agent=#simpleAgent")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -631,6 +626,8 @@ from("direct:chat")
   <to uri="langchain4j-agent:simple?agent=#simpleAgent"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -666,17 +663,14 @@ String response = template.requestBody("direct:chat", body, String.class);
 
 For chat interactions with system prompts, you can use an agent without memory.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-agent:simple?agent=#simpleAgent")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -684,6 +678,8 @@ from("direct:chat")
   <to uri="langchain4j-agent:simple?agent=#simpleAgent"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -725,12 +721,7 @@ String response = template.requestBody("direct:chat", body, String.class);
 
 Integrate with Camel routes as tools. The LangChain4j Agent component integrates with Camel Routes defined using the `ai-tool` component via the `tags` parameter.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Define tool routes
@@ -744,6 +735,8 @@ from("ai-tool:weather?tags=weather&description=Get weather information&parameter
 from("direct:chat")
     .to("langchain4j-agent:tools?agent=#simpleAgent&tags=users,weather");
 ```
+
+**XML**
 
 ```xml
 <!-- Define tool routes -->
@@ -767,6 +760,8 @@ from("direct:chat")
   <to uri="langchain4j-agent:tools?agent=#simpleAgent&amp;tags=users,weather"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 # Define tool routes
@@ -888,18 +883,15 @@ context.getRegistry().bind("customToolsAgent", agent);
 
 Use the agent with custom tools in your routes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-agent:assistant?agent=#customToolsAgent")
     .to("mock:agent-response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -908,6 +900,8 @@ from("direct:chat")
   <to uri="mock:agent-response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -963,18 +957,15 @@ context.getRegistry().bind("mixedToolsAgent", agent);
 
 #### Route Configuration with Mixed Tools
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-agent:assistant?agent=#mixedToolsAgent&tags=weather")
     .to("mock:agent-response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -983,6 +974,8 @@ from("direct:chat")
   <to uri="mock:agent-response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1033,17 +1026,14 @@ context.getRegistry().bind("ragAgent", ragAgent);
 
 Use the RAG agent:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-agent:rag?agent=#ragAgent")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1051,6 +1041,8 @@ from("direct:chat")
   <to uri="langchain4j-agent:rag?agent=#ragAgent"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1097,17 +1089,14 @@ The memory works for multiple users/sessions. For each context window, the users
 
 Example of Route with Memory Agent
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-agent:memory?agent=#memoryAgent")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1115,6 +1104,8 @@ from("direct:chat")
   <to uri="langchain4j-agent:memory?agent=#memoryAgent"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1181,12 +1172,7 @@ AgentConfiguration agentConfiguration = new AgentConfiguration()
 context.getRegistry().bind("myAgentConfig", agentConfiguration);
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:extract-person-info")
@@ -1195,6 +1181,8 @@ from("direct:extract-person-info")
     .unmarshal().json()
     .log("Extracted person: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1209,6 +1197,8 @@ from("direct:extract-person-info")
   <log message="Extracted person: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1370,7 +1360,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The LangChain4j Agent endpoint is configured using URI syntax:
 
+```
 langchain4j-agent:agentId
+```
 
 With the following _path_ and _query_ parameters:
 

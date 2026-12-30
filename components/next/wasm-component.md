@@ -20,7 +20,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-wasm:module\[?options\]
+```
+wasm:module[?options]
+```
 
 The `module` is the location of the `.wasm` file, loaded as a resource: from the classpath by default, or with a prefix such as `classpath:`, `file:` or `http:`. For example `wasm:classpath:upper.wasm` or `wasm:file:/opt/transforms/upper.wasm`.
 
@@ -194,17 +196,14 @@ Endive also has a [build-time compiler](https://endive.run/docs/execution/build-
 
 A route that upper-cases the message body with the module `upper.wasm` from the classpath:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .to("wasm:classpath:upper.wasm?timeout=5000&maxMemoryPages=256");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -212,6 +211,8 @@ from("direct:in")
   <to uri="wasm:classpath:upper.wasm?timeout=5000&amp;maxMemoryPages=256"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -227,16 +228,15 @@ from("direct:in")
 
 A module with arguments and environment variables, which also receives the `TENANT` header of the message:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:orders")
     .to("wasm:file:/opt/transforms/normalize.wasm?args=--strict&environment.LOG_LEVEL=info&environmentHeaders=TENANT")
     .to("kafka:normalized-orders");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -263,7 +263,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Wasm endpoint is configured using URI syntax:
 
+```
 wasm:module
+```
 
 With the following _path_ and _query_ parameters:
 

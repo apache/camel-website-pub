@@ -73,14 +73,13 @@ The tracer also keeps the ids of the current span on the exchange. When the mess
 
 The legacy MDC logging is enabled on the `CamelContext`:
 
--   Application Properties
-    
--   Java
-    
+**Application Properties**
 
 ```properties
 camel.main.useMdcLogging = true
 ```
+
+**Java**
 
 ```java
 CamelContext context = ...

@@ -59,7 +59,9 @@ When deploying the connector manually (ie.: without the assistance of tools such
 
 Since 4.22.0, an AWS connector (for example `camel-aws-s3-source-kafka-connector`) running on a Confluent Platform `cp-kafka-connect` image can fail when its task starts, while it creates the AWS SDK client:
 
+```
 java.util.ServiceConfigurationError: software.amazon.awssdk.http.SdkHttpService: software.amazon.awssdk.http.apache.ApacheSdkHttpService not a subtype
+```
 
 The image puts its own copy of the AWS SDK on the worker classpath (`/usr/share/java/kafka-serde-tools`), with the `apache-client` HTTP client. Kafka Connect lets the connector see the HTTP clients registered on the worker classpath, and the AWS SDK fails when one of them belongs to another copy of the SDK. Up to 4.18.x the connectors shipped `apache-client` themselves, which hid the problem. Since Camel 4.22.0 they ship `apache5-client` instead.
 

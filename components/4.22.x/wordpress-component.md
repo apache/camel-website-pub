@@ -79,7 +79,9 @@ The WordPress component supports the following options which are listed below.
 
 The WordPress endpoint is configured using URI syntax:
 
+```
 wordpress:operation
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -152,7 +154,9 @@ Enum values:
 
 Most of the parameters needed when performing a read operation mirrors from the official [API](https://developer.wordpress.org/rest-api/reference/). When performing searches operations, the `criteria.` suffix is needed. Take the following `Consumer` as example:
 
+```
 wordpress:post?criteria.perPage=10&criteria.orderBy=author&criteria.categories=camel,dozer,json
+```
 
 ## Usage
 

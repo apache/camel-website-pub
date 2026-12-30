@@ -17,7 +17,9 @@ For setup instructions, see [Vertex AI Documentation](https://cloud.google.com/v
 
 ## URI Format
 
-google-vertexai:projectId:location:modelId\[?options\]
+```
+google-vertexai:projectId:location:modelId[?options]
+```
 
 -   `projectId` - Your GCP project ID
     
@@ -146,7 +148,9 @@ Enum values:
 
 The Google Vertex AI endpoint is configured using URI syntax:
 
+```
 google-vertexai:projectId:location:modelId
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -288,7 +292,9 @@ The component supports two authentication methods:
 
 1.  **Service Account Key File** - Set the `serviceAccountKey` parameter to a file path:
     
+    ```
     serviceAccountKey=file:/path/to/service-account.json
+    ```
     
 2.  **Application Default Credentials** - If no key is provided, the component uses ADC automatically.
     

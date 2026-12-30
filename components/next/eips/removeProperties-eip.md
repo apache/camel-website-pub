@@ -41,18 +41,15 @@ The Remove Properties EIP supports pattern matching by the following rules in th
 
 For example to remove all properties use \* as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:b")
   .removeProperties("*")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -61,6 +58,8 @@ from("seda:b")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -80,18 +79,15 @@ from("seda:b")
 
 To remove all exchange properties that start with `Foo` then use `Foo*` as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:b")
   .removeProperties("Foo*")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -100,6 +96,8 @@ from("seda:b")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -118,18 +116,15 @@ The `excludePattern` option keeps the exchange properties it matches, with the s
 
 The following removes the exchange properties that start with `Foo`, except `FooKeep` and `FooToo`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:b")
   .removeProperties("Foo*", "FooKeep", "FooToo")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -138,6 +133,8 @@ from("seda:b")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

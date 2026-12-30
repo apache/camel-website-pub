@@ -29,10 +29,7 @@ Platform HTTP serves its routes on the HTTP server of the runtime, with the port
 
 To use it with different runtimes:
 
--   Quarkus
-    
--   Spring Boot
-    
+**Quarkus**
 
 ```xml
 <dependency>
@@ -42,6 +39,8 @@ To use it with different runtimes:
     <!-- use the same version as your Camel Quarkus version -->
 </dependency>
 ```
+
+**Spring Boot**
 
 ```xml
 <dependency>
@@ -75,17 +74,14 @@ camel.oauth.myprofile.validation-factory=#bean:myTokenValidationFactory
 
 If this property is set, the referenced bean must exist and implement `OAuthTokenValidationFactory`. Otherwise, Camel looks for a single `OAuthTokenValidationFactory` in the registry before falling back to the classpath provider.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/secure?oauthProfile=myprofile")
     .to("direct:businessLogic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -93,6 +89,8 @@ from("platform-http:/secure?oauthProfile=myprofile")
   <to uri="direct:businessLogic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -141,18 +139,15 @@ Configure `expected-issuer` and `expected-audience` for production resource-serv
 
 QUERY is the method of [RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html) for a request that is safe and idempotent like GET, and has a body like POST. Set `httpMethodRestrict=QUERY` for a route that serves only this method:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/orders?httpMethodRestrict=QUERY&consumes=application/json")
     .to("direct:findOrders")
     .setHeader("Accept-Query", constant("application/json"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -163,6 +158,8 @@ from("platform-http:/orders?httpMethodRestrict=QUERY&consumes=application/json")
   </setHeader>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -250,7 +247,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Platform HTTP endpoint is configured using URI syntax:
 
+```
 platform-http:path
+```
 
 With the following _path_ and _query_ parameters:
 

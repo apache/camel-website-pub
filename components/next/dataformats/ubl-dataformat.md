@@ -58,18 +58,15 @@ The data format supports all 65 UBL 2.1 document types, including:
 
 ### Marshalling (Java object to XML)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:marshal")
     .marshal().ubl()
     .to("file:output");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -80,6 +77,8 @@ from("direct:marshal")
   <to uri="file:output"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -94,12 +93,7 @@ from("direct:marshal")
 
 ### Unmarshalling (XML to Java object)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:invoices")
@@ -110,6 +104,8 @@ from("file:invoices")
     });
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="file:invoices"/>
@@ -119,6 +115,8 @@ from("file:invoices")
   <to uri="direct:process"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -133,12 +131,7 @@ from("file:invoices")
 
 ### With pretty printing
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 UblDataFormat ubl = new UblDataFormat();
@@ -149,6 +142,8 @@ from("direct:marshal")
     .to("file:output");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:marshal"/>
@@ -158,6 +153,8 @@ from("direct:marshal")
   <to uri="file:output"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

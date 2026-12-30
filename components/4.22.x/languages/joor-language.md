@@ -231,18 +231,15 @@ camelContext.getRegistry().put("MyJoorConfig", config);
 
 For example, to transform the message using jOOR language to the upper case
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:orders")
   .transform().joor("message.getBody(String.class).toUpperCase()")
   .to("seda:upper");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -253,6 +250,8 @@ from("seda:orders")
    <to uri="seda:upper"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -293,12 +292,7 @@ from("seda:orders")
 
 You can turn off pre-compilation for the jOOR language and then Camel will recompile the script for each message. You can externalize the code into a resource file, which will be reloaded on each message as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 JoorLanguage joor = (JoorLanguage) context.resolveLanguage("joor");
@@ -311,6 +305,8 @@ from("jms:incoming")
 
 Here the jOOR script is externalized into the file `src/main/resources/orders.joor` which allows you to edit this source file while running the Camel application and try the changes with hot-reloading.
 
+**XML**
+
 In XML DSL it’s easier because you can turn off pre-compilation in the `<joor>` XML element:
 
 ```xml
@@ -322,6 +318,8 @@ In XML DSL it’s easier because you can turn off pre-compilation in the `<joor>
     <to uri="jms:orders"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -343,7 +341,9 @@ The jOOR language has special support for defining an `org.apache.camel.Aggregat
 
 To use this then the jOOR language script must be in the following syntax:
 
+```
 (e1, e2) -> { }
+```
 
 Where `e1` and `e2` are the _old_ Exchange and _new_ Exchange from the `aggregate` method in the `AggregationStrategy`. The returned value is used as the aggregated message body, or use `null` to skip this.
 

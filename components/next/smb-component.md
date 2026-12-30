@@ -17,7 +17,9 @@ The Server Message Block (SMB) component provides a way to connect natively to S
 
 ## URI format
 
-smb:hostname\[:port\]/shareName\[/path\]\[?options\]
+```
+smb:hostname[:port]/shareName[/path][?options]
+```
 
 ## Producer
 
@@ -188,7 +190,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The SMB endpoint is configured using URI syntax:
 
+```
 smb:hostname:port/shareName/path
+```
 
 With the following _path_ and _query_ parameters:
 

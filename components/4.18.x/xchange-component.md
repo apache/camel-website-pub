@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
+```
 xchange://exchange?options
+```
 
 ## Configuring Options
 
@@ -82,7 +84,9 @@ The XChange component supports 2 options, which are listed below.
 
 The XChange endpoint is configured using URI syntax:
 
+```
 xchange:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -167,12 +171,14 @@ These API access keys need to be guarded tightly, especially so when they also a
 
 Your API access keys can be stored in an exchange specific properties file in your SSH directory. For Binance, for example, this would be: `~/.ssh/binance-secret.keys`
 
+```
 ##
 # This file MUST NEVER be commited to source control.
 # It is therefore added to .gitignore.
 #
-apiKey = GuRW0\*\*\*\*\*\*\*\*\*
-secretKey = nKLki\*\*\*\*\*\*\*\*\*\*\*\*
+apiKey = GuRW0*********
+secretKey = nKLki************
+```
 
 ## Examples
 

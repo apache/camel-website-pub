@@ -10,7 +10,9 @@ This component is designed as a near drop-in replacement for the JSch-based `sft
 
 ## URI format
 
-mina-sftp://\[username@\]host\[:port\]/directoryName\[?options\]
+```
+mina-sftp://[username@]host[:port]/directoryName[?options]
+```
 
 Where **directoryName** represents the underlying directory. The directory name is a relative path.
 
@@ -67,12 +69,7 @@ If the SSH config file exists but does not contain a `User` directive for the ta
 
 For production deployments, always specify the username explicitly in the URI to ensure predictable behavior across different environments:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Recommended: explicit username
@@ -83,6 +80,8 @@ from("mina-sftp://deployuser@host/path?password=secret")
 from("mina-sftp://host/path?password=secret")
     .to("file:local");
 ```
+
+**XML**
 
 ```xml
 <!-- Recommended: explicit username -->
@@ -97,6 +96,8 @@ from("mina-sftp://host/path?password=secret")
   <to uri="file:local"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 # Recommended: explicit username
@@ -135,17 +136,14 @@ This username resolution behavior is identical to the JSch-based camel-sftp comp
 
 ### Upload Files
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
     .to("mina-sftp://user@sftp.example.com/upload?password=secret");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -153,6 +151,8 @@ from("file:inbox")
   <to uri="mina-sftp://user@sftp.example.com/upload?password=secret"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -167,17 +167,14 @@ from("file:inbox")
 
 ### Download Files
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mina-sftp://user@sftp.example.com/download?password=secret&delete=true")
     .to("file:outbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -185,6 +182,8 @@ from("mina-sftp://user@sftp.example.com/download?password=secret&delete=true")
   <to uri="file:outbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -200,17 +199,14 @@ from("mina-sftp://user@sftp.example.com/download?password=secret&delete=true")
 
 ### Poll and Move
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mina-sftp://user@host/inbox?password=secret&move=.done")
     .to("file:local");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -218,6 +214,8 @@ from("mina-sftp://user@host/inbox?password=secret&move=.done")
   <to uri="file:local"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -233,17 +231,14 @@ from("mina-sftp://user@host/inbox?password=secret&move=.done")
 
 ### Filter by Extension
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mina-sftp://user@host/data?password=secret&antInclude=*.csv")
     .to("direct:process-csv");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -251,6 +246,8 @@ from("mina-sftp://user@host/data?password=secret&antInclude=*.csv")
   <to uri="direct:process-csv"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -272,17 +269,14 @@ Camel will store to a local file with the same name as the remote file, though w
 
 So if you want to download files from a remote SFTP server and store them as files, then you need to route to a file endpoint such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mina-sftp://user@sftp.example.com/download?password=secret&localWorkDirectory=/tmp")
     .to("file:inbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -290,6 +284,8 @@ from("mina-sftp://user@sftp.example.com/download?password=secret&localWorkDirect
   <to uri="file:inbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -331,17 +327,14 @@ When the server answers the request with another status than "no such file", for
 
 ### Connection Retry
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mina-sftp://user@host/path?password=secret&maximumReconnectAttempts=5&reconnectDelay=2000")
     .to("file:local");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -349,6 +342,8 @@ from("mina-sftp://user@host/path?password=secret&maximumReconnectAttempts=5&reco
   <to uri="file:local"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -605,7 +600,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The MINA SFTP endpoint is configured using URI syntax:
 
+```
 mina-sftp:host:port/directoryName
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-grpc:host:port/service\[?options\]
+```
+grpc:host:port/service[?options]
+```
 
 ## Configuring Options
 
@@ -81,7 +83,9 @@ The gRPC component supports 3 options, which are listed below.
 
 The gRPC endpoint is configured using URI syntax:
 
+```
 grpc:host:port/service
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -41,7 +41,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The REST API endpoint is configured using URI syntax:
 
+```
 rest-api:path
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -12,7 +12,9 @@ You must have access to a CyberArk Conjur instance and have the necessary creden
 
 ## URI Format
 
-cyberark-vault:label\[?options\]
+```
+cyberark-vault:label[?options]
+```
 
 Where `label` is a logical name for the endpoint.
 
@@ -107,7 +109,9 @@ Enum values:
 
 The CyberArk Vault endpoint is configured using URI syntax:
 
+```
 cyberark-vault:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -219,18 +223,15 @@ You can specify the operation either as a URI parameter or via a message header 
 
 At this point, you can access secrets using property placeholders in your routes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setHeader("DatabasePassword", simple("{{cyberark:db/password}}"))
     .to("direct:next");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -241,6 +242,8 @@ from("direct:start")
   <to uri="direct:next"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -256,18 +259,15 @@ from("direct:start")
 
 You can also specify a default value in case the secret doesn’t exist:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setHeader("Password", simple("{{cyberark:db/password:defaultPassword}}"))
     .to("direct:next");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -278,6 +278,8 @@ from("direct:start")
   <to uri="direct:next"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -295,12 +297,7 @@ from("direct:start")
 
 If your secret contains JSON data, you can extract specific fields:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -308,6 +305,8 @@ from("direct:start")
     .setHeader("Password", simple("{{cyberark:database#password}}"))
     .to("direct:next");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -321,6 +320,8 @@ from("direct:start")
   <to uri="direct:next"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -343,18 +344,15 @@ You can retrieve a secret using the component endpoint:
 
 Using URI parameter:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("cyberark-vault:secret?operation=getSecret&secretId=db/password&url=https://conjur.example.com&account=myaccount&username=admin&password=secretpass")
     .log("Retrieved secret: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -363,6 +361,8 @@ from("direct:start")
   <log message="Retrieved secret: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -384,12 +384,7 @@ from("direct:start")
 
 Using message header for dynamic secret retrieval:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -397,6 +392,8 @@ from("direct:start")
     .to("cyberark-vault:secret?operation=getSecret&url=https://conjur.example.com&account=myaccount&username=admin&password=secretpass")
     .log("Retrieved secret: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -408,6 +405,8 @@ from("direct:start")
   <log message="Retrieved secret: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -431,12 +430,7 @@ from("direct:start")
 
 Retrieve a specific version of a secret:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -444,6 +438,8 @@ from("direct:start")
     .to("cyberark-vault:secret?secretId=db/password&url=https://conjur.example.com&account=myaccount&username=admin&apiKey=3ahx8dy3...")
     .log("Retrieved secret version 3: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -455,6 +451,8 @@ from("direct:start")
   <log message="Retrieved secret version 3: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -482,12 +480,7 @@ To create or update a secret, use the createSecret operation with the secret val
 
 Using message body:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -495,6 +488,8 @@ from("direct:start")
     .to("cyberark-vault:secret?operation=createSecret&secretId=app/apikey&url=https://conjur.example.com&account=myaccount&username=admin&apiKey=3ahx8dy3...")
     .log("Secret created/updated");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -506,6 +501,8 @@ from("direct:start")
   <log message="Secret created/updated"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -529,12 +526,7 @@ from("direct:start")
 
 Using message header:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -543,6 +535,8 @@ from("direct:start")
     .to("cyberark-vault:secret?operation=createSecret&url=https://conjur.example.com&account=myaccount&username=admin&apiKey=3ahx8dy3...")
     .log("Secret created/updated");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -557,6 +551,8 @@ from("direct:start")
   <log message="Secret created/updated"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -583,12 +579,7 @@ from("direct:start")
 
 Dynamic secret creation:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -597,6 +588,8 @@ from("direct:start")
     .to("cyberark-vault:secret?operation=createSecret&url=https://conjur.example.com&account=myaccount&username=admin&apiKey=3ahx8dy3...")
     .log("Secret ${header.secretPath} created/updated");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -611,6 +604,8 @@ from("direct:start")
   <log message="Secret ${header.secretPath} created/updated"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

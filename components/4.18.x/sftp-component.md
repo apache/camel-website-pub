@@ -79,7 +79,9 @@ The SFTP component supports 5 options, which are listed below.
 
 The SFTP endpoint is configured using URI syntax:
 
+```
 sftp:host:port/directoryName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -552,7 +554,9 @@ JSch.setConfig("kex", JSch.getConfig("kex") + ",diffie-hellman-group1-sha1,diffi
 
 Note that the key types and algorithms your server supports may differ than the above example. You can use the following command to inspect your server’s configuration:
 
-ssh -vvv <server\_address>
+```
+ssh -vvv <server_address>
+```
 
 As of Camel 3.18.1, these values can also be set on SFTP endpoints by setting the corresponding URI parameters.
 

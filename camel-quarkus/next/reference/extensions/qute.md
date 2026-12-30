@@ -64,7 +64,9 @@ The Qute component supports 4 options, which are listed below.
 
 The Qute endpoint is configured using URI syntax:
 
+```
 qute:resourceUri
+```
 
 with the following path and query parameters:
 
@@ -180,12 +182,14 @@ from("direct:start")
 
 Qute template example.
 
+```
 Dear {headers.lastName}, {headers.firstName}
 
 Thanks for the order of {headers.item}.
 
 Regards Camel Riders Bookstore
 {body}
+```
 
 ### Quarkus Qute documentation
 

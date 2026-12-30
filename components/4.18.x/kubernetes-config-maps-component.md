@@ -67,7 +67,9 @@ The Kubernetes ConfigMap component supports 4 options, which are listed below.
 
 The Kubernetes ConfigMap endpoint is configured using URI syntax:
 
+```
 kubernetes-config-maps:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

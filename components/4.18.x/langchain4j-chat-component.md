@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-langchain4j-chat:chatId\[?options\]
+```
+langchain4j-chat:chatId[?options]
+```
 
 Where **chatId** can be any string to uniquely identify the endpoint
 
@@ -102,7 +104,9 @@ Enum values:
 
 The LangChain4j Chat endpoint is configured using URI syntax:
 
+```
 langchain4j-chat:chatId
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -244,17 +248,14 @@ langchain4j:
 
 The `ChatLanguageModel` bean will be automatically configured and available in the Spring context. Use it in your Camel routes:
 
--   Java
-    
--   YAML
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-chat:test?chatModel=#chatLanguageModel");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -266,6 +267,8 @@ from("direct:chat")
           parameters:
             chatModel: "#chatLanguageModel"
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -325,15 +328,14 @@ context.getRegistry().bind("myChatModel", model);
 
 Use the model in the Camel LangChain4j Chat Producer:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-chat:test?chatModel=#myChatModel");
 ```
+
+**YAML**
 
 ```yaml
 - route:

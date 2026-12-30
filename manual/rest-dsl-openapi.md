@@ -14,12 +14,7 @@ Camel does not support websockets from the OpenAPI 3.1 specification. OpenAPI se
 
 OpenAPI `securitySchemes` are not mapped automatically to Camel endpoint security options. To validate incoming `Authorization: Bearer` tokens, pass the `oauthProfile` endpoint option to the HTTP consumer component selected by Rest DSL.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 restConfiguration()
@@ -27,6 +22,8 @@ restConfiguration()
 
 rest().openApi("petstore-v3.json");
 ```
+
+**XML**
 
 ```xml
 <restConfiguration>
@@ -37,6 +34,8 @@ rest().openApi("petstore-v3.json");
   <openApi specification="petstore-v3.json"/>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -61,12 +60,7 @@ In Camel, you then use the Rest DSL in _contract-first_ mode. For example, havin
 
 In Camel Rest DSL you can then very easily define _contract-first_ as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 @Override
@@ -75,11 +69,15 @@ public void configure() throws Exception {
 }
 ```
 
+**XML**
+
 ```xml
 <rest>
   <openApi specification="petstore-v3.json"/>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -111,12 +109,7 @@ Camel logs these APIs at startup, with the URI that clients can use to call the 
 
 You should then implement a route for each API that starts from those direct endpoints listed above, such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 @Override
@@ -128,6 +121,8 @@ public void configure() throws Exception {
 }
 ```
 
+**XML**
+
 ```xml
 <rest>
   <openApi specification="petstore-v3.json"/>
@@ -137,6 +132,8 @@ public void configure() throws Exception {
   <!-- do something here -->
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -170,18 +167,15 @@ camel.component.rest-openapi.base-path = /cheese
 
 Or configure this in the _rest configuration_ such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 restConfiguration().contextPath("/cheese");
 
 rest().openApi().specification("petstore-v3.json");
 ```
+
+**XML**
 
 ```xml
 <restConfiguration contextPath="/cheese"/>
@@ -190,6 +184,8 @@ rest().openApi().specification("petstore-v3.json");
   <openApi specification="petstore-v3.json"/>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -205,22 +201,21 @@ When using OpenAPI with _contract-first_, then Camel will on startup check if th
 
 During development, you can use `missingOperation` to ignore this as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
     rest().openApi().specification("petstore-v3.json").missingOperation("ignore");
 ```
+
+**XML**
 
 ```xml
 <rest>
   <openApi specification="petstore-v3.json" missingOperation="ignore"/>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -237,12 +232,7 @@ By default, requests that do not match any operation in the OpenAPI specificatio
 
 Set `unmatchedRequestHandling` to `camel` to instead route such requests to Camel, where they are answered by an unmatched request handler (see the [rest-openapi](../components/4.22.x/rest-openapi-component.md) component documentation for how to plug in a `RestUnmatchedRequestHandler` that controls the response body):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
     rest().openApi()
@@ -251,11 +241,15 @@ Set `unmatchedRequestHandling` to `camel` to instead route such requests to Came
         .unmatchedRequestHandling("camel");
 ```
 
+**XML**
+
 ```xml
 <rest>
   <openApi specification="petstore-v3.json" missingOperation="ignore" unmatchedRequestHandling="camel"/>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -269,22 +263,21 @@ Set `unmatchedRequestHandling` to `camel` to instead route such requests to Came
 
 This is similar to ignoring missing API operations, as you can tell Camel to mock instead, as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
     rest().openApi().specification("petstore-v3.json").missingOperation("mock");
 ```
+
+**XML**
 
 ```xml
 <rest>
   <openApi specification="petstore-v3.json" missingOperation="mock"/>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -318,22 +311,21 @@ petstore.camel.yaml
 
 And the Camel route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 rest().openApi().specification("petstore-v3.json").missingOperation("mock");
 ```
+
+**XML**
 
 ```xml
 <rest>
   <openApi specification="petstore-v3.json" missingOperation="mock"/>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -396,14 +388,7 @@ _contract-first_ Rest DSL with OpenAPI also supports binding mode to JSON and XM
 
 The `bindingPackageScan` configuration makes it possible for Camel to discover the POJO classes from the classpath. When it is not set, Camel Main uses the base package scan of the `CamelContext`. When using Spring Boot or Quarkus, then you must configure the package names (base) such as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
--   Application Properties
-    
+**Java**
 
 ```java
 // turn on json binding and scan for POJO classes in the model package
@@ -411,15 +396,21 @@ restConfiguration().bindingMode(RestBindingMode.json)
         .bindingPackageScan("sample.petstore.model");
 ```
 
+**XML**
+
 ```xml
 <restConfiguration bindingMode="json" bindingPackageScan="sample.petstore.model"/>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
     bindingMode: json
     bindingPackageScan: sample.petstore.model
 ```
+
+**Application Properties**
 
 You can also configure this in `application.properties`:
 
@@ -485,20 +476,19 @@ You can source code generate Java POJO classes from an OpenAPI specification via
 
 The OpenAPI specification is by default not exposed on the HTTP endpoint. You can make this happen by setting the rest-configuration as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 restConfiguration().apiContextPath("/api-doc");
 ```
 
+**XML**
+
 ```xml
 <restConfiguration apiContextPath="/api-doc"/>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -509,20 +499,19 @@ Then the specification is accessible on `/api-doc` on the embedded HTTP server, 
 
 In the returned API specification the `server` section has been modified to return the IP of the current server. This can be controlled via:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 restConfiguration().apiContextPath("/api-doc").hostNameResolver(RestHostNameResolver.localIp);
 ```
 
+**XML**
+
 ```xml
 <restConfiguration apiContextPath="/api-doc" hostNameResolver="localIp"/>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -532,20 +521,19 @@ restConfiguration().apiContextPath("/api-doc").hostNameResolver(RestHostNameReso
 
 And you can turn this off by setting the value to `none` so the server part is taken verbatim from the specification file.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 restConfiguration().apiContextPath("/api-doc").hostNameResolver(RestHostNameResolver.none);
 ```
 
+**XML**
+
 ```xml
 <restConfiguration apiContextPath="/api-doc" hostNameResolver="none"/>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -557,22 +545,21 @@ restConfiguration().apiContextPath("/api-doc").hostNameResolver(RestHostNameReso
 
 A contract can reference other documents with `$ref`: files on the classpath or the file system, and documents on an http(s) server. Camel loads every such document when the route starts. The `externalReferences` option restricts this: `all` (default) allows any reference, `local` allows references to the classpath and the file system only, and `none` allows only references inside the contract. The check follows the references into the local documents it allows, and a document it cannot read, or a fragment of it that it cannot find, fails the start too. A reference the option does not allow fails the start, with a message that names it.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
     rest().openApi().specification("petstore-v3.json").externalReferences("none");
 ```
+
+**XML**
 
 ```xml
 <rest>
   <openApi specification="petstore-v3.json" externalReferences="none"/>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - rest:

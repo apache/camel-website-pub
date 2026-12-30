@@ -23,7 +23,9 @@ To use the PDF component, Maven users will need to add the following dependency 
 
 The PDF component only supports producer endpoints.
 
-pdf:operation\[?options\]
+```
+pdf:operation[?options]
+```
 
 ## Usage
 
@@ -31,18 +33,15 @@ pdf:operation\[?options\]
 
 Since Camel 4.8, the component is capable of doing simple document conversions. For instance, suppose you are receiving a PDF byte as a byte array:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("pdf:extractText")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -51,6 +50,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -84,16 +85,15 @@ The `font` option selects one of the 14 standard fonts of PDF (default `HELVETIC
 
 To write such characters, set the `fontFile` option to a TrueType font file (`.ttf`) that has them. The font file is loaded as a resource when the endpoint is created, so it can be prefixed with `classpath:` (the default), `file:` or `http:`, and the characters that are used are embedded in the document. When `fontFile` is set, the `font` option is not used. A character the font file does not have also fails the operation, rather than being left out.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("pdf:create?fontFile=file:/fonts/NotoSans-Regular.ttf")
     .to("file:target/out?fileName=hello.pdf");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -126,7 +126,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The PDF endpoint is configured using URI syntax:
 
+```
 pdf:operation
+```
 
 With the following _path_ and _query_ parameters:
 

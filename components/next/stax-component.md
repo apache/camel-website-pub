@@ -20,15 +20,21 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
+```
 stax:content-handler-class
+```
 
 example:
 
+```
 stax:org.superbiz.FooContentHandler
+```
 
 You can look up a `org.xml.sax.ContentHandler` bean from the Registry using the # syntax as shown:
 
+```
 stax:#myHandler
+```
 
 The bean is looked up in the Registry for each message, and is set as the message body after the parse. A singleton bean is the same `ContentHandler` for all messages: when messages are parsed at the same time (such as with `threads`, a parallel `split` or concurrent consumers), the parse events of these messages go into the same handler, and these messages get the same handler as their body. Register the bean with the prototype scope to get a new `ContentHandler` per message, or use the class name of the handler instead of the `#` syntax.
 
@@ -169,10 +175,7 @@ from("file:target/in")
 
 Alternatively, the example above can use a bean for the `StAXBuilder`, as follows in Spring XML or YAML:
 
--   Spring XML
-    
--   YAML
-    
+**Spring XML**
 
 ```xml
   <!-- use STaXBuilder to create the expression we want to use in the route below for splitting the XML file -->
@@ -196,6 +199,8 @@ Alternatively, the example above can use a bean for the `StAXBuilder`, as follow
     </route>
   </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -230,7 +235,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The StAX endpoint is configured using URI syntax:
 
+```
 stax:contentHandlerClass
+```
 
 With the following _path_ and _query_ parameters:
 

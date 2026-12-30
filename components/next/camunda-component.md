@@ -29,7 +29,9 @@ To use the Camunda component, Maven users will need to add the following depende
 
 ## URI format
 
-camunda://\[endpoint\]?\[options\]
+```
+camunda://[endpoint]?[options]
+```
 
 ## Connection Modes
 
@@ -86,12 +88,7 @@ When an operation fails, the exchange fails with a `CamelExchangeException` that
 -   startProcess
     
 
--   Java
-    
--   YAML
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -111,6 +108,8 @@ from("direct:start")
     });
 ```
 
+**YAML**
+
 ```yaml
 - route:
     from:
@@ -123,6 +122,8 @@ from("direct:start")
         - to:
             uri: camunda://startProcess
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -161,12 +162,7 @@ from("direct:start")
 -   cancelProcess
     
 
--   Java
-    
--   YAML
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:cancel")
@@ -178,6 +174,8 @@ from("direct:cancel")
     .to("camunda://cancelProcess");
 ```
 
+**YAML**
+
 ```yaml
 - route:
     from:
@@ -188,6 +186,8 @@ from("direct:cancel")
         - to:
             uri: camunda://cancelProcess
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -202,12 +202,7 @@ from("direct:cancel")
 -   publishMessage
     
 
--   Java
-    
--   YAML
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:message")
@@ -222,6 +217,8 @@ from("direct:message")
     .to("camunda://publishMessage");
 ```
 
+**YAML**
+
 ```yaml
 - route:
     from:
@@ -232,6 +229,8 @@ from("direct:message")
         - to:
             uri: camunda://publishMessage
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -246,12 +245,7 @@ from("direct:message")
 -   deployResource
     
 
--   Java
-    
--   YAML
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:deploy")
@@ -261,6 +255,8 @@ from("direct:deploy")
     })
     .to("camunda://deployResource");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -273,6 +269,8 @@ from("direct:deploy")
         - to:
             uri: camunda://deployResource
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -310,12 +308,7 @@ The worker consumer follows the standard job worker pattern:
 
 **Basic Example** — process a job (auto-completed on success):
 
--   Java
-    
--   YAML
-    
--   XML
-    
+**Java**
 
 ```java
 from("camunda://worker?jobType=myJobType&timeout=20")
@@ -332,6 +325,8 @@ from("camunda://worker?jobType=myJobType&timeout=20")
     });
 ```
 
+**YAML**
+
 ```yaml
 - route:
     from:
@@ -344,6 +339,8 @@ from("camunda://worker?jobType=myJobType&timeout=20")
             message: "Received job ${header.CamelCamundaJobKey}"
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="camunda://worker?jobType=myJobType&amp;timeout=20"/>
@@ -353,18 +350,15 @@ from("camunda://worker?jobType=myJobType&timeout=20")
 
 **Returning output variables** — set the body to a `Map` to pass variables back:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("camunda://worker?jobType=myJobType&timeout=20")
     .setBody(simple("${map('approved',true)}"))
     .to("camunda://completeJob");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -375,6 +369,8 @@ from("camunda://worker?jobType=myJobType&timeout=20")
   <to uri="camunda://completeJob"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -401,12 +397,7 @@ When the body is still the job of the worker (a `JobWorkerMessage`, or its JSON 
 -   **Throw a business error** — signals a BPMN error with an error code and message:
     
 
--   Java
-    
--   YAML
-    
--   XML
-    
+**Java**
 
 ```java
 from("camunda://worker?jobType=myJobType&timeout=20")
@@ -414,6 +405,8 @@ from("camunda://worker?jobType=myJobType&timeout=20")
     .setHeader("CamelCamundaErrorMessage", constant("Data validation failed"))
     .to("camunda://throwError");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -432,6 +425,8 @@ from("camunda://worker?jobType=myJobType&timeout=20")
         - to:
             uri: camunda://throwError
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -473,7 +468,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Camunda endpoint is configured using URI syntax:
 
+```
 camunda:operationName
+```
 
 With the following _path_ and _query_ parameters:
 

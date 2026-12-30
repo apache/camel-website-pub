@@ -165,18 +165,15 @@ The prefix of a namespace is the one that the schema declares for it, else `ns1`
 
 ### XML to JSON
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:reply")
     .unmarshal().xsdJson("classpath:orders.wsdl")
     .to("mock:json");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -187,6 +184,8 @@ from("direct:reply")
   <to uri="mock:json"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -202,18 +201,15 @@ from("direct:reply")
 
 ### JSON to XML
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:request")
     .marshal().xsdJson("classpath:orders.wsdl", "getOrder")
     .to("mock:xml");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -224,6 +220,8 @@ from("direct:request")
   <to uri="mock:xml"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

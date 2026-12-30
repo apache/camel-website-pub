@@ -56,18 +56,15 @@ The OGNL language supports the following options which are listed below.
 
 For example, you could use OGNL inside a [Message Filter](../eips/filter-eip.md)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:foo")
   .filter().ognl("request.headers.foo == 'bar'")
     .to("seda:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -78,6 +75,8 @@ from("seda:foo")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

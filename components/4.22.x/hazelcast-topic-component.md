@@ -70,7 +70,9 @@ The Hazelcast Topic component supports the following options which are listed be
 
 The Hazelcast Topic endpoint is configured using URI syntax:
 
+```
 hazelcast-topic:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -213,18 +215,15 @@ The topic producer provides only one operation (publish).
 
 ### Example for **publish**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from(“direct:add”)
     .setHeader(“CamelHazelcastOperationType”, constant(“publish”))
     .to(“hazelcast-topic:bar”);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -235,6 +234,8 @@ from(“direct:add”)
   <to uri=”hazelcast-topic:bar”/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -252,12 +253,7 @@ from(“direct:add”)
 
 The topic consumer provides only one operation (received). This component is supposed to support multiple consumption as it’s expected when it comes to topics, so you are free to have as many consumers as you need on the same hazelcast topic.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from(“hazelcast-topic:foo”)
@@ -267,6 +263,8 @@ from(“hazelcast-topic:foo”)
         .otherwise()
             .log(“...this should never have happened”);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -282,6 +280,8 @@ from(“hazelcast-topic:foo”)
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -67,7 +67,9 @@ The Kubernetes Namespaces component supports 4 options, which are listed below.
 
 The Kubernetes Namespaces endpoint is configured using URI syntax:
 
+```
 kubernetes-namespaces:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

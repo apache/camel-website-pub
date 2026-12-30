@@ -8,7 +8,9 @@ The Data Format component allows using [Data Format](../../manual/data-format.md
 
 ## URI format
 
-dataformat:name:(marshal|unmarshal)\[?options\]
+```
+dataformat:name:(marshal|unmarshal)[?options]
+```
 
 Where **name** is the name of the Data Format. And then followed by the operation which must either be `marshal` or `unmarshal`. The options are used for configuring the [Data Format](../../manual/data-format.md) in use. See the Data Format documentation for which options it supports.
 
@@ -18,18 +20,15 @@ Where **name** is the name of the Data Format. And then followed by the operatio
 
 For example, to use the [JAXB](dataformats/jaxb-dataformat.md) [Data Format](../../manual/data-format.md), we can do as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue").
   to("dataformat:jaxb:unmarshal?contextPath=com.acme.model").
   to("mqseries:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -38,6 +37,8 @@ from("activemq:My.Queue").
   <to uri="mqseries:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -62,7 +63,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Data Format endpoint is configured using URI syntax:
 
+```
 dataformat:name:operation
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -42,10 +42,7 @@ Spring XML Classic
 
 The following dependency needs to be added to your pom.xml so that Spring XML files can be scanned by Camel:
 
--   Standalone
-    
--   Spring Boot
-    
+**Standalone**
 
 ```xml
  <dependency>
@@ -53,6 +50,8 @@ The following dependency needs to be added to your pom.xml so that Spring XML fi
      <artifactId>camel-spring-xml</artifactId>
  </dependency>
 ```
+
+**Spring Boot**
 
 ```xml
  <dependency>

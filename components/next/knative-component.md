@@ -188,12 +188,7 @@ RouteBuilder.addRoutes(context, b -> {
 
 The same route in the DSLs, with the component configured through `camel.component.knative.environmentPath` as shown above:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:tick")
@@ -201,6 +196,8 @@ from("timer:tick")
     .transformDataType("http:application-cloudevents")
     .to("knative:event/default?kind=Broker&name=default");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -212,6 +209,8 @@ from("timer:tick")
     <to uri="knative:event/default?kind=Broker&amp;name=default"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -350,17 +349,14 @@ RouteBuilder.addRoutes(context, b -> {
 
 The same route in the DSLs; the body is the data of the CloudEvent and its attributes are message headers such as `CamelCloudEventType` and `CamelCloudEventSource`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("knative:event/default?kind=Broker&name=default")
     .log("Received event: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -368,6 +364,8 @@ from("knative:event/default?kind=Broker&name=default")
     <log message="Received event: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -405,18 +403,15 @@ This will create a proper Http service with the right resource path routing so t
 
 The `channel` resource type works the same way with [Knative channels](https://knative.dev/docs/eventing/channels/): a route consumes the messages of one channel and produces to another, with both channels declared in the `Knative Environment` as `channel` resources, the consumed one with `"endpointKind": "source"` and the produced one with `"endpointKind": "sink"`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("knative:channel/messages")
     .transform().simple("transformed ${body}")
     .to("knative:channel/words");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -427,6 +422,8 @@ from("knative:channel/messages")
     <to uri="knative:channel/words"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -451,7 +448,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Knative endpoint is configured using URI syntax:
 
+```
 knative:type/typeId
+```
 
 With the following _path_ and _query_ parameters:
 

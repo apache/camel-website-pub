@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The Google Calendar Component uses the following URI format:
 
-google-calendar-stream://index?\[options\]
+```
+google-calendar-stream://index?[options]
+```
 
 ## Configuring Options
 
@@ -107,7 +109,9 @@ The Google Calendar Stream component supports 23 options, which are listed below
 
 The Google Calendar Stream endpoint is configured using URI syntax:
 
+```
 google-calendar-stream:index
+```
 
 With the following _path_ and _query_ parameters:
 

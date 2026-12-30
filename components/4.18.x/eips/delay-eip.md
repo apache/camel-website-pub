@@ -25,18 +25,15 @@ The Delay eip has no exchange properties.
 
 The example below will delay all messages received on **seda:b** 1 second before sending them to **mock:result**.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:b")
   .delay(1000)
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -47,6 +44,8 @@ from("seda:b")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -78,18 +77,15 @@ The delayed value can be a dynamic [Expression](../../../manual/expression.md).
 
 For example, to delay a random between 1 and 5 seconds, we can use the [Simple](../languages/simple-language.md) language:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:b")
   .delay(simple("${random(1000,5000)}"))
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -100,6 +96,8 @@ from("seda:b")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -138,18 +136,15 @@ You can let the Delayer use non-blocking asynchronous delaying, which means Came
 
 You use the `asyncDelayed()` to enable the async behavior.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:foo")
   .delay(1000).asyncDelayed()
   .to("activemq:aDelayedQueue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -160,6 +155,8 @@ from("activemq:queue:foo")
    <to uri="activemq:aDelayedQueue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:

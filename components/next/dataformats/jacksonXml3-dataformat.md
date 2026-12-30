@@ -11,18 +11,15 @@ This extension also mimics [JAXB’s "Code first" approach](https://github.com/F
 
 This data format relies on [Woodstox](https://github.com/FasterXML/Woodstox) (especially for features like pretty printing), a fast and efficient XML processor.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .unmarshal().jacksonXml()
     .to("mqseries:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -33,6 +30,8 @@ from("activemq:My.Queue")
   <to uri="mqseries:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -112,18 +111,15 @@ _XML-only: declaring a named data format in Spring XML_
 
 And then you can refer to this id in the route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:back")
     .unmarshal("jack")
     .to("mock:reverse");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -132,6 +128,8 @@ from("direct:back")
     <to uri="mock:reverse"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -183,17 +181,14 @@ from("direct:inPojoAgeView")
 
 And the same in the route DSL:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:inPojoAgeView")
     .marshal().jacksonXml(TestPojoView.class, Views.Age.class);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -204,6 +199,8 @@ from("direct:inPojoAgeView")
     </marshal>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

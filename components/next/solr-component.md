@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-solr:host\[:port\]\[/basePath\]\[?options\]
+```
+solr:host[:port][/basePath][?options]
+```
 
 The `host` is the host name of the Solr server, or `default` to use the `host` option of the component. Without a port, the `port` option of the component is used (8983 by default). The URI can also be written as `solr://host:port/…​`, as in the examples below.
 
@@ -140,12 +142,7 @@ The client that Camel creates sends the `username` and `password` options (of th
 
 Below is a simple `INSERT`, `DELETE` and `SEARCH` example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:insert")
@@ -161,6 +158,8 @@ from("direct:search")
     .setHeader("CamelSolrOperation", constant("SEARCH"))
     .to("solr://localhost:8983/solr/mycollection");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -188,6 +187,8 @@ from("direct:search")
     <to uri="solr://localhost:8983/solr/mycollection"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -254,7 +255,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Solr endpoint is configured using URI syntax:
 
+```
 solr:host:port/basePath
+```
 
 With the following _path_ and _query_ parameters:
 

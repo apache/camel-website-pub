@@ -18,7 +18,9 @@ Note that queues are only visible within the same CamelContext.
 
 ## URI format
 
-seda:someId\[?options\]
+```
+seda:someId[?options]
+```
 
 Where _someId_ can be any string that uniquely identifies the endpoint within the current CamelContext.
 
@@ -89,7 +91,9 @@ The SEDA component supports the following options which are listed below.
 
 The SEDA endpoint is configured using URI syntax:
 
+```
 seda:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -201,18 +205,15 @@ _XML-only: Spring bean definition for custom BlockingQueueFactory_
 
 The [SEDA](#) component supports using Request Reply, where the caller will wait for the Async route to complete. For instance:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mina:tcp://0.0.0.0:9876?textline=true&sync=true").to("seda:input");
 
 from("seda:input").to("bean:processInput").to("bean:createResponse");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -225,6 +226,8 @@ from("seda:input").to("bean:processInput").to("bean:createResponse");
   <to uri="bean:createResponse"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -252,20 +255,19 @@ In the route above, we have a TCP listener on port 9876 that accepts incoming re
 
 By default, the SEDA endpoint uses a single consumer thread, but you can configure it to use concurrent consumer threads. So instead of thread pools, you can use:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:stageName?concurrentConsumers=5").process(...)
 ```
 
+**XML**
+
 ```xml
 <from uri="seda:stageName?concurrentConsumers=5"/>
 ```
+
+**YAML**
 
 ```yaml
 from:
@@ -302,12 +304,7 @@ In the route below, we use the SEDA queue to send the request to this async queu
 
 We send a _Hello World_ message and expect the reply to be _OK_.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -316,6 +313,8 @@ from("direct:start")
 
 from("seda:next").to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -330,6 +329,8 @@ from("seda:next").to("mock:result");
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -354,17 +355,14 @@ The _Hello World_ message will be consumed from the SEDA queue from another thre
 
 In this example, we have defined two consumers.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:foo?multipleConsumers=true").routeId("foo").to("mock:foo");
 from("seda:foo?multipleConsumers=true").routeId("bar").to("mock:bar");
 ```
+
+**XML**
 
 ```xml
 <route id="foo">
@@ -376,6 +374,8 @@ from("seda:foo?multipleConsumers=true").routeId("bar").to("mock:bar");
   <to uri="mock:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

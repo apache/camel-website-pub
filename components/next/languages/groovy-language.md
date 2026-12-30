@@ -84,18 +84,15 @@ In Groovy, a double-quoted string with placeholders, such as `"Hello ${body}"` o
 
 `new groovy.json.JsonSlurper().parseText(body)` parses a JSON message body into a `Map` or a `List`. In Groovy, `parseText` takes only text, but many message bodies are bytes or a stream: a JMS consumer gets a `byte[]` for a `BytesMessage`, a Kafka record read with the `ByteArrayDeserializer` is a `byte[]`, and an HTTP request body can be a stream. Camel adds `parseText` for a `byte[]` and for an `InputStream`, so the same script works on all of them:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:orders")
     .setHeader("orderId", groovy("new groovy.json.JsonSlurper().parseText(body).orderId"))
     .to("jms:queue:accepted");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -106,6 +103,8 @@ from("jms:queue:orders")
     <to uri="jms:queue:accepted"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -173,18 +172,15 @@ If you use Maven you could just add the following to your `pom.xml`, substitutin
 
 In the example below, we use a groovy script as predicate in the message filter, to determine if any line items are over $100:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:foo")
     .filter(groovy("body.lineItems.any { i -> i.value > 100 }"))
         .to("seda:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -195,6 +191,8 @@ from("seda:foo")
     </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The Google Sheets Component uses the following URI format:
 
-google-sheets-stream://apiName?\[options\]
+```
+google-sheets-stream://apiName?[options]
+```
 
 ## Configuring Options
 
@@ -137,7 +139,9 @@ Enum values:
 
 The Google Sheets Stream endpoint is configured using URI syntax:
 
+```
 google-sheets-stream:spreadsheetId
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -67,7 +67,9 @@ The Kubernetes Nodes component supports 4 options, which are listed below.
 
 The Kubernetes Nodes endpoint is configured using URI syntax:
 
+```
 kubernetes-nodes:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

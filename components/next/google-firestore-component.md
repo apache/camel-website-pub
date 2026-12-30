@@ -35,22 +35,21 @@ Or by providing the path to the GCP credentials file location:
 
 Provide authentication credentials to your application code by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS`:
 
-export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
+export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
 
 ## URI Format
 
-google-firestore://collectionName?\[options\]
+```
+google-firestore://collectionName?[options]
+```
 
 You can append query options to the URI in the following format: `?options=value&option2=value&…​`
 
 For example, to get a document from the `users` collection:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -58,6 +57,8 @@ from("direct:start")
     .to("google-firestore://users?operation=getDocumentById&serviceAccountKey=/path/to/key.json&projectId=my-project")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -69,6 +70,8 @@ from("direct:start")
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -126,12 +129,7 @@ For operations that require document data (`setDocument`, `createDocument`, `upd
 
 JSON String Example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -139,6 +137,8 @@ from("direct:start")
     .setHeader("CamelGoogleFirestoreDocumentId", constant("user123"))
     .to("google-firestore://users?operation=setDocument");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -152,6 +152,8 @@ from("direct:start")
   <to uri="google-firestore://users?operation=setDocument"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -180,17 +182,14 @@ The consumer can poll documents from a collection or listen for real-time update
 
 To enable real-time updates:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("google-firestore://myCollection?realtimeUpdates=true")
     .to("log:changes");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -198,6 +197,8 @@ from("google-firestore://myCollection?realtimeUpdates=true")
   <to uri="log:changes"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -223,17 +224,14 @@ When the consumer starts, it waits up to 30 seconds for the first snapshot of th
 
 If you need more control over the `Firestore` client instance configuration, you can create your own instance and refer to it in your Camel google-firestore component configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("google-firestore://myCollection?firestoreClient=#myFirestoreClient")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -241,6 +239,8 @@ from("google-firestore://myCollection?firestoreClient=#myFirestoreClient")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -259,12 +259,7 @@ from("google-firestore://myCollection?firestoreClient=#myFirestoreClient")
 
 This operation creates a new document with an auto-generated unique ID:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -272,6 +267,8 @@ from("direct:start")
     .to("google-firestore://users?operation=createDocument")
     .log("Created document with ID: ${header.CamelGoogleFirestoreResponseDocumentId}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -283,6 +280,8 @@ from("direct:start")
   <log message="Created document with ID: ${header.CamelGoogleFirestoreResponseDocumentId}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -303,12 +302,7 @@ from("direct:start")
 
 This operation creates or overwrites a document with a specific ID:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -317,6 +311,8 @@ from("direct:start")
     .to("google-firestore://users?operation=setDocument")
     .log("Document saved");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -331,6 +327,8 @@ from("direct:start")
   <log message="Document saved"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -354,12 +352,7 @@ from("direct:start")
 
 To merge data with an existing document instead of overwriting:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -369,6 +362,8 @@ from("direct:start")
     .to("google-firestore://users?operation=setDocument")
     .log("Document merged");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -386,6 +381,8 @@ from("direct:start")
   <log message="Document merged"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -412,12 +409,7 @@ from("direct:start")
 
 This operation retrieves a document by its ID:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -425,6 +417,8 @@ from("direct:start")
     .to("google-firestore://users?operation=getDocumentById")
     .log("Document data: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -436,6 +430,8 @@ from("direct:start")
     <log message="Document data: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -459,12 +455,7 @@ The response body will contain a `Map<String, Object>` with the document data, o
 
 This operation updates specific fields without overwriting the entire document:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -473,6 +464,8 @@ from("direct:start")
     .to("google-firestore://users?operation=updateDocument")
     .log("Document updated");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -487,6 +480,8 @@ from("direct:start")
   <log message="Document updated"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -510,12 +505,7 @@ from("direct:start")
 
 This operation deletes a document:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -523,6 +513,8 @@ from("direct:start")
     .to("google-firestore://users?operation=deleteDocument")
     .log("Document deleted: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -534,6 +526,8 @@ from("direct:start")
     <log message="Document deleted: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -555,18 +549,15 @@ from("direct:start")
 
 This operation lists all documents in a collection:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("google-firestore://users?operation=listDocuments")
     .log("Found ${body.size()} documents");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -575,6 +566,8 @@ from("direct:start")
   <log message="Found ${body.size()} documents"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -594,12 +587,7 @@ The response body will contain a `List<Map<String, Object>>` with each document�
 
 This operation queries documents with filters:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -611,6 +599,8 @@ from("direct:start")
     .to("google-firestore://users?operation=queryCollection")
     .log("Found ${body.size()} matching documents");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -634,6 +624,8 @@ from("direct:start")
     <log message="Found ${body.size()} matching documents"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -690,18 +682,15 @@ Supported query operators:
 
 This operation lists all collections in the database:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("google-firestore://anyCollection?operation=listCollections")
     .log("Collections: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -710,6 +699,8 @@ from("direct:start")
   <log message="Collections: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -725,12 +716,7 @@ from("direct:start")
 
 To list subcollections under a specific document:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -738,6 +724,8 @@ from("direct:start")
     .to("google-firestore://users?operation=listCollections")
     .log("Subcollections: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -749,6 +737,8 @@ from("direct:start")
   <log message="Subcollections: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -772,12 +762,7 @@ from("direct:start")
 
 Poll all documents from a collection every 30 seconds:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("google-firestore://users?delay=30000")
@@ -785,6 +770,8 @@ from("google-firestore://users?delay=30000")
     .log("Document data: ${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -794,6 +781,8 @@ from("google-firestore://users?delay=30000")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -812,12 +801,7 @@ from("google-firestore://users?delay=30000")
 
 Listen for document changes in real-time:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("google-firestore://users?realtimeUpdates=true")
@@ -826,6 +810,8 @@ from("google-firestore://users?realtimeUpdates=true")
     .log("Document data: ${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -836,6 +822,8 @@ from("google-firestore://users?realtimeUpdates=true")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -902,12 +890,7 @@ from("direct:start")
 
 #### Reading JSON from Files
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:data/users?noop=true&include=.*\\.json")
@@ -915,6 +898,8 @@ from("file:data/users?noop=true&include=.*\\.json")
     .to("google-firestore://users?operation=setDocument")
     .log("Imported: ${file:name}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -926,6 +911,8 @@ from("file:data/users?noop=true&include=.*\\.json")
   <log message="Imported: ${file:name}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -948,18 +935,15 @@ from("file:data/users?noop=true&include=.*\\.json")
 
 #### REST API Integration
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rest:post:/api/users")
     .to("google-firestore://users?operation=createDocument")
     .setBody(simple("{\"id\": \"${header.CamelGoogleFirestoreResponseDocumentId}\"}"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -970,6 +954,8 @@ from("rest:post:/api/users")
   </setBody>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1095,7 +1081,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Google Firestore endpoint is configured using URI syntax:
 
+```
 google-firestore:collectionName
+```
 
 With the following _path_ and _query_ parameters:
 

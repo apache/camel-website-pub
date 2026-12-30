@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-snmp://hostname\[:port\]\[?Options\]
+```
+snmp://hostname[:port][?Options]
+```
 
 The component supports polling OID values from an SNMP enabled device and receiving traps.
 
@@ -39,10 +41,12 @@ Given the situation, that I poll for the following OIDs:
 
 **OIDs**
 
+```
 1.3.6.1.2.1.1.3.0
 1.3.6.1.2.1.25.3.2.1.5.1
 1.3.6.1.2.1.25.3.5.1.1.1
 1.3.6.1.2.1.43.5.1.1.11.1
+```
 
 The body is the result as XML text, written on one line without an XML declaration (indented here):
 
@@ -75,7 +79,9 @@ As you maybe recognized, there is one more result than requested: `…​.1.3.6.
 
 **OID starting with dot representation**
 
+```
 .1.3.6.1.4.1.6527.3.1.2.21.2.1.50
+```
 
 As you may notice, default `snmpVersion` is 0, which means `version1` in the endpoint if it is not set explicitly. Make sure you explicitly set `snmpVersion` which is not default value, in a case of where you are able to query SNMP tables with different versions. Other possible values are 1, which means `version2c`, and 3, which means `version3`.
 
@@ -83,11 +89,15 @@ As you may notice, default `snmpVersion` is 0, which means `version1` in the end
 
 Polling a remote device:
 
+```
 snmp:192.168.178.23:161?protocol=udp&type=POLL&oids=1.3.6.1.2.1.1.5.0
+```
 
 Setting up a trap receiver (**Note that no OID info is needed here!**):
 
+```
 snmp:127.0.0.1:162?protocol=udp&type=TRAP
+```
 
 You can get the community of SNMP TRAP with message header `securityName` (an `org.snmp4j.smi.OctetString`), peer address of the SNMP TRAP with message header `peerAddress` (an `org.snmp4j.smi.Address`).
 
@@ -100,23 +110,22 @@ The trap receiver receives only the traps of its `snmpVersion`:
 
 Each SNMPv3 endpoint (producer, `POLL` consumer and `TRAP` consumer) has a USM of its own that holds only the user of the endpoint, so several SNMPv3 endpoints with different users can be used side by side.
 
+```
 snmp:0.0.0.0:162?protocol=udp&type=TRAP&snmpVersion=3&securityName=camel&securityLevel=3
     &authenticationProtocol=SHA1&authenticationPassphrase=RAW(...)&privacyProtocol=AES128&privacyPassphrase=RAW(...)
+```
 
 Routing example in Java: (the body of the consumer is the SNMP PDU as XML text)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("snmp:192.168.178.23:161?protocol=udp&type=POLL&oids=1.3.6.1.2.1.1.5.0")
     .convertBodyTo(String.class)
     .to("activemq:snmp.states");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -125,6 +134,8 @@ from("snmp:192.168.178.23:161?protocol=udp&type=POLL&oids=1.3.6.1.2.1.1.5.0")
   <to uri="activemq:snmp.states"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -151,7 +162,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The SNMP endpoint is configured using URI syntax:
 
+```
 snmp:host:port
+```
 
 With the following _path_ and _query_ parameters:
 

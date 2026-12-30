@@ -39,12 +39,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 In the example below, we want to set a header with the patent id from field QRD-8 in the QRY\_A19 message:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 import static org.apache.camel.component.hl7.HL7.hl7terser;
@@ -55,6 +50,8 @@ from("direct:test1")
    .to("mock:test1");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:test1"/>
@@ -64,6 +61,8 @@ from("direct:test1")
   <to uri="mock:test1"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

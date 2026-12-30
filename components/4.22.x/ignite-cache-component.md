@@ -73,7 +73,9 @@ The Ignite Cache component supports the following options which are listed below
 
 The Ignite Cache endpoint is configured using URI syntax:
 
+```
 ignite-cache:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

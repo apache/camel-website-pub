@@ -48,10 +48,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 To use the data format, set it on the marshal or unmarshal step of the route:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 FlatpackDataFormat fp = new FlatpackDataFormat();
@@ -59,6 +56,8 @@ fp.setDefinition("INVENTORY-Delimited.pzmap.xml");
 
 from("file:order/in").unmarshal(fp).to("seda:neworder");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -76,10 +75,7 @@ The sample above will read files from the `order/in` folder and unmarshal the in
 
 By default, a line that FlatPack cannot parse (such as a delimited line with an odd number of text qualifiers) is left out of the `DataSetList`. Set `failOnError` to `true` to fail the unmarshal instead, with a `FlatpackException` that lists the errors and their line numbers.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 FlatpackDataFormat df = new FlatpackDataFormat();
@@ -89,6 +85,8 @@ df.setIgnoreFirstRecord(false);
 
 from("seda:people").marshal(df).convertBodyTo(String.class).to("jms:queue:people");
 ```
+
+**YAML**
 
 ```yaml
 - route:

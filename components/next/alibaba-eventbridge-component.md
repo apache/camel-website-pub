@@ -125,10 +125,7 @@ The component supports a 3-level hierarchical validation model: `EventBus (N) â†
 >
 > To prevent untrusted callers from manipulating security policies, always sanitize or remove Camel headers before forwarding to the Alibaba EventBridge producer:
 >
-> -   Java
->     
-> -   YAML
->     
+> **Java**
 >
 > ```java
 > from("platform-http:/ingress")
@@ -136,6 +133,8 @@ The component supports a 3-level hierarchical validation model: `EventBus (N) â†
 >     .to("alibaba-eventbridge:putEvents?eventBusName=orders-bus&eventSource=app.orders&eventType=order:created:v1&allowedEventSources=RAW(app.orders -> order:created:v1)&region=cn-hangzhou&endpoint=12345.eventbridge.cn-hangzhou.aliyuncs.com&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)")
 >     .marshal().json();
 > ```
+>
+> **YAML**
 >
 > ```yaml
 > - route:
@@ -350,16 +349,15 @@ The component supports the following operations:
 
 The body is the JSON text of the data of the event, and the event source, type and bus come from the options or the headers. The JSON text can also be bytes, a stream or a file, such as the body of an HTTP or Kafka consumer: the producer reads it in the charset of the exchange (the `CamelCharsetName` header or property, UTF-8 by default).
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody(constant("{\"orderId\":\"123\"}"))
     .to("alibaba-eventbridge:putEvents?eventBusName=my-bus&eventSource=camel.test&eventType=OrderCreated&region=cn-hangzhou&endpoint=12345.eventbridge.cn-hangzhou.aliyuncs.com&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -456,10 +454,7 @@ from("direct:start")
 
 ### Dynamic Header and Property Overrides
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -470,6 +465,8 @@ from("direct:start")
     .setBody(constant("{\"orderId\":\"123\"}"))
     .to("alibaba-eventbridge:putEvents?eventSource=app.orders&eventType=order:created:v1&region=cn-hangzhou&endpoint=12345.eventbridge.cn-hangzhou.aliyuncs.com&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -523,7 +520,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Alibaba EventBridge endpoint is configured using URI syntax:
 
+```
 alibaba-eventbridge:operation
+```
 
 With the following _path_ and _query_ parameters:
 

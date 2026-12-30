@@ -39,12 +39,7 @@ The iCal dataformat supports the following options which are listed below.
 
 To unmarshal and marshal the message shown above, your route will look like the following:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:ical-unmarshal")
@@ -53,6 +48,8 @@ from("direct:ical-unmarshal")
     .marshal("ical")
     .to("mock:marshaled");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -63,6 +60,8 @@ from("direct:ical-unmarshal")
   <to uri="mock:marshaled"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

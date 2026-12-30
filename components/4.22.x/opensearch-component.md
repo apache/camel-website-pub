@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-opensearch://clusterName\[?options\]
+```
+opensearch://clusterName[?options]
+```
 
 ## Configuring Options
 
@@ -94,7 +96,9 @@ The OpenSearch component supports the following options which are listed below.
 
 The OpenSearch endpoint is configured using URI syntax:
 
+```
 opensearch:clusterName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -274,17 +278,14 @@ The `CamelOpensearchDocumentClass` header, set to a `Class` or to the fully qual
 
 Below is a simple INDEX example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:index")
     .to("opensearch://opensearch?operation=Index&indexName=twitter");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -292,6 +293,8 @@ from("direct:index")
     <to uri="opensearch://opensearch?operation=Index&amp;indexName=twitter"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -322,17 +325,14 @@ String indexId = template.requestBody("direct:index", map, String.class);
 
 Searching on specific field(s) and value use the Operation ´Search´. Pass in the query JSON String or the Map
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
     .to("opensearch://opensearch?operation=Search&indexName=twitter");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -340,6 +340,8 @@ from("direct:search")
     <to uri="opensearch://opensearch?operation=Search&amp;indexName=twitter"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -378,17 +380,14 @@ HitsMetadata<?> response = template.requestBody("direct:search", query, HitsMeta
 
 Search using OpenSearch scroll api to fetch all results.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
     .to("opensearch://opensearch?operation=Search&indexName=twitter&useScroll=true&scrollKeepAliveMs=30000");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -396,6 +395,8 @@ from("direct:search")
     <to uri="opensearch://opensearch?operation=Search&amp;indexName=twitter&amp;useScroll=true&amp;scrollKeepAliveMs=30000"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -422,12 +423,7 @@ try (OpenSearchScrollRequestIterator response = template.requestBody("direct:sea
 
 [Split EIP](eips/split-eip.md) can also be used.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
@@ -439,6 +435,8 @@ from("direct:search")
   .end();
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:search"/>
@@ -449,6 +447,8 @@ from("direct:search")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -474,17 +474,14 @@ from("direct:search")
 
 MultiSearching on specific field(s) and value uses the Operation `MultiSearch`. Pass in the MultiSearchRequest instance
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:multiSearch")
     .to("opensearch://opensearch?operation=MultiSearch");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -492,6 +489,8 @@ from("direct:multiSearch")
     <to uri="opensearch://opensearch?operation=MultiSearch"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

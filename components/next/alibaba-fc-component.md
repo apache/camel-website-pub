@@ -52,16 +52,15 @@ The `endpoint` option is the endpoint of Function Compute for your Alibaba Cloud
 
 ### Producer example
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody(constant("{\"name\":\"camel\"}"))
     .to("alibaba-fc:invokeFunction?serviceName=my-service&functionName=my-function&endpoint=12345.cn-hangzhou.fc.aliyuncs.com&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -96,7 +95,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Alibaba Function Compute (FC) endpoint is configured using URI syntax:
 
+```
 alibaba-fc:operation
+```
 
 With the following _path_ and _query_ parameters:
 

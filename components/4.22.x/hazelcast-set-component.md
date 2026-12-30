@@ -68,7 +68,9 @@ The Hazelcast Set component supports the following options which are listed belo
 
 The Hazelcast Set endpoint is configured using URI syntax:
 
+```
 hazelcast-set:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

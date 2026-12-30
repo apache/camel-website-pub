@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-reactive-streams://stream?\[options\]
+```
+reactive-streams://stream?[options]
+```
 
 Where **stream** is a logical stream name used to bind Camel routes to the external stream processing systems.
 
@@ -111,7 +113,9 @@ Enum values:
 
 The Reactive Streams endpoint is configured using URI syntax:
 
+```
 reactive-streams:stream
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -196,18 +200,15 @@ The library is aimed to support all the communication modes needed by an applica
 
 To subscribe to data flowing from a Camel route, exchanges should be redirected to a named stream, like in the following snippet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:clock")
     .setBody().header(Exchange.TIMER_COUNTER)
     .to("reactive-streams:numbers");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -218,6 +219,8 @@ from("timer:clock")
   <to uri="reactive-streams:numbers"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -278,17 +281,14 @@ Flowable.fromPublisher(files)
 
 When an external library needs to push events into a Camel route, the Reactive Streams endpoint must be set as consumer.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("reactive-streams:elements")
   .to("log:INFO");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -296,6 +296,8 @@ from("reactive-streams:elements")
   <to uri="log:INFO"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -365,17 +367,14 @@ Flowable.just(new File("file1.txt"), new File("file2.txt"))
 
 In order this to work, a route like the following should be defined in the Camel context:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("reactive-streams:readAndMarshal")
     .marshal() // ... other details
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -385,6 +384,8 @@ from("reactive-streams:readAndMarshal")
   </marshal>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -415,17 +416,14 @@ When using the `to()` method instead of the `toStream`, there is no need to defi
 
 In this case, the Camel transformation can be just:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:process")
     .marshal() // ... other details
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -435,6 +433,8 @@ from("direct:process")
   </marshal>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -452,12 +452,7 @@ In these circumstances, users can add a reactive processing step to the flow, to
 
 For example, given the following route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:clock")
@@ -465,6 +460,8 @@ from("timer:clock")
     .to("direct:reactive")
     .log("Continue with Camel route... n=${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -476,6 +473,8 @@ from("timer:clock")
   <log message="Continue with Camel route... n=${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -527,17 +526,14 @@ When routing Camel exchanges to an external subscriber, backpressure is handled 
 
 Considering the following route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue")
     .to("reactive-streams:flow");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -545,6 +541,8 @@ from("jms:queue")
   <to uri="reactive-streams:flow"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -576,17 +574,14 @@ In other circumstances, e.g., when using a `http` consumer, the route suspension
 
 In contexts where a certain amount of data loss is acceptable, setting a backpressure strategy other than `BUFFER` can be a solution for dealing with fast sources.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:thermostat")
     .to("reactive-streams:flow?backpressureStrategy=LATEST");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -594,6 +589,8 @@ from("direct:thermostat")
   <to uri="reactive-streams:flow?backpressureStrategy=LATEST"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -616,17 +613,14 @@ The subscriber associated with the consumer interacts with the publisher to keep
 
 An example of backpressure-aware route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("reactive-streams:numbers?maxInflightExchanges=10")
     .to("direct:endpoint");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -634,6 +628,8 @@ from("reactive-streams:numbers?maxInflightExchanges=10")
   <to uri="direct:endpoint"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

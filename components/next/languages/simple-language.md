@@ -21,12 +21,7 @@ You often use Simple together with [EIPs](../../4.22.x/eips/enterprise-integrati
 
 In the example below we want to route the message depending on whether a message header with key `foo` is equal to different values:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -38,6 +33,8 @@ from("direct:a")
         .otherwise()
             .to("direct:d");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -57,6 +54,8 @@ from("direct:a")
     </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:

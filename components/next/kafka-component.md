@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-kafka:topic\[?options\]
+```
+kafka:topic[?options]
+```
 
 For more information about Producer/Consumer configuration:
 
@@ -73,9 +75,9 @@ A single `PollExceptionStrategy` is shared by all consumer threads of an endpoin
 
 ### Consumer error handling (advanced)
 
-By default, Camel will poll using the **ERROR\_HANDLER** to process exceptions. How Camel handles a message that results in an exception can be altered using the `breakOnFirstError` attribute in the configuration. By default, a record that fails is logged and skipped, and the consumer continues with the next record. With `breakOnFirstError=true`, the consumer stops routing the records of the poll at the failed record. It closes its Kafka consumer, creates a new one, and polls again from the last committed offset. So the record that failed is consumed again when its offset was not committed.
+By default, Camel will poll using the **ERROR\_HANDLER** to process exceptions. How Camel handles a message that results in an exception can be altered using the `breakOnFirstError` attribute in the configuration. By default, a record that fails is logged and skipped, and the consumer continues with the next record. With `breakOnFirstError=true`, the consumer stops routing the records of the poll at the failed record. It keeps the same Kafka consumer, seeks back to the last committed offset, waits `breakOnFirstErrorDelayMs` (1000 ms by default), and polls again. A partition with no committed offset is seeked to the first record of the poll, or to the first record of the failed batch when that batch started in an earlier poll, so `autoOffsetReset=latest` does not skip it. With `offsetRepository` or a resume strategy, the consumer seeks to the stored offset instead of the Kafka committed offset. If the seek-back cannot work out the position, the consumer reconnects and starts from the committed offset. A partition with no committed offset then follows `autoOffsetReset`. So the record that failed is consumed again when its offset was not committed. The consumer does not leave the group, so a failed record does not trigger a rebalance.
 
-What is committed at the break depends on the `CommitManager`. With a synchronous or asynchronous commit manager, Camel commits the offset of the records before the failed one. With the default `NoopCommitManager`, Camel commits nothing at the break: the new Kafka consumer starts from the offset that the route (with `KafkaManualCommit`) or the Kafka client (with `autoCommitEnable=true`) committed last. Records before the failed one can then be processed again.
+What is committed at the break depends on the `CommitManager`. With a synchronous or asynchronous commit manager, Camel commits the offset of the records before the failed one. With the default `NoopCommitManager`, Camel commits nothing at the break: the same Kafka consumer seeks back to the offset that the route (with `KafkaManualCommit`) or the Kafka client (with `autoCommitEnable=true`) committed last. Records before the failed one can then be processed again.
 
 You can configure this on the component level, either programmatically in Java, or via configuration properties:
 
@@ -91,6 +93,7 @@ Or using configuration properties:
 
 ```properties
 camel.component.kafka.break-on-first-error=true
+camel.component.kafka.break-on-first-error-delay-ms=1000
 ```
 
 It is recommended that you read the section below "Manual commits with the Kafka consumer" to understand how `breakOnFirstError` will work based on the `CommitManager` that is configured.
@@ -99,12 +102,9 @@ It is recommended that you read the section below "Manual commits with the Kafka
 
 A consumer thread routes the records of a poll one at a time, and waits for each exchange to complete. The redeliveries of the error handler (`maximumRedeliveries` and `redeliveryDelay`) run on that thread too, before the next record. Kafka expects the consumer to poll again within `maxPollIntervalMs` (5 minutes by default). Keep the time to route all the records of one poll below it, redeliveries included: a poll returns up to `maxPollRecords` (500 by default) records. Otherwise Kafka considers the consumer failed and rebalances the group, and the records whose offset was not committed are consumed again.
 
-With `breakOnFirstError=true`, the new Kafka consumer polls again at once, with no delay. A record that always fails (a poison record) is then consumed again and again, and the records after it in the partition are not processed. Use the error handler to retry with a delay, and a Dead Letter Channel to move such a record out of the way. After the last redelivery, the Dead Letter Channel sends the record to its dead letter endpoint, for example another Kafka topic. The exchange is then handled, and the consumer continues with the next record.
+With `breakOnFirstError=true`, the same Kafka consumer seeks back and waits `breakOnFirstErrorDelayMs` (1000 ms by default) before it polls again. A record that always fails (a poison record) is then consumed again and again, and the records after it in the partition are not processed. Use the error handler to retry with a longer delay, and a Dead Letter Channel to move such a record out of the way. After the last redelivery, the Dead Letter Channel sends the record to its dead letter endpoint, for example another Kafka topic. The exchange is then handled, and the consumer continues with the next record.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 errorHandler(deadLetterChannel("kafka:orders-dlq")
@@ -114,6 +114,8 @@ errorHandler(deadLetterChannel("kafka:orders-dlq")
 from("kafka:orders?groupId=orders")
     .to("bean:orderService");
 ```
+
+**YAML**
 
 ```yaml
 - errorHandler:
@@ -182,16 +184,15 @@ An exception is thrown if no previous offset is found. Use this to detect accide
 
 **(Kafka 4.0+)** The consumer starts at the first offset with a timestamp at or after `now - duration`. For example, `by_duration:PT1H` starts one hour back and `by_duration:P1D` starts one day back. Like the other values, this only takes effect when the group has no committed offset.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // New consumer group starting 1 hour back (only on first run)
 from("kafka:orders?brokers=localhost:9092&groupId=reporting&autoOffsetReset=by_duration:PT1H")
     .log("Order received: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -207,7 +208,7 @@ from("kafka:orders?brokers=localhost:9092&groupId=reporting&autoOffsetReset=by_d
 ```
 
 > **Note**
-> If you want to reposition an **existing** consumer group on every restart, use the `seekTo` option (`BEGINNING` or `END`) instead. Unlike `autoOffsetReset`, `seekTo` applies unconditionally on each consumer start, regardless of whether committed offsets exist.
+> If you want to reposition an **existing** consumer group on every restart, use the `seekTo` option (`BEGINNING` or `END`) instead. Unlike `autoOffsetReset`, `seekTo` applies unconditionally when a partition is assigned after the route starts, regardless of whether committed offsets exist, until the first records of that partition have been polled. A later assignment of the same partition, after a rebalance or a reconnect, keeps the committed offset. If the partition moves to another consumer of the same route before that first poll, `seekTo` is applied again on the new owner.
 
 ### Pausable Consumers
 
@@ -264,17 +265,14 @@ On the consumer side, with the default header deserializer, a header value is th
 
 To override default functionality, these uri parameters can be set: `headerDeserializer` for `from` route and `headerSerializer` for `to` route. For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my_topic?headerDeserializer=#myDeserializer")
     .to("kafka:my_topic?headerSerializer=#mySerializer");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -282,6 +280,8 @@ from("kafka:my_topic?headerDeserializer=#myDeserializer")
   <to uri="kafka:my_topic?headerSerializer=#mySerializer"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -298,17 +298,14 @@ from("kafka:my_topic?headerDeserializer=#myDeserializer")
 
 By default, all headers are being filtered by `KafkaHeaderFilterStrategy`. Strategy filters out headers which start with `Camel` or `org.apache.camel` prefixes. Default strategy can be overridden by using `headerFilterStrategy` uri parameter in both `to` and `from` routes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my_topic?headerFilterStrategy=#myStrategy")
     .to("kafka:my_topic?headerFilterStrategy=#myStrategy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -316,6 +313,8 @@ from("kafka:my_topic?headerFilterStrategy=#myStrategy")
   <to uri="kafka:my_topic?headerFilterStrategy=#myStrategy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -414,17 +413,14 @@ Due to the inherent complexity of each possible system and endpoint, it may not 
 
 To utilize this solution, you need to modify the route URI on the consumer end of the pipeline by including the `headerDeserializer` option. For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:topic?headerDeserializer=#class:org.apache.camel.component.kafka.consumer.support.interop.JMSDeserializer")
     .to("direct:process");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -432,6 +428,8 @@ from("kafka:topic?headerDeserializer=#class:org.apache.camel.component.kafka.con
   <to uri="direct:process"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -448,12 +446,7 @@ from("kafka:topic?headerDeserializer=#class:org.apache.camel.component.kafka.con
 
 If the producer is performing too slowly for your needs, you may want to aggregate the exchanges before sending.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -462,6 +455,8 @@ from("direct:start")
         .completionTimeout(1000)
     .to("kafka:my-topic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -474,6 +469,8 @@ from("direct:start")
   </aggregate>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -510,12 +507,7 @@ The reason for this is related to how the producer handles the two different cas
 
 Here is the minimal route you need to read messages from Kafka. Set `groupId` so that the consumer resumes from its committed offsets after a restart (see [Consumer groups](#_consumer_groups)).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:test?brokers=localhost:9092&groupId=my-group")
@@ -525,6 +517,8 @@ from("kafka:test?brokers=localhost:9092&groupId=my-group")
     .log("    with the offset ${headers[CamelKafkaOffset]}")
     .log("    with the key ${headers[CamelKafkaKey]}")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -536,6 +530,8 @@ from("kafka:test?brokers=localhost:9092&groupId=my-group")
   <log message="    with the key ${headers[CamelKafkaKey]}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -554,12 +550,7 @@ from("kafka:test?brokers=localhost:9092&groupId=my-group")
 
 If you need to consume messages from multiple topics, you can use a comma separated list of topic names.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:test,test1,test2?brokers=localhost:9092&groupId=my-group")
@@ -569,6 +560,8 @@ from("kafka:test,test1,test2?brokers=localhost:9092&groupId=my-group")
     .log("    with the offset ${headers[CamelKafkaOffset]}")
     .log("    with the key ${headers[CamelKafkaKey]}")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -580,6 +573,8 @@ from("kafka:test,test1,test2?brokers=localhost:9092&groupId=my-group")
   <log message="    with the key ${headers[CamelKafkaKey]}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -598,12 +593,7 @@ from("kafka:test,test1,test2?brokers=localhost:9092&groupId=my-group")
 
 It’s also possible to subscribe to multiple topics giving a pattern as the topic name and using the `topicIsPattern` option.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:test.*?brokers=localhost:9092&groupId=my-group&topicIsPattern=true")
@@ -613,6 +603,8 @@ from("kafka:test.*?brokers=localhost:9092&groupId=my-group&topicIsPattern=true")
     .log("    with the offset ${headers[CamelKafkaOffset]}")
     .log("    with the key ${headers[CamelKafkaKey]}")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -624,6 +616,8 @@ from("kafka:test.*?brokers=localhost:9092&groupId=my-group&topicIsPattern=true")
   <log message="    with the key ${headers[CamelKafkaKey]}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -656,17 +650,14 @@ Registry registry = createCamelRegistry();
 registry.bind("offsetRepo", repository);
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my-topic?brokers=localhost:9092&groupId=A&autoOffsetReset=earliest&offsetRepository=#offsetRepo")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -674,6 +665,8 @@ from("kafka:my-topic?brokers=localhost:9092&groupId=A&autoOffsetReset=earliest&o
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -693,12 +686,7 @@ from("kafka:my-topic?brokers=localhost:9092&groupId=A&autoOffsetReset=earliest&o
 
 Here is the minimal route you need to produce messages to Kafka.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -706,6 +694,8 @@ from("direct:start")
     .setHeader("CamelKafkaKey", constant("Camel"))
     .to("kafka:test?brokers=localhost:9092");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -719,6 +709,8 @@ from("direct:start")
   <to uri="kafka:test?brokers=localhost:9092"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -749,7 +741,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Kafka endpoint is configured using URI syntax:
 
+```
 kafka:topic
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -788,7 +782,8 @@ With the following _path_ and _query_ parameters:
 | **autoOffsetReset** (consumer) | Where a consumer group starts reading when it has no committed offset, or the committed offset is out of range. Valid values are: earliest (seek to the earliest available offset), latest (seek to the latest offset, the default), none (throw an exception if no previous offset is found), by\_duration: followed by an ISO-8601 duration (e.g. by\_duration:PT5M or by\_duration:P1D; requires Kafka 4.0 or later). | latest | String |
 | **batching** (consumer) | Whether the consumer processes the records in batches instead of one exchange per record. The body of a batch exchange is a List with the exchanges of the records. A batch is processed when it has maxPollRecords records, when batchingIntervalMs has passed, or when a poll returns no records and pollTimeoutMs has passed since the batch was started. Batching turns off the Kafka auto commit: unless allowManualCommit or offsetRepository is set, Camel commits the offsets of a batch asynchronously when its exchange completes successfully. | false | boolean |
 | **batchingIntervalMs** (consumer) | In batching mode, the time in milliseconds after which an incomplete batch (fewer than maxPollRecords records) is processed. The check is done after each poll, so the batch is processed up to pollTimeoutMs later: with 10000 and the default pollTimeoutMs of 5000, an incomplete batch is processed after 10 to 15 seconds. If not set, an incomplete batch is processed only when a poll returns no records and pollTimeoutMs has passed since the batch was started. |  | Integer |
-| **breakOnFirstError** (consumer) | Whether the consumer stops at the first exchange that fails (an exception that the error handler did not handle) and consumes that record again. If false, the consumer logs the failure with the exceptionHandler and goes on with the next record. If true, Camel commits the offsets of the records before the failed record (with allowManualCommit, only when kafkaManualCommitFactory is DefaultKafkaManualCommitFactory or DefaultKafkaManualAsyncCommitFactory; without it, only with offsetRepository; otherwise nothing is committed), closes the Kafka consumer and creates a new one, which polls again from the committed offset: the failed record is consumed again, and so are the records after the last commit. A record that always fails is consumed again and again, so handle such errors with the Camel error handler. In batching mode, nothing is committed with allowManualCommit; without it the offset of the first record of the failed batch is committed, so the whole batch is consumed again. | false | boolean |
+| **breakOnFirstError** (consumer) | Whether the consumer stops at the first exchange that fails (an exception that the error handler did not handle) and consumes that record again. If false, the consumer logs the failure with the exceptionHandler and goes on with the next record. If true, Camel commits the offsets of the records before the failed record (with allowManualCommit, only when kafkaManualCommitFactory is DefaultKafkaManualCommitFactory or DefaultKafkaManualAsyncCommitFactory; without it, only with offsetRepository; otherwise nothing is committed), seeks the same Kafka consumer back to the last committed offset, waits breakOnFirstErrorDelayMs, and polls again: the failed record is consumed again, and so are the records after the last commit. A record that always fails is consumed again and again, so handle such errors with the Camel error handler. In batching mode, nothing is committed with allowManualCommit; without it the offset of the first record of the failed batch is committed, so the whole batch is consumed again. | false | boolean |
+| **breakOnFirstErrorDelayMs** (consumer) | The time in milliseconds that the consumer waits after a breakOnFirstError failure, before it polls again. The same Kafka consumer seeks back to the last committed offset and retries the failed record, without closing the consumer or rebalancing the group. 0 polls again at once. A record that always fails is retried after every delay, so handle such errors with the Camel error handler. The delay must stay below max.poll.interval.ms, otherwise the consumer leaves the group. | 1000 | long |
 | **checkCrcs** (consumer) | Automatically check the CRC32 of the records consumed. This ensures no on-the-wire or on-disk corruption to the messages occurred. This check adds some overhead, so it may be disabled in cases seeking extreme performance. | true | Boolean |
 | **commitTimeoutMs** (consumer) | The maximum time, in milliseconds, that a synchronous commit (commitSync) waits for the broker: the commit() of KafkaManualCommit with the default or the DefaultKafkaManualCommitFactory, and the commit of breakOnFirstError with that factory. When it expires, the commit fails with org.apache.kafka.common.errors.TimeoutException. It also bounds the close of the Kafka consumer when the consumer stops, which makes the last auto-commit and waits for the pending async commits, instead of the 30 seconds default of the Kafka client. | 5000 | Long |
 | **consumerRequestTimeoutMs** (consumer) | The configuration controls the maximum amount of time the client will wait for the response of a request. If the response is not received before the timeout elapsed, the client will resend the request if necessary or fail the request if retries are exhausted. | 30000 | Integer |
@@ -848,7 +843,7 @@ Enum values:
 | **preValidateHostAndPort** (consumer) | Whether to eager validate that broker host:port is valid and can be DNS resolved to known host during starting this consumer. If the validation fails, then an exception is thrown, which makes Camel fail fast. Disabling this will postpone the validation after the consumer is started, and Camel will keep re-connecting in case of validation or DNS resolution error. | true | boolean |
 | **seekTo** (consumer) | 
 
-Seeks the consumer to the beginning (BEGINNING) or to the end (END) of each partition that is assigned to it, regardless of the committed offset: BEGINNING reads all the records of the partition again, END skips the records that are already there. The seek is done on every partition assignment: when the consumer starts, after a rebalance, and when the consumer reconnects (for example after breakOnFirstError or with pollOnError RECONNECT). Not used when offsetRepository is set.
+Seeks the consumer to the beginning (BEGINNING) or to the end (END) of each partition that is assigned to it, regardless of the committed offset: BEGINNING reads all the records of the partition again, END skips the records that are already there. The seek is done only the first time a partition is assigned after the route starts. A later assignment of the same partition, after a rebalance or a reconnect, keeps the committed offset. Not used when offsetRepository is set.
 
 Enum values:
 
@@ -1082,7 +1077,7 @@ Enum values:
 
 These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.kafka.`
 
-All 139 component options
+All 140 component options
 
    
 | Name | Description | Default | Type |
@@ -1111,7 +1106,8 @@ All 139 component options
 | **autoOffsetReset** (consumer) | Where a consumer group starts reading when it has no committed offset, or the committed offset is out of range. Valid values are: earliest (seek to the earliest available offset), latest (seek to the latest offset, the default), none (throw an exception if no previous offset is found), by\_duration: followed by an ISO-8601 duration (e.g. by\_duration:PT5M or by\_duration:P1D; requires Kafka 4.0 or later). | latest | String |
 | **batching** (consumer) | Whether the consumer processes the records in batches instead of one exchange per record. The body of a batch exchange is a List with the exchanges of the records. A batch is processed when it has maxPollRecords records, when batchingIntervalMs has passed, or when a poll returns no records and pollTimeoutMs has passed since the batch was started. Batching turns off the Kafka auto commit: unless allowManualCommit or offsetRepository is set, Camel commits the offsets of a batch asynchronously when its exchange completes successfully. | false | boolean |
 | **batchingIntervalMs** (consumer) | In batching mode, the time in milliseconds after which an incomplete batch (fewer than maxPollRecords records) is processed. The check is done after each poll, so the batch is processed up to pollTimeoutMs later: with 10000 and the default pollTimeoutMs of 5000, an incomplete batch is processed after 10 to 15 seconds. If not set, an incomplete batch is processed only when a poll returns no records and pollTimeoutMs has passed since the batch was started. |  | Integer |
-| **breakOnFirstError** (consumer) | Whether the consumer stops at the first exchange that fails (an exception that the error handler did not handle) and consumes that record again. If false, the consumer logs the failure with the exceptionHandler and goes on with the next record. If true, Camel commits the offsets of the records before the failed record (with allowManualCommit, only when kafkaManualCommitFactory is DefaultKafkaManualCommitFactory or DefaultKafkaManualAsyncCommitFactory; without it, only with offsetRepository; otherwise nothing is committed), closes the Kafka consumer and creates a new one, which polls again from the committed offset: the failed record is consumed again, and so are the records after the last commit. A record that always fails is consumed again and again, so handle such errors with the Camel error handler. In batching mode, nothing is committed with allowManualCommit; without it the offset of the first record of the failed batch is committed, so the whole batch is consumed again. | false | boolean |
+| **breakOnFirstError** (consumer) | Whether the consumer stops at the first exchange that fails (an exception that the error handler did not handle) and consumes that record again. If false, the consumer logs the failure with the exceptionHandler and goes on with the next record. If true, Camel commits the offsets of the records before the failed record (with allowManualCommit, only when kafkaManualCommitFactory is DefaultKafkaManualCommitFactory or DefaultKafkaManualAsyncCommitFactory; without it, only with offsetRepository; otherwise nothing is committed), seeks the same Kafka consumer back to the last committed offset, waits breakOnFirstErrorDelayMs, and polls again: the failed record is consumed again, and so are the records after the last commit. A record that always fails is consumed again and again, so handle such errors with the Camel error handler. In batching mode, nothing is committed with allowManualCommit; without it the offset of the first record of the failed batch is committed, so the whole batch is consumed again. | false | boolean |
+| **breakOnFirstErrorDelayMs** (consumer) | The time in milliseconds that the consumer waits after a breakOnFirstError failure, before it polls again. The same Kafka consumer seeks back to the last committed offset and retries the failed record, without closing the consumer or rebalancing the group. 0 polls again at once. A record that always fails is retried after every delay, so handle such errors with the Camel error handler. The delay must stay below max.poll.interval.ms, otherwise the consumer leaves the group. | 1000 | long |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **checkCrcs** (consumer) | Automatically check the CRC32 of the records consumed. This ensures no on-the-wire or on-disk corruption to the messages occurred. This check adds some overhead, so it may be disabled in cases seeking extreme performance. | true | Boolean |
 | **commitTimeoutMs** (consumer) | The maximum time, in milliseconds, that a synchronous commit (commitSync) waits for the broker: the commit() of KafkaManualCommit with the default or the DefaultKafkaManualCommitFactory, and the commit of breakOnFirstError with that factory. When it expires, the commit fails with org.apache.kafka.common.errors.TimeoutException. It also bounds the close of the Kafka consumer when the consumer stops, which makes the last auto-commit and waits for the pending async commits, instead of the 30 seconds default of the Kafka client. | 5000 | Long |
@@ -1172,7 +1168,7 @@ Enum values:
 | **preValidateHostAndPort** (consumer) | Whether to eager validate that broker host:port is valid and can be DNS resolved to known host during starting this consumer. If the validation fails, then an exception is thrown, which makes Camel fail fast. Disabling this will postpone the validation after the consumer is started, and Camel will keep re-connecting in case of validation or DNS resolution error. | true | boolean |
 | **seekTo** (consumer) | 
 
-Seeks the consumer to the beginning (BEGINNING) or to the end (END) of each partition that is assigned to it, regardless of the committed offset: BEGINNING reads all the records of the partition again, END skips the records that are already there. The seek is done on every partition assignment: when the consumer starts, after a rebalance, and when the consumer reconnects (for example after breakOnFirstError or with pollOnError RECONNECT). Not used when offsetRepository is set.
+Seeks the consumer to the beginning (BEGINNING) or to the end (END) of each partition that is assigned to it, regardless of the committed offset: BEGINNING reads all the records of the partition again, END skips the records that are already there. The seek is done only the first time a partition is assigned after the route starts. A later assignment of the same partition, after a rebalance or a reconnect, keeps the committed offset. Not used when offsetRepository is set.
 
 Enum values:
 
@@ -1490,6 +1486,8 @@ Tests: `KafkaConsumerDstTest`
 -   commits are slow
     
 -   committed answers slowly
+    
+-   committed() fails
     
 -   processing fails
     

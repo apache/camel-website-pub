@@ -29,16 +29,13 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 The `recipientList` EIP can utilize a exchangeProperty like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a").recipientList(exchangeProperty("myProperty"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -48,6 +45,8 @@ from("direct:a").recipientList(exchangeProperty("myProperty"));
   </recipientList>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

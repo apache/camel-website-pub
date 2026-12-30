@@ -27,10 +27,7 @@ The route’s `setBody` output becomes the agent’s response — the consumer h
 
 The simplest possible local A2A agent. Define your agent’s capabilities in `agent-card.json`, disable operation auth for local-only use, and let the route handle business logic:
 
--   YAML
-    
--   Java
-    
+**YAML**
 
 ```yaml
 - route:
@@ -46,6 +43,8 @@ The simplest possible local A2A agent. Define your agent’s capabilities in `ag
               constant:
                 expression: "Hello from my agent!"
 ```
+
+**Java**
 
 ```java
 from("a2a:classpath:agent-card.json?validateAuth=false")
@@ -105,10 +104,7 @@ The component supports the `HTTP+JSON` and `JSONRPC` protocol bindings. The lega
 
 For simple or test agents, the card identity fields can be built from URI parameters - no JSON file needed. Because parameter-built cards do not include security schemes, these local-only examples set `validateAuth=false`:
 
--   YAML
-    
--   Java
-    
+**YAML**
 
 ```yaml
 - route:
@@ -123,6 +119,8 @@ For simple or test agents, the card identity fields can be built from URI parame
         - bean:
             ref: weatherService
 ```
+
+**Java**
 
 ```java
 from("a2a:my-agent?name=My Agent&description=A simple agent&version=1.0.0&validateAuth=false")
@@ -335,10 +333,7 @@ Agents can emit progressive status updates during processing using the `${a2a:em
 
 For `SendStreamingMessage` and `SubscribeToTask`, the agent card must explicitly set `capabilities.streaming=true`. If the `capabilities` object is missing, or `streaming` is omitted or `false`, the consumer returns `UnsupportedOperationError` (HTTP 405 for REST, JSON-RPC `-32004` for JSON-RPC).
 
--   YAML
-    
--   Java
-    
+**YAML**
 
 ```yaml
 - route:
@@ -373,6 +368,8 @@ For `SendStreamingMessage` and `SubscribeToTask`, the agent card must explicitly
               constant:
                 expression: "Final analysis results: ..."
 ```
+
+**Java**
 
 ```java
 import org.apache.camel.component.a2a.A2AProgress;

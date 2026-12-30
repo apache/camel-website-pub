@@ -31,15 +31,19 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 Mail endpoints can have one of the following URI formats (for the protocols, SMTP, POP3, or IMAP, respectively):
 
-smtp://\[username@\]host\[:port\]\[?options\]
-pop3://\[username@\]host\[:port\]\[?options\]
-imap://\[username@\]host\[:port\]\[?options\]
+```
+smtp://[username@]host[:port][?options]
+pop3://[username@]host[:port][?options]
+imap://[username@]host[:port][?options]
+```
 
 The mail component also supports secure variants of these protocols (layered over SSL). You can enable the secure protocols by adding `s` to the scheme:
 
-smtps://\[username@\]host\[:port\]\[?options\]
-pop3s://\[username@\]host\[:port\]\[?options\]
-imaps://\[username@\]host\[:port\]\[?options\]
+```
+smtps://[username@]host[:port][?options]
+pop3s://[username@]host[:port][?options]
+imaps://[username@]host[:port][?options]
+```
 
 ## Configuring Options
 
@@ -148,7 +152,9 @@ The Mail component supports 50 options, which are listed below.
 
 The Mail endpoint is configured using URI syntax:
 
+```
 imap:host:port
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -324,15 +330,21 @@ Typically, you specify a URI with login credentials as follows:
 
 SMTP endpoint example
 
-smtp://\[username@\]host\[:port\]\[?password=somepwd\]
+```
+smtp://[username@]host[:port][?password=somepwd]
+```
 
 Alternatively, it is possible to specify both the username and the password as query options:
 
-smtp://host\[:port\]?password=somepwd&username=someuser
+```
+smtp://host[:port]?password=somepwd&username=someuser
+```
 
 For example:
 
+```
 smtp://mycompany.mailserver:30?password=tiger&username=scott
+```
 
 ### Component alias names
 

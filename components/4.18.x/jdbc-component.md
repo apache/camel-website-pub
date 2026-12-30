@@ -24,7 +24,9 @@ This component can only be used to define producer endpoints, which means that y
 
 ## URI format
 
-jdbc:dataSourceName\[?options\]
+```
+jdbc:dataSourceName[?options]
+```
 
 ## Configuring Options
 
@@ -87,7 +89,9 @@ The JDBC component supports 4 options, which are listed below.
 
 The JDBC endpoint is configured using URI syntax:
 
+```
 jdbc:dataSourceName
+```
 
 With the following _path_ and _query_ parameters:
 

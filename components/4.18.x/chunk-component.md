@@ -8,7 +8,9 @@ The Chunk component allows for processing a message using a [Chunk](https://gith
 
 ## URI format
 
-chunk:templateName\[?options\]
+```
+chunk:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke.
 
@@ -76,7 +78,9 @@ The Chunk component supports 5 options, which are listed below.
 
 The Chunk endpoint is configured using URI syntax:
 
+```
 chunk:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

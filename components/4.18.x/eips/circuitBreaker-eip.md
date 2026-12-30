@@ -51,12 +51,7 @@ Below is an example route showing a circuit breaker endpoint that protects again
 
 By default, the timeout request is just \*1000ms, so the HTTP endpoint has to be fairly quick to succeed.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -67,6 +62,8 @@ from("direct:start")
     .end()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -82,6 +79,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

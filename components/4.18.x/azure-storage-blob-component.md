@@ -242,7 +242,9 @@ Enum values:
 
 The Azure Storage Blob Service endpoint is configured using URI syntax:
 
+```
 azure-storage-blob:accountName/containerName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -872,10 +874,7 @@ to("mock:results");
 
 The consumer supports automatic deletion of blobs after they have been successfully processed. This is useful when you want to ensure that blobs are only processed once.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Delete blob after successful processing
@@ -883,6 +882,8 @@ from("azure-storage-blob://camelazure/container1?deleteAfterRead=true&accessKey=
     .log("Processing blob: ${header.CamelAzureStorageBlobBlobName}")
     .to("direct:processBlob");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -908,10 +909,7 @@ from("azure-storage-blob://camelazure/container1?deleteAfterRead=true&accessKey=
 
 The consumer can move blobs to a different container after successful processing. This is useful for archiving processed blobs or implementing a processing pipeline across containers.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Move blob to archive container after processing
@@ -919,6 +917,8 @@ from("azure-storage-blob://camelazure/incoming?moveAfterRead=true&destinationCon
     .log("Processing blob: ${header.CamelAzureStorageBlobBlobName}")
     .to("direct:processBlob");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -937,10 +937,7 @@ from("azure-storage-blob://camelazure/incoming?moveAfterRead=true&destinationCon
 
 You can also customize the destination blob name by adding a prefix and/or suffix:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Move blob with prefix and suffix transformation
@@ -956,6 +953,8 @@ from("azure-storage-blob://camelazure/source"
     .log("Processing: ${header.CamelAzureStorageBlobBlobName}")
     .to("direct:processBlob");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1156,10 +1155,7 @@ from("direct:start")
 
 This operation is recommended for uploading large files (larger than 256MB) as it uses chunked parallel uploads for memory efficiency.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Upload large files from the file component
@@ -1173,6 +1169,8 @@ from("file://data?noop=true")
       "&serviceClient=#client")
   .log("Upload completed: ${header.CamelFileName}");
 ```
+
+**YAML**
 
 ```yaml
 - route:

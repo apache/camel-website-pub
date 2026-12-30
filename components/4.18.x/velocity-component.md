@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-velocity:templateName\[?options\]
+```
+velocity:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (e.g.: `file://folder/myfile.vm`).
 
@@ -86,7 +88,9 @@ The Velocity component supports 6 options, which are listed below.
 
 The Velocity endpoint is configured using URI syntax:
 
+```
 velocity:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -126,7 +130,9 @@ Headers set during the Velocity evaluation are returned to the message and added
 
 For example, to set the header value of `fruit` in the Velocity template `.tm`:
 
+```
 $in.setHeader("fruit", "Apple")
+```
 
 The `fruit` header is now accessible from the `message.out.headers`.
 

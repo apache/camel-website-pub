@@ -70,12 +70,7 @@ Suppose the input XML contains multiple orders:
 
 The XML Tokenize language can be used with the Split EIP to split the document into one message for each `order` element.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 var ns = new org.apache.camel.support.builder.Namespaces("shop", "urn:shop");
@@ -86,6 +81,8 @@ from("direct:start")
       .streaming()
     .to("mock:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -98,6 +95,8 @@ from("direct:start")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

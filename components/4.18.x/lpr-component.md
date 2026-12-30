@@ -23,8 +23,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 Since the URI scheme for a printer has not been standardized (the nearest thing to a standard being the IETF print standard), and therefore not uniformly applied by vendors, we have chosen **"lpr"** as the scheme.
 
-lpr://localhost/default\[?options\]
-lpr://remotehost:port/path/to/printer\[?options\]
+```
+lpr://localhost/default[?options]
+lpr://remotehost:port/path/to/printer[?options]
+```
 
 ## Configuring Options
 
@@ -85,7 +87,9 @@ The Printer component supports 2 options, which are listed below.
 
 The Printer endpoint is configured using URI syntax:
 
+```
 lpr:hostname:port/printername
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -127,7 +127,9 @@ Enum values:
 
 The Knative endpoint is configured using URI syntax:
 
+```
 knative:type/typeId
+```
 
 With the following _path_ and _query_ parameters:
 

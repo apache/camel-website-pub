@@ -41,12 +41,16 @@ Add the quarkus-agroal dependency :
 
 Set Agroal properties, example for named DataSource `pgDatasource` :
 
+```
 quarkus.datasource.pgDatasource.db-kind=pgsql
 quarkus.datasource.pgDatasource.jdbc.url=jdbc:pgsql://localhost:5432/myDB
 quarkus.datasource.pgDatasource.username=postgres
 quarkus.datasource.pgDatasource.password=mysecretpassword
 quarkus.datasource.pgDatasource.jdbc.max-size=16
+```
 
 Inject the DataSource name in the camel Route, example :
 
+```
 pgevent:///postgres/testchannel?datasource=#pgDatasource
+```

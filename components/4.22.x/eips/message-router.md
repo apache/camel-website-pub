@@ -19,12 +19,7 @@ The [Routing Slip](routingSlip-eip.md) and [Dynamic Router](dynamicRouter-eip.md
 
 The following example shows how to route a request from an input `direct:a` endpoint to either `direct:b`, `direct:c`, or `direct:d` depending on the evaluation of various [Predicates](../../../manual/predicate.md):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -36,6 +31,8 @@ from("direct:a")
         .otherwise()
             .to("direct:d");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -55,6 +52,8 @@ from("direct:a")
     </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

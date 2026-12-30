@@ -26,18 +26,15 @@ The operations use the namespace of the `CamelKubernetesNamespaceName` header, o
 -   `listBuilds`: this operation lists the build configs on an Openshift cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("openshift-build-configs:///?kubernetesClient=#kubernetesClient&operation=listBuildConfigs")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -46,6 +43,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -90,7 +89,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The OpenShift Build Config endpoint is configured using URI syntax:
 
+```
 openshift-build-configs:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

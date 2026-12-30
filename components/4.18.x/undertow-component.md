@@ -25,13 +25,17 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 HTTP
 
-undertow:http://hostname\[:port\]\[/resourceUri\]\[?options\]
-undertow:https://hostname\[:port\]\[/resourceUri\]\[?options\]
+```
+undertow:http://hostname[:port][/resourceUri][?options]
+undertow:https://hostname[:port][/resourceUri][?options]
+```
 
 WebSocket
 
-undertow:ws://hostname\[:port\]\[/resourceUri\]\[?options\]
-undertow:wss://hostname\[:port\]\[/resourceUri\]\[?options\]
+```
+undertow:ws://hostname[:port][/resourceUri][?options]
+undertow:wss://hostname[:port][/resourceUri][?options]
+```
 
 A consumer or a WebSocket producer with an `https` or `wss` URI needs an SSL configuration: the `sslContextParameters` option of the endpoint or of the component, or `useGlobalSslContextParameters=true` with global SSL context parameters. Without one, the route fails to start. The endpoints that share a host and port share one Undertow server, so they must all use TLS, or none. An `http` or `ws` endpoint that gets an SSL configuration, for example from the component, starts the server with TLS, and a warning is logged.
 
@@ -103,7 +107,9 @@ The Undertow component supports 11 options, which are listed below.
 
 The Undertow endpoint is configured using URI syntax:
 
+```
 undertow:httpURI
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -272,15 +278,14 @@ The `handlers` option names beans that implement `CamelUndertowHttpHandler`. A h
 
 The following is a basic example of how to send an HTTP request to an existing HTTP endpoint.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("undertow:http://www.google.com");
 ```
+
+**XML**
 
 ```xml
 <route>

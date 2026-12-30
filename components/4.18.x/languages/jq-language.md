@@ -101,11 +101,13 @@ from("direct:start")
 
 For basic JSon transformation where you have a fixed structure, you can represent with a combination of using Camel simple and JQ language as:
 
+```
 {
   "company": "${jq(.customer.name)}",
   "location": "${jq(.customer.address.country)}",
-  "gold": ${jq(.customer.orders\[\] | length > 5)}
+  "gold": ${jq(.customer.orders[] | length > 5)}
 }
+```
 
 Here we use the simple language to define the structure and use JQ as inlined functions via the `${jq(exp)}` syntax.
 

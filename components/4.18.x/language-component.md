@@ -12,11 +12,15 @@ You only have to include additional Camel components if the language of choice m
 
 ## URI format
 
-language://languageName\[:script\]\[?options\]
+```
+language://languageName[:script][?options]
+```
 
 You can refer to an external resource for the script using the same notation as supported by the other [Language](#)s in Camel
 
-language://languageName:resource:scheme:location\]\[?options\]
+```
+language://languageName:resource:scheme:location][?options]
+```
 
 ## Configuring Options
 
@@ -79,7 +83,9 @@ The Language component supports 4 options, which are listed below.
 
 The Language endpoint is configured using URI syntax:
 
+```
 language:languageName:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

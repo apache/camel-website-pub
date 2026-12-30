@@ -21,12 +21,7 @@ The distribution ratio is `7 = 4 + 2 + 1`. This means that for every seventh mes
 
 Each ratio must be zero or a positive number. At least one ratio must be positive, and the sum must not be greater than `2147483647`. Otherwise, the route fails to start. An endpoint with ratio `0` does not receive any messages.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -36,6 +31,8 @@ from("direct:start")
         .to("seda:z")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -48,6 +45,8 @@ from("direct:start")
       </loadBalance>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

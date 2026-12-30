@@ -161,7 +161,9 @@ Enum values:
 
 The Azure Storage Data Lake Service endpoint is configured using URI syntax:
 
+```
 azure-storage-datalake:accountName/fileSystemName
+```
 
 With the following _path_ and _query_ parameters:
 

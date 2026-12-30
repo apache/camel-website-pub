@@ -23,14 +23,13 @@ When using the dead letter channel error handler, you must configure the dead le
 
 For example, here’s how to log the message at `ERROR` level:
 
--   Java
-    
--   Spring XML
-    
+**Java**
 
 ```java
 errorHandler(deadLetterChannel("log:dead?level=ERROR"));
 ```
+
+**Spring XML**
 
 ```xml
 <errorHandler id="myErrorHandler" type="DeadLetterChannel"
@@ -130,15 +129,14 @@ When all attempts of redelivery have failed, the [Exchange](../../../manual/exch
 
 For instance, configuring the dead letter channel as:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 errorHandler(deadLetterChannel("jms:queue:dead")
     .maximumRedeliveries(3).redeliveryDelay(5000));
 ```
+
+**XML**
 
 ```xml
 <errorHandler id="myErrorHandler" type="DeadLetterChannel"
@@ -171,16 +169,15 @@ By enabling `useOriginalMessage` on the dead letter channel, then the message mo
 > **Note**
 > There is also a **useOriginalBody** option, which only keeps the original message body, and does not change the message headers.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 // will use the original message (body and headers)
 errorHandler(deadLetterChannel("jms:queue:dead")
    .useOriginalMessage().maximumRedeliveries(5).redeliveryDelay(5000);
 ```
+
+**XML**
 
 And in XML, you set `useOriginalMessage=true` on the `<errorHandler>` as shown:
 
@@ -203,16 +200,15 @@ When the Dead Letter Channel is doing redelivery, it’s possible to configure a
 
 For example, you can do:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 errorHandler(deadLetterChannel("jms:queue:dead")
   .maximumRedeliveries(3)
   .onRedeliver(new MyOnRedeliveryProcessor());
 ```
+
+**XML**
 
 And in XML DSL, you specify a bean id via `onRedeliveryRef` on the `<errorHandler>` as shown:
 
@@ -246,14 +242,13 @@ public static class MyPrepareProcessor implements Processor {
 
 Then configure the error handler to use the processor as follows:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 errorHandler(deadLetterChannel("jms:dead").onPrepareFailure(new MyPrepareProcessor()));
 ```
+
+**XML**
 
 Configuring this from Spring XML is done with the `onPrepareFailureRef` to refer to the processor as a `<bean>` as shown:
 
@@ -285,14 +280,13 @@ public static class OnErrorLogger implements Processor {
 
 You can then configure the Dead Letter Channel to use this as shown:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 errorHandler(deadLetterChannel("jms:dead").onExceptionOccurred(new OnErrorLogger()));
 ```
+
+**XML**
 
 Configuring this from Spring XML is done with the `onExceptionOccurredRef` to refer to the processor as a `<bean>` as shown:
 

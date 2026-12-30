@@ -34,7 +34,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-pubnub:channel\[?options\]
+```
+pubnub:channel[?options]
+```
 
 Where **channel** is the PubNub channel to publish or subscribe to.
 
@@ -129,7 +131,9 @@ Enum values:
 
 The PubNub endpoint is configured using URI syntax:
 
+```
 pubnub:channel
+```
 
 With the following _path_ and _query_ parameters:
 

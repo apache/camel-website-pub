@@ -78,18 +78,15 @@ The Threads eip has no exchange properties.
 
 The example below will add a Thread pool with a pool size of five threads before sending to `mock:result`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:a")
   .threads(5)
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -98,6 +95,8 @@ from("seda:a")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -112,18 +111,15 @@ from("seda:a")
 
 And to use a thread pool with a task queue of only 20 elements:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:a")
   .threads(5).maxQueueSize(20)
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -132,6 +128,8 @@ from("seda:a")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -147,18 +145,15 @@ from("seda:a")
 
 And you can also use a thread pool with no queue (meaning that a task cannot be pending on a queue):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:a")
   .threads(5).maxQueueSize(0)
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -167,6 +162,8 @@ from("seda:a")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

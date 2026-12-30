@@ -31,27 +31,28 @@ String endpoint = "google-text-to-speech://synthesize?serviceAccountKey=/home/us
 
 Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 
-export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
+export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
 
 ## URI Format
 
-google-text-to-speech://operation\[?options\]
+```
+google-text-to-speech://operation[?options]
+```
 
 You can append query options to the URI in the following format, `?options=value&option2=value&…​`
 
 For example, in order to synthesize speech from text, use the following snippet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("google-text-to-speech://synthesize?serviceAccountKey=/home/user/Downloads/my-key.json");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -59,6 +60,8 @@ from("direct:start")
   <to uri="google-text-to-speech://synthesize?serviceAccountKey=/home/user/Downloads/my-key.json"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -130,7 +133,9 @@ The Google Cloud Text To Speech component supports the following options which a
 
 The Google Cloud Text To Speech endpoint is configured using URI syntax:
 
+```
 google-text-to-speech:operation
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -205,17 +210,14 @@ The operation is specified as part of the endpoint URI (e.g., `google-text-to-sp
 
 If you need to have more control over the `TextToSpeechClient` instance configuration, you can create your own instance and refer to it in your Camel google-text-to-speech component configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("google-text-to-speech://synthesize?client=#myTextToSpeechClient");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -223,6 +225,8 @@ from("direct:start")
   <to uri="google-text-to-speech://synthesize?client=#myTextToSpeechClient"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -240,12 +244,7 @@ from("direct:start")
 -   `synthesize`: this operation converts text to speech audio. The message body should contain the text to synthesize as a `String`.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -254,6 +253,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -266,6 +267,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -291,12 +294,7 @@ This operation will return a `byte[]` containing the synthesized audio content.
 -   `synthesize` with voice customization:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -305,6 +303,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -317,6 +317,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -345,12 +347,7 @@ This operation will return a `byte[]` with the audio in OGG\_OPUS format using a
 -   `listVoices`: this operation lists available voices
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -358,6 +355,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -367,6 +366,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -421,12 +422,7 @@ When using `pojoRequest=true`, the body should be a `SynthesizeSpeechRequest` an
 -   Overriding the operation at runtime via header:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -436,6 +432,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -451,6 +449,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

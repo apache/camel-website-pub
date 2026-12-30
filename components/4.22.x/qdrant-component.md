@@ -8,7 +8,9 @@ The Qdrant Component provides support for interacting with the [Qdrant Vector Da
 
 ## URI format
 
-qdrant:collection\[?options\]
+```
+qdrant:collection[?options]
+```
 
 Where **collection** represents a named set of points (vectors with a payload) defined in your database.
 
@@ -79,7 +81,9 @@ The Qdrant component supports the following options which are listed below.
 
 The Qdrant endpoint is configured using URI syntax:
 
+```
 qdrant:collection
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -155,8 +159,7 @@ In the route below, we use the Qdrant component to create a collection named _my
 
 #### Create Collection
 
--   Java
-    
+**Java**
 
 ```java
 from("direct:in")
@@ -174,8 +177,7 @@ from("direct:in")
 
 In the route below, we use the Qdrant component to delete a collection named _myCollection_:
 
--   Java
-    
+**Java**
 
 ```java
 from("direct:in")
@@ -188,8 +190,7 @@ from("direct:in")
 
 In the route below, we use the qdrant component to get information about the collection named `myCollection`:
 
--   Java
-    
+**Java**
 
 ```java
 from("direct:in")
@@ -207,8 +208,7 @@ If there is a collection, you will receive a reply of type `Collections.Collecti
 
 In the route below we use the qdrant component to perform insert + updates (upsert) on points in the collection named _myCollection_:
 
--   Java
-    
+**Java**
 
 ```java
 from("direct:in")
@@ -230,8 +230,7 @@ from("direct:in")
 
 In the route below, we use the Qdrant component to retrieve information of a single point by id from the collection named _myCollection_:
 
--   Java
-    
+**Java**
 
 ```java
 from("direct:in")
@@ -246,8 +245,7 @@ from("direct:in")
 
 In the route below, we use the qdrant component to delete points from the collection named `myCollection` according to a criteria:
 
--   Java
-    
+**Java**
 
 ```java
 from("direct:in")

@@ -17,7 +17,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ```
 
-caffeine-cache://cacheName\[?options\]
+```
+caffeine-cache://cacheName[?options]
+```
 
 You can append query options to the URI in the following format: `?option=value&option=#beanRef&…​`.
 
@@ -36,12 +38,7 @@ Each time you’ll use an operation on the cache, you’ll have two different he
 
 You can use your cache with the following code:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct://start")
@@ -50,6 +47,8 @@ from("direct://start")
     .log("Test! ${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -60,6 +59,8 @@ from("direct://start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -94,7 +95,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Caffeine Cache endpoint is configured using URI syntax:
 
+```
 caffeine-cache:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

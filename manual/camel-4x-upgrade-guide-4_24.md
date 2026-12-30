@@ -8417,7 +8417,9 @@ Breaking
 
 `camel export --dir=<dir>` to a directory other than the current one used to delete the files of that directory first, whatever they were. It now only does so for a directory that an earlier export created: the export writes a `.camel-export` file in it. Exporting to a directory with other files fails, and keeps them:
 
+```
 Cannot export to /home/me/project because it has files that camel export did not create: use --clean-dir to delete them, or export to another directory
+```
 
 This includes exporting to the directory of the exported files themselves from another directory (such as `camel export /work/route.camel.yaml --dir=/work`), which deleted the source files: use `--clean-dir --yes` for that. A directory that an earlier Camel version exported to has no `.camel-export` file yet: export to it once with `--clean-dir --yes`. An empty directory, one with only hidden files (such as `.git`), and the current directory are exported to as before.
 

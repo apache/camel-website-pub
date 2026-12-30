@@ -46,7 +46,9 @@ This component supports two modes of operation:
 
 ## URI format
 
-docling:operation\[?options\]
+```
+docling:operation[?options]
+```
 
 Where `operation` represents the document processing operation to perform.
 
@@ -226,7 +228,9 @@ Enum values:
 
 The Docling endpoint is configured using URI syntax:
 
+```
 docling:operationId
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -438,16 +442,15 @@ The component behavior depends on the `contentInBody` configuration option:
 
 ### Basic document conversion to Markdown
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
     .to("docling:CONVERT_TO_MARKDOWN")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -464,10 +467,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### Convert to HTML with content in body
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -477,6 +477,8 @@ from("file:///data/documents?include=.*\\.pdf")
         // Process the HTML content
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -497,10 +499,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 When using docling-serve API mode, `EXTRACT_STRUCTURED_DATA` returns a `DoclingDocument` object with table structure recognition enabled by default. In CLI mode, the JSON output is parsed into a `DoclingDocument`.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -516,6 +515,8 @@ from("file:///data/documents?include=.*\\.pdf")
         }
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -537,10 +538,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 In CLI mode, use `enableOCR=false`. In API mode, setting `enableOCR=false` sends `doOcr(false)` to the server. You can also use the `doOcr` property directly for API mode control.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // CLI mode
@@ -553,6 +551,8 @@ from("file:///data/documents?include=.*\\.pdf")
     .to("docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&doOcr=false&contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 # CLI mode
@@ -588,10 +588,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### Using headers to control processing
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -601,6 +598,8 @@ from("file:///data/documents?include=.*\\.pdf")
     .to("docling:CONVERT_TO_MARKDOWN")  // Operation will be overridden by header
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -626,10 +625,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### Processing with custom arguments
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -640,6 +636,8 @@ from("file:///data/documents?include=.*\\.pdf")
     .to("docling:CONVERT_TO_MARKDOWN")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -692,10 +690,7 @@ Additionally, the following are rejected:
 
 ### Extracting document metadata
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -717,6 +712,8 @@ from("file:///data/documents?include=.*\\.pdf")
     });
 ```
 
+**YAML**
+
 ```yaml
 - route:
     from:
@@ -734,10 +731,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### Extract metadata with all fields
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -752,6 +746,8 @@ from("file:///data/documents?include=.*\\.pdf")
         log.info("Raw metadata: {}", rawMetadata);
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -770,10 +766,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### Route documents based on metadata
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -792,6 +785,8 @@ from("file:///data/documents?include=.*\\.pdf")
             .to("file:///data/other-docs")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -823,10 +818,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### Extract metadata without headers
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -839,6 +831,8 @@ from("file:///data/documents?include=.*\\.pdf")
         log.info("Metadata: {}", metadata);
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -857,10 +851,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### Content in body vs file path output
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Get content directly in body (file is automatically deleted)
@@ -879,6 +870,8 @@ from("file:///data/documents?include=.*\\.pdf")
         log.info("Output file saved at: {}", outputFilePath);
     });
 ```
+
+**YAML**
 
 ```yaml
 # Get content directly in body (file is automatically deleted)
@@ -985,10 +978,7 @@ The following batch operations are available (all require `useDoclingServe=true`
 
 ### Basic Batch Processing
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:documents")
@@ -1022,6 +1012,8 @@ from("direct:documents")
         }
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1197,10 +1189,7 @@ Then reference it in the YAML:
 
 Control how errors are handled during batch processing:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Fail entire batch on first error
@@ -1232,6 +1221,8 @@ from("direct:batch-lenient")
         }
     });
 ```
+
+**YAML**
 
 ```yaml
 # Fail on first error
@@ -1340,10 +1331,7 @@ By default, batch operations return a single `BatchProcessingResults` object con
 
 **Use Cases:** - Process each document result independently - Route successful and failed documents to different destinations - Apply individual transformations per document - Integrate with streaming or async processing patterns
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Example 1: Split and process each document individually
@@ -1406,6 +1394,8 @@ from("direct:batch-parallel-individual")
         })
     .end();
 ```
+
+**YAML**
 
 ```yaml
 # Example 1: Split and route based on success
@@ -1484,10 +1474,7 @@ The component supports asynchronous document conversion when using docling-serve
 
 ### Enabling Async Mode
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -1499,6 +1486,8 @@ from("file:///data/documents?include=.*\\.pdf")
         "contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1523,10 +1512,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 For very large documents, you may need to increase the timeout:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/large-documents?include=.*\\.pdf")
@@ -1538,6 +1524,8 @@ from("file:///data/large-documents?include=.*\\.pdf")
         "contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1562,10 +1550,7 @@ from("file:///data/large-documents?include=.*\\.pdf")
 
 You can override async settings per-message using headers:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -1580,6 +1565,8 @@ from("file:///data/documents?include=.*\\.pdf")
     .to("docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1658,10 +1645,7 @@ if (status.isCompleted()) {
 
 #### Submit and Poll Pattern (Camel Route)
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Submit async conversion and poll until complete
@@ -1731,6 +1715,8 @@ public class MyPollingHelper {
 }
 ```
 
+**YAML**
+
 ```yaml
 # Note: For YAML, consider using the built-in async mode (useAsyncMode=true)
 # which handles polling automatically. Custom polling is easier in Java DSL.
@@ -1777,10 +1763,7 @@ Helper methods: - `isCompleted()` - Returns true if conversion completed success
 
 #### Parallel Processing with Custom Workflow
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Submit multiple conversions
@@ -1830,6 +1813,8 @@ from("seda:task-queue?concurrentConsumers=5")
     .end();
 ```
 
+**YAML**
+
 ```yaml
 # For parallel processing in YAML, recommend using built-in async mode
 # which is simpler and handles concurrency automatically
@@ -1862,10 +1847,7 @@ from("seda:task-queue?concurrentConsumers=5")
 
 ### Basic usage with docling-serve
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -1875,6 +1857,8 @@ from("file:///data/documents?include=.*\\.pdf")
         log.info("Converted content: {}", markdown);
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1897,10 +1881,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 When using docling-serve API mode, you can also process documents from URLs:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:convert?repeatCount=1")
@@ -1908,6 +1889,8 @@ from("timer:convert?repeatCount=1")
     .to("docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1929,16 +1912,15 @@ from("timer:convert?repeatCount=1")
 
 ### Batch processing with docling-serve
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.(pdf|docx)")
     .to("docling:CONVERT_TO_HTML?useDoclingServe=true&doclingServeUrl=http://localhost:5001&contentInBody=true")
     .to("file:///data/converted?fileName=${file:name.noext}.html");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1965,10 +1947,7 @@ The component supports multiple authentication mechanisms for secured docling-se
 
 #### Bearer Token Authentication
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -1980,6 +1959,8 @@ from("file:///data/documents?include=.*\\.pdf")
         "contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -2002,10 +1983,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 #### API Key Authentication
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -2018,6 +1996,8 @@ from("file:///data/documents?include=.*\\.pdf")
         "contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -2043,10 +2023,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 If your docling-serve instance uses a custom header name for API keys:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -2059,6 +2036,8 @@ from("file:///data/documents?include=.*\\.pdf")
         "contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -2084,10 +2063,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 For better security, store authentication tokens in properties or environment variables:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -2099,6 +2075,8 @@ from("file:///data/documents?include=.*\\.pdf")
         "contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -2176,10 +2154,7 @@ When using docling-serve API mode (`useDoclingServe=true`), the component expose
 
 ### Example: Advanced Processing Configuration
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -2198,6 +2173,8 @@ from("file:///data/documents?include=.*\\.pdf")
         // Process the structured document
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -2226,10 +2203,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 When using docling-serve API mode, the `CONVERT_TO_JSON` and `EXTRACT_STRUCTURED_DATA` operations return a `DoclingDocument` object (from the `ai.docling.core` package) instead of a raw JSON string. This object provides type-safe access to the document structure.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -2256,6 +2230,8 @@ from("file:///data/documents?include=.*\\.pdf")
         log.info("Found {} pictures", pictures.size());
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -2332,10 +2308,7 @@ When using docling-serve API mode, the component uses the [docling-java](https:/
 
 For large documents that take a long time to process, increase the async timeout:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/large-documents?include=.*\\.pdf")
@@ -2347,6 +2320,8 @@ from("file:///data/large-documents?include=.*\\.pdf")
         "contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:

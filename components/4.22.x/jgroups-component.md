@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jgroups:clusterName\[?options\]
+```
+jgroups:clusterName[?options]
+```
 
 Where **clusterName** represents the name of the JGroups cluster, the component should connect to.
 
@@ -87,7 +89,9 @@ The JGroups component supports the following options which are listed below.
 
 The JGroups endpoint is configured using URI syntax:
 
+```
 jgroups:clusterName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -176,16 +180,13 @@ A refused message is not routed. It is reported to the consumer’s `ExceptionHa
 
 Using `jgroups` component on the consumer side of the route will capture messages received by the `JChannel` associated with the endpoint and forward them to the Camel route. JGroups consumer processes incoming messages [asynchronously](http://camel.apache.org/asynchronous-routing-engine.html).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jgroups:clusterName").to("seda:queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -193,6 +194,8 @@ from("jgroups:clusterName").to("seda:queue");
   <to uri="seda:queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -205,16 +208,13 @@ from("jgroups:clusterName").to("seda:queue");
 
 Using `jgroups` component on the producer side of the route will forward body of the Camel exchanges to the `JChannel` instance managed by the endpoint.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").to("jgroups:clusterName");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -222,6 +222,8 @@ from("direct:start").to("jgroups:clusterName");
   <to uri="jgroups:clusterName"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

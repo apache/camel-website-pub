@@ -67,7 +67,9 @@ The Kubernetes Deployments component supports the following options which are li
 
 The Kubernetes Deployments endpoint is configured using URI syntax:
 
+```
 kubernetes-deployments:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -194,18 +196,15 @@ Enum values:
 -   `listDeployments`: this operation lists the deployments on a kubernetes cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-deployments:///?kubernetesClient=#kubernetesClient&operation=listDeployments")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -214,6 +213,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -250,17 +251,14 @@ This operation returns a List of Deployments from your cluster, using a label se
 
 ### Kubernetes Deployments Consumer Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kubernetes-deployments://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -268,6 +266,8 @@ from("kubernetes-deployments://{{kubernetes-host}}?oauthToken={{kubernetes-token
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

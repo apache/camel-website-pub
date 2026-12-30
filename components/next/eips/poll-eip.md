@@ -91,17 +91,14 @@ The timeout values are in milliseconds.
 
 For example to download an FTP file:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:payload")
   .poll("ftp:myserver.com/myfolder?fileName=report-file.pdf");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -109,6 +106,8 @@ from("direct:payload")
     <poll uri="ftp:myserver.com/myfolder?fileName=report-file.pdf"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -124,17 +123,14 @@ from("direct:payload")
 > **Note**
 > You can use dynamic values using the simple language in the uri, as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:payload")
   .poll("ftp:myserver.com/myfolder?fileName=report-${header.id}.pdf");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -142,6 +138,8 @@ from("direct:payload")
     <poll uri="ftp:myserver.com/myfolder?fileName=report-${header.id}.pdf"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -158,12 +156,7 @@ from("direct:payload")
 
 You can also use `poll` with [Rest DSL](../../../manual/rest-dsl.md) to, for example, download a file from [AWS S3](../aws2-s3-component.md) as the response of an API call.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 rest("/report")
@@ -173,6 +166,8 @@ rest("/report")
 from("direct:payload")
   .poll("aws2-s3:xavier-dev?amazonS3Client=#s3client&deleteAfterRead=false&fileName=report-file.pdf");
 ```
+
+**XML**
 
 ```xml
 <rest path="/report" description="Report REST API">
@@ -186,6 +181,8 @@ from("direct:payload")
     <poll uri="aws2-s3:xavier-dev?amazonS3Client=#s3client&amp;deleteAfterRead=false&amp;fileName=report-file.pdf"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -225,17 +222,14 @@ With the file based components (file, ftp, ftps, sftp, smb and azure-files), Cam
 
 For example, the body is the name of the report to download:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:report")
   .poll("ftp:myserver.com/myfolder?fileName=${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -243,6 +237,8 @@ from("direct:report")
     <poll uri="ftp:myserver.com/myfolder?fileName=${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

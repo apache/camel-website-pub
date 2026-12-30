@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-sns://topicNameOrArn\[?options\]
+```
+aws2-sns://topicNameOrArn[?options]
+```
 
 The topic will be created if they don’t already exist.
 
@@ -251,7 +253,9 @@ Enum values:
 
 The AWS Simple Notification System (SNS) endpoint is configured using URI syntax:
 
+```
 aws2-sns:topicNameOrArn
+```
 
 With the following _path_ and _query_ parameters:
 

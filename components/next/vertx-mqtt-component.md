@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-vertx-mqtt:topic\[?options\]
+```
+vertx-mqtt:topic[?options]
+```
 
 The topic of a producer names one topic, the topic filter of a consumer may hold the wildcards `+` and `#`.
 
@@ -33,7 +35,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Vert.x MQTT endpoint is configured using URI syntax:
 
+```
 vertx-mqtt:topic
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -320,15 +324,14 @@ The component uses the Vert.x instance set on it, or the one in the registry if 
 
 ### Receiving messages
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("vertx-mqtt:sensors/+/temperature?brokerUrl=tcp://broker.example.com:1883&qos=1")
     .log("${header.CamelVertxMqttTopic}: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - from:

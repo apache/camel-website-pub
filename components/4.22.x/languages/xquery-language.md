@@ -34,18 +34,15 @@ The message body will be set as the `contextItem`. And the following variables a
 
 ## Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("queue:foo")
   .filter().xquery("//foo")
   .to("queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -56,6 +53,8 @@ from("queue:foo")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -73,17 +72,14 @@ from("queue:foo")
 
 You can also use functions inside your query, in which case you need an explicit type conversion, or you will get an `org.w3c.dom.DOMException: HIERARCHY_REQUEST_ERR`). You need to pass in the expected output type of the function. For example, the concat function returns a `String` which is done as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .recipientList().xquery("concat('mock:foo.', /person/@city)", String.class);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -93,6 +89,8 @@ from("direct:start")
   </recipientList>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -170,17 +168,14 @@ This namespace uses `foo` as prefix, so the `<xquery>` expression uses `foo:` to
 
 We can do a message translation using transform or setBody in the route, as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").
    transform().xquery("/people/person");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -190,6 +185,8 @@ from("direct:start").
   </transform>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

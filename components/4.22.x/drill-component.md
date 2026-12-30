@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-drill://host\[?options\]
+```
+drill://host[?options]
+```
 
 ## Options
 
@@ -84,7 +86,9 @@ The Drill component supports the following options which are listed below.
 
 The Drill endpoint is configured using URI syntax:
 
+```
 drill:host
+```
 
 With the following _path_ and _query_ parameters:
 

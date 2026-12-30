@@ -54,12 +54,7 @@ The cron expressions use the Quartz format, which starts with seconds: `seconds 
 
 Once the `org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy` is created it can be wired into the Camel route as follows. In this example, the route that consumes from a JMS queue is started at 8:00 and stopped at 18:00 every day:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 CronScheduledRoutePolicy policy = new CronScheduledRoutePolicy();
@@ -70,6 +65,8 @@ from("jms:queue:orders")
     .routeId("orders").routePolicy(policy).noAutoStartup()
     .to("log:orders");
 ```
+
+**XML**
 
 ```xml
 <bean name="policy" type="org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy">
@@ -84,6 +81,8 @@ from("jms:queue:orders")
     <to uri="log:orders"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - beans:

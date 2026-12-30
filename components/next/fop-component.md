@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-fop://outputFormat?\[options\]
+```
+fop://outputFormat?[options]
+```
 
 ## Usage
 
@@ -87,12 +89,7 @@ The `CamelFop.Render.*` headers set the metadata and rendering options of each d
 
 Below is an example route that renders PDFs from XML data and XSLT template and saves the PDF files in the target folder:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:source/data/xml")
@@ -100,6 +97,8 @@ from("file:source/data/xml")
     .to("fop:pdf")
     .to("file:target/data");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -109,6 +108,8 @@ from("file:source/data/xml")
   <to uri="file:target/data"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -133,7 +134,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The FOP endpoint is configured using URI syntax:
 
+```
 fop:outputType
+```
 
 With the following _path_ and _query_ parameters:
 

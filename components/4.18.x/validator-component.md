@@ -8,7 +8,9 @@ The Validation component performs XML validation of the message body using the J
 
 ## URI format
 
+```
 validator:someLocalOrRemoteResource
+```
 
 Where **someLocalOrRemoteResource** is some URL to a local resource on the classpath or a full URL to a remote resource or resource on the file system which contains the XSD to validate against. For example:
 
@@ -77,7 +79,9 @@ The Validator component supports 3 options, which are listed below.
 
 The Validator endpoint is configured using URI syntax:
 
+```
 validator:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

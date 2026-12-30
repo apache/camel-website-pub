@@ -17,16 +17,13 @@ The LZF Deflate Compression dataformat supports the following options which are 
 
 In this example, we marshal a regular text/XML payload to a compressed payload employing LZF compression format and send it an ActiveMQ queue called MY\_QUEUE.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").marshal().lzf().to("activemq:queue:MY_QUEUE");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -35,6 +32,8 @@ from("direct:start").marshal().lzf().to("activemq:queue:MY_QUEUE");
   <to uri="activemq:queue:MY_QUEUE"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -51,16 +50,13 @@ from("direct:start").marshal().lzf().to("activemq:queue:MY_QUEUE");
 
 In this example we unmarshal a LZF payload from an ActiveMQ queue called MY\_QUEUE to its original format, and forward it for processing to the `UnGZippedMessageProcessor`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:MY_QUEUE").unmarshal().lzf().process(new UnCompressedMessageProcessor());
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -69,6 +65,8 @@ from("activemq:queue:MY_QUEUE").unmarshal().lzf().process(new UnCompressedMessag
   <process ref="unCompressedMessageProcessor"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

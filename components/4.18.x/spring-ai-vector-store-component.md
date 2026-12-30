@@ -19,7 +19,9 @@ Vector stores enable:
 
 ## URI format
 
-spring-ai-vector-store:storeId\[?options\]
+```
+spring-ai-vector-store:storeId[?options]
+```
 
 Where **storeId** can be any string to uniquely identify the endpoint
 
@@ -104,7 +106,9 @@ Enum values:
 
 The Spring AI Vector Store endpoint is configured using URI syntax:
 
+```
 spring-ai-vector-store:storeId
+```
 
 With the following _path_ and _query_ parameters:
 

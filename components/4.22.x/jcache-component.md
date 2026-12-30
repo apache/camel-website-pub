@@ -8,7 +8,9 @@ The JCache component enables you to perform caching operations using JSR107/JCac
 
 ## URI Format
 
-jcache:cacheName\[?options\]
+```
+jcache:cacheName[?options]
+```
 
 ## Configuring Options
 
@@ -75,7 +77,9 @@ The JCache component supports the following options which are listed below.
 
 The JCache endpoint is configured using URI syntax:
 
+```
 jcache:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -304,12 +308,7 @@ The `JCachePolicy` can be configured with an `Expression` that can per `Exchange
 
 In Camel XML DSL, we need a named reference to the JCachePolicy instance (registered in CamelContext or simply in Spring). We have to wrap the route between `<policy>…​</policy>` tags after `<from>`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:get-order")
@@ -317,6 +316,8 @@ from("direct:get-order")
         .setBody().method("orderService", "findOrderById(${body})")
     .end();
 ```
+
+**XML**
 
 ```xml
 <camelContext xmlns="http://camel.apache.org/schema/spring">
@@ -330,6 +331,8 @@ from("direct:get-order")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -347,12 +350,7 @@ from("direct:get-order")
 
 See this example when only a part of the route is wrapped:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:get-order")
@@ -363,6 +361,8 @@ from("direct:get-order")
     .end()
     .log("End - This is always called. body:${body}");
 ```
+
+**XML**
 
 ```xml
 <camelContext xmlns="http://camel.apache.org/schema/spring">
@@ -379,6 +379,8 @@ from("direct:get-order")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -75,12 +75,7 @@ Below is an example route showing a circuit breaker endpoint that protects again
 
 In this example, the circuit breaker protects against slow operation by falling back to the in-lined fallback route.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -91,6 +86,8 @@ from("direct:start")
     .end()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -106,6 +103,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -134,12 +133,7 @@ The route above, drawn by Camel:
 
 A fallback that answers differently when the service is down rather than failing once:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:stock?period=1000")
@@ -154,6 +148,8 @@ from("timer:stock?period=1000")
         .end()
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -178,6 +174,8 @@ from("timer:stock?period=1000")
   </circuitBreaker>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -214,12 +212,7 @@ To call one of several services, and skip a service while its breaker is open, p
 
 The failover load balancer moves on to the next service only when the exchange fails. By default, an open breaker does not fail the exchange: the message continues unchanged, and the load balancer sees a success. With Resilience4j, set `throwExceptionWhenHalfOpenOrOpenState` to `true`, so a rejected call fails with an exception. Do not use `onFallback` in these circuit breakers, as a fallback also hides the failure from the load balancer.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -240,6 +233,8 @@ from("direct:service-b")
         .to("http://service-b/api")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -267,6 +262,8 @@ from("direct:service-b")
   </circuitBreaker>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

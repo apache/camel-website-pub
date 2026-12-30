@@ -8,7 +8,9 @@ The XSLT component allows you to process a message using an [XSLT](http://www.w3
 
 ## URI format
 
-xslt:templateName\[?options\]
+```
+xslt:templateName[?options]
+```
 
 The URI format contains **templateName**, which can be one of the following:
 
@@ -94,7 +96,9 @@ The XSLT component supports the following options which are listed below.
 
 The XSLT endpoint is configured using URI syntax:
 
+```
 xslt:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -161,17 +165,14 @@ The XSLT component supports the following message header(s), which is/are listed
 
 The following format is an example of using an XSLT template to formulate a response for a message for InOut message exchanges (where there is a `JMSReplyTo` header)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("xslt:com/acme/mytransform.xsl");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -179,6 +180,8 @@ from("activemq:My.Queue")
   <to uri="xslt:com/acme/mytransform.xsl"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -191,18 +194,15 @@ from("activemq:My.Queue")
 
 If you want to use InOnly and consume the message and send it to another destination, you could use the following route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("xslt:com/acme/mytransform.xsl")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -211,6 +211,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -231,18 +233,15 @@ To make the parameters usable, you will need to declare them.
 -   Header
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setHeader("myParam", constant("42"))
     .to("xslt:MyTransform.xsl");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -251,6 +250,8 @@ from("direct:start")
   <to uri="xslt:MyTransform.xsl"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -267,18 +268,15 @@ from("direct:start")
 -   Variable
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setVariable("myParam", constant("42"))
     .to("xslt:MyTransform.xsl");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -287,6 +285,8 @@ from("direct:start")
   <to uri="xslt:MyTransform.xsl"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -314,18 +314,15 @@ The parameter also needs to be declared in the top level of the XSLT for it to b
 
 To use the above examples in Spring XML, you would use something like the following code:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("xslt:org/apache/camel/spring/processor/example.xsl")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <camelContext xmlns="http://activemq.apache.org/camel/schema/spring">
@@ -336,6 +333,8 @@ from("activemq:My.Queue")
   </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -385,18 +384,15 @@ To provide a dynamic stylesheet at runtime, you can either:
 
 When using a header for dynamic stylesheet, then you can either refer to the stylesheet as a `file` or `classpath` with the header `CamelXsltResourceUri`, such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:transform")
     .setHeader("CamelXsltResourceUri", simple("file:styles/${header.region}.xsl"))
     .to("xslt:template.xsl?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -407,6 +403,8 @@ from("direct:transform")
   <to uri="xslt:template.xsl?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

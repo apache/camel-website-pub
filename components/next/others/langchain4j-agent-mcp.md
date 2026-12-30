@@ -83,18 +83,15 @@ context.getRegistry().bind("mcpAgent", agent);
 
 ### Route Configuration with MCP Tools
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-agent:assistant?agent=#mcpAgent")
     .to("mock:agent-response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -103,6 +100,8 @@ from("direct:chat")
   <to uri="mock:agent-response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -147,18 +146,15 @@ McpClient timeClient = new DefaultMcpClient.Builder()
 context.getRegistry().bind("timeMcpClient", timeClient);
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-agent:assistant?agent=#myAgent&tags=users&mcpClients=#timeMcpClient")
     .to("mock:response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -167,6 +163,8 @@ from("direct:chat")
   <to uri="mock:response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -203,18 +201,15 @@ Supported properties:
 
 Example with two MCP servers configured inline:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-agent:assistant?agent=#myAgent&tags=users&mcpServer.everything.transportType=http&mcpServer.everything.url=http://localhost:3001/mcp&mcpServer.time.transportType=stdio&mcpServer.time.command=docker,run,-i,--rm,mcp/time")
     .to("mock:response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -223,6 +218,8 @@ from("direct:chat")
   <to uri="mock:response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -258,12 +255,7 @@ Tools can be dynamically excluded on a per-message basis using Camel headers. Th
 
 Example — exclude specific tools based on a condition:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -275,6 +267,8 @@ from("direct:chat")
     .to("langchain4j-agent:assistant?agent=#myAgent&tags=users,admin-tools&mcpClients=#fsMcpClient,#timeMcpClient")
     .to("mock:response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -294,6 +288,8 @@ from("direct:chat")
   <to uri="mock:response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

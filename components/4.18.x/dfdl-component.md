@@ -12,7 +12,9 @@ This component uses [Apache Daffodil](https://daffodil.apache.org/) as an underl
 
 ## URI format
 
-dfdl:schemaUri\[?options\]
+```
+dfdl:schemaUri[?options]
+```
 
 The URI format contains **schemaUri**, which can be the classpath-local URI of the DFDL schema file.
 
@@ -75,7 +77,9 @@ The DFDL component supports 2 options, which are listed below.
 
 The DFDL endpoint is configured using URI syntax:
 
+```
 dfdl:schemaUri
+```
 
 With the following _path_ and _query_ parameters:
 

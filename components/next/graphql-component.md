@@ -40,17 +40,14 @@ After the call, the message keeps its own headers, and Camel adds the HTTP respo
 
 Simple queries can be defined directly in the URI:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("graphql://http://example.com/graphql?query={books{id name}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -58,6 +55,8 @@ from("direct:start")
   <to uri="graphql://http://example.com/graphql?query={books{id name}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -72,18 +71,15 @@ from("direct:start")
 
 The body can also be used for the query:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody(constant("{books{id name}}"))
     .to("graphql://http://example.com/graphql");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -94,6 +90,8 @@ from("direct:start")
   <to uri="graphql://http://example.com/graphql"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -108,18 +106,15 @@ from("direct:start")
 
 The query can come from a header also:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setHeader("myQuery", constant("{books{id name}}"))
     .to("graphql://http://example.com/graphql?queryHeader=myQuery");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -130,6 +125,8 @@ from("direct:start")
   <to uri="graphql://http://example.com/graphql?queryHeader=myQuery"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -149,24 +146,23 @@ More complex queries can be stored in a file and referenced in the URI:
 
 booksQuery.graphql file:
 
+```
 query Books {
   books {
     id
     name
   }
 }
+```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("graphql://http://example.com/graphql?queryFile=booksQuery.graphql");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -174,6 +170,8 @@ from("direct:start")
   <to uri="graphql://http://example.com/graphql?queryFile=booksQuery.graphql"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -188,17 +186,14 @@ from("direct:start")
 
 When the query file defines multiple operations, it’s required to specify which one should be executed:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("graphql://http://example.com/graphql?queryFile=multipleQueries.graphql&operationName=Books");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -206,6 +201,8 @@ from("direct:start")
   <to uri="graphql://http://example.com/graphql?queryFile=multipleQueries.graphql&amp;operationName=Books"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -223,6 +220,7 @@ Queries with variables need to reference a JsonObject instance from the registry
 
 bookByIdQuery.graphql file:
 
+```
 query BookById($id: Int!) {
   bookById(id: $id) {
     id
@@ -230,6 +228,7 @@ query BookById($id: Int!) {
     author
   }
 }
+```
 
 _Java-only: registering query variables and referencing them in the endpoint_
 
@@ -265,6 +264,7 @@ Mutations are like queries with variables. They specify a query and a reference 
 
 addBookMutation.graphql file:
 
+```
 mutation AddBook($bookInput: BookInput) {
   addBook(bookInput: $bookInput) {
     id
@@ -274,6 +274,7 @@ mutation AddBook($bookInput: BookInput) {
     }
   }
 }
+```
 
 _Java-only: registering mutation variables and referencing them in the endpoint_
 
@@ -302,7 +303,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The GraphQL endpoint is configured using URI syntax:
 
+```
 graphql:httpUri
+```
 
 With the following _path_ and _query_ parameters:
 

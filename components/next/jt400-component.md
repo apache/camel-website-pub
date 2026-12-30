@@ -21,25 +21,35 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 To send or receive data from a data queue
 
-jt400://system/QSYS.LIB/library.LIB/queue.DTAQ?userID=user&password=RAW(secret)\[&options\]
+```
+jt400://system/QSYS.LIB/library.LIB/queue.DTAQ?userID=user&password=RAW(secret)[&options]
+```
 
 To send or receive messages from a message queue
 
-jt400://system/QSYS.LIB/library.LIB/queue.MSGQ?userID=user&password=RAW(secret)\[&options\]
+```
+jt400://system/QSYS.LIB/library.LIB/queue.MSGQ?userID=user&password=RAW(secret)[&options]
+```
 
 To call a program
 
-jt400://system/QSYS.LIB/library.LIB/program.PGM?userID=user&password=RAW(secret)\[&options\]
+```
+jt400://system/QSYS.LIB/library.LIB/program.PGM?userID=user&password=RAW(secret)[&options]
+```
 
 To call a service program
 
-jt400://system/QSYS.LIB/library.LIB/program.SRVPGM?userID=user&password=RAW(secret)\[&options\]
+```
+jt400://system/QSYS.LIB/library.LIB/program.SRVPGM?userID=user&password=RAW(secret)[&options]
+```
 
 The suffix of the object path (`.DTAQ`, `.MSGQ`, `.PGM` or `.SRVPGM`) selects what the endpoint works with.
 
 The user profile and its password are set with the `userID` and `password` options. Wrap the password in `RAW()` when it has characters such as `&` or `+`, so it is used as is:
 
+```
 jt400://mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ?userID=bob&password=RAW(secret)
+```
 
 They can also be given in the user info before the system name, as in `jt400://bob:secret@mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ`, or mixed, as in `jt400://bob@mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ?password=RAW(secret)`. The endpoint fails to start when the user profile or the password is missing, or when the user info and the option give different values for it.
 
@@ -68,17 +78,14 @@ For a service program (`.SRVPGM`), the input and output parameters and the outpu
 In the snippet below, the data for an exchange sent to the `direct:george` endpoint will be put in the data queue `PENNYLANE` in library `BEATLES` on a system named `LIVERPOOL`.  
 Another user connects to the same data queue to receive the information from the data queue and forward it to the `mock:ringo` endpoint.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:george").to("jt400://GEORGE:EGROEG@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ");
 from("jt400://RINGO:OGNIR@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ").to("mock:ringo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -91,6 +98,8 @@ from("jt400://RINGO:OGNIR@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ").to("mo
   <to uri="mock:ringo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -112,16 +121,13 @@ from("jt400://RINGO:OGNIR@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ").to("mo
 
 In the snippet below, the data Exchange sent to the direct:work endpoint will contain three strings that will be used as the arguments for the program “compute” in the library “assets”. This program will write the output values in the second and third parameters. All the parameters will be sent to the direct:play endpoint.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:work").to("jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.PGM?fieldsLength=10,10,512&outputFieldsIdx=1,2").to("direct:play");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -130,6 +136,8 @@ from("direct:work").to("jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.
   <to uri="direct:play"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -168,17 +176,14 @@ from("timer://foo?period=60000")
 
 ### Writing to keyed data queues
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:input")
     .to("jt400://username:password@system/lib.lib/MSGINDQ.DTAQ?keyed=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -186,6 +191,8 @@ from("jms:queue:input")
     <to uri="jt400://username:password@system/lib.lib/MSGINDQ.DTAQ?keyed=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -200,17 +207,14 @@ from("jms:queue:input")
 
 ### Reading from keyed data queues
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jt400://username:password@system/lib.lib/MSGOUTDQ.DTAQ?keyed=true&searchKey=MYKEY&searchType=GE")
     .to("jms:queue:output");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -218,6 +222,8 @@ from("jt400://username:password@system/lib.lib/MSGOUTDQ.DTAQ?keyed=true&searchKe
     <to uri="jms:queue:output"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -234,17 +240,14 @@ from("jt400://username:password@system/lib.lib/MSGOUTDQ.DTAQ?keyed=true&searchKe
 
 ### Writing to message queues
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:input")
     .to("jt400://username:password@system/lib.lib/MSGINQ.MSGQ");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -252,6 +255,8 @@ from("jms:queue:input")
     <to uri="jt400://username:password@system/lib.lib/MSGINQ.MSGQ"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -264,17 +269,14 @@ from("jms:queue:input")
 
 ### Reading from a message queue
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jt400://username:password@system/lib.lib/MSGOUTQ.MSGQ")
     .to("jms:queue:output");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -282,6 +284,8 @@ from("jt400://username:password@system/lib.lib/MSGOUTQ.MSGQ")
     <to uri="jms:queue:output"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -317,7 +321,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The JT400 endpoint is configured using URI syntax:
 
+```
 jt400:systemName/objectPath
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-cw://namespace\[?options\]
+```
+aws2-cw://namespace[?options]
+```
 
 The metrics will be created if they don’t already exist.
 
@@ -53,17 +55,14 @@ For more information about this you can look at [AWS credentials documentation](
 
 If you need more control over the `CloudWatchClient` instance configuration you can create your own instance and refer to it from the URI:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("aws2-cw://namespace?amazonCwClient=#client");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -71,6 +70,8 @@ from("direct:start")
   <to uri="aws2-cw://namespace?amazonCwClient=#client"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -105,17 +106,14 @@ where `${camel-version`} must be replaced by the actual version of Camel.
 
 ### Producer Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("aws2-cw://http://camel.apache.org/aws-cw");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -123,6 +121,8 @@ from("direct:start")
   <to uri="aws2-cw://http://camel.apache.org/aws-cw"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -173,7 +173,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS CloudWatch endpoint is configured using URI syntax:
 
+```
 aws2-cw:namespace
+```
 
 With the following _path_ and _query_ parameters:
 

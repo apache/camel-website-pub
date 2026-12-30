@@ -68,9 +68,7 @@ When the HTTP server (`camel.server.enabled=true`) is on as well, and both serve
    
 | Path | Option | Also needs | What it serves |
 | --- | --- | --- | --- |
-| `/observe/health`  
-`/observe/health/live`  
-`/observe/health/ready` | `healthCheckEnabled` (path: `healthPath`) | `camel-health` | The status of the [health checks](health-check.md): all, liveness or readiness. HTTP status `503` when the application is DOWN. |
+| `/observe/health` `/observe/health/live` `/observe/health/ready` | `healthCheckEnabled` (path: `healthPath`) | `camel-health` | The status of the [health checks](health-check.md): all, liveness or readiness. HTTP status `503` when the application is DOWN. |
 | `/observe/metrics` | `metricsEnabled` (path: `camel.metrics.path`) | `camel-micrometer-prometheus` and `camel.metrics.enabled=true` | Metrics in the Prometheus format, see [Micrometer Prometheus](../components/4.22.x/others/micrometer-prometheus.md). |
 | `/observe/info` | `infoEnabled` (path: `infoPath`) |  | JSON with the OS, Java and Camel details: name, version, profile, status, routes and message counters. |
 | `/observe/jolokia` | `jolokiaEnabled` (path: `jolokiaPath`) | `camel-platform-http-jolokia` | [JMX](jmx.md) over HTTP for Jolokia clients such as Hawtio, see [Platform HTTP Jolokia](../components/4.22.x/others/platform-http-jolokia.md). |

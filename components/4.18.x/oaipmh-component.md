@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-oaipmh:url\[?options\]
+```
+oaipmh:url[?options]
+```
 
 ## Configuring Options
 
@@ -83,7 +85,9 @@ The OAI-PMH component supports 5 options, which are listed below.
 
 The OAI-PMH endpoint is configured using URI syntax:
 
+```
 oaipmh:baseUrl
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -66,15 +66,14 @@ The `toD` is used for sending messages to a dynamic [endpoint](message-endpoint.
 
 For example, to send a message to an endpoint which is dynamically determined by a [message header](message.md), you can do as shown below:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
   .toD("${header.foo}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -85,15 +84,14 @@ from("direct:start")
 
 You can also prefix the uri with a value because the endpoint [URI](../../../manual/uris.md) is evaluated using the [Simple](../languages/simple-language.md) language:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
   .toD("mock:${header.foo}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -108,15 +106,14 @@ In the example above, we compute the dynamic endpoint with a prefix "mock:" and 
 
 You can also use other languages such as [XPath](../languages/xpath-language.md). Doing this requires starting with `language:` as shown below. If you do not specify `language:` then the endpoint is a component name. And in some cases, there is both a component and language with the same name such as xquery.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
   .toD("language:xpath:/order/@uri");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -138,15 +135,14 @@ from("direct:login")
 
 In the example above then the parameter `userid` is dynamically computed, and would result in one instance of endpoint and producer for each different userid. To avoid having too many dynamic endpoints you can configure `toD` to reduce its cache size, for example, to use a cache size of 10:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:login")
   .toD("http:myloginserver:8080/login?userid=${header.userName}", 10);
 ```
+
+**XML**
 
 ```xml
 <route>

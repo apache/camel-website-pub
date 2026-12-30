@@ -68,7 +68,9 @@ The Hazelcast Replicated Map component supports 5 options, which are listed belo
 
 The Hazelcast Replicated Map endpoint is configured using URI syntax:
 
+```
 hazelcast-replicatedmap:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -223,16 +225,15 @@ The replicatedmap producer provides 6 operations:
 
 ### Example for **put**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:put")
 .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.PUT))
 .to(String.format("hazelcast-%sbar", HazelcastConstants.REPLICATEDMAP_PREFIX));
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -247,10 +248,7 @@ from("direct:put")
 
 ### Example for **get**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:get")
@@ -258,6 +256,8 @@ from("direct:get")
 .toF("hazelcast-%sbar", HazelcastConstants.REPLICATEDMAP_PREFIX)
 .to("seda:out");
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -273,16 +273,15 @@ from("direct:get")
 
 ### Example for **delete**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:delete")
 .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.DELETE))
 .toF("hazelcast-%sbar", HazelcastConstants.REPLICATEDMAP_PREFIX);
 ```
+
+**Spring XML**
 
 ```xml
 <route>

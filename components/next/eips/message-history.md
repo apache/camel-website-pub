@@ -14,22 +14,21 @@ The message history is disabled by default (to optimize for lower footprint out 
 
 The Message History can be enabled or disabled per CamelContext or per route (disabled by default). For example, you can turn it on with:
 
--   Java
-    
--   Spring XML
-    
--   Application Properties
-    
+**Java**
 
 ```java
 camelContext.setMessageHistory(true);
 ```
+
+**Spring XML**
 
 ```xml
 <camelContext messageHistory="true">
 
 </camelContext>
 ```
+
+**Application Properties**
 
 It is often easier to configure this in the `application.properties` file:
 
@@ -39,14 +38,13 @@ camel.main.messageHistory = true
 
 Or when using Spring Boot or Quarkus, you can enable this in the configuration file:
 
--   Quarkus
-    
--   Spring Boot
-    
+**Quarkus**
 
 ```properties
 camel.quarkus.message-history = true
 ```
+
+**Spring Boot**
 
 ```properties
 camel.main.message-history = true
@@ -60,12 +58,7 @@ A route level configuration overrides the global configuration.
 
 To enable per route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:cheese")
@@ -75,6 +68,8 @@ from("jms:cheese")
   .to("jms:wine");
 ```
 
+**XML**
+
 ```xml
 <route messageHistory="true">
   <from uri="jms:cheese"/>
@@ -83,6 +78,8 @@ from("jms:cheese")
   <to uri="jms:wine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -100,12 +97,7 @@ from("jms:cheese")
 
 You can also turn off message history per route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:cheese")
@@ -115,6 +107,8 @@ from("jms:cheese")
   .to("jms:wine");
 ```
 
+**XML**
+
 ```xml
 <route messageHistory="false">
   <from uri="jms:cheese"/>
@@ -123,6 +117,8 @@ from("jms:cheese")
   <to uri="jms:wine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -170,14 +166,13 @@ camel.main.source-location-enabled = true
 
 Or when using Spring Boot or Quarkus, you can enable this in the configuration file:
 
--   Quarkus
-    
--   Spring Boot
-    
+**Quarkus**
 
 ```properties
 camel.quarkus.source-location-enabled = true
 ```
+
+**Spring Boot**
 
 ```properties
 camel.main.source-location-enabled = true
@@ -252,16 +247,13 @@ errorHandler(defaultErrorHandler().logExhaustedMessageHistory(false));
 
 The [Error Handler](../../../manual/error-handler.md) does not log the message body/header details (to avoid logging sensitive message body details). You can enable this with `logExhaustedMessageBody` on the error handler as shown:
 
--   Java
-    
--   Spring XML
-    
--   YAML
-    
+**Java**
 
 ```java
 errorHandler(defaultErrorHandler().logExhaustedMessageBody(true));
 ```
+
+**Spring XML**
 
 In XML configuring this is a bit different, as you configure this in the `redeliveryPolicy` of the `<errorHandler>` as shown:
 
@@ -280,6 +272,8 @@ In XML configuring this is a bit different, as you configure this in the `redeli
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - errorHandler:

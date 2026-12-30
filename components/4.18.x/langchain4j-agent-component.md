@@ -109,7 +109,9 @@ The LangChain4j Agent component supports 6 options, which are listed below.
 
 The LangChain4j Agent endpoint is configured using URI syntax:
 
+```
 langchain4j-agent:agentId
+```
 
 With the following _path_ and _query_ parameters:
 

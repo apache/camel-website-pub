@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-guava-eventbus:busName\[?options\]
+```
+guava-eventbus:busName[?options]
+```
 
 Where **busName** represents the name of the `com.google.common.eventbus.EventBus` instance located in the Camel registry.
 
@@ -91,7 +93,9 @@ The Guava EventBus component supports 5 options, which are listed below.
 
 The Guava EventBus endpoint is configured using URI syntax:
 
+```
 guava-eventbus:eventBusRef
+```
 
 With the following _path_ and _query_ parameters:
 

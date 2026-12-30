@@ -45,23 +45,31 @@ String endpoint = "google-bigquery-sql://project-id:query?serviceAccountKey=base
 
 Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 
-export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
+export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
 
 ## URI Format
 
-google-bigquery-sql://project-id:query?\[options\]
+```
+google-bigquery-sql://project-id:query?[options]
+```
 
 Examples:
 
-google-bigquery-sql://project-17248459:delete \* from test.table where id=@myId
+```
+google-bigquery-sql://project-17248459:delete * from test.table where id=@myId
 
-google-bigquery-sql://project-17248459:delete \* from ${datasetId}.${tableId} where id=@myId
+google-bigquery-sql://project-17248459:delete * from ${datasetId}.${tableId} where id=@myId
+```
 
 The query can contain two kinds of placeholder, `@name` and `${name}`. They are not interchangeable: see [Query Placeholders](#_query_placeholders) below.
 
 You can externalize your SQL queries to files in the classpath or file system as shown:
 
+```
 google-bigquery-sql://project-17248459::classpath:delete.sql
+```
 
 ## Configuring Options
 
@@ -124,7 +132,9 @@ The Google BigQuery Standard SQL component supports the following options which 
 
 The Google BigQuery Standard SQL endpoint is configured using URI syntax:
 
+```
 google-bigquery-sql:projectId:queryString
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -202,7 +212,9 @@ Parameters in the form `${name}` are replaced with the `String` value of the mat
 
 The substitution is a literal text splice: the value is inserted into the query exactly as it appears, with no quoting or escaping applied. This form exists because BigQuery named query parameters can bind values but cannot bind identifiers, so a dataset or table name cannot be supplied through `@name`:
 
-google-bigquery-sql://project-17248459:delete \* from ${datasetId}.${tableId} where id=@myId
+```
+google-bigquery-sql://project-17248459:delete * from ${datasetId}.${tableId} where id=@myId
+```
 
 > **Important**
 > `${name}` is not parameter binding. Use it only for identifiers such as dataset and table names, and only with values that your route controls. A value containing SQL syntax changes the structure of the executed query instead of being treated as data, so a `${name}` placeholder must never be populated from message content supplied by an untrusted sender. Use `@name` for values.

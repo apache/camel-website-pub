@@ -21,10 +21,7 @@ The Keycloak security policy supports:
 
 ### Basic Setup
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 KeycloakSecurityPolicy policy = new KeycloakSecurityPolicy();
@@ -33,6 +30,8 @@ policy.setRealm("my-realm");
 policy.setClientId("my-client");
 policy.setClientSecret("my-client-secret");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -62,10 +61,7 @@ policy.setClientSecret("my-client-secret");
 
 By default, the security policy does not check the token’s `aud` (audience) claim. In a multi-client Keycloak realm this means a token issued for one client could be accepted by a route intended for another client. Setting `expectedAudience` closes this gap: tokens whose `aud` claim does not contain every one of the configured audiences are rejected, for both local JWT verification and token introspection. This matches the behavior of Keycloak’s own `TokenVerifier.audience(String…​)` check.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 KeycloakSecurityPolicy policy = new KeycloakSecurityPolicy(
@@ -78,6 +74,8 @@ from("direct:protected")
     .policy(policy)
     .to("mock:result");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -158,10 +156,7 @@ The `minJwksRefreshInterval` parameter guarantees that:
 -   The refresh runs on the request that needs it. There is no background refresh: the keys are also re-fetched on a request once they are older than `jwksRefreshInterval`.
     
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 KeycloakSecurityPolicy policy = new KeycloakSecurityPolicy(
@@ -175,6 +170,8 @@ from("direct:protected")
     .policy(policy)
     .to("mock:result");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -200,10 +197,7 @@ from("direct:protected")
 
 ### Role-based Authorization
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 KeycloakSecurityPolicy policy = new KeycloakSecurityPolicy(
@@ -217,6 +211,8 @@ from("direct:admin")
     .policy(policy)
     .to("mock:admin-endpoint");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -243,10 +239,7 @@ from("direct:admin")
 
 ### Permission-based Authorization
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 KeycloakSecurityPolicy policy = new KeycloakSecurityPolicy(
@@ -260,6 +253,8 @@ from("direct:documents")
     .policy(policy)
     .to("mock:documents-endpoint");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -286,10 +281,7 @@ from("direct:documents")
 
 ### Resource Owner Password Credentials
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 KeycloakSecurityPolicy policy = new KeycloakSecurityPolicy(
@@ -299,6 +291,8 @@ from("direct:user-flow")
     .policy(policy)
     .to("mock:result");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -349,10 +343,7 @@ Token introspection is particularly useful for:
 
 ### Configuration
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Enable token introspection
@@ -372,6 +363,8 @@ from("direct:secure-endpoint")
     .policy(policy)
     .to("mock:result");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -425,10 +418,7 @@ from("direct:secure-endpoint")
 
 Use introspection for endpoints that require the highest level of security:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // High security policy with introspection
@@ -463,6 +453,8 @@ from("rest:get:/api/data")
     .policy(standardPolicy)
     .to("bean:dataService?method=getData");
 ```
+
+**YAML**
 
 ```yaml
 # Payment endpoint with introspection
@@ -515,10 +507,7 @@ from("rest:get:/api/data")
 
 ### Hybrid Approach - Different Policies for Different Endpoints
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Introspection for admin operations
@@ -546,6 +535,8 @@ KeycloakSecurityPolicy adminIntrospection = new KeycloakSecurityPolicy(
             .policy(readPolicy)
             .to("bean:userService?method=listUsers");
 ```
+
+**YAML**
 
 ```yaml
 # Admin routes with introspection
@@ -623,10 +614,7 @@ The token introspection feature supports pluggable cache implementations for fle
 
 #### Using Caffeine Cache
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // High-performance policy with Caffeine cache
@@ -648,6 +636,8 @@ from("rest:get:/api/data")
     .policy(highPerfPolicy)
     .to("bean:dataService?method=getData");
 ```
+
+**YAML**
 
 ```yaml
 # Bean definition with Caffeine cache
@@ -740,10 +730,7 @@ onException(CamelAuthorizationException.class)
 
 ### Basic Role-based Authorization
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create Keycloak security policy
@@ -762,6 +749,8 @@ from("direct:admin-endpoint")
     .transform().constant("Admin access granted")
     .to("mock:admin-result");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -789,10 +778,7 @@ from("direct:admin-endpoint")
 
 ### Multiple Role Authorization
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Require either admin OR user role (comma-separated string)
@@ -805,6 +791,8 @@ from("direct:user-endpoint")
     .policy(userPolicy)
     .to("bean:userService?method=processUser");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -833,10 +821,7 @@ from("direct:user-endpoint")
 
 ### REST API with Keycloak Protection
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Configure different policies for different endpoints
@@ -875,6 +860,8 @@ from("direct:delete-document")
     .policy(adminPolicy)
     .to("bean:documentService?method=deleteDocument");
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -984,10 +971,7 @@ template.send("direct:protected-endpoint", exchange);
 
 ### Advanced Error Handling
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Global error handler for authorization failures
@@ -1009,6 +993,8 @@ from("rest:post:/secure-data")
         .transform().constant("Access denied")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 # Global error handler
@@ -1103,10 +1089,7 @@ public class SecurityConfiguration {
 
 ### Combined Roles and Permissions
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create a policy that requires BOTH roles AND permissions
@@ -1126,6 +1109,8 @@ from("direct:admin-documents")
     .policy(strictPolicy)
     .to("bean:documentService?method=adminOperations");
 ```
+
+**YAML**
 
 ```yaml
 - route:

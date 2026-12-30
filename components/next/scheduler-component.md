@@ -10,7 +10,9 @@ You can only consume events from this endpoint.
 
 ## URI format
 
-scheduler:name\[?options\]
+```
+scheduler:name[?options]
+```
 
 Where `name` is the name of the scheduler, which is created and shared across endpoints. So if you use the same name for all your scheduler endpoints, only one scheduler thread pool and thread will be used - but you can configure the thread pool to allow more concurrent threads.
 
@@ -62,16 +64,13 @@ Each instance of the application runs its own scheduler. To fire on one node of 
 
 To set up a route that generates an event every 60 seconds:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("scheduler://foo?delay=60000").to("bean:myBean?method=someMethodName");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -79,6 +78,8 @@ from("scheduler://foo?delay=60000").to("bean:myBean?method=someMethodName");
   <to uri="bean:myBean?method=someMethodName"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -105,7 +106,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Scheduler endpoint is configured using URI syntax:
 
+```
 scheduler:name
+```
 
 With the following _path_ and _query_ parameters:
 

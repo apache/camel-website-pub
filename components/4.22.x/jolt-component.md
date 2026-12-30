@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jolt:specName\[?options\]
+```
+jolt:specName[?options]
+```
 
 Where `specName` is the classpath-local URI of the specification to invoke; or the complete URL of the remote specification (e.g.: `file://folder/myfile.vm`).
 
@@ -85,7 +87,9 @@ The JOLT component supports the following options which are listed below.
 
 The JOLT endpoint is configured using URI syntax:
 
+```
 jolt:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -172,17 +176,14 @@ The JOLT component supports the following message header(s), which is/are listed
 
 For example, you could use something like
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("jolt:com/acme/MyResponse.json");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -190,6 +191,8 @@ from("activemq:My.Queue")
   <to uri="jolt:com/acme/MyResponse.json"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -202,18 +205,15 @@ from("activemq:My.Queue")
 
 And a file-based resource:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("jolt:file://myfolder/MyResponse.json?contentCache=true")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -222,6 +222,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -238,18 +240,15 @@ from("activemq:My.Queue")
 
 You can also specify what specification the component should use dynamically via a header, so, for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("CamelJoltResourceUri").constant("path/to/my/spec.json")
     .to("jolt:dummy?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -260,6 +259,8 @@ from("direct:in")
   <to uri="jolt:dummy?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

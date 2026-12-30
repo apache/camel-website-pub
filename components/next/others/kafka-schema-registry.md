@@ -61,15 +61,14 @@ When the serializer or deserializer of the vendor cannot be loaded (the jar is n
 > **Note**
 > Supports Avro, JSON Schema and Protobuf. The serde jars are only in the Confluent Maven repository, not in Maven Central. The Avro serde and the registry client are licensed under the Apache License 2.0; the JSON Schema and Protobuf serdes are also listed under the Confluent Community License, so check their license for your use. Registries that implement the Confluent registry API, such as Karapace and Redpanda, work with `confluent` too.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:orders?brokers=localhost:9092&schemaRegistryVendor=confluent&schemaRegistryURL=http://localhost:8081")
     .log("Received ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -90,16 +89,15 @@ from("kafka:orders?brokers=localhost:9092&schemaRegistryVendor=confluent&schemaR
 
 The URL is the URL of the registry API of Apicurio Registry 3.x, which ends with `/apis/registry/v3`.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:orders?brokers=localhost:9092&schemaRegistryVendor=apicurio&schemaFormat=protobuf"
         + "&schemaRegistryURL=http://localhost:8080/apis/registry/v3")
     .log("Received ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -121,16 +119,15 @@ from("kafka:orders?brokers=localhost:9092&schemaRegistryVendor=apicurio&schemaFo
 
 AWS Glue is addressed by the AWS region and the name of the registry, not by a URL. The region is taken from the AWS default region provider chain (such as the `AWS_REGION` environment variable), or set with the `region` additional property. The registry is `default-registry` unless you set the `registry.name` additional property. The AWS credentials are taken from the AWS default credentials provider chain.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:orders?brokers=localhost:9092&schemaRegistryVendor=aws-glue&schemaFormat=json"
         + "&additionalProperties.region=eu-west-1&additionalProperties.registry.name=my-registry")
     .log("Received ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -155,10 +152,7 @@ The `schemaRegistryURL` is the fully qualified namespace of the Event Hubs names
 
 The dependencies of `azure-schemaregistry-kafka-avro` ask for different versions of `com.azure:azure-core`, and Maven picks the older one, which lacks `TokenRequestContext.isCaeEnabled()` that Azure Identity calls: the first send then fails with a `NoSuchMethodError`. Add a recent `com.azure:azure-core` next to the serde, or import the `com.azure:azure-sdk-bom`. Camel JBang downloads the `com.azure:azure-core` of the Azure SDK BOM together with the serde. The options to connect to Event Hubs with the Kafka protocol are left out of the example.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:orders")
@@ -167,6 +161,8 @@ from("direct:orders")
         + "&additionalProperties.schema.group=my-group"
         + "&additionalProperties.schema.registry.credential=#bean:myCredential");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -199,16 +195,15 @@ A registry that requires a login is reached with the login of its vendor:
 
 For example, Confluent Cloud with the API key of its Schema Registry:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:orders?schemaRegistryVendor=confluent&schemaRegistryURL=https://psrc-123.eu-central-1.aws.confluent.cloud"
      + "&schemaRegistryUsername={{registry.key}}&schemaRegistryPassword=RAW({{registry.secret}})")
     .log("Received ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:

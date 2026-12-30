@@ -30,18 +30,15 @@ The Kubernetes Pods component is one of [Kubernetes Components](kubernetes-summa
 -   `listPods`: this operation lists the pods on a kubernetes cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-pods:///?kubernetesClient=#kubernetesClient&operation=listPods")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -50,6 +47,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -86,17 +85,14 @@ This operation returns a list of pods from your cluster using a label selector (
 
 ### Kubernetes Pods Consumer Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kubernetes-pods://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -104,6 +100,8 @@ from("kubernetes-pods://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -139,7 +137,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Kubernetes Pods endpoint is configured using URI syntax:
 
+```
 kubernetes-pods:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

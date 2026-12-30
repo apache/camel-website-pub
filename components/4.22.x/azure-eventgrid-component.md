@@ -110,7 +110,9 @@ Enum values:
 
 The Azure Event Grid endpoint is configured using URI syntax:
 
+```
 azure-eventgrid:topicEndpoint
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -184,17 +186,14 @@ Uses Azure Identity default credential chain automatically.
 
 The producer publishes events as CloudEvents to the configured Event Grid topic endpoint:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("azure-eventgrid:https://my-topic.eastus-1.eventgrid.azure.net/api/events?accessKey=RAW(myKey)");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -202,6 +201,8 @@ from("direct:start")
     <to uri="azure-eventgrid:https://my-topic.eastus-1.eventgrid.azure.net/api/events?accessKey=RAW(myKey)"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

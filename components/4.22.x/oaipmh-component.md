@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-oaipmh:url\[?options\]
+```
+oaipmh:url[?options]
+```
 
 ## Configuring Options
 
@@ -83,7 +85,9 @@ The OAI-PMH component supports the following options which are listed below.
 
 The OAI-PMH endpoint is configured using URI syntax:
 
+```
 oaipmh:baseUrl
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -210,16 +214,13 @@ The OAI-PMH component supports both consumer and producer endpoints.
 
 The following is a basic example of how to send a request to an OAI-PMH Server.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").to("oaipmh:baseUrlRepository/oai/request");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -227,6 +228,8 @@ from("direct:start").to("oaipmh:baseUrlRepository/oai/request");
   <to uri="oaipmh:baseUrlRepository/oai/request"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -243,17 +246,14 @@ The result is a set of pages in XML format with all the records of the consulted
 
 The following is a basic example of how to receive all messages from an OAI-PMH Server.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("oaipmh:baseUrlRepository/oai/request")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -261,6 +261,8 @@ from("oaipmh:baseUrlRepository/oai/request")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

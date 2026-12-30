@@ -24,7 +24,9 @@ This component can only be used to define producer endpoints, which means that y
 
 ## URI format
 
-jdbc:dataSourceName\[?options\]
+```
+jdbc:dataSourceName[?options]
+```
 
 ## Usage
 
@@ -57,12 +59,7 @@ The generated keys in the header `CamelGeneratedKeysRows` are a `List` of `Map` 
 
 In the given route below, we want to get all the projects from the `projects` table. Notice the SQL query has two named parameters, `:?lic` and `:?min`. Camel will then look up these parameters from the message headers. Notice in the example above we set two headers with constant value for the named parameters:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:projects")
@@ -71,6 +68,8 @@ from("direct:projects")
     .setBody(constant("select * from projects where license = :?lic and id > :?min order by id"))
     .to("jdbc:myDataSource?useHeadersAsParameters=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -87,6 +86,8 @@ from("direct:projects")
     <to uri="jdbc:myDataSource?useHeadersAsParameters=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -159,17 +160,14 @@ context.getRegistry().bind("testdb", db);
 
 Then we configure a route that routes to the JDBC component, so the SQL will be executed. Note how we refer to the `testdb` datasource that was bound in the previous step:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:hello")
     .to("jdbc:testdb");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -177,6 +175,8 @@ from("direct:hello")
   <to uri="jdbc:testdb"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -204,12 +204,7 @@ Exchange out = template.send(endpoint, exchange);
 
 If you want to work on the rows one by one instead of the entire ResultSet at once, you need to use the Splitter EIP such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:hello")
@@ -222,6 +217,8 @@ from("direct:hello")
   .to("mock:result");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:hello"/>
@@ -232,6 +229,8 @@ from("direct:hello")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -267,12 +266,7 @@ Whether the rows are loaded as needed depends on the JDBC driver. The `statement
 
 If we want to poll a database using the JDBC component, we need to combine it with a polling scheduler such as the [Timer](timer-component.md) or [Quartz](quartz-component.md) etc. In the following example, we retrieve data from the database every 60 seconds:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer://foo?period=60000")
@@ -280,6 +274,8 @@ from("timer://foo?period=60000")
     .to("jdbc:testdb")
     .to("activemq:queue:customers");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -291,6 +287,8 @@ from("timer://foo?period=60000")
     <to uri="activemq:queue:customers"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -313,12 +311,7 @@ A common use case is to query for data, process it and move it to another data s
 
 Each row is a `Map` with the column names as keys. The route sets the row as the `CamelJdbcParameters` header, so that the insert takes its values from the named parameters `:?ID` and `:?NAME`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer://MoveNewCustomersEveryHour?period=3600000")
@@ -330,6 +323,8 @@ from("timer://MoveNewCustomersEveryHour?period=3600000")
         .setBody(constant("insert into processed_customer values(:?ID, :?NAME)"))
         .to("jdbc:testdb?useHeadersAsParameters=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -352,6 +347,8 @@ from("timer://MoveNewCustomersEveryHour?period=3600000")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -417,7 +414,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The JDBC endpoint is configured using URI syntax:
 
+```
 jdbc:dataSourceName
+```
 
 With the following _path_ and _query_ parameters:
 

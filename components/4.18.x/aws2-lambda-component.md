@@ -14,7 +14,9 @@ When creating a Lambda function, you need to specify an IAM role which has at le
 
 ## URI Format
 
-aws2-lambda://functionName\[?options\]
+```
+aws2-lambda://functionName[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -282,7 +284,9 @@ Enum values:
 
 The AWS Lambda endpoint is configured using URI syntax:
 
+```
 aws2-lambda:function
+```
 
 With the following _path_ and _query_ parameters:
 

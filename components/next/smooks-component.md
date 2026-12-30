@@ -36,22 +36,23 @@ Maven users will need to add the following dependency to their `pom.xml`.
 
 ## URI Format
 
-smooks://smooks-config-path\[?options\]
+```
+smooks://smooks-config-path[?options]
+```
 
 ## Usage
 
 Using the Smooks component lets you leverage all the features of Smooks, such as transformation and fragment-driven routing, from within Camel. You can take an existing Smooks configuration and reference it from your Camel routes as shown below:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inputDir?noop=true")
     .to("smooks:smooks-config.xml")
     .to("jms:queue:order");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -149,7 +150,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Smooks endpoint is configured using URI syntax:
 
+```
 smooks:smooksConfig
+```
 
 With the following _path_ and _query_ parameters:
 

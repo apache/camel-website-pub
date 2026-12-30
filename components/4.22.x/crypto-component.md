@@ -34,8 +34,10 @@ Camel uses the Signature service from the Java Cryptographic Extension to do all
 
 As mentioned, Camel provides a pair of crypto endpoints to create and verify signatures
 
-crypto:sign:name\[?options\]
-crypto:verify:name\[?options\]
+```
+crypto:sign:name[?options]
+crypto:verify:name[?options]
+```
 
 -   `crypto:sign` creates the signature and stores it in the header `CamelDigitalSignature`.
     
@@ -124,7 +126,9 @@ The Crypto (JCE) component supports the following options which are listed below
 
 The Crypto (JCE) endpoint is configured using URI syntax:
 
+```
 crypto:cryptoOperation:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -222,12 +226,7 @@ keytool -genkey -keyalg RSA -keysize 2048 -keystore keystore.jks -storepass letm
 
 The following route first signs an exchange using Bob’s alias from the KeyStore bound into the Camel Registry, and then verifies it using the same alias.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:sign")
@@ -236,6 +235,8 @@ from("direct:sign")
     .to("crypto:verify:keystoreVerify?alias=bob&keystoreName=myKeystore&password=letmein")
     .log("Verified: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -246,6 +247,8 @@ from("direct:sign")
   <log message="Verified: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -299,12 +302,7 @@ Changing the Signature algorithm or the Security provider is a simple matter of 
 
 It may be desirable to change the message header used to store the signature. A different header name can be specified in the route definition as follows
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:sign")
@@ -312,6 +310,8 @@ from("direct:sign")
     .log("Signature: ${header.mySignature}")
     .to("crypto:verify:keystoreVerify?alias=bob&keystoreName=myKeystore&password=letmein&signatureHeaderName=mySignature");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -321,6 +321,8 @@ from("direct:sign")
   <to uri="crypto:verify:keystoreVerify?alias=bob&amp;keystoreName=myKeystore&amp;password=letmein&amp;signatureHeaderName=mySignature"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -418,10 +420,7 @@ ML-DSA (Module-Lattice Digital Signature Algorithm, formerly Dilithium) is the p
 
 #### Java DSL
 
--   Raw keys
-    
--   Dynamic keys via headers
-    
+**Raw keys**
 
 ```java
 private KeyPair mlDsaKeyPair;
@@ -453,6 +452,8 @@ from("direct:verify")
     .to("crypto:verify:pqc?algorithm=ML-DSA&provider=BC&publicKeyName=#mlDsaPublicKey")
     .to("mock:result");
 ```
+
+**Dynamic keys via headers**
 
 ```java
 KeyPairGenerator kpGen = KeyPairGenerator.getInstance("ML-DSA", "BC");
@@ -558,10 +559,7 @@ For hybrid signatures that combine a classical algorithm (e.g., ECDSA) with a PQ
 
 The `camel-pqc` component has dedicated `hybridSign` and `hybridVerify` operations that produce a single combined signature:
 
--   Java DSL
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 from("direct:sign")
@@ -576,6 +574,8 @@ from("direct:verify")
         + "&classicalSignatureAlgorithm=ECDSA_P256")
     .to("mock:result");
 ```
+
+**YAML DSL**
 
 ```yaml
 - route:
@@ -622,12 +622,7 @@ See the [PQC component](pqc-component.md) for the full list of supported classic
 
 Alternatively, you can chain two `crypto:sign` / `crypto:verify` endpoints to produce both a classical and a PQC signature, storing each in a separate header:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:sign")
@@ -640,6 +635,8 @@ from("direct:verify")
     .to("crypto:verify:pqc?algorithm=ML-DSA&provider=BC&publicKeyName=#mlDsaPublicKey&signatureHeaderName=PQCSignature")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -656,6 +653,8 @@ from("direct:verify")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

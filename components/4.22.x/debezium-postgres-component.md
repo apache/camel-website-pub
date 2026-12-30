@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-postgres:name\[?options\]
+```
+debezium-postgres:name[?options]
+```
 
 ## Configuring Options
 
@@ -216,7 +218,9 @@ The Debezium PostgreSQL Connector component supports the following options which
 
 The Debezium PostgreSQL Connector endpoint is configured using URI syntax:
 
+```
 debezium-postgres:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -416,12 +420,7 @@ See below for more details.
 
 Here is a basic route that you can use to listen to Debezium events from PostgreSQL connector.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("debezium-postgres:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat&databaseHostname=localhost&databaseUser=debezium&databasePassword=dbz&databaseServerName=my-app-connector&databaseHistoryFileFilename=/usr/history-file-1.dat")
@@ -433,6 +432,8 @@ from("debezium-postgres:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat&
     .log("    with the key ${headers.CamelDebeziumKey}")
     .log("    the previous value is ${headers.CamelDebeziumBefore}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -446,6 +447,8 @@ from("debezium-postgres:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat&
   <log message="    the previous value is ${headers.CamelDebeziumBefore}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

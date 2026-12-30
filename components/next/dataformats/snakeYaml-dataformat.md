@@ -69,18 +69,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 -   Turn Object messages into yaml then send to MQSeries
     
-    -   Java
-        
-    -   XML
-        
-    -   YAML DSL
-        
+    **Java**
     
     ```java
     from("activemq:My.Queue")
         .marshal().yaml()
         .to("mqseries:Another.Queue");
     ```
+    
+    **XML**
     
     ```xml
     <route>
@@ -89,6 +86,8 @@ The bodies are the ones with the default options. A side that is not listed is n
       <to uri="mqseries:Another.Queue"/>
     </route>
     ```
+    
+    **YAML DSL**
     
     ```yaml
     - route:
@@ -156,12 +155,7 @@ _XML-only: Spring XML data format definitions with type filters_
 
 And then you can refer to those ids in the route:
 
--   Java
-    
--   XML
-    
--   YAML DSL
-    
+**Java**
 
 ```java
 from("direct:unmarshal")
@@ -172,6 +166,8 @@ from("direct:unmarshal-safe")
     .unmarshal("snake-safe")
     .to("mock:unmarshal-safe");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -189,6 +185,8 @@ from("direct:unmarshal-safe")
   <to uri="mock:unmarshal-safe"/>
 </route>
 ```
+
+**YAML DSL**
 
 ```yaml
 - route:

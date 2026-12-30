@@ -13,12 +13,7 @@ The Custom Load Balancer eip supports the following options which are listed bel
 
 An example using Java DSL:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -29,6 +24,8 @@ from("direct:start")
         .to("seda:z")
     .end();
 ```
+
+**XML**
 
 ```xml
 <!-- this is the implementation of our custom load balancer -->
@@ -48,6 +45,8 @@ from("direct:start")
   </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-telegram:type\[?options\]
+```
+telegram:type[?options]
+```
 
 ## Configuring Options
 
@@ -91,7 +93,9 @@ The Telegram component supports 8 options, which are listed below.
 
 The Telegram endpoint is configured using URI syntax:
 
+```
 telegram:type
+```
 
 With the following _path_ and _query_ parameters:
 

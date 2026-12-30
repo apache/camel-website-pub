@@ -37,7 +37,9 @@ The Iggy client library requires Netty 4.2.x or later. If your application uses 
 
 ## URI format
 
-iggy:topic\[?options\]
+```
+iggy:topic[?options]
+```
 
 ## Message body
 
@@ -51,12 +53,7 @@ The consumer sets the payload of the Iggy message as a `byte[]` body. Convert it
 
 Here is a minimal route to read messages from an Iggy topic:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("iggy:my_topic?streamName=my_stream&consumerGroupName=my_consumer_group&host=localhost&port=8090")
@@ -64,6 +61,8 @@ from("iggy:my_topic?streamName=my_stream&consumerGroupName=my_consumer_group&hos
     .log("    with id ${headers[CamelIggyMessageId]}")
     .log("    and offset ${headers[CamelIggyMessageOffset]}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -73,6 +72,8 @@ from("iggy:my_topic?streamName=my_stream&consumerGroupName=my_consumer_group&hos
   <log message="    and offset ${headers[CamelIggyMessageOffset]}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -96,18 +97,15 @@ from("iggy:my_topic?streamName=my_stream&consumerGroupName=my_consumer_group&hos
 
 Here is a minimal route to produce messages to an Iggy topic:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody(constant("Message from Camel"))
     .to("iggy:my_topic?streamName=my_stream&host=localhost&port=8090");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -118,6 +116,8 @@ from("direct:start")
   <to uri="iggy:my_topic?streamName=my_stream&amp;host=localhost&amp;port=8090"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -144,7 +144,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Iggy endpoint is configured using URI syntax:
 
+```
 iggy:topicName
+```
 
 With the following _path_ and _query_ parameters:
 

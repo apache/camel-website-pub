@@ -14,7 +14,9 @@ So you can use, for example, an expected set of message bodies as files. This wi
 
 ## URI format
 
+```
 dataset-test:expectedMessagesEndpointUri
+```
 
 Where **expectedMessagesEndpointUri** refers to some other Component URI that the expected message bodies are pulled from before starting the test.
 
@@ -79,7 +81,9 @@ The DataSet Test component supports 4 options, which are listed below.
 
 The DataSet Test endpoint is configured using URI syntax:
 
+```
 dataset-test:name
+```
 
 With the following _path_ and _query_ parameters:
 

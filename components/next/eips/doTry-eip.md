@@ -49,12 +49,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 In the route below we have all of them in action:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -67,6 +62,8 @@ from("direct:start")
         .to("mock:finally")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -85,6 +82,8 @@ from("direct:start")
   </doTry>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -118,12 +117,7 @@ The route above, drawn by Camel:
 
 You can use [Predicates](../../../manual/predicate.md) with `doCatch` to make it determine at runtime if the block should be triggered or not. In this example, we only want to trigger if the caused exception message contains the word **Damn**.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -139,6 +133,8 @@ from("direct:start")
         .to("mock:finally")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -164,6 +160,8 @@ from("direct:start")
   </doTry>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

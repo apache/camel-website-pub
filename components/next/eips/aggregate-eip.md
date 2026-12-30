@@ -173,12 +173,7 @@ class ArrayListAggregationStrategy implements AggregationStrategy {
 
 The aggregator is a step of one route. To combine messages that arrive on different endpoints, such as two JMS topics or two directories, let a route for each source send to the same `direct` (or `seda`) endpoint, and aggregate in the route of that endpoint. Correlate on a value that the related messages share, such as an order id header, complete with `completionSize(2)`, and add a `completionTimeout` for when one of them never arrives:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:topic:orders")
@@ -193,6 +188,8 @@ from("direct:combine")
         .completionTimeout(30000)
         .to("direct:orderAndPayment");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -213,6 +210,8 @@ from("direct:combine")
     </aggregate>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -254,12 +253,7 @@ How the routes above are connected, drawn by Camel:
 
 In the route below we group all the exchanges together using `GroupedExchangeAggregationStrategy`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -270,6 +264,8 @@ from("direct:start")
     // wait for 0.5 seconds to aggregate
     .completionTimeout(500L).to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -282,6 +278,8 @@ from("direct:start")
     </aggregate>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -380,12 +378,7 @@ Completion is mandatory and must be configured on the aggregation.
 
 For example, to collect the order lines of each order into a List, and send the order on when it has 10 lines, or when no new line has arrived for 5 seconds:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:lines")
@@ -394,6 +387,8 @@ from("direct:lines")
         .completionTimeout(5000)
         .to("direct:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -406,6 +401,8 @@ from("direct:lines")
     </aggregate>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -539,12 +536,7 @@ The `org.apache.camel.processor.aggregate.AggregateController` allows you to con
 
 The aggregator provides a default implementation if no custom one has been configured, which can be accessed using `getAggregateController()` method. Though it may be easier to configure a controller in the route using `aggregateController` as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 private AggregateController controller = new DefaultAggregateController();
@@ -555,6 +547,8 @@ from("direct:start")
       .aggregateController(controller)
       .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <bean id="myController" class="org.apache.camel.processor.aggregate.DefaultAggregateController"/>
@@ -572,6 +566,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -684,12 +680,7 @@ public class MyBodyAppender {
 
 And then in the Camel route we create an instance of our bean, and then refer to the bean in the route using `bean` method from `org.apache.camel.builder.AggregationStrategies` as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 private MyBodyAppender appender = new MyBodyAppender();
@@ -701,6 +692,8 @@ public void configure() throws Exception {
             .to("mock:result");
 }
 ```
+
+**XML**
 
 ```xml
 <bean id="myAppender" class="com.foo.MyBodyAppender"/>
@@ -717,6 +710,8 @@ public void configure() throws Exception {
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -737,12 +732,7 @@ public void configure() throws Exception {
 
 You can also provide the bean class type directly. In Java DSL you pass the class to `AggregationStrategies.bean`, and in XML or YAML DSL you specify the bean class in `aggregationStrategy` using the `#class:` syntax as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 public void configure() throws Exception {
@@ -752,6 +742,8 @@ public void configure() throws Exception {
             .to("mock:result");
 }
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -764,6 +756,8 @@ public void configure() throws Exception {
     </aggregate>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -784,12 +778,7 @@ public void configure() throws Exception {
 
 And if the bean has only one method, we do not need to specify the name of the method:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 public void configure() throws Exception {
@@ -799,6 +788,8 @@ public void configure() throws Exception {
             .to("mock:result");
 }
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -811,6 +802,8 @@ public void configure() throws Exception {
     </aggregate>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -848,12 +841,7 @@ When using bean as `AggregationStrategy`, then the method is **only** invoked wh
 
 When using beans in Java DSL, this can be configured a bit easier using the `beanAllowNull` method from `AggregationStrategies`. In XML and YAML DSL you set the `aggregationStrategyMethodAllowNull` option to `true`, as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 public void configure() throws Exception {
@@ -862,6 +850,8 @@ public void configure() throws Exception {
             .to("mock:result");
 }
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -875,6 +865,8 @@ public void configure() throws Exception {
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -917,12 +909,7 @@ So if we need to do special merge logic, we would need to set `setAllowNullNewEx
 
 The same works with the aggregate EIP, as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 public void configure() throws Exception {
@@ -932,6 +919,8 @@ public void configure() throws Exception {
             .to("mock:result");
 }
 ```
+
+**XML**
 
 ```xml
 <camelContext xmlns="http://camel.apache.org/schema/spring">
@@ -949,6 +938,8 @@ public void configure() throws Exception {
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1008,12 +999,7 @@ When the parts of one input message go to several groups, for example correlated
 
 The example below collects the lines of each file, using the file name as the correlation key:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
@@ -1027,6 +1013,8 @@ from("direct:line")
         .completionTimeout(60000)
         .to("direct:file");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1049,6 +1037,8 @@ from("direct:line")
     </aggregate>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

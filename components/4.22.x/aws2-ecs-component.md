@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-ecs://label\[?options\]
+```
+aws2-ecs://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -225,7 +227,9 @@ Enum values:
 
 The AWS Elastic Container Service (ECS) endpoint is configured using URI syntax:
 
+```
 aws2-ecs:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -451,17 +455,14 @@ Camel-AWS ECS component provides the following operation on the producer side:
 -   listClusters: this operation will list the available clusters in ECS
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listClusters")
     .to("aws2-ecs://test?ecsClient=#amazonEcsClient&operation=listClusters");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -469,6 +470,8 @@ from("direct:listClusters")
   <to uri="aws2-ecs://test?ecsClient=#amazonEcsClient&amp;operation=listClusters"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

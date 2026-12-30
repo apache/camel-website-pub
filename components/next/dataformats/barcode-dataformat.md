@@ -137,16 +137,15 @@ The hints can be added before the data format is started (for example when the r
 
 ### Marshalling
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct://code")
   .marshal(code)
   .to("file://barcode_out");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -179,16 +178,15 @@ You should find inside the 'barcode\_out' folder this image:
 
 The unmarshaller is generic. For unmarshalling, you can use any BarcodeDataFormat instance. If you’ve two instances, one for (generating) QR-Code and one for PDF417, it doesn’t matter which one will be used.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://barcode_in?noop=true")
   .unmarshal(code) // for unmarshalling, the instance doesn't matter
   .to("mock:out");
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -26,7 +26,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-influxdb://beanName?\[options\]
+```
+influxdb://beanName?[options]
+```
 
 The producer allows sending messages to an InfluxDB configured in the registry, using the native java driver.
 
@@ -40,17 +42,14 @@ InfluxDB answers a query it cannot run, such as a query on a database that does 
 
 Below is an example route that stores a point into the db (taking the db name from the URI) specific key:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
         .to("influxdb://connectionBean?databaseName=myTimeSeriesDB");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -58,6 +57,8 @@ from("direct:start")
   <to uri="influxdb://connectionBean?databaseName=myTimeSeriesDB"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -80,7 +81,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The InfluxDB endpoint is configured using URI syntax:
 
+```
 influxdb:connectionBean
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -13,16 +13,11 @@ Kamelet is the Schema for the kamelets API.
  
 | Field | Description |
 | --- | --- |
-| `apiVersion`  
-string | `camel.apache.org/v1` |
-| `kind`  
-string | `Kamelet` |
-| `metadata`  
-**[https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex) .PackageSegments -2}}\[Kubernetes meta/v1.ObjectMeta\]** | Refer to the Kubernetes API documentation for the fields of the `metadata` field. |
-| `spec`  
-**[KameletSpec](#_camel_apache_org_v1_KameletSpec)** | the desired specification |
-| `status`  
-**[KameletStatus](#_camel_apache_org_v1_KameletStatus)** | the actual status of the resource Deprecated no longer in use |
+| `apiVersion` string | `camel.apache.org/v1` |
+| `kind` string | `Kamelet` |
+| `metadata` **[https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex) .PackageSegments -2}}\[Kubernetes meta/v1.ObjectMeta\]** | Refer to the Kubernetes API documentation for the fields of the `metadata` field. |
+| `spec` **[KameletSpec](#_camel_apache_org_v1_KameletSpec)** | the desired specification |
+| `status` **[KameletStatus](#_camel_apache_org_v1_KameletStatus)** | the actual status of the resource Deprecated no longer in use |
 
 ## Internal Types
 
@@ -38,22 +33,14 @@ DataSpec represents the way the source is materialized in the running `Pod`.
  
 | Field | Description |
 | --- | --- |
-| `name`  
-string | the name of the specification |
-| `path`  
-string | the path where the file is stored |
-| `content`  
-string | the source code (plain text) |
-| `rawContent`  
-\[\]byte | the source code (binary) |
-| `contentRef`  
-string | the confimap reference holding the source content |
-| `contentKey`  
-string | the confimap key holding the source content |
-| `contentType`  
-string | the content type (typically text or binary) |
-| `compression`  
-bool | if the content is compressed (base64 encrypted) |
+| `name` string | the name of the specification |
+| `path` string | the path where the file is stored |
+| `content` string | the source code (plain text) |
+| `rawContent` \[\]byte | the source code (binary) |
+| `contentRef` string | the confimap reference holding the source content |
+| `contentKey` string | the confimap key holding the source content |
+| `contentType` string | the content type (typically text or binary) |
+| `compression` bool | if the content is compressed (base64 encrypted) |
 
 ### DataTypeReference
 
@@ -62,10 +49,8 @@ DataTypeReference references to the specification of a data type by its scheme a
  
 | Field | Description |
 | --- | --- |
-| `scheme`  
-string | the data type component scheme |
-| `format`  
-string | the data type format name |
+| `scheme` string | the data type component scheme |
+| `format` string | the data type format name |
 
 ### DataTypeSpec
 
@@ -79,20 +64,13 @@ DataTypeSpec represents the specification for a data type.
  
 | Field | Description |
 | --- | --- |
-| `scheme`  
-string | the data type component scheme |
-| `format`  
-string | the data type format name |
-| `description`  
-string | optional description |
-| `mediaType`  
-string | media type as expected for HTTP media types (ie, application/json) |
-| `dependencies`  
-\[\]string | the list of Camel or Maven dependencies required by the data type |
-| `headers`  
-**[map\[string\]github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.HeaderSpec](#_camel_apache_org_v1_HeaderSpec)** | one to many header specifications |
-| `schema`  
-**[JSONSchemaProps](#_camel_apache_org_v1_JSONSchemaProps)** | the expected schema for the data type |
+| `scheme` string | the data type component scheme |
+| `format` string | the data type format name |
+| `description` string | optional description |
+| `mediaType` string | media type as expected for HTTP media types (ie, application/json) |
+| `dependencies` \[\]string | the list of Camel or Maven dependencies required by the data type |
+| `headers` **[map\[string\]github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.HeaderSpec](#_camel_apache_org_v1_HeaderSpec)** | one to many header specifications |
+| `schema` **[JSONSchemaProps](#_camel_apache_org_v1_JSONSchemaProps)** | the expected schema for the data type |
 
 ### DataTypesSpec
 
@@ -106,12 +84,9 @@ DataTypesSpec represents the specification for a set of data types.
  
 | Field | Description |
 | --- | --- |
-| `default`  
-string | the default data type for this Kamelet |
-| `types`  
-**[map\[string\]github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.DataTypeSpec](#_camel_apache_org_v1_DataTypeSpec)** | one to many data type specifications |
-| `headers`  
-**[map\[string\]github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.HeaderSpec](#_camel_apache_org_v1_HeaderSpec)** | one to many header specifications |
+| `default` string | the default data type for this Kamelet |
+| `types` **[map\[string\]github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.DataTypeSpec](#_camel_apache_org_v1_DataTypeSpec)** | one to many data type specifications |
+| `headers` **[map\[string\]github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.HeaderSpec](#_camel_apache_org_v1_HeaderSpec)** | one to many header specifications |
 
 ### EventTypeSpec
 
@@ -125,10 +100,8 @@ EventTypeSpec represents a specification for an event type. Deprecated: In favor
  
 | Field | Description |
 | --- | --- |
-| `mediaType`  
-string | media type as expected for HTTP media types (ie, application/json) |
-| `schema`  
-**[JSONSchemaProps](#_camel_apache_org_v1_JSONSchemaProps)** | the expected schema for the event |
+| `mediaType` string | media type as expected for HTTP media types (ie, application/json) |
+| `schema` **[JSONSchemaProps](#_camel_apache_org_v1_JSONSchemaProps)** | the expected schema for the event |
 
 ### ExternalDocumentation
 
@@ -142,11 +115,9 @@ ExternalDocumentation allows referencing an external resource for extended docum
  
 | Field | Description |
 | --- | --- |
-| `description`  
-string | 
+| `description` string | 
  |
-| `url`  
-string | 
+| `url` string | 
 
  |
 
@@ -164,23 +135,18 @@ HeaderSpec represents the specification for a header used in the Kamelet.
  
 | Field | Description |
 | --- | --- |
-| `type`  
-string | 
+| `type` string | 
  |
-| `title`  
-string | 
+| `title` string | 
 
  |
-| `description`  
-string | 
+| `description` string | 
 
  |
-| `required`  
-bool | 
+| `required` bool | 
 
  |
-| `default`  
-string | 
+| `default` string | 
 
  |
 
@@ -198,8 +164,7 @@ JSON represents any valid JSON value. These types are supported: bool, int64, fl
  
 | Field | Description |
 | --- | --- |
-| `RawMessage`  
-**[RawMessage](#_camel_apache_org_v1_RawMessage)** | (Members of `RawMessage` are embedded into this type.) |
+| `RawMessage` **[RawMessage](#_camel_apache_org_v1_RawMessage)** | (Members of `RawMessage` are embedded into this type.) |
 
 ### JSONSchemaProp
 
@@ -211,23 +176,18 @@ JSON represents any valid JSON value. These types are supported: bool, int64, fl
  
 | Field | Description |
 | --- | --- |
-| `id`  
-string | 
+| `id` string | 
  |
-| `deprecated`  
-bool | 
+| `deprecated` bool | 
 
  |
-| `description`  
-string | 
+| `description` string | 
 
  |
-| `type`  
-string | 
+| `type` string | 
 
  |
-| `format`  
-string | 
+| `format` string | 
 
 format is an OpenAPI v3 format string. Unknown formats are ignored. The following formats are validated:
 
@@ -285,78 +245,59 @@ format is an OpenAPI v3 format string. Unknown formats are ignored. The followin
 
 
  |
-| `title`  
-string | 
+| `title` string | 
 
  |
-| `default`  
-**[JSON](#_camel_apache_org_v1_JSON)** | default is a default value for undefined object fields. |
-| `maximum`  
-encoding/json.Number | 
+| `default` **[JSON](#_camel_apache_org_v1_JSON)** | default is a default value for undefined object fields. |
+| `maximum` encoding/json.Number | 
 
  |
-| `exclusiveMaximum`  
-bool | 
+| `exclusiveMaximum` bool | 
 
  |
-| `minimum`  
-encoding/json.Number | 
+| `minimum` encoding/json.Number | 
 
  |
-| `exclusiveMinimum`  
-bool | 
+| `exclusiveMinimum` bool | 
 
  |
-| `maxLength`  
-int64 | 
+| `maxLength` int64 | 
 
  |
-| `minLength`  
-int64 | 
+| `minLength` int64 | 
 
  |
-| `pattern`  
-string | 
+| `pattern` string | 
 
  |
-| `maxItems`  
-int64 | 
+| `maxItems` int64 | 
 
  |
-| `minItems`  
-int64 | 
+| `minItems` int64 | 
 
  |
-| `uniqueItems`  
-bool | 
+| `uniqueItems` bool | 
 
  |
-| `maxProperties`  
-int64 | 
+| `maxProperties` int64 | 
 
  |
-| `minProperties`  
-int64 | 
+| `minProperties` int64 | 
 
  |
-| `multipleOf`  
-encoding/json.Number | 
+| `multipleOf` encoding/json.Number | 
 
  |
-| `enum`  
-**[\[\]JSON](#_camel_apache_org_v1_JSON)** | 
+| `enum` **[\[\]JSON](#_camel_apache_org_v1_JSON)** | 
 
  |
-| `example`  
-**[JSON](#_camel_apache_org_v1_JSON)** | 
+| `example` **[JSON](#_camel_apache_org_v1_JSON)** | 
 
  |
-| `nullable`  
-bool | 
+| `nullable` bool | 
 
  |
-| `x-descriptors`  
-\[\]string | XDescriptors is a list of extended properties that trigger a custom behavior in external systems |
+| `x-descriptors` \[\]string | XDescriptors is a list of extended properties that trigger a custom behavior in external systems |
 
 ### JSONSchemaProps
 
@@ -374,39 +315,30 @@ JSONSchemaProps is a JSON-Schema following Specification Draft 4 ([http://json-s
  
 | Field | Description |
 | --- | --- |
-| `id`  
-string | 
+| `id` string | 
  |
-| `description`  
-string | 
+| `description` string | 
 
  |
-| `title`  
-string | 
+| `title` string | 
 
  |
-| `properties`  
-**[map\[string\]github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.JSONSchemaProp](#_camel_apache_org_v1_JSONSchemaProp)** | 
+| `properties` **[map\[string\]github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.JSONSchemaProp](#_camel_apache_org_v1_JSONSchemaProp)** | 
 
  |
-| `required`  
-\[\]string | 
+| `required` \[\]string | 
 
  |
-| `example`  
-**[JSON](#_camel_apache_org_v1_JSON)** | 
+| `example` **[JSON](#_camel_apache_org_v1_JSON)** | 
 
  |
-| `externalDocs`  
-**[ExternalDocumentation](#_camel_apache_org_v1_ExternalDocumentation)** | 
+| `externalDocs` **[ExternalDocumentation](#_camel_apache_org_v1_ExternalDocumentation)** | 
 
  |
-| `$schema`  
-**[JSONSchemaURL](#_camel_apache_org_v1_JSONSchemaURL)** | 
+| `$schema` **[JSONSchemaURL](#_camel_apache_org_v1_JSONSchemaURL)** | 
 
  |
-| `type`  
-string | 
+| `type` string | 
 
  |
 
@@ -431,18 +363,12 @@ KameletCondition describes the state of a resource at a certain point.
  
 | Field | Description |
 | --- | --- |
-| `type`  
-**[KameletConditionType](#_camel_apache_org_v1_KameletConditionType)** | Type of kamelet condition. |
-| `status`  
-**[https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex) .PackageSegments -2}}\[Kubernetes core/v1.ConditionStatus\]** | Status of the condition, one of True, False, Unknown. |
-| `lastUpdateTime`  
-**[https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex) .PackageSegments -2}}\[Kubernetes meta/v1.Time\]** | The last time this condition was updated. |
-| `lastTransitionTime`  
-**[https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex) .PackageSegments -2}}\[Kubernetes meta/v1.Time\]** | Last time the condition transitioned from one status to another. |
-| `reason`  
-string | The reason for the condition’s last transition. |
-| `message`  
-string | A human-readable message indicating details about the transition. |
+| `type` **[KameletConditionType](#_camel_apache_org_v1_KameletConditionType)** | Type of kamelet condition. |
+| `status` **[https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex) .PackageSegments -2}}\[Kubernetes core/v1.ConditionStatus\]** | Status of the condition, one of True, False, Unknown. |
+| `lastUpdateTime` **[https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex) .PackageSegments -2}}\[Kubernetes meta/v1.Time\]** | The last time this condition was updated. |
+| `lastTransitionTime` **[https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.dex) .PackageSegments -2}}\[Kubernetes meta/v1.Time\]** | Last time the condition transitioned from one status to another. |
+| `reason` string | The reason for the condition’s last transition. |
+| `message` string | A human-readable message indicating details about the transition. |
 
 ### KameletConditionType(`string` alias)
 
@@ -474,10 +400,8 @@ KameletProperty specify the behavior of a property in a Kamelet.
  
 | Field | Description |
 | --- | --- |
-| `name`  
-string | the name of the property |
-| `default`  
-string | the default value of the property (if any) |
+| `name` string | the name of the property |
+| `default` string | the default value of the property (if any) |
 
 ### KameletSpec
 
@@ -491,10 +415,8 @@ KameletSpec specifies the configuration required to execute a Kamelet.
  
 | Field | Description |
 | --- | --- |
-| `KameletSpecBase`  
-**[KameletSpecBase](#_camel_apache_org_v1_KameletSpecBase)** | (Members of `KameletSpecBase` are embedded into this type.) |
-| `versions`  
-**[map\[string\]github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.KameletSpecBase](#_camel_apache_org_v1_KameletSpecBase)** | the optional versions available for this Kamelet. This field may not be taken in account by Camel core and is meant to support any user defined versioning model on cluster only. If the user wants to use any given version, she must materialize a file with the given version spec as the `main` Kamelet spec on the runtime. |
+| `KameletSpecBase` **[KameletSpecBase](#_camel_apache_org_v1_KameletSpecBase)** | (Members of `KameletSpecBase` are embedded into this type.) |
+| `versions` **[map\[string\]github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.KameletSpecBase](#_camel_apache_org_v1_KameletSpecBase)** | the optional versions available for this Kamelet. This field may not be taken in account by Camel core and is meant to support any user defined versioning model on cluster only. If the user wants to use any given version, she must materialize a file with the given version spec as the `main` Kamelet spec on the runtime. |
 
 ### KameletSpecBase
 
@@ -508,18 +430,12 @@ KameletSpecBase specifies the base configuration of a Kamelet.
  
 | Field | Description |
 | --- | --- |
-| `definition`  
-**[JSONSchemaProps](#_camel_apache_org_v1_JSONSchemaProps)** | defines the formal configuration of the Kamelet |
-| `sources`  
-**[\[\]SourceSpec](#_camel_apache_org_v1_SourceSpec)** | sources in any Camel DSL supported |
-| `template`  
-**[Template](#_camel_apache_org_v1_Template)** | the main source in YAML DSL |
-| `types`  
-**[map\[github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.TypeSlot\]github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.EventTypeSpec](#_camel_apache_org_v1_EventTypeSpec)** | data specification types for the events consumed/produced by the Kamelet Deprecated: In favor of using DataTypes |
-| `dataTypes`  
-**[map\[github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.TypeSlot\]github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.DataTypesSpec](#_camel_apache_org_v1_DataTypesSpec)** | data specification types for the events consumed/produced by the Kamelet |
-| `dependencies`  
-\[\]string | Camel dependencies needed by the Kamelet |
+| `definition` **[JSONSchemaProps](#_camel_apache_org_v1_JSONSchemaProps)** | defines the formal configuration of the Kamelet |
+| `sources` **[\[\]SourceSpec](#_camel_apache_org_v1_SourceSpec)** | sources in any Camel DSL supported |
+| `template` **[Template](#_camel_apache_org_v1_Template)** | the main source in YAML DSL |
+| `types` **[map\[github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.TypeSlot\]github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.EventTypeSpec](#_camel_apache_org_v1_EventTypeSpec)** | data specification types for the events consumed/produced by the Kamelet Deprecated: In favor of using DataTypes |
+| `dataTypes` **[map\[github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.TypeSlot\]github.com/apache/camel-kamelets/crds/pkg/apis/camel/v1.DataTypesSpec](#_camel_apache_org_v1_DataTypesSpec)** | data specification types for the events consumed/produced by the Kamelet |
+| `dependencies` \[\]string | Camel dependencies needed by the Kamelet |
 
 ### KameletStatus
 
@@ -533,14 +449,10 @@ KameletStatus defines the observed state of Kamelet.
  
 | Field | Description |
 | --- | --- |
-| `observedGeneration`  
-int64 | ObservedGeneration is the most recent generation observed for this Kamelet. |
-| `phase`  
-**[KameletPhase](#_camel_apache_org_v1_KameletPhase)** | Phase —  |
-| `conditions`  
-**[\[\]KameletCondition](#_camel_apache_org_v1_KameletCondition)** | Conditions —  |
-| `properties`  
-**[\[\]KameletProperty](#_camel_apache_org_v1_KameletProperty)** | Properties —  |
+| `observedGeneration` int64 | ObservedGeneration is the most recent generation observed for this Kamelet. |
+| `phase` **[KameletPhase](#_camel_apache_org_v1_KameletPhase)** | Phase —  |
+| `conditions` **[\[\]KameletCondition](#_camel_apache_org_v1_KameletCondition)** | Conditions —  |
+| `properties` **[\[\]KameletProperty](#_camel_apache_org_v1_KameletProperty)** | Properties —  |
 
 ### Language(`string` alias)
 
@@ -578,23 +490,16 @@ SourceSpec defines the configuration for one or more routes to be executed in a 
  
 | Field | Description |
 | --- | --- |
-| `DataSpec`  
-**[DataSpec](#_camel_apache_org_v1_DataSpec)** | (Members of `DataSpec` are embedded into this type.)
+| `DataSpec` **[DataSpec](#_camel_apache_org_v1_DataSpec)** | (Members of `DataSpec` are embedded into this type.)
 contains configuration related to the source code
 
  |
-| `language`  
-**[Language](#_camel_apache_org_v1_Language)** | specify which is the language (Camel DSL) used to interpret this source code |
-| `loader`  
-string | Loader is an optional id of the org.apache.camel.k.RoutesLoader that will interpret this source at runtime |
-| `interceptors`  
-\[\]string | Interceptors are optional identifiers the org.apache.camel.k.RoutesLoader uses to pre/post process sources |
-| `type`  
-**[SourceType](#_camel_apache_org_v1_SourceType)** | Type defines the kind of source described by this object |
-| `property-names`  
-\[\]string | List of property names defined in the source (e.g. if type is "template") |
-| `from-kamelet`  
-bool | True if the spec is generated from a Kamelet |
+| `language` **[Language](#_camel_apache_org_v1_Language)** | specify which is the language (Camel DSL) used to interpret this source code |
+| `loader` string | Loader is an optional id of the org.apache.camel.k.RoutesLoader that will interpret this source at runtime |
+| `interceptors` \[\]string | Interceptors are optional identifiers the org.apache.camel.k.RoutesLoader uses to pre/post process sources |
+| `type` **[SourceType](#_camel_apache_org_v1_SourceType)** | Type defines the kind of source described by this object |
+| `property-names` \[\]string | List of property names defined in the source (e.g. if type is "template") |
+| `from-kamelet` bool | True if the spec is generated from a Kamelet |
 
 ### SourceType(`string` alias)
 
@@ -617,8 +522,7 @@ Template is an unstructured object representing a Kamelet template in YAML/JSON 
  
 | Field | Description |
 | --- | --- |
-| `RawMessage`  
-**[RawMessage](#_camel_apache_org_v1_RawMessage)** | (Members of `RawMessage` are embedded into this type.)
+| `RawMessage` **[RawMessage](#_camel_apache_org_v1_RawMessage)** | (Members of `RawMessage` are embedded into this type.)
 an unstructured raw message
 
  |

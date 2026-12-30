@@ -198,7 +198,9 @@ Enum values:
 
 The Azure ServiceBus endpoint is configured using URI syntax:
 
+```
 azure-servicebus:topicOrQueueName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -515,18 +517,15 @@ from("direct:start")
 -   `receiveMessages`
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-servicebus:test//?connectionString=test")
   .log("${body}")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -535,6 +534,8 @@ from("azure-servicebus:test//?connectionString=test")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -549,18 +550,15 @@ from("azure-servicebus:test//?connectionString=test")
             uri: mock:result
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-servicebus:test//?connectionString=test&sessionEnabled=true")
   .log("${body}")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -569,6 +567,8 @@ from("azure-servicebus:test//?connectionString=test&sessionEnabled=true")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

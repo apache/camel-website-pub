@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The URI syntax of the endpoint is:
 
+```
 iec60870-server:host:port/00-01-02-03-04
+```
 
 The information object address is encoded in the path in the syntax above. Please note that always the full, 5-octet address format is being used. Unused octets have to be filled with zero.
 
@@ -89,7 +91,9 @@ The IEC 60870 Server component supports the following options which are listed b
 
 The IEC 60870 Server endpoint is configured using URI syntax:
 
+```
 iec60870-server:uriPath
+```
 
 With the following _path_ and _query_ parameters:
 

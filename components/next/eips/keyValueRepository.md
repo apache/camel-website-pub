@@ -41,10 +41,7 @@ Each backend is registered as a named bean in the Camel registry and then refere
 
 Provided by `camel-support` (always on the classpath). No extra dependencies.
 
--   Java DSL
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import org.apache.camel.support.MemoryKeyValueRepository;
@@ -54,6 +51,8 @@ public KeyValueRepository myMemoryKvr() {
     return new MemoryKeyValueRepository();
 }
 ```
+
+**YAML DSL**
 
 ```yaml
 - beans:
@@ -77,10 +76,7 @@ Optional property:
 -   `maximumSize` — maximum number of entries before eviction (default: unbounded).
     
 
--   Java DSL
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import org.apache.camel.component.caffeine.processor.CaffeineKeyValueRepository;
@@ -92,6 +88,8 @@ public KeyValueRepository caffeineKvr() {
     return kvr;
 }
 ```
+
+**YAML DSL**
 
 ```yaml
 - beans:
@@ -122,10 +120,7 @@ Optional property:
 -   `cacheName` — name of the cache in the `CacheManager` (default: `EhcacheKeyValueRepository`). The cache must exist, with `String` keys and `String` values, whatever the type of the values you store.
     
 
--   Java DSL
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import org.apache.camel.component.ehcache.processor.EhcacheKeyValueRepository;
@@ -152,6 +147,8 @@ public KeyValueRepository ehcacheKvr(CacheManager ehcacheManager) {
     return kvr;
 }
 ```
+
+**YAML DSL**
 
 ```yaml
 - beans:
@@ -183,10 +180,7 @@ Optional property:
 -   `configuration` — a `org.apache.camel.component.jcache.JCacheConfiguration` with the `cacheName`, the `cachingProvider` and how to create the cache.
     
 
--   Java DSL
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import org.apache.camel.component.jcache.JCacheConfiguration;
@@ -202,6 +196,8 @@ public KeyValueRepository jcacheKvr() {
     return kvr;
 }
 ```
+
+**YAML DSL**
 
 ```yaml
 - beans:
@@ -231,10 +227,7 @@ Optional properties:
 -   `mapName` — name of the distributed `IMap` (default: `HazelcastKeyValueRepository`).
     
 
--   Java DSL
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import org.apache.camel.component.hazelcast.HazelcastKeyValueRepository;
@@ -259,6 +252,8 @@ public KeyValueRepository hazelcastKvr(HazelcastInstance hazelcastInstance) {
     return kvr;
 }
 ```
+
+**YAML DSL**
 
 ```yaml
 - beans:
@@ -292,12 +287,7 @@ Optional properties:
 -   `redisson` — a pre-configured `RedissonClient` bean (alternative to `endpoint`).
     
 
--   Java DSL
-    
--   With a custom `RedissonClient`
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import org.apache.camel.component.redis.RedisKeyValueRepository;
@@ -310,6 +300,8 @@ public KeyValueRepository redisKvr() {
     return kvr;
 }
 ```
+
+**With a custom `RedissonClient`**
 
 ```java
 import org.redisson.Redisson;
@@ -333,6 +325,8 @@ public KeyValueRepository redisKvr(RedissonClient redissonClient) {
     return kvr;
 }
 ```
+
+**YAML DSL**
 
 ```yaml
 - beans:
@@ -366,10 +360,7 @@ Optional properties:
 -   `cacheContainer` — a pre-built `RemoteCacheManager` bean (takes priority over `configuration`).
     
 
--   Java DSL
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import org.apache.camel.component.infinispan.remote.InfinispanRemoteKeyValueRepository;
@@ -394,6 +385,8 @@ public KeyValueRepository infinispanKvr(RemoteCacheManager infinispanManager) {
     return kvr;
 }
 ```
+
+**YAML DSL**
 
 ```yaml
 - beans:
@@ -441,10 +434,7 @@ CREATE TABLE CAMEL_KEYVALUE (
 
 On a database that does not accept this statement, create the table yourself before the repository starts. PostgreSQL has no `BLOB` type (use `BYTEA`), and neither has SQL Server (use `VARBINARY(MAX)`). On MySQL and MariaDB a `BLOB` holds at most 64 KB per value, so use `LONGBLOB` for larger values. A custom `createString` is used only without `tableName`, as `tableName` derives all statements from the default ones. The PostgreSQL example below therefore needs the `product_cache` table created beforehand, with `BYTEA` for `ITEM_VALUE`.
 
--   Java DSL
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import org.apache.camel.processor.keyvalue.jdbc.JdbcKeyValueRepository;
@@ -470,6 +460,8 @@ public KeyValueRepository jdbcKvr(DataSource myDataSource) {
     return kvr;
 }
 ```
+
+**YAML DSL**
 
 ```yaml
 - beans:
@@ -509,10 +501,7 @@ Optional properties:
 -   `sharedEntityManager` — whether to use the `EntityManager` of the current Spring transaction (default: `false`).
     
 
--   Java DSL
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import org.apache.camel.processor.keyvalue.jpa.JpaKeyValueRepository;
@@ -533,6 +522,8 @@ public KeyValueRepository jpaKvr(EntityManagerFactory emf) {
     return kvr;
 }
 ```
+
+**YAML DSL**
 
 ```yaml
 - beans:
@@ -574,10 +565,7 @@ Optional properties:
 -   `writeConsistencyLevel` — `ConsistencyLevel` for writes (default: `LOCAL_ONE`).
     
 
--   Java DSL
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import org.apache.camel.processor.keyvalue.cassandra.CassandraKeyValueRepository;
@@ -604,6 +592,8 @@ public KeyValueRepository cassandraKvr(CqlSession cassandraSession) {
     return kvr;
 }
 ```
+
+**YAML DSL**
 
 ```yaml
 - beans:
@@ -643,10 +633,7 @@ Optional properties:
 -   `createTtlIndex` — whether to create the TTL index when the repository starts (default: `true`). Set it to `false` when the MongoDB user may not create an index, or when the collection already has an index on `expiresAt` with other options (the repository then fails to start), and create the index yourself: `db.camel_keyvalue.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })`.
     
 
--   Java DSL
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import com.mongodb.client.MongoClient;
@@ -663,6 +650,8 @@ public KeyValueRepository mongoKvr(MongoClient mongoClient) {
     return new MongoDbKeyValueRepository(mongoClient, "myapp", "product_cache");
 }
 ```
+
+**YAML DSL**
 
 ```yaml
 - beans:
@@ -705,10 +694,7 @@ Optional properties:
 -   `groupId` — Kafka consumer group ID (default: auto-generated).
     
 
--   Java DSL
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import org.apache.camel.processor.keyvalue.kafka.KafkaKeyValueRepository;
@@ -723,6 +709,8 @@ public KeyValueRepository kafkaKvr() {
     return kvr;
 }
 ```
+
+**YAML DSL**
 
 ```yaml
 - beans:
@@ -821,12 +809,7 @@ A `KeyValueRepository` can be adapted to the specialized repository interfaces r
 
 `KeyValueIdempotentRepository` wraps any `KeyValueRepository` as a `org.apache.camel.spi.IdempotentRepository`, making it usable with [Idempotent Consumer](idempotentConsumer-eip.md).
 
--   Java DSL
-    
--   XML DSL
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import org.apache.camel.support.KeyValueIdempotentRepository;
@@ -855,6 +838,8 @@ from("jms:queue:orders")
     .to("direct:processOrder");
 ```
 
+**XML DSL**
+
 ```xml
 <route>
   <from uri="jms:queue:orders"/>
@@ -864,6 +849,8 @@ from("jms:queue:orders")
   </idempotentConsumer>
 </route>
 ```
+
+**YAML DSL**
 
 ```yaml
 - from:
@@ -880,12 +867,7 @@ from("jms:queue:orders")
 
 `KeyValueAggregationRepository` wraps any `KeyValueRepository` as a `org.apache.camel.spi.AggregationRepository`, making it usable with [Aggregator](aggregate-eip.md).
 
--   Java DSL
-    
--   XML DSL
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import org.apache.camel.support.KeyValueAggregationRepository;
@@ -914,6 +896,8 @@ from("direct:start")
     .to("direct:process");
 ```
 
+**XML DSL**
+
 ```xml
 <route>
   <from uri="direct:start"/>
@@ -927,6 +911,8 @@ from("direct:start")
   </aggregate>
 </route>
 ```
+
+**YAML DSL**
 
 ```yaml
 - from:

@@ -21,12 +21,7 @@ The name tells the kind: `aws-s3-source`, `kafka-sink`, `extract-field-action`. 
 
 This route reads a JSON order from `timer-source` every 5 seconds, keeps only the customer with `extract-field-action`, and logs it with `log-sink`. The options of each Kamelet are its endpoint parameters:
 
--   YAML
-    
--   Java
-    
--   XML
-    
+**YAML**
 
 orders.camel.yaml
 
@@ -50,6 +45,8 @@ orders.camel.yaml
               showHeaders: false
 ```
 
+**Java**
+
 Orders.java
 
 ```java
@@ -63,6 +60,8 @@ public class Orders extends RouteBuilder {
     }
 }
 ```
+
+**XML**
 
 orders.camel.xml
 

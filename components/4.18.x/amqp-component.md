@@ -429,7 +429,9 @@ Enum values:
 
 The AMQP endpoint is configured using URI syntax:
 
+```
 amqp:destinationType:destinationName
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -84,7 +84,9 @@ The Avro RPC component supports the following options which are listed below.
 
 The Avro RPC endpoint is configured using URI syntax:
 
+```
 avro:transport:host:port/messageName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -214,14 +216,18 @@ _Note: Existing classes can be used only for RPC (see below), not in data format
 
 As mentioned above, Avro also provides RPC support over multiple transports such as http and netty. Camel provides consumers and producers for these two transports.
 
-avro:\[transport\]:\[host\]:\[port\]\[?options\]
+```
+avro:[transport]:[host]:[port][?options]
+```
 
 The supported transport values are currently http or netty.
 
 > **Note**
 > You can specify the message name right in the URI:
 >
-> avro:\[transport\]:\[host\]:\[port\]\[/messageName\]\[?options\]
+> ```
+> avro:[transport]:[host]:[port][/messageName][?options]
+> ```
 
 For consumers, this allows you to have multiple routes attached to the same socket. Dispatching to the correct route will be done by the avro component automatically. Route with no messageName specified (if any) will be used as default.
 
@@ -235,18 +241,15 @@ In a similar manner when using camel avro consumers for avro ipc, the request pa
 
 An example of using camel avro producers via http:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("avro:http:localhost:{{avroport}}?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol")
     .to("log:avro");
 ```
+
+**XML**
 
 ```xml
         <route>
@@ -255,6 +258,8 @@ from("direct:start")
             <to uri="log:avro"/>
         </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -273,18 +278,15 @@ In the example above you need to fill `CamelAvroMessageName` header.
 
 You can use the following syntax to call constant messages:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("avro:http:localhost:{{avroport}}/put?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol")
     .to("log:avro");
 ```
+
+**XML**
 
 ```xml
         <route>
@@ -293,6 +295,8 @@ from("direct:start")
             <to uri="log:avro"/>
         </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -309,12 +313,7 @@ from("direct:start")
 
 An example of consuming messages using camel avro consumers via netty:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("avro:netty:localhost:{{avroport}}?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol")
@@ -324,6 +323,8 @@ from("avro:netty:localhost:{{avroport}}?protocolClassName=org.apache.camel.avro.
         .when().el("${in.headers.CamelAvroMessageName == 'get'}")
             .process("getProcessor");
 ```
+
+**XML**
 
 ```xml
         <route>
@@ -340,6 +341,8 @@ from("avro:netty:localhost:{{avroport}}?protocolClassName=org.apache.camel.avro.
             </choice>
         </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -362,12 +365,7 @@ from("avro:netty:localhost:{{avroport}}?protocolClassName=org.apache.camel.avro.
 
 You can set up two distinct routes to perform the same task:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("avro:netty:localhost:{{avroport}}/put?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol")
@@ -376,6 +374,8 @@ from("avro:netty:localhost:{{avroport}}/put?protocolClassName=org.apache.camel.a
 from("avro:netty:localhost:{{avroport}}/get?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol&singleParameter=true")
     .process("getProcessor");
 ```
+
+**XML**
 
 ```xml
         <route>
@@ -387,6 +387,8 @@ from("avro:netty:localhost:{{avroport}}/get?protocolClassName=org.apache.camel.a
             <process ref="getProcessor"/>
         </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

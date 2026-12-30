@@ -67,7 +67,9 @@ The Kubernetes Deployments component supports 4 options, which are listed below.
 
 The Kubernetes Deployments endpoint is configured using URI syntax:
 
+```
 kubernetes-deployments:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -206,18 +206,15 @@ Spring XML
 
 A namespace prefix defined as part of the `camelContext` definition can be re-used in context within the data format `secureTag` attribute of the `xmlSecurity` element.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .marshal().xmlSecurity("//cheese:cheesesites/italy", true)
     .to("...");
 ```
+
+**XML**
 
 ```xml
 <camelContext id="springXmlSecurityDataFormatTestCamelContext"
@@ -231,6 +228,8 @@ from("direct:start")
             </marshal>
             ...
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -247,12 +246,7 @@ from("direct:start")
 
 Spring XML Sender
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -260,6 +254,8 @@ from("direct:start")
             "recipient", XMLCipher.AES_128_CBC, XMLCipher.RSA_v1dot5, trustStoreParams)
     .to("...");
 ```
+
+**XML**
 
 ```xml
 <!--  trust store configuration -->
@@ -281,6 +277,8 @@ from("direct:start")
             ...
 ```
 
+**YAML**
+
 ```yaml
 - route:
     from:
@@ -298,12 +296,7 @@ from("direct:start")
 
 Spring XML Recipient
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:encrypted")
@@ -311,6 +304,8 @@ from("direct:encrypted")
             "recipient", XMLCipher.AES_128_CBC, XMLCipher.RSA_v1dot5, keyStoreParams)
     .to("...");
 ```
+
+**XML**
 
 ```xml
 <!--  key store configuration -->
@@ -332,6 +327,8 @@ from("direct:encrypted")
             </unmarshal>
             ...
 ```
+
+**YAML**
 
 ```yaml
 - route:

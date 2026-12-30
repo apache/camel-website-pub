@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The GoogleMail Component uses the following URI format:
 
-google-mail://endpoint-prefix/endpoint?\[options\]
+```
+google-mail://endpoint-prefix/endpoint?[options]
+```
 
 > **Note**
 > This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details. The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` of the Google API are never set on the request from options or headers: the client always calls the API with the credential of the endpoint.
@@ -54,12 +56,7 @@ Both system labels (INBOX, UNREAD, STARRED, SPAM, TRASH, IMPORTANT, etc.) and cu
 
 The `messages/modify` method takes the `ModifyMessageRequest` from the body with `inBody=modifyMessageRequest`, and the id of the message from the `CamelGoogleMailId` header, which `google-mail-stream` sets.
 
--   Java
-    
--   YAML
-    
--   XML
-    
+**Java**
 
 ```java
 from("google-mail-stream:0")
@@ -68,6 +65,8 @@ from("google-mail-stream:0")
     .transformDataType(new DataType("google-mail:update-message-labels"))
     .to("google-mail:messages/modify?userId=me&inBody=modifyMessageRequest");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -88,6 +87,8 @@ from("google-mail-stream:0")
               userId: me
               inBody: modifyMessageRequest
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -143,12 +144,7 @@ The transformer:
 
 ### Examples
 
--   Java
-    
--   YAML
-    
--   XML
-    
+**Java**
 
 ```java
 // Create a draft reply from a received message
@@ -166,6 +162,8 @@ from("direct:newDraft")
     .transformDataType(new DataType("google-mail:draft"))
     .to("google-mail:drafts/create?userId=me&inBody=content");
 ```
+
+**YAML**
 
 ```yaml
 # Create a draft reply from a received message
@@ -207,6 +205,8 @@ from("direct:newDraft")
               userId: me
               inBody: content
 ```
+
+**XML**
 
 ```xml
 <!-- Create a draft reply from a received message -->
@@ -253,7 +253,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Google Mail endpoint is configured using URI syntax:
 
+```
 google-mail:apiName/methodName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -459,7 +461,9 @@ All 13 component options
 
 The Google Mail endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
+```
 google-mail:apiName/methodName
+```
 
 There are 7 API names as listed in the table below:
 

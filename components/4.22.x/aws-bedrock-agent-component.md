@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws-bedrock-agent-runtime://label\[?options\]
+```
+aws-bedrock-agent-runtime://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -175,7 +177,9 @@ Enum values:
 
 The AWS Bedrock Agent endpoint is configured using URI syntax:
 
+```
 aws-bedrock-agent:label
+```
 
 With the following _path_ and _query_ parameters:
 

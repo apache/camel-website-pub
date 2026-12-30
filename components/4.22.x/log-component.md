@@ -17,7 +17,9 @@ Camel uses [SLF4J](http://www.slf4j.org/), which allows you to configure logging
 
 ## URI format
 
-log:loggingCategory\[?options\]
+```
+log:loggingCategory[?options]
+```
 
 Where **loggingCategory** is the name of the logging category to use. You can append query options to the URI in the following format, `?option=value&option=value&…​`
 
@@ -28,7 +30,9 @@ Where **loggingCategory** is the name of the logging category to use. You can ap
 
 For example, a log endpoint typically specifies the logging level using the `level` option, as follows:
 
+```
 log:org.apache.camel.example?level=DEBUG
+```
 
 The default logger logs every exchange (_regular logging_). But Camel also ships with the `Throughput` logger, which is used whenever the `groupSize` option is specified.
 
@@ -96,7 +100,9 @@ The Log Data component supports the following options which are listed below.
 
 The Log Data endpoint is configured using URI syntax:
 
+```
 log:loggerName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -191,18 +197,15 @@ Enum values:
 
 In the route below we log the incoming orders at `DEBUG` level before the order is processed:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:orders")
     .to("log:com.mycompany.order?level=DEBUG")
     .to("bean:processOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -211,6 +214,8 @@ from("activemq:orders")
   <to uri="bean:processOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -229,17 +234,14 @@ from("activemq:orders")
 
 In the route below we log the incoming orders at `INFO` level before the order is processed.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:orders").
     to("log:com.mycompany.order?showAll=true&multiline=true").to("bean:processOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -248,6 +250,8 @@ from("activemq:orders").
   <to uri="bean:processOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -267,17 +271,14 @@ from("activemq:orders").
 
 In the route below we log the throughput of the incoming orders at `DEBUG` level grouped by 10 messages.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:orders").
     to("log:com.mycompany.order?level=DEBUG&groupSize=10").to("bean:processOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -286,6 +287,8 @@ from("activemq:orders").
   <to uri="bean:processOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -305,17 +308,14 @@ from("activemq:orders").
 
 This route will result in message stats logged every 10s, with an initial 60s delay, and stats should be displayed even if there isn’t any message traffic.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:orders").
     to("log:com.mycompany.order?level=DEBUG&groupInterval=10000&groupDelay=60000&groupActiveOnly=false").to("bean:processOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -324,6 +324,8 @@ from("activemq:orders").
   <to uri="bean:processOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -343,7 +345,9 @@ from("activemq:orders").
 
 The following will be logged:
 
+```
 "Received: 1000 new messages, with total 2000 so far. Last group took: 10000 millis which is: 100 messages per second. average: 100"
+```
 
 ### Masking sensitive information like password
 
@@ -367,16 +371,13 @@ _XML-only: enabling log masking on \`CamelContext\`_
 
 You can also turn it on|off at endpoint level. To enable mask in Java DSL at endpoint level, add logMask=true option in the URI for the log endpoint:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").to("log:foo?logMask=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -384,6 +385,8 @@ from("direct:start").to("log:foo?logMask=true");
   <to uri="log:foo?logMask=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -402,10 +405,12 @@ from("direct:start").to("log:foo?logMask=true");
 
 With the options outlined in the [#Formatting](#) section, you can control much of the output of the logger. However, log lines will always follow this structure:
 
-Exchange\[Id:ID-machine-local-50656-1234567901234-1-2, ExchangePattern:InOut,
+```
+Exchange[Id:ID-machine-local-50656-1234567901234-1-2, ExchangePattern:InOut,
 Properties:{CamelToEndpoint=log://org.apache.camel.component.log.TEST?showAll=true,
 CamelCreatedTimestamp=Thu Mar 28 00:00:00 WET 2013},
-Headers:{breadcrumbId=ID-machine-local-50656-1234567901234-1-1}, BodyType:String, Body:Hello World, Out: null\]
+Headers:{breadcrumbId=ID-machine-local-50656-1234567901234-1-1}, BodyType:String, Body:Hello World, Out: null]
+```
 
 This format is unsuitable in some cases, perhaps because you need to…​
 

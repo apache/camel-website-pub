@@ -62,7 +62,9 @@ When migrating from Red Hat product sources (Fuse, Red Hat Build of Apache Camel
 
 ## Run the migration
 
+```
 /camel-migrate
+```
 
 `/camel-start` also routes to `/camel-migrate` when it finds a supported source. The orchestrator then:
 
@@ -90,14 +92,16 @@ A **direct mode**, selected with `/camel-migrate --direct` or when the request n
 
 The agent scans the selected source boundary to identify the platform and the supported artifacts:
 
+```
 Detecting source platform...
 Found: MuleSoft Mule 4.x
 
 Discovered:
-  - 12 Mule flows (\*.xml)
-  - 8 DataWeave transformations (\*.dwl)
+  - 12 Mule flows (*.xml)
+  - 8 DataWeave transformations (*.dwl)
   - 3 connector configurations
   - 2 API specifications (RAML)
+```
 
 MuleSoft discovery finds flow XML, DataWeave scripts, connector configurations and API specifications, typically under `src/main/mule/`; BizTalk discovery scans orchestrations, schemas, maps, pipelines and bindings; Camel 2.x/3.x discovery scans route definitions (XML and Java DSL), components and Spring or Blueprint configuration.
 
@@ -109,6 +113,7 @@ Migration questions arrive one at a time as `[Concern N of M]` or `[Clarificatio
 
 Bounded source scanning establishes the dependency and reachability evidence. When a current project graph exists (see [Graph intelligence](graph.md)), the agent uses it to corroborate and accelerate the analysis, including dependency order and dependency-injection-aware service wiring that route-level analysis alone would miss:
 
+```
 Dependency graph:
   customer-lookup-flow
     -> order-validation-flow
@@ -120,6 +125,7 @@ Migration order:
   2. order-validation-flow
   3. inventory-check-flow, shipping-flow
   4. fulfillment-flow
+```
 
 If the graph is missing, stale, malformed or a query fails, the migration records the limitation and continues from the sources; an empty finding under incomplete coverage is not evidence that nothing is affected.
 
@@ -149,8 +155,10 @@ The agent presents the complete package and waits for one explicit approval. Tha
 
 After the approval, `/camel-plan` creates one implementation plan from `design-spec.md` and `/camel-execute` groups its tasks into dependency waves. Each wave generates the Camel YAML routes and the Citrus integration tests; independent tasks run concurrently where the agent supports it. Spring Boot and Quarkus targets use the Maven source layout:
 
+```
   -> Generated: src/main/resources/camel/customer-lookup.camel.yaml
   -> Generated: src/test/resources/customer-lookup.camel.it.yaml
+```
 
 Camel Main generates the routes and `application.properties` at the module root; tests remain under `src/test/resources`.
 

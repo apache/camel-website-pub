@@ -37,18 +37,15 @@ The RSS component ships with an RSS dataformat that can be used to convert betwe
 
 A route using the RSS dataformat will look like this:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rss:file:src/test/data/rss20.xml?splitEntries=false&delay=1000")
     .marshal().rss()
     .to("mock:marshal");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -57,6 +54,8 @@ from("rss:file:src/test/data/rss20.xml?splitEntries=false&delay=1000")
   <to uri="mock:marshal"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -74,12 +73,7 @@ from("rss:file:src/test/data/rss20.xml?splitEntries=false&delay=1000")
 
 The purpose of this feature is to make it possible to use Camel’s built-in expressions for manipulating RSS messages. As shown below, an XPath expression can be used to filter the RSS message. In the following example, only entries with Camel in the title will get through the filter.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rss:file:src/test/data/rss20.xml?splitEntries=true&delay=100")
@@ -87,6 +81,8 @@ from("rss:file:src/test/data/rss20.xml?splitEntries=true&delay=100")
     .filter().xpath("//item/title[contains(.,'Camel')]")
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -98,6 +94,8 @@ from("rss:file:src/test/data/rss20.xml?splitEntries=true&delay=100")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

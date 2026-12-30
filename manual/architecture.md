@@ -16,12 +16,7 @@ A route has exactly one input [endpoint](endpoint.md), and 0, 1 or more output [
 
 You use Camel [DSL](dsl.md) to _code_ the [routes](routes.md). For example the route below can be coded in [Java DSL](java-dsl.md), [XML DSL](../components/4.22.x/others/java-xml-io-dsl.md), or [YAML DSL](../components/4.22.x/others/yaml-dsl.md):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 public class MyRoute extends RouteBuilder {
@@ -33,12 +28,16 @@ public class MyRoute extends RouteBuilder {
 }
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="ftp:myserver/folder"/>
     <to uri="activemq:queue:cheese"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

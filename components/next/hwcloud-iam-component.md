@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI Format
 
-hwcloud-iam:operation\[?options\]
+```
+hwcloud-iam:operation[?options]
+```
 
 ## Usage
 
@@ -63,18 +65,15 @@ from("direct:triggerRoute")
  .to("hwcloud-iam:updateUser?userId=********&region=cn-north-4&accessKey=********&secretKey=********")
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
  .setBody(constant("{\"name\":\"user\",\"description\":\"employee\",\"email\":\"user@email.com\"}"))
  .to("hwcloud-iam:updateUser?userId=********&region=cn-north-4&accessKey=********&secretKey=********")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -85,6 +84,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-iam:updateUser?userId=********&amp;region=cn-north-4&amp;accessKey=********&amp;secretKey=********"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -112,18 +113,15 @@ from("direct:triggerRoute")
  .to("hwcloud-iam:updateGroup?groupId=********&region=cn-north-4&accessKey=********&secretKey=********")
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
  .setBody(constant("{\"name\":\"group\",\"description\":\"employees\",\"domain_id\":\"1234\"}"))
  .to("hwcloud-iam:updateGroup?groupId=********&region=cn-north-4&accessKey=********&secretKey=********")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -134,6 +132,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-iam:updateGroup?groupId=********&amp;region=cn-north-4&amp;accessKey=********&amp;secretKey=********"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -174,12 +174,7 @@ Check the following code snippets:
 </bean>
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
@@ -188,6 +183,8 @@ from("direct:triggerRoute")
  .setProperty("CamelHwCloudIamGroupId", constant("your_group_id"))
  .to("hwcloud-iam:listUsers?region=cn-north-4&serviceKeys=#myServiceKeyConfig")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -204,6 +201,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-iam:listUsers?region=cn-north-4&amp;serviceKeys=#myServiceKeyConfig"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -236,7 +235,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Huawei Identity and Access Management (IAM) endpoint is configured using URI syntax:
 
+```
 hwcloud-iam:operation
+```
 
 With the following _path_ and _query_ parameters:
 

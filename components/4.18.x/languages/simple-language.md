@@ -24,12 +24,7 @@ You often use Simple together with [EIPs](../../4.22.x/eips/enterprise-integrati
 
 In the example below we want to route the message depending on whether a message header with key `foo` is equal to different values:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -41,6 +36,8 @@ from("direct:a")
         .otherwise()
             .to("direct:d");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -60,6 +57,8 @@ from("direct:a")
     </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -178,17 +177,14 @@ The core functions are powerful to give easy access to the current `Exchange` / 
 
 During routing, you can use the [LogEIP](../eips/log-eip.md) to write to the log, for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:email")
   .log("Sending welcome email to customer ${header.id} with status ${variable.level}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -196,6 +192,8 @@ from("direct:email")
     <log message="Sending welcome email to customer ${header.id} with status ${variable.level}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -1034,12 +1032,7 @@ The assigned variables from the _init block_ are stored as [Variables](../../../
 
 For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:welcome")
@@ -1057,6 +1050,8 @@ from("direct:welcome")
   .to("kafka:welcome")
   .log("Sending welcome email to customer with status ${variable.level}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1077,6 +1072,8 @@ from("direct:welcome")
     <log message="Sending welcome email to customer with status ${variable.level}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:

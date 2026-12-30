@@ -4,18 +4,15 @@
 
 Gson is a Data Format that uses the [Gson Library](https://github.com/google/gson)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .marshal().json(JsonLibrary.Gson)
     .to("mqseries:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -24,6 +21,8 @@ from("activemq:My.Queue")
   <to uri="mqseries:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

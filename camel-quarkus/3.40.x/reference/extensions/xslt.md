@@ -92,9 +92,11 @@ The extension transforms with Xalan-J rather than the XSLT implementation built 
 3.  Functions are augmented during native build phase. For example, they can be registered for reflection:
     
 
+```
 @RegisterForReflection(targets = { my.Functions.class })
 public class FunctionsConfiguration {
 }
+```
 
 > **Note**
 > The content of the XSLT source URIs is parsed and compiled into Java classes at build time. These Java classes are the only source of XSLT information at runtime. The XSLT source files may not be included in the application archive at all.

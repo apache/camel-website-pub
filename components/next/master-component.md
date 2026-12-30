@@ -10,7 +10,9 @@ This can be handy if you need to consume from some legacy back end that either d
 
 ## URI format
 
-master:namespace:endpoint\[?options\]
+```
+master:namespace:endpoint[?options]
+```
 
 Where endpoint is any Camel endpoint, you want to run in master/slave mode.
 
@@ -26,17 +28,14 @@ Once the attempts are used up, the node keeps the leadership but consumes nothin
 
 Prefix any camel endpoint with **master:someName:** where _someName_ is a logical name and is used to acquire the master lock. For instance:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("master:cheese:jms:foo")
     .to("activemq:wine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -44,6 +43,8 @@ from("master:cheese:jms:foo")
   <to uri="activemq:wine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -155,7 +156,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Master endpoint is configured using URI syntax:
 
+```
 master:namespace:delegateUri
+```
 
 With the following _path_ and _query_ parameters:
 

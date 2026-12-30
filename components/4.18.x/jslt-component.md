@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jslt:specName\[?options\]
+```
+jslt:specName[?options]
+```
 
 Where **specName** is the classpath-local URI of the specification to invoke; or the complete URL of the remote specification (e.g.: `file://folder/myfile.vm`).
 
@@ -86,7 +88,9 @@ The JSLT component supports 6 options, which are listed below.
 
 The JSLT endpoint is configured using URI syntax:
 
+```
 jslt:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

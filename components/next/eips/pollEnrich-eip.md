@@ -108,18 +108,15 @@ The timeout values are in milliseconds.
 
 For example, to read the file `data.txt` from the inbox directory, waiting up to 10 seconds for it. Without an `AggregationStrategy`, the body of the polled message becomes the message body, so here the content of the file. The message keeps its own headers and gets the headers of the polled message (such as `CamelFileName`), which win when both have the same header:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .pollEnrich("file:inbox?fileName=data.txt", 10000)
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -130,6 +127,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -151,12 +150,7 @@ Both `enrich` and `pollEnrich` supports using dynamic uris computed based on inf
 
 For example, the body is an order as a Map, and the route reads the file of its customer into the variable `customer`, so the order stays the body:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
@@ -164,6 +158,8 @@ from("direct:order")
     .timeout(5000).variableReceive("customer")
   .log("Order ${body[orderId]} for customer ${variable.customer}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -174,6 +170,8 @@ from("direct:order")
   <log message="Order ${body[orderId]} for customer ${variable.customer}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -194,18 +192,15 @@ from("direct:order")
 
 Or to `pollEnrich` from an endpoint that uses a header to indicate a SEDA queue name:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .pollEnrich().simple("seda:${header.queueName}")
   .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -216,6 +211,8 @@ from("direct:start")
   <to uri="direct:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -262,12 +259,7 @@ public class ExampleAggregationStrategy implements AggregationStrategy {
 
 You then use the `AggregationStrategy` with the `pollEnrich` in the following example, where Camel will poll a file (timeout 10 seconds). The `AggregationStrategy` is then used to merge the file with the existing `Exchange`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 AggregationStrategy aggregationStrategy = ...
@@ -276,6 +268,8 @@ from("direct:start")
   .pollEnrich("file:inbox?fileName=data.txt", 10000, aggregationStrategy)
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <bean id="myStrategy" class="com.foo.ExampleAggregationStrategy"/>
@@ -288,6 +282,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -308,12 +304,7 @@ from("direct:start")
 
 You can also use `pollEnrich` with [Rest DSL](../../../manual/rest-dsl.md) to, for example, download a file from [AWS S3](../aws2-s3-component.md) as the response of an API call.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 rest("/report")
@@ -323,6 +314,8 @@ rest("/report")
 from("direct:report")
   .pollEnrich("aws2-s3:xavier-dev?amazonS3Client=#s3client&deleteAfterRead=false&fileName=report-file.pdf", 5000);
 ```
+
+**XML**
 
 ```xml
 <rest path="/report">
@@ -338,6 +331,8 @@ from("direct:report")
     </pollEnrich>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -396,12 +391,7 @@ To read every file on a schedule, make the file consumer the input of the route,
 
 To read all the files on demand, call `pollEnrich` with a timeout in a [Loop](loop-eip.md) that runs while the body is not `null`. When no file is left, `pollEnrich` sets the body to `null` after the timeout, and the loop ends. The loop checks the body before the first call too, so the message must have a body when the loop starts:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:files?repeatCount=1")
@@ -414,6 +404,8 @@ from("timer:files?repeatCount=1")
     .end()
     .log("All files are processed");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -434,6 +426,8 @@ from("timer:files?repeatCount=1")
     <log message="All files are processed"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -473,12 +467,7 @@ from("timer:files?repeatCount=1")
 
 To move each file when it is read, poll in a route that `enrich` calls. `enrich` sends a copy of the exchange to that route, and the copy completes at the end of that route, so the file is moved there. Read the file in that route, as with `convertBodyTo`: once the file is moved, the body can no longer be read from `inbox`. This loads the file into memory, and the file is already moved when `direct:processFile` runs, so a failure there does not roll it back:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:files?repeatCount=1")
@@ -495,6 +484,8 @@ from("direct:pollOne")
     .pollEnrich("file:inbox", 1000)
     .convertBodyTo(String.class);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -523,6 +514,8 @@ from("direct:pollOne")
     <convertBodyTo type="java.lang.String"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

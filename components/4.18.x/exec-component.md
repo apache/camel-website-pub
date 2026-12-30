@@ -22,7 +22,9 @@ Where `${camel-version`} must be replaced by the actual version of Camel.
 
 ## URI format
 
-exec://executable\[?options\]
+```
+exec://executable[?options]
+```
 
 Where `executable` is the name, or file path, of the system command that will be executed. If executable name is used (e.g. `exec:java`), the executable must in the system path.
 
@@ -85,7 +87,9 @@ The Exec component supports 2 options, which are listed below.
 
 The Exec endpoint is configured using URI syntax:
 
+```
 exec:executable
+```
 
 With the following _path_ and _query_ parameters:
 

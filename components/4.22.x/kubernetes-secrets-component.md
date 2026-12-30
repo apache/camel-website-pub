@@ -66,7 +66,9 @@ The Kubernetes Secrets component supports the following options which are listed
 
 The Kubernetes Secrets endpoint is configured using URI syntax:
 
+```
 kubernetes-secrets:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -142,18 +144,15 @@ The Kubernetes Secrets component supports the following message header(s), which
 -   `listSecrets`: this operation lists the secrets on a kubernetes cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-secrets:///?kubernetesClient=#kubernetesClient&operation=listSecrets")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -162,6 +161,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -182,12 +183,7 @@ This operation returns a list of secrets from your cluster
 -   `listSecretsByLabels`: this operation lists the Secrets by labels on a kubernetes cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listByLabels")
@@ -195,6 +191,8 @@ from("direct:listByLabels")
     .to("kubernetes-secrets:///?kubernetesClient=#kubernetesClient&operation=listSecretsByLabels")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -206,6 +204,8 @@ from("direct:listByLabels")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -259,12 +259,7 @@ mypass = tiger
 
 This can be used in Camel with for example the Postrgres Sink Kamelet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:rome")
@@ -276,6 +271,8 @@ from("direct:rome")
         + "&databaseName=cities"
         + "&query=INSERT INTO accounts (username,city) VALUES (:#username,:#city)");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -293,6 +290,8 @@ from("direct:rome")
   </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -323,12 +322,7 @@ camel.component.kamelet.postgresql-sink.password={{secret:mydb/mypass}}
 
 Which reduces the route to:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:rome")
@@ -336,6 +330,8 @@ from("direct:rome")
     .to("kamelet:postgresql-sink?databaseName=cities"
         + "&query=INSERT INTO accounts (username,city) VALUES (:#username,:#city)");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -349,6 +345,8 @@ from("direct:rome")
   </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:

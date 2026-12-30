@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws-cloudtrail://label\[?options\]
+```
+aws-cloudtrail://label[?options]
+```
 
 The stream needs to be created prior to it being used.
 
@@ -208,7 +210,9 @@ Enum values:
 
 The AWS CloudTrail endpoint is configured using URI syntax:
 
+```
 aws-cloudtrail:label
+```
 
 With the following _path_ and _query_ parameters:
 

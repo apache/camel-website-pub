@@ -12,12 +12,7 @@ MCP servers are configured inline on the endpoint URI using the `mcpServer.` pre
 
 #### Streamable HTTP Transport
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -26,12 +21,16 @@ from("direct:chat")
         + "&mcpServer.api.url=http://localhost:9090/mcp");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="openai:chat-completion?model=gpt-4&amp;mcpServer.api.transportType=streamableHttp&amp;mcpServer.api.url=http://localhost:9090/mcp"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -50,12 +49,7 @@ The `url` is the URL of the MCP endpoint of the server, path included, for examp
 
 #### SSE Transport (Deprecated)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -64,12 +58,16 @@ from("direct:chat")
         + "&mcpServer.weather.url=http://localhost:8080");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="openai:chat-completion?model=gpt-4&amp;mcpServer.weather.transportType=sse&amp;mcpServer.weather.url=http://localhost:8080"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -88,12 +86,7 @@ The `url` is the URL of the SSE endpoint of the server, path included, for examp
 
 #### Stdio Transport
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -103,12 +96,16 @@ from("direct:chat")
         + "&mcpServer.fs.args=-y,@modelcontextprotocol/server-filesystem,/tmp");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="openai:chat-completion?model=gpt-4&amp;mcpServer.fs.transportType=stdio&amp;mcpServer.fs.command=npx&amp;mcpServer.fs.args=-y,@modelcontextprotocol/server-filesystem,/tmp"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -128,10 +125,7 @@ from("direct:chat")
 
 Multiple servers can be configured on the same endpoint. Tools from all servers are merged and made available to the model:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -142,6 +136,8 @@ from("direct:chat")
         + "&mcpServer.weather.transportType=sse"
         + "&mcpServer.weather.url=http://localhost:8080");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -165,12 +161,7 @@ from("direct:chat")
 
 By default, all tools from every configured MCP server are registered and advertised to the model. Use the per-server `toolNames` property to restrict which tools are included. This is useful to reduce prompt size and cost, keep destructive tools away from the model, or avoid duplicate tool names across servers.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -181,12 +172,16 @@ from("direct:chat")
         + "&mcpServer.fs.toolNames=read_file,list_directory");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="openai:chat-completion?model=gpt-4&amp;mcpServer.fs.transportType=stdio&amp;mcpServer.fs.command=npx&amp;mcpServer.fs.args=-y,@modelcontextprotocol/server-filesystem,/tmp&amp;mcpServer.fs.toolNames=read_file,list_directory"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -226,12 +221,7 @@ During the agentic loop, `CamelOpenAIAgenticPromptTokens`, `CamelOpenAIAgenticCo
 
 Set `autoToolExecution=false` to disable the agentic loop and receive raw tool calls in the message body instead:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -242,6 +232,8 @@ from("direct:chat")
     .log("Tool calls: ${body}"); // body is the raw tool calls list
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
@@ -249,6 +241,8 @@ from("direct:chat")
   <log message="Tool calls: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -270,12 +264,7 @@ from("direct:chat")
 
 A model can request several tool calls in a single response. By default, the component executes them one after another, so the batch takes as long as the sum of its tool calls. Because tool calls emitted in the same assistant message are independent by design, `parallelToolExecution=true` dispatches them concurrently instead, reducing the batch to the duration of its slowest tool:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -286,12 +275,16 @@ from("direct:chat")
         + "&mcpServer.api.url=http://localhost:9090/mcp");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="openai:chat-completion?model=gpt-4&amp;parallelToolExecution=true&amp;parallelToolTimeout=30000&amp;mcpServer.api.transportType=streamableHttp&amp;mcpServer.api.url=http://localhost:9090/mcp"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -340,10 +333,7 @@ The `tool-execution` operation:
 -   Clears the body for the next chat-completion call
     
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -371,6 +361,8 @@ from("direct:chat")
 
     .log("Final answer: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -454,10 +446,7 @@ This enables multi-turn agentic conversations where the model can reference prev
 
 #### Multi-Turn Example
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -466,6 +455,8 @@ from("direct:chat")
         + "&mcpServer.api.url=http://localhost:9090/mcp")
     .to("mock:response");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -510,12 +501,7 @@ The conversation history includes the full tool call chain from turn 1 (the assi
 
 When using the Streamable HTTP transport, the component advertises MCP protocol versions during initialization. By default, the SDK’s built-in versions are used. If your MCP server does not support the latest protocol version, you can restrict the advertised versions:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -525,12 +511,16 @@ from("direct:chat")
         + "&mcpProtocolVersions=2024-11-05,2025-03-26,2025-06-18");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="openai:chat-completion?model=gpt-4&amp;mcpServer.api.transportType=streamableHttp&amp;mcpServer.api.url=http://localhost:9090/mcp&amp;mcpProtocolVersions=2024-11-05,2025-03-26,2025-06-18"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -552,12 +542,7 @@ MCP servers may add, remove or change tools while they are running, and announce
 
 Set `mcpToolRefresh=false` to pin the tool list to whatever was listed when the endpoint started, for deployments that require a deterministic set of tools:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -567,12 +552,16 @@ from("direct:chat")
         + "&mcpServer.api.url=http://localhost:9090/mcp");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="openai:chat-completion?model=gpt-4&amp;mcpToolRefresh=false&amp;mcpServer.api.transportType=streamableHttp&amp;mcpServer.api.url=http://localhost:9090/mcp"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -618,12 +607,7 @@ This handles scenarios where an MCP server restarts, a network connection drops,
 
 Set `mcpReconnect=false` to disable automatic recovery:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -633,12 +617,16 @@ from("direct:chat")
         + "&mcpServer.api.url=http://localhost:9090/mcp");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="openai:chat-completion?model=gpt-4&amp;mcpReconnect=false&amp;mcpServer.api.transportType=streamableHttp&amp;mcpServer.api.url=http://localhost:9090/mcp"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

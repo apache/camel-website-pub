@@ -119,7 +119,9 @@ It is also possible to point the tests to use an external services. To do so, yo
 
 For example you can run
 
+```
 mvn -Dkafka.bootstrap.servers=host1:port -Dkafka.instance.type=remote -DskipIntegrationTests=false clean verify package
+```
 
 It’s possible to use a properties file to set these properties. To do so use `-Dtest.properties=/path/to/file.properties`.
 
@@ -148,10 +150,12 @@ To generate the configuration files, execute the following steps:
 
 It should present an output like:
 
-\#### authenticated orgs
+```
+#### authenticated orgs
 ALIAS  USERNAME              ORG ID              INSTANCE URL                 OAUTH METHOD
 ─────  ────────────────────  ──────────────────  ───────────────────────────  ────────────
        your-user@email.com  SOME NUMERIC ID     https://eu31.salesforce.com  web
+```
 
 **Note**: after leaving the container you might need to adjust the permissions of the directory containing the `sfdx` configuration files (`/path/to/sfdx`).
 

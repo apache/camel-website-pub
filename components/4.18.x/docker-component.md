@@ -10,7 +10,9 @@ The Docker Camel component leverages the [docker-java](https://github.com/docker
 
 ## URI format
 
-docker://\[operation\]?\[options\]
+```
+docker://[operation]?[options]
+```
 
 Where **operation** is the specific action to perform on Docker.
 
@@ -92,7 +94,9 @@ The Docker component supports 21 options, which are listed below.
 
 The Docker endpoint is configured using URI syntax:
 
+```
 docker:operation
+```
 
 With the following _path_ and _query_ parameters:
 

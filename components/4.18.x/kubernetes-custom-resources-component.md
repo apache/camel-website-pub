@@ -67,7 +67,9 @@ The Kubernetes Custom Resources component supports 4 options, which are listed b
 
 The Kubernetes Custom Resources endpoint is configured using URI syntax:
 
+```
 kubernetes-custom-resources:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

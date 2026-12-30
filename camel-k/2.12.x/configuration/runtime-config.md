@@ -13,7 +13,9 @@ In a `Kubernetes` world we’re dealing with `Configmap` containing configuratio
 
 As an example, let’s create a `Configmap` named _my-cm_ containing certain information. You can alternatively use any `Configmap` you’ve already stored in your cluster:
 
+```
 kubectl create configmap my-cm --from-literal=my-configmap-key="configmap content"
+```
 
 We want to use the materialized file in an integration:
 
@@ -32,7 +34,9 @@ config-configmap-route.yaml
 
 You can see that we’re expecting to use a _my-configmap-key_ file stored somewhere in the classpath. In order to materialize the `Configmap` will be as easy as running the `--config` _configmap_ syntax:
 
+```
 kamel run --config configmap:my-cm config-configmap-route.yaml
+```
 
 As soon as the `Integration` starts, the `Camel K` operator will take care to mount a volume with the `Configmap` 's content.
 
@@ -45,7 +49,9 @@ We can apply the very same concept seen in the previous section for the Kubernet
 
 As an example, let’s create a `Secret` named _my-sec_ containing certain information. You can alternatively use any `Secret` you’ve already stored in your cluster:
 
+```
 kubectl create secret generic my-sec --from-literal=my-secret-key="very top secret"
+```
 
 We want to use the materialized secret file in an integration:
 
@@ -64,7 +70,9 @@ config-secret-route.yaml
 
 You can see that we’re expecting to use a _my-secret-key_ file stored somewhere in the classpath. In order to materialize the `Secret` will be as easy as running the `--config` _secret_ syntax:
 
+```
 kamel run --config secret:my-sec config-secret-route.yaml
+```
 
 As soon as the `Integration` starts, the `Camel K` operator will take care to mount a volume with the `Secret` 's content.
 
@@ -82,7 +90,9 @@ my.key.1=hello
 my.key.2=world
 ```
 
+```
 kubectl create secret generic my-secret-properties --from-file=secret.properties
+```
 
 In our `Integration` we can simply refer the properties defined in the `Secret` as we would do with any other property:
 
@@ -99,7 +109,9 @@ config-secret-property-route.yaml
 
 We just have to provide the `--config` we are willing to use:
 
+```
 kamel run --config secret:my-secret-properties config-secret-property-route.yaml
+```
 
 ## Configmap/Secret key filtering
 
@@ -107,7 +119,9 @@ When you deal with `Configmap` or `Secret`, you may want to limit the quantity o
 
 Let’s see an example with multiple `Secret` in action. The very same concept can be easily applied to `Configmap`. We start creating a `Secret` containing multiple resources:
 
+```
 kubectl create secret generic my-sec-multi --from-literal=my-secret-key="very top secret" --from-literal=my-secret-key-2="even more secret"
+```
 
 In our `Integration` we plan to use only one of the resources of the `Secret`:
 
@@ -126,7 +140,9 @@ config-secret-key-route.yaml
 
 Let’s use the _key_ filtering:
 
+```
 kamel run --config secret:my-sec-multi/my-secret-key-2 config-secret-key-route.yaml
+```
 
 You may check in the `Integration` `Pod` that only the _my-secret-key-2_ data has been mounted.
 

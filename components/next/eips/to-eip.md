@@ -98,17 +98,14 @@ The `toD` is used for sending messages to a dynamic [endpoint](message-endpoint.
 
 The following example route demonstrates the use of a [File](../file-component.md) consumer endpoint and a [JMS](../jms-component.md) producer endpoint, by their [URIs](../../../manual/uris.md):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:messages/foo")
     .to("jms:queue:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -116,6 +113,8 @@ from("file:messages/foo")
     <to uri="jms:queue:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -179,12 +178,7 @@ The route still starts: the `to` sends every message to one endpoint, named by t
 
 To fix the above problem we can use either toD or recipientList. Using toD is easier as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 Use `toD` for dynamic URIs
 
@@ -193,6 +187,8 @@ from("file:messages/foo")
     .toD("freemarker://templateHome/${header.templateName}.ftl")
     .to("jms:queue:foo");
 ```
+
+**XML**
 
 Use `<toD>` for dynamic URIs
 
@@ -203,6 +199,8 @@ Use `<toD>` for dynamic URIs
     <to uri="jms:queue:foo"/>
 </route>
 ```
+
+**YAML**
 
 Use `- toD:` for dynamic URIs
 
@@ -223,12 +221,7 @@ When using recipient list:
 .recipientList(simple("freemarker://templateHome/${header.templateName}.ftl"))
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 Use `recipientList` for more flexible and dynamic URIs
 
@@ -237,6 +230,8 @@ from("file:messages/foo")
     .recipientList(simple("freemarker://templateHome/${header.templateName}.ftl"))
     .to("jms:queue:foo");
 ```
+
+**XML**
 
 Use `<recipientList>` for more flexible and dynamic URIs
 
@@ -249,6 +244,8 @@ Use `<recipientList>` for more flexible and dynamic URIs
     <to uri="jms:queue:foo"/>
 </route>
 ```
+
+**YAML**
 
 Use `- recipientList:` for more flexible and dynamic URIs
 

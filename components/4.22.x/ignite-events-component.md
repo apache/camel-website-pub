@@ -70,7 +70,9 @@ The Ignite Events component supports the following options which are listed belo
 
 The Ignite Events endpoint is configured using URI syntax:
 
+```
 ignite-events:endpointId
+```
 
 With the following _path_ and _query_ parameters:
 

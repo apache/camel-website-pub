@@ -28,7 +28,9 @@ If you use Maven, you must add the following dependency to your `pom.xml`:
 
 ## URI format
 
-infinispan-embedded://cacheName?\[options\]
+```
+infinispan-embedded://cacheName?[options]
+```
 
 The producer allows sending messages to a local infinispan cache. The consumer allows listening for events from local infinispan cache.
 
@@ -306,17 +308,14 @@ from("infinispan-embedded:source")
     
 -   Custom Listeners
     
-    -   Java
-        
-    -   XML
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     from("infinispan-embedded:myCacheName?customListener=#myCustomListener")
       .to("mock:result");
     ```
+    
+    **XML**
     
     ```xml
     <route>
@@ -324,6 +323,8 @@ from("infinispan-embedded:source")
       <to uri="mock:result"/>
     </route>
     ```
+    
+    **YAML**
     
     ```yaml
     - route:
@@ -343,12 +344,7 @@ from("infinispan-embedded:source")
 
 In this section, we will use the Infinispan based idempotent repository.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 InfinispanEmbeddedConfiguration conf = new InfinispanEmbeddedConfiguration(); (1)
@@ -373,6 +369,8 @@ context.addRoutes(new RouteBuilder() {
     
 3.  Set the repository to the route
     
+
+**XML**
 
 ```xml
 <bean id="infinispanRepo" class="org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedIdempotentRepository" destroy-method="stop">
@@ -402,6 +400,8 @@ context.addRoutes(new RouteBuilder() {
 3.  Set the repository to the route
     
 
+**YAML**
+
 ```yaml
 - beans:
     - name: infinispanRepo
@@ -430,12 +430,7 @@ context.addRoutes(new RouteBuilder() {
 
 In this section, we will use the Infinispan based aggregation repository.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 InfinispanEmbeddedConfiguration conf = new InfinispanEmbeddedConfiguration(); (1)
@@ -463,6 +458,8 @@ context.addRoutes(new RouteBuilder() {
     
 3.  Set the repository to the route
     
+
+**XML**
 
 ```xml
 <bean id="infinispanRepo" class="org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedAggregationRepository" destroy-method="stop">
@@ -495,6 +492,8 @@ context.addRoutes(new RouteBuilder() {
     
 3.  Set the repository to the route
     
+
+**YAML**
 
 ```yaml
 - beans:
@@ -535,7 +534,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Infinispan Embedded endpoint is configured using URI syntax:
 
+```
 infinispan-embedded:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

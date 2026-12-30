@@ -17,7 +17,9 @@ The Neo4j component provides support for Neo4j graph database.
 
 ## URI format
 
-neo4j:name\[?options\]
+```
+neo4j:name[?options]
+```
 
 Where **name** is the database name.
 
@@ -267,10 +269,7 @@ The `label` option sets the label of the nodes that `CREATE_VECTOR` creates (`Em
 
 Example of a camel Route that create embeddings with Camel Langchain4j Embeddings, and ingest them into Neo4j database.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
@@ -279,6 +278,8 @@ from("direct:in")
     .transformDataType(new DataType("neo4j:embeddings"))
     .to("neo4j:neo4j?vectorIndexName=myIndex&label=Test");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -314,10 +315,7 @@ Next, use the `neo4j:rag` DataType to convert the retrieved embeddings into a Li
 
 Example of a camel Route that performs a similarity search in the Vector index, using a string and returning a list of strings
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
@@ -327,6 +325,8 @@ from("direct:search")
     .to("neo4j:neo4j?vectorIndexName=myIndex&label=Test")
     .transformDataType(new DataType("neo4j:rag"));
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -361,7 +361,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Neo4j endpoint is configured using URI syntax:
 
+```
 neo4j:name
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -23,7 +23,9 @@ Prerequisites
 
 ## URI Format
 
-pqc://label\[?options\]
+```
+pqc://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -345,7 +347,9 @@ Enum values:
 
 The PQC Algorithms endpoint is configured using URI syntax:
 
+```
 pqc:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -818,17 +822,14 @@ All signature algorithms follow the same route pattern. Below is a complete exam
 
 ### ML-DSA (complete example)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:sign").to("pqc:sign?operation=sign").to("mock:sign").to("pqc:verify?operation=verify")
     .to("mock:verify");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -839,6 +840,8 @@ from("direct:sign").to("pqc:sign?operation=sign").to("mock:sign").to("pqc:verify
   <to uri="mock:verify"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -881,18 +884,15 @@ _Java-only: registering ML-DSA KeyPair and Signature beans_
 
 This could be done even without the Registry beans, by specifying the `signatureAlgorithm` parameter in the following way
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:sign").to("pqc:sign?operation=sign&signatureAlgorithm=MLDSA").to("mock:sign")
     .to("pqc:verify?operation=verify&signatureAlgorithm=MLDSA")
     .to("mock:verify");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -903,6 +903,8 @@ from("direct:sign").to("pqc:sign?operation=sign&signatureAlgorithm=MLDSA").to("m
   <to uri="mock:verify"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1006,18 +1008,15 @@ A possible flow of the operation could be the following:
 
 ### ML-KEM Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:encapsulate").to("pqc:keyenc?operation=generateSecretKeyEncapsulation&symmetricKeyAlgorithm=AES")
     .to("mock:encapsulate")
     .to("pqc:keyenc?operation=extractSecretKeyEncapsulation&symmetricKeyAlgorithm=AES").to("mock:extract");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1028,6 +1027,8 @@ from("direct:encapsulate").to("pqc:keyenc?operation=generateSecretKeyEncapsulati
   <to uri="mock:extract"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1075,12 +1076,7 @@ _Java-only: registering ML-KEM KeyPair and KeyGenerator beans_
 
 This could be done even without the Registry beans, by specifying the `symmetricKeyAlgorithm` and `keyEncapsulationAlgorithm` parameters in the following way
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:encapsulate").to(
@@ -1089,6 +1085,8 @@ from("direct:encapsulate").to(
     .to("pqc:keyenc?operation=extractSecretKeyEncapsulation&symmetricKeyAlgorithm=AES&keyEncapsulationAlgorithm=MLKEM")
     .to("mock:extract");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1099,6 +1097,8 @@ from("direct:encapsulate").to(
   <to uri="mock:extract"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

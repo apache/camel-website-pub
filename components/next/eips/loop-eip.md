@@ -66,18 +66,15 @@ The [Expression](../../../manual/expression.md) **must** evaluate to an `int`, o
 
 Pass loop count as an argument:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .loop(8)
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -88,6 +85,8 @@ from("direct:a")
   </loop>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -107,18 +106,15 @@ The number of iterations can come from a property placeholder: `loop().constant(
 
 You can also use a Camel language such as `header` that provides information how many times to loop:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:b")
     .loop(header("loop"))
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -129,6 +125,8 @@ from("direct:b")
   </loop>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -146,18 +144,15 @@ from("direct:b")
 
 If you work with XML then you can use [XPath](../languages/xpath-language.md) language:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:c")
     .loop(xpath("/hello/@times"))
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -168,6 +163,8 @@ from("direct:c")
     </loop>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -187,12 +184,7 @@ from("direct:c")
 
 Now suppose we send a message to direct:start endpoint containing the letter A. The output of processing this route will be that, each mock:loop endpoint will receive AB as the message.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -204,6 +196,8 @@ from("direct:start")
     .end() // end loop
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -219,6 +213,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -257,12 +253,7 @@ The loop can act like a while loop that loops until the expression evaluates to 
 
 For example, the route below loops while the length of the message body is five or fewer characters. Notice that the DSL uses `loopDoWhile`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -272,6 +263,8 @@ from("direct:start")
     .end() // end loop
     .to("mock:result");
 ```
+
+**XML**
 
 Notice that the while loop is turned on using the `doWhile` attribute.
 
@@ -288,6 +281,8 @@ Notice that the while loop is turned on using the `doWhile` attribute.
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -316,12 +311,7 @@ To run a step at least once, like a `do …​ while` loop, call it once before 
 
 In the example below, `direct:fetchPage` fetches a page of data and sets the `morePages` header. The first page is always fetched, and the next pages are fetched while the header is `true`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -331,6 +321,8 @@ from("direct:start")
     .end() // end loop
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -343,6 +335,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

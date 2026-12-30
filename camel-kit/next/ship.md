@@ -26,10 +26,12 @@ After guarded publication, the invoking parent reconciles current project docs a
 
 ## Command and options
 
-camel-kit ship \[--text TEXT\]... \[--document PATH\]... \[--ask always|smart|never\]
-               \[--start-from STAGE\]
-camel-kit ship --resume RUN\_ID | --status RUN\_ID | --abort RUN\_ID
-camel-kit ship --submit RUN\_ID --result PATH \[--json\]
+```
+camel-kit ship [--text TEXT]... [--document PATH]... [--ask always|smart|never]
+               [--start-from STAGE]
+camel-kit ship --resume RUN_ID | --status RUN_ID | --abort RUN_ID
+camel-kit ship --submit RUN_ID --result PATH [--json]
+```
 
 Context is optional: a bare `camel-kit ship` starts a short discovery conversation. Text and documents are added to the discovery input before any question, and open points come back as grouped unresolved questions.
 

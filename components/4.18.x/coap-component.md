@@ -80,7 +80,9 @@ The CoAP component supports 6 options, which are listed below.
 
 The CoAP endpoint is configured using URI syntax:
 
+```
 coap:uri
+```
 
 With the following _path_ and _query_ parameters:
 

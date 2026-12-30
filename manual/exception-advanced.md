@@ -132,12 +132,7 @@ The sample above with both nested error handlers and both global and per route e
 
 You can attach an [Expression](expression.md) to the exception clause to have fine-grained control when a clause should be selected or not. As it’s an [Expression](expression.md) you can use any kind of code to perform the test. Here is a sample:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 errorHandler(deadLetterChannel("mock:error").redeliveryDelay(0).maximumRedeliveries(3));
@@ -158,6 +153,8 @@ onException(MyUserException.class).maximumRedeliveries(2)
     .redeliveryDelay(0).to(ERROR_QUEUE);
 ```
 
+**XML**
+
 ```xml
 <routeConfiguration>
     <onException>
@@ -176,6 +173,8 @@ onException(MyUserException.class).maximumRedeliveries(2)
     </onException>
 </routeConfiguration>
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -213,12 +212,7 @@ In the sample above we have two **`onException`**'s defined. The first has an **
 
 In the code below we want to do some custom code before redelivering any **`IOException`**. So we configure an **`onException`** for the **`IOException`** and set the **`onRedelivery`** to use our custom processor:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // when we redeliver caused by an IOException we want to do some
@@ -230,6 +224,8 @@ onException(IOException.class)
     .redeliveryDelay(0).onRedelivery(new MyIORedeliverProcessor());
 ```
 
+**XML**
+
 In XML then you refer to the redelivery process using `onRedeliveryRef` which is configured on `onException`.
 
 ```xml
@@ -240,6 +236,8 @@ In XML then you refer to the redelivery process using `onRedeliveryRef` which is
     </onException>
 </routeConfiguration>
 ```
+
+**YAML**
 
 In YAML then you refer to the redelivery process using `onRedeliveryRef` which is configured on `onException`.
 
@@ -286,12 +284,7 @@ public static class MyIORedeliverProcessor implements Processor {
 
 In the code below we want to do some custom logging when an exception happened. Therefore, we configure an **`onExceptionOccurred`** to use our custom processor:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 errorHandler(defaultErrorHandler()
@@ -299,6 +292,8 @@ errorHandler(defaultErrorHandler()
     .redeliveryDelay(5000)
     .onExceptionOccurred(myProcessor));
 ```
+
+**XML**
 
 ```xml
 <routeConfiguration>
@@ -309,6 +304,8 @@ errorHandler(defaultErrorHandler()
     </errorHandler>
 </routeConfiguration>
 ```
+
+**YAML**
 
 ```yaml
 - errorHandler:

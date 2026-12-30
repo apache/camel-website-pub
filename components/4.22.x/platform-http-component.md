@@ -81,7 +81,9 @@ The Platform HTTP component supports the following options which are listed belo
 
 The Platform HTTP endpoint is configured using URI syntax:
 
+```
 platform-http:path
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -162,10 +164,7 @@ To use Platform HTTP, a provider (engine) is required to be available on the cla
 
 To use it with different runtimes:
 
--   Quarkus
-    
--   Spring Boot
-    
+**Quarkus**
 
 ```xml
 <dependency>
@@ -175,6 +174,8 @@ To use it with different runtimes:
     <!-- use the same version as your Camel Quarkus version -->
 </dependency>
 ```
+
+**Spring Boot**
 
 ```xml
 <dependency>
@@ -208,17 +209,14 @@ camel.oauth.myprofile.validation-factory=#bean:myTokenValidationFactory
 
 If this property is set, the referenced bean must exist and implement `OAuthTokenValidationFactory`. Otherwise, Camel looks for a single `OAuthTokenValidationFactory` in the registry before falling back to the classpath provider.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/secure?oauthProfile=myprofile")
     .to("direct:businessLogic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -226,6 +224,8 @@ from("platform-http:/secure?oauthProfile=myprofile")
   <to uri="direct:businessLogic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

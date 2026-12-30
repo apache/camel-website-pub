@@ -36,6 +36,7 @@ For interface contracts (OpenAPI, AsyncAPI, WSDL, JSON Schema, XSD or documented
 
 Example exchanges from the interview
 
+```
 Agent: What business problem does this integration solve?
 You:   Process incoming orders from an HTTP API, validate them, enrich them with
        customer data and send them to the fulfillment system.
@@ -49,7 +50,7 @@ Agent: For the source, do you have an interface definition, will you provide one
 You:   The source has an existing OpenAPI spec.
 
 Agent: Please provide the contract artifact.
-You:   \[provides openapi.yaml file with type: OpenAPI 3.0.1\]
+You:   [provides openapi.yaml file with type: OpenAPI 3.0.1]
 
 Agent: For the destination, do you have an interface definition, will you provide
        one later, should we design it, or is it not applicable?
@@ -65,6 +66,7 @@ You:   Invalid orders go to the Kafka topic "orders.invalid" with the validation
 
 Agent: Which related capabilities should this iteration not implement, and why?
 You:   No order-status API; it needs a separate security design.
+```
 
 If no deliberate exclusions remain, the design records **None identified** instead of inventing scope boundaries. Before assembling the design, the agent verifies every source and sink component against the catalog through the `camel` MCP server; in the example it confirms that `kafka` exists for the selected Camel version and runtime.
 
@@ -110,6 +112,7 @@ Retry and dead-letter behaviour belongs to the affected route tasks unless error
 3.  **Code quality review.** Constitution compliance: single responsibility, observability, external configuration and the other rules.
     
 
+```
 Wave 1/4: Task 1 (REST endpoint)
   - Implementing route...
   - Adversarial review: PASS
@@ -120,6 +123,7 @@ Wave 1/4: Task 1 (REST endpoint)
 Wave 2/4: running 2 independent tasks concurrently where supported...
   Task 2 (Validation)      ... PASS
   Task 3 (Enrichment)      ... PASS
+```
 
 After all tasks, execute performs a cross-cutting review, dispatches the internal `camel-verify` skill once, and writes `execution-report.md`.
 
@@ -144,14 +148,17 @@ The pipeline ends with `/camel-validate`, a static quality gate over the generat
 
 Every stage persists its artifact under `docs/camel-kit/<pipeline-id>/`, so a session can be closed and resumed; `.camel-kit/pipeline.json` records the active pipeline ID.
 
+```
 docs/camel-kit/001-order-processing/
   design-spec.md           <- brainstorm
   implementation-plan.md   <- plan
   execution-report.md      <- execute, including the verification evidence
   validation-report.md     <- validate
+```
 
 With Camel Main selected during design, the routes and properties are generated at the project root and no `pom.xml` is needed:
 
+```
 order-processing/
   order-reception.camel.yaml
   order-validation.camel.yaml
@@ -166,6 +173,7 @@ order-processing/
     application-test.properties
     jbang.properties
   docker-compose.yaml      (only when external services require it)
+```
 
 Spring Boot and Quarkus projects use the Maven source layout instead, with routes under `src/main/resources/camel/`.
 
@@ -173,8 +181,10 @@ Spring Boot and Quarkus projects use the Maven source layout instead, with route
 
 Every stage can be invoked on its own with a pipeline ID. Plan, execute and validate then read their input from the artifacts on disk instead of the conversation, and do not invoke the next stage. This supports resuming a session, triggering single stages from automation, and re-running only what changed:
 
+```
 /camel-plan 001-order-processing
 /camel-execute 001-order-processing
+```
 
 To change an approved design, run `/camel-brainstorm 001-order-processing`. When `design-spec.md` already exists the skill enters amend mode: it loads the specification, applies your changes after approval, and marks each existing direct child stale with `camel-kit doc stale`. Regenerate the stale stages standalone, plan first and then execute. `camel-kit doc check <artifact>` shows the staleness state of any artifact; see [Command reference](commands.md).
 

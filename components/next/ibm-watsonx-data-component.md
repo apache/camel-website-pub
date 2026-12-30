@@ -21,7 +21,9 @@ To use this component, you need:
 
 ## URI Format
 
-ibm-watsonx-data:label\[?options\]
+```
+ibm-watsonx-data:label[?options]
+```
 
 Where `label` is a logical name for the endpoint.
 
@@ -29,17 +31,14 @@ Where `label` is a logical name for the endpoint.
 
 The component supports authentication via IBM Cloud API Key:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("ibm-watsonx-data:myLakehouse?apiKey=YOUR_API_KEY&serviceUrl=https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v3&operation=listCatalogs");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -47,6 +46,8 @@ from("direct:start")
   <to uri="ibm-watsonx-data:myLakehouse?apiKey=YOUR_API_KEY&amp;serviceUrl=https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v3&amp;operation=listCatalogs"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -63,17 +64,14 @@ from("direct:start")
 
 OAuth 2.0 Client Credentials grant is also supported when `camel-oauth` is on the classpath: set `oauthProfile` in the place of `apiKey`. The access token of the profile is sent to watsonx.data as a `Bearer` token, and asked again for every request (`camel-oauth` caches it until it expires), so a long-running route keeps working; the endpoint fails to start when the profile gives no token. The identity provider must issue tokens that watsonx.data accepts: IBM Cloud IAM itself does not offer the Client Credentials grant, so with IBM Cloud use `apiKey`. The examples read the service URL of such a deployment from the `watsonx.data.service-url` property.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("ibm-watsonx-data:myLakehouse?oauthProfile=myidp&serviceUrl={{watsonx.data.service-url}}&operation=listCatalogs");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -81,6 +79,8 @@ from("direct:start")
   <to uri="ibm-watsonx-data:myLakehouse?oauthProfile=myidp&amp;serviceUrl={{watsonx.data.service-url}}&amp;operation=listCatalogs"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -151,18 +151,15 @@ The component supports the following operations:
 
 ### List Catalogs
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listCatalogs")
     .to("ibm-watsonx-data:lakehouse?apiKey={{ibm.apiKey}}&serviceUrl={{ibm.watsonxdata.url}}&operation=listCatalogs")
     .log("Catalogs: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -171,6 +168,8 @@ from("direct:listCatalogs")
   <log message="Catalogs: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -189,18 +188,15 @@ from("direct:listCatalogs")
 
 ### List Tables in a Schema
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listTables")
     .to("ibm-watsonx-data:lakehouse?apiKey={{ibm.apiKey}}&serviceUrl={{ibm.watsonxdata.url}}&catalogName=my-catalog&schemaName=my-schema&engineId=my-presto-engine&operation=listTables")
     .log("Tables: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -209,6 +205,8 @@ from("direct:listTables")
   <log message="Tables: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -230,12 +228,7 @@ from("direct:listTables")
 
 ### Create a Schema
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createSchema")
@@ -244,6 +237,8 @@ from("direct:createSchema")
     .to("ibm-watsonx-data:lakehouse?apiKey={{ibm.apiKey}}&serviceUrl={{ibm.watsonxdata.url}}&catalogName=my-catalog&engineId=my-engine&operation=createSchema")
     .log("Schema created: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -258,6 +253,8 @@ from("direct:createSchema")
   <log message="Schema created: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -286,12 +283,7 @@ from("direct:createSchema")
 
 The patch of the table can be a JSON object as text, for example from a file or an HTTP request:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:renameTable")
@@ -300,6 +292,8 @@ from("direct:renameTable")
     .to("ibm-watsonx-data:lakehouse?apiKey={{ibm.apiKey}}&serviceUrl={{ibm.watsonxdata.url}}&catalogName=my-catalog&schemaName=my-schema&engineId=my-presto-engine&operation=updateTable")
     .log("Table updated: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -314,6 +308,8 @@ from("direct:renameTable")
   <log message="Table updated: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -359,7 +355,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The IBM watsonx.data endpoint is configured using URI syntax:
 
+```
 ibm-watsonx-data:label
+```
 
 With the following _path_ and _query_ parameters:
 

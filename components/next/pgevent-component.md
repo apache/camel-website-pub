@@ -21,8 +21,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The pgevent component uses the following two styles of endpoint URI notation:
 
-pgevent://host:port/database/channel\[?parameters\]
-pgevent:///database/channel?datasource=#myDataSource\[&parameters\]
+```
+pgevent://host:port/database/channel[?parameters]
+pgevent:///database/channel?datasource=#myDataSource[&parameters]
+```
 
 The port can be left out (`pgevent://host/database/channel`) and is then 5432. With only the database and the channel (`pgevent:database/channel`), the host is localhost and the port 5432. With the `datasource` option, the connection comes from the data source, and the host and port are not used.
 
@@ -77,7 +79,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The PostgreSQL Event endpoint is configured using URI syntax:
 
+```
 pgevent:host:port/database/channel
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -724,7 +724,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Hibernate endpoint is configured using URI syntax:
 
+```
 hibernate:entityClassName
+```
 
 With the following _path_ and _query_ parameters:
 

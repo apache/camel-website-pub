@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-kms://label\[?options\]
+```
+aws2-kms://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -95,17 +97,14 @@ from("direct:encrypt")
 -   listKeys: this operation will list the available keys in KMS
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listKeys")
     .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=listKeys");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -113,6 +112,8 @@ from("direct:listKeys")
   <to uri="aws2-kms://test?kmsClient=#amazonKmsClient&amp;operation=listKeys"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -129,17 +130,14 @@ from("direct:listKeys")
 -   createKey: this operation will create a key in KMS
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createKey")
     .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=createKey");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -147,6 +145,8 @@ from("direct:createKey")
   <to uri="aws2-kms://test?kmsClient=#amazonKmsClient&amp;operation=createKey"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -163,18 +163,15 @@ from("direct:createKey")
 -   disableKey: this operation will disable a key in KMS
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:disableKey")
     .setHeader(KMS2Constants.KEY_ID, constant("123"))
     .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=disableKey");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -185,6 +182,8 @@ from("direct:disableKey")
     <to uri="aws2-kms://test?kmsClient=#amazonKmsClient&amp;operation=disableKey"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -204,18 +203,15 @@ from("direct:disableKey")
 -   enableKey: this operation will enable a key in KMS
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:enableKey")
     .setHeader(KMS2Constants.KEY_ID, constant("123"))
     .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=enableKey");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -226,6 +222,8 @@ from("direct:enableKey")
     <to uri="aws2-kms://test?kmsClient=#amazonKmsClient&amp;operation=enableKey"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -282,7 +280,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Key Management Service (KMS) endpoint is configured using URI syntax:
 
+```
 aws2-kms:label
+```
 
 With the following _path_ and _query_ parameters:
 

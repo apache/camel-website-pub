@@ -70,7 +70,9 @@ The Hazelcast Topic component supports 5 options, which are listed below.
 
 The Hazelcast Topic endpoint is configured using URI syntax:
 
+```
 hazelcast-topic:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

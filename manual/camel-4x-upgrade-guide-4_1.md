@@ -26,10 +26,7 @@ The name of the script was defined in `type`, but has been changed to a new `scr
 
 Before:
 
--   XML
-    
--   YAML
-    
+**XML**
 
 ```xml
     <bean name="myBean" type="groovy" beanType="com.foo.MyBean">
@@ -38,6 +35,8 @@ Before:
         </script>
     </bean>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -50,10 +49,7 @@ Before:
 
 After:
 
--   XML
-    
--   YAML
-    
+**XML**
 
 ```xml
     <bean name="myBean" type="com.foo.MyBean"
@@ -63,6 +59,8 @@ After:
         </script>
     </bean>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -109,13 +107,17 @@ The `queueUrl` parameter has been replaced by the `queueArn` parameter
 
 For Example before
 
+```
 from("direct:start")
   .to("aws2-sns://mytopic?subject=mySubject&autoCreateTopic=true&subscribeSNStoSQS=true&queueUrl=https://xxxx")
+```
 
 Should be changed to
 
+```
 from("direct:start")
   .to("aws2-sns://mytopic?subject=mySubject&autoCreateTopic=true&subscribeSNStoSQS=true&queueArn=arn:aws:sqs:xxxxx")
+```
 
 ### camel-aws2-step-functions - header names renamed
 
@@ -144,15 +146,19 @@ This is applicable only if literal constant headers are used such as `CamelAwsSt
 
 For Example before
 
+```
 from("direct:listActivities")
   .setHeader("CamelAwsStepFunctionsActivitiesMaxResults",5)
    .to("aws2-step-functions://test?awsSfnClient=#awsSfnClient&operation=listActivities")
+```
 
 Should be changed to
 
+```
 from("direct:listActivities")
   .setHeader("CamelAwsStepFunctionsActivitiesMaxResults",5)
     .to("aws2-step-functions://test?awsSfnClient=#awsSfnClient&operation=listActivities")
+```
 
 ### camel-jetty, camel-servlet, camel-atmosphere-websocket, camel-http-common - exceptions are muted by default
 
@@ -160,11 +166,15 @@ Behavior change
 
 By default, stack traces will not be included in HTTP responses, exceptions are muted. Stack traces can be included in HTTP responses by disabling `muteException`. For example:
 
+```
 from("jetty:http://localhost:{{port}}/myapp/myservice?muteException=false")
+```
 
 When exceptions are muted stack traces may be logged by enabling `logException`. For example
 
+```
 from("jetty:http://localhost:{{port}}/myapp/myservice?logException=true")
+```
 
 ### camel-kafka - new defaults for sessionTimeoutMs and consumerRequestTimeoutMs
 
@@ -204,11 +214,15 @@ The `Tag` Enum containing constants for tagging spans has been deprecated. Inste
 
 For example, instead of
 
-span.setTag(Tag.URL\_SCHEME, scheme);
+```
+span.setTag(Tag.URL_SCHEME, scheme);
+```
 
 use
 
-span.setTag(TagConstants.URL\_SCHEME, scheme);
+```
+span.setTag(TagConstants.URL_SCHEME, scheme);
+```
 
 ### Camel CLI - pipe command renamed to script, export and init changes
 

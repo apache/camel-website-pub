@@ -6,7 +6,9 @@ The Bean EIP is similar to the [Bean](../bean-component.md) component which also
 
 ## URI Format
 
-bean:beanID\[?options\]
+```
+bean:beanID[?options]
+```
 
 Where **beanID** can be any string used to look up the bean in the [Registry](../../../manual/registry.md).
 
@@ -57,12 +59,7 @@ When using `prototype` scope, then the bean will be looked up or created per cal
 
 The Bean EIP can be used directly in the routes as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // lookup bean from registry and invoke the given method by the name
@@ -71,6 +68,8 @@ from("direct:foo").bean("myBean", "myMethod");
 // lookup bean from registry and invoke best matching method
 from("direct:bar").bean("myBean");
 ```
+
+**XML**
 
 With Spring XML you can declare the bean using `<bean>` as shown:
 
@@ -93,6 +92,8 @@ And in XML DSL you can call this bean:
 </routes>
 ```
 
+**YAML**
+
 ```yaml
 - from:
     uri: direct:start
@@ -112,12 +113,7 @@ And in XML DSL you can call this bean:
 
 Instead of passing the name of the reference to the bean (so that Camel will look up for it in the registry), you can provide the bean:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Send a message to the given bean instance.
@@ -129,6 +125,8 @@ from("direct:bar").bean(new ExampleBean(), "myMethod");
 // Camel will create a singleton instance of the bean, and reuse the instance for the following calls (see scope)
 from("direct:cheese").bean(ExampleBean.class);
 ```
+
+**XML**
 
 ```xml
 <routes>
@@ -146,6 +144,8 @@ from("direct:cheese").bean(ExampleBean.class);
     </route>
 </routes>
 ```
+
+**YAML**
 
 ```yaml
 - from:

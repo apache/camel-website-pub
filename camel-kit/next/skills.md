@@ -91,6 +91,7 @@ The vendor migration guides (MuleSoft, BizTalk and Camel 2.x/3.x phases and mapp
 
 ## Skill structure
 
+```
 camel-brainstorm/
   SKILL.md                  manifest: front matter, steps, guide table
   guides/
@@ -98,6 +99,7 @@ camel-brainstorm/
     design-assembly.md
     version-selection.md
     ...
+```
 
 The manifest starts with YAML front matter and declares which guides exist and when to load them:
 

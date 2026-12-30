@@ -68,7 +68,9 @@ The Ignite Sets component supports the following options which are listed below.
 
 The Ignite Sets endpoint is configured using URI syntax:
 
+```
 ignite-set:name
+```
 
 With the following _path_ and _query_ parameters:
 

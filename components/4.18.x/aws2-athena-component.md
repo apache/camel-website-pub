@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-athena://label\[?options\]
+```
+aws2-athena://label[?options]
+```
 
 You can append query options to the URI in the following format: `?options=value&option2=value&…​`
 
@@ -297,7 +299,9 @@ Enum values:
 
 The AWS Athena endpoint is configured using URI syntax:
 
+```
 aws2-athena:label
+```
 
 With the following _path_ and _query_ parameters:
 

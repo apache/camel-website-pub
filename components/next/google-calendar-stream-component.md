@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The Google Calendar Component uses the following URI format:
 
-google-calendar-stream://index?\[options\]
+```
+google-calendar-stream://index?[options]
+```
 
 ## Usage
 
@@ -59,7 +61,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Google Calendar Stream endpoint is configured using URI syntax:
 
+```
 google-calendar-stream:index
+```
 
 With the following _path_ and _query_ parameters:
 

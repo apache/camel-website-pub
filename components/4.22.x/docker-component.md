@@ -10,7 +10,9 @@ The Docker Camel component leverages the [docker-java](https://github.com/docker
 
 ## URI format
 
-docker://\[operation\]?\[options\]
+```
+docker://[operation]?[options]
+```
 
 Where **operation** is the specific action to perform on Docker.
 
@@ -92,7 +94,9 @@ The Docker component supports the following options which are listed below.
 
 The Docker endpoint is configured using URI syntax:
 
+```
 docker:operation
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -347,16 +351,13 @@ All URI options can be passed as Header properties. Values found in a message he
 
 The following example consumes events from Docker:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("docker://events?host=192.168.59.103&port=2375").to("log:event");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -364,6 +365,8 @@ from("docker://events?host=192.168.59.103&port=2375").to("log:event");
   <to uri="log:event"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -379,16 +382,13 @@ from("docker://events?host=192.168.59.103&port=2375").to("log:event");
 
 The following example queries Docker for system-wide information
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("docker://info?host=192.168.59.103&port=2375").to("log:info");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -396,6 +396,8 @@ from("docker://info?host=192.168.59.103&port=2375").to("log:info");
   <to uri="log:info"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

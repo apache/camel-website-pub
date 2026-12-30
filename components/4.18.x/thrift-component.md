@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-thrift://service\[?options\]
+```
+thrift://service[?options]
+```
 
 ## Configuring Options
 
@@ -82,7 +84,9 @@ The Thrift component supports 4 options, which are listed below.
 
 The Thrift endpoint is configured using URI syntax:
 
+```
 thrift:host:port/service
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -22,12 +22,7 @@ public class MyProcessor implements Processor {
 
 Then you can easily call this processor from Camel routes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 The route creates the processor with `new`. The XML and YAML routes refer to a bean named `myProcessor` in the [Registry](registry.md).
 
@@ -35,12 +30,16 @@ The route creates the processor with `new`. The XML and YAML routes refer to a b
 from("activemq:myQueue").process(new MyProcessor());
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="activemq:myQueue"/>
   <process ref="myProcessor"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -55,12 +54,7 @@ from("activemq:myQueue").process(new MyProcessor());
 
 In all the Camel DSL you can also refer to the processor by its class name using `#class:` as prefix as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:myQueue")
@@ -73,12 +67,16 @@ However, in Java DSL you would often use the type safe way and create the Proces
 from("activemq:myQueue").process(new MyProcessor());
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="activemq:myQueue"/>
   <process ref="#class:com.acme.MyProcessor"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

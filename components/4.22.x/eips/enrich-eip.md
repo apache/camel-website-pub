@@ -89,12 +89,7 @@ public class ExampleAggregationStrategy implements AggregationStrategy {
 
 In the example Camel will call the http endpoint to collect some data, that will then be merged with the original message using the `AggregationStrategy`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 AggregationStrategy aggregationStrategy = ...
@@ -103,6 +98,8 @@ from("direct:start")
   .enrich("http:remoteserver/foo", aggregationStrategy)
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
   <route>
@@ -113,6 +110,8 @@ from("direct:start")
     <to uri="mock:result"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -136,18 +135,15 @@ The aggregation strategy is optional. If not provided, then Camel will just use 
 
 The following example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .enrich("http:remoteserver/foo")
   .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -158,6 +154,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -173,18 +171,15 @@ from("direct:start")
 
 Would be the same as using `to`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("http:remoteserver/foo")
   .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -193,6 +188,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -209,18 +206,15 @@ from("direct:start")
 
 Both `enrich` and `pollEnrich` supports using dynamic uris computed based on information from the current Exchange. For example, to enrich from a HTTP endpoint where the header with key orderId is used as part of the content-path of the HTTP url:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .enrich().simple("http:myserver/${header.orderId}/order")
   .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -231,6 +225,8 @@ from("direct:start")
   <to uri="direct:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

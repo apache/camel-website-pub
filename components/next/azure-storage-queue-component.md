@@ -52,17 +52,14 @@ To use this component, you have multiple options to provide the required Azure a
 
 For example, to get a message content from the queue `messageQueue` in the `storageAccount` storage account and, use the following snippet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-queue://storageAccount/messageQueue?accessKey=yourAccessKey")
     .to("file://queuedirectory");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -70,6 +67,8 @@ from("azure-storage-queue://storageAccount/messageQueue?accessKey=yourAccessKey"
     <to uri="file://queuedirectory"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -102,17 +101,14 @@ context.getRegistry().bind("client", client);
 
 Then refer to this instance in your Camel `azure-storage-queue` component configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-queue://cameldev/queue1?serviceClient=#client")
     .to("file://outputFolder?fileName=output.txt&fileExist=Append");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -120,6 +116,8 @@ from("azure-storage-queue://cameldev/queue1?serviceClient=#client")
   <to uri="file://outputFolder?fileName=output.txt&amp;fileExist=Append"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -176,12 +174,7 @@ The consumer hides each message it receives for the `visibilityTimeout` (30 seco
 
 The `CamelAzureStorageQueueDequeueCount` header tells how many times the message has been received, this time included. A route can use it to move a message that keeps failing to another queue (a poison queue), so that it is deleted from this queue:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-queue://cameldev/orders?serviceClient=#client&visibilityTimeout=60s")
@@ -191,6 +184,8 @@ from("azure-storage-queue://cameldev/orders?serviceClient=#client&visibilityTime
         .otherwise()
             .to("bean:orderService");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -206,6 +201,8 @@ from("azure-storage-queue://cameldev/orders?serviceClient=#client&visibilityTime
     </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -239,17 +236,14 @@ The redeliveries of the Camel error handler happen in memory, and are lost when 
 
 To consume a queue into a file component with maximum five messages in one batch, this can be done like this:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-queue://cameldev/queue1?serviceClient=#client&maxMessages=5")
     .to("file://outputFolder?fileName=output.txt&fileExist=Append");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -257,6 +251,8 @@ from("azure-storage-queue://cameldev/queue1?serviceClient=#client&maxMessages=5"
     <to uri="file://outputFolder?fileName=output.txt&amp;fileExist=Append"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -294,18 +290,15 @@ from("direct:start")
 -   `createQueue`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setHeader("CamelAzureStorageQueueName", constant("overrideName"))
     .to("azure-storage-queue://cameldev/test?serviceClient=#client&operation=createQueue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -316,6 +309,8 @@ from("direct:start")
   <to uri="azure-storage-queue://cameldev/test?serviceClient=#client&amp;operation=createQueue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -335,18 +330,15 @@ from("direct:start")
 -   `deleteQueue`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setHeader("CamelAzureStorageQueueName", constant("overrideName"))
     .to("azure-storage-queue://cameldev/test?serviceClient=#client&operation=deleteQueue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -357,6 +349,8 @@ from("direct:start")
   <to uri="azure-storage-queue://cameldev/test?serviceClient=#client&amp;operation=deleteQueue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -376,18 +370,15 @@ from("direct:start")
 -   `clearQueue`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setHeader("CamelAzureStorageQueueName", constant("overrideName"))
     .to("azure-storage-queue://cameldev/test?serviceClient=#client&operation=clearQueue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -398,6 +389,8 @@ from("direct:start")
   <to uri="azure-storage-queue://cameldev/test?serviceClient=#client&amp;operation=clearQueue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -417,18 +410,15 @@ from("direct:start")
 -   `sendMessage`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody(constant("message to send"))
     .to("azure-storage-queue://cameldev/test?serviceClient=#client");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -439,6 +429,8 @@ from("direct:start")
   <to uri="azure-storage-queue://cameldev/test?serviceClient=#client"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -456,12 +448,7 @@ from("direct:start")
 -   `deleteMessage`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -469,6 +456,8 @@ from("direct:start")
     .setHeader("CamelAzureStorageQueuePopReceipt", constant("PAAAAHEEERXXX-1"))
     .to("azure-storage-queue://cameldev/test?serviceClient=#client&operation=deleteMessage");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -482,6 +471,8 @@ from("direct:start")
   <to uri="azure-storage-queue://cameldev/test?serviceClient=#client&amp;operation=deleteMessage"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -504,18 +495,15 @@ from("direct:start")
 -   `receiveMessages`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("azure-storage-queue://cameldev/test?serviceClient=#client&operation=receiveMessages")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -524,6 +512,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -542,18 +532,15 @@ from("direct:start")
 -   `peekMessages`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("azure-storage-queue://cameldev/test?serviceClient=#client&operation=peekMessages")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -562,6 +549,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -580,12 +569,7 @@ from("direct:start")
 -   `updateMessage`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -594,6 +578,8 @@ from("direct:start")
     .setHeader("CamelAzureStorageQueuePopReceipt", constant("PAAAAHEEERXXX-1"))
     .to("azure-storage-queue://cameldev/test?serviceClient=#client&operation=updateMessage");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -610,6 +596,8 @@ from("direct:start")
   <to uri="azure-storage-queue://cameldev/test?serviceClient=#client&amp;operation=updateMessage"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -651,7 +639,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Azure Storage Queue Service endpoint is configured using URI syntax:
 
+```
 azure-storage-queue:accountName/queueName
+```
 
 With the following _path_ and _query_ parameters:
 

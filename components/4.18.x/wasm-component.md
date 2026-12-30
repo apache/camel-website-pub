@@ -20,7 +20,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-wasm://functionName?\[options\]
+```
+wasm://functionName?[options]
+```
 
 ## Configuring Options
 
@@ -81,7 +83,9 @@ The Wasm component supports 2 options, which are listed below.
 
 The Wasm endpoint is configured using URI syntax:
 
+```
 wasm:functionName
+```
 
 With the following _path_ and _query_ parameters:
 

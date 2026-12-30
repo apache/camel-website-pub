@@ -74,14 +74,13 @@ There are ways to unmarshal parquet files/structures, usually binary parquet fil
 
 In this first example we unmarshal file payload to a List of the records and send it to mock endpoint: GenericRecords, or POJOs with `unmarshalType`. With `lazyLoad`, the body is an Iterator of them instead.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:unmarshal").unmarshal(parquet).to("mock:unmarshal");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -101,14 +100,13 @@ With `unmarshalType`, the records are objects of that class. Without it, they ar
 
 Marshalling is the reverse process of unmarshalling, so when you have a List of `GenericRecord` objects or POJOs and marshal it, you will get the parquet-formatted output stream on your producer endpoint. The body can also be another Collection, an array, an Iterator or a Stream of records, or a single record. Without `unmarshalType`, the records must be `GenericRecord` objects, as the schema of the Parquet file is taken from them, and an empty body fails.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:marshal").marshal(parquet).to("mock:marshal");
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -38,12 +38,7 @@ The JMS component needs a `ConnectionFactory` from the client library of the bro
 
 For example, for ActiveMQ Artemis (such as the broker that `camel infra run artemis` starts), with the [pooled-jms](https://github.com/messaginghub/pooled-jms) connection pool:
 
--   Application properties
-    
--   Java
-    
--   Spring XML
-    
+**Application properties**
 
 ```properties
 camel.beans.artemisCF = #class:org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory
@@ -56,6 +51,8 @@ camel.beans.pooledCF.maxConnections = 8
 camel.component.jms.connection-factory = #bean:pooledCF
 ```
 
+**Java**
+
 ```java
 ActiveMQConnectionFactory artemis = new ActiveMQConnectionFactory("tcp://localhost:61616", "artemis", "artemis");
 JmsPoolConnectionFactory pool = new JmsPoolConnectionFactory();
@@ -63,6 +60,8 @@ pool.setConnectionFactory(artemis);
 pool.setMaxConnections(8);
 context.getComponent("jms", JmsComponent.class).setConnectionFactory(pool);
 ```
+
+**Spring XML**
 
 ```xml
 <bean id="artemisCF" class="org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory">
@@ -119,20 +118,28 @@ So when the credentials rotate, set them on the component or the endpoints, not 
 
 ## URI format
 
-jms:\[queue:|topic:\]destinationName\[?options\]
+```
+jms:[queue:|topic:]destinationName[?options]
+```
 
 Where `destinationName` is a JMS queue or topic name. By default, the `destinationName` is interpreted as a queue name. For example, to connect to the queue, `FOO.BAR` use:
 
+```
 jms:FOO.BAR
+```
 
 You can include the optional `queue:` prefix, if you prefer:
 
+```
 jms:queue:FOO.BAR
+```
 
 To connect to a topic, you _must_ include the `topic:` prefix. For example, to  
 connect to the topic, `Stocks.Prices`, use:
 
+```
 jms:topic:Stocks.Prices
+```
 
 You append query options to the URI by using the following format, `?option=value&option=value&…​`
 
@@ -157,17 +164,14 @@ JMS is used in many examples for other components as well. But we provide a few 
 
 In the following sample, we configure a route that receives JMS messages and routes the message to a POJO:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:foo")
   .to("bean:myBusinessLogic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -175,6 +179,8 @@ from("jms:queue:foo")
   <to uri="bean:myBusinessLogic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -189,12 +195,7 @@ from("jms:queue:foo")
 
 To send a request and wait for its reply, the caller sends with the `InOut` exchange pattern, and the service is a route that consumes the queue: the body at the end of its route is the reply. You do not need to set `replyTo` or a `JMSReplyTo` header: Camel uses a temporary reply queue by default and sets `JMSReplyTo` itself. Set `replyTo` for a fixed (shared or exclusive) reply queue, see [Request-reply over JMS](others/jms-request-reply.md#_request_reply_over_jms). With `variableReceive`, the reply goes into a variable, and the body is kept:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:order?repeatCount=1")
@@ -207,6 +208,8 @@ from("jms:queue:stock")
   .log("Stock service got ${body}")
   .setBody(constant("{\"reserved\": true}"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -225,6 +228,8 @@ from("jms:queue:stock")
   </setBody>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -264,18 +269,15 @@ The reply queue can also be shared or exclusive: see [Request-reply over JMS](ot
 
 You can use any of the EIP patterns so the route can be context based. For example, here’s how to filter an order topic for the big spenders:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:topic:OrdersTopic")
   .filter().method("myBean", "isGoldCustomer")
   .to("jms:queue:BigSpendersQueue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -286,6 +288,8 @@ from("jms:topic:OrdersTopic")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -305,18 +309,15 @@ from("jms:topic:OrdersTopic")
 
 In the sample below, we poll a file folder and send the file content to a JMS topic. As we want the content of the file as a `TextMessage` instead of a `BytesMessage`, we need to convert the body to a `String`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://orders")
   .convertBodyTo(String.class)
   .to("jms:topic:OrdersTopic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -325,6 +326,8 @@ from("file://orders")
   <to uri="jms:topic:OrdersTopic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -358,16 +361,13 @@ errorHandler(deadLetterChannel("jms:queue:dead?transferExchange=true"));
 
 Then you can consume from the JMS queue and analyze the problem:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:dead").to("bean:myErrorAnalyzer");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -375,6 +375,8 @@ from("jms:queue:dead").to("bean:myErrorAnalyzer");
   <to uri="bean:myErrorAnalyzer"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -434,18 +436,15 @@ By default, the JMS provider sets the priority, the delivery mode and the expira
 
 For example, to send one message with the highest priority:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:urgent")
     .setHeader("JMSPriority", constant(9))
     .to("jms:queue:orders?preserveMessageQos=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -456,6 +455,8 @@ from("direct:urgent")
     <to uri="jms:queue:orders?preserveMessageQos=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -491,18 +492,15 @@ You can specify the destination in the following headers:
 
 For example, the following route shows how you can compute a destination at run time and use it to override the destination appearing in the JMS URL:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox")
   .to("bean:computeDestination")
   .to("activemq:queue:dummy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -511,6 +509,8 @@ from("file://inbox")
   <to uri="activemq:queue:dummy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -561,15 +561,14 @@ The [Browse](browse-component.md) component is not for JMS queues: it keeps the 
 
 You can configure as many JMS component instances as you wish, each with its own connection factory, and give each a unique name. For example, a component named `artemis`, with the `pooledCF` connection factory from _Connecting to a broker_ above:
 
--   Application properties
-    
--   Spring XML
-    
+**Application properties**
 
 ```properties
 camel.beans.artemis = #class:org.apache.camel.component.jms.JmsComponent
 camel.beans.artemis.connectionFactory = #bean:pooledCF
 ```
+
+**Spring XML**
 
 ```xml
 <bean id="artemis" class="org.apache.camel.component.jms.JmsComponent">
@@ -605,18 +604,15 @@ A message that must not be lost when the application stops should come from a tr
 
 Some JMS providers, like IBM’s WebSphere MQ, need options to be set on the JMS destination. For example, you may need to specify the `targetClient` option. Since `targetClient` is a WebSphere MQ option and not a Camel URI option, you need to set that on the JMS destination name like so:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // ...
 .setHeader("CamelJmsDestinationName", constant("queue:///MY_QUEUE?targetClient=1"))
 .to("wmq:queue:MY_QUEUE?useMessageIDAsCorrelationID=true");
 ```
+
+**XML**
 
 ```xml
 <!-- ... -->
@@ -625,6 +621,8 @@ Some JMS providers, like IBM’s WebSphere MQ, need options to be set on the JMS
 </setHeader>
 <to uri="wmq:queue:MY_QUEUE?useMessageIDAsCorrelationID=true"/>
 ```
+
+**YAML**
 
 ```yaml
 # ...
@@ -639,9 +637,11 @@ Some JMS providers, like IBM’s WebSphere MQ, need options to be set on the JMS
 
 Some versions of WMQ won’t accept this option on the destination name, and you will get an exception like:
 
+```
 com.ibm.msg.client.jms.DetailedJMSException: JMSCC0005: The specified
-value 'MY\_QUEUE?targetClient=1' is not allowed for
-'XMSC\_DESTINATION\_NAME'
+value 'MY_QUEUE?targetClient=1' is not allowed for
+'XMSC_DESTINATION_NAME'
+```
 
 A workaround is to use a custom DestinationResolver:
 
@@ -667,7 +667,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The JMS endpoint is configured using URI syntax:
 
+```
 jms:destinationType:destinationName
+```
 
 With the following _path_ and _query_ parameters:
 

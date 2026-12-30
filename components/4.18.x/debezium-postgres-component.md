@@ -22,7 +22,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-postgres:name\[?options\]
+```
+debezium-postgres:name[?options]
+```
 
 ## Configuring Options
 
@@ -209,7 +211,9 @@ The Debezium PostgresSQL Connector component supports 128 options, which are lis
 
 The Debezium PostgresSQL Connector endpoint is configured using URI syntax:
 
+```
 debezium-postgres:name
+```
 
 With the following _path_ and _query_ parameters:
 

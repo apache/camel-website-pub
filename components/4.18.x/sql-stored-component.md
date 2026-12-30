@@ -23,13 +23,17 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The SQL component uses the following endpoint URI notation:
 
-sql-stored:template\[?options\]
+```
+sql-stored:template[?options]
+```
 
 Where template is the stored procedure template, where you declare the name of the stored procedure and the IN, INOUT, and OUT arguments.
 
 You can also refer to the template in an external file on the file system or classpath such as:
 
-sql-stored:classpath:sql/myprocedure.sql\[?options\]
+```
+sql-stored:classpath:sql/myprocedure.sql[?options]
+```
 
 Where `sql/myprocedure.sql` is a plain text file in the classpath with the template, as show:
 
@@ -103,7 +107,9 @@ The SQL Stored Procedure component supports 4 options, which are listed below.
 
 The SQL Stored Procedure endpoint is configured using URI syntax:
 
+```
 sql-stored:template
+```
 
 With the following _path_ and _query_ parameters:
 

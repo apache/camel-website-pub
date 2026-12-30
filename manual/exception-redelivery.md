@@ -17,17 +17,14 @@ Sometimes you want to configure the redelivery policy on a per exception type ba
 
 If you want to customize any methods on the [RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/latest/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html) object, you can do this via the fluent API. So lets retry in case of **`org.apache.camel.ValidationException`** up till two times.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(ValidationException.class)
     .maximumRedeliveries(2);
 ```
+
+**XML**
 
 ```xml
 <routeConfiguration>
@@ -37,6 +34,8 @@ onException(ValidationException.class)
     </onException>
 </routeConfiguration>
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -48,17 +47,14 @@ onException(ValidationException.class)
 
 You can customize any of the `RedeliveryPolicy` options, for instance set a different delay of **`5000`** millis:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(ValidationException.class)
     .maximumRedeliveries(2).redeliveryDelay(5000);
 ```
+
+**XML**
 
 ```xml
 <routeConfiguration>
@@ -68,6 +64,8 @@ onException(ValidationException.class)
     </onException>
 </routeConfiguration>
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -106,12 +104,7 @@ By default, the error handler will create and use a scheduled thread pool to tri
 
 Multiple exception can be caught as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 In Java DSL you can add multiple exceptions separated by comma.
 
@@ -120,6 +113,8 @@ onException(MyBusinessException.class, MyOtherBusinessException.class)
     .maximumRedeliveries(2)
     .to("activemq:businessFailed");
 ```
+
+**XML**
 
 And in XML DSL you just add another exception element:
 
@@ -133,6 +128,8 @@ And in XML DSL you just add another exception element:
     </onException>
 </routeConfiguration>
 ```
+
+**YAML**
 
 And in YAML DSL you just add another exception in the array:
 

@@ -31,8 +31,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-lucene:searcherName:insert\[?options\]
-lucene:searcherName:query\[?options\]
+```
+lucene:searcherName:insert[?options]
+lucene:searcherName:query[?options]
+```
 
 ## Configuring Options
 
@@ -98,7 +100,9 @@ The Lucene component supports 7 options, which are listed below.
 
 The Lucene endpoint is configured using URI syntax:
 
+```
 lucene:host:operation
+```
 
 With the following _path_ and _query_ parameters:
 

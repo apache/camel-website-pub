@@ -110,7 +110,9 @@ Enum values:
 
 The Box endpoint is configured using URI syntax:
 
+```
 box:apiName/methodName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -212,7 +214,9 @@ Enum values:
 
 The Box endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
+```
 box:apiName/methodName
+```
 
 There are 10 API names as listed in the table below:
 
@@ -1712,17 +1716,14 @@ The Box component supports three different types of authenticated connections.
 
 The following route uploads new files to the user’s root folder:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:...")
     .to("box://files/upload/inBody=fileUploadRequest");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1730,6 +1731,8 @@ from("file:...")
     <to uri="box://files/upload/inBody=fileUploadRequest"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1742,17 +1745,14 @@ from("file:...")
 
 The following route polls user’s account for updates:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("box://events/listen?startingPosition=-1")
     .to("bean:blah");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1760,6 +1760,8 @@ from("box://events/listen?startingPosition=-1")
     <to uri="bean:blah"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

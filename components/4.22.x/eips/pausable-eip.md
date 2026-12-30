@@ -19,8 +19,7 @@ The Pausable eip supports the following options which are listed below.
 
 To use the Pausable EIP, you need an instance of a consumer listener along with a predicate that tests whether consumption should continue.
 
--   Java
-    
+**Java**
 
 ```java
 from("kafka:topic")

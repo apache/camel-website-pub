@@ -18,7 +18,9 @@ Maven users will need the following dependency:
 
 ## URI format
 
-ai-prompt:promptName\[?options\]
+```
+ai-prompt:promptName[?options]
+```
 
 The **promptName** is the stable identifier shown to MCP clients.
 
@@ -78,7 +80,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AI Prompt endpoint is configured using URI syntax:
 
+```
 ai-prompt:promptName
+```
 
 With the following _path_ and _query_ parameters:
 

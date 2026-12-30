@@ -31,17 +31,14 @@ To start faster:
 
 ### Recursive watch all events (file creation, file deletion, file modification):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file-watch://some-directory")
     .log("File event: ${header.CamelFileEventType} occurred on file ${header.CamelFileName} at ${header.CamelMessageTimestamp}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -49,6 +46,8 @@ from("file-watch://some-directory")
   <log message="File event: ${header.CamelFileEventType} occurred on file ${header.CamelFileName} at ${header.CamelMessageTimestamp}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -61,17 +60,14 @@ from("file-watch://some-directory")
 
 ### Recursive watch for creation and deletion of txt files:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file-watch://some-directory?events=DELETE,CREATE&antInclude=**/*.txt")
     .log("File event: ${header.CamelFileEventType} occurred on file ${header.CamelFileName} at ${header.CamelMessageTimestamp}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -79,6 +75,8 @@ from("file-watch://some-directory?events=DELETE,CREATE&antInclude=**/*.txt")
   <log message="File event: ${header.CamelFileEventType} occurred on file ${header.CamelFileName} at ${header.CamelMessageTimestamp}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -94,18 +92,15 @@ from("file-watch://some-directory?events=DELETE,CREATE&antInclude=**/*.txt")
 
 ### Create a snapshot of file when modified:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file-watch://some-directory?events=MODIFY&recursive=false")
     .setHeader(Exchange.FILE_NAME, simple("${header.CamelFileName}.${header.CamelFileLastModified}"))
     .to("file:some-directory/snapshots");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -116,6 +111,8 @@ from("file-watch://some-directory?events=MODIFY&recursive=false")
   <to uri="file:some-directory/snapshots"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -144,7 +141,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The File Watch endpoint is configured using URI syntax:
 
+```
 file-watch:path
+```
 
 With the following _path_ and _query_ parameters:
 

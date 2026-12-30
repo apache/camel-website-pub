@@ -18,7 +18,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 ## URI format
 
-splunk-hec:\[splunkURL\]?\[options\]
+```
+splunk-hec:[splunkURL]?[options]
+```
 
 ## Configuring Options
 
@@ -81,7 +83,9 @@ The Splunk HEC component supports the following options which are listed below.
 
 The Splunk HEC endpoint is configured using URI syntax:
 
+```
 splunk-hec:splunkURL
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -138,17 +142,14 @@ It is meant for high-volume ingestion of machine data.
 
 By default, the index time for an event is when the event makes it to the Splunk server.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("splunk-hec://localhost:8080?token=token");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -156,6 +157,8 @@ from("direct:start")
   <to uri="splunk-hec://localhost:8080?token=token"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -178,17 +181,14 @@ from("kafka:logs")
         .to("splunk-hec://localhost:8080?token=token");
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:logs")
         .toD("splunk-hec://localhost:8080?token=token&time=${headers[kafka.HEADERS].lastKey('TIME')}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -196,6 +196,8 @@ from("kafka:logs")
   <toD uri="splunk-hec://localhost:8080?token=token&amp;time=${headers[kafka.HEADERS].lastKey('TIME')}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

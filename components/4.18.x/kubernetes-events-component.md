@@ -67,7 +67,9 @@ The Kubernetes Event component supports 4 options, which are listed below.
 
 The Kubernetes Event endpoint is configured using URI syntax:
 
+```
 kubernetes-events:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

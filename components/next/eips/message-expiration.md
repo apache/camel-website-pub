@@ -17,17 +17,14 @@ Message expiration is supported by some Camel components such as [JMS](../jms-co
 
 A message should expire after 5 seconds:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:cheese")
   .to("jms:queue:cheese?timeToLive=5000");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -35,6 +32,8 @@ from("direct:cheese")
     <to uri="jms:queue:cheese?timeToLive=5000"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

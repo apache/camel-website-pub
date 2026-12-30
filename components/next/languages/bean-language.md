@@ -66,12 +66,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 In the given route below, we call a Java Bean Method with `method`, where "myBean" is the id of the bean to use (lookup from [Registry](../../../manual/registry.md)), and "isGoldCustomer" is the name of the method to call.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:topic:OrdersTopic")
@@ -82,6 +77,8 @@ from("activemq:topic:OrdersTopic")
 > **Tip**
 > It is also possible to omit the method name. In this case, then Camel would choose the best suitable method to use. This process is complex, so it is good practice to specify the method name.
 
+**XML**
+
 ```xml
 <route>
   <from uri="activemq:topic:OrdersTopic"/>
@@ -91,6 +88,8 @@ from("activemq:topic:OrdersTopic")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -145,18 +144,15 @@ The Bean Method Language also supports invoking beans that are not registered in
 
 Camel can instantiate the bean of a given type and invoke the method or invoke the method on an already existing instance.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:topic:OrdersTopic")
   .filter().method(MyBean.class, "isGoldCustomer")
   .to("activemq:BigSpendersQueue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -167,6 +163,8 @@ from("activemq:topic:OrdersTopic")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -8,7 +8,9 @@ The XSLT component allows you to process a message using an [XSLT](http://www.w3
 
 ## URI format
 
-xslt:templateName\[?options\]
+```
+xslt:templateName[?options]
+```
 
 The URI format contains **templateName**, which can be one of the following:
 
@@ -94,7 +96,9 @@ The XSLT component supports 9 options, which are listed below.
 
 The XSLT endpoint is configured using URI syntax:
 
+```
 xslt:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

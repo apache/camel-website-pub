@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-xj:templateName?transformDirection=XML2JSON|JSON2XML\[&options\]
+```
+xj:templateName?transformDirection=XML2JSON|JSON2XML[&options]
+```
 
 > **Tip**
 > **More documentation**
@@ -100,7 +102,9 @@ The XJ component supports the following options which are listed below.
 
 The XJ endpoint is configured using URI syntax:
 
+```
 xj:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -190,17 +194,14 @@ The XJ component supports the following message header(s), which is/are listed b
 
 The following route does an "identity" transform of the message because no xslt stylesheet is given. In the context of XML to XML transformations, "Identity" transform means that the output document is just a copy of the input document. In the case of XJ, it means it transforms the JSON document to an equivalent XML representation.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("xj:identity?transformDirection=JSON2XML");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -208,6 +209,8 @@ from("direct:start")
   <to uri="xj:identity?transformDirection=JSON2XML"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -306,17 +309,14 @@ Now we can apply a stylesheet, e.g.:
 
 To the above sample by specifying the template on the endpoint:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("xj:com/example/json2xml.xsl?transformDirection=JSON2XML");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -324,6 +324,8 @@ from("direct:start")
   <to uri="xj:com/example/json2xml.xsl?transformDirection=JSON2XML"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -355,17 +357,14 @@ And get the following output:
 
 Based on the explanations above, an _identity_ transform will be performed when no stylesheet is given:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("xj:identity?transformDirection=XML2JSON");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -373,6 +372,8 @@ from("direct:start")
   <to uri="xj:identity?transformDirection=XML2JSON"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -509,17 +510,14 @@ Now we can apply again a stylesheet, e.g.:
 
 to the sample above by specifying the template on the endpoint:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("xj:com/example/xml2json.xsl?transformDirection=XML2JSON");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -527,6 +525,8 @@ from("direct:start")
   <to uri="xj:com/example/xml2json.xsl?transformDirection=XML2JSON"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

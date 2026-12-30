@@ -13,10 +13,7 @@ You cannot watch for file changes in the Java classpath. It is only possible to 
 
 The route reloading can be configured in Java or in `application.properties`:
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 ```java
 CamelContext context = ...
@@ -27,6 +24,8 @@ reload.setPattern("*.xml");
 
 context.addService(reload);
 ```
+
+**Application Properties**
 
 And with Camel Main or Spring Boot you can configure this in `application.properties`:
 

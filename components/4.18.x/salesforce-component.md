@@ -371,7 +371,9 @@ Enum values:
 
 The Salesforce endpoint is configured using URI syntax:
 
+```
 salesforce:operationName:topicName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -838,11 +840,15 @@ The component auto determines what flow you’re trying to configure. In order t
 
 When used as a consumer, receiving streaming events, the URI scheme is:
 
+```
 salesforce:subscribe:topic?options
+```
 
 When used as a producer, invoking the Salesforce REST APIs, the URI scheme is:
 
+```
 salesforce:operationName?options
+```
 
 As a general example on using the operations in this salesforce component, the following producer endpoint uses the upsertSObject API, with the sObjectIdName parameter specifying 'Name' as the external id field. The request message body should be an SObject DTO generated using the maven plugin.
 
@@ -1430,18 +1436,20 @@ It’s possible to directly call Salesforce composite by preparing the Salesforc
 
 For instance, you can have the following route:
 
-from("timer:fire?period=2000").setBody(constant("{\\n" +
-     " \\"allOrNone\\" : true,\\n" +
-     " \\"records\\" : \[ { \\n" +
-     "   \\"attributes\\" : {\\"type\\" : \\"FOO\\"},\\n" +
-     "   \\"Name\\" : \\"123456789\\",\\n" +
-     "   \\"FOO\\" : \\"XXXX\\",\\n" +
-     "   \\"ACCOUNT\\" : 2100.0\\n" +
-     "   \\"ExternalID\\" : \\"EXTERNAL\\"\\n"
-     " }\]\\n" +
+```
+from("timer:fire?period=2000").setBody(constant("{\n" +
+     " \"allOrNone\" : true,\n" +
+     " \"records\" : [ { \n" +
+     "   \"attributes\" : {\"type\" : \"FOO\"},\n" +
+     "   \"Name\" : \"123456789\",\n" +
+     "   \"FOO\" : \"XXXX\",\n" +
+     "   \"ACCOUNT\" : 2100.0\n" +
+     "   \"ExternalID\" : \"EXTERNAL\"\n"
+     " }]\n" +
      "}")
    .to("salesforce:composite?rawPayload=true")
    .log("${body}");
+```
 
 The route directly creates the body as JSON and directly submit to salesforce endpoint using `rawPayload=true` option.
 
@@ -1779,7 +1787,9 @@ You can [expose your Apex class and methods](https://developer.salesforce.com/do
 
 The URI format for invoking Apex REST is:
 
-salesforce:apexCall\[/yourApexRestUrl\]\[?options\]
+```
+salesforce:apexCall[/yourApexRestUrl][?options]
+```
 
 You can supply the apexUrl either in the endpoint (see above), or as the `apexUrl` option as listed in the table below. In either case the Apex URL can contain placeholders in the format of `{headerName}`. E.g., for the Apex URL `MyApexClass/{id}`, the value of the header named `id` will be used to replace the placeholder. If `rawPayload` is false and neither `sObjectClass` nor `sObjectName` are set, Camel will attempt to determine the correct `AbstractQueryRecordsBase` sublcass based on the response.
 
@@ -2323,11 +2333,15 @@ The Pub/Sub API allows you to publish and subscribe to platform events, includin
 
 The URI format for publishing events is:
 
-salesforce:pubSubPublish:<topic\_name>
+```
+salesforce:pubSubPublish:<topic_name>
+```
 
 For example:
 
-.to("salesforce:pubsubPublish:/event/MyCustomPlatformEvent\_\_e")
+```
+.to("salesforce:pubsubPublish:/event/MyCustomPlatformEvent__e")
+```
 
 ##### Publish an Event
 
@@ -2363,11 +2377,15 @@ The order of the items in the returned `List` correlates to the order of the ite
 
 The URI format for subscribing to a Pub/Sub topic is:
 
-salesforce:pubSubSubscribe:<topic\_name>
+```
+salesforce:pubSubSubscribe:<topic_name>
+```
 
 For example:
 
+```
 from("salesforce:pubSubSubscribe:/event/BatchApexErrorEvent")
+```
 
     
 | Parameter | Type | Description | Default | Required |
@@ -2392,7 +2410,9 @@ The Streaming API enables streaming of events using push technology and provides
 
 The URI format for consuming Push Topics is:
 
-salesforce:subscribe:<topic\_name>\[?options\]
+```
+salesforce:subscribe:<topic_name>[?options]
+```
 
 To create and subscribe to a topic
 
@@ -2439,7 +2459,9 @@ To emit a platform event use the [createSObject](#createSObject) operation, pass
 
 The URI format for consuming platform events is:
 
-salesforce:subscribe:event/<event\_name>
+```
+salesforce:subscribe:event/<event_name>
+```
 
 For example, to receive platform events use for the event type `Order_Event__e`:
 
@@ -2467,15 +2489,21 @@ The URI format to consume CDC events is as follows:
 
 All Selected Entities
 
+```
 salesforce:subscribe:data/ChangeEvents
+```
 
 Standard Objects
 
-salesforce:subscribe:data/<Standard\_Object\_Name>ChangeEvent
+```
+salesforce:subscribe:data/<Standard_Object_Name>ChangeEvent
+```
 
 Custom Objects
 
-salesforce:subscribe:data/<Custom\_Object\_Name>\_\_ChangeEvent
+```
+salesforce:subscribe:data/<Custom_Object_Name>__ChangeEvent
+```
 
 Here are a few examples
 
@@ -2646,26 +2674,32 @@ Type: `InputStream`
 
 In this example we’ll send a query to the REST API. The query must be passed in a URL parameter called "q", so we’ll create a message header called q and tell the raw operation to include that message header as a URL parameter:
 
+```
 from("direct:queryExample")
   .setHeader("q", "SELECT Id, LastName FROM Contact")
   .to("salesforce:raw?format=JSON&rawMethod=GET&rawQueryParameters=q&rawPath=/services/data/v51.0/query")
   // deserialize JSON results or handle in some other way
+```
 
 ##### SObject example
 
 In this example, we’ll pass a Contact the REST API in a `create` operation. Since the `raw` operation does not perform any serialization, we make sure to pass XML in the message body
 
+```
 from("direct:createAContact")
   .setBody(constant("<Contact><LastName>TestLast</LastName></Contact>"))
   .to("salesforce:raw?format=XML&rawMethod=POST&rawPath=/services/data/v51.0/sobjects/Contact")
+```
 
 The response is:
 
+```
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Result>
     <id>0034x00000RnV6zAAF</id>
     <success>true</success>
 </Result>
+```
 
 ### Uploading a document to a ContentWorkspace
 

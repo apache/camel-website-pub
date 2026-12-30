@@ -72,7 +72,9 @@ The File Watch component supports 7 options, which are listed below.
 
 The File Watch endpoint is configured using URI syntax:
 
+```
 file-watch:path
+```
 
 With the following _path_ and _query_ parameters:
 

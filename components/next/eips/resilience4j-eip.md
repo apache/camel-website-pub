@@ -18,12 +18,7 @@ The Resilience4j EIP supports two options which are listed below:
 
 Below is an example route showing a Resilience4j circuit breaker that protects against a downstream HTTP operation with fallback.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -34,6 +29,8 @@ from("direct:start")
     .end()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -49,6 +46,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -93,12 +92,7 @@ You can fine-tune Resilience4j by the many [Resilience4j Configuration](resilien
 
 For example, to use a 2-second execution timeout, you can do as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -112,6 +106,8 @@ from("direct:start")
     .log("After Resilience ${body}");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:start"/>
@@ -124,6 +120,8 @@ from("direct:start")
   <log message="After Resilience: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -155,12 +153,7 @@ By default, the Resilience4j circuit breaker processes exchanges synchronously, 
 
 This is most valuable when the downstream processor supports asynchronous processing (e.g., Netty HTTP, Kafka), as it avoids blocking threads while waiting for responses.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -177,6 +170,8 @@ from("direct:start")
     .to("mock:result");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:start"/>
@@ -192,6 +187,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -225,12 +222,7 @@ By default, the [Circuit Breaker](circuitBreaker-eip.md) EIP handles errors by i
 
 However, you can enable Camels error handler with circuit breaker by enabling the `inheritErrorHandler` option, as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Camel's error handler that will attempt to redeliver the message 3 times
@@ -247,6 +239,8 @@ from("direct:start")
     .to("mock:result");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:start"/>
@@ -259,6 +253,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

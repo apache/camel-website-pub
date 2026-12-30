@@ -31,27 +31,28 @@ String endpoint = "google-secret-manager://myProject?serviceAccountKey=/home/use
 
 Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 
-export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
+export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
 
 ## URI Format
 
-google-secret-manager://project\[?options\]
+```
+google-secret-manager://project[?options]
+```
 
 You can append query options to the URI in the following format, `?options=value&option2=value&…​`
 
 For example, in order to create a secret in the project `myProject`, use the following snippet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:test")
     .to("google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&operation=createSecret");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -59,6 +60,8 @@ from("direct:test")
   <to uri="google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=createSecret"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -110,17 +113,14 @@ camel.vault.gcp.projectId = region
 
 At this point you’ll be able to reference a property in the following way by using `gcp:` as prefix in the `{{ }}` syntax:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{gcp:route}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -130,6 +130,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -144,17 +146,14 @@ Where `route` will be the name of the secret stored in the GCP Secret Manager Se
 
 You could specify a default value in case the secret is not present on GCP Secret Manager:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{gcp:route:default}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -164,6 +163,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -191,17 +192,14 @@ Also, you are able to get a particular field of the secret, if you have, for exa
 
 You’re able to do get single secret value in your route, like for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{gcp:database#username}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -211,6 +209,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -225,17 +225,14 @@ Or re-use the property as part of an endpoint.
 
 You could specify a default value in case the particular field of secret is not present on GCP Secret Manager:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{gcp:database#username:admin}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -245,6 +242,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -259,17 +258,14 @@ In this case, if the secret doesn’t exist or the secret exists, but the userna
 
 There is also the syntax to get a particular version of the secret for both the approach, with field/default value specified or only with secret:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{gcp:route@1}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -279,6 +275,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -291,17 +289,14 @@ from("direct:start")
 
 This approach will return the RAW route secret with version '1'.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{gcp:route:default@1}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -311,6 +306,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -323,17 +320,14 @@ from("direct:start")
 
 This approach will return the route secret value with version '1' or default value in case the secret doesn’t exist or the version doesn’t exist.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{gcp:database#username:admin@1}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -343,6 +337,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -510,12 +506,7 @@ If you don’t specify an operation by default, the producer will use the `creat
 -   `createSecret`: This operation will create a secret in the Secret Manager service
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -524,6 +515,8 @@ from("direct:start")
     .to("google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&operation=createSecret")
     .log("body:${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -538,6 +531,8 @@ from("direct:start")
   <log message="body:${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -594,12 +589,7 @@ from("direct:start")
 -   `getSecretVersion`: This operation will retrieve a secret value with the latest version in the Secret Manager service
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -607,6 +597,8 @@ from("direct:start")
     .to("google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&operation=getSecretVersion")
     .log("body:${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -618,6 +610,8 @@ from("direct:start")
   <log message="body:${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -641,18 +635,15 @@ This will log the value of the secret "test".
 -   `deleteSecret`: This operation will delete a secret
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setHeader("CamelGoogleSecretManagerSecretId", constant("test"))
     .to("google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&operation=deleteSecret");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -663,6 +654,8 @@ from("direct:start")
   <to uri="google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=deleteSecret"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -682,18 +675,15 @@ from("direct:start")
 -   `listSecrets`: This operation will return the secrets' list for the project myProject
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setHeader("CamelGoogleSecretManagerSecretId", constant("test"))
     .to("google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&operation=listSecrets");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -704,6 +694,8 @@ from("direct:start")
   <to uri="google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=listSecrets"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -755,7 +747,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Google Secret Manager endpoint is configured using URI syntax:
 
+```
 google-secret-manager:project
+```
 
 With the following _path_ and _query_ parameters:
 

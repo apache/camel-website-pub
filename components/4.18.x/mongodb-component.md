@@ -28,8 +28,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI formats
 
-mongodb:connectionBean?database=databaseName&collection=collectionName&operation=operationName\[&moreOptions...\]
-mongodb:dummy?hosts=hostnames&database=databaseName&collection=collectionName&operation=operationName\[&moreOptions...\]
+```
+mongodb:connectionBean?database=databaseName&collection=collectionName&operation=operationName[&moreOptions...]
+mongodb:dummy?hosts=hostnames&database=databaseName&collection=collectionName&operation=operationName[&moreOptions...]
+```
 
 ## Configuring Options
 
@@ -92,7 +94,9 @@ The MongoDB component supports 4 options, which are listed below.
 
 The MongoDB endpoint is configured using URI syntax:
 
+```
 mongodb:connectionBean
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -722,7 +726,8 @@ Note that calling `.split(body())` is enough to send the entries down the route 
 Equivalent of running the `db.stats()` command in the MongoDB shell, which displays useful statistic figures about the database.  
 For example:
 
-\> db.stats();
+```
+> db.stats();
 {
     "db" : "test",
     "collections" : 7,
@@ -737,6 +742,7 @@ For example:
     "nsSizeMB" : 16,
     "ok" : 1
 }
+```
 
 Usage example:
 
@@ -753,7 +759,8 @@ The operation will return a data structure similar to the one displayed in the s
 Equivalent of running the `db.collection.stats()` command in the MongoDB shell, which displays useful statistic figures about the collection.  
 For example:
 
-\> db.camelTest.stats();
+```
+> db.camelTest.stats();
 {
     "ns" : "test.camelTest",
     "count" : 100,
@@ -767,10 +774,11 @@ For example:
     "flags" : 1,
     "totalIndexSize" : 8176,
     "indexSizes" : {
-        "\_id\_" : 8176
+        "_id_" : 8176
     },
     "ok" : 1
 }
+```
 
 Usage example:
 

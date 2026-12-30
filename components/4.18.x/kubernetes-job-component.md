@@ -66,7 +66,9 @@ The Kubernetes Job component supports 3 options, which are listed below.
 
 The Kubernetes Job endpoint is configured using URI syntax:
 
+```
 kubernetes-job:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

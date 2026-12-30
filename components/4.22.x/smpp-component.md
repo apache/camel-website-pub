@@ -76,8 +76,10 @@ Some SMSC providers implement throttling rules. Each part of a message that has 
 
 ## URI format
 
-smpp://\[username@\]hostname\[:port\]\[?options\]
-smpps://\[username@\]hostname\[:port\]\[?options\]
+```
+smpp://[username@]hostname[:port][?options]
+smpps://[username@]hostname[:port][?options]
+```
 
 If no **username** is provided, then Camel will provide the default value `smppclient`.  
 If no **port** number is provided, then Camel will provide the default value `2775`.  
@@ -481,7 +483,9 @@ Enum values:
 
 The SMPP endpoint is configured using URI syntax:
 
+```
 smpp:host:port
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -935,7 +939,9 @@ By default, the producer connects to the SMSC when it starts. With `lazySessionC
 
 The producer connects with the `systemId` and `password` of the endpoint. To connect with another system id and password chosen by the route, set `allowSystemIdAndPasswordFromHeaders=true` as well: the producer then takes them from the `CamelSmppSystemId` and `CamelSmppPassword` headers of the first message, when both are set, and keeps using them when it reconnects. Without this option, these headers are ignored.
 
+```
 smpp://localhost:2775?lazySessionCreation=true&allowSystemIdAndPasswordFromHeaders=true
+```
 
 Enable `allowSystemIdAndPasswordFromHeaders` only when the route sets these headers itself, and remove them from messages that come from elsewhere.
 
@@ -963,17 +969,14 @@ Please refer to the [SMPP specification](http://smsforum.net/SMPP_v3_4_Issue1_2.
 
 A route which sends an SMS:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("smpp://smppclient@localhost:2775?password=password&enquireLinkTimer=3000&transactionTimer=5000&systemType=producer");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -981,6 +984,8 @@ from("direct:start")
   <to uri="smpp://smppclient@localhost:2775?password=password&amp;enquireLinkTimer=3000&amp;transactionTimer=5000&amp;systemType=producer"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -998,17 +1003,14 @@ from("direct:start")
 
 A route which receives an SMS:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("smpp://smppclient@localhost:2775?password=password&enquireLinkTimer=3000&transactionTimer=5000&systemType=consumer")
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1016,6 +1018,8 @@ from("smpp://smppclient@localhost:2775?password=password&enquireLinkTimer=3000&t
   <to uri="bean:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

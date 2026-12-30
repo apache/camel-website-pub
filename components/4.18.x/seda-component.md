@@ -18,7 +18,9 @@ Note that queues are only visible within the same CamelContext.
 
 ## URI format
 
-seda:someId\[?options\]
+```
+seda:someId[?options]
+```
 
 Where _someId_ can be any string that uniquely identifies the endpoint within the current CamelContext.
 
@@ -89,7 +91,9 @@ The SEDA component supports 10 options, which are listed below.
 
 The SEDA endpoint is configured using URI syntax:
 
+```
 seda:name
+```
 
 With the following _path_ and _query_ parameters:
 

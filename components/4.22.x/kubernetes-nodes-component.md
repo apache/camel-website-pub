@@ -67,7 +67,9 @@ The Kubernetes Nodes component supports the following options which are listed b
 
 The Kubernetes Nodes endpoint is configured using URI syntax:
 
+```
 kubernetes-nodes:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -189,18 +191,15 @@ Enum values:
 -   `listNodes`: this operation lists the nodes on a kubernetes cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-nodes:///?kubernetesClient=#kubernetesClient&operation=listNodes")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -209,6 +208,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -245,17 +246,14 @@ This operation returns a list of nodes from your cluster, using a label selector
 
 ### Kubernetes Nodes Consumer Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kubernetes-nodes://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -263,6 +261,8 @@ from("kubernetes-nodes://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -69,18 +69,15 @@ camel.vault.spring-config.password=configPass
 camel.vault.spring-config.label=latest
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct")
   .setHeader("MyHeader", simple("{{spring-config:custom.property}}"))
   .to("log");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -91,6 +88,8 @@ from("direct")
   <to uri="log"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

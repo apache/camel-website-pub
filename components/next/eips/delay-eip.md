@@ -35,18 +35,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 The example below will delay all messages received on **seda:b** 1 second before sending them to **mock:result**.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:b")
   .delay(1000)
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -57,6 +54,8 @@ from("seda:b")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -91,18 +90,15 @@ The delayed value can be a dynamic [Expression](../../../manual/expression.md).
 
 For example, to delay a random between 1 and 5 seconds, we can use the [Simple](../languages/simple-language.md) language:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:b")
   .delay(simple("${random(1000,5000)}"))
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -113,6 +109,8 @@ from("seda:b")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -129,18 +127,15 @@ from("seda:b")
 
 You can also call a [Bean Method](../languages/bean-language.md) to compute the delayed value from Java code:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:foo")
   .delay().method("someBean", "computeDelay")
   .to("activemq:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -151,6 +146,8 @@ from("activemq:foo")
     <to uri="activemq:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -192,18 +189,15 @@ The consumer thread is only free for other messages when the consumer of the rou
 
 You use `syncDelayed()` (`asyncDelayed=false`) to block the thread while delaying instead:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:foo")
   .delay(1000).syncDelayed()
   .to("activemq:aDelayedQueue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -214,6 +208,8 @@ from("activemq:queue:foo")
    <to uri="activemq:aDelayedQueue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

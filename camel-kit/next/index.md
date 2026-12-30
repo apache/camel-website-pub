@@ -23,6 +23,7 @@ This documentation follows the development branch of Camel Kit (0.4.2-SNAPSHOT).
 
 ## The workflow
 
+```
 Entry:       /camel-start       routes to migration, planning,
                                 execution, validation, debugging or
                                 greenfield work based on context
@@ -30,7 +31,7 @@ Entry:       /camel-start       routes to migration, planning,
 Greenfield:  /camel-brainstorm  then the shared stages below
 Migration:   /camel-migrate     then the shared stages below
 
-Shared:      /camel-plan -> /camel-execute -> /camel-validate <PIPELINE\_ID>
+Shared:      /camel-plan -> /camel-execute -> /camel-validate <PIPELINE_ID>
                               |- implements (camel-implement)
                               |- verifies   (camel-verify, internal)
                               '- tests      (camel-test)
@@ -39,6 +40,7 @@ Utilities:   /camel-ship        Technology Preview: delegates to the
                                 local Ship controller
              /camel-knowledge   documentation Q&A
              /camel-debug       standalone troubleshooting
+```
 
  
 | Command | Purpose |

@@ -27,11 +27,15 @@ The URI scheme for a netty component is as follows
 
 TCP
 
-netty:tcp://0.0.0.0:99999\[?options\]
+```
+netty:tcp://0.0.0.0:99999[?options]
+```
 
 UDP
 
-netty:udp://remotehost:99999/\[?options\]
+```
+netty:udp://remotehost:99999/[?options]
+```
 
 This component supports producer and consumer endpoints for both TCP and UDP.
 
@@ -250,7 +254,9 @@ Enum values:
 
 The Netty endpoint is configured using URI syntax:
 
+```
 netty:protocol://host:port
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -598,18 +604,15 @@ Spring’s native collections support can be used to specify the codec lists in 
 
 The bean names can then be used in netty endpoint definitions either as a comma-separated list or contained in a list, e.g.:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
  from("direct:multiple-codec").to("netty:tcp://0.0.0.0:{{port}}?encoders=#encoders&sync=false");
 
  from("netty:tcp://0.0.0.0:{{port}}?decoders=#length-decoder,#string-decoder&sync=false").to("mock:multiple-codec");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -621,6 +624,8 @@ The bean names can then be used in netty endpoint definitions either as a comma-
     <to uri="mock:multiple-codec"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -649,12 +654,7 @@ When acting as a server, you sometimes want to close the channel when, for examp
 
 However, you can also instruct Camel on a per-message basis as follows. To instruct Camel to close the channel, you should add a header with the key `CamelNettyCloseChannelWhenComplete` set to a boolean `true` value. For instance, the example below will close the channel after it has written the bye message back to the client:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty:tcp://0.0.0.0:8080")
@@ -662,6 +662,8 @@ from("netty:tcp://0.0.0.0:8080")
     // set the CamelNettyCloseChannelWhenComplete header to true to close the channel
     .setHeader("CamelNettyCloseChannelWhenComplete", constant(true));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -675,6 +677,8 @@ from("netty:tcp://0.0.0.0:8080")
   </setHeader>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 # set the CamelNettyCloseChannelWhenComplete header to true to close the channel
@@ -763,17 +767,14 @@ For example, using Spring XML we can create a shared worker thread pool using th
 
 Then in the Camel routes we can refer to this worker pools by configuring the `workerPool` option in the URI as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty:tcp://0.0.0.0:5021?textline=true&sync=true&workerPool=#sharedPool&usingExecutorService=false")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -781,6 +782,8 @@ from("netty:tcp://0.0.0.0:5021?textline=true&sync=true&workerPool=#sharedPool&us
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -798,17 +801,14 @@ from("netty:tcp://0.0.0.0:5021?textline=true&sync=true&workerPool=#sharedPool&us
 
 And if we have another route, we can refer to the shared worker pool:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty:tcp://0.0.0.0:5022?textline=true&sync=true&workerPool=#sharedPool&usingExecutorService=false")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -816,6 +816,8 @@ from("netty:tcp://0.0.0.0:5022?textline=true&sync=true&workerPool=#sharedPool&us
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -859,10 +861,7 @@ To enable native transport, you need to add additional dependency for epoll or k
 
 So then you need to add the following dependency:
 
--   Linux/Unix
-    
--   MacOS/BSD
-    
+**Linux/Unix**
 
 ```xml
 <dependency>
@@ -871,6 +870,8 @@ So then you need to add the following dependency:
     <classifier>${os.detected.classifier}</classifier>
 </dependency>
 ```
+
+**MacOS/BSD**
 
 ```xml
 <dependency>
@@ -905,17 +906,14 @@ from("netty:udp://0.0.0.0:5155?sync=true&decoders=#decoder")
 
 ### A TCP-based Netty consumer endpoint using One-way communication
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty:tcp://0.0.0.0:5150")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -923,6 +921,8 @@ from("netty:tcp://0.0.0.0:5150")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

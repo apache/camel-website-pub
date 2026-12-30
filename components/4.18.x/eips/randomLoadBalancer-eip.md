@@ -16,10 +16,7 @@ We want to load balance between three endpoints in random mode.
 
 This is done as follows:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -29,6 +26,8 @@ from("direct:start")
         .to("seda:z")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>

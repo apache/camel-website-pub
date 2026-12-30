@@ -23,7 +23,9 @@ Prerequisites
 
 ## URI Format
 
-pqc://label\[?options\]
+```
+pqc://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -258,7 +260,9 @@ Enum values:
 
 The PQC Algorithms endpoint is configured using URI syntax:
 
+```
 pqc:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -2029,10 +2033,7 @@ for (KeyMetadata metadata : allKeys) {
 
 The key lifecycle manager can be registered in the Camel registry and used in routes:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 @BindToRegistry("keyLifecycleManager")
@@ -2047,6 +2048,8 @@ public KeyPair createSigningKey() throws Exception {
         MLDSAParameterSpec.ml_dsa_44);
 }
 ```
+
+**YAML**
 
 ```yaml
 # Configure key lifecycle manager in application.yaml
@@ -2068,10 +2071,7 @@ camel:
 
 **Using in Routes:**
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:check-rotation?period=86400000") // Check daily
@@ -2085,6 +2085,8 @@ from("timer:check-rotation?period=86400000") // Check daily
             .log("Key rotation not needed")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 # Automated key rotation route

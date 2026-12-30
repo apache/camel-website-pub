@@ -4,18 +4,15 @@
 
 JSON-B is a Data Format that uses the standard (javax) JSON-B library.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .marshal().json(JsonLibrary.Jsonb)
     .to("mqseries:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -24,6 +21,8 @@ from("activemq:My.Queue")
   <to uri="mqseries:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

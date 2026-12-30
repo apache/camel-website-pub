@@ -30,7 +30,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-postgres:name\[?options\]
+```
+debezium-postgres:name[?options]
+```
 
 For more information about configuration: [https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties](https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties) [https://debezium.io/documentation/reference/0.10/connectors/postgresql.html#connector-properties](https://debezium.io/documentation/reference/0.10/connectors/postgresql.html#connector-properties)
 
@@ -61,12 +63,7 @@ To save the position in a Kafka topic instead, such as for an integration that h
 
 Here is a basic route that you can use to listen to Debezium events from PostgreSQL connector.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("debezium-postgres:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&databaseHostname=localhost&databaseUser=debezium&databasePassword=dbz&topicPrefix=my-app-connector&schemaHistoryInternalFileFilename=data/history-file-1.dat")
@@ -78,6 +75,8 @@ from("debezium-postgres:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&
     .log("    with the key ${headers.CamelDebeziumKey}")
     .log("    the previous value is ${headers.CamelDebeziumBefore}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -91,6 +90,8 @@ from("debezium-postgres:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&
   <log message="    the previous value is ${headers.CamelDebeziumBefore}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -152,7 +153,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Debezium PostgreSQL Connector endpoint is configured using URI syntax:
 
+```
 debezium-postgres:name
+```
 
 With the following _path_ and _query_ parameters:
 

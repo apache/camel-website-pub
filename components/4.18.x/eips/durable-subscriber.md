@@ -10,10 +10,7 @@ Camel supports the Durable Subscriber from the EIP patterns using components, su
 
 Here is a simple example of creating durable subscribers to a JMS topic:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -25,6 +22,8 @@ from("activemq:topic:foo?clientId=1&durableSubscriptionName=bar1")
 from("activemq:topic:foo?clientId=2&durableSubscriptionName=bar2")
   .to("mock:result2");
 ```
+
+**XML**
 
 ```xml
 <routes>

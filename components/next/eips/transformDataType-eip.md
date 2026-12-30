@@ -53,18 +53,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 The [Transform DataType](#) references a given from/to data type (`org.apache.camel.spi.DataType`).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:cheese")
     .transformDataType("myDataType")
     .to("log:hello");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -73,6 +70,8 @@ from("direct:cheese")
     <to uri="log:hello"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

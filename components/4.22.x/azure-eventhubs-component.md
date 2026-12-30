@@ -142,7 +142,9 @@ Enum values:
 
 The Azure Event Hubs endpoint is configured using URI syntax:
 
+```
 azure-eventhubs:namespace/eventHubName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -303,17 +305,14 @@ The component is capable of detecting the presence of an EventHubProducerAsyncCl
 
 To consume events:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-eventhubs:/camel/camelHub?sharedAccessName=SASaccountName&sharedAccessKey=SASaccessKey&blobAccountName=accountName&blobAccessKey=accessKey&blobContainerName=containerName")
     .to("file://queuedirectory");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -321,6 +320,8 @@ from("azure-eventhubs:/camel/camelHub?sharedAccessName=SASaccountName&sharedAcce
   <to uri="file://queuedirectory"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

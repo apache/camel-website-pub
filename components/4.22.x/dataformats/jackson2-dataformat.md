@@ -4,18 +4,15 @@
 
 Jackson is a Data Format that uses the [Jackson Library](https://github.com/FasterXML/jackson-core)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .marshal().json(JsonLibrary.Jackson)
     .to("mqseries:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -24,6 +21,8 @@ from("activemq:My.Queue")
   <to uri="mqseries:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

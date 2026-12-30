@@ -59,12 +59,7 @@ langchain4j.open-ai.chat-model.timeout = 60s
 
 When there is one chat model in the application, Camel uses it. The route sends the body to the model, and gets the answer as the body:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 @Component
@@ -79,6 +74,8 @@ public class ChatRoute extends RouteBuilder {
 }
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
@@ -86,6 +83,8 @@ public class ChatRoute extends RouteBuilder {
   <log message="Answer: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -104,12 +103,7 @@ The [Embeddings](../components/4.22.x/langchain4j-embeddings-component.md) and [
 
 With two starters, such as OpenAI and Ollama, there are two chat models, and Camel does not choose between them. The route then fails to start with `chatModel must be specified`. Name the bean on each endpoint:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:support")
@@ -118,6 +112,8 @@ from("direct:support")
 from("direct:internal")
     .to("langchain4j-chat:internal?chatModel=#ollamaChatModel");
 ```
+
+**XML**
 
 ```xml
 <routes>
@@ -131,6 +127,8 @@ from("direct:internal")
   </route>
 </routes>
 ```
+
+**YAML**
 
 ```yaml
 - route:

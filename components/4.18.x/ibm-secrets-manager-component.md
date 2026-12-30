@@ -76,7 +76,9 @@ The IBM Secrets Manager component supports 2 options, which are listed below.
 
 The IBM Secrets Manager endpoint is configured using URI syntax:
 
+```
 ibm-secrets-manager:label
+```
 
 With the following _path_ and _query_ parameters:
 

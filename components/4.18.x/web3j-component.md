@@ -28,7 +28,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI Format
 
-web3j://<local/remote host:port or local IPC path>\[?options\]
+```
+web3j://<local/remote host:port or local IPC path>[?options]
+```
 
 ## Configuring Options
 
@@ -125,7 +127,9 @@ The Web3j Ethereum Blockchain component supports 38 options, which are listed be
 
 The Web3j Ethereum Blockchain endpoint is configured using URI syntax:
 
+```
 web3j:nodeAddress
+```
 
 With the following _path_ and _query_ parameters:
 

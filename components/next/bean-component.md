@@ -8,7 +8,9 @@ The Bean component binds beans to Camel message exchanges.
 
 ## URI format
 
-bean:beanName\[?options\]
+```
+bean:beanName[?options]
+```
 
 Where `beanName` can be any string used to look up the bean in the Registry
 
@@ -33,17 +35,14 @@ public class MyBean {
 
 Then the bean can be called in a Camel route by the fully qualified class name:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:hello")
    .to("bean:com.foo.MyBean");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -51,6 +50,8 @@ from("direct:hello")
    <to uri="bean:com.foo.MyBean"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -122,7 +123,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Bean endpoint is configured using URI syntax:
 
+```
 bean:beanName
+```
 
 With the following _path_ and _query_ parameters:
 

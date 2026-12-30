@@ -19,12 +19,7 @@ The consumer uses a polling mechanism with fingerprint-based deduplication to en
 
 The consumer supports the same authentication methods as the producer (access token, refresh token, username/password, or client credentials):
 
--   Java (Access Token)
-    
--   Java (Username/Password)
-    
--   YAML
-    
+**Java (Access Token)**
 
 ```java
 // Configure Keycloak component for consuming with access token
@@ -36,6 +31,8 @@ config.setAccessToken("eyJhbGciOiJSUzI1NiIsInR5cC...");
 keycloak.setConfiguration(config);
 ```
 
+**Java (Username/Password)**
+
 ```java
 // Configure Keycloak component for consuming with username/password
 KeycloakComponent keycloak = context.getComponent("keycloak", KeycloakComponent.class);
@@ -46,6 +43,8 @@ config.setUsername("admin");
 config.setPassword("admin");
 keycloak.setConfiguration(config);
 ```
+
+**YAML**
 
 ```yaml
 # Configuration in application.yaml (using access token)
@@ -70,10 +69,7 @@ camel:
 
 Admin events are generated when administrative operations are performed in Keycloak, such as creating users, assigning roles, or updating realm settings.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Consume admin events from a specific realm
@@ -118,6 +114,8 @@ from("direct:process-admin-event")
         log.info("Processing {} operation on {} at {}", operationType, resourceType, timestamp);
     });
 ```
+
+**YAML**
 
 ```yaml
 # Consume admin events
@@ -179,10 +177,7 @@ from("direct:process-admin-event")
 
 User events track user activities such as logins, logouts, registration, password changes, and more.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Consume user events from a specific realm
@@ -238,6 +233,8 @@ from("direct:handle-failed-login")
     })
     .to("bean:securityService?method=checkFailedAttempts");
 ```
+
+**YAML**
 
 ```yaml
 # Consume user events
@@ -324,10 +321,7 @@ from("direct:handle-failed-login")
 
 You can filter events using various options to narrow down the events you want to consume:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Filter admin events by operation type
@@ -365,6 +359,8 @@ from("keycloak:userEvents"
      + "&maxResults=50")
     .log("Specific user events: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 # Filter admin events by operation type
@@ -427,10 +423,7 @@ from("keycloak:userEvents"
 
 ### Audit Trail
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create comprehensive audit trail from admin events
@@ -460,6 +453,8 @@ from("keycloak:adminEvents"
     .to("kafka:audit-trail?brokers=localhost:9092")
     .to("jdbc:dataSource?useHeadersAsParameters=true");
 ```
+
+**YAML**
 
 ```yaml
 # Audit trail pattern
@@ -496,10 +491,7 @@ from("keycloak:adminEvents"
 
 ### Security Monitoring
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Monitor for security-relevant events
@@ -523,6 +515,8 @@ from("keycloak:userEvents"
     .to("direct:block-ip")
     .to("direct:send-security-alert");
 ```
+
+**YAML**
 
 ```yaml
 # Security monitoring pattern
@@ -559,10 +553,7 @@ from("keycloak:userEvents"
 
 ### User Activity Analytics
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Track user activity for analytics
@@ -593,6 +584,8 @@ from("keycloak:userEvents"
     .to("bean:analyticsService?method=recordActivity")
     .to("elasticsearch://keycloak-events?operation=Index&indexName=user-activity");
 ```
+
+**YAML**
 
 ```yaml
 # User activity analytics
@@ -677,10 +670,7 @@ The message body contains:
 
 ## Complete Consumer Example
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Configure Keycloak component
@@ -741,6 +731,8 @@ from("direct:security-check")
     .to("bean:securityService?method=checkFailedLogin")
     .to("log:security");
 ```
+
+**YAML**
 
 ```yaml
 # Component configuration

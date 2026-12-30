@@ -31,27 +31,28 @@ String endpoint = "google-vision://labelDetection?serviceAccountKey=/home/user/D
 
 Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 
-export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
+export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
 
 ## URI Format
 
-google-vision://operation\[?options\]
+```
+google-vision://operation[?options]
+```
 
 You can append query options to the URI in the following format, `?options=value&option2=value&…​`
 
 For example, in order to perform label detection on an image, use the following snippet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("google-vision://labelDetection?serviceAccountKey=/home/user/Downloads/my-key.json");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -59,6 +60,8 @@ from("direct:start")
   <to uri="google-vision://labelDetection?serviceAccountKey=/home/user/Downloads/my-key.json"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -112,17 +115,14 @@ The operation is specified as part of the endpoint URI (e.g., `google-vision://l
 
 If you need to have more control over the `ImageAnnotatorClient` instance configuration, you can create your own instance and refer to it in your Camel google-vision component configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("google-vision://labelDetection?client=#myVisionClient");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -130,6 +130,8 @@ from("direct:start")
   <to uri="google-vision://labelDetection?client=#myVisionClient"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -147,12 +149,7 @@ from("direct:start")
 -   `labelDetection`: this operation detects labels in an image. The message body should contain the image data as a `byte[]`.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -160,6 +157,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -169,6 +168,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -191,12 +192,7 @@ This operation will return a `List<EntityAnnotation>` with the detected labels.
 -   `textDetection`: this operation extracts text from an image (OCR)
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -204,6 +200,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -213,6 +211,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -234,12 +234,7 @@ This operation will return a `List<EntityAnnotation>` with the detected text.
 -   `faceDetection`: this operation detects faces in an image
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -247,6 +242,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -256,6 +253,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -277,12 +276,7 @@ This operation will return a `List<FaceAnnotation>` with the detected faces.
 -   `safeSearchDetection`: this operation detects explicit content
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -290,6 +284,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -299,6 +295,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -320,12 +318,7 @@ This operation will return a `SafeSearchAnnotation` with likelihood ratings for 
 -   `objectLocalization`: this operation detects and localizes objects
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -333,6 +326,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -342,6 +337,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -363,12 +360,7 @@ This operation will return a `List<LocalizedObjectAnnotation>` with detected obj
 -   `webDetection`: this operation finds web references and visually similar images
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -376,6 +368,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -385,6 +379,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -434,12 +430,7 @@ When using `pojoRequest=true`, the body should be an `AnnotateImageRequest` and 
 -   Overriding the operation at runtime via header:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -448,6 +439,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -460,6 +453,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -489,7 +484,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Google Cloud Vision endpoint is configured using URI syntax:
 
+```
 google-vision:operation
+```
 
 With the following _path_ and _query_ parameters:
 

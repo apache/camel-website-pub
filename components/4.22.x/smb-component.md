@@ -17,7 +17,9 @@ The Server Message Block (SMB) component provides a way to connect natively to S
 
 ## URI format
 
-smb:address\[:port\]/shareName\[?options\]
+```
+smb:address[:port]/shareName[?options]
+```
 
 ## Configuring Options
 
@@ -81,7 +83,9 @@ The SMB component supports the following options which are listed below.
 
 The SMB endpoint is configured using URI syntax:
 
+```
 smb:hostname:port/shareName/path
+```
 
 With the following _path_ and _query_ parameters:
 

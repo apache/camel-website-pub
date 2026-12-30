@@ -8,7 +8,9 @@ Used for communicating with a remote Bonita BPM process engine.
 
 ## URI format
 
-bonita://\[operation\]?\[options\]
+```
+bonita://[operation]?[options]
+```
 
 Where **operation** is the specific action to perform on Bonita.
 
@@ -71,7 +73,9 @@ The Bonita component supports the following options which are listed below.
 
 The Bonita endpoint is configured using URI syntax:
 
+```
 bonita:operation
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -116,16 +120,13 @@ For the startCase operation, the input variables are retrieved from the body mes
 
 The following example starts a new case in Bonita:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").to("bonita:startCase?hostname=localhost&port=8080&processName=TestProcess&username=install&password=install");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -133,6 +134,8 @@ from("direct:start").to("bonita:startCase?hostname=localhost&port=8080&processNa
   <to uri="bonita:startCase?hostname=localhost&amp;port=8080&amp;processName=TestProcess&amp;username=install&amp;password=install"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

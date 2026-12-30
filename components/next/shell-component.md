@@ -41,17 +41,14 @@ Errors occurring in the route are displayed in red.
 
 ### Chat with an LLM
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("shell:myapp?color=green")
     .to("huggingface:chat?modelId=Qwen/Qwen2.5-3B-Instruct");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -59,6 +56,8 @@ from("shell:myapp?color=green")
   <to uri="huggingface:chat?modelId=Qwen/Qwen2.5-3B-Instruct"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -75,17 +74,14 @@ from("shell:myapp?color=green")
 
 ### Call a REST API
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("shell:myapp")
     .toD("http://api.example.com/chat?query=${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -93,6 +89,8 @@ from("shell:myapp")
   <toD uri="http://api.example.com/chat?query=${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -124,7 +122,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Shell endpoint is configured using URI syntax:
 
+```
 shell:prompt
+```
 
 With the following _path_ and _query_ parameters:
 

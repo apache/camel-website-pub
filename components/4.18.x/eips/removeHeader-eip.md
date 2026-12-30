@@ -22,18 +22,15 @@ The Remove Header eip has no exchange properties.
 
 We want to remove a header with key "myHeader" from the message:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:b")
   .removeHeader("myHeader")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -42,6 +39,8 @@ from("seda:b")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:

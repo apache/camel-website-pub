@@ -12,7 +12,9 @@ You must have a valid IBM Cloud account and have provisioned a Watson Discovery 
 
 ## URI Format
 
-ibm-watson-discovery:label\[?options\]
+```
+ibm-watson-discovery:label[?options]
+```
 
 Where `label` is a logical name for the endpoint.
 
@@ -110,7 +112,9 @@ Enum values:
 
 The IBM Watson Discovery endpoint is configured using URI syntax:
 
+```
 ibm-watson-discovery:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -223,10 +227,7 @@ You can find your service credentials and project ID in the IBM Cloud console.
 
 Search for documents using natural language:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
@@ -240,6 +241,8 @@ from("direct:search")
         });
     });
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -260,10 +263,7 @@ from("direct:search")
 
 Apply filters to narrow down search results:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:searchFiltered")
@@ -274,6 +274,8 @@ from("direct:searchFiltered")
     })
     .to("ibm-watson-discovery:default?apiKey=RAW(yourApiKey)&projectId=yourProjectId&operation=query");
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -299,10 +301,7 @@ from("direct:searchFiltered")
 
 List all collections in your project:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listCollections")
@@ -314,6 +313,8 @@ from("direct:listCollections")
         });
     });
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -332,10 +333,7 @@ from("direct:listCollections")
 
 Create a new document collection:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createCollection")
@@ -350,6 +348,8 @@ from("direct:createCollection")
         System.out.println("Created collection with ID: " + collectionId);
     });
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -374,10 +374,7 @@ from("direct:createCollection")
 
 Add a document to a collection:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:input?noop=true")
@@ -393,6 +390,8 @@ from("file:input?noop=true")
         System.out.println("Added document with ID: " + documentId);
     });
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -420,10 +419,7 @@ from("file:input?noop=true")
 
 Delete a document from a collection:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteDoc")
@@ -434,6 +430,8 @@ from("direct:deleteDoc")
     .to("ibm-watson-discovery:default?apiKey=RAW(yourApiKey)&projectId=yourProjectId&operation=deleteDocument")
     .log("Document deleted successfully");
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -458,15 +456,14 @@ from("direct:deleteDoc")
 
 If your Watson service is in a specific region, specify the service URL:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
     .to("ibm-watson-discovery:default?apiKey=RAW(yourApiKey)&projectId=yourProjectId&serviceUrl=https://api.us-south.discovery.watson.cloud.ibm.com&operation=query");
 ```
+
+**YAML**
 
 ```yaml
 - from:

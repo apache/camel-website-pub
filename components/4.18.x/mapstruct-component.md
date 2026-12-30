@@ -8,7 +8,9 @@ The camel-mapstruct component is used for converting POJOs using [MapStruct](htt
 
 ## URI format
 
-mapstruct:className\[?options\]
+```
+mapstruct:className[?options]
+```
 
 Where `className` is the fully qualified class name of the POJO to convert to.
 
@@ -73,7 +75,9 @@ The MapStruct component supports 4 options, which are listed below.
 
 The MapStruct endpoint is configured using URI syntax:
 
+```
 mapstruct:className
+```
 
 With the following _path_ and _query_ parameters:
 

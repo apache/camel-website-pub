@@ -46,8 +46,7 @@ The following tokenizers are supported:
 
 The tokenization creates a composite message (an array of Strings). This composite message can be split using the [Split EIP](split-eip.md) so that each text segment is sent separately to an endpoint.
 
--   Java
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -65,8 +64,7 @@ from("direct:start")
 
 Starting with Camel 4.12, the code defaults to using segment sizes for determining the maximum amount of data to tokenize. To tokenize by tokens, you must specify the underlying model:
 
--   Java
-    
+**Java**
 
 ```java
 from("direct:start")

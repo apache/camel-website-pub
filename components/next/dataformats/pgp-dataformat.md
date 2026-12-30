@@ -78,12 +78,7 @@ In this example Alice sends a file to Bob. She encrypts it, so that only Bob can
 | Encryption | The public key of Bob: `keyFileName`, `keyUserid` | The private key of Bob: `keyFileName`, `password` |
 | Signature | The private key of Alice: `signatureKeyFileName`, `signatureKeyUserid`, `signaturePassword` | The public key of Alice: `signatureKeyFileName`, `signatureKeyUserid` |
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:pgp-encrypt")
@@ -100,6 +95,8 @@ from("direct:pgp-decrypt")
         .signatureVerificationOption("required")
         .end());
 ```
+
+**XML**
 
 ```xml
 <camel>
@@ -121,6 +118,8 @@ from("direct:pgp-decrypt")
   </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - route:

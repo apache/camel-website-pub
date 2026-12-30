@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jslt:specName\[?options\]
+```
+jslt:specName[?options]
+```
 
 Where **specName** is the classpath-local URI of the specification to invoke; or the complete URL of the remote specification (e.g.: `file://folder/myfile.vm`).
 
@@ -86,7 +88,9 @@ The JSLT component supports the following options which are listed below.
 
 The JSLT endpoint is configured using URI syntax:
 
+```
 jslt:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -148,17 +152,14 @@ For example, the header named `type` and the exchange property `instance` can be
 
 For example, you could use something like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("jslt:com/acme/MyResponse.json");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -166,6 +167,8 @@ from("activemq:My.Queue")
   <to uri="jslt:com/acme/MyResponse.json"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -178,18 +181,15 @@ from("activemq:My.Queue")
 
 And a file-based resource:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("jslt:file://myfolder/MyResponse.json?contentCache=true")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -198,6 +198,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -214,18 +216,15 @@ from("activemq:My.Queue")
 
 You can also specify which JSLT expression the component should use dynamically via a header, so, for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("CamelJsltResourceUri").constant("path/to/my/spec.json")
     .to("jslt:dummy?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -236,6 +235,8 @@ from("direct:in")
   <to uri="jslt:dummy?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -255,18 +256,15 @@ from("direct:in")
 
 Or send whole jslt expression via header: (suitable for querying)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("CamelJsltString").constant(".published")
     .to("jslt:dummy?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -277,6 +275,8 @@ from("direct:in")
   <to uri="jslt:dummy?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -296,17 +296,14 @@ from("direct:in")
 
 Passing exchange properties to the jslt expression can be done like this
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .to("jslt:com/acme/MyResponse.json?allowContextMapAll=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -314,6 +311,8 @@ from("direct:in")
   <to uri="jslt:com/acme/MyResponse.json?allowContextMapAll=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

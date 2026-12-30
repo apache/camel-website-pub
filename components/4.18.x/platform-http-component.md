@@ -81,7 +81,9 @@ The Platform HTTP component supports 7 options, which are listed below.
 
 The Platform HTTP endpoint is configured using URI syntax:
 
+```
 platform-http:path
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -161,10 +163,7 @@ To use Platform HTTP, a provider (engine) is required to be available on the cla
 
 To use it with different runtimes:
 
--   Quarkus
-    
--   Spring Boot
-    
+**Quarkus**
 
 ```xml
 <dependency>
@@ -174,6 +173,8 @@ To use it with different runtimes:
     <!-- use the same version as your Camel Quarkus version -->
 </dependency>
 ```
+
+**Spring Boot**
 
 ```xml
 <dependency>

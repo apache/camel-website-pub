@@ -54,14 +54,7 @@ The template has no bean bindings for `#{{myClient}}` which would be required fo
 
 When creating routes from the template via `TemplatedRouteBuilder` then you can provide the bean binding if you desire the bean to be locally scoped (not shared with others):
 
--   Java
-    
--   Java DSL
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 TemplatedRouteBuilder.builder(context, "s3template")
@@ -77,6 +70,8 @@ TemplatedRouteBuilder.builder(context, "s3template")
 
 The third parameter of the `bean` method is the bean, or a supplier that creates the bean. The supplier has no access to the template parameters.
 
+**Java DSL**
+
 ```java
 templatedRoute("s3template")
         .parameter("region", "US-EAST-1")
@@ -89,6 +84,8 @@ templatedRoute("s3template")
 ```
 
 <table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Note that the third parameter of the <code>bean</code> method is not directly the bean but rather a factory method that will be used to create the bean, here we use a lambda expression as factory method.</td></tr></tbody></table>
+
+**XML**
 
 ```xml
   <templatedRoute routeTemplateRef="s3template" routeId="mys3route">
@@ -108,6 +105,8 @@ templatedRoute("s3template")
 ```
 
 <table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>For non-Java DSL, in case of a complex bean factory, you can still rely on a language like <code>groovy</code> to define your bean factory inside a <code>script</code> element.</td></tr></tbody></table>
+
+**YAML**
 
 ```yaml
 - templatedRoute:
@@ -134,10 +133,7 @@ templatedRoute("s3template")
 
 Instead of binding the beans from the template builder, you could also create the bean outside the template, and bind it by reference.
 
--   Java
-    
--   Java DSL
-    
+**Java**
 
 ```java
 final S3Client myClient = S3Client.builder().region(Region.US_EAST_1).build();
@@ -149,6 +145,8 @@ TemplatedRouteBuilder.builder(context, "s3template")
     .routeId("mys3route")
     .add();
 ```
+
+**Java DSL**
 
 ```java
 final S3Client myClient = S3Client.builder().region(Region.US_EAST_1).build();
@@ -188,12 +186,7 @@ public class MyBar {
 
 Then we can use the `MyBar` class as a local bean in a route template as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 routeTemplate("barTemplate")
@@ -223,6 +216,8 @@ routeTemplate("barTemplate")
         .to("bean:{{myBar}}");
 ```
 
+**XML**
+
 In XML, we specify the class FQN name using `#class:` syntax as shown:
 
 ```xml
@@ -241,6 +236,8 @@ In XML, we specify the class FQN name using `#class:` syntax as shown:
     </route>
 </routeTemplate>
 ```
+
+**YAML**
 
 In YAML, we specify the class FQN name using `#class:` syntax as shown:
 
@@ -269,12 +266,7 @@ You can use scripting languages like Groovy, Java, to create the bean. This allo
 
 For example, creating the AWS S3 client can be done as shown in Java (with inlined Groovy code):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 routeTemplate("s3template")
@@ -291,6 +283,8 @@ routeTemplate("s3template")
      // must refer to the bean with {{myClient}}
     .to("aws2-s3:{{bucket}}?amazonS3Client=#{{myClient}}")
 ```
+
+**XML**
 
 Notice how the Groovy code can be inlined directly in the route template in XML also.
 
@@ -313,6 +307,8 @@ Notice how the Groovy code can be inlined directly in the route template in XML 
     </route>
   </routeTemplate>
 ```
+
+**YAML**
 
 Notice how the Groovy code can be inlined directly in the route template in DSL also.
 
@@ -343,12 +339,7 @@ Notice how the Groovy code can be inlined directly in the route template in DSL 
 
 The groovy code can be externalized into a file on the classpath or file system, by using `resource:` as prefix, such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 routeTemplate("s3template")
@@ -359,6 +350,8 @@ routeTemplate("s3template")
      // must refer to the bean with {{myClient}}
     .to("aws2-s3:{{bucket}}?amazonS3Client=#{{myClient}}")
 ```
+
+**XML**
 
 Notice how we can tell Camel the type of the bean is `software.amazon.awssdk.services.s3.S3Client` which allows Camel to better understand, and also makes the bean able for autowiring and binding via type. The `type` is optional and can be omitted. For example in this example as we inject the bean via its bean id `myClient`.
 
@@ -376,6 +369,8 @@ Notice how we can tell Camel the type of the bean is `software.amazon.awssdk.ser
     </route>
   </routeTemplate>
 ```
+
+**YAML**
 
 Notice how we can tell Camel the type of the bean is `software.amazon.awssdk.services.s3.S3Client` which allows Camel to better understand, and also makes the bean able for autowiring and binding via type. The `type` is optional and can be omitted. For example in this example as we inject the bean via its bean id `myClient`.
 
@@ -446,12 +441,7 @@ The bean language can be used when creating the local bean from an existing Java
 
 For example suppose there is a class named `com.foo.MyAwsHelper` that has a method called `createS3Client` then you can call this method from the route template as shown in the following:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 routeTemplate("s3template")
@@ -462,6 +452,8 @@ routeTemplate("s3template")
      // must refer to the bean with {{myClient}}
     .to("aws2-s3:{{bucket}}?amazonS3Client=#{{myClient}}")
 ```
+
+**XML**
 
 ```xml
   <routeTemplate id="s3template">
@@ -476,6 +468,8 @@ routeTemplate("s3template")
     </route>
   </routeTemplate>
 ```
+
+**YAML**
 
 ```yaml
 - routeTemplate:
@@ -517,12 +511,7 @@ The `type` is optional for a bean that a script or a builder creates. Set it to 
 
 In the following route template we want to tell Camel that the bean is a `software.amazon.awssdk.services.s3.S3Client` type.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 In Java DSL you can refer to the type via its class (ie `S3Client.class`), which is a type safe way:
 
@@ -535,6 +524,8 @@ routeTemplate("s3template")
      // must refer to the bean with {{myClient}}
     .to("aws2-s3:{{bucket}}?amazonS3Client=#{{myClient}}")
 ```
+
+**XML**
 
 ```xml
   <routeTemplate id="s3template">
@@ -550,6 +541,8 @@ routeTemplate("s3template")
     </route>
   </routeTemplate>
 ```
+
+**YAML**
 
 ```yaml
 - routeTemplate:

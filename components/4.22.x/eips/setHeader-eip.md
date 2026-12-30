@@ -23,18 +23,15 @@ The Set Header eip has no exchange properties.
 
 The following example shows how to set a header in a Camel route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setHeader("myHeader", constant("test"))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -45,6 +42,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -64,12 +63,7 @@ In the example, the header value is a [constant](../languages/constant-language.
 
 Any of the Camel languages can be used, such as [Simple](../languages/simple-language.md).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -85,6 +79,8 @@ from("direct:a")
     .to("direct:b");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:a"/>
@@ -94,6 +90,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -117,18 +115,15 @@ You can also set a header with the value from another header.
 
 In the example, we set the header foo with the value from an existing header named bar.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setHeader("foo", header("bar"))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -139,6 +134,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

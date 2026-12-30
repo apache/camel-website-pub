@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-paho-mqtt5:topic\[?options\]
+```
+paho-mqtt5:topic[?options]
+```
 
 Where `topic` is the name of the topic.
 
@@ -70,17 +72,14 @@ The reconnects of failed exchanges in a row back off: the first one waits one se
 
 For example, the following snippet reads messages from the MQTT broker installed on the same host as the Camel router:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("paho-mqtt5:some/queue")
     .to("mock:test");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -88,6 +87,8 @@ from("paho-mqtt5:some/queue")
   <to uri="mock:test"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -100,17 +101,14 @@ from("paho-mqtt5:some/queue")
 
 While the snippet below sends a message to the MQTT broker:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:test")
     .to("paho-mqtt5:some/target/queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -118,6 +116,8 @@ from("direct:test")
   <to uri="paho-mqtt5:some/target/queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -130,17 +130,14 @@ from("direct:test")
 
 For example, this is how to read messages from the remote MQTT broker:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("paho-mqtt5:some/queue?brokerUrl=tcp://iot.eclipse.org:1883")
     .to("mock:test");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -148,6 +145,8 @@ from("paho-mqtt5:some/queue?brokerUrl=tcp://iot.eclipse.org:1883")
   <to uri="mock:test"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -162,18 +161,15 @@ from("paho-mqtt5:some/queue?brokerUrl=tcp://iot.eclipse.org:1883")
 
 And here we override the default topic and set to a dynamic topic
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:test")
     .setHeader("CamelPahoMqtt5OverrideTopic", simple("${header.customerId}"))
     .to("paho-mqtt5:some/target/queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -184,6 +180,8 @@ from("direct:test")
     <to uri="paho-mqtt5:some/target/queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -209,7 +207,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Paho MQTT 5 endpoint is configured using URI syntax:
 
+```
 paho-mqtt5:topic
+```
 
 With the following _path_ and _query_ parameters:
 

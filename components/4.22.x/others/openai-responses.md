@@ -8,10 +8,7 @@ Hosted tools: set `builtinTools` to a comma-separated list (`web_search`, `file_
 
 When `storeFullResponse=true`, the SDK `Response` object is stored on exchange property `CamelOpenAIResponsesResponse`.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:ask")
@@ -23,6 +20,8 @@ from("direct:continue")
     .to("openai:responses?model=gpt-4o")
     .setVariable("lastId", header("CamelOpenAIResponseId"));
 ```
+
+**YAML**
 
 ```yaml
 - route:

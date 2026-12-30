@@ -8,7 +8,9 @@ The Class component binds beans to Camel message exchanges. It works in the same
 
 ## URI format
 
-class:className\[?options\]
+```
+class:className[?options]
+```
 
 Where `className` is the fully qualified class name to create and use as bean.
 
@@ -89,7 +91,9 @@ Enum values:
 
 The Class endpoint is configured using URI syntax:
 
+```
 class:beanName
+```
 
 With the following _path_ and _query_ parameters:
 

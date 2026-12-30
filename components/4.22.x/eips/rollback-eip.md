@@ -26,12 +26,7 @@ We want to test a message for some conditions and force a rollback if a message 
 
 In Java DSL we can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -40,6 +35,8 @@ from("direct:start")
     .otherwise()
         .to("direct:continue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -55,6 +52,8 @@ from("direct:start")
     </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -83,12 +82,7 @@ When a message is rolled back, then Camel will by default throw a `RollbackExcha
 
 This behavior can be modified to only mark for rollback, and not throw the exception.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -97,6 +91,8 @@ from("direct:start")
     .otherwise()
         .to("direct:continue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -112,6 +108,8 @@ from("direct:start")
     </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -8,7 +8,9 @@ The Timer component is used to generate message exchanges when a timer fires. Yo
 
 ## URI format
 
-timer:name\[?options\]
+```
+timer:name[?options]
+```
 
 Where `name` is the name of the `Timer` object, which is created and shared across endpoints. So if you use the same name for all your timer endpoints, only one `Timer` object and thread will be used.
 
@@ -80,7 +82,9 @@ The Timer component supports 3 options, which are listed below.
 
 The Timer endpoint is configured using URI syntax:
 
+```
 timer:timerName
+```
 
 With the following _path_ and _query_ parameters:
 

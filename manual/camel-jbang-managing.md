@@ -894,6 +894,8 @@ Of a message that came in over HTTP, to a route that starts from `platform-http`
 
 -   `--save` takes the messages traced so far, and with `--follow` (the default in a terminal) waits for more, until `--count` messages (default 20) are saved, `--duration` ends, or you press Enter. Tracing must be started first.
     
+-   An integration writes its traces every 2 seconds, so the command waits up to 2.5 seconds at the end for the last messages and their answers.
+    
 -   The folder must not hold messages already, so two recordings do not mix.
     
 -   A message whose body the tracer did not keep in full is not saved, and the command says why: a body longer than `camel.trace.bodyMaxChars` (32768 by default) is cut, and a stream or a file is not read unless `camel.trace.bodyIncludeStreams` or `camel.trace.bodyIncludeFiles` is set.

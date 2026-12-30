@@ -22,7 +22,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
+```
 rss:rssUri
+```
 
 Where `rssUri` is the URI to the RSS feed to poll.
 
@@ -85,7 +87,9 @@ The RSS component supports the following options which are listed below.
 
 The RSS endpoint is configured using URI syntax:
 
+```
 rss:feedUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -212,17 +216,14 @@ Camel initializes the In body on the Exchange with a ROME `SyndFeed`. Depending 
 
 If the URL for the RSS feed uses query parameters, this component will resolve them. For example, if the feed uses `alt=rss`, then the following example will be resolved:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rss:http://someserver.com/feeds/posts/default?alt=rss&splitEntries=false&delay=1000")
     .to("bean:rss");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -230,6 +231,8 @@ from("rss:http://someserver.com/feeds/posts/default?alt=rss&splitEntries=false&d
   <to uri="bean:rss"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -247,18 +250,15 @@ from("rss:http://someserver.com/feeds/posts/default?alt=rss&splitEntries=false&d
 
 You can filter out entries using XPath, as shown in the data format section above. You can also exploit Camel’s Bean Integration to implement your own conditions. For instance, a filter equivalent to the XPath example above would be:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rss:file:src/test/data/rss20.xml?splitEntries=true&delay=100")
     .filter().method("myFilterBean", "titleContainsCamel")
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -269,6 +269,8 @@ from("rss:file:src/test/data/rss20.xml?splitEntries=true&delay=100")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

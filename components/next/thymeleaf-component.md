@@ -19,19 +19,25 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-thymeleaf:templateName\[?options\]
+```
+thymeleaf:templateName[?options]
+```
 
 Where **templateName** is the name of the template, which the template resolver (the `resolver` option) turns into the template: a resource on the classpath by default.
 
 When the template name has a scheme such as `classpath:`, `file:` or `ref:`, Camel loads the template itself and renders it with the `templateMode` option, whatever the resolver, except `URL`, which reads the name as a URL:
 
+```
 thymeleaf:classpath:templates/letter.html?templateMode=TEXT
+```
 
 Headers set during the Thymeleaf evaluation stay on the message, thus making it possible to return values from Thymeleaf to the Message.
 
 For example, to set the header value of `fruit` in the Thymeleaf template `fruit-template.html`, on an endpoint with `allowContextMapAll=true`:
 
-\[(${request.setHeader('fruit', 'Apple')})\]
+```
+[(${request.setHeader('fruit', 'Apple')})]
+```
 
 The `fruit` header is now on the message after the Thymeleaf endpoint.
 
@@ -82,17 +88,14 @@ Camel provides two headers by which you can define a different resource location
 
 For a simple use case, you could use something like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("thymeleaf:com/acme/MyResponse.html");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -100,6 +103,8 @@ from("activemq:My.Queue")
   <to uri="thymeleaf:com/acme/MyResponse.html"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -114,18 +119,15 @@ To use a Thymeleaf template to formulate a response to a message for InOut messa
 
 If you want to use InOnly and consume the message and send it to another destination, you could use the following route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("thymeleaf:com/acme/MyResponse.html")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -134,6 +136,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -148,18 +152,15 @@ from("activemq:My.Queue")
 
 And to use the content cache, e.g., for use in production, where the `.html` template never changes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("thymeleaf:com/acme/MyResponse.html?cacheable=true")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -168,6 +169,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -184,18 +187,15 @@ from("activemq:My.Queue")
 
 And a file-based resource:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("thymeleaf:myfolder/MyResponse.html?resolver=FILE&cacheable=true")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -204,6 +204,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -221,18 +223,15 @@ from("activemq:My.Queue")
 
 It’s possible to specify what template the component should use dynamically via a header, so for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("CamelThymeleafResourceUri").constant("path/to/my/template.html")
     .to("thymeleaf:dummy?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -243,6 +242,8 @@ from("direct:in")
   <to uri="thymeleaf:dummy?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -262,18 +263,15 @@ from("direct:in")
 
 It’s possible to specify a template directly as a header. The component should use it dynamically via a header, with the `STRING` resolver (the other resolvers read the header as a template name), so, for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("CamelThymeleafTemplate").constant("Hi this is a thymeleaf template that can do templating [(${body})]")
     .to("thymeleaf:dummy?allowTemplateFromHeader=true&resolver=STRING");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -284,6 +282,8 @@ from("direct:in")
   <to uri="thymeleaf:dummy?allowTemplateFromHeader=true&amp;resolver=STRING"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -358,7 +358,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Thymeleaf endpoint is configured using URI syntax:
 
+```
 thymeleaf:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

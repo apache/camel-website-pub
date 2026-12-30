@@ -66,7 +66,9 @@ The Kubernetes Resources Quota component supports 3 options, which are listed be
 
 The Kubernetes Resources Quota endpoint is configured using URI syntax:
 
+```
 kubernetes-resources-quota:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

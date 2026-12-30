@@ -12,7 +12,9 @@ This component uses [Apache Daffodil](https://daffodil.apache.org/) as an underl
 
 ## URI format
 
-dfdl:schemaUri\[?options\]
+```
+dfdl:schemaUri[?options]
+```
 
 The URI format contains **schemaUri**, which can be the classpath-local URI of the DFDL schema file.
 
@@ -33,17 +35,14 @@ Many DFDL schemas are freely available at [DFDLSchemas on GitHub](https://github
 
 The following format is an example of using DFDL to convert an EDI message to an XML using `X12-837P-dfdl.xsd` DFDL schema file.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:parse")
     .to("dfdl:X12-837P.dfdl.xsd");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -51,6 +50,8 @@ from("direct:parse")
   <to uri="dfdl:X12-837P.dfdl.xsd"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -63,17 +64,14 @@ from("direct:parse")
 
 The following format is an example of using DFDL to convert an XML to an EDI message using `X12-837P-dfdl.xsd` DFDL schema file. Note that `UNPARSE` is specified for the `parseDirection` parameter.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:unparse")
     .to("dfdl:X12-837P.dfdl.xsd?parseDirection=UNPARSE");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -81,6 +79,8 @@ from("direct:unparse")
   <to uri="dfdl:X12-837P.dfdl.xsd?parseDirection=UNPARSE"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -103,7 +103,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The DFDL endpoint is configured using URI syntax:
 
+```
 dfdl:schemaUri
+```
 
 With the following _path_ and _query_ parameters:
 

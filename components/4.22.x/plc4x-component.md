@@ -8,7 +8,9 @@ The Camel Component for PLC4X allows you to create routes using the PLC4X API to
 
 ## URI Format
 
-plc4x://driver\[?options\]
+```
+plc4x://driver[?options]
+```
 
 The bucket will be created if it doesn’t already exist.
 
@@ -74,7 +76,9 @@ The PLC4X component supports the following options which are listed below.
 
 The PLC4X endpoint is configured using URI syntax:
 
+```
 plc4x:driver
+```
 
 With the following _path_ and _query_ parameters:
 

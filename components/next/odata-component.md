@@ -134,18 +134,15 @@ If the upstream authorization credentials must not be forwarded, remove the head
 
 For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/products")
     .removeHeader("Authorization")
     .to("odata:http://my-odata-service/odata/Products");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -154,6 +151,8 @@ from("platform-http:/products")
   <to uri="odata:http://my-odata-service/odata/Products"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -205,18 +204,15 @@ Bearer token authentication can be configured using the `authBearerToken` option
 
 Authentication can also be supplied dynamically using the message-level `Authorization` header:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getProducts")
     .setHeader("Authorization", constant("Bearer my-token"))
     .to("odata:http://my-odata-service/odata/Products");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -227,6 +223,8 @@ from("direct:getProducts")
   <to uri="odata:http://my-odata-service/odata/Products"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -256,12 +254,7 @@ By default the cookies stay with the `to` step that received them, so the read a
 
 The examples below use a bean named `exchangeCookies` of type `org.apache.camel.http.base.cookie.ExchangeCookieHandler`. The read copies the token from the response header `x-csrf-token` to the message, so the write sends it:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createProduct")
@@ -270,6 +263,8 @@ from("direct:createProduct")
     .setBody(constant("{\"Name\": \"Tablet\", \"Price\": 299.99}"))
     .to("odata:http://my-odata-service/odata/Products?operation=CREATE&cookieHandler=#exchangeCookies");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -284,6 +279,8 @@ from("direct:createProduct")
   <to uri="odata:http://my-odata-service/odata/Products?operation=CREATE&amp;cookieHandler=#exchangeCookies"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -320,12 +317,7 @@ An ETag supplied in `CamelODataETag` is sent to the service using the HTTP `If-M
 
 For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:updateProduct")
@@ -335,6 +327,8 @@ from("direct:updateProduct")
     .setBody(constant("{\"Price\": 249.99}"))
     .to("odata:http://my-odata-service/odata/Products");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -354,6 +348,8 @@ from("direct:updateProduct")
   <to uri="odata:http://my-odata-service/odata/Products"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -429,12 +425,7 @@ Refer to the generated endpoint options section for details about configuring SS
 
 ### Fetching a Collection
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getProducts")
@@ -443,6 +434,8 @@ from("direct:getProducts")
         .to("log:product")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -454,6 +447,8 @@ from("direct:getProducts")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -475,12 +470,7 @@ The default operation is `READ_SET`, so no operation header is required. The res
 
 ### Reading a Single Entity
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getProductById")
@@ -488,6 +478,8 @@ from("direct:getProductById")
     .setHeader("CamelODataKey", constant("101"))
     .to("odata:http://my-odata-service/odata/Products");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -501,6 +493,8 @@ from("direct:getProductById")
   <to uri="odata:http://my-odata-service/odata/Products"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -529,12 +523,7 @@ http://my-odata-service/odata/Products(101)
 
 ### Creating an Entity
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createProduct")
@@ -542,6 +531,8 @@ from("direct:createProduct")
     .setBody(constant("{\"Name\": \"Tablet\", \"Price\": 299.99}"))
     .to("odata:http://my-odata-service/odata/Products");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -555,6 +546,8 @@ from("direct:createProduct")
   <to uri="odata:http://my-odata-service/odata/Products"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -578,12 +571,7 @@ The component sends the message body using HTTP `POST`. A `String` body is sent 
 
 ### Updating an Entity
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:updateProduct")
@@ -593,6 +581,8 @@ from("direct:updateProduct")
     .setBody(constant("{\"Price\": 249.99}"))
     .to("odata:http://my-odata-service/odata/Products");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -612,6 +602,8 @@ from("direct:updateProduct")
   <to uri="odata:http://my-odata-service/odata/Products"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -647,12 +639,7 @@ When an ETag is supplied, it is sent using the HTTP `If-Match` header.
 
 ### Deleting an Entity
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteProduct")
@@ -660,6 +647,8 @@ from("direct:deleteProduct")
     .setHeader("CamelODataKey", constant("101"))
     .to("odata:http://my-odata-service/odata/Products");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -673,6 +662,8 @@ from("direct:deleteProduct")
   <to uri="odata:http://my-odata-service/odata/Products"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -713,7 +704,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The OData endpoint is configured using URI syntax:
 
+```
 odata:httpUri
+```
 
 With the following _path_ and _query_ parameters:
 

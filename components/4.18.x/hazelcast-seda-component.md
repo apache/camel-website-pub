@@ -68,7 +68,9 @@ The Hazelcast SEDA component supports 5 options, which are listed below.
 
 The Hazelcast SEDA endpoint is configured using URI syntax:
 
+```
 hazelcast-seda:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -199,15 +201,14 @@ Enum values:
 
 The SEDA producer provides no operations. You only send data to the specified queue.
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:foo")
 .to("hazelcast-seda:foo");
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -220,15 +221,14 @@ from("direct:foo")
 
 The SEDA consumer provides no operations. You only retrieve data from the specified queue.
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("hazelcast-seda:foo")
 .to("mock:result");
 ```
+
+**Spring XML**
 
 ```xml
 <route>

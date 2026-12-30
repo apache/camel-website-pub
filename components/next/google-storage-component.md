@@ -33,7 +33,9 @@ Or by providing the path to the GCP credentials file location:
 
 Provide authentication credentials to your application code by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 
-export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
+export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
 
 ### Workload Identity Federation
 
@@ -56,23 +58,22 @@ String endpoint = "google-storage://myCamelBucket?useWorkloadIdentityFederation=
 
 ## URI Format
 
-google-storage://bucketNameOrArn?\[options\]
+```
+google-storage://bucketNameOrArn?[options]
+```
 
 By default, the bucket will be created if it doesn’t already exist. You can append query options to the URI in the following format: `?options=value&option2=value&…​`
 
 For example, to read file `hello.txt` from bucket `myCamelBucket`, use the following snippet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&objectName=hello.txt")
     .to("file:/var/downloaded");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -80,6 +81,8 @@ from("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-k
   <to uri="file:/var/downloaded"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -120,17 +123,14 @@ If you don’t specify an operation explicitly, the producer uploads a file.
 
 If you need to have more control over the `storageClient` instance configuration, you can create your own instance and refer to it in your Camel google-storage component configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("google-storage://myCamelBucket?storageClient=#client")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -138,6 +138,8 @@ from("google-storage://myCamelBucket?storageClient=#client")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -155,12 +157,7 @@ from("google-storage://myCamelBucket?storageClient=#client")
 -   File Upload: This operation will upload a file to the Google Storage based on the body content
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -169,6 +166,8 @@ from("direct:start")
     .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json")
     .log("uploaded file object:${header.CamelGoogleCloudStorageObjectName}, body:${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -183,6 +182,8 @@ from("direct:start")
   <log message="uploaded file object:${header.CamelGoogleCloudStorageObjectName}, body:${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -207,12 +208,7 @@ This operation will upload the file `camel.txt` with the content `"Camel rocks!"
 -   `CopyObject`: this operation copies an object from one bucket to a different one
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -222,6 +218,8 @@ from("direct:start")
     .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&operation=copyObject")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -239,6 +237,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -268,12 +268,7 @@ This operation will copy the object with the name expressed in the header DESTIN
 -   `DeleteObject`: this operation deletes an object from a bucket
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -281,6 +276,8 @@ from("direct:start")
     .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&operation=deleteObject")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -292,6 +289,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -315,18 +314,15 @@ This operation will delete the object from the bucket myCamelBucket.
 -   `ListBuckets`: this operation lists the buckets for this account in this region
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&operation=listBuckets")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -335,6 +331,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -355,18 +353,15 @@ This operation will list the buckets for this account.
 -   `DeleteBucket`: this operation deletes the bucket specified as URI parameter or header
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&operation=deleteBucket")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -375,6 +370,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -395,18 +392,15 @@ This operation will delete the bucket myCamelBucket.
 -   `ListObjects`: this operation list object in a specific bucket
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&operation=listObjects")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -415,6 +409,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -435,12 +431,7 @@ This operation will list the objects in the myCamelBucket bucket.
 -   `GetObject`: this operation gets a single object in a specific bucket. The body is the content of the object, as a `byte[]`, and the metadata of the object are set as headers, such as `CamelGoogleCloudStorageContentType` and `CamelGoogleCloudStorageContentLength`.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -448,6 +439,8 @@ from("direct:start")
     .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&operation=getObject")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -459,6 +452,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -482,12 +477,7 @@ This operation will return the content of the `OBJECT_NAME` object in `myCamelBu
 -   `CreateDownloadLink`: this operation will return a download link
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -496,6 +486,8 @@ from("direct:start")
     .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&operation=createDownloadLink")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -510,6 +502,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -554,17 +548,14 @@ The consumer and the `getObject` operation set the `CamelGoogleCloudStorageStora
 
 In addition to `deleteAfterRead` it has been added another option, `moveAfterRead`. With this option enabled the consumed object will be moved to a target `destinationBucket` instead of being only deleted. This will require specifying the destinationBucket option. As example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&autoCreateBucket=true&destinationBucket=myCamelProcessedBucket&moveAfterRead=true&deleteAfterRead=true&includeBody=true")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -572,6 +563,8 @@ from("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-k
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -603,7 +596,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Google Storage endpoint is configured using URI syntax:
 
+```
 google-storage:bucketName
+```
 
 With the following _path_ and _query_ parameters:
 

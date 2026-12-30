@@ -20,16 +20,13 @@ The Ref language supports the following options which are listed below.
 
 The Splitter EIP can utilize a custom expression using `ref` like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:a").split().ref("myExpression").to("seda:b");
 ```
+
+**XML**
 
 ```xml
 <bean id="myExpression" class="com.mycompany.MyCustomExpression"/>
@@ -42,6 +39,8 @@ from("seda:a").split().ref("myExpression").to("seda:b");
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-servlet://relative\_path\[?options\]
+```
+servlet://relative_path[?options]
+```
 
 ## Configuring Options
 
@@ -95,7 +97,9 @@ The Servlet component supports the following options which are listed below.
 
 The Servlet endpoint is configured using URI syntax:
 
+```
 servlet:contextPath
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -157,17 +161,14 @@ Servlet consumers can validate incoming `Authorization: Bearer` tokens by settin
 > **Note**
 > If `oauthProfile` is set but no `OAuthTokenValidationFactory` is available, the route fails to start. Add `camel-oauth` for the default provider or include a runtime-specific provider from the platform integration.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("servlet:secure?oauthProfile=myprofile")
     .to("direct:businessLogic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -175,6 +176,8 @@ from("servlet:secure?oauthProfile=myprofile")
   <to uri="direct:businessLogic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -235,17 +238,14 @@ _XML-only: web.xml servlet configuration_
 
 ### Example route
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("servlet:hello")
     .setBody(simple("<b>Got Content-Type: ${header.Content-Type}, URI: ${header.CamelHttpUri}</b>"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -255,6 +255,8 @@ from("servlet:hello")
   </setBody>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -342,16 +344,13 @@ _XML-only: web.xml with custom servlet name_
 
 In your Camel servlet endpoints, include the servlet name:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("servlet://foo?servletName=MyServlet")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -359,6 +358,8 @@ from("servlet://foo?servletName=MyServlet")
   <!-- ... -->
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

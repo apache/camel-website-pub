@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-pgvector:collection\[?options\]
+```
+pgvector:collection[?options]
+```
 
 Where **collection** represents the table name used to store vectors in the PostgreSQL database.
 
@@ -112,10 +114,7 @@ The predicate is part of the route, as no header can set an endpoint option: onl
 
 Any other predicate deletes every record it matches, which can be every record of the table. `DELETE` still deletes one record by its `CamelPgVectorRecordId`, and returns a `Boolean`.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:delete-document")
@@ -124,6 +123,8 @@ from("direct:delete-document")
     .to("pgvector:documents?deleteFilter=RAW(metadata::jsonb->>'source' = ?)")
     .log("Deleted ${body} chunks");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -160,10 +161,7 @@ The default header filter strategy of Camel stops the sender of a message from s
 
 The component works directly with the [OpenAI](openai-component.md) component for embedding generation. For one text, the OpenAI embeddings endpoint returns a `List<Float>`, which is exactly the body format expected by the pgvector UPSERT and SIMILARITY\_SEARCH actions. To store the embeddings of a `List` of texts in one [batch UPSERT](#_batch_upsert), use the `pgvector:batch-embeddings` transformer, as in [Ingesting the chunks of a document](#_ingesting_the_chunks_of_a_document).
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Index a document
@@ -181,6 +179,8 @@ from("direct:search")
     .setHeader(PgVectorHeaders.QUERY_TOP_K).constant(5)
     .to("pgvector:documents");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -242,10 +242,7 @@ This component provides data type transformers for [LangChain4j Embeddings](lang
 -   `pgvector:rag` - Transforms similarity search results into a `List<String>` for RAG pipelines
     
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Store embeddings
@@ -270,6 +267,8 @@ from("direct:search")
     .to("pgvector:myCollection")
     .transformDataType(new DataType("pgvector:rag"));
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -342,10 +341,7 @@ The `DELETE_BY_FILTER` and the `UPSERT` are two transactions: when the embedding
 
 The example uses the `nomic-embed-text` model of Ollama, as the [OpenAI Integration](#_openai_integration) above: set the `baseUrl` of the OpenAI component to the Ollama server, such as `[http://127.0.0.1:11434/v1](http://127.0.0.1:11434/v1)`, and create the table with `dimension=768`, the number of dimensions of the vectors of this model. With another model, use the number of dimensions of its vectors.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:ingest")
@@ -365,6 +361,8 @@ from("direct:ingest")
     .setHeader(PgVectorHeaders.METADATA).simple("{\"source\":\"${escape(json,${header.CamelFileName})}\"}")
     .to("pgvector:documents");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -485,7 +483,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The PGVector endpoint is configured using URI syntax:
 
+```
 pgvector:collection
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -4,12 +4,7 @@ An _exception clause_ (`onException`) says what to do when a certain type of exc
 
 This example sends a message that fails the validation to a queue of its own, for both routes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(ValidationException.class)
@@ -23,6 +18,8 @@ from("seda:inputB")
     .to("direct:foo")
     .to("validator:mySchema.xsd", "activemq:anotherQueue");
 ```
+
+**XML**
 
 ```xml
 <camel>
@@ -50,6 +47,8 @@ from("seda:inputB")
     </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -92,12 +91,7 @@ This also applies when the error handler is the [Dead Letter Channel](../compone
 
 You can define multiple **`onException`** clauses for different behavior:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(ValidationException.class)
@@ -111,6 +105,8 @@ onException(com.foo.ShipOrderException.class)
 from("seda:order")
     .to("bean:processOrder");
 ```
+
+**XML**
 
 ```xml
 <camel>
@@ -137,6 +133,8 @@ from("seda:order")
     </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -226,10 +224,12 @@ In the sample above we have defined two exceptions, and Camel selects the **`onE
 
 So if an exception is thrown with this hierarchy:
 
-\+ RuntimeCamelException (wrapper exception by Camel)
+```
++ RuntimeCamelException (wrapper exception by Camel)
     + OrderFailedException
         + IOException
             + FileNotFoundException
+```
 
 Then Camel will try testing the exception in this order: **`FileNotFoundException`**, **`IOException`**, **`OrderFailedException`** and **`RuntimeCamelException`**. As we have defined a **`onException(IOException.class)`** Camel will select this as it’s the **closest** match.
 
@@ -253,16 +253,20 @@ Then with the previous example Camel will now use the last **`onException(FileNo
 
 Now a new situation if this exception was thrown instead:
 
-\+ RuntimeCamelException (wrapper exception by Camel)
+```
++ RuntimeCamelException (wrapper exception by Camel)
     + OrderFailedException
         + OrderNotFoundException
+```
 
 Then the **`onException(OrderFailedException.class)`** will be selected - no surprise here.
 
 And this last sample demonstrates the **`instanceof`** test aspect in which Camel will select an exception if it’s an instance of the defined exception in the **`onException`** clause. Illustrated as:
 
-\+ RuntimeCamelException (wrapper exception by Camel)
+```
++ RuntimeCamelException (wrapper exception by Camel)
     + SocketException
+```
 
 Since **`SocketException`** is an **`instanceof IOException`**, Camel will select the **`onException(IOException.class)`** clause.
 

@@ -21,15 +21,21 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 To send or receive data from a data queue
 
-jt400://user:password/system/QSYS.LIB/library.LIB/queue.DTAQ\[?options\]
+```
+jt400://user:password/system/QSYS.LIB/library.LIB/queue.DTAQ[?options]
+```
 
 To send or receive messages from a message queue
 
-jt400://user:password/system/QSYS.LIB/library.LIB/queue.MSGQ\[?options\]
+```
+jt400://user:password/system/QSYS.LIB/library.LIB/queue.MSGQ[?options]
+```
 
 To call program
 
-jt400://user:password/system/QSYS.LIB/library.LIB/program.PGM\[?options\]
+```
+jt400://user:password/system/QSYS.LIB/library.LIB/program.PGM[?options]
+```
 
 ## Configuring Options
 
@@ -94,7 +100,9 @@ The JT400 component supports 6 options, which are listed below.
 
 The JT400 endpoint is configured using URI syntax:
 
+```
 jt400:userID:password@systemName/QSYS.LIB/objectPath.type
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -82,7 +82,9 @@ The Huawei Cloud Face Recognition Service (FRS) component supports 2 options, wh
 
 The Huawei Cloud Face Recognition Service (FRS) endpoint is configured using URI syntax:
 
+```
 hwcloud-frs:operation
+```
 
 With the following _path_ and _query_ parameters:
 

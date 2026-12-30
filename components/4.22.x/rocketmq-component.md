@@ -22,7 +22,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-rocketmq:topicName?\[options\]
+```
+rocketmq:topicName?[options]
+```
 
 The topic name determines the topic to which the produced messages will be sent to. In the case of consumers, the topic name determines the topic will be subscribed. This component uses RocketMQ push consumer by default.
 
@@ -103,7 +105,9 @@ The RocketMQ component supports the following options which are listed below.
 
 The RocketMQ endpoint is configured using URI syntax:
 
+```
 rocketmq:topicName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -244,17 +248,14 @@ from("rocketmq:START_TOPIC?producerGroup=p1&consumerGroup=c1")
 
 Receive messages from a topic named `from_topic`, route to `to_topic`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rocketmq:FROM_TOPIC?namesrvAddr=localhost:9876&consumerGroup=consumer")
     .to("rocketmq:TO_TOPIC?namesrvAddr=localhost:9876&producerGroup=producer");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -262,6 +263,8 @@ from("rocketmq:FROM_TOPIC?namesrvAddr=localhost:9876&consumerGroup=consumer")
   <to uri="rocketmq:TO_TOPIC?namesrvAddr=localhost:9876&amp;producerGroup=producer"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -280,12 +283,7 @@ from("rocketmq:FROM_TOPIC?namesrvAddr=localhost:9876&consumerGroup=consumer")
 
 Setting specific headers can change routing behaviour. For example, if header `CamelRockerMQOverrideTopicName` was set, the message will be sent to `ACTUAL_TARGET` instead of `ORIGIN_TARGET`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rocketmq:FROM?consumerGroup=consumer")
@@ -295,6 +293,8 @@ from("rocketmq:FROM?consumerGroup=consumer")
     .to("rocketmq:ORIGIN_TARGET?producerGroup=producer")
     .to("log:RocketRoute?showAll=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -312,6 +312,8 @@ from("rocketmq:FROM?consumerGroup=consumer")
   <to uri="log:RocketRoute?showAll=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

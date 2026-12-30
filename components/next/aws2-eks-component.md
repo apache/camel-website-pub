@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-eks://label\[?options\]
+```
+aws2-eks://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -69,17 +71,14 @@ Camel-AWS EKS component provides the following operation on the producer side:
 -   listClusters: this operation will list the available clusters in EKS
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listClusters")
     .to("aws2-eks://test?eksClient=#amazonEksClient&operation=listClusters");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -87,6 +86,8 @@ from("direct:listClusters")
   <to uri="aws2-eks://test?eksClient=#amazonEksClient&amp;operation=listClusters"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -140,7 +141,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Elastic Kubernetes Service (EKS) endpoint is configured using URI syntax:
 
+```
 aws2-eks:label
+```
 
 With the following _path_ and _query_ parameters:
 

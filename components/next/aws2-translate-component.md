@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-translate://label\[?options\]
+```
+aws2-translate://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -73,10 +75,7 @@ When the target language is missing, or the source language is missing and `auto
 
 ### Translate Text example
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -85,6 +84,8 @@ from("direct:start")
   .setBody(constant("Ciao"))
   .to("aws2-translate://test?translateClient=#amazonTranslateClient&operation=translateText");
 ```
+
+**YAML**
 
 In YAML, the headers are the language codes, `it` and `de`:
 
@@ -157,7 +158,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Translate endpoint is configured using URI syntax:
 
+```
 aws2-translate:label
+```
 
 With the following _path_ and _query_ parameters:
 

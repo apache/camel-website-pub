@@ -26,7 +26,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The URI syntax of the endpoint is:
 
-milo-browse:opc.tcp://\[user:password@\]host:port/path/to/service?node=RAW(nsu=urn:foo:bar;s=item-1)
+```
+milo-browse:opc.tcp://[user:password@]host:port/path/to/service?node=RAW(nsu=urn:foo:bar;s=item-1)
+```
 
 Please refer to the [Milo Client](milo-client-component.md) component for further details about the construction of the URI.
 
@@ -115,7 +117,9 @@ The OPC UA Browser component supports 28 options, which are listed below.
 
 The OPC UA Browser endpoint is configured using URI syntax:
 
+```
 milo-browse:endpointUri
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -31,18 +31,15 @@ The list producer provides eight operations:
 
 ### Example for **add**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:add")
     .setHeader("CamelHazelcastOperationType", constant("add"))
     .to("hazelcast-list:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -53,6 +50,8 @@ from("direct:add")
   <to uri="hazelcast-list:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -68,12 +67,7 @@ from("direct:add")
 
 ### Example for **get**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:get")
@@ -81,6 +75,8 @@ from("direct:get")
     .to("hazelcast-list:bar")
     .to("seda:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -92,6 +88,8 @@ from("direct:get")
   <to uri="seda:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -109,18 +107,15 @@ from("direct:get")
 
 ### Example for **setvalue**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:set")
     .setHeader("CamelHazelcastOperationType", constant("setvalue"))
     .to("hazelcast-list:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -131,6 +126,8 @@ from("direct:set")
   <to uri="hazelcast-list:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -146,18 +143,15 @@ from("direct:set")
 
 ### Example for **removevalue**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:removevalue")
     .setHeader("CamelHazelcastOperationType", constant("removevalue"))
     .to("hazelcast-list:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -168,6 +162,8 @@ from("direct:removevalue")
   <to uri="hazelcast-list:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -187,12 +183,7 @@ Note that **CamelHazelcastObjectIndex** header is used for indexing purpose. The
 
 The list consumer provides two operations: \* add \* remove
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("hazelcast-list:mm")
@@ -207,6 +198,8 @@ from("hazelcast-list:mm")
         .otherwise()
             .log("fail!");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -229,6 +222,8 @@ from("hazelcast-list:mm")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -267,7 +262,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Hazelcast List endpoint is configured using URI syntax:
 
+```
 hazelcast-list:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

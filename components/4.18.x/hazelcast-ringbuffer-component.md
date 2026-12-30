@@ -67,7 +67,9 @@ The Hazelcast Ringbuffer component supports 4 options, which are listed below.
 
 The Hazelcast Ringbuffer endpoint is configured using URI syntax:
 
+```
 hazelcast-ringbuffer:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -197,16 +199,15 @@ The ringbuffer producer provides 5 operations:
 
 ### Example for **put**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:put")
 .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.ADD))
 .to(String.format("hazelcast-%sbar", HazelcastConstants.RINGBUFFER_PREFIX));
 ```
+
+**Spring XML**
 
 ```xml
 <route>

@@ -68,7 +68,9 @@ The Hazelcast Queue component supports 5 options, which are listed below.
 
 The Hazelcast Queue endpoint is configured using URI syntax:
 
+```
 hazelcast-queue:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

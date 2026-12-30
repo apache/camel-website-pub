@@ -29,11 +29,15 @@ String endpoint = "google-secret-manager://myCamelFunction?serviceAccountKey=/ho
 
 Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 
-export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
+export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
 
 ## URI Format
 
-google-secret-manager://functionName\[?options\]
+```
+google-secret-manager://functionName[?options]
+```
 
 You can append query options to the URI in the following format, `?options=value&option2=value&…​`
 
@@ -103,7 +107,9 @@ The Google Secret Manager component supports 2 options, which are listed below.
 
 The Google Secret Manager endpoint is configured using URI syntax:
 
+```
 google-secret-manager:project
+```
 
 With the following _path_ and _query_ parameters:
 

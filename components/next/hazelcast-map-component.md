@@ -53,18 +53,15 @@ template.sendBodyAndHeader("direct:[put|get|update|delete|query|evict]", "my-foo
 
 ### Example for **put**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:put")
 .setHeader("CamelHazelcastOperationType", constant("put"))
 .to("hazelcast-map:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -75,6 +72,8 @@ from("direct:put")
     <to uri="hazelcast-map:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -90,12 +89,7 @@ from("direct:put")
 
 Sample for **put** with eviction:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:put")
@@ -104,6 +98,8 @@ from("direct:put")
 .setHeader("CamelHazelcastObjectTtlUnit", constant(TimeUnit.MINUTES))
 .to("hazelcast-map:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -120,6 +116,8 @@ from("direct:put")
     <to uri="hazelcast-map:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -141,12 +139,7 @@ from("direct:put")
 
 ### Example for **get**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:get")
@@ -154,6 +147,8 @@ from("direct:get")
 .to("hazelcast-map:foo")
 .to("seda:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -165,6 +160,8 @@ from("direct:get")
     <to uri="seda:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -182,18 +179,15 @@ from("direct:get")
 
 ### Example for **update**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:update")
 .setHeader("CamelHazelcastOperationType", constant("update"))
 .to("hazelcast-map:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -204,6 +198,8 @@ from("direct:update")
     <to uri="hazelcast-map:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -219,18 +215,15 @@ from("direct:update")
 
 ### Example for **delete**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:delete")
 .setHeader("CamelHazelcastOperationType", constant("delete"))
 .to("hazelcast-map:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -241,6 +234,8 @@ from("direct:delete")
     <to uri="hazelcast-map:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -256,12 +251,7 @@ from("direct:delete")
 
 ### Example for **query**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:query")
@@ -269,6 +259,8 @@ from("direct:query")
 .to("hazelcast-map:foo")
 .to("seda:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -280,6 +272,8 @@ from("direct:query")
     <to uri="seda:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -323,12 +317,7 @@ The object value will be stored within **added** and **updated** events inside t
 
 Here’s a sample:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("hazelcast-map:foo")
@@ -349,6 +338,8 @@ from("hazelcast-map:foo")
         .otherwise()
             .log("fail!");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -381,6 +372,8 @@ from("hazelcast-map:foo")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -431,7 +424,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Hazelcast Map endpoint is configured using URI syntax:
 
+```
 hazelcast-map:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

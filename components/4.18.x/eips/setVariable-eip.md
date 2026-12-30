@@ -23,16 +23,15 @@ The Set Variable eip has no exchange properties.
 
 The following example shows how to set a variable on the exchange in a Camel route:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setVariable("myVar", constant("test"))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -48,16 +47,15 @@ from("direct:a")
 
 You can also set a variable with the value from a message header.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setVariable("foo", header("bar"))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -73,16 +71,15 @@ from("direct:a")
 
 It is of course also possible to set a variable with a value from anything on the `Exchange` such as the message body:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setVariable("myBody", body())
     .to("direct:b");
 ```
+
+**XML**
 
 We use the [Simple](../../4.22.x/languages/simple-language.md) language to refer to the message body:
 

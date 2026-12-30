@@ -30,7 +30,9 @@ Typically, other components that support webhook will bring this dependency tran
 
 ## URI Format
 
-webhook:endpoint\[?options\]
+```
+webhook:endpoint[?options]
+```
 
 ## Usage
 
@@ -73,7 +75,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Webhook endpoint is configured using URI syntax:
 
+```
 webhook:endpointUri
+```
 
 With the following _path_ and _query_ parameters:
 

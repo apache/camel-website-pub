@@ -13,7 +13,9 @@ This component allows sending and receiving messages from [Redis](https://redis.
 
 ## URI Format
 
-spring-redis://host:port\[?options\]
+```
+spring-redis://host:port[?options]
+```
 
 ## Configuring Options
 
@@ -76,7 +78,9 @@ The Spring Redis component supports the following options which are listed below
 
 The Spring Redis endpoint is configured using URI syntax:
 
+```
 spring-redis:host:port
+```
 
 With the following _path_ and _query_ parameters:
 

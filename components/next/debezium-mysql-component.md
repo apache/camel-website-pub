@@ -30,7 +30,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-mysql:name\[?options\]
+```
+debezium-mysql:name[?options]
+```
 
 > **Note**
 > Due to licensing issues, you will need to add the dependency for `mysql-connector-j` if you are using MySQL connector, add the following to your POM file:
@@ -76,12 +78,7 @@ To save the position in a Kafka topic instead, such as for an integration that h
 
 Here is a basic route that you can use to listen to Debezium events from MySQL connector.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("debezium-mysql:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&databaseHostname=localhost&databaseUser=debezium&databasePassword=dbz&topicPrefix=my-app-connector&schemaHistoryInternalFileFilename=data/history-file-1.dat")
@@ -94,6 +91,8 @@ from("debezium-mysql:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&dat
     .log("    the previous value is ${headers.CamelDebeziumBefore}")
     .log("    the ddl sql text is ${headers.CamelDebeziumDdlSQL}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -108,6 +107,8 @@ from("debezium-mysql:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&dat
   <log message="    the ddl sql text is ${headers.CamelDebeziumDdlSQL}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -171,7 +172,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Debezium MySQL Connector endpoint is configured using URI syntax:
 
+```
 debezium-mysql:name
+```
 
 With the following _path_ and _query_ parameters:
 

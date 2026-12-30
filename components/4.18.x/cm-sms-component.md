@@ -69,7 +69,9 @@ The CM SMS Gateway component supports 2 options, which are listed below.
 
 The CM SMS Gateway endpoint is configured using URI syntax:
 
+```
 cm-sms:host
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -93,7 +95,9 @@ With the following _path_ and _query_ parameters:
 
 ## Example
 
+```
 cm-sms://sgw01.cm.nl/gateway.ashx?defaultFrom=DefaultSender&defaultMaxNumberOfParts=8&productToken=xxxxx
+```
 
 You can try [this project](https://github.com/oalles/camel-cm-sample) to see how camel-cm-sms can be integrated in a camel route.
 

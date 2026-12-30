@@ -19,11 +19,15 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-quickfix:configFile\[?sessionID=sessionID&lazyCreateEngine=true|false\]
+```
+quickfix:configFile[?sessionID=sessionID&lazyCreateEngine=true|false]
+```
 
 The `configFile` is the name of the QuickFIX/J configuration to use for the FIX engine (located as a resource found in your classpath). The optional `sessionID` identifies a specific FIX session. The format of the sessionID is:
 
-(BeginString):(SenderCompID)\[/(SenderSubID)\[/(SenderLocationID)\]\]->(TargetCompID)\[/(TargetSubID)\[/(TargetLocationID)\]\]
+```
+(BeginString):(SenderCompID)[/(SenderSubID)[/(SenderLocationID)]]->(TargetCompID)[/(TargetSubID)[/(TargetLocationID)]]
+```
 
 The optional `lazyCreateEngine` parameter allows creating QuickFIX/J engine on demand:
 
@@ -36,11 +40,13 @@ When this parameter is missing, the value of component’s property `lazyCreateE
 
 Example URIs:
 
+```
 quickfix:config.cfg
 
 quickfix:config.cfg?sessionID=FIX.4.2:MyTradingCompany->SomeExchange
 
 quickfix:config.cfg?sessionID=FIX.4.2:MyTradingCompany->SomeExchange&lazyCreateEngine=true
+```
 
 ## Endpoints
 
@@ -113,7 +119,9 @@ The QuickFix component supports the following options which are listed below.
 
 The QuickFix endpoint is configured using URI syntax:
 
+```
 quickfix:configurationName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -255,11 +263,13 @@ The component provides some default settings for what are normally required sett
 
 #### Minimal Initiator Configuration Example
 
-\[SESSION\]
+```
+[SESSION]
 ConnectionType=initiator
 BeginString=FIX.4.4
-SenderCompID=YOUR\_SENDER
-TargetCompID=YOUR\_TARGET
+SenderCompID=YOUR_SENDER
+TargetCompID=YOUR_TARGET
+```
 
 ### Using the InOut Message Exchange Pattern
 

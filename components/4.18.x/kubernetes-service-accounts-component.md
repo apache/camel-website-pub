@@ -66,7 +66,9 @@ The Kubernetes Service Account component supports 3 options, which are listed be
 
 The Kubernetes Service Account endpoint is configured using URI syntax:
 
+```
 kubernetes-service-accounts:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

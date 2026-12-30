@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-vertx:channelName\[?options\]
+```
+vertx:channelName[?options]
+```
 
 ## Configuring Options
 
@@ -89,7 +91,9 @@ The Vert.x component supports 9 options, which are listed below.
 
 The Vert.x endpoint is configured using URI syntax:
 
+```
 vertx:address
+```
 
 With the following _path_ and _query_ parameters:
 

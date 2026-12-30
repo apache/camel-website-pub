@@ -33,13 +33,17 @@ etcd:stats/leader
 
 Should be changed to
 
+```
 etcd-stats:leader
+```
 
 This change was needed as the 3 actions could not share the same component/endpoint and had to be separated.
 
 ### camel-ftp
 
+```
 The stepwise functionality (stepwise=true) is not supported for stream download (treamDownload=true).
+```
 
 ### camel-irc
 
@@ -59,7 +63,9 @@ milo-client:tcp://foo:bar@localhost:1234
 
 Should be changed to
 
+```
 milo-client:opc.tcp://foo:bar@localhost:1234
+```
 
 The `camel-milo` server component requires Java 9 at runtime. Property `strictEndpointUrlsEnabled` is no longer supported. Properties\`hostName\` and `serverName` are replaced by `path`. To successfully use certificates for secured communication, JCE Jurisdiction Policy File Default has to be **Unlimited** (which is by default since Java 9+).
 
@@ -73,7 +79,9 @@ nats:myserver:4222?topic=myTopic
 
 Should be changed to
 
+```
 nats:myTopic?servers=myserver:4222
+```
 
 This change is motivated by allowing to configure servers on component level, and also for Spring Boot auto-configuration etc.
 
@@ -87,7 +95,9 @@ nsq:myserver:4161/myTopic
 
 Should be changed to
 
+```
 nsq:myTopic?servers=myserver:4161
+```
 
 This change is motivated by allowing to configure servers on component level, and also for Spring Boot auto-configuration etc.
 
@@ -103,7 +113,9 @@ ipfs:127.0.0.1:5001/add
 
 Should be changed to
 
+```
 ipfs:add
+```
 
 ### camel-xmlsecurity
 
@@ -117,7 +129,9 @@ xmlsecurity:verify/foo
 
 Should be changed to
 
+```
 xmlsecurity-verify:foo
+```
 
 This change was needed as the 2 commands could not share the same component/endpoint and had to be separated.
 

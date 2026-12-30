@@ -22,7 +22,9 @@ To use the KServe component, Maven users will need to add the following dependen
 
 ## URI format
 
-kserve:api\[?options\]
+```
+kserve:api[?options]
+```
 
 Where `api` represents one of the [KServe Open Inference Protocol GRPC API](https://kserve.github.io/website/latest/reference/swagger-ui/#grpc).
 
@@ -92,7 +94,9 @@ The KServe component supports the following options which are listed below.
 
 The KServe endpoint is configured using URI syntax:
 
+```
 kserve:api
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -150,19 +154,16 @@ The KServe component supports the following message header(s), which is/are list
 
 The component supports the following APIs.
 
-kserve:<api>\[?options\]
+```
+kserve:<api>[?options]
+```
 
     
 | API | Description | Options | Input (Message Body) | Result (Message Body) |
 | --- | --- | --- | --- | --- |
-| `infer` | Performs inference using the specified model. | `modelName`  
-`modelVersion` | `ModelInferRequest` \[[1](#_footnotedef_1 "View footnote.")\] | `ModelInferResponse` \[[2](#_footnotedef_2 "View footnote.")\] |
-| `model/ready` | Indicates if a specific model is ready for inferencing. | `modelName`  
-`modelVersion` | `ModelReadyRequest` \[[3](#_footnotedef_3 "View footnote.")\]  
-(optional) | `ModelReadyResponse` \[[4](#_footnotedef_4 "View footnote.")\] |
-| `model/metadata` | Provides information about a model. | `modelName`  
-`modelVersion` | `ModelMetadataRequest` \[[5](#_footnotedef_5 "View footnote.")\]  
-(optional) | `ModelMetadataResponse` \[[6](#_footnotedef_6 "View footnote.")\] |
+| `infer` | Performs inference using the specified model. | `modelName` `modelVersion` | `ModelInferRequest` \[[1](#_footnotedef_1 "View footnote.")\] | `ModelInferResponse` \[[2](#_footnotedef_2 "View footnote.")\] |
+| `model/ready` | Indicates if a specific model is ready for inferencing. | `modelName` `modelVersion` | `ModelReadyRequest` \[[3](#_footnotedef_3 "View footnote.")\] (optional) | `ModelReadyResponse` \[[4](#_footnotedef_4 "View footnote.")\] |
+| `model/metadata` | Provides information about a model. | `modelName` `modelVersion` | `ModelMetadataRequest` \[[5](#_footnotedef_5 "View footnote.")\] (optional) | `ModelMetadataResponse` \[[6](#_footnotedef_6 "View footnote.")\] |
 | `server/ready` | Indicates if the server is ready for inferencing. |  |  | `ServerReadyResponse` \[[7](#_footnotedef_7 "View footnote.")\] |
 | `server/live` | Indicates if the inference server is able to receive and respond to metadata and inference requests. |  |  | `ServerLiveResponse` \[[8](#_footnotedef_8 "View footnote.")\] |
 | `server/metadata` | Provides information about the server. |  |  | `ServerMetadataResponse` \[[9](#_footnotedef_9 "View footnote.")\] |
@@ -231,18 +232,15 @@ from("direct:infer-with-headers")
 
 Check if a model is ready
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:model-ready")
     .to("kserve:model/ready?modelName=simple&modelVersion=1")
     .log("Status: ${body.ready}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -251,6 +249,8 @@ from("direct:model-ready")
   <log message="Status: ${body.ready}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -268,12 +268,7 @@ from("direct:model-ready")
 
 Specify the model name and version with headers
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:model-ready-with-headers")
@@ -282,6 +277,8 @@ from("direct:model-ready-with-headers")
     .to("kserve:model/ready")
     .log("Status: ${body.ready}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -296,6 +293,8 @@ from("direct:model-ready-with-headers")
   <log message="Status: ${body.ready}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -318,18 +317,15 @@ from("direct:model-ready-with-headers")
 
 Fetch model metadata
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:model-metadata")
     .to("kserve:model/metadata?modelName=simple&modelVersion=1")
     .log("Metadata: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -338,6 +334,8 @@ from("direct:model-metadata")
   <log message="Metadata: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -355,12 +353,7 @@ from("direct:model-metadata")
 
 Specify the model name and version with headers
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:model-metadata-with-headers")
@@ -369,6 +362,8 @@ from("direct:model-metadata-with-headers")
     .to("kserve:model/metadata")
     .log("Metadata: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -383,6 +378,8 @@ from("direct:model-metadata-with-headers")
   <log message="Metadata: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -405,18 +402,15 @@ from("direct:model-metadata-with-headers")
 
 Check if the server is ready
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:server-ready")
     .to("kserve:server/ready")
     .log("Status: ${body.ready}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -425,6 +419,8 @@ from("direct:server-ready")
   <log message="Status: ${body.ready}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -441,18 +437,15 @@ from("direct:server-ready")
 
 Check if the server is live
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:server-live")
     .to("kserve:server/live")
     .log("Status: ${body.live}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -461,6 +454,8 @@ from("direct:server-live")
   <log message="Status: ${body.live}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -477,18 +472,15 @@ from("direct:server-live")
 
 Fetch server metadata
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:server-metadata")
     .to("kserve:server/metadata")
     .log("Metadata: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -497,6 +489,8 @@ from("direct:server-metadata")
   <log message="Metadata: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

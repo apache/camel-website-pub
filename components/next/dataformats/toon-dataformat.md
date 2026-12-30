@@ -84,18 +84,15 @@ JToon may decode whole numbers as `Long` rather than `Integer`. Malformed TOON f
 
 ### Marshalling (Java object to TOON)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:marshal")
     .marshal().toon()
     .to("mock:toon");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -106,6 +103,8 @@ from("direct:marshal")
   <to uri="mock:toon"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -120,18 +119,15 @@ from("direct:marshal")
 
 ### Unmarshalling (TOON to Java object)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:unmarshal")
     .unmarshal().toon()
     .to("mock:json");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -142,6 +138,8 @@ from("direct:unmarshal")
   <to uri="mock:json"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

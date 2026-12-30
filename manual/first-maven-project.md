@@ -78,11 +78,13 @@ find target/messages
 
 It has these files:
 
+```
 target/messages
 target/messages/others
 target/messages/others/message2.xml
 target/messages/uk
 target/messages/uk/message1.xml
+```
 
 > **Note**
 > The `find` command is available on Linux, macOS and \*BSDs. On Windows, use Windows Explorer or the equivalent shell command (such as `dir /s /b`).

@@ -67,7 +67,9 @@ The Hazelcast Atomic Number component supports 4 options, which are listed below
 
 The Hazelcast Atomic Number endpoint is configured using URI syntax:
 
+```
 hazelcast-atomicvalue:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -201,16 +203,15 @@ The operations for this producer are:
 
 ### Example for **set**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:set")
 .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.SET_VALUE))
 .toF("hazelcast-%sfoo", HazelcastConstants.ATOMICNUMBER_PREFIX);
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -226,16 +227,15 @@ Provide the value to set inside the message body (here the value is 10): `templa
 
 ### Example for **get**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:get")
 .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.GET))
 .toF("hazelcast-%sfoo", HazelcastConstants.ATOMICNUMBER_PREFIX);
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -251,16 +251,15 @@ You can get the number with `long body = template.requestBody("direct:get", null
 
 ### Example for **increment**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:increment")
 .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.INCREMENT))
 .toF("hazelcast-%sfoo", HazelcastConstants.ATOMICNUMBER_PREFIX);
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -276,16 +275,15 @@ The actual value (after increment) will be provided inside the message body.
 
 ### Example for **decrement**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:decrement")
 .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.DECREMENT))
 .toF("hazelcast-%sfoo", HazelcastConstants.ATOMICNUMBER_PREFIX);
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -301,16 +299,15 @@ The actual value (after decrement) will be provided inside the message body.
 
 ### Example for **destroy**
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:destroy")
 .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.DESTROY))
 .toF("hazelcast-%sfoo", HazelcastConstants.ATOMICNUMBER_PREFIX);
 ```
+
+**Spring XML**
 
 ```xml
 <route>

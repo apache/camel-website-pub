@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-bean-validator:label\[?options\]
+```
+bean-validator:label[?options]
+```
 
 Where **label** is an arbitrary text value describing the endpoint. You can append query options to the URI in the following format: `?option=value&option=value&…​`
 
@@ -88,7 +90,9 @@ The Bean Validator component supports the following options which are listed bel
 
 The Bean Validator endpoint is configured using URI syntax:
 
+```
 bean-validator:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -115,15 +119,14 @@ With the following _path_ and _query_ parameters:
 
 ### Using HibernateValidationProviderResolver
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:test").
   to("bean-validator://ValidationProviderResolverTest?validationProviderResolver=#myValidationProviderResolver");
 ```
+
+**XML**
 
 ```xml
 <bean id="myValidationProviderResolver" class="org.apache.camel.component.bean.validator.HibernateValidationProviderResolver"/>
@@ -164,18 +167,15 @@ public interface OptionalChecks {
 
 with the following Camel route, only the **@NotNull** constraints on the attributes `manufacturer` and `licensePlate` will be validated (Camel uses the default group `jakarta.validation.groups.Default`).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("bean-validator://x")
     .to("mock:end");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -184,6 +184,8 @@ from("direct:start")
   <to uri="mock:end"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -198,18 +200,15 @@ from("direct:start")
 
 If you want to check the constraints from the group `OptionalChecks`, you have to define the route like this
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("bean-validator://x?group=OptionalChecks")
     .to("mock:end");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -218,6 +217,8 @@ from("direct:start")
   <to uri="mock:end"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -246,18 +247,15 @@ public interface AllChecks {
 
 And then your route definition should look like this:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("bean-validator://x?group=AllChecks")
     .to("mock:end");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -266,6 +264,8 @@ from("direct:start")
   <to uri="mock:end"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -282,16 +282,15 @@ from("direct:start")
 
 And if you have to provide your own message interpolator, traversable resolver and constraint validator factory, you have to write a route like this:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```xml
 <bean id="myMessageInterpolator" class="my.ConstraintValidatorFactory" />
 <bean id="myTraversableResolver" class="my.TraversableResolver" />
 <bean id="myConstraintValidatorFactory" class="my.ConstraintValidatorFactory" />
 ```
+
+**XML**
 
 ```java
 from("direct:start")
@@ -302,10 +301,7 @@ from("direct:start")
 
 It’s also possible to describe your constraints as XML and not as Java annotations. In this case, you have to provide the files `META-INF/validation.xml` and `constraints-car.xml` which could look like this:
 
--   validation.xml
-    
--   constraints-car.xml
-    
+**validation.xml**
 
 ```xml
 <validation-config
@@ -322,6 +318,8 @@ It’s also possible to describe your constraints as XML and not as Java annotat
 
 </validation-config>
 ```
+
+**constraints-car.xml**
 
 ```xml
 <constraint-mappings
@@ -357,17 +355,14 @@ Here is the XML syntax for the example route definition where **OrderedChecks** 
 
 Note that the body should include an instance of a class to validate.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("bean-validator://x?group=org.apache.camel.component.bean.validator.OrderedChecks");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -375,6 +370,8 @@ from("direct:start")
     <to uri="bean-validator://x?group=org.apache.camel.component.bean.validator.OrderedChecks"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

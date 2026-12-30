@@ -19,10 +19,7 @@ The following batch operations are available (all require `useDoclingServe=true`
 
 ## Basic Batch Processing
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:documents")
@@ -56,6 +53,8 @@ from("direct:documents")
         }
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -97,10 +96,7 @@ from("direct:documents")
 
 This example shows a queue-based batch processing workflow:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Route 1: Collect documents from file system and send to queue
@@ -144,6 +140,8 @@ from("direct:batch-process")
             .otherwise()
                 .to("file:///data/failed?fileName=${body.documentId}.error");
 ```
+
+**YAML**
 
 ```yaml
 # Define beans for processing
@@ -256,10 +254,7 @@ Then reference it in the YAML:
 
 Control how errors are handled during batch processing:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Fail entire batch on first error
@@ -291,6 +286,8 @@ from("direct:batch-lenient")
         }
     });
 ```
+
+**YAML**
 
 ```yaml
 # Fail on first error
@@ -412,10 +409,7 @@ By default, batch operations return a single `BatchProcessingResults` object con
 
 **Use Cases:** - Process each document result independently - Route successful and failed documents to different destinations - Apply individual transformations per document - Integrate with streaming or async processing patterns
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Example 1: Split and process each document individually
@@ -478,6 +472,8 @@ from("direct:batch-parallel-individual")
         })
     .end();
 ```
+
+**YAML**
 
 ```yaml
 # Example 1: Split and route based on success

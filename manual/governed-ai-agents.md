@@ -20,12 +20,7 @@ How the routes are offered to the agents in the first place, over MCP or A2A, is
 
 A tool is a Camel route that starts with `ai-tool:`. The same route works with the LangChain4j, Spring AI and OpenAI agents, and the built-in [MCP Server](../components/next/others/mcp-server.md) exposes it to any MCP client:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ai-tool:refundOrder?tags=support&description=Refund a customer order by its id"
@@ -33,12 +28,16 @@ from("ai-tool:refundOrder?tags=support&description=Refund a customer order by it
     .to("bean:refundLedger");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="ai-tool:refundOrder?tags=support&amp;description=Refund a customer order by its id&amp;parameter.orderId=string&amp;parameter.amount=integer"/>
     <to uri="bean:refundLedger"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -62,12 +61,7 @@ Because the tool is a route, everything Camel has for routes applies to tool cal
 
 The [SPIFFE](../components/next/spiffe-component.md) component validates a caller’s JWT-SVID on an incoming request, fetches one for outbound calls, and backs `SSLContextParameters` with rotating mutual TLS for every component that already supports TLS:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/api")
@@ -78,6 +72,8 @@ from("platform-http:/api")
     .removeHeaders("Authorization")
     .to("direct:handleRequest");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -92,6 +88,8 @@ from("platform-http:/api")
     <to uri="direct:handleRequest"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -119,12 +117,7 @@ Keep the verified identity in an exchange property, not a header. Headers are pa
 
 Set an `authorizationPolicy` on the `ai-tool` component and every tool route is guarded by construction. Set it on one endpoint to override:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // one policy guarding every ai-tool route
@@ -136,12 +129,16 @@ from("ai-tool:transferFunds?tags=banking&description=Transfer funds&authorizatio
     .to("bean:ledger");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="ai-tool:transferFunds?tags=banking&amp;description=Transfer funds&amp;authorizationPolicy=#myAuthorizationPolicy"/>
     <to uri="bean:ledger"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -188,10 +185,7 @@ A [System One model](https://typesafe.ai/blog/introducing-system-one-models-and-
 
 The [Semantic](../components/next/languages/semantic-language.md) language declares the evaluations once, by name, and uses them anywhere Camel accepts a predicate or an expression. Each evaluation names its expert, a registry bean; here `decisions` is the TypeSafe AI adapter (`camel.beans.decisions=#class:org.apache.camel.component.typesafeai.TypeSafeAiSemanticAdapter`):
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 semanticEvaluations(this)
@@ -213,6 +207,8 @@ from("direct:tickets")
         .setProperty("department").language("semantic", "ref:department")
         .to("direct:dispatch");
 ```
+
+**YAML**
 
 ```yaml
 - semantic:

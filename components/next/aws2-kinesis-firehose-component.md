@@ -59,18 +59,15 @@ For more information about this you can look at [AWS credentials documentation](
 
 You then have to reference the FirehoseClient in the `amazonKinesisFirehoseClient` URI option.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("aws2-kinesis-firehose://mykinesisdeliverystream?amazonKinesisFirehoseClient=#kinesisClient")
     .to("log:out?showAll=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -79,6 +76,8 @@ from("direct:start")
   <to uri="log:out?showAll=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -158,7 +157,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Kinesis Firehose endpoint is configured using URI syntax:
 
+```
 aws2-kinesis-firehose:streamName
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -128,12 +128,7 @@ When the same prefix to URI mappings are needed by several expressions, you can 
 
 This is intended for XML and YAML DSL, where a `Namespaces` instance cannot be passed programmatically. In Java DSL you keep passing the builder directly.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 Namespaces ns = new Namespaces("c", "http://acme.com/cheese")
@@ -143,6 +138,8 @@ from("direct:start")
     .filter(xpath("/c:number = 55", ns))
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <camel xmlns="http://camel.apache.org/schema/xml-io">
@@ -164,6 +161,8 @@ from("direct:start")
 
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -195,10 +194,7 @@ The `namespacesRef` option is also available on the [XQuery](xquery-language.md)
 
 The `namespaceMappings` option takes the namespaces inline, as one string of `prefix=uri` mappings separated by commas or new lines. The prefix ends at the first `=`. As one string, it can come from a property placeholder, such as a Kamelet option:
 
--   XML
-    
--   YAML
-    
+**XML**
 
 ```xml
 <filter>
@@ -206,6 +202,8 @@ The `namespaceMappings` option takes the namespaces inline, as one string of `pr
   <to uri="mock:rioja"/>
 </filter>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -277,12 +275,7 @@ You can combine headers, properties, body and variables in an XPath expression a
 
 The variables and the header are converted to a `Document` (`resultType`), so XPath can navigate them:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:java?period=1000&repeatCount=1")
@@ -298,6 +291,8 @@ from("timer:java?period=1000&repeatCount=1")
             .log("DIFFERENT")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -325,6 +320,8 @@ from("timer:java?period=1000&repeatCount=1")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -392,12 +389,7 @@ Here’s an example showing some of these functions in use.
 
 If you prefer to configure your routes in your Spring XML file, then you can use XPath expressions as follows
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 Namespaces ns = new Namespaces("foo", "http://example.com/person");
@@ -406,6 +398,8 @@ from("activemq:MyQueue")
     .filter(xpath("/foo:person[@name='James']", ns))
         .to("mqseries:SomeOtherQueue");
 ```
+
+**XML**
 
 ```xml
 <beans xmlns="http://www.springframework.org/schema/beans"
@@ -426,6 +420,8 @@ from("activemq:MyQueue")
   </camelContext>
 </beans>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -472,18 +468,15 @@ If the message body is stream based, which means the input it receives is submit
 
 You often need to access the data multiple times when you use [XPath](#) as a [Message Filter](#) or Content-Based Router. Then, you should use Stream Caching or convert the message body to a `String` prior, which is safe to be re-read multiple times.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("queue:foo")
   .filter().xpath("//foo")
   .to("queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -494,6 +487,8 @@ from("queue:foo")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -509,18 +504,15 @@ from("queue:foo")
                   uri: queue:bar
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("queue:foo")
   .choice().when(xpath("//foo")).to("queue:bar")
   .otherwise().to("queue:others");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -536,6 +528,8 @@ from("queue:foo")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -611,12 +605,7 @@ For example, to read the `sku` attribute and the `available` element of each `it
 </stock>
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 Namespaces ns = new Namespaces("s", "urn:acme:stock");
@@ -627,6 +616,8 @@ from("direct:stock")
         .setVariable("available", xpath("/s:item/s:available", String.class, ns))
         .to("mock:item");
 ```
+
+**XML**
 
 ```xml
 <routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:s="urn:acme:stock">
@@ -645,6 +636,8 @@ from("direct:stock")
   </route>
 </routes>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -700,18 +693,15 @@ expression().xpath("/invoice/@orderType = 'premium'").source("header:invoiceDeta
 
 Here is a simple example using an XPath expression as a predicate in a [Message Filter](../eips/filter-eip.md):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .filter().xpath("/person[@name='James']")
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -722,6 +712,8 @@ from("direct:start")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -741,12 +733,7 @@ from("direct:start")
 
 An XPath expression that uses a namespace prefix needs the namespace declared. In Java DSL use `org.apache.camel.support.builder.Namespaces`, which is passed to `xpath` as the second parameter. In XML DSL declare the prefix on a root element (`routes` or `route`), and in YAML DSL list the namespaces on the expression:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 Namespaces ns = new Namespaces("c", "http://acme.com/cheese");
@@ -755,6 +742,8 @@ from("direct:start")
     .filter(xpath("/c:person[@name='James']", ns))
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:c="http://acme.com/cheese">
@@ -767,6 +756,8 @@ from("direct:start")
   </route>
 </routes>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -843,12 +834,7 @@ A default namespace is declared without a prefix, as in `<order xmlns="http://ac
 
 Bind a prefix of your choice to the URI of the default namespace, and use that prefix in the expression:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 Namespaces ns = new Namespaces("o", "http://acme.com/order");
@@ -857,6 +843,8 @@ from("direct:start")
     .filter(xpath("/o:order/o:item", ns))
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:o="http://acme.com/order">
@@ -869,6 +857,8 @@ from("direct:start")
   </route>
 </routes>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -968,18 +958,15 @@ To use [Saxon](https://www.saxonica.com/) as the XPath engine, for example for X
 
 On one expression:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody(XPathBuilder.xpath("tokenize(/order/items, ',')[2]", String.class).saxon())
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -990,6 +977,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1038,7 +1027,9 @@ The expressions that set neither `saxon`, `factoryRef` nor `objectModel` use a d
 
 For example, to use another JAXP XPath implementation for DOM documents, such as Apache Xalan:
 
-\-Djavax.xml.xpath.XPathFactory:http://java.sun.com/jaxp/xpath/dom=org.apache.xpath.jaxp.XPathFactoryImpl
+```
+-Djavax.xml.xpath.XPathFactory:http://java.sun.com/jaxp/xpath/dom=org.apache.xpath.jaxp.XPathFactoryImpl
+```
 
 ## Namespace auditing to aid debugging
 
@@ -1096,9 +1087,11 @@ XML DSL:
 
 The result of the auditing will be appeared at the INFO level under the `org.apache.camel.language.xpath.XPathBuilder` logger and will look like the following:
 
-2012-01-16 13:23:45,878 \[stSaxonWithFlag\] INFO  XPathBuilder  - Namespaces discovered in message:
-{xmlns:a=\[http://apache.org/camel\], DEFAULT=\[http://apache.org/default\],
-xmlns:b=\[http://apache.org/camelA, http://apache.org/camelB\]}
+```
+2012-01-16 13:23:45,878 [stSaxonWithFlag] INFO  XPathBuilder  - Namespaces discovered in message:
+{xmlns:a=[http://apache.org/camel], DEFAULT=[http://apache.org/default],
+xmlns:b=[http://apache.org/camelA, http://apache.org/camelB]}
+```
 
 ## Loading script from external resource
 
@@ -1140,12 +1133,7 @@ Which you want to transform to a smaller structure:
 
 Then you can use simple as template and XPath to grab the content from the message payload, as shown in the route snippet below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -1157,6 +1145,8 @@ from("direct:start")
                 </user>""")
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1171,6 +1161,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1192,18 +1184,15 @@ Notice how we use `${xpath(exp}` syntax in the simple template to use xpath that
 
 Since the simple language can output anything, you can also use this to output in plain text or JSON, etc.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
         .transform().simple("The order ${xpath(/order/@id)} is being shipped to ${xpath(/order/address/co/text())}")
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1214,6 +1203,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

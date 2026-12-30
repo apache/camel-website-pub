@@ -32,12 +32,7 @@ routeTemplate("my-aggregate")
 
 And the following route using the kamelet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -47,6 +42,8 @@ from("direct:start")
     .to("mock:result");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:start"/>
@@ -55,6 +52,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -73,12 +72,7 @@ from("direct:start")
 
 Then this does not work, instead you **must** use Kamelet EIP instead:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -86,6 +80,8 @@ from("direct:start")
     .to("log:info")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -96,6 +92,8 @@ from("direct:start")
     </kamelet>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -132,18 +130,15 @@ The Kamelet eip has no exchange properties.
 
 ## Using Kamelet EIP
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .kamelet("foo")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -152,6 +147,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

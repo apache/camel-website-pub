@@ -260,7 +260,9 @@ Enum values:
 
 The Azure Storage Blob Service endpoint is configured using URI syntax:
 
+```
 azure-storage-blob:accountName/containerName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -840,17 +842,14 @@ To use this component, you have multiple options to provide the required Azure a
 
 For example, to download a blob content from the block blob `hello.txt` located on the `container1` in the `camelazure` storage account, use the following snippet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-blob://camelazure/container1?blobName=hello.txt&credentialType=SHARED_ACCOUNT_KEY&accessKey=RAW(yourAccessKey)")
     .to("file://blobdirectory");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -858,6 +857,8 @@ from("azure-storage-blob://camelazure/container1?blobName=hello.txt&credentialTy
     <to uri="file://blobdirectory"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -892,17 +893,14 @@ context.getRegistry().bind("client", client);
 
 Then refer to this instance in your Camel `azure-storage-blob` component configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-blob://cameldev/container1?blobName=myblob&serviceClient=#client")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -910,6 +908,8 @@ from("azure-storage-blob://cameldev/container1?blobName=myblob&serviceClient=#cl
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

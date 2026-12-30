@@ -13,7 +13,9 @@ The Direct component provides direct, synchronous invocation of any consumers wh
 
 ## URI format
 
-direct:someId\[?options\]
+```
+direct:someId[?options]
+```
 
 Where _someId_ can be any string to uniquely identify the endpoint.
 
@@ -79,7 +81,9 @@ The Direct component supports 5 options, which are listed below.
 
 The Direct endpoint is configured using URI syntax:
 
+```
 direct:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -122,10 +126,7 @@ Enum values:
 
 In the route below, we use the direct component to link the two routes together:
 
--   Java
-    
--   Spring XML
-    
+**Java**
 
 ```java
 from("activemq:queue:order.in")
@@ -136,6 +137,8 @@ from("direct:processOrder")
     .to("bean:orderService?method=process")
     .to("activemq:queue:order.out");
 ```
+
+**Spring XML**
 
 ```xml
 <route>

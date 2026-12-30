@@ -8,16 +8,15 @@ The `embeddings` operation generates vector embeddings from text, which can be u
 
 ### Basic Embedding
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:embed")
     .setBody(constant("What is Apache Camel?"))
     .to("openai:embeddings?embeddingModel=nomic-embed-text")
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -167,16 +166,15 @@ The `audio-transcription` operation transcribes audio files to text using OpenAI
 
 ### Basic Audio Transcription
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:audio?noop=true")
     .to("openai:audio-transcription?audioModel=whisper-1")
     .log("Transcription: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -244,12 +242,7 @@ The audio transcription operation works with any OpenAI-compatible server that i
 
 Example using MLX Audio for local transcription:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:transcribe")
@@ -257,12 +250,16 @@ from("direct:transcribe")
         + "&baseUrl=http://localhost:8003/v1");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:transcribe"/>
   <to uri="openai:audio-transcription?audioModel=mlx-community/whisper-large-v3-turbo&amp;baseUrl=http://localhost:8003/v1"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -285,18 +282,15 @@ The `audio-translation` operation transcribes audio in any supported language an
 
 ### Basic Audio Translation
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox/voicemail?noop=true")
     .to("openai:audio-translation?audioModel=whisper-1")
     .log("English transcript: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -305,6 +299,8 @@ from("file:inbox/voicemail?noop=true")
   <log message="English transcript: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -358,18 +354,15 @@ The `audio-speech` operation synthesizes spoken audio from text using OpenAI’s
 
 ### Basic Text-to-Speech
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:speak")
     .to("openai:audio-speech?speechModel=gpt-4o-mini-tts&speechVoice=alloy&speechResponseFormat=mp3")
     .to("file:out?fileName=answer.mp3");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -378,6 +371,8 @@ from("direct:speak")
   <to uri="file:out?fileName=answer.mp3"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

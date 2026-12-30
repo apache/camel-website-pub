@@ -23,10 +23,7 @@ In this example, we want to send the most message to the first endpoint, then th
 
 The distribution ratio is `7 = 4 + 2 + 1`. This means that for every seventh message then 4 goes to the first, 2 for the second, and 1 for the last.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -36,6 +33,8 @@ from("direct:start")
         .to("seda:z")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>

@@ -86,7 +86,9 @@ The Azure Key Vault component supports the following options which are listed be
 
 The Azure Key Vault endpoint is configured using URI syntax:
 
+```
 azure-key-vault:vaultName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -200,17 +202,14 @@ camel.vault.azure.vaultName = vaultName
 
 At this point, you’ll be able to reference a property in the following way:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{azure:route}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -220,6 +219,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -234,17 +235,14 @@ Where route will be the name of the secret stored in the Azure Key Vault Service
 
 You could specify a default value in case the secret is not present on Azure Key Vault Service:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{azure:route:default}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -254,6 +252,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -281,17 +281,14 @@ Also, you are able to get a particular field of the secret, if you have, for exa
 
 You’re able to do get single secret value in your route, like for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{azure:database#username}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -301,6 +298,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -315,17 +314,14 @@ Or re-use the property as part of an endpoint.
 
 You could specify a default value in case the particular field of secret is not present on Azure Key Vault:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{azure:database#username:admin}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -335,6 +331,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -349,17 +347,14 @@ In this case, if the secret doesn’t exist or the secret exists, but the userna
 
 There is also the syntax to get a particular version of the secret for both the approach, with field/default value specified or only with secret:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{azure:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -369,6 +364,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -381,17 +378,14 @@ from("direct:start")
 
 This approach will return the RAW route secret with the version 'bf9b4f4b-8e63-43fd-a73c-3e2d3748b451'.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{azure:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -401,6 +395,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -413,17 +409,14 @@ from("direct:start")
 
 This approach will return the route secret value with version 'bf9b4f4b-8e63-43fd-a73c-3e2d3748b451' or default value in case the secret doesn’t exist or the version doesn’t exist.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{azure:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -433,6 +426,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -662,12 +657,7 @@ Azure Key Vault component provides the following operation on the producer side:
 -   createSecret: this operation will create a secret in Azure Key Vault
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createSecret")
@@ -675,6 +665,8 @@ from("direct:createSecret")
     .setBody(constant("Test"))
     .to("azure-key-vault://test123?clientId=RAW({{clientId}})&clientSecret=RAW({{clientSecret}})&tenantId=RAW({{tenantId}})");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -688,6 +680,8 @@ from("direct:createSecret")
   <to uri="azure-key-vault://test123?clientId=RAW({{clientId}})&amp;clientSecret=RAW({{clientSecret}})&amp;tenantId=RAW({{tenantId}})"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -710,18 +704,15 @@ from("direct:createSecret")
 -   getSecret: this operation will get a secret from Azure Key Vault
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getSecret")
     .setHeader("CamelAzureKeyVaultSecretName", constant("Test"))
     .to("azure-key-vault://test123?clientId=RAW({{clientId}})&clientSecret=RAW({{clientSecret}})&tenantId=RAW({{tenantId}})&operation=getSecret");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -732,6 +723,8 @@ from("direct:getSecret")
   <to uri="azure-key-vault://test123?clientId=RAW({{clientId}})&amp;clientSecret=RAW({{clientSecret}})&amp;tenantId=RAW({{tenantId}})&amp;operation=getSecret"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -753,18 +746,15 @@ from("direct:getSecret")
 -   deleteSecret: this operation will delete a Secret from Azure Key Vault
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteSecret")
     .setHeader("CamelAzureKeyVaultSecretName", constant("Test"))
     .to("azure-key-vault://test123?clientId=RAW({{clientId}})&clientSecret=RAW({{clientSecret}})&tenantId=RAW({{tenantId}})&operation=deleteSecret");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -775,6 +765,8 @@ from("direct:deleteSecret")
   <to uri="azure-key-vault://test123?clientId=RAW({{clientId}})&amp;clientSecret=RAW({{clientSecret}})&amp;tenantId=RAW({{tenantId}})&amp;operation=deleteSecret"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -796,18 +788,15 @@ from("direct:deleteSecret")
 -   purgeDeletedSecret: this operation will purge a deleted Secret from Azure Key Vault
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:purgeDeletedSecret")
     .setHeader("CamelAzureKeyVaultSecretName", constant("Test"))
     .to("azure-key-vault://test123?clientId=RAW({{clientId}})&clientSecret=RAW({{clientSecret}})&tenantId=RAW({{tenantId}})&operation=purgeDeletedSecret");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -818,6 +807,8 @@ from("direct:purgeDeletedSecret")
   <to uri="azure-key-vault://test123?clientId=RAW({{clientId}})&amp;clientSecret=RAW({{clientSecret}})&amp;tenantId=RAW({{tenantId}})&amp;operation=purgeDeletedSecret"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

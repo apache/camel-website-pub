@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-ehcache://cacheName\[?options\]
+```
+ehcache://cacheName[?options]
+```
 
 ## Examples
 
@@ -214,7 +216,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Ehcache endpoint is configured using URI syntax:
 
+```
 ehcache:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

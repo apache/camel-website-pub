@@ -10,7 +10,9 @@ You can only consume events from this endpoint.
 
 ## URI format
 
-scheduler:name\[?options\]
+```
+scheduler:name[?options]
+```
 
 Where `name` is the name of the scheduler, which is created and shared across endpoints. So if you use the same name for all your scheduler endpoints, only one scheduler thread pool and thread will be used - but you can configure the thread pool to allow more concurrent threads.
 
@@ -79,7 +81,9 @@ The Scheduler component supports 6 options, which are listed below.
 
 The Scheduler endpoint is configured using URI syntax:
 
+```
 scheduler:name
+```
 
 With the following _path_ and _query_ parameters:
 

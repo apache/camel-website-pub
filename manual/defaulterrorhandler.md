@@ -19,18 +19,15 @@ By default, any exception thrown during routing will be propagated back to the c
 
 In this route below, any exception thrown in, such as the `validateOrder` bean, will be propagated back to the caller via the jetty endpoint, which then returns an HTTP error message back to the client.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jetty:http://localhost/myservice/order")
   .to("bean:validateOrder")
   .to("jms:queue:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -39,6 +36,8 @@ from("jetty:http://localhost/myservice/order")
     <to uri="jms:queue:order"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -53,12 +52,7 @@ from("jetty:http://localhost/myservice/order")
 
 We can add an `onException` in case we want to catch certain exceptions and route them differently, for instance to catch a `org.apache.camel.ValidationException` and return a fixed response to the caller.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(ValidationException.class)
@@ -69,6 +63,8 @@ from("jetty:http://localhost/myservice/order")
   .to("bean:validateOrder")
   .to("jms:queue:order");
 ```
+
+**XML**
 
 ```xml
 <camel>
@@ -91,6 +87,8 @@ from("jetty:http://localhost/myservice/order")
     </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - onException:

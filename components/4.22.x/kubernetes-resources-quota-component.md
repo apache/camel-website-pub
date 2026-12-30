@@ -66,7 +66,9 @@ The Kubernetes Resources Quota component supports the following options which ar
 
 The Kubernetes Resources Quota endpoint is configured using URI syntax:
 
+```
 kubernetes-resources-quota:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -141,18 +143,15 @@ The Kubernetes Resources Quota component supports the following message header(s
 -   `listResourcesQuota`: this operation lists the resource quotas on a kubernetes cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-resources-quota:///?kubernetesClient=#kubernetesClient&operation=listResourcesQuota")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -161,6 +160,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -19,15 +19,14 @@ The following example demonstrates illustrates the use of [Guaranteed Delivery](
 
 By default, a message is not considered successfully delivered until the recipient has persisted the message locally guaranteeing its receipt in the event the destination becomes unavailable.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("jms:queue:foo");
 ```
+
+**XML**
 
 ```xml
 <route>

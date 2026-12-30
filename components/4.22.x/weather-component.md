@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-weather://<unused name>\[?options\]
+```
+weather://<unused name>[?options]
+```
 
 ## Configuring Options
 
@@ -85,7 +87,9 @@ The Weather component supports the following options which are listed below.
 
 The Weather endpoint is configured using URI syntax:
 
+```
 weather:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -332,17 +336,14 @@ Camel will deliver the body as a json formatted `java.lang.String` (see the `mod
 
 In this sample we find the 7-day weather forecast for Madrid, Spain:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("weather:foo?location=Madrid,Spain&period=7 days&appid=APIKEY&geolocationAccessKey=IPSTACK_ACCESS_KEY&geolocationRequestHostIP=LOCAL_IP")
     .to("jms:queue:weather");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -350,6 +351,8 @@ from("weather:foo?location=Madrid,Spain&period=7 days&appid=APIKEY&geolocationAc
   <to uri="jms:queue:weather"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -368,17 +371,14 @@ from("weather:foo?location=Madrid,Spain&period=7 days&appid=APIKEY&geolocationAc
 
 To just find the current weather for your current location, you can use this:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("weather:foo?appid=APIKEY&geolocationAccessKey=IPSTACK_ACCESS_KEY&geolocationRequestHostIP=LOCAL_IP")
     .to("jms:queue:weather");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -386,6 +386,8 @@ from("weather:foo?appid=APIKEY&geolocationAccessKey=IPSTACK_ACCESS_KEY&geolocati
   <to uri="jms:queue:weather"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -402,17 +404,14 @@ from("weather:foo?appid=APIKEY&geolocationAccessKey=IPSTACK_ACCESS_KEY&geolocati
 
 And to find the weather using the producer, we do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("weather:foo?location=Madrid,Spain&appid=APIKEY&geolocationAccessKey=IPSTACK_ACCESS_KEY&geolocationRequestHostIP=LOCAL_IP");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -420,6 +419,8 @@ from("direct:start")
   <to uri="weather:foo?location=Madrid,Spain&amp;appid=APIKEY&amp;geolocationAccessKey=IPSTACK_ACCESS_KEY&amp;geolocationRequestHostIP=LOCAL_IP"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

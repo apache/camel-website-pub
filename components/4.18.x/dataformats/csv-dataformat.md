@@ -120,16 +120,15 @@ body.put("bar", 123);
 
 and this route definition:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
     .marshal().csv()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -143,7 +142,9 @@ from("direct:start")
 
 then it will produce
 
+```
 abc,123
+```
 
 ### Unmarshalling a CSV message into a Java List
 
@@ -220,16 +221,15 @@ body.put("bar", 123);
 
 And this Java route definition:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
     .marshal(new CsvDataFormat().setDelimiter(&#39;|&#39;))
     .to("mock:result")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -243,7 +243,9 @@ from("direct:start")
 
 Then it will produce:
 
+```
 abc|123
+```
 
 Using autogenColumns, configRef and strategyRef attributes inside XML == DSL
 
@@ -311,10 +313,7 @@ from("direct:start")
 
 You can instruct the CSV Data Format to skip the first line which contains the CSV headers. Using the Spring/XML DSL:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 CsvDataFormat csv = new CsvDataFormat();
@@ -324,6 +323,8 @@ from("direct:start")
   .unmarshal(csv)
 .to("bean:myCsvHandler?method=doHandleCsv");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -337,10 +338,7 @@ from("direct:start")
 
 ### Unmarshaling with a pipe as delimiter
 
--   Java
-    
--   Spring XML
-    
+**Java**
 
 ```java
 CsvDataFormat csv = new CsvDataFormat();
@@ -363,6 +361,8 @@ from("direct:start")
   .unmarshal(csv)
   .to("bean:myCsvHandler?method=doHandleCsv");
 ```
+
+**Spring XML**
 
 ```xml
 <route>

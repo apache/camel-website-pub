@@ -148,12 +148,7 @@ When JSONPath is used as a predicate, such as in a `when` of a [Content-Based Ro
 
 For example, you can use JSONPath in a [Predicate](../../../manual/predicate.md) with the [Content-Based Router](../eips/choice-eip.md) EIP.
 
--   Java
-    
--   XML DSL
-    
--   YAML
-    
+**Java**
 
 ```java
 from("queue:books.new")
@@ -165,6 +160,8 @@ from("queue:books.new")
     .otherwise()
       .to("jms:queue:book.expensive");
 ```
+
+**XML DSL**
 
 ```xml
 <route>
@@ -184,6 +181,8 @@ from("queue:books.new")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -212,12 +211,7 @@ from("queue:books.new")
 
 To look up one element by a field, such as the stock item of a SKU, filter on the field and set `resultType` to `java.util.Map` (or another non-collection type). A single match is then returned as the element, and no match returns `null`, which the route answers as a 404. The `${header.sku}` in the expression is [inline Simple](#_inline_simple_expressions):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:one-sku")
@@ -231,6 +225,8 @@ from("direct:one-sku")
             .marshal().json()
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -259,6 +255,8 @@ from("direct:one-sku")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -319,12 +317,7 @@ If a message body is of unsupported type, then an exception is thrown by default
 
 By default, jsonpath will throw an exception if the json payload does not have a valid path accordingly to the configured jsonpath expression. In some use-cases, you may want to ignore this in case the json payload contains optional data. Therefore, you can set the option `suppressExceptions` to `true` to ignore this as shown:
 
--   Java
-    
--   XML DSL
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -335,6 +328,8 @@ from("direct:start")
         .otherwise()
             .to("mock:other");
 ```
+
+**XML DSL**
 
 ```xml
 <route>
@@ -350,6 +345,8 @@ from("direct:start")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -379,12 +376,7 @@ It’s possible to inlined [Simple](simple-language.md) language in the JSONPath
 
 An example is shown below:
 
--   Java
-    
--   XML DSL
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -396,6 +388,8 @@ from("direct:start")
     .otherwise()
       .to("mock:expensive");
 ```
+
+**XML DSL**
 
 ```xml
 <route>
@@ -415,6 +409,8 @@ from("direct:start")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -443,12 +439,7 @@ from("direct:start")
 
 The inlined Simple expressions also work when the result becomes the message body, for example to filter a JSON array down to the elements matching a header, such as the path parameter of a rest service. A filter returns a list (empty when nothing matches), so set `resultType` to `java.util.List` and check its size. The element found is a `Map`, which is marshalled back to JSON:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:one-sku")
@@ -463,6 +454,8 @@ from("direct:one-sku")
             .marshal().json()
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -494,6 +487,8 @@ from("direct:one-sku")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -538,12 +533,7 @@ When the filter matches on a unique key, such as the SKU, you can let JsonPath r
 
 You can turn off support for inlined Simple expression by setting the option `allowSimple` to `false` as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -553,6 +543,8 @@ from("direct:start")
         .otherwise()
             .to("mock:expensive");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -568,6 +560,8 @@ from("direct:start")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -593,12 +587,7 @@ from("direct:start")
 
 By default, the message body is the source for the jsonpath evaluation. However, if you need to refer to a variable or message header instead as the body, then this is easy as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -606,6 +595,8 @@ from("direct:start")
     .setBody(simple("${jsonpath(variable:cars , $.length())}"))
     .to("mock:cars");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -619,6 +610,8 @@ from("direct:start")
   <to uri="mock:cars"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -660,18 +653,15 @@ The encoding of the JSON document is detected automatically, if the document is 
 
 You can use JSONPath to split a JSON document, such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .split().jsonpath("$.store.book[*]", List.class)
     .to("log:book");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -682,6 +672,8 @@ from("direct:start")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -705,18 +697,15 @@ When the JSON document is an array, such as `[{"title": "book 1"}, {"title": "bo
 
 Then each book is logged, however the message body is a `Map` instance. Sometimes you may want to output this as plain String JSON value instead, which can be done with the `writeAsString` option as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .split().jsonpathWriteAsString("$.store.book[*]", List.class)
     .to("log:book");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -727,6 +716,8 @@ from("direct:start")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -753,12 +744,7 @@ Then each book is logged as a String JSON value.
 
 When the file has one JSON document per line (JSON Lines, often `.jsonl`), split it by line in streaming mode, and unmarshal each line with the [Jackson](../dataformats/jackson3-dataformat.md) data format. You can also use JSONPath on each line, as each line is a small JSON document.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox?antInclude=*.jsonl")
@@ -767,6 +753,8 @@ from("file:inbox?antInclude=*.jsonl")
         .to("direct:order")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -780,6 +768,8 @@ from("file:inbox?antInclude=*.jsonl")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -822,12 +812,7 @@ public class OrderReader {
 }
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
@@ -835,6 +820,8 @@ from("file:inbox")
         .to("direct:order")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -845,6 +832,8 @@ from("file:inbox")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -866,12 +855,7 @@ The Split EIP closes the iterator when it is done.
 
 To write the parts back as one large JSON array, append each part to the output file (`fileExist=Append`) instead of building the array in memory. Write `[` before the split, put a `,` in front of every part but the first (the `CamelSplitIndex` exchange property is `0` for the first part), and write `]` after the split. The input is kept in a variable while the route writes `[`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
@@ -889,6 +873,8 @@ from("file:inbox")
     .setBody(constant("]"))
     .to("file:outbox?fileName=orders.json&fileExist=Append");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -922,6 +908,8 @@ from("file:inbox")
   <to uri="file:outbox?fileName=orders.json&amp;fileExist=Append"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -983,18 +971,15 @@ from("file:inbox")
 
 It is possible to unpack a single-element array into an object:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody().jsonpathUnpack("$.store.book", Book.class)
     .to("log:book");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1005,6 +990,8 @@ from("direct:start")
   <to uri="log:book"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1029,12 +1016,7 @@ By default, JSONPath uses the message body as the input source. However, you can
 
 For example, to count the number of books from a JSON document that was stored in a header named `books` you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -1042,6 +1024,8 @@ from("direct:start")
             .source("header:books").end())
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1052,6 +1036,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

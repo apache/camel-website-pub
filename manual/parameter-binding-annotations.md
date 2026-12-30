@@ -56,17 +56,14 @@ public class MyBean {
 
 The routing DSL then looks like this
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:someQueue").
   to("bean:myBean");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -74,6 +71,8 @@ from("activemq:someQueue").
     <to uri="bean:myBean"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -88,17 +87,14 @@ Here **myBean** would be looked up in the [Registry](registry.md) then the body 
 
 If you want to be explicit you can use:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:someQueue").
   to("bean:myBean?method=doSomething");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -106,6 +102,8 @@ from("activemq:someQueue").
     <to uri="bean:myBean?method=doSomething"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

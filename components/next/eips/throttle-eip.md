@@ -54,18 +54,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 The below example will throttle messages received on seda:a before being sent to mock:result ensuring that a maximum of 3 messages is sent during a running 10-second window slot.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:a")
   .throttle(3).timePeriodMillis(10000)
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -76,6 +73,8 @@ from("seda:a")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -95,18 +94,15 @@ To use 10-seconds window, we set the `timePeriodMillis` to ten-thousand. The def
 
 To throttle by 50 requests per second, it would look like this:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:a")
   .throttle(50)
   .to("seda:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -117,6 +113,8 @@ from("seda:a")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -137,18 +135,15 @@ The Throttler uses an [Expression](../../../manual/expression.md) to configure t
 
 At runtime Camel evaluates the expression and converts the result to a `java.lang.Long` type. In the example below, we use a header from the message to determine the maximum requests per period. If the header is absent, then the Throttler uses the old value. This allows you to only provide a header if the value is to be changed:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:a")
   .throttle(header("throttleValue")).timePeriodMillis(500)
   .to("seda:b")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -160,6 +155,8 @@ from("seda:a")
   <to uri="seda:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -181,18 +178,15 @@ You can let the Throttler use non-blocking asynchronous delaying, which means Ca
 
 You enable asynchronous delaying using `asyncDelayed` as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:a")
   .throttle(100).asyncDelayed()
   .to("seda:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -203,6 +197,8 @@ from("seda:a")
   <to uri="seda:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -224,18 +220,15 @@ When a message is being _throttled_ due the maximum request per limit has been r
 
 Instead of waiting you can also configure the Throttler to reject the message by throwing `ThrottlerRejectedExecutionException` exception.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:a")
   .throttle(100).rejectExecution(true)
   .to("seda:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -246,6 +239,8 @@ from("seda:a")
   <to uri="seda:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -267,18 +262,15 @@ The Throttler will by default throttle all messages in the same group. However, 
 
 For example, you can throttle by a [message](message.md) header as shown in the following example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:a")
   .throttle(100).correlationExpression(header("region"))
   .to("seda:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -292,6 +284,8 @@ from("seda:a")
   <to uri="seda:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -317,18 +311,15 @@ The groups are only independent when the route has threads to spare. Without `as
 
 To process at most one message at a time for each key, such as for each customer, use the [concurrent requests mode](#_throttling_modes) with a maximum of 1 and a correlation expression. In the following example, the `seda` consumer routes the orders with 10 threads:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:orders?concurrentConsumers=10")
   .throttle(1).concurrentRequestsMode().correlationExpression(header("customerId"))
   .to("bean:orderService");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -342,6 +333,8 @@ from("seda:orders?concurrentConsumers=10")
   <to uri="bean:orderService"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -406,18 +399,15 @@ For example, `mode("ConcurrentRequests")` limits the number of concurrent reques
 
 These options provide users with fine-grained control over how Camel manages the flow of requests, allowing them to choose the mode that best aligns with their specific application requirements.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:a")
   .throttle(3).concurrentRequestsMode()
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -428,6 +418,8 @@ from("seda:a")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

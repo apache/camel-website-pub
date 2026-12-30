@@ -28,7 +28,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI Format
 
-web3j://<local/remote host:port or local IPC path>\[?options\]
+```
+web3j://<local/remote host:port or local IPC path>[?options]
+```
 
 ## Configuring Options
 
@@ -125,7 +127,9 @@ The Web3j Ethereum Blockchain component supports the following options which are
 
 The Web3j Ethereum Blockchain endpoint is configured using URI syntax:
 
+```
 web3j:nodeAddress
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -247,17 +251,14 @@ All URI options can also be set as exchange headers.
 
 Listen for new mined blocks and send the block hash to a jms queue:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("web3j://http://127.0.0.1:7545?operation=ETH_BLOCK_HASH_OBSERVABLE")
     .to("jms:queue:blocks");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -265,6 +266,8 @@ from("web3j://http://127.0.0.1:7545?operation=ETH_BLOCK_HASH_OBSERVABLE")
   <to uri="jms:queue:blocks"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -279,18 +282,15 @@ from("web3j://http://127.0.0.1:7545?operation=ETH_BLOCK_HASH_OBSERVABLE")
 
 Use the block hash code to retrieve the block and full transaction details:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:blocks")
     .setHeader(BLOCK_HASH, body())
     .to("web3j://http://127.0.0.1:7545?operation=ETH_GET_BLOCK_BY_HASH&fullTransactionObjects=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -301,6 +301,8 @@ from("jms:queue:blocks")
   <to uri="web3j://http://127.0.0.1:7545?operation=ETH_GET_BLOCK_BY_HASH&amp;fullTransactionObjects=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -319,17 +321,14 @@ from("jms:queue:blocks")
 
 Read the balance of an address at a specific block number:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("web3j://http://127.0.0.1:7545?operation=ETH_GET_BALANCE&address=0xc8CDceCE5d006dAB638029EBCf6Dd666efF5A952&atBlock=10");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -337,6 +336,8 @@ from("direct:start")
   <to uri="web3j://http://127.0.0.1:7545?operation=ETH_GET_BALANCE&amp;address=0xc8CDceCE5d006dAB638029EBCf6Dd666efF5A952&amp;atBlock=10"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

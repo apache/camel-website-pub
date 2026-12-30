@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The GoogleSheets Component uses the following URI format:
 
-google-sheets://endpoint-prefix/endpoint?\[options\]
+```
+google-sheets://endpoint-prefix/endpoint?[options]
+```
 
 Endpoint prefix can be one of:
 
@@ -105,7 +107,9 @@ The Google Sheets component supports 14 options, which are listed below.
 
 The Google Sheets endpoint is configured using URI syntax:
 
+```
 google-sheets:apiName/methodName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -256,7 +260,9 @@ Enum values:
 
 The Google Sheets endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
+```
 google-sheets:apiName/methodName
+```
 
 There are 2 API names as listed in the table below:
 

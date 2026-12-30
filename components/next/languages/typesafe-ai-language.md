@@ -33,18 +33,15 @@ The catalog entry describes the generic expression model. Spring Boot’s starte
 
 Use Camel’s generic language expression. The same condition works in Filter, Choice, Validate and other EIPs accepting a predicate. A non-match retains that EIP’s normal behavior.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:filter")
     .filter().language("typesafe-ai", "Does this message request a refund?")
     .to("direct:refund-handler");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -55,6 +52,8 @@ from("direct:filter")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

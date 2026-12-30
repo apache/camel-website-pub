@@ -96,5 +96,7 @@ Notice that you must prefix the `-D` command argument with `camel.`, eg `camel.e
 
 If you have a Maven project then you can run the plugin to validate the endpoints in the unit test source code as well. You can pass in the options using `-D` style as shown:
 
+```
 $cd myproject
 $mvn org.apache.camel:camel-yaml-dsl-validator:4.18.0:validate -Dcamel.includeTest=true
+```

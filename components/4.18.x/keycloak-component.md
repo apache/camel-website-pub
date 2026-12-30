@@ -17,7 +17,9 @@ The Keycloak component provides two main functionalities:
 
 ## URI Format
 
-keycloak://label\[?options\]
+```
+keycloak://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -292,7 +294,9 @@ Enum values:
 
 The Keycloak endpoint is configured using URI syntax:
 
+```
 keycloak:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -865,8 +869,7 @@ The Keycloak component supports four authentication methods:
 
 Use this when you have a pre-obtained access token from an external authentication system:
 
--   Java
-    
+**Java**
 
 ```java
 // Configure Keycloak component with access token
@@ -882,8 +885,7 @@ keycloak.setConfiguration(config);
 
 Use this for long-running sessions that need to maintain authentication without storing credentials. The refresh token will be used to automatically obtain new access tokens when needed:
 
--   Java
-    
+**Java**
 
 ```java
 // Configure Keycloak component with refresh token
@@ -905,8 +907,7 @@ keycloak.setConfiguration(config);
 
 Use this for admin user authentication:
 
--   Java
-    
+**Java**
 
 ```java
 // Configure Keycloak component
@@ -923,8 +924,7 @@ keycloak.setConfiguration(config);
 
 Use this for service-to-service authentication:
 
--   Java
-    
+**Java**
 
 ```java
 // Configure Keycloak component with client credentials
@@ -974,8 +974,7 @@ The component supports the following operations:
 
 ### Realm Operations
 
--   Java
-    
+**Java**
 
 ```java
 // Create a new realm
@@ -993,8 +992,7 @@ template.sendBodyAndHeader("keycloak:admin?operation=deleteRealm", null,
 
 ### User Operations
 
--   Java
-    
+**Java**
 
 ```java
 // Create a new user
@@ -1030,10 +1028,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=deleteUser", null, deleteH
 
 ### Role Operations
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create a new role
@@ -1066,6 +1061,8 @@ deleteRoleHeaders.put(KeycloakConstants.ROLE_NAME, "old-role");
 
 template.sendBodyAndHeaders("keycloak:admin?operation=deleteRole", null, deleteRoleHeaders);
 ```
+
+**YAML**
 
 ```yaml
 # Create role route
@@ -1137,10 +1134,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=deleteRole", null, deleteR
 
 ### Client Operations
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create a new client
@@ -1174,6 +1168,8 @@ deleteClientHeaders.put("CamelKeycloakClientId", "old-client");
 
 template.sendBodyAndHeaders("keycloak:admin?operation=deleteClient", null, deleteClientHeaders);
 ```
+
+**YAML**
 
 ```yaml
 # Create client route
@@ -1245,10 +1241,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=deleteClient", null, delet
 
 ### Group Operations
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create a new group
@@ -1284,6 +1277,8 @@ deleteGroupHeaders.put(KeycloakConstants.GROUP_ID, "group-id-456");
 
 template.sendBodyAndHeaders("keycloak:admin?operation=deleteGroup", null, deleteGroupHeaders);
 ```
+
+**YAML**
 
 ```yaml
 # Create group route
@@ -1349,10 +1344,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=deleteGroup", null, delete
 
 ### Password Management Operations
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Reset user password
@@ -1373,6 +1365,8 @@ tempPasswordHeaders.put(KeycloakConstants.PASSWORD_TEMPORARY, true);
 
 template.sendBodyAndHeaders("keycloak:admin?operation=resetUserPassword", null, tempPasswordHeaders);
 ```
+
+**YAML**
 
 ```yaml
 # Reset user password route
@@ -1420,10 +1414,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=resetUserPassword", null, 
 
 ### User Search Operations
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Search users by query
@@ -1450,6 +1441,8 @@ rolesHeaders.put(KeycloakConstants.USER_ID, "user-id-123");
 List<RoleRepresentation> roles = template.requestBodyAndHeaders(
     "keycloak:admin?operation=getUserRoles", null, rolesHeaders, List.class);
 ```
+
+**YAML**
 
 ```yaml
 # Search users route
@@ -1506,10 +1499,7 @@ List<RoleRepresentation> roles = template.requestBodyAndHeaders(
 
 ### Client Role Operations
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create client role
@@ -1546,6 +1536,8 @@ removeClientRoleHeaders.put(KeycloakConstants.ROLE_NAME, "service-admin");
 
 template.sendBodyAndHeaders("keycloak:admin?operation=removeClientRoleFromUser", null, removeClientRoleHeaders);
 ```
+
+**YAML**
 
 ```yaml
 # Create client role route
@@ -1608,10 +1600,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=removeClientRoleFromUser",
 
 ### Session Management Operations
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // List user sessions
@@ -1629,6 +1618,8 @@ logoutHeaders.put(KeycloakConstants.USER_ID, "user-id-123");
 
 template.sendBodyAndHeaders("keycloak:admin?operation=logoutUser", null, logoutHeaders);
 ```
+
+**YAML**
 
 ```yaml
 # List user sessions route
@@ -1664,10 +1655,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=logoutUser", null, logoutH
 
 ### Client Scope Operations
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create client scope
@@ -1695,6 +1683,8 @@ deleteScopeHeaders.put(KeycloakConstants.CLIENT_SCOPE_ID, "scope-id-123");
 
 template.sendBodyAndHeaders("keycloak:admin?operation=deleteClientScope", null, deleteScopeHeaders);
 ```
+
+**YAML**
 
 ```yaml
 # Create client scope route
@@ -1785,10 +1775,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=deleteIdentityProvider", n
 
 User attributes allow you to store custom key-value pairs on user accounts for additional metadata or application-specific data.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Set user attribute
@@ -1816,6 +1803,8 @@ delAttrHeaders.put(KeycloakConstants.ATTRIBUTE_NAME, "department");
 
 template.sendBodyAndHeaders("keycloak:admin?operation=deleteUserAttribute", null, delAttrHeaders);
 ```
+
+**YAML**
 
 ```yaml
 # Set user attribute
@@ -1877,10 +1866,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=deleteUserAttribute", null
 
 Manage user credentials and trigger user actions such as email verification and password resets.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Get user credentials
@@ -1931,6 +1917,8 @@ execHeaders.put(KeycloakConstants.LIFESPAN, 3600); // 1 hour
 
 template.sendBodyAndHeaders("keycloak:admin?operation=executeActionsEmail", null, execHeaders);
 ```
+
+**YAML**
 
 ```yaml
 # Get user credentials
@@ -2027,10 +2015,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=executeActionsEmail", null
 
 Retrieve and rotate client secrets for confidential clients.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Get client secret
@@ -2055,6 +2040,8 @@ CredentialRepresentation newSecret = template.requestBodyAndHeaders(
 
 System.out.println("New client secret: " + newSecret.getValue());
 ```
+
+**YAML**
 
 ```yaml
 # Get client secret
@@ -2211,10 +2198,7 @@ The operation supports two modes:
 
 #### Usage Examples
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Evaluate all permissions for a user
@@ -2258,6 +2242,8 @@ Map<String, Object> rptResult = template.requestBodyAndHeaders(
 String rptToken = (String) rptResult.get("token");
 System.out.println("RPT token obtained: " + (rptToken != null));
 ```
+
+**YAML**
 
 ```yaml
 # Evaluate permissions for a user
@@ -2466,10 +2452,7 @@ Bulk operations allow you to perform multiple operations in a single request, im
 
 Create multiple users in a single operation with detailed results for each user.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create multiple users at once
@@ -2504,6 +2487,8 @@ for (Map<String, Object> userResult : results) {
 }
 ```
 
+**YAML**
+
 ```yaml
 # Bulk create users route
 - route:
@@ -2525,10 +2510,7 @@ for (Map<String, Object> userResult : results) {
 
 Delete multiple users by user IDs or usernames in a single operation.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Delete by user IDs
@@ -2552,6 +2534,8 @@ result = template.requestBodyAndHeaders(
 
 System.out.println("Deleted " + result.get("success") + " users");
 ```
+
+**YAML**
 
 ```yaml
 # Bulk delete users by usernames
@@ -2577,10 +2561,7 @@ System.out.println("Deleted " + result.get("success") + " users");
 
 Assign multiple roles to a single user in one operation.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Assign multiple roles to one user
@@ -2603,6 +2584,8 @@ for (Map<String, Object> roleResult : results) {
     System.out.println("Role: " + roleResult.get("roleName") + " - " + roleResult.get("status"));
 }
 ```
+
+**YAML**
 
 ```yaml
 # Assign multiple roles to a user
@@ -2631,10 +2614,7 @@ for (Map<String, Object> roleResult : results) {
 
 Assign a single role to multiple users in one operation.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Assign one role to multiple users
@@ -2659,6 +2639,8 @@ headers.remove(KeycloakConstants.USER_IDS);
 result = template.requestBodyAndHeaders(
     "keycloak:admin?operation=bulkAssignRoleToUsers", null, headers, Map.class);
 ```
+
+**YAML**
 
 ```yaml
 # Assign a role to multiple users
@@ -2687,10 +2669,7 @@ result = template.requestBodyAndHeaders(
 
 Update multiple users in a single operation.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Update multiple users
@@ -2724,6 +2703,8 @@ for (Map<String, Object> userResult : results) {
     System.out.println("User: " + userResult.get("username") + " - " + userResult.get("status"));
 }
 ```
+
+**YAML**
 
 ```yaml
 # Bulk update users
@@ -2770,10 +2751,7 @@ All bulk operations return a consistent response format with the following struc
 
 Bulk operations support the `CamelKeycloakContinueOnError` header to control error handling behavior:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Continue processing even if some operations fail
@@ -2782,6 +2760,8 @@ headers.put(KeycloakConstants.CONTINUE_ON_ERROR, true);
 // Stop on first error (default behavior)
 headers.put(KeycloakConstants.CONTINUE_ON_ERROR, false);
 ```
+
+**YAML**
 
 ```yaml
 # Continue on error
@@ -2797,10 +2777,7 @@ headers.put(KeycloakConstants.CONTINUE_ON_ERROR, false);
 
 #### Complete Bulk Operations Example
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 public class BulkUserProvisioningRoute extends RouteBuilder {
@@ -2897,6 +2874,8 @@ public class BulkUserProvisioningRoute extends RouteBuilder {
     }
 }
 ```
+
+**YAML**
 
 ```yaml
 # Bulk user provisioning from CSV
@@ -2998,10 +2977,7 @@ public class BulkUserProvisioningRoute extends RouteBuilder {
 > **Warning**
 > `keycloak:admin` runs its operation with the admin credentials configured on the endpoint and does not authorize the message sender. A `rest:` or `http` route that feeds `keycloak:admin`, such as the user-management routes below, must authorize the incoming request first, for example with a `KeycloakSecurityPolicy` (`allowTokenFromHeader=false`, so the identity comes from the verified token and not from a message header) or transport-level authentication, and must never be exposed to untrusted input while the endpoint holds master-realm credentials. See the KeycloakSecurityPolicy section below.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 public class KeycloakManagementRoutes extends RouteBuilder {
@@ -3108,6 +3084,8 @@ public class KeycloakManagementRoutes extends RouteBuilder {
     }
 }
 ```
+
+**YAML**
 
 ```yaml
 # Complete Keycloak producer configuration
@@ -3313,12 +3291,7 @@ The consumer uses a polling mechanism with fingerprint-based deduplication to en
 
 The consumer supports the same authentication methods as the producer (access token, refresh token, username/password, or client credentials):
 
--   Java (Access Token)
-    
--   Java (Username/Password)
-    
--   YAML
-    
+**Java (Access Token)**
 
 ```java
 // Configure Keycloak component for consuming with access token
@@ -3330,6 +3303,8 @@ config.setAccessToken("eyJhbGciOiJSUzI1NiIsInR5cC...");
 keycloak.setConfiguration(config);
 ```
 
+**Java (Username/Password)**
+
 ```java
 // Configure Keycloak component for consuming with username/password
 KeycloakComponent keycloak = context.getComponent("keycloak", KeycloakComponent.class);
@@ -3340,6 +3315,8 @@ config.setUsername("admin");
 config.setPassword("admin");
 keycloak.setConfiguration(config);
 ```
+
+**YAML**
 
 ```yaml
 # Configuration in application.yaml (using access token)
@@ -3364,10 +3341,7 @@ camel:
 
 Admin events are generated when administrative operations are performed in Keycloak, such as creating users, assigning roles, or updating realm settings.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Consume admin events from a specific realm
@@ -3413,6 +3387,8 @@ from("direct:process-admin-event")
     });
 ```
 
+**YAML**
+
 ```yaml
 # Consume admin events
 - route:
@@ -3457,10 +3433,7 @@ from("direct:process-admin-event")
 
 User events track user activities such as logins, logouts, registration, password changes, and more.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Consume user events from a specific realm
@@ -3516,6 +3489,8 @@ from("direct:handle-failed-login")
     })
     .to("bean:securityService?method=checkFailedAttempts");
 ```
+
+**YAML**
 
 ```yaml
 # Consume user events
@@ -3576,10 +3551,7 @@ from("direct:handle-failed-login")
 
 You can filter events using various options to narrow down the events you want to consume:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Filter admin events by operation type
@@ -3617,6 +3589,8 @@ from("keycloak:userEvents"
      + "&maxResults=50")
     .log("Specific user events: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 # Filter admin events by operation type
@@ -3675,10 +3649,7 @@ from("keycloak:userEvents"
 
 #### Audit Trail
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create comprehensive audit trail from admin events
@@ -3709,6 +3680,8 @@ from("keycloak:adminEvents"
     .to("jdbc:dataSource?useHeadersAsParameters=true");
 ```
 
+**YAML**
+
 ```yaml
 # Audit trail pattern
 - route:
@@ -3738,10 +3711,7 @@ from("keycloak:adminEvents"
 
 #### Security Monitoring
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Monitor for security-relevant events
@@ -3765,6 +3735,8 @@ from("keycloak:userEvents"
     .to("direct:block-ip")
     .to("direct:send-security-alert");
 ```
+
+**YAML**
 
 ```yaml
 # Security monitoring pattern
@@ -3794,10 +3766,7 @@ from("keycloak:userEvents"
 
 #### User Activity Analytics
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Track user activity for analytics
@@ -3828,6 +3797,8 @@ from("keycloak:userEvents"
     .to("bean:analyticsService?method=recordActivity")
     .to("elasticsearch://keycloak-events?operation=Index&indexName=user-activity");
 ```
+
+**YAML**
 
 ```yaml
 # User activity analytics
@@ -3905,10 +3876,7 @@ The message body contains:
 
 ### Complete Consumer Example
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 public class KeycloakEventMonitoringRoutes extends RouteBuilder {
@@ -3976,6 +3944,8 @@ public class KeycloakEventMonitoringRoutes extends RouteBuilder {
     }
 }
 ```
+
+**YAML**
 
 ```yaml
 # Component configuration
@@ -4128,10 +4098,7 @@ The Keycloak security policy supports:
 
 ### Basic Setup
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 KeycloakSecurityPolicy policy = new KeycloakSecurityPolicy();
@@ -4140,6 +4107,8 @@ policy.setRealm("my-realm");
 policy.setClientId("my-client");
 policy.setClientSecret("my-client-secret");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -4169,10 +4138,7 @@ beans:
 
 By default, the security policy does not check the token’s `aud` (audience) claim. In a multi-client Keycloak realm this means a token issued for one client could be accepted by a route intended for another client. Setting `expectedAudience` closes this gap: tokens whose `aud` claim does not contain every one of the configured audiences are rejected, for both local JWT verification and token introspection. This matches the behavior of Keycloak’s own `TokenVerifier.audience(String…​)` check.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 KeycloakSecurityPolicy policy = new KeycloakSecurityPolicy(
@@ -4185,6 +4151,8 @@ from("direct:protected")
     .policy(policy)
     .to("mock:result");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -4241,10 +4209,7 @@ The `minJwksRefreshInterval` parameter guarantees that:
 -   The refresh runs on the request that needs it. There is no background refresh: the keys are also re-fetched on a request once they are older than `jwksRefreshInterval`.
     
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 KeycloakSecurityPolicy policy = new KeycloakSecurityPolicy(
@@ -4258,6 +4223,8 @@ from("direct:protected")
     .policy(policy)
     .to("mock:result");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -4283,10 +4250,7 @@ from("direct:protected")
 
 ### Role-based Authorization
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 KeycloakSecurityPolicy policy = new KeycloakSecurityPolicy(
@@ -4300,6 +4264,8 @@ from("direct:admin")
     .policy(policy)
     .to("mock:admin-endpoint");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -4326,10 +4292,7 @@ beans:
 
 ### Permission-based Authorization
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 KeycloakSecurityPolicy policy = new KeycloakSecurityPolicy(
@@ -4343,6 +4306,8 @@ from("direct:documents")
     .policy(policy)
     .to("mock:documents-endpoint");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -4393,10 +4358,7 @@ Token introspection is particularly useful for:
 
 #### Configuration
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Enable token introspection
@@ -4416,6 +4378,8 @@ from("direct:secure-endpoint")
     .policy(policy)
     .to("mock:result");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -4471,10 +4435,7 @@ beans:
 
 Use introspection for endpoints that require the highest level of security:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // High security policy with introspection
@@ -4509,6 +4470,8 @@ from("rest:get:/api/data")
     .policy(standardPolicy)
     .to("bean:dataService?method=getData");
 ```
+
+**YAML**
 
 ```yaml
 # Payment endpoint with introspection
@@ -4557,10 +4520,7 @@ beans:
 
 ##### Hybrid Approach - Different Policies for Different Endpoints
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 public class HybridSecurityRoutes extends RouteBuilder {
@@ -4603,6 +4563,8 @@ public class HybridSecurityRoutes extends RouteBuilder {
     }
 }
 ```
+
+**YAML**
 
 ```yaml
 # Admin routes with introspection
@@ -4744,8 +4706,7 @@ The component provides three cache implementations:
 
 ##### Using Caffeine Cache
 
--   Java
-    
+**Java**
 
 ```java
 import org.apache.camel.component.keycloak.security.cache.TokenCacheType;
@@ -4778,8 +4739,7 @@ System.out.println("Cached tokens: " + size);
 
 ##### Custom Cache Configuration
 
--   Java
-    
+**Java**
 
 ```java
 import org.apache.camel.component.keycloak.security.cache.TokenCache;
@@ -4804,10 +4764,7 @@ KeycloakTokenIntrospector introspector = new KeycloakTokenIntrospector(
 
 ##### Cache Configuration in Security Policy
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // High-performance policy with Caffeine cache
@@ -4829,6 +4786,8 @@ from("rest:get:/api/data")
     .policy(highPerfPolicy)
     .to("bean:dataService?method=getData");
 ```
+
+**YAML**
 
 ```yaml
 # Bean definition with Caffeine cache
@@ -4991,10 +4950,7 @@ onException(CamelAuthorizationException.class)
 
 ### Resource Owner Password Credentials
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 KeycloakSecurityPolicy policy = new KeycloakSecurityPolicy(
@@ -5004,6 +4960,8 @@ from("direct:user-flow")
     .policy(policy)
     .to("mock:result");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -5053,10 +5011,7 @@ template.sendBodyAndHeader("direct:protected", "message",
 
 ### Route Examples
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:admin-only")
@@ -5073,6 +5028,8 @@ from("rest:get:/api/documents")
     .policy(documentsPolicy)
     .to("direct:list-documents");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -5151,10 +5108,7 @@ The component throws `CamelAuthorizationException` when:
 -   Token verification fails
     
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(CamelAuthorizationException.class)
@@ -5162,6 +5116,8 @@ onException(CamelAuthorizationException.class)
     .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(403))
     .transform().constant("Access denied");
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -5180,10 +5136,7 @@ onException(CamelAuthorizationException.class)
 
 ### Basic Role-based Authorization
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create Keycloak security policy
@@ -5202,6 +5155,8 @@ from("direct:admin-endpoint")
     .transform().constant("Admin access granted")
     .to("mock:admin-result");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -5229,10 +5184,7 @@ beans:
 
 ### Multiple Role Authorization
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Require either admin OR user role (comma-separated string)
@@ -5245,6 +5197,8 @@ from("direct:user-endpoint")
     .policy(userPolicy)
     .to("bean:userService?method=processUser");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -5271,10 +5225,7 @@ beans:
 
 ### REST API with Keycloak Protection
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Configure different policies for different endpoints
@@ -5313,6 +5264,8 @@ rest("/api")
         .to("bean:documentService?method=deleteDocument")
         .endRest();
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -5396,10 +5349,7 @@ template.send("direct:protected-endpoint", exchange);
 
 ### Advanced Error Handling
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Global error handler for authorization failures
@@ -5420,6 +5370,8 @@ from("rest:post:/secure-data")
         .transform().constant("Access denied")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 # Global error handler
@@ -5509,10 +5461,7 @@ public class SecurityConfiguration {
 
 ### Complete Route Configuration
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 public class KeycloakSecurityRoutes extends RouteBuilder {
@@ -5550,6 +5499,8 @@ public class KeycloakSecurityRoutes extends RouteBuilder {
     }
 }
 ```
+
+**YAML**
 
 ```yaml
 # Complete route configuration with Keycloak security
@@ -5856,10 +5807,7 @@ Note: Full Authorization Services integration requires additional setup and is m
 
 ### Combined Roles and Permissions Example
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create a policy that requires BOTH roles AND permissions
@@ -5891,6 +5839,8 @@ from("direct:flexible-access")
     .policy(flexiblePolicy)
     .to("bean:documentService?method=flexibleOperations");
 ```
+
+**YAML**
 
 ```yaml
 - route:

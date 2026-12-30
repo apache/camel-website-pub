@@ -38,12 +38,7 @@ See [Marshal](../components/4.22.x/eips/marshal-eip.md) for more information and
 
 A data format with options is often used in more than one place, for example to unmarshal a message and later marshal it again. Define it once, with an id, in a top-level `dataFormats` entry, and refer to it by that id with `custom`. In Java, bind a `DataFormat` bean with that id in the registry, and refer to it by its id with `unmarshal("orderJson")` and `marshal("orderJson")`. The id is looked up in the registry first, and then in the `dataFormats` entries.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 JacksonDataFormat orderJson = new JacksonDataFormat();
@@ -56,6 +51,8 @@ from("timer:tick?repeatCount=1")
     .marshal("orderJson")
     .log("${body}");
 ```
+
+**XML**
 
 ```xml
 <camel>
@@ -77,6 +74,8 @@ from("timer:tick?repeatCount=1")
   </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - dataFormats:

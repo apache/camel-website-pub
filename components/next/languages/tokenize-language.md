@@ -51,18 +51,15 @@ The following example shows how to take a request from the direct:a endpoint the
 
 The token is matched as literal text, so a delimiter such as `|`, `.` or `*` splits at that character. To use a regular expression as token, such as `\s+`, set the `regex` option to `true`. In the XML and YAML DSL, the escapes `\n`, `\r` and `\t` in a token are the new line, carriage return and tab characters, so `\r\n` splits Windows lines.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .split(body().tokenize("\n"))
         .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -73,6 +70,8 @@ from("direct:a")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -96,12 +95,7 @@ When the body is a stream or a file, the tokenizer reads it as a stream, with a 
 
 When the body is a stream or a file, the tokenizer reads it as text in the charset of the `CamelCharsetName` exchange property, or in the default charset of the JVM when the property is not set. Bytes that are not valid in that charset fail the split with a `MalformedInputException`. The `charset` option of the file, ftp and sftp consumers sets this property. Otherwise, set the property before the split:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -109,6 +103,8 @@ from("direct:a")
     .split(body().tokenize("\n")).streaming()
         .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -122,6 +118,8 @@ from("direct:a")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

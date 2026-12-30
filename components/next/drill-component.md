@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-drill://host\[?options\]
+```
+drill://host[?options]
+```
 
 ## Options
 
@@ -64,7 +66,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Drill endpoint is configured using URI syntax:
 
+```
 drill:host
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -23,7 +23,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
- ironmq:queueName\[?options\]
+```
+ ironmq:queueName[?options]
+```
 
 Where `queueName` identifies the IronMQ queue you want to publish or consume messages from.
 
@@ -89,7 +91,9 @@ The IronMQ component supports 5 options, which are listed below.
 
 The IronMQ endpoint is configured using URI syntax:
 
+```
 ironmq:queueName
+```
 
 With the following _path_ and _query_ parameters:
 

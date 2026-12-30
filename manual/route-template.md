@@ -10,12 +10,7 @@ From a route template, you can create one or more routes.
 
 Route templates are to be defined in the DSL (just like routes) as shown in the following:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 public class MyRouteTemplates extends RouteBuilder {
@@ -38,6 +33,8 @@ public class MyRouteTemplates extends RouteBuilder {
 }
 ```
 
+**XML**
+
 ```xml
   <routeTemplate id="myTemplate">
     <templateParameter name="name"/>
@@ -50,6 +47,8 @@ public class MyRouteTemplates extends RouteBuilder {
     </route>
   </routeTemplate>
 ```
+
+**YAML**
 
 ```yaml
 - routeTemplate:
@@ -108,12 +107,7 @@ To indicate that a template parameter is optional, and can have a `null` value, 
 
 For example in the following route the `replyTo` queue for the JMS endpoint is optional. So if the value is `null` then Camel will not assign `null` as `replyTo` in the JMS endpoint, and instead leave it as if it was never configured; for example this allows the option to use its default setting.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 Notice how we use `?` in the replyTo option below:
 
@@ -122,6 +116,8 @@ from("timer:{{name}}?period={{myPeriod}}")
     .setBody(simple("{{greeting}} ${body}"))
     .to("jms:myqueue?replyTo={{?replyToQueue}}");
 ```
+
+**XML**
 
 Notice how we use `?` in the replyTo option below:
 
@@ -134,6 +130,8 @@ Notice how we use `?` in the replyTo option below:
     <to uri="jms:myqueue?replyTo={{?replyToQueue}}"/>
 </route>
 ```
+
+**YAML**
 
 Notice how we use `?` in the replyTo option below:
 
@@ -161,12 +159,7 @@ Notice how we use `?` in the replyTo option below:
 
 The `{{?}}` syntax can also be used for the entire endpoint URI. When the template parameter is not provided, the step is silently skipped (removed from the route).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 routeTemplate("myTemplate")
@@ -176,6 +169,8 @@ routeTemplate("myTemplate")
     .to("{{?optionalUri}}")
     .to("mock:end");
 ```
+
+**XML**
 
 ```xml
 <routeTemplate id="myTemplate">
@@ -188,6 +183,8 @@ routeTemplate("myTemplate")
     </route>
 </routeTemplate>
 ```
+
+**YAML**
 
 ```yaml
 - routeTemplate:
@@ -217,18 +214,15 @@ A property can also have a logical negation using the exclamation mark (`!`):
 
 In the following example we have the parameter named `disableTest` which we then need to negate when configuring this on the JMS endpoint for its `testConnectionOnStartup` option. This means that `disableTest=true` resolves as `testConnectionOnStartup=false`, and vice versa. To support this then we must use the negation using the `!` mark:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:{{name}}?period={{myPeriod}}")
     .setBody(simple("{{greeting}} ${body}"))
     .to("jms:myqueue?replyTo={{?replyToQueue}}&testConnectionOnStartup={{!disableTest}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -239,6 +233,8 @@ from("timer:{{name}}?period={{myPeriod}}")
     <to uri="jms:myqueue?replyTo={{?replyToQueue}}&amp;testConnectionOnStartup={{!disableTest}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -266,14 +262,7 @@ You can create routes from route templates from standard Java code, and from all
 
 In the following code snippet, we create 2 routes from the same template, but with different parameters.
 
--   Java
-    
--   Java DSL
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 Here we create routes from standard Java using the Camel Java API using `org.apache.camel.builder.TemplatedRouteBuilder` that uses a fluent builder style.
 
@@ -291,6 +280,8 @@ TemplatedRouteBuilder.builder(context, "myTemplate")
     .add(); // adds a new route from the given input parameters
 ```
 
+**Java DSL**
+
 Here we create routes from inside a regular `RouteBuilder` using Java DSL where each `templatedRoute` will create and add a new route from the given input parameters.
 
 ```java
@@ -304,6 +295,8 @@ templatedRoute("myTemplate")
         .parameter("myPeriod", "5s");
 ```
 
+**XML**
+
 ```xml
   <templatedRoute routeTemplateRef="myTemplate">
     <parameter name="name" value="one"/>
@@ -316,6 +309,8 @@ templatedRoute("myTemplate")
     <parameter name="myPeriod" value="5s"/>
   </templatedRoute>
 ```
+
+**YAML**
 
 ```yaml
 - templatedRoute:
@@ -344,14 +339,7 @@ If no route id is provided, then Camel will auto assign a route id. In the examp
 
 If you want to specify a route id, then use `routeId` as follows, where the id is set to `myCoolRoute`:
 
--   Java
-    
--   Java DSL
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 TemplatedRouteBuilder.builder(context, "myTemplate")
@@ -362,6 +350,8 @@ TemplatedRouteBuilder.builder(context, "myTemplate")
     .add();
 ```
 
+**Java DSL**
+
 ```java
 templatedRoute("myTemplate")
         .routeId("myCoolRoute")
@@ -370,6 +360,8 @@ templatedRoute("myTemplate")
         .parameter("myPeriod", "5s");
 ```
 
+**XML**
+
 ```xml
   <templatedRoute routeTemplateRef="myTemplate" routeId="myCoolRoute">
     <parameter name="name" value="one"/>
@@ -377,6 +369,8 @@ templatedRoute("myTemplate")
     <parameter name="myPeriod" value="5s"/>
   </templatedRoute>
 ```
+
+**YAML**
 
 ```yaml
 - templatedRoute:
@@ -470,12 +464,7 @@ Route templates can contain hardcoded node IDs. Camel gives every route created 
 
 Given the route template below, then it has hardcoded ID (`_new-order_`) in node calling the http services.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 routeTemplate("orderTemplate")
@@ -486,6 +475,8 @@ routeTemplate("orderTemplate")
 ```
 
 <table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Hardcoded ID on the To EIP</td></tr></tbody></table>
+
+**XML**
 
 ```xml
 <routeTemplate id="orderTemplate">
@@ -499,6 +490,8 @@ routeTemplate("orderTemplate")
 ```
 
 <table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Hardcoded ID on the To EIP</td></tr></tbody></table>
+
+**YAML**
 
 ```yaml
 - routeTemplate:
@@ -521,12 +514,7 @@ When creating routes from templates, you can provide a `prefixId` which is used 
 
 For example in the following, we create a new route `webOrder` from the `orderTemplate` template, and use a prefix of `web`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 templatedRoute("orderTemplate")
@@ -544,6 +532,8 @@ templatedRoute("orderTemplate")
         .parameter("queue", "order.ftp");
 ```
 
+**XML**
+
 ```xml
   <templatedRoute routeTemplateRef="orderTemplate" routeId="webOrder" prefixId="web">
     <parameter name="queue" value="order.web"/>
@@ -557,6 +547,8 @@ Then we can create a 2nd route with a different `prefixId`:
     <parameter name="queue" value="order.ftp"/>
   </templatedRoute>
 ```
+
+**YAML**
 
 ```yaml
 - templatedRoute:
@@ -619,12 +611,7 @@ When using `camel-main` you can specify the parameters for route templates in `a
 
 For example, given the route template below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 routeTemplate("mytemplate")
@@ -633,6 +620,8 @@ routeTemplate("mytemplate")
     .from("direct:{{input}}")
         .to("mock:{{result}}");
 ```
+
+**XML**
 
 ```xml
 <routeTemplate id="mytemplate">
@@ -644,6 +633,8 @@ routeTemplate("mytemplate")
     </route>
 </routeTemplate>
 ```
+
+**YAML**
 
 ```yaml
 - routeTemplate:

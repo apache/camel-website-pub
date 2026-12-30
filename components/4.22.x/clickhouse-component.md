@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-clickhouse://database\[.table\]?\[options\]
+```
+clickhouse://database[.table]?[options]
+```
 
 The producer can either use a shared `com.clickhouse.client.api.Client` bean (autowired from the registry) or build its own client from the `serverUrl`, `username`, `password` and `ssl` options. Connection settings can also be configured once on the **component** (for example `camel.component.clickhouse.serverUrl`) and inherited by every endpoint, so they do not need to be repeated in each URI.
 
@@ -90,7 +92,9 @@ The ClickHouse component supports the following options which are listed below.
 
 The ClickHouse endpoint is configured using URI syntax:
 
+```
 clickhouse:database
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -33,18 +33,15 @@ Result<Record> result = resultQuery.fetch();
 
 SQL could be executed using JOOQ’s objects "Query" or "ResultQuery". Also, the SQL query could be specified inside URI:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("jooq://org.apache.camel.component.jooq.db.tables.records.BookStoreRecord?operation=fetch&query=select * from book_store x where x.name = 'test'")
     .to("bean:myBusinessLogic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -53,6 +50,8 @@ from("direct:start")
     <to uri="bean:myBusinessLogic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -240,7 +239,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The JOOQ endpoint is configured using URI syntax:
 
+```
 jooq:entityType
+```
 
 With the following _path_ and _query_ parameters:
 

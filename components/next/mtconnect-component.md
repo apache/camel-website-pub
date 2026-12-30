@@ -23,7 +23,9 @@ Maven users will need to add the following dependency to their `pom.xml`.
 
 ## URI format
 
-mtconnect:agentUrl\[?options\]
+```
+mtconnect:agentUrl[?options]
+```
 
 The `agentUrl` is the agent address: `http` or `https`, host, port and an optional base path, such as `[http://agent:5000](http://agent:5000)`. The `device` option selects one device by name or uuid; without it the consumer receives every device the agent serves.
 
@@ -133,16 +135,15 @@ Requests whose answer is one document send `Accept-Encoding: gzip` and decode a 
 
 Receive every observation of one device and keep the good values:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mtconnect:http://agent:5000?device=Mill-1&heartbeat=5000")
     .filter(simple("${header.CamelMTConnectQuality} == 'Good'"))
     .log("${header.CamelMTConnectDataItemId} = ${body} ${header.CamelMTConnectUnits}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -221,7 +222,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The MTConnect endpoint is configured using URI syntax:
 
+```
 mtconnect:agentUrl
+```
 
 With the following _path_ and _query_ parameters:
 

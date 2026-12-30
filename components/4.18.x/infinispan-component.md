@@ -19,7 +19,9 @@ If you use Maven, you must add the following dependency to your `pom.xml`:
 
 ## URI format
 
-infinispan://cacheName?\[options\]
+```
+infinispan://cacheName?[options]
+```
 
 The producer allows sending messages to a remote cache using the HotRod protocol. The consumer allows listening for events from a remote cache using the HotRod protocol.
 
@@ -183,7 +185,9 @@ Enum values:
 
 The Infinispan endpoint is configured using URI syntax:
 
+```
 infinispan:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -702,10 +706,7 @@ Table 11. Query Operation
 
 In this section, we will use the Infinispan based idempotent repository.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration(); (1)
@@ -730,6 +731,8 @@ context.addRoutes(new RouteBuilder() {
     
 3.  Set the repository to the route
     
+
+**XML**
 
 ```xml
 <bean id="infinispanRepo" class="org.apache.camel.component.infinispan.remote.InfinispanRemoteIdempotentRepository" destroy-method="stop">
@@ -763,10 +766,7 @@ context.addRoutes(new RouteBuilder() {
 
 In this section, we will use the Infinispan based aggregation repository.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration(); (1)
@@ -795,6 +795,8 @@ context.addRoutes(new RouteBuilder() {
     
 3.  Set the repository to the route
     
+
+**XML**
 
 ```xml
 <bean id="infinispanRepo" class="org.apache.camel.component.infinispan.remote.InfinispanRemoteAggregationRepository" destroy-method="stop">

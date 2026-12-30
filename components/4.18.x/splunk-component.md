@@ -18,7 +18,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 ## URI format
 
-splunk://\[endpoint\]?\[options\]
+```
+splunk://[endpoint]?[options]
+```
 
 ## Configuring Options
 
@@ -83,7 +85,9 @@ The Splunk component supports 6 options, which are listed below.
 
 The Splunk endpoint is configured using URI syntax:
 
+```
 splunk:name
+```
 
 With the following _path_ and _query_ parameters:
 

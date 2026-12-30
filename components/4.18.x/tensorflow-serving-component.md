@@ -19,7 +19,9 @@ To use the TensorFlow Serving component, Maven users will need to add the follow
 
 ## URI format
 
-tensorflow-serving:api\[?options\]
+```
+tensorflow-serving:api[?options]
+```
 
 Where `api` represents one of the [TensorFlow Serving Client API (gPRC)](https://github.com/tensorflow/serving/blob/2.18.0/tensorflow_serving/apis/prediction_service.proto). While its RESTful Client API is not directly supported by the component, you can refer to the [doc](https://www.tensorflow.org/tfx/serving/api_rest) to get an idea of each API that TensorFlow Serving provides.
 
@@ -89,7 +91,9 @@ The TensorFlow Serving component supports 9 options, which are listed below.
 
 The TensorFlow Serving endpoint is configured using URI syntax:
 
+```
 tensorflow-serving:api
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -151,33 +155,18 @@ The TensorFlow Serving component supports 6 message header(s), which is/are list
 
 The component supports the following APIs.
 
-tensorflow-serving:<api>\[?options\]
+```
+tensorflow-serving:<api>[?options]
+```
 
     
 | API | Description | Options | Input (Message Body) | Result (Message Body) |
 | --- | --- | --- | --- | --- |
-| `model-status` | Return the status of a model in the Model server. | `modelName`  
-`modelVersion`  
-`modelVersionLabel` | `GetModelStatusRequest` \[[1](#_footnotedef_1 "View footnote.")\]  
-(optional) | `GetModelStatusResponse` \[[2](#_footnotedef_2 "View footnote.")\] |
-| `model-metadata` | Return the metadata of a model in the Model server. | `modelName`  
-`modelVersion`  
-`modelVersionLabel` | `GetModelMetadataRequest` \[[3](#_footnotedef_3 "View footnote.")\]  
-(optional) | `GetModelMetadataResponse` \[[4](#_footnotedef_4 "View footnote.")\] |
-| `classify` | Run a classification with a model in the Model server. | `modelName`  
-`modelVersion`  
-`modelVersionLabel`  
-`signatureName` | `ClassificationRequest` \[[5](#_footnotedef_5 "View footnote.")\]  
-`Input` \[[6](#_footnotedef_6 "View footnote.")\] | `ClassificationResponse` \[[7](#_footnotedef_7 "View footnote.")\] |
-| `regress` | Run a regression with a model in the Model server. | `modelName`  
-`modelVersion`  
-`modelVersionLabel`  
-`signatureName` | `RegressionRequest` \[[8](#_footnotedef_8 "View footnote.")\]  
-`Input` \[[9](#_footnotedef_9 "View footnote.")\] | `RegressionResponse` \[[10](#_footnotedef_10 "View footnote.")\] |
-| `predict` | Provide generic access to a model in the Model server. | `modelName`  
-`modelVersion`  
-`modelVersionLabel`  
-`signatureName` | `PredictRequest` \[[11](#_footnotedef_11 "View footnote.")\] | `PredictResponse` \[[12](#_footnotedef_12 "View footnote.")\] |
+| `model-status` | Return the status of a model in the Model server. | `modelName` `modelVersion` `modelVersionLabel` | `GetModelStatusRequest` \[[1](#_footnotedef_1 "View footnote.")\] (optional) | `GetModelStatusResponse` \[[2](#_footnotedef_2 "View footnote.")\] |
+| `model-metadata` | Return the metadata of a model in the Model server. | `modelName` `modelVersion` `modelVersionLabel` | `GetModelMetadataRequest` \[[3](#_footnotedef_3 "View footnote.")\] (optional) | `GetModelMetadataResponse` \[[4](#_footnotedef_4 "View footnote.")\] |
+| `classify` | Run a classification with a model in the Model server. | `modelName` `modelVersion` `modelVersionLabel` `signatureName` | `ClassificationRequest` \[[5](#_footnotedef_5 "View footnote.")\] `Input` \[[6](#_footnotedef_6 "View footnote.")\] | `ClassificationResponse` \[[7](#_footnotedef_7 "View footnote.")\] |
+| `regress` | Run a regression with a model in the Model server. | `modelName` `modelVersion` `modelVersionLabel` `signatureName` | `RegressionRequest` \[[8](#_footnotedef_8 "View footnote.")\] `Input` \[[9](#_footnotedef_9 "View footnote.")\] | `RegressionResponse` \[[10](#_footnotedef_10 "View footnote.")\] |
+| `predict` | Provide generic access to a model in the Model server. | `modelName` `modelVersion` `modelVersionLabel` `signatureName` | `PredictRequest` \[[11](#_footnotedef_11 "View footnote.")\] | `PredictResponse` \[[12](#_footnotedef_12 "View footnote.")\] |
 
 ## Examples
 

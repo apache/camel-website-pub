@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-spring-rabbitmq:exchangeName?\[options\]
+```
+spring-rabbitmq:exchangeName?[options]
+```
 
 The exchange name determines the exchange to which the produced messages will be sent to. In the case of consumers, the exchange name determines the exchange the queue will be bound to.
 
@@ -40,17 +42,14 @@ To connect to RabbitMQ, you need to set up a `ConnectionFactory` (same as with J
 
 When the registry has a single `ConnectionFactory`, such as the one Spring Boot creates from the `spring.rabbitmq.*` properties, the component uses it, so you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:cheese")
     .to("spring-rabbitmq:foo?routingKey=cheese");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -60,6 +59,8 @@ from("direct:cheese")
   </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -133,20 +134,19 @@ After the connection breaks, the broker requeues the messages that the consumer 
 
 To use default exchange name (which would be an empty exchange name in RabbitMQ) then you should use `default` as name in the endpoint uri, such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 to("spring-rabbitmq:default?routingKey=foo")
 ```
 
+**XML**
+
 ```xml
 <to uri="spring-rabbitmq:default?routingKey=foo"/>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -219,12 +219,7 @@ Custom message headers are mapped from Camel Message headers to RabbitMQ headers
 
 The content type of a sent message is taken from the `CamelSpringRabbitmqContentType` header when it is set, otherwise it is derived from the message body (`text/plain` for a `String`, `application/octet-stream` for other bodies). The consumer sets this header to the content type of the consumed message, so a route that forwards a consumed message to another queue keeps that content type. When the route changes the type of the body, such as turning a text message into a byte array, remove the header before sending, otherwise the receiver reads the body with the content type of the original message (a byte array sent as `text/plain` is received as a `String`):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("spring-rabbitmq:orders?queues=incoming")
@@ -232,6 +227,8 @@ from("spring-rabbitmq:orders?queues=incoming")
     .removeHeader("CamelSpringRabbitmqContentType")
     .to("spring-rabbitmq:orders?routingKey=binary");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -241,6 +238,8 @@ from("spring-rabbitmq:orders?queues=incoming")
   <to uri="spring-rabbitmq:orders?routingKey=binary"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -263,12 +262,7 @@ from("spring-rabbitmq:orders?queues=incoming")
 
 A quorum queue of RabbitMQ 4.4 or newer holds a message back until its delivery time. No plugin and no queue argument is needed for it. Set the delivery time in the `CamelSpringRabbitmqDeliveryTime` header, for example to receive a reminder 15 minutes after the order:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
@@ -278,6 +272,8 @@ from("direct:order")
 from("spring-rabbitmq:orders?routingKey=reminder&queues=reminders&arg.queue.x-queue-type=quorum")
     .to("bean:reminder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -292,6 +288,8 @@ from("spring-rabbitmq:orders?routingKey=reminder&queues=reminders&arg.queue.x-qu
   <to uri="bean:reminder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -398,18 +396,15 @@ You can specify using the following headers:
 
 For example, the following route shows how you can compute a destination at run time and use it to override the exchange appearing in the endpoint URL:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox")
     .to("bean:computeDestination")
     .to("spring-rabbitmq:dummy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -418,6 +413,8 @@ from("file://inbox")
   <to uri="spring-rabbitmq:dummy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -453,17 +450,14 @@ If you need to send messages to a lot of different exchanges, it makes sense to 
 
 For example, suppose you need to send messages to exchanges with order types, then using toD could, for example, be done as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
   .toD("spring-rabbitmq:order-${header.orderType}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -471,6 +465,8 @@ from("direct:order")
   <toD uri="spring-rabbitmq:order-${header.orderType}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -498,16 +494,15 @@ With the default `acknowledgeMode=AUTO`, the listener container acknowledges a m
 
 For example, to retry 3 times, 2 seconds apart, and then dead-letter the message to an auto-declared dead letter queue:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("spring-rabbitmq:orders?queues=order-queue&maximumRetryAttempts=3&retryDelay=2000"
      + "&deadLetterExchange=orders-dlx&deadLetterQueue=order-dlq&deadLetterRoutingKey=order")
     .to("bean:orderService");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -570,7 +565,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Spring RabbitMQ endpoint is configured using URI syntax:
 
+```
 spring-rabbitmq:exchangeName
+```
 
 With the following _path_ and _query_ parameters:
 

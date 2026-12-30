@@ -20,7 +20,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-optaplanner:problemName\[?options\]
+```
+optaplanner:problemName[?options]
+```
 
 You can append query options to the URI in the following format, `?option=value&option=value&…​`
 
@@ -84,7 +86,9 @@ The OptaPlanner component supports the following options which are listed below.
 
 The OptaPlanner endpoint is configured using URI syntax:
 
+```
 optaplanner:problemName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -153,17 +157,14 @@ Camel takes the planning problem for the `IN` body, solves it and returns it on 
 
 Solve a planning problem on the ActiveMQ queue with OptaPlanner, passing the `SolverManager`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("optaplanner:problemName?solverManager=#solverManager");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -171,6 +172,8 @@ from("activemq:My.Queue")
   <to uri="optaplanner:problemName?solverManager=#solverManager"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -185,17 +188,14 @@ from("activemq:My.Queue")
 
 Expose OptaPlanner as a REST service, passing the Solver configuration file:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
     .to("optaplanner:problemName?configFile=/org/foo/barSolverConfig.xml");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -203,6 +203,8 @@ from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
   <to uri="optaplanner:problemName?configFile=/org/foo/barSolverConfig.xml"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

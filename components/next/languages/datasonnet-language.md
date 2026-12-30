@@ -55,18 +55,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 The [DataSonnet](#) expression will return a `com.datasonnet.document.Document` by default, or `null` when the result is `null`. The document preserves the content type metadata along with the contents of the transformation result. In predicates, however, the Document will be automatically unwrapped and the boolean content will be returned. Similarly, any time you want the content in a specific result type like a String. To do this, you have to instruct the [DataSonnet](#) which result type to return.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody(datasonnet("body.foo", String.class))
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -77,6 +74,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -154,12 +153,7 @@ Give the media type as second argument to read the value with that format: `cml.
 
 The next example joins the body with a customer that an `enrich` stores in the variable `customer`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
@@ -167,6 +161,8 @@ from("direct:order")
     .transform(datasonnet("{ orderId: body.orderId, customer: cml.variable('customer', 'application/json').name }",
             String.class, "application/json", "application/json"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -181,6 +177,8 @@ from("direct:order")
     </transform>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -346,18 +344,15 @@ See [Reading XML](#_reading_xml) for when to use them.
 
 Here’s an example showing some of these functions in use:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setBody(datasonnet("'hello, ' + cml.properties('toGreet')", String.class))
     .to("mock:camel");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -368,6 +363,8 @@ from("direct:in")
     <to uri="mock:camel"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -479,12 +476,7 @@ _Java-only: loading a DataSonnet script from an external resource_
 
 Here is a simple example using a DataSonnet expression as a predicate in a Message Filter:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // let's route if a line item is over $100
@@ -492,6 +484,8 @@ from("queue:foo")
     .filter(datasonnet("ds.arrays.firstWith(body.lineItems, function(item) item > 100) != null"))
     .to("queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -502,6 +496,8 @@ from("queue:foo")
     </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -519,18 +515,15 @@ from("queue:foo")
 
 Here is an example of a simple DataSonnet expression as a transformation EIP. This example will transform an XML body with `lineItems` into JSON while filtering out lines that are under 100.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("queue:foo")
     .transform(datasonnet("ds.filter(body.lineItems, function(item) item > 100)", String.class, "application/xml", "application/json"))
     .to("queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -543,6 +536,8 @@ from("queue:foo")
     </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -593,18 +588,15 @@ output application/json
 
 You can use it directly in a route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .transform(datasonnet("resource:classpath:transform.dwl", String.class))
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -615,6 +607,8 @@ from("direct:in")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

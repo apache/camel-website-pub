@@ -14,11 +14,15 @@ The trust applies to the whole JVM, so to every Avro reader and writer in it, an
 
 The URI format for publishing events is:
 
-salesforce:pubSubPublish:<topic\_name>
+```
+salesforce:pubSubPublish:<topic_name>
+```
 
 For example:
 
-.to("salesforce:pubsubPublish:/event/MyCustomPlatformEvent\_\_e")
+```
+.to("salesforce:pubsubPublish:/event/MyCustomPlatformEvent__e")
+```
 
 ## Publish an Event
 
@@ -54,11 +58,15 @@ The order of the items in the returned `List` correlates to the order of the ite
 
 The URI format for subscribing to a Pub/Sub topic is:
 
-salesforce:pubSubSubscribe:<topic\_name>
+```
+salesforce:pubSubSubscribe:<topic_name>
+```
 
 For example:
 
+```
 from("salesforce:pubSubSubscribe:/event/BatchApexErrorEvent")
+```
 
     
 | Parameter | Type | Description | Default | Required |
@@ -83,21 +91,20 @@ The Streaming API enables streaming of events using push technology and provides
 
 The URI format for consuming Push Topics is:
 
-salesforce:subscribe:<topic\_name>\[?options\]
+```
+salesforce:subscribe:<topic_name>[?options]
+```
 
 To create and subscribe to a topic
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("salesforce:subscribe:CamelTestTopic?notifyForFields=ALL&sObjectName=Merchandise__c&updateTopic=true&sObjectQuery=SELECT Id, Name FROM Merchandise__c")
     .to("...");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -105,6 +112,8 @@ from("salesforce:subscribe:CamelTestTopic?notifyForFields=ALL&sObjectName=Mercha
   <to uri="..."/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -122,17 +131,14 @@ from("salesforce:subscribe:CamelTestTopic?notifyForFields=ALL&sObjectName=Mercha
 
 To subscribe to an existing topic
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("salesforce:subscribe:CamelTestTopic?sObjectName=Merchandise__c")
     .to("...");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -140,6 +146,8 @@ from("salesforce:subscribe:CamelTestTopic?sObjectName=Merchandise__c")
   <to uri="..."/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -185,21 +193,20 @@ To emit a platform event use the [createSObject](salesforce-rest-api.md#createSO
 
 The URI format for consuming platform events is:
 
-salesforce:subscribe:event/<event\_name>
+```
+salesforce:subscribe:event/<event_name>
+```
 
 For example, to receive platform events use for the event type `Order_Event__e`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("salesforce:subscribe:event/Order_Event__e")
     .to("...");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -207,6 +214,8 @@ from("salesforce:subscribe:event/Order_Event__e")
   <to uri="..."/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -237,24 +246,25 @@ The URI format to consume CDC events is as follows:
 
 All Selected Entities
 
+```
 salesforce:subscribe:data/ChangeEvents
+```
 
 Standard Objects
 
-salesforce:subscribe:data/<Standard\_Object\_Name>ChangeEvent
+```
+salesforce:subscribe:data/<Standard_Object_Name>ChangeEvent
+```
 
 Custom Objects
 
-salesforce:subscribe:data/<Custom\_Object\_Name>\_\_ChangeEvent
+```
+salesforce:subscribe:data/<Custom_Object_Name>__ChangeEvent
+```
 
 Here are a few examples
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("salesforce:subscribe:data/ChangeEvents?replayId=-1")
@@ -266,6 +276,8 @@ from("salesforce:subscribe:data/AccountChangeEvent?replayId=-1")
 from("salesforce:subscribe:data/Employee__ChangeEvent?replayId=-1")
     .log("being notified of change events for Employee__c custom object");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -281,6 +293,8 @@ from("salesforce:subscribe:data/Employee__ChangeEvent?replayId=-1")
   <log message="being notified of change events for Employee__c custom object"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

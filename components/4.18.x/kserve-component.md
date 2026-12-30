@@ -22,7 +22,9 @@ To use the KServe component, Maven users will need to add the following dependen
 
 ## URI format
 
-kserve:api\[?options\]
+```
+kserve:api[?options]
+```
 
 Where `api` represents one of the [KServe Open Inference Protocol GRPC API](https://kserve.github.io/website/latest/reference/swagger-ui/#grpc).
 
@@ -92,7 +94,9 @@ The KServe component supports 9 options, which are listed below.
 
 The KServe endpoint is configured using URI syntax:
 
+```
 kserve:api
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -150,19 +154,16 @@ The KServe component supports 2 message header(s), which is/are listed below:
 
 The component supports the following APIs.
 
-kserve:<api>\[?options\]
+```
+kserve:<api>[?options]
+```
 
     
 | API | Description | Options | Input (Message Body) | Result (Message Body) |
 | --- | --- | --- | --- | --- |
-| `infer` | Performs inference using the specified model. | `modelName`  
-`modelVersion` | `ModelInferRequest` \[[1](#_footnotedef_1 "View footnote.")\] | `ModelInferResponse` \[[2](#_footnotedef_2 "View footnote.")\] |
-| `model/ready` | Indicates if a specific model is ready for inferencing. | `modelName`  
-`modelVersion` | `ModelReadyRequest` \[[3](#_footnotedef_3 "View footnote.")\]  
-(optional) | `ModelReadyResponse` \[[4](#_footnotedef_4 "View footnote.")\] |
-| `model/metadata` | Provides information about a model. | `modelName`  
-`modelVersion` | `ModelMetadataRequest` \[[5](#_footnotedef_5 "View footnote.")\]  
-(optional) | `ModelMetadataResponse` \[[6](#_footnotedef_6 "View footnote.")\] |
+| `infer` | Performs inference using the specified model. | `modelName` `modelVersion` | `ModelInferRequest` \[[1](#_footnotedef_1 "View footnote.")\] | `ModelInferResponse` \[[2](#_footnotedef_2 "View footnote.")\] |
+| `model/ready` | Indicates if a specific model is ready for inferencing. | `modelName` `modelVersion` | `ModelReadyRequest` \[[3](#_footnotedef_3 "View footnote.")\] (optional) | `ModelReadyResponse` \[[4](#_footnotedef_4 "View footnote.")\] |
+| `model/metadata` | Provides information about a model. | `modelName` `modelVersion` | `ModelMetadataRequest` \[[5](#_footnotedef_5 "View footnote.")\] (optional) | `ModelMetadataResponse` \[[6](#_footnotedef_6 "View footnote.")\] |
 | `server/ready` | Indicates if the server is ready for inferencing. |  |  | `ServerReadyResponse` \[[7](#_footnotedef_7 "View footnote.")\] |
 | `server/live` | Indicates if the inference server is able to receive and respond to metadata and inference requests. |  |  | `ServerLiveResponse` \[[8](#_footnotedef_8 "View footnote.")\] |
 | `server/metadata` | Provides information about the server. |  |  | `ServerMetadataResponse` \[[9](#_footnotedef_9 "View footnote.")\] |

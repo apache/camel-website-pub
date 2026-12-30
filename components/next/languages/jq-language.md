@@ -47,12 +47,7 @@ By default, JQ uses the message body as the input source. However, you can also 
 
 For example, to count the number of books from a JSON document that was stored in a header named `books` you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -60,6 +55,8 @@ from("direct:start")
         expression().jq(".store.books | length").resultType(int.class).source("header:books").end())
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -70,6 +67,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -107,12 +106,7 @@ The camel-jq adds the following functions:
 
 For example, to set the property foo with the value from the Message header \`MyHeader':
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -120,6 +114,8 @@ from("direct:start")
         .jq(".foo = header(\"MyHeader\")")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -130,6 +126,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -146,12 +144,7 @@ from("direct:start")
 
 Or from the exchange property:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -159,6 +152,8 @@ from("direct:start")
         .jq(".foo = property(\"MyProperty\")")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -169,6 +164,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -185,12 +182,7 @@ from("direct:start")
 
 And using a constant value
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -198,6 +190,8 @@ from("direct:start")
         .jq(".foo = constant(\"Hello World\")")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -208,6 +202,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -224,12 +220,7 @@ from("direct:start")
 
 Or using an exchange variable:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -237,6 +228,8 @@ from("direct:start")
         .jq(".foo = variable(\"MyVar\")")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -247,6 +240,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -271,12 +266,7 @@ For example, when the `student` variable holds a `Map` with the name and the cit
 
 The functions also support returning a default value in case the key does not exist, as shown in the following:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -284,6 +274,8 @@ from("direct:start")
         .jq(".foo = header(\"MyHeader\"; \"MyDefaultValue\")")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -294,6 +286,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -331,11 +325,13 @@ from("direct:orders")
 
 For basic JSon transformation where you have a fixed structure, you can represent with a combination of using Camel simple and JQ language as:
 
+```
 {
   "company": "${jq(.customer.name)}",
   "location": "${jq(.customer.address.country)}",
-  "gold": ${jq(.customer.orders\[\] | length > 5)}
+  "gold": ${jq(.customer.orders[] | length > 5)}
 }
+```
 
 Here we use the simple language to define the structure and use JQ as inlined functions via the `${jq(exp)}` syntax.
 
@@ -352,12 +348,7 @@ This makes it possible to use simple as a template language to define a basic st
 
 For example, you can use JQ in a [Predicate](../../../manual/predicate.md) with the [Content-Based Router](../eips/choice-eip.md) EIP.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("queue:books.new")
@@ -369,6 +360,8 @@ from("queue:books.new")
     .otherwise()
       .to("jms:queue:book.expensive");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -388,6 +381,8 @@ from("queue:books.new")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

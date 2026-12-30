@@ -135,18 +135,15 @@ And this bean is registered with the name `myEcho` in the Camel registry.
 
 The Java code can then inject this bean directly in the script where the bean is in use:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .transform().java("'Hello ' + #bean:myEcho.echo(bodyAs(String))")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -157,6 +154,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -195,18 +194,15 @@ public class JoorScript1 implements org.apache.camel.language.joor.JoorMethod {
 
 You can also store a reference to the bean in a variable which would more resemble how you would code in Java
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .transform().java("var bean = #bean:myEcho; return 'Hello ' + bean.echo(bodyAs(String))")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -217,6 +213,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -269,18 +267,15 @@ echo()=bodyAs(String) + bodyAs(String)
 
 Which allows using `echo()` in the jOOR language script such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:hello")
     .transform().java("'Hello ' + echo()")
     .log("You said ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -291,6 +286,8 @@ from("direct:hello")
   <log message="You said ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -335,18 +332,15 @@ camelContext.getRegistry().put("MyJoorConfig", config);
 
 For example, to transform the message using jOOR language to the upper case
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:orders")
   .transform().java("message.getBody(String.class).toUpperCase()")
   .to("seda:upper");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -357,6 +351,8 @@ from("seda:orders")
   <to uri="seda:upper"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -377,18 +373,15 @@ It is possible to include multiple statements. The code below shows an example w
 
 In Java DSL the strings inside the script must be escaped (`\"`), so it is easier to write them in single quotes, which the Java language turns into double quotes (`singleQuotes`, on by default). In XML and YAML DSL single quotes work the same:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:orders")
     .transform().java("var user = message.getHeader('user'); return user != null ? 'User: ' + user : 'No user exists';")
     .to("seda:user");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -399,6 +392,8 @@ from("seda:orders")
   <to uri="seda:user"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -417,18 +412,15 @@ from("seda:orders")
 
 You can turn off pre-compilation for the Java language and then Camel will recompile an external script resource for each message (an inline script is still only compiled once, on first use, as its text cannot change). You can externalize the code into a resource file, which will be reloaded on each message as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:incoming")
     .transform(expression().java("resource:file:src/main/resources/orders.java").preCompile(false).end())
     .to("jms:orders");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -439,6 +431,8 @@ from("jms:incoming")
   <to uri="jms:orders"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -462,7 +456,9 @@ The Java language has special support for defining an `org.apache.camel.Aggregat
 
 To use this, then the Java language script must be in the following syntax:
 
+```
 (e1, e2) -> { }
+```
 
 Where `e1` and `e2` are the _old_ Exchange and _new_ Exchange from the `aggregate` method in the `AggregationStrategy`. The returned value is used as the aggregated message body, or use `null` to skip this.
 

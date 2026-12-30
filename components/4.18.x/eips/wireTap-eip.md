@@ -60,12 +60,7 @@ Camel’s Wire Tap will copy the original [Exchange](../../../manual/exchange.md
 
 In the example below, the exchange is wire tapped to the direct:tap route. This route delays message 1 second before continuing. This is because it allows you to see that the tapped message is routed independently of the original route, so that you would see log:result happens before log:tap
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -77,6 +72,8 @@ from("direct:tap")
     .delay(1000).setBody().constant("Tapped")
     .to("log:tap");
 ```
+
+**XML**
 
 ```xml
 <routes>
@@ -94,6 +91,8 @@ from("direct:tap")
 
 </routes>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -116,18 +115,15 @@ For example, to wire tap to a dynamic URI, then the URI uses the [Simple](../../
 
 For example, to wire tap to a JMS queue where the header ID is part of the queue name:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .wireTap("jms:queue:backup-${header.id}")
     .to("bean:doSomething");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -136,6 +132,8 @@ from("direct:start")
   <to uri="bean:doSomething"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:

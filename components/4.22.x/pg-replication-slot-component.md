@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The pg-replication-slot component uses the following two styles of endpoint URI notation:
 
-pg-replication-slot://host:port/database/slot:plugin\[?parameters\]
+```
+pg-replication-slot://host:port/database/slot:plugin[?parameters]
+```
 
 ## Configuring Options
 
@@ -84,7 +86,9 @@ The PostgreSQL Replication Slot component supports the following options which a
 
 The PostgreSQL Replication Slot endpoint is configured using URI syntax:
 
+```
 pg-replication-slot:host:port/database/slot:outputPlugin
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -203,17 +207,14 @@ The order of the messages is guaranteed, but the same message might come more th
 
 Example route
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("pg-replication-slot://localhost:5432/finance/sync_slot:test_decoding?user={{username}}&password={{password}}&slotOptions.skip-empty-xacts=true&slotOptions.include-xids=false")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -221,6 +222,8 @@ from("pg-replication-slot://localhost:5432/finance/sync_slot:test_decoding?user=
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

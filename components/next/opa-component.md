@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml`.
 
 ## URI Format
 
-opa:policyPath\[?options\]
+```
+opa:policyPath[?options]
+```
 
 Where `policyPath` is the path of the Rego rule head to evaluate, relative to the OPA data document. For a rule named `allow` in a policy declaring `package authz.orders`, the path is `authz/orders/allow`, which OPA serves at `/v1/data/authz/orders/allow`.
 
@@ -33,10 +35,7 @@ The component is used in one of two ways, depending on whether a denied message 
 
 The producer evaluates the policy and records the verdict in the `CamelOpaDecisionAllow` header, leaving the message body untouched. The route then decides what to do with it:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/orders")
@@ -44,6 +43,8 @@ from("platform-http:/orders")
     .filter(header(OpaConstants.DECISION_ALLOW).isEqualTo(true))
         .to("direct:handleOrder");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -67,10 +68,7 @@ This is the right shape when a denied message is simply not routed further, or w
 
 `OpaSecurityPolicy` is an `AuthorizationPolicy`, so it can wrap part of a route. A deny throws a `CamelAuthorizationException` and the wrapped part never runs, which makes it composable with `onException`:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 OpaSecurityPolicy opaPolicy = new OpaSecurityPolicy("http://localhost:8181", "authz/orders/allow");
@@ -79,6 +77,8 @@ from("platform-http:/orders")
     .policy(opaPolicy)
         .to("direct:handleOrder");
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -102,10 +102,7 @@ The decision headers are set here too, so an `onException(CamelAuthorizationExce
 
 The policy can also evaluate a WebAssembly bundle in-process, which is the mode to prefer for a hot path such as authorizing an AI tool call, where a network hop per decision is not wanted:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 OpaSecurityPolicy opaPolicy = new OpaSecurityPolicy();
@@ -117,6 +114,8 @@ from("platform-http:/orders")
     .policy(opaPolicy)
         .to("direct:handleOrder");
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -185,12 +184,7 @@ Set `inputExpression=#domainInput` to evaluate a configured Camel `Expression` b
 
 For example, take the verified identity from an exchange property the route set after authentication, and only the domain payload from the body:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 context.getRegistry().bind("domainInput", new ExpressionAdapter() {
@@ -205,6 +199,8 @@ from("direct:orders")
     .to("opa:authz/orders/allow?inputExpression=#domainInput");
 ```
 
+**XML**
+
 ```xml
 <!-- a small Expression class of the application, with the evaluate(Exchange) method of the Java tab -->
 <bean id="domainInput" class="com.example.orders.DomainInputExpression"/>
@@ -216,6 +212,8 @@ from("direct:orders")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -256,10 +254,7 @@ Both headers are written on every evaluation, so a verdict set by an inbound mes
 
 A route that splits a payload and authorizes each element pays one OPA round-trip per element. Set `batch=true` and hand the producer a `List` instead: it builds one input document per element - each element as the `body`, sharing the exchange’s headers and properties - and evaluates them in a single call through OPA’s batch API (the SDK falls back to sequential requests when the server does not implement it).
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:orders")
@@ -268,6 +263,8 @@ from("direct:orders")
     // CamelOpaBatchDecision is now a List<Boolean> parallel to the body
     .process(dropTheDeniedOrders);
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -310,10 +307,7 @@ The catch is that Camel’s authentication components deliberately keep the iden
 
 Name those properties in `includeProperties` and they arrive in the input document under `properties`:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/orders")
@@ -322,6 +316,8 @@ from("platform-http:/orders")
     .filter(header(OpaConstants.DECISION_ALLOW).isEqualTo(true))
         .to("direct:handleOrder");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -363,15 +359,14 @@ Prefer this over copying the identity into a header before the `opa:` endpoint. 
 
 By default the component calls a running OPA server over its Data API (`evaluationMode=rest`). It can instead evaluate a WebAssembly bundle in-process:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/orders")
     .to("opa:authz/orders/allow?evaluationMode=wasm&policyBundle=classpath:bundle.tar.gz")
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -438,15 +433,14 @@ Neither is optional in practice. A refused connection fails immediately, but a s
 
 TLS is configured with `sslContextParameters`, the usual [JSSE utility](../../manual/camel-configuration-utilities.md):
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/orders")
     .to("opa:authz/orders/allow?serverUrl=https://opa:8181&sslContextParameters=#opaTls")
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -464,10 +458,7 @@ Set `useGlobalSslContextParameters=true` on the component to pick up the context
 
 That is what lets a workload present a client certificate to an OPA server requiring mutual TLS — a SPIFFE X.509-SVID, for example, so the application authenticates to the policy decision point as itself rather than relying on network position:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 SpiffeSSLContextParameters spiffe = new SpiffeSSLContextParameters();
@@ -475,6 +466,8 @@ SpiffeSSLContextParameters spiffe = new SpiffeSSLContextParameters();
 spiffe.setAcceptedSpiffeIds("spiffe://example.org/opa");
 context.getRegistry().bind("opaTls", spiffe);
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -533,10 +526,7 @@ The input document is built from the message, so a sender can influence all of t
 
 An exchange that proceeds that way carries `CamelOpaDecisionFailedOpen=true`. `CamelOpaDecisionAllow` is `true` in both cases, and on its own it cannot tell "a policy allowed this" from "no policy ran and we were told to proceed" — which is exactly the distinction an audit trail needs. The marker is set only on the fail-open path, so a route can branch on it and an operator can alert on its presence:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/orders")
@@ -547,6 +537,8 @@ from("platform-http:/orders")
     .end()
     .to("direct:orders")
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -638,7 +630,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The OPA endpoint is configured using URI syntax:
 
+```
 opa:policyPath
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -50,12 +50,7 @@ hwcloud-imagerecognition:operation[?options]
 
 #### celebrityRecognition
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
@@ -63,6 +58,8 @@ from("direct:triggerRoute")
   .setProperty(ImageRecognitionProperties.THRESHOLD, constant(0.5))
   .to("hwcloud-imagerecognition:celebrityRecognition?accessKey=*********&secretKey=********&projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&region=cn-north-4")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -76,6 +73,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-imagerecognition:celebrityRecognition?accessKey=*********&amp;secretKey=********&amp;projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&amp;region=cn-north-4"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -103,12 +102,7 @@ from("direct:triggerRoute")
 
 #### tagRecognition
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
@@ -118,6 +112,8 @@ from("direct:triggerRoute")
   .setProperty(ImageRecognitionProperties.TAG_LIMIT, constant(50))
   .to("hwcloud-imagerecognition:tagRecognition?accessKey=*********&secretKey=********&projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&region=cn-north-4")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -137,6 +133,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-imagerecognition:tagRecognition?accessKey=*********&amp;secretKey=********&amp;projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&amp;region=cn-north-4"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -182,7 +180,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Huawei Cloud Image Recognition endpoint is configured using URI syntax:
 
+```
 hwcloud-imagerecognition:operation
+```
 
 With the following _path_ and _query_ parameters:
 

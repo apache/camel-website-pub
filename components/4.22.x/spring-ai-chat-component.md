@@ -18,7 +18,9 @@ Maven users will need to add the following dependency to their `pom.xml`:
 
 ## URI format
 
-spring-ai-chat:chatId\[?options\]
+```
+spring-ai-chat:chatId[?options]
+```
 
 Where **chatId** can be any string to uniquely identify the endpoint.
 
@@ -82,7 +84,9 @@ The Spring AI Chat component supports the following options which are listed bel
 
 The Spring AI Chat endpoint is configured using URI syntax:
 
+```
 spring-ai-chat:chatId
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -222,17 +226,14 @@ The component supports three types of chat operations:
 
 #### Simple Chat (Single Message)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("spring-ai-chat:test?chatModel=#chatModel");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -240,6 +241,8 @@ from("direct:chat")
   <to uri="spring-ai-chat:test?chatModel=#chatModel"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -388,17 +391,14 @@ String response = template.requestBodyAndHeader(
 
 #### Via Endpoint Configuration
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("spring-ai-chat:test?chatModel=#chatModel&temperature=0.8&maxTokens=500");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -406,6 +406,8 @@ from("direct:chat")
   <to uri="spring-ai-chat:test?chatModel=#chatModel&amp;temperature=0.8&amp;maxTokens=500"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -487,12 +489,7 @@ The component supports attaching metadata to both user and system messages. This
 
 You can attach metadata to user messages via headers or endpoint configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Using URL parameters - nested property syntax
@@ -503,12 +500,16 @@ from("direct:chat")
         + "&userMetadata.priority=high");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="spring-ai-chat:test?chatModel=#chatModel&amp;userMetadata.messageId=msg-123&amp;userMetadata.userId=user-456&amp;userMetadata.priority=high"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -528,12 +529,7 @@ from("direct:chat")
 
 Similarly, you can attach metadata to system messages:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Using URL parameters - nested property syntax
@@ -544,12 +540,16 @@ from("direct:chat")
         + "&systemMetadata.promptVersion=2024-01");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="spring-ai-chat:test?chatModel=#chatModel&amp;systemMetadata.version=1.0&amp;systemMetadata.model=gpt-4&amp;systemMetadata.promptVersion=2024-01"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -658,12 +658,7 @@ The component integrates with the [AI Tool Component](ai-tool-component.md) to e
 
 When you configure the `tags` parameter, the chat component discovers all matching tools from `ai-tool` routes, registers them with Spring AI’s ChatClient, and allows the LLM to call them during conversation.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Define tools
@@ -686,6 +681,8 @@ from("direct:mathChat")
 from("direct:multiToolChat")
     .to("spring-ai-chat:chat?tags=weather,math,finance&chatClient=#chatClient");
 ```
+
+**XML**
 
 ```xml
 <!-- Define tools -->
@@ -720,6 +717,8 @@ from("direct:multiToolChat")
   <to uri="spring-ai-chat:chat?tags=weather,math,finance&amp;chatClient=#chatClient"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 # Define tools
@@ -904,12 +903,7 @@ template.requestBody("direct:scan-analyzer", message, String.class);
 
 To prevent out-of-memory errors with large media files, the component validates file sizes before loading them into memory. The default maximum file size is 1MB, configurable via:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Configure via endpoint parameter (in bytes)
@@ -925,6 +919,8 @@ from("direct:upload")
 from("file:trusted")
     .to("spring-ai-chat:vision?chatModel=#chatModel&maxFileSize=0");
 ```
+
+**XML**
 
 ```xml
 <!-- Configure via endpoint parameter (in bytes) - 5MB -->
@@ -948,6 +944,8 @@ from("file:trusted")
   <to uri="spring-ai-chat:vision?chatModel=#chatModel&amp;maxFileSize=0"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 # Configure via endpoint parameter (in bytes) - 5MB
@@ -994,12 +992,7 @@ The component provides content filtering capabilities through Spring AI’s Safe
 
 This feature is useful for: \* Preventing disclosure of sensitive information (passwords, secrets, API keys) \* Enforcing content policies in customer-facing applications \* Compliance with data protection requirements \* Filtering inappropriate or restricted topics
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Configure safeguard with sensitive words
@@ -1009,12 +1002,16 @@ from("direct:safeguard")
         + "&safeguardFailureResponse=I cannot provide information containing sensitive words");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:safeguard"/>
   <to uri="spring-ai-chat:test?chatModel=#chatModel&amp;safeguardSensitiveWords=password,secret,confidential,api-key&amp;safeguardFailureResponse=I cannot provide information containing sensitive words"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1209,12 +1206,7 @@ template.request("direct:chat", e -> {
 
 Enable automatic validation of structured output with retry on failure. When the LLM produces invalid output (doesn’t match the expected JSON Schema), the advisor re-prompts the LLM with validation errors:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -1225,12 +1217,16 @@ from("direct:chat")
         + "&structuredOutputValidationMaxAttempts=3");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="spring-ai-chat:chat?chatModel=#chatModel&amp;outputFormat=BEAN&amp;outputClass=com.example.ActorFilms&amp;structuredOutputValidation=true&amp;structuredOutputValidationMaxAttempts=3"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1249,12 +1245,7 @@ from("direct:chat")
 
 If all retry attempts fail, the exception propagates to Camel’s error handler:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -1267,6 +1258,8 @@ from("direct:chat")
         .to("direct:fallback")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1281,6 +1274,8 @@ from("direct:chat")
   </doTry>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1317,12 +1312,7 @@ Configure MCP servers using the `mcpServer.<name>.<property>` prefix notation:
 
 #### Stdio Transport
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Connect to MCP filesystem server via stdio
@@ -1333,12 +1323,16 @@ from("direct:chat")
         + "&mcpServer.fs.args=-y,@modelcontextprotocol/server-filesystem,/tmp");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="spring-ai-chat:chat?chatModel=#chatModel&amp;mcpServer.fs.transportType=stdio&amp;mcpServer.fs.command=npx&amp;mcpServer.fs.args=-y,@modelcontextprotocol/server-filesystem,/tmp"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1356,12 +1350,7 @@ from("direct:chat")
 
 #### SSE Transport
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Connect to MCP server via SSE
@@ -1371,12 +1360,16 @@ from("direct:chat")
         + "&mcpServer.weather.url=http://mcp-server:3001/sse");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="spring-ai-chat:chat?chatModel=#chatModel&amp;mcpServer.weather.transportType=sse&amp;mcpServer.weather.url=http://mcp-server:3001/sse"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1395,12 +1388,7 @@ The `url` is the URL of the SSE endpoint of the server, path included, for examp
 
 #### Multiple MCP Servers
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -1412,12 +1400,16 @@ from("direct:chat")
         + "&mcpServer.weather.url=http://weather-mcp:3001/sse");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="spring-ai-chat:chat?chatModel=#chatModel&amp;mcpServer.fs.transportType=stdio&amp;mcpServer.fs.command=npx&amp;mcpServer.fs.args=-y,@modelcontextprotocol/server-filesystem,/tmp&amp;mcpServer.weather.transportType=sse&amp;mcpServer.weather.url=http://weather-mcp:3001/sse"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1439,12 +1431,7 @@ from("direct:chat")
 
 For MCP servers requiring authentication, configure an OAuth profile per server. This requires `camel-oauth` on the classpath:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -1454,12 +1441,16 @@ from("direct:chat")
         + "&mcpServer.api.oauthProfile=keycloak");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="spring-ai-chat:chat?chatModel=#chatModel&amp;mcpServer.api.transportType=sse&amp;mcpServer.api.url=http://secure-mcp:3001/sse&amp;mcpServer.api.oauthProfile=keycloak"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

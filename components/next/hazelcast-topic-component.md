@@ -14,18 +14,15 @@ The topic producer provides only one operation (publish).
 
 ### Example for **publish**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:add")
     .setHeader("CamelHazelcastOperationType", constant("publish"))
     .to("hazelcast-topic:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -36,6 +33,8 @@ from("direct:add")
   <to uri="hazelcast-topic:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -55,12 +54,7 @@ The topic consumer provides only one operation (received). This component is sup
 
 With `reliable=true`, the consumer listens on a Hazelcast reliable topic, which keeps its messages in a ringbuffer of limited capacity (and time to live). A consumer that falls behind by more than that loses the messages that were overwritten or expired: it logs a WARN with their number and goes on with the oldest message still in the ringbuffer.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("hazelcast-topic:foo")
@@ -70,6 +64,8 @@ from("hazelcast-topic:foo")
         .otherwise()
             .log("...this should never have happened");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -85,6 +81,8 @@ from("hazelcast-topic:foo")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -113,7 +111,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Hazelcast Topic endpoint is configured using URI syntax:
 
+```
 hazelcast-topic:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

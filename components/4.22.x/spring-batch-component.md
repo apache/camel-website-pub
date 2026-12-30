@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-spring-batch:jobName\[?options\]
+```
+spring-batch:jobName[?options]
+```
 
 Where **jobName** represents the name of the Spring Batch job located in the Camel registry. Alternatively, if a JobRegistry is provided, it will be used to locate the job instead.
 
@@ -87,7 +89,9 @@ The Spring Batch component supports the following options which are listed below
 
 The Spring Batch endpoint is configured using URI syntax:
 
+```
 spring-batch:jobName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -136,17 +140,14 @@ All headers found in the message are passed to the `JobLauncher` as job paramete
 
 Triggering the Spring Batch job execution:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:startBatch")
     .to("spring-batch:myJob");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -154,6 +155,8 @@ from("direct:startBatch")
   <to uri="spring-batch:myJob"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -166,17 +169,14 @@ from("direct:startBatch")
 
 Triggering the Spring Batch job execution with the `JobLauncher` set explicitly.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:startBatch")
     .to("spring-batch:myJob?jobLauncherRef=myJobLauncher");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -184,6 +184,8 @@ from("direct:startBatch")
   <to uri="spring-batch:myJob?jobLauncherRef=myJobLauncher"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

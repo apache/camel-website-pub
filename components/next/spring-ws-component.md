@@ -23,7 +23,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The URI scheme for this component is as follows
 
-spring-ws:\[mapping-type:\]address\[?options\]
+```
+spring-ws:[mapping-type:]address[?options]
+```
 
 To expose a web service **mapping-type** needs to be set to any of the following:
 
@@ -45,16 +47,13 @@ As a consumer, the **address** should contain a value relevant to the specified 
 
 To call a web service at `http://foo.com/bar` simply define a route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:example").to("spring-ws:http://foo.com/bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -62,6 +61,8 @@ from("direct:example").to("spring-ws:http://foo.com/bar");
   <to uri="spring-ws:http://foo.com/bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -108,17 +109,14 @@ ssl.setTrustManagers(trustManagers);
 context.getRegistry().bind("mySsl", ssl);
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:example")
     .to("spring-ws:https://foo.com/bar?sslContextParameters=#mySsl");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -126,6 +124,8 @@ from("direct:example")
   <to uri="spring-ws:https://foo.com/bar?sslContextParameters=#mySsl"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -176,17 +176,14 @@ from("direct:example")
 
 When a remote web service requires a SOAP action or use of the WS-Addressing standard, you define your route as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:example")
   .to("spring-ws:http://foo.com/bar?soapAction=http://foo.com&wsAddressingAction=http://bar.com");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -194,6 +191,8 @@ from("direct:example")
   <to uri="spring-ws:http://foo.com/bar?soapAction=http://foo.com&amp;wsAddressingAction=http://bar.com"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -271,17 +270,14 @@ _XML-only: Spring bean definition for HeaderTransformationMessageFilter_
 
 Use the bean defined above in the camel endpoint
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:stockQuoteWebserviceHeaderTransformation")
     .to("spring-ws:http://localhost?webServiceTemplate=#webServiceTemplate&soapAction=http://www.stockquotes.edu/GetQuote&messageFilter=#headerTransformationFilter");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -289,6 +285,8 @@ from("direct:stockQuoteWebserviceHeaderTransformation")
     <to uri="spring-ws:http://localhost?webServiceTemplate=#webServiceTemplate&amp;soapAction=http://www.stockquotes.edu/GetQuote&amp;messageFilter=#headerTransformationFilter"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -347,17 +345,14 @@ The `BasicMessageFilter` that the component creates for an endpoint applies the 
 
 A custom message sender or factory in the registry can be referenced like this:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:example")
     .to("spring-ws:http://foo.com/bar?messageFactory=#messageFactory&messageSender=#messageSender");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -365,6 +360,8 @@ from("direct:example")
   <to uri="spring-ws:http://foo.com/bar?messageFactory=#messageFactory&amp;messageSender=#messageSender"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -420,17 +417,14 @@ With tracing, Spring WS also sends the trace context as HTTP headers of the requ
 
 The `observationRegistry` option of the endpoint is for one endpoint, and replaces the one of the component. Set it to `ObservationRegistry.NOOP` to record nothing for that endpoint:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:example")
     .to("spring-ws:http://foo.com/bar?observationRegistry=#myObservationRegistry");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -438,6 +432,8 @@ from("direct:example")
   <to uri="spring-ws:http://foo.com/bar?observationRegistry=#myObservationRegistry"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -540,17 +536,14 @@ With the XML configuration in place, you can now use Camel’s DSL to define wha
 
 The following route will receive all web service requests that have a root element named "GetFoo" within the `http://example.com/` namespace.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("spring-ws:rootqname:{http://example.com/}GetFoo?endpointMapping=#endpointMapping")
     .convertBodyTo(String.class).to("mock:example");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -559,6 +552,8 @@ from("spring-ws:rootqname:{http://example.com/}GetFoo?endpointMapping=#endpointM
   <to uri="mock:example"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -575,17 +570,14 @@ from("spring-ws:rootqname:{http://example.com/}GetFoo?endpointMapping=#endpointM
 
 The following route will receive web service requests containing the `http://example.com/GetFoo` SOAP action.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("spring-ws:soapaction:http://example.com/GetFoo?endpointMapping=#endpointMapping")
     .convertBodyTo(String.class).to("mock:example");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -594,6 +586,8 @@ from("spring-ws:soapaction:http://example.com/GetFoo?endpointMapping=#endpointMa
   <to uri="mock:example"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -610,17 +604,14 @@ from("spring-ws:soapaction:http://example.com/GetFoo?endpointMapping=#endpointMa
 
 The following route will receive all requests sent to `http://example.com/foobar`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("spring-ws:uri:http://example.com/foobar?endpointMapping=#endpointMapping")
     .convertBodyTo(String.class).to("mock:example");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -629,6 +620,8 @@ from("spring-ws:uri:http://example.com/foobar?endpointMapping=#endpointMapping")
   <to uri="mock:example"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -645,17 +638,14 @@ from("spring-ws:uri:http://example.com/foobar?endpointMapping=#endpointMapping")
 
 The route below will receive requests that contain the element `<foobar>abc</foobar>` anywhere inside the message (and the default namespace).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("spring-ws:xpathresult:abc?expression=//foobar&endpointMapping=#endpointMapping")
     .convertBodyTo(String.class).to("mock:example");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -664,6 +654,8 @@ from("spring-ws:xpathresult:abc?expression=//foobar&endpointMapping=#endpointMap
   <to uri="mock:example"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -747,7 +739,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Spring WebService endpoint is configured using URI syntax:
 
+```
 spring-ws:type:lookupKey:webServiceEndpointUri
+```
 
 With the following _path_ and _query_ parameters:
 

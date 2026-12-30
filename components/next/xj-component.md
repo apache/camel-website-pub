@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-xj:templateName?transformDirection=XML2JSON|JSON2XML\[&options\]
+```
+xj:templateName?transformDirection=XML2JSON|JSON2XML[&options]
+```
 
 > **Tip**
 > **More documentation**
@@ -47,17 +49,14 @@ Some options inherited from the XSLT component work differently in XJ:
 
 The following route does an "identity" transform of the message because no xslt stylesheet is given. In the context of XML to XML transformations, "Identity" transform means that the output document is just a copy of the input document. In the case of XJ, it means it transforms the JSON document to an equivalent XML representation.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("xj:identity?transformDirection=JSON2XML");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -65,6 +64,8 @@ from("direct:start")
   <to uri="xj:identity?transformDirection=JSON2XML"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -163,17 +164,14 @@ Now we can apply a stylesheet, e.g.:
 
 To the above sample by specifying the template on the endpoint:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("xj:com/example/json2xml.xsl?transformDirection=JSON2XML");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -181,6 +179,8 @@ from("direct:start")
   <to uri="xj:com/example/json2xml.xsl?transformDirection=JSON2XML"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -277,17 +277,14 @@ With the same input, this gives:
 
 Based on the explanations above, an _identity_ transform will be performed when no stylesheet is given:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("xj:identity?transformDirection=XML2JSON");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -295,6 +292,8 @@ from("direct:start")
   <to uri="xj:identity?transformDirection=XML2JSON"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -431,17 +430,14 @@ Now we can apply again a stylesheet, e.g.:
 
 to the sample above by specifying the template on the endpoint:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("xj:com/example/xml2json.xsl?transformDirection=XML2JSON");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -449,6 +445,8 @@ from("direct:start")
   <to uri="xj:com/example/xml2json.xsl?transformDirection=XML2JSON"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -581,7 +579,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The XJ endpoint is configured using URI syntax:
 
+```
 xj:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -640,7 +640,7 @@ Enum values:
 | **transformerCacheSize** (producer) | The number of javax.xml.transform.Transformer instances to keep for reuse, so that a message does not need a new Transformer from the compiled stylesheet (Templates.newTransformer()). 0 creates a new Transformer for each message. | 0 | int |
 | **useJsonBody** (producer) | Whether the message body is JSON. When enabled, the body is converted to the XML representation of JSON of the XPath 3.1 function json-to-xml() (map, array, string, number, boolean and null elements in the namespace [http://www.w3.org/2005/xpath-functions](http://www.w3.org/2005/xpath-functions)), which the stylesheet then transforms. A body that cannot be converted is read as XML. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **entityResolver** (advanced) | A custom org.xml.sax.EntityResolver that resolves the external entities of the input document. It is set on the XMLReader of the input only when the input reaches the transformer as a javax.xml.transform.sax.SAXSource. |  | EntityResolver |
+| **entityResolver** (advanced) | A custom org.xml.sax.EntityResolver that resolves the external entities of the input document. It is set on the XMLReader of the input only when the input reaches the transformer as a javax.xml.transform.sax.SAXSource. It is not called for a message body that Camel parses, such as a String or InputStream, as external entities are disabled for it, but a DOCTYPE declaration in such a body is then accepted. |  | EntityResolver |
 | **errorListener** (advanced) | A custom javax.xml.transform.ErrorListener for the warnings and errors of the stylesheet compilation and of the transformation. It replaces the default listener, which logs the compilation errors and, during the transformation, stores the warnings and errors on the exchange as the properties CamelXsltWarning, CamelXsltError and CamelXsltFatalError and fails the exchange on an error. |  | ErrorListener |
 | **resultHandlerFactory** (advanced) | A custom org.apache.camel.component.xslt.ResultHandlerFactory that creates, for each message, the javax.xml.transform.Result the transformer writes to and sets the message body from it. Used instead of the output option. |  | ResultHandlerFactory |
 | **saxonConfiguration** (advanced) | A custom Saxon configuration (net.sf.saxon.Configuration) for the Saxon TransformerFactory that the endpoint creates. The secureProcessing option is applied to this configuration, which Saxon uses by reference, so endpoints that share the same configuration must use the same secureProcessing value. |  | Configuration |

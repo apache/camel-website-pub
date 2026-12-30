@@ -17,16 +17,13 @@ The Header language supports the following options which are listed below.
 
 The `recipientList` EIP can utilize a header:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a").recipientList(header("myHeader"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -36,6 +33,8 @@ from("direct:a").recipientList(header("myHeader"));
   </recipientList>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

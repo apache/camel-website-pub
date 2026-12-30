@@ -30,18 +30,15 @@ The Kubernetes Service Account component is one of [Kubernetes Components](kuber
 -   `listServiceAccounts`: this operation lists the SAs on a kubernetes cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-service-accounts:///?kubernetesClient=#kubernetesClient&operation=listServiceAccounts")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -50,6 +47,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -94,7 +93,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Kubernetes Service Account endpoint is configured using URI syntax:
 
+```
 kubernetes-service-accounts:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

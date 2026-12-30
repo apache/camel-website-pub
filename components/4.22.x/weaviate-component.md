@@ -8,7 +8,9 @@ The Weaviate Component provides support for interacting with the [weaviate Vecto
 
 ## URI format
 
-weaviate:collection\[?options\]
+```
+weaviate:collection[?options]
+```
 
 Where **collection** represents a named set of points (vectors with a payload) defined in your database.
 
@@ -77,7 +79,9 @@ The weaviate component supports the following options which are listed below.
 
 The weaviate endpoint is configured using URI syntax:
 
+```
 weaviate:collection
+```
 
 With the following _path_ and _query_ parameters:
 

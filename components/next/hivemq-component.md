@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-hivemq:topic\[?options\]
+```
+hivemq:topic[?options]
+```
 
 Where `topic` is the name of the MQTT topic.
 
@@ -59,17 +61,14 @@ The producer sends what converts to a byte array: text, bytes, a stream or a fil
 
 For example, the following snippet reads messages from an MQTT broker running on the same host as the Camel router:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("hivemq:some/topic")
     .to("mock:test");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -77,6 +76,8 @@ from("hivemq:some/topic")
   <to uri="mock:test"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -89,17 +90,14 @@ from("hivemq:some/topic")
 
 The following example sends a message to the MQTT broker:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:test")
     .to("hivemq:some/topic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -107,6 +105,8 @@ from("direct:test")
   <to uri="hivemq:some/topic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -121,17 +121,14 @@ from("direct:test")
 
 The `host` and `port` options can be used to connect to a remote MQTT broker:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("hivemq:some/topic?host=mqtt.example.com&port=1883")
     .to("mock:test");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -139,6 +136,8 @@ from("hivemq:some/topic?host=mqtt.example.com&port=1883")
   <to uri="mock:test"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -255,7 +254,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The HiveMQ endpoint is configured using URI syntax:
 
+```
 hivemq:topic
+```
 
 With the following _path_ and _query_ parameters:
 

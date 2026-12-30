@@ -102,10 +102,7 @@ The [Rest DSL](rest-dsl.md) creates a route for each operation, from the HTTP co
 -   keep the binding mode of the operation `off` (the default). The `json`, `xml` and `auto` binding modes read the whole request body as a `String`.
     
 
--   XML
-    
--   YAML
-    
+**XML**
 
 ```xml
 <restConfiguration component="servlet">
@@ -123,6 +120,8 @@ The [Rest DSL](rest-dsl.md) creates a route for each operation, from the HTTP co
   <to uri="file:/data/uploads?fileName=${header.name}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:

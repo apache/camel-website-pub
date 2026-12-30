@@ -18,12 +18,7 @@ The `SupervisingRouteController` is capable of handling this, and manages routes
 
 Given the routes below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:foo/cake")
@@ -32,6 +27,8 @@ from("file:foo/cake")
 from("salesforce:cheese")
   .to("log:cheese");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -44,6 +41,8 @@ from("salesforce:cheese")
     <to uri="log:cheese"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -76,12 +75,7 @@ The controller only deals with a route that fails to start. When a started route
 
 If we take the same example again:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:foo/cake")
@@ -90,6 +84,8 @@ from("file:foo/cake")
 from("salesforce:cheese")
   .to("log:cheese");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -102,6 +98,8 @@ from("salesforce:cheese")
     <to uri="log:cheese"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -124,10 +122,7 @@ Then we can tell Camel to use the supervising route controller to let Camel atte
 
 Enabling and configuring supervising route controller from Java:
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 ```java
 CamelContext camel = ...
@@ -137,6 +132,8 @@ src.setBackOffMaxAttempts(3);
 src.setInitialDelay(1000);
 src.setThreadPoolSize(2);
 ```
+
+**Application Properties**
 
 When using Spring Boot, Quarkus or Camel CLI
 
@@ -178,12 +175,7 @@ You may have a critical route which must always start up, and if not, cause Came
 
 Given the routes below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:foo/cake")
@@ -195,6 +187,8 @@ from("salesforce:cheese")
 from("aws2-s3:foo")
   .to("log:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -212,6 +206,8 @@ from("aws2-s3:foo")
     <to uri="log:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -236,10 +232,7 @@ from("aws2-s3:foo")
 
 Then suppose we should fail fast if any AWS route fails to startup. This can be done by excluding by pattern `aws*` (uri or route id)
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 ```java
 CamelContext camel = ...
@@ -247,6 +240,8 @@ SupervisingRouteController src = camel.getRouteController().supervising();
 src.setBackOffDelay(5000);
 src.setExcludeRoutes("aws*");
 ```
+
+**Application Properties**
 
 When using Spring Boot, Quarkus or Camel CLI
 

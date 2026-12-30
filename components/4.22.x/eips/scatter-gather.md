@@ -27,18 +27,15 @@ In the one-way mode, then you combine the [Recipient List](recipientList-eip.md)
 
 In the following example, we want to call two HTTP services and gather their responses into a single message, as the response:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("servlet:cheese")
     .recipientList(constant("http:server1,http:server2")).aggregationStrategy("cheeseAggregator")
     .to("log:response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -49,6 +46,8 @@ from("servlet:cheese")
     <to uri="log:response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -74,12 +73,7 @@ We use [Recipient List](recipientList-eip.md) to get the request for a quote to 
 
 The routes for this are defined as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -92,6 +86,8 @@ from("seda:quoteAggregator")
         .to("direct:bestBeer")
     .end();
 ```
+
+**XML**
 
 ```xml
   <route>
@@ -111,6 +107,8 @@ from("seda:quoteAggregator")
     </aggregate>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

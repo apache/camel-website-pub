@@ -8,7 +8,9 @@ The Dynamic Router Control endpoint is a special type of endpoint in the Dynamic
 
 ## URI format
 
-dynamic-router-control:controlAction\[?options\]
+```
+dynamic-router-control:controlAction[?options]
+```
 
 ## Supplying the subscription predicate
 
@@ -56,12 +58,7 @@ Subscribing can be achieved by using query parameters in the control endpoint UR
 
 Example URI `RouteBuilder` Subscription
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Send a subscribe request to the dynamic router that will match every exchange
@@ -70,12 +67,16 @@ from("direct:subscribe")
     .to("dynamic-router-control:subscribe?subscribeChannel=myChannel&subscriptionId=mySubId&destinationUri=direct:myDestination&priority=5&predicate=true&expressionLanguage=simple");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:subscribe"/>
   <to uri="dynamic-router-control:subscribe?subscribeChannel=myChannel&amp;subscriptionId=mySubId&amp;destinationUri=direct:myDestination&amp;priority=5&amp;predicate=true&amp;expressionLanguage=simple"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -148,17 +149,14 @@ Like subscribing, unsubscribing can also be achieved by using query parameters i
 
 Example URI `RouteBuilder` Unsubscribe
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:subscribe")
     .to("dynamic-router-control:unsubscribe?subscribeChannel=myChannel&subscriptionId=mySubId");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -166,6 +164,8 @@ from("direct:subscribe")
   <to uri="dynamic-router-control:unsubscribe?subscribeChannel=myChannel&amp;subscriptionId=mySubId"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -336,7 +336,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Dynamic Router Control endpoint is configured using URI syntax:
 
+```
 dynamic-router-control:controlAction
+```
 
 With the following _path_ and _query_ parameters:
 

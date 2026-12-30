@@ -32,20 +32,19 @@ To use binding you must include the necessary data formats on the classpath, suc
 
 To enable binding, set the binding mode on the rest configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 restConfiguration().component("netty-http").host("localhost").port(portNum).bindingMode(RestBindingMode.auto);
 ```
 
+**XML**
+
 ```xml
 <restConfiguration bindingMode="auto" component="netty-http" port="8080"/>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -80,12 +79,7 @@ The JSON binding also works without a `type`. A JSON object then becomes a `java
 
 For example, to map from xml/json to a pojo class `UserPojo` you do this as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // configure to use netty-http on localhost with the given port
@@ -98,6 +92,8 @@ rest("/users/")
         .to("direct:newUser");
 ```
 
+**XML**
+
 ```xml
 <restConfiguration component="netty-http" host="localhost" port="{{portNum}}" bindingMode="auto"/>
 
@@ -107,6 +103,8 @@ rest("/users/")
   </post>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -124,12 +122,7 @@ rest("/users/")
 
 Notice we use `type` to define the incoming type. We can optionally define an outgoing type (which can be a good idea, to make it known from the DSL and also for tooling and JMX APIs to know both the incoming and outgoing types of the REST services). To define the outgoing type, we use `outType` as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // configure to use netty-http on localhost with the given port
@@ -142,6 +135,8 @@ rest("/users/")
         .to("direct:newUser");
 ```
 
+**XML**
+
 ```xml
 <restConfiguration component="netty-http" host="localhost" port="{{portNum}}" bindingMode="auto"/>
 
@@ -151,6 +146,8 @@ rest("/users/")
   </post>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -169,12 +166,7 @@ rest("/users/")
 
 To specify input and/or output using an array, append `[]` to the end of the canonical class name as shown in the following:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 Notice how we in Java declare this as an array class
 
@@ -189,6 +181,8 @@ rest("/users/")
         .to("direct:newUser");
 ```
 
+**XML**
+
 ```xml
 <restConfiguration component="netty-http" host="localhost" port="{{portNum}}" bindingMode="auto"/>
 
@@ -198,6 +192,8 @@ rest("/users/")
   </post>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -277,12 +273,7 @@ public record UserPojo(int id, String name) {
 
 To read the request body as the client sent it, turn binding off for that verb with `bindingMode` set to `off`. The other verbs keep the binding mode of the rest configuration. The route can then read the text, or unmarshal it with a data format of its own:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 restConfiguration().component("netty-http").host("localhost").port(portNum).bindingMode(RestBindingMode.json);
@@ -296,6 +287,8 @@ from("direct:rawUser")
     .unmarshal().json(UserPojo.class)
     .to("bean:userService");
 ```
+
+**XML**
 
 ```xml
 <restConfiguration component="netty-http" host="localhost" port="{{portNum}}" bindingMode="json"/>
@@ -315,6 +308,8 @@ from("direct:rawUser")
   <to uri="bean:userService"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -356,22 +351,21 @@ With binding mode `auto` or `json_xml`, the `Accept` header of the request selec
 
 When automatic binding from POJO to JSON/JAXB takes place the existing `content-type` header will by default be replaced with either `application/json` or `application/xml`. To disable the default behavior and be able to produce JSON/JAXB responses with custom `content-type` headers (e.g. `application/user.v2+json`) you configure this as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 restConfiguration().dataFormatProperty("contentTypeHeader", "false");
 ```
+
+**XML**
 
 ```xml
 <restConfiguration>
    <dataFormatProperty key="contentTypeHeader" value="false"/>
 </restConfiguration>
 ```
+
+**YAML**
 
 The `value` in `dataFormatProperty` must be defined as a string value, so we use `"false"` in string quotes.
 
@@ -392,12 +386,7 @@ The binding creates data formats of its own. They start from the options of the 
 
 When using JSON binding, you may want to turn specific Jackson features on or off. For example, to disable failing on unknown properties (e.g., JSON input has a property which cannot be mapped to a POJO) then configure this using the `dataFormatProperty` as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 restConfiguration().component("jetty").host("localhost").port(getPort()).bindingMode(RestBindingMode.json)
@@ -418,12 +407,16 @@ restConfiguration().component("jetty").host("localhost").port(getPort()).binding
    .dataFormatProperty("json.in.enableFeatures", "FAIL_ON_NUMBERS_FOR_ENUMS,USE_BIG_DECIMAL_FOR_FLOATS");
 ```
 
+**XML**
+
 ```xml
 <restConfiguration component="jetty" host="localhost" port="9090" bindingMode="json">
   <dataFormatProperty key="json.in.disableFeatures" value="FAIL_ON_UNKNOWN_PROPERTIES,ADJUST_DATES_TO_CONTEXT_TIME_ZONE"/>
   <dataFormatProperty key="json.in.enableFeatures" value="FAIL_ON_NUMBERS_FOR_ENUMS,USE_BIG_DECIMAL_FOR_FLOATS"/>
 </restConfiguration>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -474,12 +467,7 @@ Jackson 3 has other defaults than Jackson 2. For example, `FAIL_ON_UNKNOWN_PROPE
 
 The binding does not use the `objectMapper` of a Jackson data format that you configure elsewhere, such as in a route or with `camel.dataformat.jackson.objectMapper`. To use an `ObjectMapper` of your own, refer to it with `json.in.objectMapper` (request) and `json.out.objectMapper` (response):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 restConfiguration().component("jetty").host("localhost").port(getPort()).bindingMode(RestBindingMode.json)
@@ -487,12 +475,16 @@ restConfiguration().component("jetty").host("localhost").port(getPort()).binding
    .dataFormatProperty("json.out.objectMapper", "#myMapper");
 ```
 
+**XML**
+
 ```xml
 <restConfiguration component="jetty" host="localhost" port="9090" bindingMode="json">
   <dataFormatProperty key="json.in.objectMapper" value="#myMapper"/>
   <dataFormatProperty key="json.out.objectMapper" value="#myMapper"/>
 </restConfiguration>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:

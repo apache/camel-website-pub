@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-caffeine-loadcache://cacheName\[?options\]
+```
+caffeine-loadcache://cacheName[?options]
+```
 
 You can append query options to the URI in the following format: `?option=value&option=#beanRef&…​`
 
@@ -137,7 +139,9 @@ Enum values:
 
 The Caffeine LoadCache endpoint is configured using URI syntax:
 
+```
 caffeine-loadcache:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

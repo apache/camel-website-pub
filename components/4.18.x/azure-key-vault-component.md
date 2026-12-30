@@ -86,7 +86,9 @@ The Azure Key Vault component supports 2 options, which are listed below.
 
 The Azure Key Vault endpoint is configured using URI syntax:
 
+```
 azure-key-vault:vaultName
+```
 
 With the following _path_ and _query_ parameters:
 

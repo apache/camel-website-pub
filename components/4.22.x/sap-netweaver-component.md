@@ -23,7 +23,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The URI scheme for a sap netweaver gateway component is as follows
 
+```
 sap-netweaver:https://host:8080/path?username=foo&password=secret
+```
 
 ## Prerequisites
 
@@ -90,7 +92,9 @@ The SAP NetWeaver component supports the following options which are listed belo
 
 The SAP NetWeaver endpoint is configured using URI syntax:
 
+```
 sap-netweaver:url
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -130,7 +134,9 @@ This example is using the flight demo example from SAP, which is available onlin
 
 In the route below we request the SAP NetWeaver demo server using the following url
 
+```
 https://sapes4.sapdevcenter.com/sap/opu/odata/IWFND/RMTSAMPLEFLIGHT
+```
 
 And we want to execute the following command
 
@@ -142,12 +148,7 @@ To get flight details for the given flight. The command syntax is in [MS ADO.Net
 
 We have the following Camel route
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -156,6 +157,8 @@ from("direct:start")
     .to("log:response")
     .to("velocity:flight-info.vm");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -168,6 +171,8 @@ from("direct:start")
   <to uri="velocity:flight-info.vm"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -211,6 +216,7 @@ The velocity template is used for formatting the response to a basic HTML page
 
 When running the application, you get sample output:
 
+```
 Flight information:
 Airline ID: AA
 Aircraft Type: 747-400
@@ -218,3 +224,4 @@ Departure city: new york
 Departure airport: JFK
 Destination city: SAN FRANCISCO
 Destination airport: SFO
+```

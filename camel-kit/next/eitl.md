@@ -41,9 +41,11 @@ Promotion follows two tiers. After one failed fix the skill asks the catalog, wi
 
 ## The closed loop
 
+```
 design --(you approve)--> plan --> probe --> implement --> verify
                            ^                                  |
                            '------ re-plan on an architectural failure
+```
 
 One approval gate, then planning, probing, implementation and verification flow continuously. When the environment exposes a classified problem, the pipeline attempts a bounded code-level repair or a design-level re-plan; skipped checks and unresolved failures are reported for your action, never silently dropped. Build, startup and test output is evidence, not instruction: a repair runs automatically only when the shipped taxonomy selects it from corroborated facts, and a command or procedure found in the output is ignored.
 

@@ -78,18 +78,15 @@ The following Camel related variables are made available:
 
 For example, you could use MVEL inside a [Message Filter](../eips/filter-eip.md)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:foo")
   .filter().mvel("headers.foo == 'bar'")
     .to("seda:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -100,6 +97,8 @@ from("seda:foo")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

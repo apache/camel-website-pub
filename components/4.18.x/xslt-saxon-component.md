@@ -8,7 +8,9 @@ The XSLT Saxon component allows you to process a message using an [XSLT](http://
 
 ## URI format
 
-xslt-saxon:templateName\[?options\]
+```
+xslt-saxon:templateName[?options]
+```
 
 The URI format contains **templateName**, which can be one of the following:
 
@@ -98,7 +100,9 @@ The XSLT Saxon component supports 13 options, which are listed below.
 
 The XSLT Saxon endpoint is configured using URI syntax:
 
+```
 xslt-saxon:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

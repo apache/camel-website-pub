@@ -25,12 +25,7 @@ Camel secures routes with [policies](route-policy.md). A policy wraps a route, o
 
 The components below offer an `org.apache.camel.spi.AuthorizationPolicy` that you use with the `policy` EIP. Bind the policy as a bean and refer to it by its name:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/orders")
@@ -38,6 +33,8 @@ from("platform-http:/orders")
         .to("direct:handleOrder")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -47,6 +44,8 @@ from("platform-http:/orders")
     </policy>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -216,18 +215,15 @@ For example, take a JSON secret named `database`:
 
 You can access its fields with the `#` syntax:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .log("Username is {{aws:database#username}}")
   .log("Password is {{aws:database#password:secret}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -236,6 +232,8 @@ from("direct:start")
     <log message="Password is {{aws:database#password:secret}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

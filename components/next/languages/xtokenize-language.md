@@ -72,12 +72,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 The XML Tokenize language is namespace aware, so a tokenized element can be selected by its prefix. The prefix to URI mappings can be declared inline, or shared across several expressions by registering a `org.apache.camel.support.builder.Namespaces` bean and referring to it with the `namespacesRef` option:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 @BindToRegistry("myNamespaces")
@@ -87,6 +82,8 @@ from("file:inbox")
     .split(expression().xtokenize("//c:order").namespacesRef("myNamespaces").end())
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <camel xmlns="http://camel.apache.org/schema/xml-io">
@@ -107,6 +104,8 @@ from("file:inbox")
 
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -153,12 +152,7 @@ Suppose the input XML contains multiple orders:
 
 The XML Tokenize language can be used with the Split EIP to split the document into one message for each `order` element.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 var ns = new org.apache.camel.support.builder.Namespaces("shop", "urn:shop");
@@ -169,6 +163,8 @@ from("direct:start")
       .streaming()
     .to("mock:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -181,6 +177,8 @@ from("direct:start")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -250,12 +248,7 @@ The `group` option puts N tokens together in one token, so the Split EIP sends o
 
 For example, to split the orders two at a time, and keep the `orders` root element around each pair:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 var ns = new org.apache.camel.support.builder.Namespaces("shop", "urn:shop");
@@ -266,6 +259,8 @@ from("direct:start")
       .streaming()
     .to("mock:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -278,6 +273,8 @@ from("direct:start")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

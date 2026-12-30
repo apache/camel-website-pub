@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI Format
 
-hwcloud-obs:operation\[?options\]
+```
+hwcloud-obs:operation[?options]
+```
 
 ## Usage
 
@@ -75,18 +77,15 @@ from("direct:triggerRoute")
  .to("hwcloud-obs:createBucket?region=cn-north-4&accessKey=********&secretKey=********")
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
  .setBody(constant("{\"bucketName\":\"Bucket name\",\"location\":\"Bucket location\"}"))
  .to("hwcloud-obs:createBucket?region=cn-north-4&accessKey=********&secretKey=********")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -97,6 +96,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-obs:createBucket?region=cn-north-4&amp;accessKey=********&amp;secretKey=********"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -123,18 +124,15 @@ from("direct:triggerRoute")
  .to("hwcloud-obs:listObjects?region=cn-north-4&accessKey=********&secretKey=********")
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
  .setBody(constant("{\"bucketName\":\"Bucket name\",\"maxKeys\":1000}"))
  .to("hwcloud-obs:listObjects?region=cn-north-4&accessKey=********&secretKey=********")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -145,6 +143,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-obs:listObjects?region=cn-north-4&amp;accessKey=********&amp;secretKey=********"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -174,12 +174,7 @@ Check the following code snippets:
 </bean>
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
@@ -188,6 +183,8 @@ from("direct:triggerRoute")
  .setProperty("CamelHwCloudObsBucketLocation", constant("your_bucket_location"))
  .to("hwcloud-obs:createBucket?region=cn-north-4&serviceKeys=#myServiceKeyConfig")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -204,6 +201,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-obs:createBucket?region=cn-north-4&amp;serviceKeys=#myServiceKeyConfig"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -236,7 +235,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Huawei Object Storage Service (OBS) endpoint is configured using URI syntax:
 
+```
 hwcloud-obs:operation
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -38,12 +38,7 @@ Enum values:
 
 It’s possible to parse JSON message to convert it to the Thrift format and serialize it back using native util converter. To use this option, set contentTypeFormat value to 'json' or call thrift with second parameter. If the default instance is not specified, always use the native binary Thrift format. The simple JSON format is write-only (marshal) and produces a simple output format suitable for parsing by scripting languages. The sample code shows below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:marshal")
@@ -51,6 +46,8 @@ from("direct:marshal")
     .thrift("org.apache.camel.dataformat.thrift.generated.Work", "json")
     .to("mock:reverse");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -61,6 +58,8 @@ from("direct:marshal")
   <to uri="mock:reverse"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -142,18 +141,15 @@ from("direct:unmarshalB").unmarshal().thrift(new Work()).to("mock:reverse");
 
 The following example shows how to use Thrift to unmarshal:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .unmarshal().thrift("org.apache.camel.dataformat.thrift.generated.Work")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -164,6 +160,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

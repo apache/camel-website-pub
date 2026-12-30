@@ -8,7 +8,9 @@ The Camel Component for PLC4X allows you to create routes using the PLC4X API to
 
 ## URI Format
 
-plc4x://driver\[?options\]
+```
+plc4x://driver[?options]
+```
 
 You can append query options to the URI in the following format: `?options=value&option2=value&…​`.
 
@@ -130,7 +132,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The PLC4X endpoint is configured using URI syntax:
 
+```
 plc4x:driver
+```
 
 With the following _path_ and _query_ parameters:
 

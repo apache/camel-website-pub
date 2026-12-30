@@ -131,17 +131,14 @@ The `kindOfType` function returns a string describing the _kind_ of a value. It 
 
 During routing, you can use the [LogEIP](../eips/log-eip.md) to write to the log, for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:email")
   .log("Sending welcome email to customer ${header.id} with status ${variable.level}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -149,6 +146,8 @@ from("direct:email")
     <log message="Sending welcome email to customer ${header.id} with status ${variable.level}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -340,7 +339,7 @@ Various functions to work with numbers.
 The math functions read whole and decimal numbers. A result that is a whole number is a `Long`, and a result with decimals is a `BigDecimal`: `${sum(12.5,20.0)}` returns `32.5`, and `${sum(12.5,7.5)}` returns `20`. A value that is not a number fails with an error that names the function and the argument. A `null` or empty value is left out, and a function without any value returns `null`.
 
 > **Note**
-> Simple has no arithmetic operators (`+ - * /`). An argument such as `${round(3 * 12.5, 2)}` is not a calculation: it fails, as `3 * 12.5` is not a number. Use another language for a calculation, such as a `groovy` expression: `body.qty * body.price`.
+> Simple has no arithmetic operators (`+ - * / %`). An argument such as `${round(3 * 12.5, 2)}` is not a calculation: it fails, as `3 * 12.5` is not a number. Use another language for a calculation, such as a `groovy` expression: `body.qty * body.price`.
 
 The `abs` function returns the absolute value of a numeric value. It converts the input (either the message body or the result of an expression) to a number and computes its absolute value. A few examples `${abs(-5)}` returns `5`, `${abs(5)}` also returns `5`, and `${abs(-1.5)}` returns `1.5`.
 
@@ -574,12 +573,7 @@ Then `${jq(.id)}` will return `123`.
 
 You can also use this for basic data mapping such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:map")
@@ -591,6 +585,8 @@ from("direct:map")
             }""")
         .to("log:data");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -605,6 +601,8 @@ from("direct:map")
   <to uri="log:data"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -626,12 +624,7 @@ The `jsonpath` function works similar to `jq` but uses JSONPath. When using `${j
 
 And the data mapping can be done as follows with JSonPath instead of JQ:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:map")
@@ -643,6 +636,8 @@ from("direct:map")
             }""")
         .to("log:data");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -657,6 +652,8 @@ from("direct:map")
   <to uri="log:data"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -690,12 +687,7 @@ The `simpleJsonpath` function is using Camel’s built in JSON library from `cam
 
 Because the input JSON is not nested then the mapping example is just:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:map")
@@ -707,6 +699,8 @@ from("direct:map")
             }""")
         .to("log:data");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -721,6 +715,8 @@ from("direct:map")
   <to uri="log:data"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -833,12 +829,7 @@ Then `${xpath(/order/@id)}` will return `123`.
 
 And the data mapping can be done with XPath as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:map")
@@ -850,6 +841,8 @@ from("direct:map")
         }""")
     .to("log:data");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -864,6 +857,8 @@ from("direct:map")
   <to uri="log:data"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

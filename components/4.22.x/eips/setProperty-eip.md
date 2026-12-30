@@ -26,18 +26,15 @@ The Set Property eip has no exchange properties.
 
 The following example shows how to set a property on the exchange in a Camel route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setProperty("myProperty", constant("test"))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -48,6 +45,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -69,18 +68,15 @@ You can also set an exchange property with the value from another exchange prope
 
 In the example, we set the exchange property foo with the value from an existing exchange property named bar.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setProperty("foo", exchangeProperty("bar"))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -91,6 +87,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -110,18 +108,15 @@ from("direct:a")
 
 It is also possible to set an exchange property with a value from anything on the `Exchange` such as the message body, where we use the [Simple](../languages/simple-language.md) language to refer to the message body:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setProperty("myBody", simple("${body}"))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -132,6 +127,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

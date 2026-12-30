@@ -172,12 +172,7 @@ Cache errors are handled gracefully:
 
 Cache with an auto-created in-memory store (zero config):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -187,6 +182,8 @@ from("direct:start")
     .unmarshal().json()
     .to("direct:continue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -201,6 +198,8 @@ from("direct:start")
   <to uri="direct:continue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -226,12 +225,7 @@ The route above, drawn by Camel:
 
 Cache with TTL and an explicit `KeyValueRepository`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -243,6 +237,8 @@ from("direct:start")
     .to("direct:continue");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:start"/>
@@ -253,6 +249,8 @@ from("direct:start")
   <to uri="direct:continue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -300,12 +298,7 @@ public KeyValueRepository myCache() {
 
 Then reference it in the route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -314,6 +307,8 @@ from("direct:start")
         .to("http://service")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -324,6 +319,8 @@ from("direct:start")
   </cache>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -361,12 +358,7 @@ public KeyValueRepository productCache() {
 }
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Route that caches product lookups
@@ -388,6 +380,8 @@ from("jms:topic:product.changes")
     .log("Invalidated cache for product ${header.productId}");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:getProduct"/>
@@ -404,6 +398,8 @@ from("jms:topic:product.changes")
   <log message="Invalidated cache for product ${header.productId}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -436,12 +432,7 @@ from("jms:topic:product.changes")
 
 To clear all entries from a `KeyValueRepository`, call `clear()`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:clearAll")
@@ -452,12 +443,16 @@ from("direct:clearAll")
     });
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:clearAll"/>
   <bean ref="productCache" method="clear"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

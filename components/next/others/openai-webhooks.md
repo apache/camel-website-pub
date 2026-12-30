@@ -8,12 +8,7 @@ It is the only operation of camel-openai that is consumed from. The endpoint is 
 
 ## Route
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("openai:webhook?webhookSecret={{openai.webhook.secret}}")
@@ -24,6 +19,8 @@ from("openai:webhook?webhookSecret={{openai.webhook.secret}}")
             .to("direct:batch-completed")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -40,6 +37,8 @@ from("openai:webhook?webhookSecret={{openai.webhook.secret}}")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -66,10 +65,7 @@ from("openai:webhook?webhookSecret={{openai.webhook.secret}}")
 
 The `response.completed` event carries the id of the response, not the response itself: read it with the `responses-retrieve` operation, which takes that id.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("openai:webhook?webhookSecret={{openai.webhook.secret}}")
@@ -78,6 +74,8 @@ from("openai:webhook?webhookSecret={{openai.webhook.secret}}")
         .to("openai:responses-retrieve")
         .to("direct:answer");
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jsonata:specName\[?options\]
+```
+jsonata:specName[?options]
+```
 
 Where **specName** is the classpath-local URI of the specification to invoke; or the complete URL of the remote specification (e.g.: `file://folder/myfile.vm`).
 
@@ -85,7 +87,9 @@ The JSONata component supports 5 options, which are listed below.
 
 The JSONata endpoint is configured using URI syntax:
 
+```
 jsonata:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

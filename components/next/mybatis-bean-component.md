@@ -31,17 +31,14 @@ The value the mapper method returns is set as the body, and is also stored in th
 
 For example, if you wish to consume beans from a JMS queue and insert them into a database, you could do the following:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:newAccount")
     .to("mybatis-bean:AccountService:insertBeanAccount");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -49,6 +46,8 @@ from("activemq:queue:newAccount")
   <to uri="mybatis-bean:AccountService:insertBeanAccount"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -102,7 +101,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The MyBatis Bean endpoint is configured using URI syntax:
 
+```
 mybatis-bean:beanName:methodName
+```
 
 With the following _path_ and _query_ parameters:
 

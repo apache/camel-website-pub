@@ -67,7 +67,9 @@ The Kubernetes Replication Controller component supports 4 options, which are li
 
 The Kubernetes Replication Controller endpoint is configured using URI syntax:
 
+```
 kubernetes-replication-controllers:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

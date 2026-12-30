@@ -17,10 +17,7 @@ The Custom Load Balancer eip has no exchange properties.
 
 An example using Java DSL:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -31,6 +28,8 @@ from("direct:start")
         .to("seda:z")
     .end();
 ```
+
+**XML**
 
 ```xml
 <!-- this is the implementation of our custom load balancer -->

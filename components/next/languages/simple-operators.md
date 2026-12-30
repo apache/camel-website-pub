@@ -109,6 +109,20 @@ And the same for decrement:
 simple("${header.myNumber}-- < 10");
 ```
 
+Simple has no arithmetic operators (`+ - * / %`). To add a number use the `sum` function, and to subtract use it with a negative number:
+
+```java
+simple("${sum(${header.myNumber},5)} > 10");
+simple("${sum(${header.myNumber},-5)} < 10");
+```
+
+For any other calculation use another language, such as a `groovy` expression, or a bean.
+
+Arithmetic inside the braces, such as `${header.myNumber + 5}` or `${header.myNumber * 2}`, fails with an error that says what to write. A header, variable or exchange property that has such a name is read with brackets: `${header[a + 1]}`. A minus, slash or percent sign without spaces is part of the name, so `${header.item-1}` and `${header.a/2}` read a header of that name. A word that is not a function is part of the name too, as in `${header.a + b}`.
+
+> **Note**
+> In an expression, the text outside a function is plain text: `${header.myNumber} + 5` gives the text `10 + 5` when the header is `10`. This is also the case for a value of the `iif` function, and for a value of the ternary operator that starts with `${`.
+
 ### Other Operators
 
 The following other operators can be used:

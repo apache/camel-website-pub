@@ -28,9 +28,11 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI formats
 
-mongodb:connectionBean?database=databaseName&collection=collectionName&operation=operationName\[&moreOptions...\]
-mongodb:dummy?hosts=hostnames&database=databaseName&collection=collectionName&operation=operationName\[&moreOptions...\]
-mongodb:dummy?connectionUriString=RAW(mongodb://host:port)&database=databaseName&collection=collectionName&operation=operationName\[&moreOptions...\]
+```
+mongodb:connectionBean?database=databaseName&collection=collectionName&operation=operationName[&moreOptions...]
+mongodb:dummy?hosts=hostnames&database=databaseName&collection=collectionName&operation=operationName[&moreOptions...]
+mongodb:dummy?connectionUriString=RAW(mongodb://host:port)&database=databaseName&collection=collectionName&operation=operationName[&moreOptions...]
+```
 
 The endpoint uses the first client it finds in this order:
 
@@ -51,7 +53,9 @@ A client the endpoint creates from `connectionUriString` or `hosts` belongs to t
 
 The client options of the endpoint (`replicaSet`, `readPreference`, `readPreferenceTags`, `maxStalenessSeconds`, `appName`, `compressors`, `zlibCompressionLevel`, `connectTimeoutMS`, `socketTimeoutMS`, `serverSelectionTimeoutMS`, `localThresholdMS`, `heartbeatFrequencyMS`, `maxIdleTimeMS`, `maxLifeTimeMS`, `minPoolSize`, `maxPoolSize`, `maxConnecting`, `waitQueueTimeoutMS`, `srvServiceName`, `srvMaxHosts`, `retryWrites`, `retryReads`, `directConnection` and `loadBalanced`) configure the client the endpoint creates from `hosts` or `connectionUriString`. For example, a tailable consumer that reads from the secondaries of a replica set:
 
+```
 mongodb:dummy?hosts=host1:27017,host2:27017,host3:27017&replicaSet=rs0&readPreference=SECONDARY&database=shop&collection=events&consumerType=tailable&tailTrackIncreasingField=seq
+```
 
 An option is applied only when its value differs from its default, and then it overrides the same option in `connectionUriString`. An option left at its default keeps the value of the connection string, so `connectionUriString=RAW(mongodb://host/?readPreference=nearest)` reads from the nearest member. The read preference is made of `readPreference`, `readPreferenceTags` and `maxStalenessSeconds` together: when any of them is set, the three replace the read preference of the connection string.
 
@@ -65,12 +69,7 @@ The `org.apache.camel.component.mongodb.SslAwareMongoClient` client, which the M
 
 To share one client between endpoints, create a `MongoClient` with `MongoClients.create` and bind it in the registry. The connection string can also set the write concern and the read preference. Use the bean name as the endpoint path, such as `myDb` in `mongodb:myDb?database=flights&collection=tickets&operation=findById`. When the registry holds only this `MongoClient`, the component autowires it, and the path is not used.
 
--   Java
-    
--   Spring XML
-    
--   YAML
-    
+**Java**
 
 ```java
 MongoClient client = MongoClients.create(
@@ -78,12 +77,16 @@ MongoClient client = MongoClients.create(
 context.getRegistry().bind("myDb", client);
 ```
 
+**Spring XML**
+
 ```xml
 <bean id="myDb" class="com.mongodb.client.MongoClients" factory-method="create" destroy-method="close">
   <constructor-arg type="java.lang.String"
                    value="mongodb://localhost:27017/?w=majority&amp;readPreference=secondaryPreferred"/>
 </bean>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -120,18 +123,15 @@ Spring Boot 4 renamed the `spring.data.mongodb.` **properties of earlier version
 
 This operation retrieves only one element from the collection whose \_id field matches the content of the IN message body. The incoming object can be anything that has an equivalent to a `Bson` type. See [http://bsonspec.org/spec.html](http://bsonspec.org/spec.html) and [http://www.mongodb.org/display/DOCS/Java+Types](http://www.mongodb.org/display/DOCS/Java+Types).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:findById")
     .to("mongodb:myDb?database=flights&collection=tickets&operation=findById")
     .to("mock:resultFindById");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -140,6 +140,8 @@ from("direct:findById")
   <to uri="mock:resultFindById"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -158,12 +160,7 @@ from("direct:findById")
 
 The body is compared with `_id` as it is, so its type must match the type of `_id`. A document with a `String` `_id` is found with a `String` body, without a conversion. The `_id` that MongoDB generates is an `ObjectId`: convert a body that holds its hex text to `ObjectId` first.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:findById")
@@ -171,6 +168,8 @@ from("direct:findById")
     .to("mongodb:myDb?database=flights&collection=tickets&operation=findById")
     .to("mock:resultFindById");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -180,6 +179,8 @@ from("direct:findById")
   <to uri="mock:resultFindById"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -211,18 +212,15 @@ Create query selectors using the `Filters` provided by the MongoDB Driver.
 
 ###### Example without a query selector (returns the first document in a collection)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:findOneByQuery")
     .to("mongodb:myDb?database=flights&collection=tickets&operation=findOneByQuery")
     .to("mock:resultFindOneByQuery");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -231,6 +229,8 @@ from("direct:findOneByQuery")
   <to uri="mock:resultFindOneByQuery"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -269,18 +269,15 @@ The `findAll` operation returns all documents matching a query, or none at all, 
 
 ###### Example without a query selector (returns all documents in a collection)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:findAll")
     .to("mongodb:myDb?database=flights&collection=tickets&operation=findAll")
     .to("mock:resultFindAll");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -289,6 +286,8 @@ from("direct:findAll")
   <to uri="mock:resultFindAll"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -320,18 +319,15 @@ from("direct:findAll")
 
 The `CamelMongoDbCriteria` header can also be a JSON `String`, which the producer converts to `Bson`. This works for every operation that reads the header, and lets XML and YAML routes build a query selector:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:findByName")
     .setHeader("CamelMongoDbCriteria", simple("{\"name\": ${safeQuote(${header.name})}}"))
     .to("mongodb:myDb?database=flights&collection=tickets&operation=findAll");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -342,6 +338,8 @@ from("direct:findByName")
   <to uri="mongodb:myDb?database=flights&amp;collection=tickets&amp;operation=findAll"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -386,17 +384,14 @@ from("direct:findAll")
 Returns the total number of objects in a collection, returning a Long as the OUT message body.  
 The following example will count the number of records in the "dynamicCollectionName" collection. Notice how dynamicity is enabled, and as a result, the operation will not run against the "notableScientists" collection, but against the "dynamicCollectionName" collection.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:count")
     .to("mongodb:myDb?database=tickets&collection=flights&operation=count&dynamicity=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -404,6 +399,8 @@ from("direct:count")
   <to uri="mongodb:myDb?database=tickets&amp;collection=flights&amp;operation=count&amp;dynamicity=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -498,17 +495,14 @@ from("direct:someTriggeringEvent")
 
 Insert a new object into the MongoDB collection, taken from the IN message body. Type conversion is attempted to turn it into `Document` or a `List`. Two modes are supported: single insert and multiple insert. For multiple insert, the endpoint will expect a List, Array or Collections of objects of any type, as long as they are - or can be converted to - `Document`. A text body (`String`, `byte[]`, a stream or a file) is read as JSON: an object is a single insert, and an array of objects is a multiple insert. Example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:insert")
     .to("mongodb:myDb?database=flights&collection=tickets&operation=insert");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -516,6 +510,8 @@ from("direct:insert")
   <to uri="mongodb:myDb?database=flights&amp;collection=tickets&amp;operation=insert"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -555,17 +551,14 @@ If the document to be saved does not contain the `_id` attribute, the operation 
 
 For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:insert")
     .to("mongodb:myDb?database=flights&collection=tickets&operation=save");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -573,6 +566,8 @@ from("direct:insert")
   <to uri="mongodb:myDb?database=flights&amp;collection=tickets&amp;operation=save"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -814,7 +809,8 @@ Note that calling `.split(body())` is enough to send the entries down the route 
 Equivalent of running the `db.stats()` command in the MongoDB shell, which displays useful statistic figures about the database.  
 For example:
 
-\> db.stats();
+```
+> db.stats();
 {
     "db" : "test",
     "collections" : 7,
@@ -829,6 +825,7 @@ For example:
     "nsSizeMB" : 16,
     "ok" : 1
 }
+```
 
 Usage example:
 
@@ -847,7 +844,8 @@ The operation will return a data structure similar to the one displayed in the s
 Equivalent of running the `db.collection.stats()` command in the MongoDB shell, which displays useful statistic figures about the collection.  
 For example:
 
-\> db.camelTest.stats();
+```
+> db.camelTest.stats();
 {
     "ns" : "test.camelTest",
     "count" : 100,
@@ -861,10 +859,11 @@ For example:
     "flags" : 1,
     "totalIndexSize" : 8176,
     "indexSizes" : {
-        "\_id\_" : 8176
+        "_id_" : 8176
     },
     "ok" : 1
 }
+```
 
 Usage example:
 
@@ -939,12 +938,7 @@ The consumer will remember the last value of this field, and whenever the cursor
 
 An example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mongodb:myDb?database=flights&collection=cancellations&tailTrackIncreasingField=departureTime")
@@ -953,12 +947,16 @@ from("mongodb:myDb?database=flights&collection=cancellations&tailTrackIncreasing
     .to("mock:test");
 ```
 
+**XML**
+
 ```xml
 <route id="tailableCursorConsumer1" autoStartup="false">
   <from uri="mongodb:myDb?database=flights&amp;collection=cancellations&amp;tailTrackIncreasingField=departureTime"/>
   <to uri="mock:test"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -998,12 +996,7 @@ Additionally, you can set the `tailTrackDb`, `tailTrackCollection` and `tailTrac
 
 For example, the following route will consume from the "flights.cancellations" capped collection, using "departureTime" as the increasing field, with a default regeneration cursor delay of 1000ms, with persistent tail tracking turned on, and persisting under the "cancellationsTracker" id on the "flights.camelTailTracking", storing the last processed value under the "lastTrackingValue" field (`camelTailTracking` and `lastTrackingValue` are defaults).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mongodb:myDb?database=flights&collection=cancellations&tailTrackIncreasingField=departureTime&persistentTailTracking=true" +
@@ -1013,12 +1006,16 @@ from("mongodb:myDb?database=flights&collection=cancellations&tailTrackIncreasing
     .to("mock:test");
 ```
 
+**XML**
+
 ```xml
 <route id="tailableCursorConsumer2" autoStartup="false">
   <from uri="mongodb:myDb?database=flights&amp;collection=cancellations&amp;tailTrackIncreasingField=departureTime&amp;persistentTailTracking=true&amp;persistentId=cancellationsTracker"/>
   <to uri="mock:test"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1039,12 +1036,7 @@ from("mongodb:myDb?database=flights&collection=cancellations&tailTrackIncreasing
 
 Below is another example identical to the one above, but where the persistent tail tracking runtime information will be stored under the "trackers.camelTrackers" collection, in the "lastProcessedDepartureTime" field:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mongodb:myDb?database=flights&collection=cancellations&tailTrackIncreasingField=departureTime&persistentTailTracking=true" +
@@ -1055,12 +1047,16 @@ from("mongodb:myDb?database=flights&collection=cancellations&tailTrackIncreasing
     .to("mock:test");
 ```
 
+**XML**
+
 ```xml
 <route id="tailableCursorConsumer3" autoStartup="false">
   <from uri="mongodb:myDb?database=flights&amp;collection=cancellations&amp;tailTrackIncreasingField=departureTime&amp;persistentTailTracking=true&amp;persistentId=cancellationsTracker&amp;tailTrackDb=trackers&amp;tailTrackCollection=camelTrackers&amp;tailTrackField=lastProcessedDepartureTime"/>
   <to uri="mock:test"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1098,17 +1094,14 @@ The `_id` header holds the id of the changed document, when the change belongs t
 
 To configure Change Streams Consumer you need to specify `consumerType`, `database`, `collection` and optional JSON property `streamFilter` to filter events. That JSON property is standard MongoDB `$match` aggregation. It could be easily specified using the DSL configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mongodb:myDb?consumerType=changeStreams&database=flights&collection=tickets&streamFilter={ '$match':{'$or':[{'fullDocument.stringValue': 'specificValue'}]} }")
     .to("mock:test");
 ```
+
+**XML**
 
 ```xml
 <route id="filterConsumer">
@@ -1116,6 +1109,8 @@ from("mongodb:myDb?consumerType=changeStreams&database=flights&collection=ticket
   <to uri="mock:test"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1246,18 +1241,15 @@ The following route defined in Spring XML executes the operation [getDbStats](#_
 
 **Get DB stats for specified collection**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("mongodb:mongoBean?database={{mongodb.database}}&collection={{mongodb.collection}}&operation=getDbStats")
     .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1267,6 +1259,8 @@ from("direct:start")
   <to uri="direct:result" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1293,7 +1287,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The MongoDB endpoint is configured using URI syntax:
 
+```
 mongodb:connectionBean
+```
 
 With the following _path_ and _query_ parameters:
 

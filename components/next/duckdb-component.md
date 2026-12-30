@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml`:
 
 ## URI format
 
-duckdb:databasePath?\[options\]
+```
+duckdb:databasePath?[options]
+```
 
 Configure `databasePath` as `:memory:` or a file path, either relative (`analytics.db`) or absolute (`/data/analytics.db`). The default table for `insert` and `copy` is set with the `table` option. Alternatively set `jdbcUrl=jdbc:duckdb:…​` to override the built URL, or autowire a shared `javax.sql.DataSource`.
 
@@ -63,15 +65,14 @@ The `copy` operation gives the path from the message body to the DuckDB `read_cs
 -   `copyBaseDirectory` sets the directory that a local source must be inside, after resolving symbolic links. A relative source is resolved against this directory, and for a glob pattern the directory before the first glob character must be inside it.
     
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:load")
     .to("duckdb:warehouse.db?operation=copy&table=staging&allowGlobCopySource=true&copyBaseDirectory=/data/incoming");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -108,15 +109,14 @@ When the messages come from an untrusted producer through a consumer that does n
 
 ## Example
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:metrics")
     .to("duckdb:local.db?operation=insert&table=metrics&batchSize=500");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -131,15 +131,14 @@ from("direct:metrics")
               batchSize: 500
 ```
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:incoming?include=.*\\.csv")
     .to("duckdb:warehouse.db?operation=copy&table=staging&format=csv");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -185,7 +184,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The DuckDB endpoint is configured using URI syntax:
 
+```
 duckdb:databasePath
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -30,12 +30,7 @@ A `Predicate` is being evaluated to a boolean value so the result is either `tru
 
 A simple example is to route an [Exchange](exchange.md) based on a header value with the [Content Based Router](../components/4.22.x/eips/choice-eip.md) EIP:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:order")
@@ -46,6 +41,8 @@ from("jms:queue:order")
       .to("bean:miscOrder")
    .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -65,6 +62,8 @@ from("jms:queue:order")
     </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -163,12 +162,7 @@ import static org.apache.camel.builder.PredicateBuilder.not;
 
 And then we can use it to enclose an existing predicate and negate it as the example shows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -177,6 +171,8 @@ from("direct:start")
         .otherwise().to("mock:animals")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -192,6 +188,8 @@ from("direct:start")
     </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -218,18 +216,15 @@ You can also create compound predicates using boolean operators such as `and, or
 
 The `PredicateBuilder` class below is only available in the Java DSL. In every DSL, you can combine conditions with the `&&` (and) and `||` (or) operators of the [Simple](../components/4.22.x/languages/simple-language.md) language. See [Combining multiple expressions](../components/4.22.x/languages/simple-operators.md#_combining_multiple_expression_using_and_or_operator) for details.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .filter(simple("${header.title} contains 'Camel' && ${header.type} == 'gold'"))
         .to("mock:gold");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -240,6 +235,8 @@ from("direct:start")
     </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

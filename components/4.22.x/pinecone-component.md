@@ -8,7 +8,9 @@ The Pinecone Component provides support for interacting with the [Pinecone Vecto
 
 ## URI format
 
-pinecone:collection\[?options\]
+```
+pinecone:collection[?options]
+```
 
 Where **collection** represents a named set of points (vectors with a payload) defined in your database.
 
@@ -132,7 +134,9 @@ Enum values:
 
 The Pinecone endpoint is configured using URI syntax:
 
+```
 pinecone:collection
+```
 
 With the following _path_ and _query_ parameters:
 

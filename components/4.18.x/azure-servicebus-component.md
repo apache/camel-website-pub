@@ -198,7 +198,9 @@ Enum values:
 
 The Azure ServiceBus endpoint is configured using URI syntax:
 
+```
 azure-servicebus:topicOrQueueName
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -289,12 +289,7 @@ Both `marshal and unmarshal` evaluate the charset provided in the field `MSH-18`
 
 There is a shorthand syntax in Camel for well-known data formats that are commonly used. Then you don’t need to create an instance of the `HL7DataFormat` object:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:hl7in")
@@ -305,6 +300,8 @@ from("jms:queue:hl7out")
     .unmarshal().hl7()
     .to("patientLookupService");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -322,6 +319,8 @@ from("jms:queue:hl7out")
   <to uri="patientLookupService"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

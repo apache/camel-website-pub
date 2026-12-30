@@ -76,7 +76,9 @@ The Hashicorp Vault component supports 2 options, which are listed below.
 
 The Hashicorp Vault endpoint is configured using URI syntax:
 
+```
 hashicorp-vault:secretsEngine
+```
 
 With the following _path_ and _query_ parameters:
 

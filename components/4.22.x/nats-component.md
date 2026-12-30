@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-nats:topic\[?options\]
+```
+nats:topic[?options]
+```
 
 Where **topic** is the topic name
 
@@ -141,7 +143,9 @@ Enum values:
 
 The Nats endpoint is configured using URI syntax:
 
+```
 nats:topic
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -269,16 +273,13 @@ Notice how you can specify multiple servers separated by comma.
 
 Or you can specify the servers in the endpoint URI
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:send").to("nats:test?servers=localhost:4222");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -286,6 +287,8 @@ from("direct:send").to("nats:test?servers=localhost:4222");
   <to uri="nats:test?servers=localhost:4222"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -327,17 +330,14 @@ The consumer will, when routing the message is complete, send back the message a
 
 ### Producer example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:send")
   .to("nats:mytopic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -345,6 +345,8 @@ from("direct:send")
   <to uri="nats:mytopic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -357,17 +359,14 @@ from("direct:send")
 
 In case of using authorization, you can directly specify your credentials in the server URL
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:send")
   .to("nats:mytopic?servers=username:password@localhost:4222");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -375,6 +374,8 @@ from("direct:send")
   <to uri="nats:mytopic?servers=username:password@localhost:4222"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -389,17 +390,14 @@ from("direct:send")
 
 or your token
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:send")
   .to("nats:mytopic?servers=token@localhost:4222");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -407,6 +405,8 @@ from("direct:send")
   <to uri="nats:mytopic?servers=token@localhost:4222"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -421,17 +421,14 @@ from("direct:send")
 
 ### Consumer example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("nats:mytopic?maxMessages=5&queueName=myqueue")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -439,6 +436,8 @@ from("nats:mytopic?maxMessages=5&queueName=myqueue")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-oracle:name\[?options\]
+```
+debezium-oracle:name[?options]
+```
 
 ## Configuring Options
 
@@ -244,7 +246,9 @@ The Debezium Oracle Connector component supports the following options which are
 
 The Debezium Oracle Connector endpoint is configured using URI syntax:
 
+```
 debezium-oracle:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -472,12 +476,7 @@ See below for more details.
 
 Here is a basic route that you can use to listen to Debezium events from oracle connector.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("debezium-oracle:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat&databaseHostname=localhost&databaseUser=debezium&databasePassword=dbz&databaseServerName=my-app-connector&databaseHistoryFileFilename=/usr/history-file-1.dat")
@@ -489,6 +488,8 @@ from("debezium-oracle:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat&da
     .log("    with the key ${headers.CamelDebeziumKey}")
     .log("    the previous value is ${headers.CamelDebeziumBefore}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -502,6 +503,8 @@ from("debezium-oracle:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat&da
   <log message="    the previous value is ${headers.CamelDebeziumBefore}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

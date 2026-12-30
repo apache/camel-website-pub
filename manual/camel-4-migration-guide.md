@@ -311,11 +311,15 @@ When using the `method` option to refer to a specific method, and using paramete
 
 The example from above should now be as follows:
 
+```
 "bean:myBean?method=foo(com.foo.MyOrder.class, true)"
+```
 
 This also applies to Java types such as String, int, etc.:
 
+```
 "bean:myBean?method=bar(String.class, int.class)"
+```
 
 ### camel-box
 

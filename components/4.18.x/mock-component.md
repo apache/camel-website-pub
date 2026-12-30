@@ -8,7 +8,9 @@ Testing of distributed and asynchronous processing is notoriously challenging. T
 
 ## URI format
 
-mock:someName\[?options\]
+```
+mock:someName[?options]
+```
 
 Where `someName` can be any string that uniquely identifies the endpoint.
 
@@ -73,7 +75,9 @@ The Mock component supports 4 options, which are listed below.
 
 The Mock endpoint is configured using URI syntax:
 
+```
 mock:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -342,11 +346,12 @@ You can then use the `adviceWith` feature in Camel to mock all the endpoints in 
 
 Notice that the mock endpoint is given the URI `mock:<endpoint>`, for example `mock:direct:foo`. Camel logs at `INFO` level the endpoints being mocked:
 
-INFO  Adviced endpoint \[direct://foo\] with mock endpoint \[mock:direct:foo\]
+```
+INFO  Adviced endpoint [direct://foo] with mock endpoint [mock:direct:foo]
+```
 
 > **Note**
-> **Mocked endpoints are without parameters**  
-> Endpoints which are mocked will have their parameters stripped off. For example, the endpoint `log:foo?showAll=true` will be mocked to the following endpoint `mock:log:foo`. Notice the parameters have been removed.
+> **Mocked endpoints are without parameters** Endpoints which are mocked will have their parameters stripped off. For example, the endpoint `log:foo?showAll=true` will be mocked to the following endpoint `mock:log:foo`. Notice the parameters have been removed.
 
 It’s also possible to only mock certain endpoints using a pattern. For example to mock all `log` endpoints you do as shown:
 

@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-ses://from\[?options\]
+```
+aws2-ses://from[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -211,7 +213,9 @@ Enum values:
 
 The AWS Simple Email Service (SES) endpoint is configured using URI syntax:
 
+```
 aws2-ses:from
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -414,17 +418,14 @@ For more information about this you can look at [AWS credentials documentation](
 
 If you need more control over the `SesClient` instance configuration you can create your own instance and refer to it from the URI:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("aws2-ses://example@example.com?amazonSESClient=#client");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -432,6 +433,8 @@ from("direct:start")
   <to uri="aws2-ses://example@example.com?amazonSESClient=#client"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -450,12 +453,7 @@ The `#client` refers to a `SesClient` in the Registry.
 
 ### Producer Examples
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -464,6 +462,8 @@ from("direct:start")
     .setBody(constant("This is my message text."))
     .to("aws2-ses://from@example.com?accessKey=xxx&secretKey=yyy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -480,6 +480,8 @@ from("direct:start")
     <to uri="aws2-ses://from@example.com?accessKey=xxx&amp;secretKey=yyy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

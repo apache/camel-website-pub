@@ -19,19 +19,27 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-sjms:\[queue:|topic:\]destinationName\[?options\]
+```
+sjms:[queue:|topic:]destinationName[?options]
+```
 
 Where `destinationName` is a JMS queue or topic name. By default, the `destinationName` is interpreted as a queue name. For example, to connect to the queue, `FOO.BAR` use:
 
+```
 sjms:FOO.BAR
+```
 
 You can include the optional `queue:` prefix, if you prefer:
 
+```
 sjms:queue:FOO.BAR
+```
 
 To connect to a topic, you _must_ include the `topic:` prefix. For example, to connect to the topic, `Stocks.Prices`, use:
 
+```
 sjms:topic:Stocks.Prices
+```
 
 ## Configuring Options
 
@@ -105,7 +113,9 @@ The Simple JMS component supports the following options which are listed below.
 
 The Simple JMS endpoint is configured using URI syntax:
 
+```
 sjms:destinationType:destinationName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -335,18 +345,15 @@ You can specify the destination in the following headers:
 
 For example, the following route shows how you can compute a destination at run time and use it to override the destination appearing in the JMS URL:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox")
   .to("bean:computeDestination")
   .to("sjms:queue:dummy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -355,6 +362,8 @@ from("file://inbox")
   <to uri="sjms:queue:dummy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -392,17 +401,14 @@ For example, suppose you need to send messages to queues with order types, then 
 
 Example SJMS route with `toD`
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
   .toD("sjms:order-${header.orderType}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -410,6 +416,8 @@ from("direct:order")
   <toD uri="sjms:order-${header.orderType}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -430,12 +438,7 @@ You can combine consumer and producer, such as:
 
 Example transacted SJMS route with consumer and producer
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("sjms:cheese?transacted=true")
@@ -443,6 +446,8 @@ from("sjms:cheese?transacted=true")
   .to("sjms:foo?transacted=true")
   .to("bean:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -452,6 +457,8 @@ from("sjms:cheese?transacted=true")
   <to uri="bean:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-s3://bucketNameOrArn\[?options\]
+```
+aws2-s3://bucketNameOrArn[?options]
+```
 
 The bucket will be created if it doesn’t already exist.
 
@@ -347,7 +349,9 @@ Enum values:
 
 The AWS S3 Storage Service endpoint is configured using URI syntax:
 
+```
 aws2-s3://bucketNameOrArn
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -897,17 +901,14 @@ If you don’t specify an operation, explicitly the producer will do:
 
 For example, to read file `hello.txt` from bucket `helloBucket`, use the following snippet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws2-s3://helloBucket?accessKey=yourAccessKey&secretKey=yourSecretKey&prefix=hello.txt")
     .to("file:/var/downloaded");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -915,6 +916,8 @@ from("aws2-s3://helloBucket?accessKey=yourAccessKey&secretKey=yourSecretKey&pref
   <to uri="file:/var/downloaded"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -933,17 +936,14 @@ from("aws2-s3://helloBucket?accessKey=yourAccessKey&secretKey=yourSecretKey&pref
 
 If your Camel Application is running behind a firewall or if you need to have more control over the `S3Client` instance configuration, you can create your own instance and refer to it in your Camel aws2-s3 component configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws2-s3://MyBucket?amazonS3Client=#client&delay=5000&maxMessagesPerPoll=5")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -951,6 +951,8 @@ from("aws2-s3://MyBucket?amazonS3Client=#client&delay=5000&maxMessagesPerPoll=5"
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -969,18 +971,15 @@ from("aws2-s3://MyBucket?amazonS3Client=#client&delay=5000&maxMessagesPerPoll=5"
 
 To use AWS KMS to encrypt/decrypt data by using AWS infrastructure, you can use the options introduced in 2.21.x like in the following example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:tmp/test?fileName=test.txt")
     .setHeader("CamelAwsS3Key", constant("testFile"))
     .to("aws2-s3://mybucket?amazonS3Client=#client&useAwsKMS=true&awsKMSKeyId=3f0637ad-296a-3dfe-a796-e60654fb128c");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -991,6 +990,8 @@ from("file:tmp/test?fileName=test.txt")
   <to uri="aws2-s3://mybucket?amazonS3Client=#client&amp;useAwsKMS=true&amp;awsKMSKeyId=3f0637ad-296a-3dfe-a796-e60654fb128c"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

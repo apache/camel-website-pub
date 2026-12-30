@@ -15,7 +15,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-eventbridge://eventbusNameOrArn\[?options\]
+```
+aws2-eventbridge://eventbusNameOrArn[?options]
+```
 
 The path is the name or the ARN of the event bus, such as `default`.
 
@@ -79,12 +81,7 @@ Camel-AWS2-Eventbridge component provides the following operation on the produce
 -   PutRule: this operation creates a rule related to an eventbus
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:putRule")
@@ -92,6 +89,8 @@ from("direct:putRule")
     .to("aws2-eventbridge://test?operation=putRule&eventPatternFile=file:src/test/resources/eventpattern.json")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -103,6 +102,8 @@ from("direct:putRule")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -167,12 +168,7 @@ This operation will remove the target sqs-queue from the _firstrule_ rule.
 -   DeleteRule: this operation will delete a rule related to an eventbus
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -180,6 +176,8 @@ from("direct:start")
     .to("aws2-eventbridge://test?operation=deleteRule")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -191,6 +189,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -213,12 +213,7 @@ This operation will remove the _firstrule_ rule from the test eventbus.
 -   EnableRule: this operation will enable a rule related to an eventbus
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -226,6 +221,8 @@ from("direct:start")
     .to("aws2-eventbridge://test?operation=enableRule")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -237,6 +234,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -259,12 +258,7 @@ This operation will enable the _firstrule_ rule from the test eventbus.
 -   DisableRule: this operation will disable a rule related to an eventbus
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -272,6 +266,8 @@ from("direct:start")
     .to("aws2-eventbridge://test?operation=disableRule")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -283,6 +279,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -305,12 +303,7 @@ This operation will disable the _firstrule_ rule from the test eventbus.
 -   ListRules: this operation will list all the rules related to an eventbus with prefix first
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -318,6 +311,8 @@ from("direct:start")
     .to("aws2-eventbridge://test?operation=listRules")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -329,6 +324,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -351,12 +348,7 @@ This operation will list all the rules with prefix first from the test eventbus.
 -   DescribeRule: this operation will describe a specified rule related to an eventbus
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -364,6 +356,8 @@ from("direct:start")
     .to("aws2-eventbridge://test?operation=describeRule")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -375,6 +369,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -397,12 +393,7 @@ This operation will describe the _firstrule_ rule from the test eventbus.
 -   ListTargetsByRule: this operation will return a list of targets associated with a rule
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -410,6 +401,8 @@ from("direct:start")
     .to("aws2-eventbridge://test?operation=listTargetsByRule")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -421,6 +414,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -443,12 +438,7 @@ This operation will return a list of targets associated with the _firstrule_ rul
 -   ListRuleNamesByTarget: this operation will return a list of rules associated with a target
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -456,6 +446,8 @@ from("direct:start")
     .to("aws2-eventbridge://test?operation=listRuleNamesByTarget")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -467,6 +459,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -489,12 +483,7 @@ This operation will return a list of rules associated with a target.
 -   PutEvent: this operation will send an event to the event bus, with the message body as the detail of the event, which must be a JSON object as text
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -505,6 +494,8 @@ from("direct:start")
     .to("aws2-eventbridge://test?operation=putEvent")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -525,6 +516,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -608,18 +601,15 @@ Standard `ScheduledPollConsumer` options (`delay`, `initialDelay`, `greedy`, etc
 
 ### Consumer Example — Auto-Created Queue
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws2-eventbridge://default?ruleName=my-rule&delay=5000")
     .log("Received EventBridge event: ${body}")
     .to("direct:process");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -628,6 +618,8 @@ from("aws2-eventbridge://default?ruleName=my-rule&delay=5000")
     <to uri="direct:process"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -647,18 +639,15 @@ The consumer auto-creates an SQS queue, wires it to the `my-rule` EventBridge ru
 
 ### Consumer Example — User-Provided Queue
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws2-eventbridge://default?ruleName=my-rule&autoCreateQueue=false&queueUrl=https://sqs.us-east-1.amazonaws.com/123456789012/my-queue")
     .log("Received: ${body}")
     .to("direct:process");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -667,6 +656,8 @@ from("aws2-eventbridge://default?ruleName=my-rule&autoCreateQueue=false&queueUrl
   <to uri="direct:process"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -687,12 +678,7 @@ Use this when you manage the SQS queue and its policy yourself.
 
 ### Consumer Example — Combined Producer and Consumer
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // First create the rule
@@ -705,6 +691,8 @@ from("aws2-eventbridge://default?ruleName=my-rule&delay=2000")
     .log("Event: ${body}")
     .to("mock:events");
 ```
+
+**XML**
 
 ```xml
 <!-- First create the rule -->
@@ -723,6 +711,8 @@ from("aws2-eventbridge://default?ruleName=my-rule&delay=2000")
   <to uri="mock:events"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 # First create the rule
@@ -792,7 +782,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Eventbridge endpoint is configured using URI syntax:
 
+```
 aws2-eventbridge://eventbusNameOrArn
+```
 
 With the following _path_ and _query_ parameters:
 

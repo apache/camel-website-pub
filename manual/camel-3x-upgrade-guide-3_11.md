@@ -24,11 +24,15 @@ The default pattern for discovering Camel routes et all from the classpath has c
 
 The option `routesIncludePattern` is changed from:
 
-classpath:camel/\*.xml,classpath:camel-template/\*.xml,classpath:camel-rest/\*.xml\`
+```
+classpath:camel/*.xml,classpath:camel-template/*.xml,classpath:camel-rest/*.xml`
+```
 
 to:
 
-classpath:camel/\*,classpath:camel-template/\*,classpath:camel-rest/\*
+```
+classpath:camel/*,classpath:camel-template/*,classpath:camel-rest/*
+```
 
 This is from the `camel-main` module which is for running Camel standalone, but also reused for Camel on Spring Boot, or Camel on Quarkus.
 

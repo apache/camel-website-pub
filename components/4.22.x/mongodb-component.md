@@ -28,8 +28,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI formats
 
-mongodb:connectionBean?database=databaseName&collection=collectionName&operation=operationName\[&moreOptions...\]
-mongodb:dummy?hosts=hostnames&database=databaseName&collection=collectionName&operation=operationName\[&moreOptions...\]
+```
+mongodb:connectionBean?database=databaseName&collection=collectionName&operation=operationName[&moreOptions...]
+mongodb:dummy?hosts=hostnames&database=databaseName&collection=collectionName&operation=operationName[&moreOptions...]
+```
 
 ## Configuring Options
 
@@ -93,7 +95,9 @@ The MongoDB component supports the following options which are listed below.
 
 The MongoDB endpoint is configured using URI syntax:
 
+```
 mongodb:connectionBean
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -406,18 +410,15 @@ xsi:schemaLocation="http://www.springframework.org/schema/context
 
 This operation retrieves only one element from the collection whose \_id field matches the content of the IN message body. The incoming object can be anything that has an equivalent to a `Bson` type. See [http://bsonspec.org/spec.html](http://bsonspec.org/spec.html) and [http://www.mongodb.org/display/DOCS/Java+Types](http://www.mongodb.org/display/DOCS/Java+Types).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:findById")
     .to("mongodb:myDb?database=flights&collection=tickets&operation=findById")
     .to("mock:resultFindById");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -426,6 +427,8 @@ from("direct:findById")
   <to uri="mock:resultFindById"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -444,12 +447,7 @@ from("direct:findById")
 
 Please note that the default \_id is treated by Mongo as and `ObjectId` type, so you may need to convert it properly.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:findById")
@@ -457,6 +455,8 @@ from("direct:findById")
     .to("mongodb:myDb?database=flights&collection=tickets&operation=findById")
     .to("mock:resultFindById");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -466,6 +466,8 @@ from("direct:findById")
   <to uri="mock:resultFindById"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -497,18 +499,15 @@ Create query selectors using the `Filters` provided by the MongoDB Driver.
 
 ###### Example without a query selector (returns the first document in a collection)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:findOneByQuery")
     .to("mongodb:myDb?database=flights&collection=tickets&operation=findOneByQuery")
     .to("mock:resultFindOneByQuery");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -517,6 +516,8 @@ from("direct:findOneByQuery")
   <to uri="mock:resultFindOneByQuery"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -555,18 +556,15 @@ The `findAll` operation returns all documents matching a query, or none at all, 
 
 ###### Example without a query selector (returns all documents in a collection)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:findAll")
     .to("mongodb:myDb?database=flights&collection=tickets&operation=findAll")
     .to("mock:resultFindAll");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -575,6 +573,8 @@ from("direct:findAll")
   <to uri="mock:resultFindAll"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -624,17 +624,14 @@ from("direct:findAll")
 Returns the total number of objects in a collection, returning a Long as the OUT message body.  
 The following example will count the number of records in the "dynamicCollectionName" collection. Notice how dynamicity is enabled, and as a result, the operation will not run against the "notableScientists" collection, but against the "dynamicCollectionName" collection.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:count")
     .to("mongodb:myDb?database=tickets&collection=flights&operation=count&dynamicity=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -642,6 +639,8 @@ from("direct:count")
   <to uri="mongodb:myDb?database=tickets&amp;collection=flights&amp;operation=count&amp;dynamicity=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -723,17 +722,14 @@ from("direct:someTriggeringEvent")
 
 Insert a new object into the MongoDB collection, taken from the IN message body. Type conversion is attempted to turn it into `Document` or a `List`. Two modes are supported: single insert and multiple insert. For multiple insert, the endpoint will expect a List, Array or Collections of objects of any type, as long as they are - or can be converted to - `Document`. Example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:insert")
     .to("mongodb:myDb?database=flights&collection=tickets&operation=insert");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -741,6 +737,8 @@ from("direct:insert")
   <to uri="mongodb:myDb?database=flights&amp;collection=tickets&amp;operation=insert"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -780,17 +778,14 @@ If the document to be saved does not contain the `_id` attribute, the operation 
 
 For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:insert")
     .to("mongodb:myDb?database=flights&collection=tickets&operation=save");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -798,6 +793,8 @@ from("direct:insert")
   <to uri="mongodb:myDb?database=flights&amp;collection=tickets&amp;operation=save"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -962,7 +959,8 @@ Note that calling `.split(body())` is enough to send the entries down the route 
 Equivalent of running the `db.stats()` command in the MongoDB shell, which displays useful statistic figures about the database.  
 For example:
 
-\> db.stats();
+```
+> db.stats();
 {
     "db" : "test",
     "collections" : 7,
@@ -977,6 +975,7 @@ For example:
     "nsSizeMB" : 16,
     "ok" : 1
 }
+```
 
 Usage example:
 
@@ -995,7 +994,8 @@ The operation will return a data structure similar to the one displayed in the s
 Equivalent of running the `db.collection.stats()` command in the MongoDB shell, which displays useful statistic figures about the collection.  
 For example:
 
-\> db.camelTest.stats();
+```
+> db.camelTest.stats();
 {
     "ns" : "test.camelTest",
     "count" : 100,
@@ -1009,10 +1009,11 @@ For example:
     "flags" : 1,
     "totalIndexSize" : 8176,
     "indexSizes" : {
-        "\_id\_" : 8176
+        "_id_" : 8176
     },
     "ok" : 1
 }
+```
 
 Usage example:
 
@@ -1085,12 +1086,7 @@ The consumer will remember the last value of this field, and whenever the cursor
 
 An example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mongodb:myDb?database=flights&collection=cancellations&tailTrackIncreasingField=departureTime")
@@ -1099,12 +1095,16 @@ from("mongodb:myDb?database=flights&collection=cancellations&tailTrackIncreasing
     .to("mock:test");
 ```
 
+**XML**
+
 ```xml
 <route id="tailableCursorConsumer1" autoStartup="false">
   <from uri="mongodb:myDb?database=flights&amp;collection=cancellations&amp;tailTrackIncreasingField=departureTime"/>
   <to uri="mock:test"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1144,12 +1144,7 @@ Additionally, you can set the `tailTrackDb`, `tailTrackCollection` and `tailTrac
 
 For example, the following route will consume from the "flights.cancellations" capped collection, using "departureTime" as the increasing field, with a default regeneration cursor delay of 1000ms, with persistent tail tracking turned on, and persisting under the "cancellationsTracker" id on the "flights.camelTailTracking", storing the last processed value under the "lastTrackingValue" field (`camelTailTracking` and `lastTrackingValue` are defaults).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mongodb:myDb?database=flights&collection=cancellations&tailTrackIncreasingField=departureTime&persistentTailTracking=true" +
@@ -1159,12 +1154,16 @@ from("mongodb:myDb?database=flights&collection=cancellations&tailTrackIncreasing
     .to("mock:test");
 ```
 
+**XML**
+
 ```xml
 <route id="tailableCursorConsumer2" autoStartup="false">
   <from uri="mongodb:myDb?database=flights&amp;collection=cancellations&amp;tailTrackIncreasingField=departureTime&amp;persistentTailTracking=true&amp;persistentId=cancellationsTracker"/>
   <to uri="mock:test"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1185,12 +1184,7 @@ from("mongodb:myDb?database=flights&collection=cancellations&tailTrackIncreasing
 
 Below is another example identical to the one above, but where the persistent tail tracking runtime information will be stored under the "trackers.camelTrackers" collection, in the "lastProcessedDepartureTime" field:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mongodb:myDb?database=flights&collection=cancellations&tailTrackIncreasingField=departureTime&persistentTailTracking=true" +
@@ -1201,12 +1195,16 @@ from("mongodb:myDb?database=flights&collection=cancellations&tailTrackIncreasing
     .to("mock:test");
 ```
 
+**XML**
+
 ```xml
 <route id="tailableCursorConsumer3" autoStartup="false">
   <from uri="mongodb:myDb?database=flights&amp;collection=cancellations&amp;tailTrackIncreasingField=departureTime&amp;persistentTailTracking=true&amp;persistentId=cancellationsTracker&amp;tailTrackDb=trackers&amp;tailTrackCollection=camelTrackers&amp;tailTrackField=lastProcessedDepartureTime"/>
   <to uri="mock:test"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1234,17 +1232,14 @@ Change Streams allow applications to access real-time data changes without the c
 
 To configure Change Streams Consumer you need to specify `consumerType`, `database`, `collection` and optional JSON property `streamFilter` to filter events. That JSON property is standard MongoDB `$match` aggregation. It could be easily specified using the DSL configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mongodb:myDb?consumerType=changeStreams&database=flights&collection=tickets&streamFilter={ '$match':{'$or':[{'fullDocument.stringValue': 'specificValue'}]} }")
     .to("mock:test");
 ```
+
+**XML**
 
 ```xml
 <route id="filterConsumer">
@@ -1252,6 +1247,8 @@ from("mongodb:myDb?consumerType=changeStreams&database=flights&collection=ticket
   <to uri="mock:test"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1336,18 +1333,15 @@ The following route defined in Spring XML executes the operation [getDbStats](#_
 
 **Get DB stats for specified collection**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("mongodb:mongoBean?database=${mongodb.database}&collection=${mongodb.collection}&operation=getDbStats")
     .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1357,6 +1351,8 @@ from("direct:start")
   <to uri="direct:result" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

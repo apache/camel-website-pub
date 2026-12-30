@@ -20,7 +20,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-wasm://functionName?\[options\]
+```
+wasm://functionName?[options]
+```
 
 ## Configuring Options
 
@@ -81,7 +83,9 @@ The Wasm component supports the following options which are listed below.
 
 The Wasm endpoint is configured using URI syntax:
 
+```
 wasm:functionName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -223,17 +227,14 @@ pub extern fn process(ptr: u32, len: u32) -> u64 {
 
 Supposing we have compiled a Wasm module containing the function above, then it can be called in a Camel Route by its name and module resource location:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .to("wasm:process?module=classpath://functions.wasm");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -241,6 +242,8 @@ from("direct:in")
   <to uri="wasm:process?module=classpath://functions.wasm"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

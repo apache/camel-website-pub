@@ -23,7 +23,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jetty:http://hostname\[:port\]\[/resourceUri\]\[?options\]
+```
+jetty:http://hostname[:port][/resourceUri][?options]
+```
 
 ## Configuring Options
 
@@ -120,7 +122,9 @@ The Jetty component supports 38 options, which are listed below.
 
 The Jetty endpoint is configured using URI syntax:
 
+```
 jetty:httpUri
+```
 
 With the following _path_ and _query_ parameters:
 

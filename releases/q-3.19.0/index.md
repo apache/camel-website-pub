@@ -18,9 +18,11 @@ This version supports Java 17 and 21.
 
 Release is tagged with `3.19.0` in the Git, to fetch it use:
 
+```
 git clone https://github.com/apache/camel-quarkus.git
 cd camel-quarkus
 git checkout 3.19.0
+```
 
 ## Resolved issues
 

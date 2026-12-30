@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-influxdb2://connectionBean?\[options\]
+```
+influxdb2://connectionBean?[options]
+```
 
 The producer allows sending messages to an InfluxDB configured in the registry, using the native java driver.
 
@@ -85,7 +87,9 @@ The InfluxDB2 component supports the following options which are listed below.
 
 The InfluxDB2 endpoint is configured using URI syntax:
 
+```
 influxdb2:connectionBean
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -176,17 +180,14 @@ Enum values:
 
 Below is an example route that stores a point into the db (taking the db name from the URI) specific key:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
         .to("influxdb2://connectionBean?org=myOrg&bucket=myBucket");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -194,6 +195,8 @@ from("direct:start")
   <to uri="influxdb2://connectionBean?org=myOrg&amp;bucket=myBucket"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -8,7 +8,9 @@ The JCache component enables you to perform caching operations using JSR107/JCac
 
 ## URI Format
 
-jcache:cacheName\[?options\]
+```
+jcache:cacheName[?options]
+```
 
 ## Usage
 
@@ -18,18 +20,15 @@ The producer performs one cache operation per message: the `action` option sets 
 
 Storing a value under a key:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:put")
     .setHeader(JCacheConstants.KEY, constant("123"))
     .to("jcache:orders?action=PUT");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -40,6 +39,8 @@ from("direct:put")
     <to uri="jcache:orders?action=PUT"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -57,12 +58,7 @@ from("direct:put")
 
 Reading a value back, the operation chosen by the header:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:get")
@@ -71,6 +67,8 @@ from("direct:get")
     .to("jcache:orders")
     .log("Order 123 is ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -85,6 +83,8 @@ from("direct:get")
     <log message="Order 123 is ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -111,17 +111,14 @@ from("direct:get")
 
 The consumer receives the events of the cache: the `CamelJCacheEventType` header is `CREATED`, `UPDATED`, `REMOVED` or `EXPIRED`, `CamelJCacheKey` is the key, the body is the value, and with `oldValueRequired=true` the `CamelJCacheOldValue` header is the previous value. The `filteredEvents` option names the events to leave out:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jcache:orders?filteredEvents=EXPIRED")
     .log("Order ${header.CamelJCacheKey} was ${header.CamelJCacheEventType}: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -129,6 +126,8 @@ from("jcache:orders?filteredEvents=EXPIRED")
     <log message="Order ${header.CamelJCacheKey} was ${header.CamelJCacheEventType}: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -277,12 +276,7 @@ The `JCachePolicy` can be configured with an `Expression` that can per `Exchange
 
 In Camel XML DSL, we need a named reference to the JCachePolicy instance (registered in CamelContext or simply in Spring). We have to wrap the route between `<policy>…​</policy>` tags after `<from>`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:get-order")
@@ -290,6 +284,8 @@ from("direct:get-order")
         .setBody().method("orderService", "findOrderById(${body})")
     .end();
 ```
+
+**XML**
 
 ```xml
 <camelContext xmlns="http://camel.apache.org/schema/spring">
@@ -303,6 +299,8 @@ from("direct:get-order")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -320,12 +318,7 @@ from("direct:get-order")
 
 See this example when only a part of the route is wrapped:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:get-order")
@@ -336,6 +329,8 @@ from("direct:get-order")
     .end()
     .log("End - This is always called. body:${body}");
 ```
+
+**XML**
 
 ```xml
 <camelContext xmlns="http://camel.apache.org/schema/spring">
@@ -352,6 +347,8 @@ from("direct:get-order")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -426,7 +423,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The JCache endpoint is configured using URI syntax:
 
+```
 jcache:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

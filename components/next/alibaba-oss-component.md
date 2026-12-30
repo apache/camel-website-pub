@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI Format
 
-alibaba-oss:bucketName\[?options\]
+```
+alibaba-oss:bucketName[?options]
+```
 
 The `operation` query parameter selects the OSS operation to perform (for example `putObject`, `getObject`, `listObjects`).
 
@@ -113,10 +115,7 @@ When the exchange is done, the component aborts the stream before it closes it. 
 
 ### Put an object
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -124,6 +123,8 @@ from("direct:start")
   .setHeader("CamelAlibabaOssObjectName", constant("hello.txt"))
   .to("alibaba-oss:my-bucket?operation=putObject&region=cn-hangzhou&accessKey=xxx&secretKey=yyy");
 ```
+
+**YAML**
 
 In YAML, the object name is the `objectName` option, which the producer uses when the header is not set:
 
@@ -150,15 +151,14 @@ In YAML, the object name is the `objectName` option, which the producer uses whe
 
 ### Consume objects from a bucket
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("alibaba-oss:my-bucket?region=cn-hangzhou&accessKey=xxx&secretKey=yyy&deleteAfterRead=true")
   .to("log:output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -178,16 +178,15 @@ from("alibaba-oss:my-bucket?region=cn-hangzhou&accessKey=xxx&secretKey=yyy&delet
 
 With `includeBody=false` and stream caching disabled for the route, the file producer writes the stream of each object to a file named after its key, without reading the object into memory:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("alibaba-oss:my-bucket?region=cn-hangzhou&accessKey=xxx&secretKey=yyy&includeBody=false")
   .streamCache(false)
   .to("file:/data/objects");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -208,10 +207,7 @@ from("alibaba-oss:my-bucket?region=cn-hangzhou&accessKey=xxx&secretKey=yyy&inclu
 
 With `includeBody=false` and stream caching disabled for the route, `getObject` gives the stream of the object, and the file producer writes it to a file named after its key, without reading the object into memory:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:download")
@@ -219,6 +215,8 @@ from("direct:download")
   .to("alibaba-oss:my-bucket?operation=getObject&objectName=backup.zip&region=cn-hangzhou&accessKey=xxx&secretKey=yyy&includeBody=false")
   .to("file:/data/objects");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -249,7 +247,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Alibaba Object Storage Service (OSS) endpoint is configured using URI syntax:
 
+```
 alibaba-oss:bucketName
+```
 
 With the following _path_ and _query_ parameters:
 

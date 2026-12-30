@@ -6,12 +6,7 @@
 
 If you want to define custom error messages to be sent back to the client with an HTTP error code (e.g., such as 400, 404 etc.) then you set a header with the key `Exchange.HTTP_RESPONSE_CODE` to the error code (must be 300+) such as 404. And then the message body with any reply message, and optionally set the content-type header as well. There is a little example shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 restConfiguration().component("netty-http").host("localhost").port(9091).bindingMode(RestBindingMode.json);
@@ -27,6 +22,8 @@ from("direct:users-lives")
         .otherwise()
             .bean("userService", "livesWhere");
 ```
+
+**XML**
 
 ```xml
 <restConfiguration component="netty-http" host="localhost" port="9091" bindingMode="json"/>
@@ -50,6 +47,8 @@ from("direct:users-lives")
     </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -108,12 +107,7 @@ You can return a custom message as-is (see previous section). So we can leverage
 
 For example, to return an HTTP error code 400 with a hardcoded message, we can do as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(JsonParseException.class)
@@ -122,6 +116,8 @@ onException(JsonParseException.class)
     .setHeader(Exchange.CONTENT_TYPE, constant("text/plain"))
     .setBody().constant("Invalid json data");
 ```
+
+**XML**
 
 ```xml
 <routeConfiguration>
@@ -142,6 +138,8 @@ onException(JsonParseException.class)
     </onException>
 </routeConfiguration>
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -171,12 +169,7 @@ onException(JsonParseException.class)
 
 You can specify default values for parameters in the rest-dsl, such as the verbose parameter below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 rest("/customers/")
@@ -186,6 +179,8 @@ rest("/customers/")
         .to("direct:customerOrders")
     .post("/neworder").to("direct:customerNewOrder");
 ```
+
+**XML**
 
 ```xml
 <rest path="/customers/">
@@ -201,6 +196,8 @@ rest("/customers/")
     </post>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -225,12 +222,7 @@ rest("/customers/")
 
 The default value is automatic set as header on the incoming Camel `Message`. So if the call to `/customers/id/orders` do not include a query parameter with key `verbose` then Camel will now include a header with key `verbose` and the value `false` because it was declared as the default value. This applies to query and header parameters.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 rest("/customers/")
@@ -240,6 +232,8 @@ rest("/customers/")
         .to("direct:customerOrders")
     .post("/neworder").to("direct:customerNewOrder");
 ```
+
+**XML**
 
 ```xml
 <rest path="/customers/">
@@ -256,6 +250,8 @@ rest("/customers/")
     </post>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -297,21 +293,20 @@ If the validation fails, then Rest DSL will return a response with an HTTP error
 
 The validation is by default turned off (to be backwards compatible). It can be turned on via `clientRequestValidation` as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 restConfiguration().component("jetty").host("localhost")
     .clientRequestValidation(true);
 ```
 
+**XML**
+
 ```xml
 <restConfiguration component="jetty" host="localhost" clientRequestValidation="true"/>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -324,12 +319,7 @@ The client request validation does not reject a request without a `Content-Type`
 
 To require a message body, add a parameter of type `body` with `required` set to `true`. A request without a body, or with an empty body, then gets HTTP status 400 with the text `The request body is missing.`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 rest("/users/")
@@ -337,6 +327,8 @@ rest("/users/")
         .param().name("body").type(RestParamType.body).required(true).endParam()
         .to("direct:update");
 ```
+
+**XML**
 
 ```xml
 <rest path="/users/">
@@ -346,6 +338,8 @@ rest("/users/")
     </post>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -383,14 +377,7 @@ Also, the `camel-openapi-validator` can be added to the classpath to have a more
 
 A request that Rest DSL refuses itself is answered before a route runs, so `onException` in a route does not see it. To answer in the error format of your API, set `clientError` on the rest configuration: the body of the answer for a HTTP status code, as a template in the [Simple](../components/4.22.x/languages/simple-language.md) language. A template for `default` is used for every status code without a template of its own, and without a template Camel gives its default answer.
 
--   Java
-    
--   XML
-    
--   YAML
-    
--   Properties
-    
+**Java**
 
 ```java
 restConfiguration()
@@ -405,6 +392,8 @@ restConfiguration()
     .clientError("default", "resource:classpath:errors/default.json");
 ```
 
+**XML**
+
 ```xml
 <restConfiguration clientRequestValidation="true">
     <clientError status="400"><![CDATA[
@@ -417,6 +406,8 @@ restConfiguration()
     <clientError status="default">resource:classpath:errors/default.json</clientError>
 </restConfiguration>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -432,6 +423,8 @@ restConfiguration()
       - status: "default"
         body: "resource:classpath:errors/default.json"
 ```
+
+**Properties**
 
 ```properties
 camel.rest.client-request-validation = true

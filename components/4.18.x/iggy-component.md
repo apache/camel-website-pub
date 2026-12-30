@@ -37,7 +37,9 @@ The Iggy client library requires Netty 4.2.x or later. If your application uses 
 
 ## URI format
 
-iggy:topic\[?options\]
+```
+iggy:topic[?options]
+```
 
 ## Configuring Options
 
@@ -169,7 +171,9 @@ Enum values:
 
 The Iggy endpoint is configured using URI syntax:
 
+```
 iggy:topicName
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -8,7 +8,9 @@ The Browse component provides a simple BrowsableEndpoint which can be useful for
 
 ## URI format
 
-browse:someId\[?options\]
+```
+browse:someId[?options]
+```
 
 Where _someId_ can be any string to uniquely identify the endpoint.
 
@@ -73,7 +75,9 @@ The Browse component supports 4 options, which are listed below.
 
 The Browse endpoint is configured using URI syntax:
 
+```
 browse:name
+```
 
 With the following _path_ and _query_ parameters:
 

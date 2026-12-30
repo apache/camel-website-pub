@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-mvel:templateName\[?options\]
+```
+mvel:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (e.g.: `file://folder/myfile.mvel`).
 
@@ -85,7 +87,9 @@ The MVEL component supports 5 options, which are listed below.
 
 The MVEL endpoint is configured using URI syntax:
 
+```
 mvel:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

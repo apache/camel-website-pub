@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-reactive-streams://stream?\[options\]
+```
+reactive-streams://stream?[options]
+```
 
 Where **stream** is a logical stream name used to bind Camel routes to the external stream processing systems.
 
@@ -111,7 +113,9 @@ Enum values:
 
 The Reactive Streams endpoint is configured using URI syntax:
 
+```
 reactive-streams:stream
+```
 
 With the following _path_ and _query_ parameters:
 

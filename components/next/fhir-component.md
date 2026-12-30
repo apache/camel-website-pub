@@ -20,7 +20,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The FHIR Component uses the following URI format:
 
-fhir://endpoint-prefix/endpoint?\[options\]
+```
+fhir://endpoint-prefix/endpoint?[options]
+```
 
 Endpoint prefix can be one of:
 
@@ -119,7 +121,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The FHIR endpoint is configured using URI syntax:
 
+```
 fhir:apiName/methodName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -472,7 +476,9 @@ Enum values:
 
 The FHIR endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
+```
 fhir:apiName/methodName
+```
 
 There are 13 API names as listed in the table below:
 

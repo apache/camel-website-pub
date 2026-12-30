@@ -8,7 +8,9 @@ The PGVector Component provides support for interacting with [pgvector](https://
 
 ## URI format
 
-pgvector:collection\[?options\]
+```
+pgvector:collection[?options]
+```
 
 Where **collection** represents the table name used to store vectors in the PostgreSQL database.
 
@@ -62,10 +64,7 @@ The `CamelPgVectorFilter` header value is appended directly as a SQL WHERE claus
 
 The component works directly with the [OpenAI](openai-component.md) component for embedding generation. The OpenAI embeddings endpoint returns a `List<Float>`, which is exactly the body format expected by the pgvector UPSERT and SIMILARITY\_SEARCH actions.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Index a document
@@ -83,6 +82,8 @@ from("direct:search")
     .setHeader(PgVectorHeaders.QUERY_TOP_K).constant(5)
     .to("pgvector:documents");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -136,10 +137,7 @@ This component provides data type transformers for [LangChain4j Embeddings](lang
 -   `pgvector:rag` - Transforms similarity search results into a `List<String>` for RAG pipelines
     
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Store embeddings
@@ -157,6 +155,8 @@ from("direct:search")
     .to("pgvector:myCollection")
     .transformDataType(new DataType("pgvector:rag"));
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -269,7 +269,9 @@ Enum values:
 
 The PGVector endpoint is configured using URI syntax:
 
+```
 pgvector:collection
+```
 
 With the following _path_ and _query_ parameters:
 

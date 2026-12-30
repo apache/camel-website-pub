@@ -33,18 +33,15 @@ The following example shows how to take a request from the direct:a endpoint the
 > **Important**
 > When using new-line (`\n`) as tokenizer, then XML and YAML DSL must use the `token` option\\ as done in the following example.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .split(body().tokenize("\n"))
         .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -55,6 +52,8 @@ from("direct:a")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

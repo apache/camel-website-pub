@@ -12,7 +12,9 @@ You must have access to a CyberArk Conjur instance and have the necessary creden
 
 ## URI Format
 
-cyberark-vault:label\[?options\]
+```
+cyberark-vault:label[?options]
+```
 
 Where `label` is a logical name for the endpoint.
 
@@ -116,7 +118,9 @@ Enum values:
 
 The CyberArk Vault endpoint is configured using URI syntax:
 
+```
 cyberark-vault:label
+```
 
 With the following _path_ and _query_ parameters:
 

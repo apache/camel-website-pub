@@ -21,23 +21,22 @@ To use the HF component, Maven users will need to add the following dependency t
 
 ## URI format
 
+```
 huggingface:task?modelId=model
+```
 
 Where _model_ is the model name hosted on Hugging Face and _task_ is one of the supported HF task listed below. For example, to use the [Qwen2.5-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct) model with the _chat_ task:
 
 Object detection
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start-chat")
     .to("huggingface:chat?modelId=Qwen/Qwen2.5-3B-Instruct");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -45,6 +44,8 @@ from("direct:start-chat")
   <to uri="huggingface:chat?modelId=Qwen/Qwen2.5-3B-Instruct"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -156,7 +157,9 @@ The Hugging Face component supports the following options which are listed below
 
 The Hugging Face endpoint is configured using URI syntax:
 
+```
 huggingface:task
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -241,17 +244,14 @@ camel.oauth.hf.client-secret=my-secret
 camel.oauth.hf.token-endpoint=https://idp.example.com/token
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("huggingface:chat?modelId=mistralai/Mistral-7B-Instruct-v0.2&oauthProfile=hf");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -259,6 +259,8 @@ from("direct:chat")
   <to uri="huggingface:chat?modelId=mistralai/Mistral-7B-Instruct-v0.2&amp;oauthProfile=hf"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -276,18 +278,15 @@ from("direct:chat")
 
 Classify sentiment of text:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("huggingface:text-classification?modelId=modelId=cardiffnlp/twitter-roberta-base-sentiment-latest&topK=2")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -296,6 +295,8 @@ from("direct:start")
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -320,18 +321,15 @@ Chat Example
 
 Simple chat route with automatic history:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start-chat")
     .to("huggingface:chat?modelId=mistralai/Mistral-7B-Instruct-v0.2&systemPrompt=You are a helpful assistant&maxTokens=100&temperature=0.7")
     .to("log:response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -340,6 +338,8 @@ from("direct:start-chat")
   <to uri="log:response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -378,18 +378,15 @@ public TranslationPredictor myCustomPredictor() {
 
 Route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start-custom")
     .to("huggingface:custom?modelId=Helsinki-NLP/opus-mt-en-fr&predictorBean=myCustomPredictor")
     .to("log:translated");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -398,6 +395,8 @@ from("direct:start-custom")
   <to uri="log:translated"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

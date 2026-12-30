@@ -40,7 +40,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
- disruptor:someId\[?options\]
+```
+ disruptor:someId[?options]
+```
 
 Where _someId_ can be any string that uniquely identifies the endpoint within the current CamelContext.
 
@@ -64,17 +66,14 @@ The wait strategy effects the type of waiting performed by the consumer threads 
 
 The Disruptor component supports using [Request/Reply](eips/requestReply-eip.md), where the caller will wait for the Async route to complete. For instance:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mina:tcp://0.0.0.0:9876?textline=true&sync=true").to("disruptor:input");
 from("disruptor:input").to("bean:processInput").to("bean:createResponse");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -87,6 +86,8 @@ from("disruptor:input").to("bean:processInput").to("bean:createResponse");
   <to uri="bean:createResponse"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -222,7 +223,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Disruptor endpoint is configured using URI syntax:
 
+```
 disruptor:name
+```
 
 With the following _path_ and _query_ parameters:
 

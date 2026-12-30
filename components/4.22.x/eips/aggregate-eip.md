@@ -340,12 +340,7 @@ The `org.apache.camel.processor.aggregate.AggregateController` allows you to con
 
 The aggregator provides a default implementation if no custom one has been configured, which can be accessed using `getAggregateController()` method. Though it may be easier to configure a controller in the route using `aggregateController` as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 private AggregateController controller = new DefaultAggregateController();
@@ -356,6 +351,8 @@ from("direct:start")
       .aggregateController(controller)
       .to("mock:aggregated");
 ```
+
+**XML**
 
 ```xml
 <bean id="myController" class="org.apache.camel.processor.aggregate.DefaultAggregateController"/>
@@ -373,6 +370,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -484,12 +483,7 @@ public class MyBodyAppender {
 
 And then in the Camel route we create an instance of our bean, and then refer to the bean in the route using `bean` method from `org.apache.camel.builder.AggregationStrategies` as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 private MyBodyAppender appender = new MyBodyAppender();
@@ -501,6 +495,8 @@ public void configure() throws Exception {
             .to("mock:result");
 }
 ```
+
+**XML**
 
 ```xml
 <bean id="myAppender" class="com.foo.MyBodyAppender"/>
@@ -517,6 +513,8 @@ public void configure() throws Exception {
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -577,10 +575,7 @@ public class MyBodyAppender {
 
 When using XML or YAML DSL, you can also specify the bean class directly in `aggregationStrategy` using the `#class:` syntax as shown:
 
--   XML
-    
--   YAML
-    
+**XML**
 
 ```xml
 <route>
@@ -593,6 +588,8 @@ When using XML or YAML DSL, you can also specify the bean class directly in `agg
     </aggregate>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -651,10 +648,7 @@ So if we need to do special merge logic, we would need to set `setAllowNullNewEx
 
 In XML and YAML DSL you would configure the `strategyMethodAllowNull` option and set it to `true` as shown below:
 
--   XML
-    
--   YAML
-    
+**XML**
 
 ```xml
 <camelContext xmlns="http://camel.apache.org/schema/spring">
@@ -672,6 +666,8 @@ In XML and YAML DSL you would configure the `strategyMethodAllowNull` option and
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:

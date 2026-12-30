@@ -17,7 +17,9 @@ The Neo4j component provides support for Neo4j graph database.
 
 ## URI format
 
-neo4j:name\[?options\]
+```
+neo4j:name[?options]
+```
 
 Where **name** is the database name.
 
@@ -111,7 +113,9 @@ Enum values:
 
 The Neo4j endpoint is configured using URI syntax:
 
+```
 neo4j:name
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -22,7 +22,9 @@ Embeddings are numerical vector representations of text that capture semantic re
 
 ## URI format
 
-spring-ai-embeddings:embeddingId\[?options\]
+```
+spring-ai-embeddings:embeddingId[?options]
+```
 
 Where **embeddingId** can be any string to uniquely identify the endpoint
 
@@ -87,7 +89,9 @@ The Spring AI Embeddings component supports 4 options, which are listed below.
 
 The Spring AI Embeddings endpoint is configured using URI syntax:
 
+```
 spring-ai-embeddings:embeddingId
+```
 
 With the following _path_ and _query_ parameters:
 

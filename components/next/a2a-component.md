@@ -45,7 +45,9 @@ Consumer routes also need an HTTP server component at runtime. For example, add 
 
 ## URI Format
 
-a2a:agentCardSource\[?options\]
+```
+a2a:agentCardSource[?options]
+```
 
 How **agentCardSource** determines where the agent card is loaded from:
 
@@ -227,17 +229,19 @@ The producer selects the first security requirement for which it can supply ever
 
 A2A tasks follow this state machine:
 
+```
                     +--> COMPLETED
                     |
 SUBMITTED --> WORKING +--> FAILED
                     |
                     +--> CANCELED
                     |
-                    +--> INPUT\_REQUIRED --> WORKING (resumed)
+                    +--> INPUT_REQUIRED --> WORKING (resumed)
                     |
-                    +--> AUTH\_REQUIRED --> WORKING (after re-auth)
+                    +--> AUTH_REQUIRED --> WORKING (after re-auth)
                     |
                     +--> REJECTED
+```
 
 All valid task states (wire values use the A2A v1.0 proto names shown below; the `$\{a2a:emit()}` function uses the short Java enum names — e.g., `INPUT_REQUIRED`, not `TASK_STATE_INPUT_REQUIRED`):
 
@@ -544,7 +548,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The A2A endpoint is configured using URI syntax:
 
+```
 a2a:agentCardSource
+```
 
 With the following _path_ and _query_ parameters:
 

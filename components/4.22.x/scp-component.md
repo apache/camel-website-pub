@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-scp://host\[:port\]/destination\[?options\]
+```
+scp://host[:port]/destination[?options]
+```
 
 The file name can be specified either in the <path> part of the URI or as a "CamelFileName" header on the message (`Exchange.FILE_NAME` if used in code).
 
@@ -87,7 +89,9 @@ The SCP component supports the following options which are listed below.
 
 The SCP endpoint is configured using URI syntax:
 
+```
 scp:host:port/directoryName
+```
 
 With the following _path_ and _query_ parameters:
 

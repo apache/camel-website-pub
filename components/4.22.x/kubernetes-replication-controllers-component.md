@@ -67,7 +67,9 @@ The Kubernetes Replication Controller component supports the following options w
 
 The Kubernetes Replication Controller endpoint is configured using URI syntax:
 
+```
 kubernetes-replication-controllers:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -193,18 +195,15 @@ Enum values:
 -   `listReplicationControllers`: this operation lists the RCs on a kubernetes cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-replication-controllers:///?kubernetesClient=#kubernetesClient&operation=listReplicationControllers")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -213,6 +212,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -249,17 +250,14 @@ This operation returns a list of RCs from your cluster using a label selector (w
 
 ### Kubernetes Replication Controllers Consumer Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kubernetes-replication-controllers://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -267,6 +265,8 @@ from("kubernetes-replication-controllers://{{kubernetes-host}}?oauthToken={{kube
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

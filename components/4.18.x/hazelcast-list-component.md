@@ -70,7 +70,9 @@ The Hazelcast List component supports 5 options, which are listed below.
 
 The Hazelcast List endpoint is configured using URI syntax:
 
+```
 hazelcast-list:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -8,7 +8,9 @@ The Bean component binds beans to Camel message exchanges.
 
 ## URI format
 
-bean:beanName\[?options\]
+```
+bean:beanName[?options]
+```
 
 Where `beanName` can be any string used to look up the bean in the Registry
 
@@ -89,7 +91,9 @@ Enum values:
 
 The Bean endpoint is configured using URI syntax:
 
+```
 bean:beanName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -145,15 +149,14 @@ public class MyBean {
 
 Then the bean can be called in a Camel route by the fully qualified class name:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:hello")
    .to("bean:com.foo.MyBean");
 ```
+
+**XML**
 
 ```xml
 <route>

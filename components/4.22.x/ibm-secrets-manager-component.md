@@ -76,7 +76,9 @@ The IBM Secrets Manager component supports the following options which are liste
 
 The IBM Secrets Manager endpoint is configured using URI syntax:
 
+```
 ibm-secrets-manager:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -160,12 +162,7 @@ The component supports operations at the producer level. Specifically, it provid
 
 #### Create an Arbitrary Secret
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createArbitrarySecret")
@@ -173,6 +170,8 @@ from("direct:createArbitrarySecret")
     .setBody(constant("my-secret-value"))
     .to("ibm-secrets-manager://label?operation=createArbitrarySecret&token={{token}}&serviceUrl={{serviceUrl}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -186,6 +185,8 @@ from("direct:createArbitrarySecret")
   <to uri="ibm-secrets-manager://label?operation=createArbitrarySecret&amp;token={{token}}&amp;serviceUrl={{serviceUrl}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -223,18 +224,15 @@ from("direct:createKVSecret")
 
 #### Get a Secret
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getSecret")
     .setHeader("CamelIbmSecretsManagerSecretId", constant("secret-id-here"))
     .to("ibm-secrets-manager://label?operation=getSecret&token={{token}}&serviceUrl={{serviceUrl}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -245,6 +243,8 @@ from("direct:getSecret")
   <to uri="ibm-secrets-manager://label?operation=getSecret&amp;token={{token}}&amp;serviceUrl={{serviceUrl}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -264,12 +264,7 @@ from("direct:getSecret")
 
 #### Update a Secret
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:updateSecret")
@@ -277,6 +272,8 @@ from("direct:updateSecret")
     .setBody(constant("new-secret-value"))
     .to("ibm-secrets-manager://label?operation=updateSecret&token={{token}}&serviceUrl={{serviceUrl}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -290,6 +287,8 @@ from("direct:updateSecret")
   <to uri="ibm-secrets-manager://label?operation=updateSecret&amp;token={{token}}&amp;serviceUrl={{serviceUrl}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -311,17 +310,14 @@ from("direct:updateSecret")
 
 #### List All Secrets
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listSecrets")
     .to("ibm-secrets-manager://label?operation=listSecrets&token={{token}}&serviceUrl={{serviceUrl}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -329,6 +325,8 @@ from("direct:listSecrets")
   <to uri="ibm-secrets-manager://label?operation=listSecrets&amp;token={{token}}&amp;serviceUrl={{serviceUrl}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -345,18 +343,15 @@ from("direct:listSecrets")
 
 #### List Secret Versions
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listSecretVersions")
     .setHeader("CamelIbmSecretsManagerSecretId", constant("secret-id-here"))
     .to("ibm-secrets-manager://label?operation=listSecretVersions&token={{token}}&serviceUrl={{serviceUrl}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -367,6 +362,8 @@ from("direct:listSecretVersions")
   <to uri="ibm-secrets-manager://label?operation=listSecretVersions&amp;token={{token}}&amp;serviceUrl={{serviceUrl}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -386,18 +383,15 @@ from("direct:listSecretVersions")
 
 #### Delete a Secret
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteSecret")
     .setHeader("CamelIbmSecretsManagerSecretId", constant("secret-id-here"))
     .to("ibm-secrets-manager://label?operation=deleteSecret&token={{token}}&serviceUrl={{serviceUrl}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -408,6 +402,8 @@ from("direct:deleteSecret")
   <to uri="ibm-secrets-manager://label?operation=deleteSecret&amp;token={{token}}&amp;serviceUrl={{serviceUrl}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -449,17 +445,14 @@ camel.vault.ibm.serviceUrl = serviceUrl
 
 At this point, you’ll be able to reference a property in the following way:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{ibm:default:route}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -469,6 +462,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -483,17 +478,14 @@ Where route will be the name of the secret stored in the IBM Secrets Manager Vau
 
 You could specify a default value in case the secret is not present on IBM Secrets Manager Vault instance:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{ibm:default:route:default}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -503,6 +495,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -530,17 +524,14 @@ Also, you are able to get a particular field of the secret, if you have, for exa
 
 You’re able to do get single secret value in your route, in the 'default' secret group, like for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{ibm:default:database#username}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -550,6 +541,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -564,17 +557,14 @@ Or re-use the property as part of an endpoint.
 
 You could specify a default value in case the particular field of secret is not present on IBM Secrets Manager Vault instance, in the 'secret' engine:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{ibm:default:database#username:admin}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -584,6 +574,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -598,17 +590,14 @@ In this case, if the secret doesn’t exist or the secret exists (in the 'defaul
 
 There is also the syntax to get a particular version of the secret for both the approaches, with field/default value specified or only with secret:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{ibm:default:route@2}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -618,6 +607,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -630,17 +621,14 @@ from("direct:start")
 
 This approach will return the RAW route secret with version '2', in the 'default' secret group.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{ibm:default:route:default@2}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -650,6 +638,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -662,17 +652,14 @@ from("direct:start")
 
 This approach will return the route secret value with version '2' or default value in case the secret doesn’t exist or the version doesn’t exist (in the 'default' secret group).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{ibm:default:database#username:admin@2}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -682,6 +669,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:

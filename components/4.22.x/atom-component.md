@@ -22,7 +22,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-atom://atomUri\[?options\]
+```
+atom://atomUri[?options]
+```
 
 Where **atomUri** is the URI to the Atom feed to poll.
 
@@ -85,7 +87,9 @@ The Atom component supports the following options which are listed below.
 
 The Atom endpoint is configured using URI syntax:
 
+```
 atom:feedUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -232,16 +236,13 @@ Camel can set the `Feed` object on the In header (see `feedHeader` option to dis
 
 Camel supports Idempotent Consumer directly within the component, so it will skip already processed entries. This feature is enabled by default, but can be disabled by setting the `idempotent=false` option.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?idempotent=false").to("...");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -249,6 +250,8 @@ from("file://inbox?idempotent=false").to("...");
   <to uri="..."/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -265,16 +268,13 @@ The default Idempotency strategy uses Atom published and updated timestamps to i
 
 The idempotency strategy can be changed by setting the `idempotentStrategy` option. The components support two strategies _out-of-the-box_, but custom strategies can be used, by referencing a subclass of `org.apache.camel.component.atom.AtomIdempotentStrategy`, with Apache Camel’s # notation.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?idempotentStrategy=#myIdempotentStrategy").to("...");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -282,6 +282,8 @@ from("file://inbox?idempotentStrategy=#myIdempotentStrategy").to("...");
   <to uri="..."/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -298,16 +300,13 @@ from("file://inbox?idempotentStrategy=#myIdempotentStrategy").to("...");
 
 As an alternative to the default idempotent strategy, a repository based strategy can be use:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?idempotentStrategy=repository").to("...");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -315,6 +314,8 @@ from("file://inbox?idempotentStrategy=repository").to("...");
   <to uri="..."/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -335,16 +336,13 @@ This strategy checks for idempotency by storing the Atom Entry GUID in an `Idemp
 
 In this sample, we poll James Strachan’s blog.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("atom://http://macstrac.blogspot.com/feeds/posts/default").to("seda:feeds");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -352,6 +350,8 @@ from("atom://http://macstrac.blogspot.com/feeds/posts/default").to("seda:feeds")
   <to uri="seda:feeds"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

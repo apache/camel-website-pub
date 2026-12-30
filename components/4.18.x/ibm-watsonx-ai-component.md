@@ -27,7 +27,9 @@ To use this component, you need:
 
 ## URI Format
 
-ibm-watsonx-ai:label\[?options\]
+```
+ibm-watsonx-ai:label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -200,7 +202,9 @@ Enum values:
 
 The IBM watsonx.ai endpoint is configured using URI syntax:
 
+```
 ibm-watsonx-ai:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -617,8 +621,7 @@ from("direct:streamChat")
 
 Stream chat responses to WebSocket clients in real-time, similar to ChatGPT’s streaming UI. This example uses the `camel-vertx-websocket` component to receive messages from clients and stream responses back token-by-token:
 
--   Java
-    
+**Java**
 
 ```java
 from("vertx-websocket:localhost:8080/chat")
@@ -672,10 +675,7 @@ This pattern enables building real-time chat applications where:
 
 Enable the LLM to call external tools (like Wikipedia search) and incorporate results into the conversation. This example shows a fully declarative route with no processors required:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 import com.ibm.watsonx.ai.chat.ToolRegistry;
@@ -723,6 +723,8 @@ from("direct:chatWithTools")
     .end()
     .log("Final response: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:

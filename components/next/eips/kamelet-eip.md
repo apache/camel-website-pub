@@ -72,12 +72,7 @@ YAML
 
 Then this does not work, instead you **must** use Kamelet EIP instead:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -85,6 +80,8 @@ from("direct:start")
     .to("log:info")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -95,6 +92,8 @@ from("direct:start")
     </kamelet>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -138,18 +137,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ## Using Kamelet EIP
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .kamelet("foo")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -159,6 +155,8 @@ from("direct:start")
     </kamelet>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

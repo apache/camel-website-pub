@@ -83,7 +83,9 @@ The Nitrite component supports 3 options, which are listed below.
 
 The Nitrite endpoint is configured using URI syntax:
 
+```
 nitrite:database
+```
 
 With the following _path_ and _query_ parameters:
 

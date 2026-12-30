@@ -176,15 +176,14 @@ Leadership rests on these timings, not on fencing. A long JVM pause, such as a g
 
 With Camel Main and with Spring Boot you set up a cluster service in `application.properties`. The options in the tables above are the names after `camel.cluster.<type>.`
 
--   File
-    
--   Kubernetes
-    
+**File**
 
 ```properties
 camel.cluster.file.enabled = true
 camel.cluster.file.root = /mnt/shared/my-app-cluster
 ```
+
+**Kubernetes**
 
 ```properties
 camel.cluster.kubernetes.enabled = true
@@ -198,17 +197,14 @@ Add the module of the cluster service (such as `camel-file` or `camel-kubernetes
 
 A route that runs only on the leader, with the [Master](../components/4.22.x/master-component.md) component:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("master:cleanup:timer:cleanup?period=60000")
     .log("Only the leader does this");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -216,6 +212,8 @@ from("master:cleanup:timer:cleanup?period=60000")
   <log message="Only the leader does this"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

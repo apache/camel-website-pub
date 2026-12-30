@@ -21,18 +21,15 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 Extract all IP addresses from input
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .unmarshal().grok("%{IP:ip}")
     .to("log:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -41,6 +38,8 @@ from("direct:in")
   <to uri="log:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -56,12 +55,7 @@ from("direct:in")
 
 Parse Apache logs and process only 4xx responses
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://apacheLogs")
@@ -69,6 +63,8 @@ from("file://apacheLogs")
     .split(body()).filter(simple("${body[response]} starts with '4'"))
     .to("log:4xx");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -83,6 +79,8 @@ from("file://apacheLogs")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

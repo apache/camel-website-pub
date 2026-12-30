@@ -96,12 +96,7 @@ Producers that run at the same time (for example two routes or two applications)
 
 Basic timestamp grouping with 5-minute windows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:messages?period=10000")
@@ -109,6 +104,8 @@ from("timer:messages?period=10000")
     .setBody(constant("Message with timestamp"))
     .to("aws2-s3://my-bucket?streamingUploadMode=true&timestampGroupingEnabled=true&timestampWindowSizeMillis=300000&keyName=grouped-messages.txt");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -122,6 +119,8 @@ from("timer:messages?period=10000")
   <to uri="aws2-s3://my-bucket?streamingUploadMode=true&amp;timestampGroupingEnabled=true&amp;timestampWindowSizeMillis=300000&amp;keyName=grouped-messages.txt"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -146,12 +145,7 @@ from("timer:messages?period=10000")
 
 Custom window size (1 minute) with custom header name:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:timestamped")
@@ -159,6 +153,8 @@ from("direct:timestamped")
     .setBody(constant("Custom timestamped message"))
     .to("aws2-s3://my-bucket?streamingUploadMode=true&timestampGroupingEnabled=true&timestampWindowSizeMillis=60000&timestampHeaderName=MyTimestamp&keyName=custom-grouped.txt");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -172,6 +168,8 @@ from("direct:timestamped")
   <to uri="aws2-s3://my-bucket?streamingUploadMode=true&amp;timestampGroupingEnabled=true&amp;timestampWindowSizeMillis=60000&amp;timestampHeaderName=MyTimestamp&amp;keyName=custom-grouped.txt"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -195,12 +193,7 @@ from("direct:timestamped")
 
 Large files with multipart and timestamp grouping:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:large-timestamped")
@@ -208,6 +201,8 @@ from("direct:large-timestamped")
     .setBody(constant("Large message content..."))
     .to("aws2-s3://my-bucket?streamingUploadMode=true&timestampGroupingEnabled=true&timestampWindowSizeMillis=1800000&multiPartUpload=true&partSize=5242880&keyName=large-grouped.txt");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -221,6 +216,8 @@ from("direct:large-timestamped")
   <to uri="aws2-s3://my-bucket?streamingUploadMode=true&amp;timestampGroupingEnabled=true&amp;timestampWindowSizeMillis=1800000&amp;multiPartUpload=true&amp;partSize=5242880&amp;keyName=large-grouped.txt"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

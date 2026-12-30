@@ -22,18 +22,15 @@ The Set Headers eip has no exchange properties.
 
 The following example shows how to set multiple headers in a Camel route using Java, XML or YAML. Note that the syntax is slightly different in each case.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setHeaders("myHeader", constant("test"), "otherHeader", constant("other"))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -49,6 +46,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -69,18 +68,15 @@ For example, the header values are [constants](../languages/constant-language.md
 
 Any of the Camel languages can be used, such as [Simple](../languages/simple-language.md).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setHeaders("randomNumber", simple("${random(1,100)}"), "body", simple("${body}"))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -96,6 +92,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -122,18 +120,15 @@ You can also set several headers where later ones depend on earlier ones.
 
 In the example, we first set the header foo to the body and then set bar based on comparing foo with a value.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setHeaders("foo", simple("${body}"), "bar", simple("${header.foo} > 10", Boolean.class))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -149,6 +144,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

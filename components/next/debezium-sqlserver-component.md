@@ -32,7 +32,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-sqlserver:name\[?options\]
+```
+debezium-sqlserver:name[?options]
+```
 
 For more information about configuration: [Debezium engine properties](https://debezium.io/documentation/reference/stable/development/engine.html#engine-properties) [Debezium SQL Server connector properties](https://debezium.io/documentation/reference/stable/connectors/sqlserver.html#sqlserver-connector-properties)
 
@@ -59,7 +61,9 @@ Debezium passes the properties that start with `driver.` to the JDBC driver. Set
 
 -   to trust the certificate of the server, give a trust store that holds it:
     
+    ```
     additionalProperties.driver.trustStore=/etc/ssl/sqlserver-truststore.jks&additionalProperties.driver.trustStorePassword=RAW(changeit)
+    ```
     
 -   to skip the checks of the certificate, in development and tests only, set `additionalProperties.driver.trustServerCertificate=true`
     
@@ -82,12 +86,7 @@ To save the position in a Kafka topic instead, such as for an integration that h
 
 Here is a very simple route that you can use in order to listen to Debezium events from SQL Server connector.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("debezium-sqlserver:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&databaseHostname=localhost&databaseUser=debezium&databasePassword=dbz&topicPrefix=my-app-connector&schemaHistoryInternalFileFilename=data/history-file-1.dat")
@@ -99,6 +98,8 @@ from("debezium-sqlserver:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat
     .log("    with the key ${headers.CamelDebeziumKey}")
     .log("    the previous value is ${headers.CamelDebeziumBefore}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -112,6 +113,8 @@ from("debezium-sqlserver:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat
   <log message="    the previous value is ${headers.CamelDebeziumBefore}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -173,7 +176,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Debezium SQL Server Connector endpoint is configured using URI syntax:
 
+```
 debezium-sqlserver:name
+```
 
 With the following _path_ and _query_ parameters:
 

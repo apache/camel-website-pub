@@ -67,7 +67,9 @@ The Kubernetes Event component supports the following options which are listed b
 
 The Kubernetes Event endpoint is configured using URI syntax:
 
+```
 kubernetes-events:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -197,18 +199,15 @@ Enum values:
 -   `listEvents`: this operation lists the events
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-events:///?kubernetesClient=#kubernetesClient&operation=listEvents")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -217,6 +216,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -260,12 +261,7 @@ This operation expects the message header `CamelKubernetesEventsLabels` to be se
 -   `getEvent`: this operation gives a specific event
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:get")
@@ -274,6 +270,8 @@ from("direct:get")
     .to("kubernetes-events:///?kubernetesClient=#kubernetesClient&operation=getEvent")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -288,6 +286,8 @@ from("direct:get")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -359,12 +359,7 @@ The behavior is exactly the same as `createEvent`, only the name of the operatio
 -   `deleteEvent`: this operation deletes an existing event.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:delete")
@@ -373,6 +368,8 @@ from("direct:delete")
     .to("kubernetes-events:///?kubernetesClient=#kubernetesClient&operation=deleteEvent")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -387,6 +384,8 @@ from("direct:delete")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -414,18 +413,15 @@ This operation expects two message headers which are `CamelKubernetesNamespaceNa
 
 ### Kubernetes Events Consumer Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // The body is an io.fabric8.kubernetes.api.model.events.v1.Event object
 from("kubernetes-events://{{host}}?oauthToken={{authToken}}")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <!-- The body is an io.fabric8.kubernetes.api.model.events.v1.Event object -->
@@ -434,6 +430,8 @@ from("kubernetes-events://{{host}}?oauthToken={{authToken}}")
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 # The body is an io.fabric8.kubernetes.api.model.events.v1.Event object

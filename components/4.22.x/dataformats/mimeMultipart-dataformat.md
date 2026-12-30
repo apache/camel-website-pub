@@ -57,24 +57,30 @@ With a message where no Content-Type header is set, will create a Message with t
 
 **Camel Message Headers**
 
-Content-Type=multipart/mixed; \\n boundary="----=\_Part\_0\_14180567.1447658227051"
+```
+Content-Type=multipart/mixed; \n boundary="----=_Part_0_14180567.1447658227051"
 Message-Id=<...>
 MIME-Version=1.0
+```
 
+```
 The message body will be:
+```
 
 **Camel Message Body**
 
-\------=\_Part\_0\_14180567.1447658227051
+```
+------=_Part_0_14180567.1447658227051
 Content-Type: application/octet-stream
 Content-Transfer-Encoding: base64
 Qm9keSB0ZXh0
-------=\_Part\_0\_14180567.1447658227051
+------=_Part_0_14180567.1447658227051
 Content-Type: application/binary
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="Attachment File Name"
 AAECAwQFBgc=
-------=\_Part\_0\_14180567.1447658227051--
+------=_Part_0_14180567.1447658227051--
+```
 
 A message with the header Content-Type set to "text/plain" sent to the route
 
@@ -88,26 +94,28 @@ will create a message without any specific MIME headers set as Camel headers (th
 
 **Camel Message Body**
 
+```
 Message-ID: <...>
 MIME-Version: 1.0
 Content-Type: multipart/related;
-    boundary="----=\_Part\_0\_1134128170.1447659361365"
+    boundary="----=_Part_0_1134128170.1447659361365"
 x-bar: also there
 included: must be included
 x-foo: any value
 
-------=\_Part\_0\_1134128170.1447659361365
+------=_Part_0_1134128170.1447659361365
 Content-Type: text/plain
 Content-Transfer-Encoding: 8bit
 
 Body text
-------=\_Part\_0\_1134128170.1447659361365
+------=_Part_0_1134128170.1447659361365
 Content-Type: application/binary
 Content-Transfer-Encoding: binary
 Content-Disposition: attachment; filename="Attachment File Name"
 
-\[binary content\]
-------=\_Part\_0\_1134128170.1447659361365
+[binary content]
+------=_Part_0_1134128170.1447659361365
+```
 
 ## Dependencies
 

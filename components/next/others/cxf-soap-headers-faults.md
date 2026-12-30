@@ -8,12 +8,7 @@
 
 The following example illustrates how to get/set SOAP headers. Suppose we have a route that forwards from one Camel CXF endpoint to another. That is, `SOAP Client → Camel → CXF service`. We can attach two processors to obtain/insert SOAP headers at (1) before a request goes out to the CXF service and (2) before the response comes back to the SOAP Client. Processors (1) and (2) in this example are `InsertRequestOutHeaderProcessor` and `InsertResponseOutHeaderProcessor`. Our route looks like this:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("cxf:bean:routerRelayEndpointWithInsertion")
@@ -21,6 +16,8 @@ from("cxf:bean:routerRelayEndpointWithInsertion")
     .to("cxf:bean:serviceRelayEndpointWithInsertion")
     .process(new InsertResponseOutHeaderProcessor());
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -30,6 +27,8 @@ from("cxf:bean:routerRelayEndpointWithInsertion")
     <process ref="InsertResponseOutHeaderProcessor" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -201,12 +200,7 @@ The type of the exception depends on the fault:
 
 Catch the fault with `doTry` and `doCatch`, or with `onException`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
@@ -217,6 +211,8 @@ from("direct:order")
         .setBody(simple("${exception.message}"))
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -233,6 +229,8 @@ from("direct:order")
     </doTry>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -89,7 +89,9 @@ The Twitter Timeline component supports 13 options, which are listed below.
 
 The Twitter Timeline endpoint is configured using URI syntax:
 
+```
 twitter-timeline:timelineType
+```
 
 With the following _path_ and _query_ parameters:
 

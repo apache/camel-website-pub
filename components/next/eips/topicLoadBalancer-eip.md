@@ -14,12 +14,7 @@ The Topic Load Balancer eip supports the following options which are listed belo
 
 In this example, we send the message to all three endpoints:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -29,6 +24,8 @@ from("direct:start")
         .to("seda:z")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -41,6 +38,8 @@ from("direct:start")
     </loadBalance>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

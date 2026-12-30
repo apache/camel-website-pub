@@ -12,10 +12,7 @@ In Apache Camel, you can implement the normalizer pattern by combining a [Conten
 
 This example shows a Message Normalizer that converts two types of XML messages into a common format. Messages in this common format are then routed.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 // we need to normalize two types of incoming messages
@@ -26,6 +23,8 @@ from("direct:start")
     .end()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <camelContext xmlns="http://camel.apache.org/schema/spring">

@@ -34,12 +34,7 @@ The routes of other `RouteBuilder` classes or other files are not intercepted. T
 
 To intercept every route, use a route configuration without an id. It applies to all routes that do not select a route configuration of their own (see [Default route configurations](../../../manual/route-configuration.md#_default_route_configurations)):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 public class MyInterceptors extends RouteConfigurationBuilder {
@@ -53,6 +48,8 @@ public class MyInterceptors extends RouteConfigurationBuilder {
 }
 ```
 
+**XML**
+
 ```xml
 <routeConfiguration>
     <interceptFrom uri="rest*">
@@ -60,6 +57,8 @@ public class MyInterceptors extends RouteConfigurationBuilder {
     </interceptFrom>
 </routeConfiguration>
 ```
+
+**YAML**
 
 ```yaml
 - routeConfiguration:
@@ -107,12 +106,7 @@ The `Intercept` is intercepting the [Exchange](../../../manual/exchange.md) on e
 
 Given the following example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // global interceptor for all routes
@@ -122,6 +116,8 @@ from("jms:queue:order")
   .to("bean:validateOrder")
   .to("bean:processOrder");
 ```
+
+**XML**
 
 ```xml
   <!-- global interceptor for all routes -->
@@ -135,6 +131,8 @@ from("jms:queue:order")
     <to uri="bean:processOrder"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - intercept:
@@ -192,12 +190,7 @@ If you only want to intercept "sometimes", then you can use a [predicate](../../
 
 For instance, in the sample below, we only intercept if the message body contains the string word Hello:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 intercept().onWhen(body().contains("Hello")).to("mock:intercepted");
@@ -206,6 +199,8 @@ from("jms:queue:order")
   .to("bean:validateOrder")
   .to("bean:processOrder");
 ```
+
+**XML**
 
 ```xml
 <intercept>
@@ -221,6 +216,8 @@ from("jms:queue:order")
   <to uri="bean:processOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - intercept:
@@ -243,12 +240,7 @@ from("jms:queue:order")
 
 ### Controlling when to intercept using contextual information
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 intercept().choice()
@@ -257,6 +249,8 @@ intercept().choice()
     .otherwise()
         .to("direct:standardHandling");
 ```
+
+**XML**
 
 ```xml
 <intercept>
@@ -271,6 +265,8 @@ intercept().choice()
     </choice>
 </intercept>
 ```
+
+**YAML**
 
 ```yaml
 - intercept:
@@ -291,17 +287,14 @@ intercept().choice()
 
 To intercept only some steps, use `onWhen` with the node id. A step has the id you give it with `id`, or else an id that Camel generates from the name of the EIP, such as `bean1` for a `bean` step (a `to("bean:…​")` is a `to` step). The following only intercepts before the `bean` steps:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 intercept().onWhen(exchangeProperty(Exchange.INTERCEPTED_NODE_ID).startsWith("bean"))
     .to("log:beforeBean");
 ```
+
+**XML**
 
 ```xml
 <intercept>
@@ -311,6 +304,8 @@ intercept().onWhen(exchangeProperty(Exchange.INTERCEPTED_NODE_ID).startsWith("be
   <to uri="log:beforeBean"/>
 </intercept>
 ```
+
+**YAML**
 
 ```yaml
 - intercept:
@@ -327,12 +322,7 @@ intercept().onWhen(exchangeProperty(Exchange.INTERCEPTED_NODE_ID).startsWith("be
 
 It is also possible to stop routing after being intercepted. Now suppose that if the message body contains the word Hello we want to log and stop, then we can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 intercept().onWhen(body().contains("Hello"))
@@ -343,6 +333,8 @@ from("jms:queue:order")
   .to("bean:validateOrder")
   .to("bean:processOrder");
 ```
+
+**XML**
 
 ```xml
   <intercept>
@@ -359,6 +351,8 @@ from("jms:queue:order")
     <to uri="bean:processOrder"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - intercept:
@@ -388,12 +382,7 @@ This allows you to do some custom behavior for received Exchanges. You can provi
 
 So let’s start with the logging example. We want to log all the incoming messages, so we use `interceptFrom` to route to the [Log](../log-component.md) component.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 interceptFrom()
@@ -403,6 +392,8 @@ from("jms:queue:order")
   .to("bean:validateOrder")
   .to("bean:processOrder");
 ```
+
+**XML**
 
 ```xml
   <interceptFrom>
@@ -415,6 +406,8 @@ from("jms:queue:order")
     <to uri="bean:processOrder"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - interceptFrom:
@@ -433,12 +426,7 @@ from("jms:queue:order")
 
 If you want to only apply a specific endpoint, such as all jms endpoints, you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 interceptFrom("jms*")
@@ -451,6 +439,8 @@ from("jms:queue:order")
 from("file:inbox")
   .to("ftp:someserver/backup")
 ```
+
+**XML**
 
 ```xml
   <interceptFrom uri="jms*">
@@ -467,6 +457,8 @@ from("file:inbox")
     <to uri="ftp:someserver/backup"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - interceptFrom:
@@ -514,12 +506,7 @@ The `afterUri` option, is used when you need to process the response message fro
 
 Let’s start with a basic example, where we want to intercept when a message is being sent to [kafka](../kafka-component.md):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 interceptSendToEndpoint("kafka*")
@@ -530,6 +517,8 @@ from("jms:queue:order")
   .to("bean:processOrder")
   .to("kafka:order");
 ```
+
+**XML**
 
 ```xml
   <interceptSendToEndpoint uri="kafka*">
@@ -543,6 +532,8 @@ from("jms:queue:order")
     <to uri="kafka:order"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - interceptSendToEndpoint:
@@ -564,12 +555,7 @@ from("jms:queue:order")
 
 When you also want to process the message after it has been sent to the intended destination, then the example is slightly _odd_ because you have to use the `afterUri` as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 interceptSendToEndpoint("kafka*")
@@ -581,6 +567,8 @@ from("jms:queue:order")
   .to("bean:processOrder")
   .to("kafka:order");
 ```
+
+**XML**
 
 ```xml
   <interceptSendToEndpoint uri="kafka*" afterUri="bean:afterKafka">
@@ -594,6 +582,8 @@ from("jms:queue:order")
     <to uri="kafka:order"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - interceptSendToEndpoint:
@@ -620,12 +610,7 @@ Sometimes you want to **intercept and skip** sending messages to a specific endp
 
 For example, to avoid sending any message to kafka, but detour them to a [mock](../mock-component.md) endpoint, it can be done as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 interceptSendToEndpoint("kafka*").skipSendToOriginalEndpoint()
@@ -636,6 +621,8 @@ from("jms:queue:order")
   .to("bean:processOrder")
   .to("kafka:order");
 ```
+
+**XML**
 
 ```xml
   <interceptSendToEndpoint uri="kafka*" skipSendToOriginalEndpoint="true">
@@ -649,6 +636,8 @@ from("jms:queue:order")
     <to uri="kafka:order"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - interceptSendToEndpoint:
@@ -673,12 +662,7 @@ from("jms:queue:order")
 
 You can combine both a [predicate](../../../manual/predicate.md) and skip sending to the original endpoint. For example, suppose you have some "test" messages that sometimes occur, and that you want to avoid sending these messages to a downstream kafka system, then this can be done as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 interceptSendToEndpoint("kafka*").skipSendToOriginalEndpoint()
@@ -690,6 +674,8 @@ from("jms:queue:order")
   .to("bean:processOrder")
   .to("kafka:order");
 ```
+
+**XML**
 
 ```xml
   <interceptSendToEndpoint uri="kafka*" skipSendToOriginalEndpoint="true">
@@ -704,6 +690,8 @@ from("jms:queue:order")
     <to uri="kafka:order"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - interceptSendToEndpoint:
@@ -751,23 +739,22 @@ This matches only a specific endpoint with exactly the same URI.
 
 For example, to intercept messages being sent to a specific JMS queue, you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 interceptSendToEndpoint("jms:queue:cheese")
   .to("log:smelly");
 ```
 
+**XML**
+
 ```xml
   <interceptSendToEndpoint uri="jms:queue:cheese">
     <to uri="log:smelly"/>
   </interceptSendToEndpoint>
 ```
+
+**YAML**
 
 ```yaml
 - interceptSendToEndpoint:
@@ -781,23 +768,22 @@ interceptSendToEndpoint("jms:queue:cheese")
 
 Match by wildcard allows you to match a range of endpoints or all of a given type. For instance use `file:*` will match all [file-based](../file-component.md) endpoints.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 interceptFrom("file:*")
   .to("log:from-file");
 ```
 
+**XML**
+
 ```xml
   <interceptFrom uri="file:*">
     <to uri="log:from-file"/>
   </interceptFrom>
 ```
+
+**YAML**
 
 ```yaml
 - interceptFrom:
@@ -811,23 +797,22 @@ Match by wildcard works so that the pattern ends with a `\*` and that the uri ma
 
 For example, you can be more specific, to only match for files from specific folders like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 interceptFrom("file:order/inbox/*")
   .to("log:new-file-orders");
 ```
 
+**XML**
+
 ```xml
   <interceptFrom uri="file:order/inbox/*">
     <to uri="log:new-file-orders"/>
   </interceptFrom>
 ```
+
+**YAML**
 
 ```yaml
 - interceptFrom:
@@ -841,23 +826,22 @@ interceptFrom("file:order/inbox/*")
 
 Match by regular expression is just like match by wildcard but using regex instead. So if we want to intercept incoming messages from gold and silver JMS queues, we can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 interceptFrom("jms:queue:(gold|silver)")
   .to("seda:handleFast");
 ```
 
+**XML**
+
 ```xml
   <interceptFrom uri="jms:queue:(gold|silver)">
     <to uri="seda:handleFast"/>
   </interceptFrom>
 ```
+
+**YAML**
 
 ```yaml
 - interceptFrom:

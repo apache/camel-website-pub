@@ -30,7 +30,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-db2:name\[?options\]
+```
+debezium-db2:name[?options]
+```
 
 > **Note**
 > The JDBC driver of Db2 is not included, as its license is not the Apache license. Add the dependency for `com.ibm.db2:jcc` to your POM file:
@@ -76,12 +78,7 @@ To save the position in a Kafka topic instead, such as for an integration that h
 
 Here is a basic route that you can use to listen to Debezium events from the db2 connector:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("debezium-db2:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&databaseHostname=localhost&databaseUser=debezium&databasePassword=dbz&topicPrefix=my-app-connector&schemaHistoryInternalFileFilename=data/history-file-1.dat")
@@ -93,6 +90,8 @@ from("debezium-db2:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&datab
     .log("    with the key ${headers.CamelDebeziumKey}")
     .log("    the previous value is ${headers.CamelDebeziumBefore}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -106,6 +105,8 @@ from("debezium-db2:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&datab
   <log message="    the previous value is ${headers.CamelDebeziumBefore}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -167,7 +168,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Debezium DB2 Connector endpoint is configured using URI syntax:
 
+```
 debezium-db2:name
+```
 
 With the following _path_ and _query_ parameters:
 

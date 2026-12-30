@@ -21,8 +21,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-ai-guardrail:name?type=input|output&tags=tag1,tag2\[&order=10\]\[&implicitSuccess=true\]\[&timeout=30000\]
+```
+ai-guardrail:name?type=input|output&tags=tag1,tag2[&order=10][&implicitSuccess=true][&timeout=30000]
 ai-guardrail:name?configuration=#bean
+```
 
 ## Usage
 
@@ -40,10 +42,7 @@ A guardrail route gets the text to check as the body: the user text (`input`) or
 
 The guardrails of the tags of a call run by ascending `order`, then by name. A `rewrite` passes the new text to the next guardrail, the `failure` messages are joined by \`; \`.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ai-guardrail:moderation?type=input&tags=support")
@@ -56,6 +55,8 @@ from("ai-guardrail:moderation?type=input&tags=support")
             .setHeader("CamelAiGuardrailMessage", constant("Rejected by moderation"))
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -216,7 +217,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AI Guardrail endpoint is configured using URI syntax:
 
+```
 ai-guardrail:name
+```
 
 With the following _path_ and _query_ parameters:
 

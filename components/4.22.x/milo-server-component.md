@@ -26,7 +26,9 @@ Messages sent to the endpoint from Camel will be available from the OPC UA serve
 
 ## URI format
 
-milo-server:itemId\[?options\]
+```
+milo-server:itemId[?options]
+```
 
 ## Configuring Options
 
@@ -127,7 +129,9 @@ Enum values:
 
 The OPC UA Server endpoint is configured using URI syntax:
 
+```
 milo-server:itemId
+```
 
 With the following _path_ and _query_ parameters:
 

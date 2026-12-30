@@ -30,18 +30,15 @@ The Kubernetes Job component is one of [Kubernetes Components](kubernetes-summar
 -   `listJob`: this operation lists the jobs on a kubernetes cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-job:///?kubernetesClient=#kubernetesClient&operation=listJob")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -50,6 +47,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -134,7 +133,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Kubernetes Job endpoint is configured using URI syntax:
 
+```
 kubernetes-job:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

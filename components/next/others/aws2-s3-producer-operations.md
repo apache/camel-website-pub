@@ -6,12 +6,7 @@
 
 Most producer operations follow the same pattern: set the `operation` parameter on the endpoint URI, optionally set a key via the `CamelAwsS3Key` header, and send the exchange.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -19,6 +14,8 @@ from("direct:start")
     .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=getObject")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -28,6 +25,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -54,10 +53,7 @@ The operations take the bucket from the endpoint URI, unless the `CamelAwsS3Over
 
 The consumer gets the objects that it lists in the bucket, or the one object of its `fileName` option, whose key is fixed. To get an object whose key comes from the message, set the `CamelAwsS3Key` header and call the `getObject` operation:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getInvoice")
@@ -65,6 +61,8 @@ from("direct:getInvoice")
     .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=getObject")
     .to("mock:result");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -89,10 +87,7 @@ When no object has the key, `getObject` and `headObject` fail with the AWS SDK `
 
 To get several objects, list them with `listObjects`, split the list, and get each object. The body of `listObjects` is a list of `S3Object`, one page of up to 1,000 objects (see [Paging listObjects and listBuckets](#listPaging)):
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getInvoices")
@@ -104,6 +99,8 @@ from("direct:getInvoices")
         .to("mock:result")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -200,12 +197,7 @@ In POJO mode the token is read from the `ListObjectsV2Request` body, and the pro
 
 Upload a file to S3 based on the body content:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -214,6 +206,8 @@ from("direct:start")
     .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -224,6 +218,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -268,12 +264,7 @@ from("direct:start")
 
 Copy an object between buckets using destination headers:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -283,6 +274,8 @@ from("direct:start")
     .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=copyObject")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -294,6 +287,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

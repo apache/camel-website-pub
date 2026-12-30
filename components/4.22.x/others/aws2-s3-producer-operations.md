@@ -6,12 +6,7 @@
 
 Most producer operations follow the same pattern: set the `operation` parameter on the endpoint URI, optionally set a key via the `CamelAwsS3Key` header, and send the exchange.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -19,6 +14,8 @@ from("direct:start")
     .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=getObject")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -28,6 +25,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -91,12 +90,7 @@ This section covers operations that require special configuration beyond the com
 
 Upload a file to S3 based on the body content:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -105,6 +99,8 @@ from("direct:start")
     .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -115,6 +111,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -149,12 +147,7 @@ from("direct:start")
 
 Copy an object between buckets using destination headers:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -164,6 +157,8 @@ from("direct:start")
     .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=copyObject")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -175,6 +170,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

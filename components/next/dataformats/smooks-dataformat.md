@@ -19,16 +19,15 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 Below is an example of using the Smooks Data Format to unmarshal a CSV into a `java.util.List` of `org.smooks.example.Customer` instances:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:unmarshal")
     .unmarshal().smooks("csv-smooks-unmarshal-config.xml")
     .log("Unmarshalled customers: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:

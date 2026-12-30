@@ -17,16 +17,13 @@ The Variable language supports the following options which are listed below.
 
 The `recipientList` EIP can utilize a variable:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a").recipientList(variable("myVar"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -36,6 +33,8 @@ from("direct:a").recipientList(variable("myVar"));
   </recipientList>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

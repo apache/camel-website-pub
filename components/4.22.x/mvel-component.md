@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-mvel:templateName\[?options\]
+```
+mvel:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (e.g.: `file://folder/myfile.mvel`).
 
@@ -85,7 +87,9 @@ The MVEL component supports the following options which are listed below.
 
 The MVEL endpoint is configured using URI syntax:
 
+```
 mvel:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -149,17 +153,14 @@ Camel provides two headers by which you can define a different resource location
 
 For example, you could use something like
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("mvel:com/acme/MyResponse.mvel");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -167,6 +168,8 @@ from("activemq:My.Queue")
   <to uri="mvel:com/acme/MyResponse.mvel"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -181,18 +184,15 @@ To use a MVEL template to formulate a response to a message for InOut message ex
 
 To specify what template the component should use dynamically via a header, so for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("CamelMvelResourceUri").constant("path/to/my/template.mvel")
     .to("mvel:dummy?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -203,6 +203,8 @@ from("direct:in")
   <to uri="mvel:dummy?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -222,18 +224,15 @@ from("direct:in")
 
 To specify a template directly as a header, the component should use dynamically via a header, so for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("CamelMvelTemplate").constant("@{\"The result is \" + request.body * 3}\" }")
     .to("mvel:dummy?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -244,6 +243,8 @@ from("direct:in")
   <to uri="mvel:dummy?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

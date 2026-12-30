@@ -19,7 +19,9 @@ If you use Maven, you must add the following dependency to your `pom.xml`:
 
 ## URI format
 
-infinispan://cacheName?\[options\]
+```
+infinispan://cacheName?[options]
+```
 
 The producer allows sending messages to a remote cache using the HotRod protocol. The consumer allows listening for events from a remote cache using the HotRod protocol.
 
@@ -184,7 +186,9 @@ Enum values:
 
 The Infinispan endpoint is configured using URI syntax:
 
+```
 infinispan:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -651,12 +655,7 @@ Table 11. Query Operation
 
 -   Put a key/value into a named cache:
     
-    -   Java
-        
-    -   XML
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     from("direct:start")
@@ -666,6 +665,8 @@ Table 11. Query Operation
     ```
     
     <table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Set the operation to perform</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>Set the key used to identify the element in the cache</td></tr><tr><td><i class="conum" data-value="3"></i><b>3</b></td><td>Use the configured cache manager <code>cacheContainer</code> from the registry to put an element to the cache named <code>myCacheName</code></td></tr></tbody></table>
+    
+    **XML**
     
     ```xml
     <route>
@@ -679,6 +680,8 @@ Table 11. Query Operation
       <to uri="infinispan:myCacheName?cacheContainer=#cacheContainer"/>
     </route>
     ```
+    
+    **YAML**
     
     ```yaml
     - route:
@@ -699,12 +702,7 @@ Table 11. Query Operation
     
     It is possible to configure the lifetime and/or the idle time before the entry expires and gets evicted from the cache, as example:
     
-    -   Java
-        
-    -   XML
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     from("direct:start")
@@ -716,6 +714,8 @@ Table 11. Query Operation
     ```
     
     <table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Set the lifespan of the entry</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>Set the time unit for the lifespan</td></tr></tbody></table>
+    
+    **XML**
     
     ```xml
     <route>
@@ -735,6 +735,8 @@ Table 11. Query Operation
       <to uri="infinispan:myCacheName"/>
     </route>
     ```
+    
+    **YAML**
     
     ```yaml
     - route:
@@ -781,17 +783,14 @@ from("direct:start")
 
 -   Custom Listeners
     
-    -   Java
-        
-    -   XML
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     from("infinispan://?cacheContainer=#cacheManager&customListener=#myCustomListener")
         .to("mock:result");
     ```
+    
+    **XML**
     
     ```xml
     <route>
@@ -799,6 +798,8 @@ from("direct:start")
       <to uri="mock:result"/>
     </route>
     ```
+    
+    **YAML**
     
     ```yaml
     - route:
@@ -819,10 +820,7 @@ from("direct:start")
 
 In this section, we will use the Infinispan based idempotent repository.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration(); (1)
@@ -847,6 +845,8 @@ context.addRoutes(new RouteBuilder() {
     
 3.  Set the repository to the route
     
+
+**XML**
 
 ```xml
 <bean id="infinispanRepo" class="org.apache.camel.component.infinispan.remote.InfinispanRemoteIdempotentRepository" destroy-method="stop">
@@ -880,10 +880,7 @@ context.addRoutes(new RouteBuilder() {
 
 In this section, we will use the Infinispan based aggregation repository.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration(); (1)
@@ -912,6 +909,8 @@ context.addRoutes(new RouteBuilder() {
     
 3.  Set the repository to the route
     
+
+**XML**
 
 ```xml
 <bean id="infinispanRepo" class="org.apache.camel.component.infinispan.remote.InfinispanRemoteAggregationRepository" destroy-method="stop">

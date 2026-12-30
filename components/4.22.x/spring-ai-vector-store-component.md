@@ -19,7 +19,9 @@ Vector stores enable:
 
 ## URI format
 
-spring-ai-vector-store:storeId\[?options\]
+```
+spring-ai-vector-store:storeId[?options]
+```
 
 Where **storeId** can be any string to uniquely identify the endpoint
 
@@ -104,7 +106,9 @@ Enum values:
 
 The Spring AI Vector Store endpoint is configured using URI syntax:
 
+```
 spring-ai-vector-store:storeId
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -218,17 +222,14 @@ The component returns matching documents in the message body and sets the follow
 
 This is the **recommended best practice** for adding documents. The vector store component handles embedding generation internally:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:store")
     .to("spring-ai-vector-store:myStore?operation=ADD&vectorStore=#vectorStore");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -236,6 +237,8 @@ from("direct:store")
   <to uri="spring-ai-vector-store:myStore?operation=ADD&amp;vectorStore=#vectorStore"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -257,18 +260,15 @@ This single-step approach is simpler and more efficient than manually chaining t
 
 If you need explicit control over the embedding process or want to manipulate embeddings before storing, you can chain the components:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:embedAndStore")
     .to("spring-ai-embeddings:test?embeddingModel=#embeddingModel")
     .to("spring-ai-vector-store:test?vectorStore=#vectorStore");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -277,6 +277,8 @@ from("direct:embedAndStore")
   <to uri="spring-ai-vector-store:test?vectorStore=#vectorStore"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -298,12 +300,7 @@ from("direct:embedAndStore")
 
 ### Similarity Search
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
@@ -312,6 +309,8 @@ from("direct:search")
     .log("Found ${header.CamelSpringAiVectorStoreSimilarDocuments.size()} similar documents")
     .log("Document IDs: ${header.CamelSpringAiVectorStoreDocumentIds}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -322,6 +321,8 @@ from("direct:search")
   <log message="Document IDs: ${header.CamelSpringAiVectorStoreDocumentIds}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

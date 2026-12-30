@@ -81,7 +81,9 @@ The Spring JDBC component supports 4 options, which are listed below.
 
 The Spring JDBC endpoint is configured using URI syntax:
 
+```
 spring-jdbc:dataSourceName
+```
 
 With the following _path_ and _query_ parameters:
 

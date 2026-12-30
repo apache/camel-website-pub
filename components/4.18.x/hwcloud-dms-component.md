@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI Format
 
-hwcloud-dms:operation\[?options\]
+```
+hwcloud-dms:operation[?options]
+```
 
 ## Configuring Options
 
@@ -80,7 +82,9 @@ The Huawei Distributed Message Service (DMS) component supports 2 options, which
 
 The Huawei Distributed Message Service (DMS) endpoint is configured using URI syntax:
 
+```
 hwcloud-dms:operation
+```
 
 With the following _path_ and _query_ parameters:
 

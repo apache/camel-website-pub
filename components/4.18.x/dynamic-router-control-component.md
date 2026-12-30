@@ -8,7 +8,9 @@ The Dynamic Router Control endpoint is a special type of endpoint in the Dynamic
 
 ## URI format
 
-dynamic-router-control:controlAction\[?options\]
+```
+dynamic-router-control:controlAction[?options]
+```
 
 ## Configuring Options
 
@@ -69,7 +71,9 @@ The Dynamic Router Control component supports 2 options, which are listed below.
 
 The Dynamic Router Control endpoint is configured using URI syntax:
 
+```
 dynamic-router-control:controlAction
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -46,18 +46,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 In this example, we marshal a regular text/XML payload to a Tar File payload, and send it to an ActiveMQ queue called MY\_QUEUE.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .marshal().tarFile()
     .to("activemq:queue:MY_QUEUE");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -68,6 +65,8 @@ from("direct:start")
     <to uri="activemq:queue:MY_QUEUE"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -82,18 +81,15 @@ from("direct:start")
 
 The name of the Tar entry inside the created Tar File is based on the incoming `CamelFileName` message header, which is the standard message header used by the file component. Additionally, the outgoing `CamelFileName` message header is automatically set to the file name of the incoming `CamelFileName` message header, without its path, with the ".tar" suffix. So, for example, if the following route finds a file named "test.txt" in the input directory, the output will be a Tar File named "test.txt.tar" containing a single Tar entry named "test.txt":
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:input/directory?antInclude=*/.txt")
     .marshal().tarFile()
     .to("file:output/directory");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -104,6 +100,8 @@ from("file:input/directory?antInclude=*/.txt")
     <to uri="file:output/directory"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -120,12 +118,7 @@ from("file:input/directory?antInclude=*/.txt")
 
 If there is no incoming `CamelFileName` message header (for example, if the file component is not the consumer), then the message ID is used by default, and since the message ID is normally a unique generated ID, you will end up with filenames like `ID-MACHINENAME-2443-1211718892437-1-0.tar`. If you want to override this behavior, then you can set the value of the `CamelFileName` header explicitly in your route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -133,6 +126,8 @@ from("direct:start")
     .marshal().tarFile()
     .to("file:output/directory");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -146,6 +141,8 @@ from("direct:start")
     <to uri="file:output/directory"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -167,18 +164,15 @@ This route would result in a Tar File named "report.txt.tar" in the output direc
 
 In this example we unmarshal a Tar File payload from an ActiveMQ queue called MY\_QUEUE to its original format, and write it to the `outbox` directory. The outgoing `CamelFileName` message header is set to the name of the Tar entry, without its path.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:MY_QUEUE")
     .unmarshal().tarFile()
     .to("file:outbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -189,6 +183,8 @@ from("activemq:queue:MY_QUEUE")
     <to uri="file:outbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -203,12 +199,7 @@ from("activemq:queue:MY_QUEUE")
 
 This works for a Tar File with one file entry only: a Tar File with more file entries fails with an `IllegalStateException`. To read a Tar File with several entries, set the `usingIterator` option to `true`, and split the result with the Split EIP in streaming mode. Each entry then becomes a message of its own:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 TarFileDataFormat tarFile = new TarFileDataFormat();
@@ -220,6 +211,8 @@ from("file:inbox")
         .to("file:outbox")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -233,6 +226,8 @@ from("file:inbox")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

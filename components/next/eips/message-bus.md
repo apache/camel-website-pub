@@ -10,17 +10,14 @@ A messaging system such as Apache ActiveMQ can be used as a Message Bus.
 
 The following demonstrates how the Camel message bus can be used to ingest a message into the bus with the [JMS](../jms-component.md) component.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
     .to("jms:inbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -28,6 +25,8 @@ from("file:inbox")
     <to uri="jms:inbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

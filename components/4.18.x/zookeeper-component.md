@@ -26,7 +26,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-zookeeper://zookeeper-server\[:port\]\[/path\]\[?options\]
+```
+zookeeper://zookeeper-server[:port][/path][?options]
+```
 
 The path from the URI specifies the node in the ZooKeeper server (a.k.a. _znode_) that will be the target of the endpoint:
 
@@ -116,7 +118,9 @@ Enum values:
 
 The ZooKeeper endpoint is configured using URI syntax:
 
+```
 zookeeper:serverUrls/path
+```
 
 With the following _path_ and _query_ parameters:
 

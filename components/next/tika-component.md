@@ -25,17 +25,14 @@ To use the Tika component, Maven users will need to add the following dependency
 
 The body is the document: text, bytes, a stream or a file. After `detect`, the body is the MIME type as text, such as `text/html`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
         .to("tika:detect");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -43,6 +40,8 @@ from("direct:start")
   <to uri="tika:detect"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -61,17 +60,14 @@ The body of `detect` and `parse` must convert to an `InputStream`, such as a `ja
 
 The `parse` operation writes its output in the `tikaParseOutputEncoding` and sets that encoding as the charset of the exchange (the `CamelCharsetName` exchange property), so converting the output to a `String` decodes it right.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
         .to("tika:parse");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -79,6 +75,8 @@ from("direct:start")
   <to uri="tika:parse"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -103,7 +101,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Tika endpoint is configured using URI syntax:
 
+```
 tika:operation
+```
 
 With the following _path_ and _query_ parameters:
 

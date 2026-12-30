@@ -32,6 +32,7 @@ To use camel-mock capabilities in tests it is required to get access to MockEndp
 
 CDI injection could be used for accessing instances (see [Quarkus documentation](https://quarkus.io/guides/getting-started-testing#injection-into-tests)). You can inject camelContext into test using `@Inject` annotation. Camel context can be then used for obtaining mock endpoints. See the following example:
 
+```
 import jakarta.inject.Inject;
 
 import org.apache.camel.CamelContext;
@@ -61,9 +62,11 @@ public class MockJvmTest {
         mockEndpoint.assertIsSatisfied();
     }
 }
+```
 
 Route used for the example test:
 
+```
 import jakarta.enterprise.context.ApplicationScoped;
 
 import org.apache.camel.builder.RouteBuilder;
@@ -76,6 +79,7 @@ public class MockRoute extends RouteBuilder {
         from("direct:start").to("mock:result");
     }
 }
+```
 
 ## Camel Quarkus limitations
 

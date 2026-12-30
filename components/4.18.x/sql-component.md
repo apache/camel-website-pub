@@ -33,11 +33,15 @@ The SQL component also supports:
 
 The SQL component uses the following endpoint URI notation:
 
-sql:select \* from table where id=# order by name\[?options\]
+```
+sql:select * from table where id=# order by name[?options]
+```
 
 You can use named parameters by using `:#name_of_the_parameter` style as shown:
 
-sql:select \* from table where id=:#myId order by name\[?options\]
+```
+sql:select * from table where id=:#myId order by name[?options]
+```
 
 When using named parameters, Camel will look up the names in the given precedence:
 
@@ -54,12 +58,16 @@ If a named parameter cannot be resolved, then an exception is thrown.
 
 You can use [Simple](languages/simple-language.md) expressions as parameters as shown:
 
-sql:select \* from table where id=:#${exchangeProperty.myId} order by name\[?options\]
+```
+sql:select * from table where id=:#${exchangeProperty.myId} order by name[?options]
+```
 
 And the [Simple](languages/simple-language.md) can also be used with POJO message bodies, to use getters for SQL parameters such as:
 
-sql:insert into project (FIRST, LAST, CONTACT\_MAIL)
+```
+sql:insert into project (FIRST, LAST, CONTACT_MAIL)
   values (:#${body.firstName}, :#${body.lastName}, :#${body.email})
+```
 
 > **Tip**
 > See more details in [Simple](languages/simple-language.md) for more complex syntax that can be used in the SQL queries, than the small example above.
@@ -69,7 +77,9 @@ sql:insert into project (FIRST, LAST, CONTACT\_MAIL)
 
 You can externalize your SQL queries to files in the classpath or file system as shown:
 
-sql:classpath:sql/myquery.sql\[?options\]
+```
+sql:classpath:sql/myquery.sql[?options]
+```
 
 And the `myquery.sql` file is in the classpath and is just a plain text
 
@@ -153,7 +163,9 @@ The SQL component supports 11 options, which are listed below.
 
 The SQL endpoint is configured using URI syntax:
 
+```
 sql:query
+```
 
 With the following _path_ and _query_ parameters:
 

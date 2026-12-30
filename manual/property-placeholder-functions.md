@@ -25,18 +25,15 @@ The vault components add functions to look up secrets: `aws:`, `aws-parametersto
 
 These functions are intended to make it easy to lookup values from the environment, as shown in the example below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("{{env:SOMENAME}}")
   .to("{{sys:MyJvmPropertyName}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -45,6 +42,8 @@ from("direct:start")
     <to uri="{{sys:MyJvmPropertyName}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -59,18 +58,15 @@ from("direct:start")
 
 You can use default values as well, so if the property does not exist, you can define a default value as shown below, where the default value is a `log:foo` and `log:bar` value.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("{{env:SOMENAME:log:foo}}")
   .to("{{sys:MyJvmPropertyName:log:bar}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -79,6 +75,8 @@ from("direct:start")
     <to uri="{{sys:MyJvmPropertyName:log:bar}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -101,12 +99,7 @@ region = EMEA
 
 We can then configure EIPs whether they are disabled based on this condition as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -116,6 +109,8 @@ from("direct:start")
             .process("SetOriginalMessageProcessor")
         .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -131,6 +126,8 @@ from("direct:start")
     </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -179,17 +176,14 @@ export FOO_SERVICE_PORT=8888
 
 For example if the FOO service a remote HTTP service, then we can refer to the service in the Camel endpoint uri, and use the HTTP component to make the HTTP call:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("http://{{service:FOO}}/myapp");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -197,6 +191,8 @@ from("direct:start")
     <to uri="http://{{service:FOO}}/myapp"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -209,17 +205,14 @@ from("direct:start")
 
 And we can use default values if the service has not been defined, for example to call a service on localhost, maybe for unit testing.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("http://{{service:FOO:localhost:8080}}/myapp");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -227,6 +220,8 @@ from("direct:start")
     <to uri="http://{{service:FOO:localhost:8080}}/myapp"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -241,17 +236,14 @@ The bean function (you need to have `camel-bean` JAR on classpath) is for lookin
 
 Assuming we have registered a bean named 'foo' that has a method called 'bar' that returns a directory name, then we can refer to the bean’s method in the camel endpoint url, and use the file component to poll a directory:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:{{bean:foo.bar}}")
   .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -259,6 +251,8 @@ from("file:{{bean:foo.bar}}")
     <to uri="direct:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -379,18 +373,15 @@ first = Carlsberg
 
 Then these values can be used in your Camel routes such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .log("What {{configmap:myconfig/drink}} do you want?")
   .log("I want {{configmap:myconfig/first}}");
 ```
+
+**XML**
 
 ```xml
   <route>
@@ -399,6 +390,8 @@ from("direct:start")
     <log message="I want {{configmap:myconfig/first}}"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -413,18 +406,15 @@ from("direct:start")
 
 You can also provide a default value in case a key does not exist, such as `Heiniken` being the default value:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .log("What {{configmap:myconfig/drink}} do you want?")
   .log("I want {{configmap:myconfig/second:Heineken}}");
 ```
+
+**XML**
 
 ```xml
   <route>
@@ -433,6 +423,8 @@ from("direct:start")
     <log message="I want {{configmap:myconfig/second:Heineken}}"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -460,12 +452,7 @@ mypass = tiger
 
 This can be used in Camel with for example the Postgres Sink Kamelet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 String sink =
@@ -483,6 +470,8 @@ from("direct:rome")
   .to(sink);
 ```
 
+**XML**
+
 ```xml
   <route>
     <from uri="direct:rome"/>
@@ -497,6 +486,8 @@ from("direct:rome")
              &amp;query=INSERT INTO accounts (username,city) VALUES (:#username,:#city)"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -532,18 +523,15 @@ camel.kamelet.postgresql-sink.password={{secret:mydb/mypass}}
 
 Which reduces the route to:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:rome")
   .setBody(constant("{ \"username\":\"oscerd\", \"city\":\"Rome\"}"))
   .to("kamelet:postgresql-sink?databaseName=cities&query=INSERT INTO accounts (username,city) VALUES (:#username,:#city)");
 ```
+
+**XML**
 
 ```xml
   <route>
@@ -555,6 +543,8 @@ from("direct:rome")
              &amp;query=INSERT INTO accounts (username,city) VALUES (:#username,:#city)"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -605,18 +595,15 @@ The [Properties](../components/4.22.x/properties-component.md) component allow t
 
 This is best illustrated in the example route below, where we use `beer` as the prefix:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("{{beer:FOO}}")
   .to("{{beer:BAR}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -625,6 +612,8 @@ from("direct:start")
     <to uri="{{beer:BAR}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -9,11 +9,15 @@ The Flatpack component supports fixed width and delimited file parsing via the [
 
 ## URI format
 
-flatpack:\[delim|fixed\]:flatPackConfig.pzmap.xml\[?options\]
+```
+flatpack:[delim|fixed]:flatPackConfig.pzmap.xml[?options]
+```
 
 Or for a delimited file handler with no configuration file just use
 
-flatpack:someName\[?options\]
+```
+flatpack:someName[?options]
+```
 
 ## Usage
 
@@ -79,12 +83,7 @@ The example below illustrates this fact that we have a header and a trailer. You
 
 A common use case is sending a file to this endpoint for further processing in a separate route. For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://someDirectory")
@@ -93,6 +92,8 @@ from("file://someDirectory")
 from("flatpack:foo")
     ...
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -105,6 +106,8 @@ from("flatpack:foo")
     ...
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -188,8 +191,7 @@ With `splitRows=true` (the default), each message carries a single-row `DataSet`
 
 When the transformer converts a body, it sets the `Content-Type` header to `application/json`.
 
--   YAML
-    
+**YAML**
 
 ```yaml
 - route:
@@ -226,7 +228,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Flatpack endpoint is configured using URI syntax:
 
+```
 flatpack:type:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

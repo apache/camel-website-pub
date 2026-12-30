@@ -29,18 +29,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 We want to remove a variable with key "myVar" from the exchange:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:b")
   .removeVariable("myVar")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -49,6 +46,8 @@ from("seda:b")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

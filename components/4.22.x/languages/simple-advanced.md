@@ -75,12 +75,7 @@ The assigned variables from the _init block_ are stored as [Variables](../../../
 
 For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:welcome")
@@ -98,6 +93,8 @@ from("direct:welcome")
   .to("kafka:welcome")
   .log("Sending welcome email to customer with status ${variable.level}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -118,6 +115,8 @@ from("direct:welcome")
     <log message="Sending welcome email to customer with status ${variable.level}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -203,18 +202,15 @@ Notice how `${cleanUp()}` despite being a custom function is using the same synt
 
 Below we filter based on a header value:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:orders")
     .filter().simple("${header.foo}")
         .to("seda:fooOrders");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -225,6 +221,8 @@ from("seda:orders")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -242,18 +240,15 @@ The Simple language can be used for the predicate test above in the Message Filt
 
 You can also use the simple language for simple text concatenations such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:hello")
     .transform().simple("Hello ${header.user} how are you?")
     .to("mock:reply");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -264,6 +259,8 @@ from("direct:hello")
   <to uri="mock:reply"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -280,18 +277,15 @@ Notice that we must use `${ }` placeholders in the expression now to allow Camel
 
 And this sample uses the date command to output current date.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:hello")
     .transform().simple("The today is ${date:now:yyyyMMdd} and it is a great day.")
     .to("mock:reply");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -302,6 +296,8 @@ from("direct:hello")
   <to uri="mock:reply"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -316,18 +312,15 @@ from("direct:hello")
 
 And in the sample below, we invoke the bean language to invoke a method on a bean to be included in the returned string:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
     .transform().simple("OrderId: ${bean:orderIdGenerator}")
     .to("mock:reply");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -338,6 +331,8 @@ from("direct:order")
   <to uri="mock:reply"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -354,18 +349,15 @@ Where `orderIdGenerator` is the id of the bean registered in the Registry. If us
 
 If we want to declare which method to invoke on the order id generator bean we must prepend `.method name` such as below where we invoke the `generateId` method.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
     .transform().simple("OrderId: ${bean:orderIdGenerator.generateId}")
     .to("mock:reply");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -376,6 +368,8 @@ from("direct:order")
   <to uri="mock:reply"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -390,18 +384,15 @@ from("direct:order")
 
 We can use the `?method=methodname` option that we are familiar with the [Bean](../bean-component.md) component itself:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
     .transform().simple("OrderId: ${bean:orderIdGenerator?method=generateId}")
     .to("mock:reply");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -412,6 +403,8 @@ from("direct:order")
   <to uri="mock:reply"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -482,18 +475,15 @@ You can use the `replace` function to more easily replace all single or double q
 
 For example, to replace all double quotes with single quotes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
   .transform().simple("${replace(&quot; , &apos;)}")
   .to("mock:reply");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -504,6 +494,8 @@ from("direct:order")
   <to uri="mock:reply"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -589,18 +581,15 @@ From **Camel 4.18** onwards then the Simple language can _pretty format_ the out
 
 You turn this on via the `pretty` option set to `true`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:json")
     .setBody().simple("{ \"name\": \"Jack\", \"age\": 44 }", true)
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -611,6 +600,8 @@ from("direct:json")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -664,18 +655,15 @@ Here we add a custom function named `foo` which is implemented as a `org.apache.
 
 The foo function can now be used in simple such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
         .setBody(simple("Hello ${foo}"))
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -686,6 +674,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -715,12 +705,7 @@ Custom functions will by default use the message body as the payload. But they a
 
 For example the foo function uses variable with name `msg` as the input:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -728,6 +713,8 @@ from("direct:start")
         .setBody(simple("Bye ${foo(${variable.msg})}"))
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -741,6 +728,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -758,12 +747,7 @@ from("direct:start")
 
 And instead of nesting the variable inside the foo function, we can also use the `~>` chain operator:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -771,6 +755,8 @@ from("direct:start")
         .setBody(simple("Bye ${variable.msg} ~> ${foo}"))
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -784,6 +770,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -839,8 +827,10 @@ The `camel-catalog` JAR includes a self-contained JavaScript validator for the S
 
 The files are located in the JAR under:
 
+```
 org/apache/camel/catalog/simple/camel-simple-validator.js
 org/apache/camel/catalog/simple/camel-simple-validator.html
+```
 
 The `.js` file is auto-generated from `simple.json` during the Maven build, so its list of functions and operators always matches the current Camel version.
 

@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml`.
 
 ## URI Format
 
-dhis2://operation/method\[?options\]
+```
+dhis2://operation/method[?options]
+```
 
 ## Configuring Options
 
@@ -87,7 +89,9 @@ The DHIS2 component supports 9 options, which are listed below.
 
 The DHIS2 endpoint is configured using URI syntax:
 
+```
 dhis2:apiName/methodName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -217,7 +221,9 @@ Enum values:
 
 The DHIS2 endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
+```
 dhis2:apiName/methodName
+```
 
 There are 5 API names as listed in the table below:
 
@@ -508,10 +514,7 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
 
 -   Fetch an organisation unit by ID:
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     package org.camel.dhis2.example;
@@ -528,6 +531,8 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
         }
     }
     ```
+    
+    **YAML**
     
     ```yaml
     - from:
@@ -547,10 +552,7 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
     
 -   Fetch all organisation units:
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     package org.camel.dhis2.example;
@@ -567,6 +569,8 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
         }
     }
     ```
+    
+    **YAML**
     
     ```yaml
     - from:
@@ -590,10 +594,7 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
     
 -   Fetch all organisation unit codes:
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     package org.camel.dhis2.example;
@@ -610,6 +611,8 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
         }
     }
     ```
+    
+    **YAML**
     
     ```yaml
     - from:
@@ -634,10 +637,7 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
     
 -   Fetch users with a phone number:
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     package org.camel.dhis2.example;
@@ -655,6 +655,8 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
         }
     }
     ```
+    
+    **YAML**
     
     ```yaml
     - from:
@@ -679,10 +681,7 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
     
 -   Save a data value set
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     package org.camel.dhis2.example;
@@ -719,6 +718,8 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
     }
     ```
     
+    **YAML**
+    
     ```yaml
     - from:
         uri: direct:postResource
@@ -751,10 +752,7 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
     
 -   Update an organisation unit
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     package org.camel.dhis2.example;
@@ -779,6 +777,8 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
         }
     }
     ```
+    
+    **YAML**
     
     ```yaml
     - from:
@@ -810,10 +810,7 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
     
 -   Delete an organisation unit
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     package org.camel.dhis2.example;
@@ -834,6 +831,8 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
         }
     }
     ```
+    
+    **YAML**
     
     ```yaml
     - from:
@@ -859,10 +858,7 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
     
 -   Run analytics
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     package org.camel.dhis2.example;
@@ -877,6 +873,8 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
         }
     }
     ```
+    
+    **YAML**
     
     ```yaml
     - from:
@@ -895,10 +893,7 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
     
 -   Reference DHIS2 client
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     package org.camel.dhis2.example;
@@ -918,6 +913,8 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
         }
     }
     ```
+    
+    **YAML**
     
     ```yaml
     - beans:
@@ -941,10 +938,7 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
     
 -   Set custom query parameters
     
-    -   Java
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     package org.camel.dhis2.example;
@@ -962,6 +956,8 @@ Any of the parameters can be provided in either the endpoint URI, or dynamically
         }
     }
     ```
+    
+    **YAML**
     
     ```yaml
     - from:

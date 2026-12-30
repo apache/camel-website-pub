@@ -10,7 +10,9 @@ The REST component can also be used as a client (producer) to call REST services
 
 ## URI format
 
-rest://method:path\[:uriTemplate\]?\[options\]
+```
+rest://method:path[:uriTemplate]?[options]
+```
 
 ## Configuring Options
 
@@ -77,7 +79,9 @@ The REST component supports the following options which are listed below.
 
 The REST endpoint is configured using URI syntax:
 
+```
 rest:method:path:uriTemplate
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -228,17 +232,14 @@ The path and uriTemplate option is defined using a REST syntax where you define 
 
 The following is a Camel route using a path only
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rest:get:hello")
   .transform().constant("Bye World");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -248,6 +249,8 @@ from("rest:get:hello")
   </transform>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -260,17 +263,14 @@ from("rest:get:hello")
 
 And the following route uses a parameter which is mapped to a Camel header with the key "me".
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rest:get:hello/{me}")
   .transform().simple("Bye ${header.me}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -280,6 +280,8 @@ from("rest:get:hello/{me}")
   </transform>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -292,12 +294,7 @@ from("rest:get:hello/{me}")
 
 The following examples have configured a base path as "hello" and then have two REST services configured using uriTemplates.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rest:get:hello:/{me}")
@@ -306,6 +303,8 @@ from("rest:get:hello:/{me}")
 from("rest:get:hello:/french/{me}")
   .transform().simple("Bonjour ${header.me}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -321,6 +320,8 @@ from("rest:get:hello:/french/{me}")
   </transform>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -345,17 +346,14 @@ You can use the REST component to call REST services like any other Camel compon
 
 For example, to call a REST service on using `hello/{me}` you can do
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("rest:get:hello/{me}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -363,6 +361,8 @@ from("direct:start")
   <to uri="rest:get:hello/{me}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -391,17 +391,14 @@ String response = template.withVariable("me", "Donald Duck").to("direct:start").
 
 The Rest producer needs to know the hostname and port of the REST service, which you can configure using the host option as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("rest:get:hello/{me}?host=myserver:8080/foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -409,6 +406,8 @@ from("direct:start")
   <to uri="rest:get:hello/{me}?host=myserver:8080/foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

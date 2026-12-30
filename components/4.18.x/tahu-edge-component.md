@@ -10,21 +10,29 @@ Tahu Edge Nodes and Devices use the same URI scheme and Tahu Edge Component and 
 
 Edge Node endpoints, where `groupId` and `edgeNodeId` are the Sparkplug Group and Edge Node IDs describing the Edge Node.
 
+```
 tahu-edge://groupId/edgeNodeId?options
+```
 
 Example: Edge Node Producer for Group 'Basic' and Edge Node 'EdgeNode' using MQTT Client ID 'EdgeClient1' connecting to Host Application 'BasicHostApp'
 
+```
 tahu-edge://Basic/EdgeNode?clientId=EdgeClient1&primaryHostId=BasicHostApp&deviceIds=D2,D3,D4
+```
 
 Device endpoints, where `groupId`, `edgeNodeId`, and `deviceId` are the Sparkplug Group, Edge Node, and Device IDs describing the Device.
 
+```
 tahu-edge://groupId/edgeNodeId/deviceId
+```
 
 Example: Device Producers for Devices 'D2', 'D3', and 'D4' connected to Edge Node 'EdgeNode' in Group 'Basic', i.e. the Devices of the Edge Node in the example above
 
+```
 tahu-edge://Basic/EdgeNode/D2
 tahu-edge://Basic/EdgeNode/D3
 tahu-edge://Basic/EdgeNode/D4
+```
 
 ## Configuring Options
 
@@ -95,7 +103,9 @@ The Tahu Edge Node / Device component supports 12 options, which are listed belo
 
 The Tahu Edge Node / Device endpoint is configured using URI syntax:
 
+```
 tahu-edge:groupId/edgeNode
+```
 
 With the following _path_ and _query_ parameters:
 

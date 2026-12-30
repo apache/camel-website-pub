@@ -8,7 +8,9 @@ The Dapr Component provides support for interacting with the [Dapr Building Bloc
 
 ## URI format
 
-dapr:operation\[?options\]
+```
+dapr:operation[?options]
+```
 
 Where **operation** indicates the specific Dapr building block to interact with.
 
@@ -124,12 +126,7 @@ When the subscription ends, for example because the Dapr sidecar restarts, the c
 -   `invokeService` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -137,6 +134,8 @@ from("direct:start")
     .to("dapr:invokeService?serviceToInvoke=myService&methodToInvoke=myMethod")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -148,6 +147,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -169,12 +170,7 @@ from("direct:start")
 -   `state: save` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -182,6 +178,8 @@ from("direct:start")
     .to("dapr:state?stateOperation=save&stateStore=myStore&key=myKey")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -193,6 +191,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -231,12 +231,7 @@ from("direct:start")
 -   `state: get` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -245,6 +240,8 @@ from("direct:start")
     .to("dapr:state?stateOperation=get&stateStore=myStore&key=myKey")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -259,6 +256,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -328,12 +327,7 @@ from("direct:start")
 -   `pubSub` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -341,6 +335,8 @@ from("direct:start")
     .to("dapr:pubSub?pubSubName=myPubSub&topic=myTopic")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -352,6 +348,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -373,12 +371,7 @@ from("direct:start")
 -   `invokeBinding` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -386,6 +379,8 @@ from("direct:start")
     .to("dapr:invokeBinding?bindingName=myBinding&bindingOperation=myOperation")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -397,6 +392,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -417,12 +414,7 @@ from("direct:start")
 -   `secret` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -430,6 +422,8 @@ from("direct:start")
   .log("Received secret mySecret from Dapr")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -439,6 +433,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -458,12 +454,7 @@ from("direct:start")
 -   `secret: bulk` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -473,6 +464,8 @@ from("direct:start")
   .to("mock:result");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:start"/>
@@ -481,6 +474,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -501,12 +496,7 @@ from("direct:start")
 
 The `CamelDaprConfigKeys` header takes the place of the `configKeys` option. It is a comma-separated String or a `Collection` of keys.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -515,6 +505,8 @@ from("direct:start")
   .log("Received config updates from Dapr: ${body}")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -527,6 +519,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -548,12 +542,7 @@ from("direct:start")
 -   `lock: tryLock` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -561,6 +550,8 @@ from("direct:start")
     .to("dapr:lock?lockOperation=tryLock&storeName=myStore&expiryInSeconds=100")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -572,6 +563,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -594,12 +587,7 @@ from("direct:start")
 -   `lock: unlock` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -607,6 +595,8 @@ from("direct:start")
     .to("dapr:lock?lockOperation=unlock&storeName=myStore")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -618,6 +608,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -639,12 +631,7 @@ from("direct:start")
 -   `workflow: scheduleNew` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -652,6 +639,8 @@ from("direct:start")
     .to("dapr:workflow?workflowOperation=scheduleNew")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -663,6 +652,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -683,12 +674,7 @@ from("direct:start")
 -   `workflow: terminate` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -696,6 +682,8 @@ from("direct:start")
     .to("dapr:workflow?workflowOperation=terminate")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -707,6 +695,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -727,12 +717,7 @@ from("direct:start")
 -   `workflow: purge` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -740,6 +725,8 @@ from("direct:start")
     .to("dapr:workflow?workflowOperation=purge")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -751,6 +738,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -771,12 +760,7 @@ from("direct:start")
 -   `workflow: suspend` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -785,6 +769,8 @@ from("direct:start")
     .to("dapr:workflow?workflowOperation=suspend")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -799,6 +785,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -822,12 +810,7 @@ from("direct:start")
 -   `workflow: resume` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -836,6 +819,8 @@ from("direct:start")
     .to("dapr:workflow?workflowOperation=resume")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -850,6 +835,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -873,12 +860,7 @@ from("direct:start")
 -   `workflow: state` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -887,6 +869,8 @@ from("direct:start")
     .log("Workflow state: ${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -899,6 +883,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -951,12 +937,7 @@ from("direct:start")
 -   `workflow: raiseEvent` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -964,6 +945,8 @@ from("direct:start")
     .to("dapr:workflow?workflowOperation=raiseEvent&eventName=MyEvent")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -975,6 +958,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -998,18 +983,15 @@ from("direct:start")
 -   `pubSub` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("dapr:pubSub?pubSubName=myPubSub&topic=myTopic")
   .log("Received message from Dapr pubsub: ${body}")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1018,6 +1000,8 @@ from("dapr:pubSub?pubSubName=myPubSub&topic=myTopic")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1035,18 +1019,15 @@ from("dapr:pubSub?pubSubName=myPubSub&topic=myTopic")
 -   `configuration` -
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("dapr:configuration?configStore=myStore&configKeys=k1,k2")
   .log("Received config updates from Dapr: ${body}")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1055,6 +1036,8 @@ from("dapr:configuration?configStore=myStore&configKeys=k1,k2")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1079,7 +1062,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Dapr endpoint is configured using URI syntax:
 
+```
 dapr:operation
+```
 
 With the following _path_ and _query_ parameters:
 

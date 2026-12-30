@@ -13,7 +13,9 @@ The Direct component provides direct, synchronous invocation of any consumers wh
 
 ## URI format
 
-direct:someId\[?options\]
+```
+direct:someId[?options]
+```
 
 Where _someId_ can be any string to uniquely identify the endpoint.
 
@@ -59,12 +61,7 @@ When the shutdown of the CamelContext is forced, because its graceful shutdown t
 
 In the route below, we use the direct component to link the two routes together:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:order.in")
@@ -75,6 +72,8 @@ from("direct:processOrder")
     .to("bean:orderService?method=process")
     .to("activemq:queue:order.out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -89,6 +88,8 @@ from("direct:processOrder")
  <to uri="activemq:queue:order.out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -125,7 +126,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Direct endpoint is configured using URI syntax:
 
+```
 direct:name
+```
 
 With the following _path_ and _query_ parameters:
 

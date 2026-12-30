@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jgroups:clusterName\[?options\]
+```
+jgroups:clusterName[?options]
+```
 
 Where **clusterName** represents the name of the JGroups cluster, the component should connect to.
 
@@ -87,7 +89,9 @@ The JGroups component supports 7 options, which are listed below.
 
 The JGroups endpoint is configured using URI syntax:
 
+```
 jgroups:clusterName
+```
 
 With the following _path_ and _query_ parameters:
 

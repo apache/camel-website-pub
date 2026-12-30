@@ -26,12 +26,7 @@ The Choice eip has no exchange properties.
 
 The Camel [Simple](../languages/simple-language.md) language is great to use with the Choice EIP when routing is based on the content of the message, such as checking message headers.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -43,6 +38,8 @@ from("direct:a")
         .otherwise()
             .to("direct:d");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -62,6 +59,8 @@ from("direct:a")
     </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -172,12 +171,7 @@ The Camel [Simple](../languages/simple-language.md) language is great to use wit
 
 Here we select from the Switch the first predicate that matches. So if there is a property placeholder with the key `foo` then it is selected, and so on. Notice how we can use `{{?foo}}` to mark the property placeholder as optional.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -186,6 +180,8 @@ from("direct:a")
         .when(simple("{{?bar}}")).to("direct:bar")
         .otherwise().to("direct:other");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -205,6 +201,8 @@ from("direct:a")
     </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -54,16 +54,15 @@ The [Expression](../../../manual/expression.md) **must** evaluate to an `int`, o
 
 Pass loop count as an argument:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:a")
     .loop(8)
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -77,16 +76,15 @@ from("direct:a")
 
 Use expression to determine loop count:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:b")
     .loop(header("loop"))
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -110,10 +108,7 @@ from("direct:c")
 
 Now suppose we send a message to direct:start endpoint containing the letter A. The output of processing this route will be that, each mock:loop endpoint will receive AB as the message.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -125,6 +120,8 @@ from("direct:start")
     .end() // end loop
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -149,10 +146,7 @@ The loop can act like a while loop that loops until the expression evaluates to 
 
 For example, the route below loops while the length of the message body is five or fewer characters. Notice that the DSL uses `loopDoWhile`.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -162,6 +156,8 @@ from("direct:start")
     .end() // end loop
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>

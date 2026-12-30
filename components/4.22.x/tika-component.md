@@ -78,7 +78,9 @@ The Tika component supports the following options which are listed below.
 
 The Tika endpoint is configured using URI syntax:
 
+```
 tika:operation
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -136,17 +138,14 @@ Enum values:
 
 The file should be placed in the Body.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
         .to("tika:detect");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -154,6 +153,8 @@ from("direct:start")
   <to uri="tika:detect"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -168,17 +169,14 @@ from("direct:start")
 
 The file should be placed in the Body.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
         .to("tika:parse");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -186,6 +184,8 @@ from("direct:start")
   <to uri="tika:parse"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

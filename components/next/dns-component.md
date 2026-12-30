@@ -30,23 +30,22 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The URI scheme for a DNS component is as follows
 
-dns://operation\[?options\]
+```
+dns://operation[?options]
+```
 
 ## Examples
 
 ### IP lookup
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("dns:ip");
 ```
+
+**XML**
 
 ```xml
 <route id="IPCheck">
@@ -54,6 +53,8 @@ from("direct:start")
     <to uri="dns:ip"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -71,17 +72,14 @@ The domain to resolve must be provided in the header with key `"CamelDnsDomain"`
 
 ### DNS lookup
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("dns:lookup");
 ```
+
+**XML**
 
 ```xml
 <route id="IPCheck">
@@ -89,6 +87,8 @@ from("direct:start")
     <to uri="dns:lookup"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -107,17 +107,14 @@ The name to lookup must be provided in the header with key `"CamelDnsName"`.
 
 Dig is a Unix command-line utility to run DNS queries.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("dns:dig");
 ```
+
+**XML**
 
 ```xml
 <route id="IPCheck">
@@ -125,6 +122,8 @@ from("direct:start")
     <to uri="dns:dig"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -146,12 +145,7 @@ If you have instances of the same component running in different regions, you ca
 
 For example, you may have an instance in NYC and an instance in SFO. You would configure a service CNAME service.example.com to point to nyc-service.example.com to bring NYC instance up and SFO instance down. When you change the CNAME service.example.com to point to sfo-service.example.com — nyc instance would stop its routes and sfo will bring its routes up. This allows you to switch regions without restarting actual components.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 DnsActivationPolicy policy = new DnsActivationPolicy();
@@ -167,6 +161,8 @@ from("direct:start")
     .to("...");
 ```
 
+**XML**
+
 ```xml
 <bean id="dnsActivationPolicy" class="org.apache.camel.component.dns.policy.DnsActivationPolicy">
     <property name="hostname" value="service.example.com" />
@@ -178,6 +174,8 @@ from("direct:start")
 <route id="routeId" autoStartup="false" routePolicyRef="dnsActivationPolicy">
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -201,7 +199,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The DNS endpoint is configured using URI syntax:
 
+```
 dns:dnsType
+```
 
 With the following _path_ and _query_ parameters:
 

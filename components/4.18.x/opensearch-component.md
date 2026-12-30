@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-opensearch://clusterName\[?options\]
+```
+opensearch://clusterName[?options]
+```
 
 ## Configuring Options
 
@@ -91,7 +93,9 @@ The OpenSearch component supports 13 options, which are listed below.
 
 The OpenSearch endpoint is configured using URI syntax:
 
+```
 opensearch:clusterName
+```
 
 With the following _path_ and _query_ parameters:
 

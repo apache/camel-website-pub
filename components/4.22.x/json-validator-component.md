@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-json-validator:resourceUri\[?options\]
+```
+json-validator:resourceUri[?options]
+```
 
 Where **resourceUri** is some URL to a local resource on the classpath or a full URL to a remote resource or resource on the file system which contains the JSON Schema to validate against.
 
@@ -85,7 +87,9 @@ The JSON Schema Validator component supports the following options which are lis
 
 The JSON Schema Validator endpoint is configured using URI syntax:
 
+```
 json-validator:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -158,18 +162,15 @@ Assuming we have the following JSON Schema:
 
 We can validate incoming JSON with the following Camel route, where `myschema.json` is loaded from the classpath.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("json-validator:myschema.json")
     .to("mock:end");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -178,6 +179,8 @@ from("direct:start")
   <to uri="mock:end"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

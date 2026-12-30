@@ -96,7 +96,9 @@ The statement runs in the scope set by `scope`, or in the `_default` scope when 
 
 It must also alias the document id as `__id`, because the consumer skips any row without that field. A query that omits it produces a source that polls without emitting anything:
 
-SELECT META().id AS \_\_id, \* FROM \_default
+```
+SELECT META().id AS __id, * FROM _default
+```
 
 ### Example with a Scope and a Collection
 

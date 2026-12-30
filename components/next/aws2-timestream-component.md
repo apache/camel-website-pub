@@ -35,7 +35,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-timestream://clientType:label\[?options\]
+```
+aws2-timestream://clientType:label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -153,12 +155,7 @@ The `writeRecords` operation writes the records of the `CamelAwsTimestreamRecord
         
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createDatabase")
@@ -166,6 +163,8 @@ from("direct:createDatabase")
     .setHeader(Timestream2Constants.KMS_KEY_ID, constant("testKmsKey"))
     .to("aws2-timestream://write:test?awsTimestreamWriteClient=#awsTimestreamWriteClient&operation=createDatabase");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -179,6 +178,8 @@ from("direct:createDatabase")
     <to uri="aws2-timestream://write:test?awsTimestreamWriteClient=#awsTimestreamWriteClient&amp;operation=createDatabase"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -204,18 +205,15 @@ from("direct:createDatabase")
         
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:query")
     .setHeader(Timestream2Constants.QUERY_STRING, constant("SELECT * FROM testDb.testTable ORDER BY time DESC LIMIT 10"))
     .to("aws2-timestream://query:test?awsTimestreamQueryClient=#awsTimestreamQueryClient&operation=query");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -226,6 +224,8 @@ from("direct:query")
     <to uri="aws2-timestream://query:test?awsTimestreamQueryClient=#awsTimestreamQueryClient&amp;operation=query"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -319,7 +319,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Timestream endpoint is configured using URI syntax:
 
+```
 aws2-timestream:clientType:label
+```
 
 With the following _path_ and _query_ parameters:
 

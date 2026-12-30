@@ -15,7 +15,9 @@ To use the Zeebe component, Maven users will need to add the following dependenc
 
 ## URI format
 
-zeebe://\[endpoint\]?\[options\]
+```
+zeebe://[endpoint]?[options]
+```
 
 ## Configuring Options
 
@@ -82,7 +84,9 @@ The Zeebe component supports 8 options, which are listed below.
 
 The Zeebe endpoint is configured using URI syntax:
 
+```
 zeebe:operationName
+```
 
 With the following _path_ and _query_ parameters:
 

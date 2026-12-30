@@ -87,7 +87,9 @@ The Atmosphere Websocket component supports the following options which are list
 
 The Atmosphere Websocket endpoint is configured using URI syntax:
 
+```
 atmosphere-websocket:servicePath
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -173,17 +175,14 @@ The query parameters of the request that opened the connection are set as header
 
 In the route below, Camel will read from the specified websocket connection.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("atmosphere-websocket:///servicepath")
         .to("direct:next");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -191,6 +190,8 @@ from("atmosphere-websocket:///servicepath")
   <to uri="direct:next"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -205,17 +206,14 @@ from("atmosphere-websocket:///servicepath")
 
 In the route below, Camel will write to the specified websocket connection.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:next")
         .to("atmosphere-websocket:///servicepath");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -223,6 +221,8 @@ from("direct:next")
   <to uri="atmosphere-websocket:///servicepath"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

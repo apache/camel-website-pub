@@ -101,16 +101,15 @@ If you use Maven you could just add the following to your `pom.xml`, substitutin
 
 In the example below, we use a groovy script as predicate in the message filter, to determine if any line items are over $100:
 
--   Java
-    
--   XML DSL
-    
+**Java**
 
 ```java
 from("queue:foo")
     .filter(groovy("body.lineItems.any { i -> i.value > 100 }"))
         .to("queue:bar")
 ```
+
+**XML DSL**
 
 ```xml
 <route>

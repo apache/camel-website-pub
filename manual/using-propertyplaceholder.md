@@ -26,17 +26,14 @@ Property placeholders can for example be used to specify parts, or all, of an [e
 
 For example as shown in the route below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("{{file.uri}}")
   .to("kafka:{{orderTopic}}");
 ```
+
+**XML**
 
 ```xml
     <route>
@@ -44,6 +41,8 @@ from("{{file.uri}}")
         <to uri="kafka:{{orderTopic}}"/>
     </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -104,12 +103,7 @@ integration.ftpEnabled=true
 
 Then this can be used to control which routes should be auto started.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ftp:....").autoStartup("{{integration.ftpEnabled}}")
@@ -118,6 +112,8 @@ from("ftp:....").autoStartup("{{integration.ftpEnabled}}")
 from("jms:....").autoStartup("{{!integration.ftpEnabled}}")
     .to("kafka:cheese");
 ```
+
+**XML**
 
 ```xml
 <route autoStartup="{{integration.ftpEnabled}}">
@@ -130,6 +126,8 @@ from("jms:....").autoStartup("{{!integration.ftpEnabled}}")
     <to uri="kafka:cheese"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -164,18 +162,15 @@ greet.da = Hej
 topic.eu = orders-eu
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:greet")
     .setBody(simple("${properties:greet.${header.lang}}"))
     .toD("kafka:${properties:topic.${header.region}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -186,6 +181,8 @@ from("direct:greet")
     <toD uri="kafka:${properties:topic.${header.region}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -217,17 +214,14 @@ cool.end = mock:result
 where = cheese
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{cool.end}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -235,6 +229,8 @@ from("direct:start")
   <to uri="{{cool.end}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -253,17 +249,14 @@ A common use-case is to use a placeholder for an endpoint option such as the siz
 buf = 8192
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("file:outbox?bufferSize={{buf}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -271,6 +264,8 @@ from("direct:start")
   <to uri="file:outbox?bufferSize={{buf}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -285,17 +280,14 @@ from("direct:start")
 
 However, the placeholder can be anywhere, so it could also be the name of a mock endpoint
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("mock:{{where}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -303,6 +295,8 @@ from("direct:start")
     <to uri="mock:{{where}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -328,17 +322,14 @@ Notice how `cool.concat` refer to another property (above).
 
 You can then use the `cool.concat` placeholder in the Camel routes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{cool.concat}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -346,6 +337,8 @@ from("direct:start")
     <to uri="{{cool.concat}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -362,18 +355,15 @@ The value of a placeholder is parsed for nested placeholders only when it contai
 
 If the placeholder value contains `{{` that is not a Camel placeholder (such as JSON with a Mustache template), you can be then explicit turn off nested placeholder by `?nested=false` in the key name, such as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody(constant("{{myQuery?nested=false}}"))
     .to("elasticsearch:foo?operation=Search");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -384,6 +374,8 @@ from("direct:start")
     <to uri="elasticsearch:foo?operation=Search"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -445,18 +437,15 @@ cool.result=result
 
 And in this route we use `cool.start` two times:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("{{cool.start}}")
     .to("log:{{cool.start}}?showBodyType=false&showExchangeId={{cool.showid}}")
     .to("mock:{{cool.result}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -465,6 +454,8 @@ from("{{cool.start}}")
     <to uri="mock:{{cool.result}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

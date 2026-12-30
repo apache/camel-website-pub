@@ -129,17 +129,14 @@ The `kindOfType` function returns a string describing the _kind_ of a value. It 
 
 During routing, you can use the [LogEIP](../eips/log-eip.md) to write to the log, for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:email")
   .log("Sending welcome email to customer ${header.id} with status ${variable.level}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -147,6 +144,8 @@ from("direct:email")
     <log message="Sending welcome email to customer ${header.id} with status ${variable.level}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -509,12 +508,7 @@ Then `${jq(.id)}` will return `123`.
 
 You can also use this for basic data mapping such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:map")
@@ -526,6 +520,8 @@ from("direct:map")
             }""")
         .to("log:data");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -540,6 +536,8 @@ from("direct:map")
   <to uri="log:data"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -561,12 +559,7 @@ The `jsonpath` function works similar to `jq` but uses JSONPath. When using `${j
 
 And the data mapping can be done as follows with JSonPath instead of JQ:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:map")
@@ -578,6 +571,8 @@ from("direct:map")
             }""")
         .to("log:data");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -592,6 +587,8 @@ from("direct:map")
   <to uri="log:data"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -613,12 +610,7 @@ The `simpleJsonpath` function is using Camel’s built in JSON library from `cam
 
 Because the input JSON is not nested then the mapping example is just:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:map")
@@ -630,6 +622,8 @@ from("direct:map")
             }""")
         .to("log:data");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -644,6 +638,8 @@ from("direct:map")
   <to uri="log:data"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -756,12 +752,7 @@ Then `${xpath(/order/@id)}` will return `123`.
 
 And the data mapping can be done with XPath as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:map")
@@ -773,6 +764,8 @@ from("direct:map")
         }""")
     .to("log:data");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -787,6 +780,8 @@ from("direct:map")
   <to uri="log:data"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

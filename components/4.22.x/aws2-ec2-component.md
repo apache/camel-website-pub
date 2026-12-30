@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-ec2://label\[?options\]
+```
+aws2-ec2://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -239,7 +241,9 @@ Enum values:
 
 The AWS Elastic Compute Cloud (EC2) endpoint is configured using URI syntax:
 
+```
 aws2-ec2:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -3327,12 +3331,7 @@ For more information about this you can look at [AWS credentials documentation](
 -   createAndRunInstances: this operation will create an EC2 instance and run it
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createAndRun")
@@ -3342,6 +3341,8 @@ from("direct:createAndRun")
      .setHeader("CamelAwsEC2InstanceMaxCount", constant("1"))
      .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=createAndRunInstances");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -3361,6 +3362,8 @@ from("direct:createAndRun")
   <to uri="aws2-ec2://TestDomain?accessKey=xxxx&amp;secretKey=xxxx&amp;operation=createAndRunInstances"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-vertx-http:hostname\[:port\]\[/resourceUri\]\[?options\]
+```
+vertx-http:hostname[:port][/resourceUri][?options]
+```
 
 ## Configuring Options
 
@@ -131,7 +133,9 @@ Enum values:
 
 The Vert.x HTTP Client endpoint is configured using URI syntax:
 
+```
 vertx-http:httpUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -304,17 +308,14 @@ The following example shows how to send a request to an HTTP endpoint.
 
 You can override the URI configured on the `vertx-http` producer via headers `Exchange.HTTP_URI` and `Exchange.HTTP_PATH`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("vertx-http:https://camel.apache.org");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -322,6 +323,8 @@ from("direct:start")
   <to uri="vertx-http:https://camel.apache.org"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -411,17 +414,14 @@ camelContext.getRegistry.bind("clientOptions", options);
 
 Then reference the options on the `vertx-http` producer.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("vertx-http:http://localhost:8080?webClientOptions=#clientOptions");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -429,6 +429,8 @@ from("direct:start")
   <to uri="vertx-http:http://localhost:8080?webClientOptions=#clientOptions"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -8,7 +8,9 @@ The camel-mapstruct component is used for converting POJOs using [MapStruct](htt
 
 ## URI format
 
-mapstruct:className\[?options\]
+```
+mapstruct:className[?options]
+```
 
 Where `className` is the fully qualified class name of the POJO to convert to.
 
@@ -35,17 +37,14 @@ camel.component.mapstruct.mapper-package-name = com.foo.mapper,com.bar.mapper
 
 Camel will on startup scan these packages for classes which names ends with _Mapper_. These classes are then introspected to discover the mapping methods. These mapping methods are then registered into the Camel [Type Converter](../../manual/type-converter.md) registry. This means that you can also use type converter to convert the POJOs with MapStruct, such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:foo")
     .convertBodyTo(MyFooDto.class);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -53,6 +52,8 @@ from("direct:foo")
   <convertBodyTo type="MyFooDto"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -69,18 +70,15 @@ Where `MyFooDto` is a POJO that MapStruct is able to convert to/from.
 
 The same conversion can be a step of the route with the `mapstruct` endpoint, whose path is the fully qualified class name of the POJO to convert the message body to. This makes the mapping visible in the route, and with `mandatory=false` a body that no mapper can convert becomes null (no body) instead of failing:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:foo")
     .to("mapstruct:com.foo.MyFooDto")
     .to("direct:process");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -89,6 +87,8 @@ from("direct:foo")
   <to uri="direct:process"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -117,7 +117,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The MapStruct endpoint is configured using URI syntax:
 
+```
 mapstruct:className
+```
 
 With the following _path_ and _query_ parameters:
 

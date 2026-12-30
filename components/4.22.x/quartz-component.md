@@ -19,10 +19,12 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
+```
 quartz://timerName?options
 quartz://groupName/timerName?options
 quartz://groupName/timerName?cron=expression
 quartz://timerName?cron=expression
+```
 
 The component uses either a `CronTrigger` or a `SimpleTrigger`. If no cron expression is provided, the component uses a simple trigger. If no `groupName` is provided, the quartz component uses the `Camel` group name.
 
@@ -95,7 +97,9 @@ The Quartz component supports the following options which are listed below.
 
 The Quartz endpoint is configured using URI syntax:
 
+```
 quartz:groupName/triggerName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -206,17 +210,14 @@ Quartz supports [Cron-like expressions](http://www.quartz-scheduler.org/document
 
 For example, the following will fire a message every five minutes starting at 12pm (noon) to 6pm on weekdays:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("quartz://myGroup/myTimerName?cron=0+0/5+12-18+?+*+MON-FRI")
     .to("activemq:Totally.Rocks");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -224,6 +225,8 @@ from("quartz://myGroup/myTimerName?cron=0+0/5+12-18+?+*+MON-FRI")
   <to uri="activemq:Totally.Rocks"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -238,7 +241,9 @@ from("quartz://myGroup/myTimerName?cron=0+0/5+12-18+?+*+MON-FRI")
 
 which is equivalent to using the cron expression
 
-0 0/5 12-18 ? \* MON-FRI
+```
+0 0/5 12-18 ? * MON-FRI
+```
 
 The following table shows the URI character encodings we use to preserve valid URI syntax:
 
@@ -251,7 +256,9 @@ The following table shows the URI character encodings we use to preserve valid U
 
 The Quartz Scheduler allows you to configure time zone per trigger. For example, to use a time zone of your country, then you can do as follows:
 
-quartz://groupName/timerName?cron=0+0/5+12-18+?+\*+MON-FRI&trigger.timeZone=Europe/Stockholm
+```
+quartz://groupName/timerName?cron=0+0/5+12-18+?+*+MON-FRI&trigger.timeZone=Europe/Stockholm
+```
 
 The timeZone value is the values accepted by `java.util.TimeZone`.
 
@@ -259,13 +266,17 @@ The timeZone value is the values accepted by `java.util.TimeZone`.
 
 The Quartz Scheduler allows you to configure start date per trigger. You can provide the start date in the date format yyyy-MM-dd’T’HH:mm:ssz.
 
-quartz://groupName/timerName?cron=0+0/5+12-18+?+\*+MON-FRI&trigger.startAt=2023-11-22T14:32:36UTC
+```
+quartz://groupName/timerName?cron=0+0/5+12-18+?+*+MON-FRI&trigger.startAt=2023-11-22T14:32:36UTC
+```
 
 ### Specifying end date
 
 The Quartz Scheduler allows you to configure end date per trigger. You can provide the end date in the date format `yyyy-MM-dd’T’HH:mm:ssz`.
 
-quartz://groupName/timerName?cron=0+0/5+12-18+?+\*+MON-FRI&trigger.endAt=2023-11-22T14:32:36UTC
+```
+quartz://groupName/timerName?cron=0+0/5+12-18+?+*+MON-FRI&trigger.endAt=2023-11-22T14:32:36UTC
+```
 
 Note: Start and end dates may be affected by time drifts and unpredictable behavior during daylight-saving time changes. Exercise caution, especially in environments where precise timing is critical.
 
@@ -275,11 +286,15 @@ The quartz scheduler can be configured with a misfire instruction to handle misf
 
 For example, to configure the simple trigger to use misfire instruction 4:
 
+```
 quartz://myGroup/myTimerName?trigger.repeatInterval=2000&trigger.misfireInstruction=4
+```
 
 And likewise, you can configure the cron trigger with one of its misfire instructions as well:
 
-quartz://myGroup/myTimerName?cron=0/2+\*+\*+\*+\*+?&trigger.misfireInstruction=2
+```
+quartz://myGroup/myTimerName?cron=0/2+*+*+*+*+?&trigger.misfireInstruction=2
+```
 
 The simple and cron triggers have the following misfire instructions representative:
 
@@ -331,17 +346,14 @@ The [Quartz](#) component provides a Polling Consumer scheduler which allows usi
 
 For example, to use a cron based expression to poll for files every second, then a Camel route can be defined simply as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox?scheduler=quartz&scheduler.cron=0/2+*+*+*+*+?")
     .to("bean:process");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -349,6 +361,8 @@ from("file:inbox?scheduler=quartz&scheduler.cron=0/2+*+*+*+*+?")
   <to uri="bean:process"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -377,17 +391,14 @@ The following options are supported:
 > **Important**
 > Remember that configuring these options from the endpoint URIs must be prefixed with `scheduler.`. For example, to configure the trigger id and group:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox?scheduler=quartz&scheduler.cron=0/2+*+*+*+*+?&scheduler.triggerId=myId&scheduler.triggerGroup=myGroup")
     .to("bean:process");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -395,6 +406,8 @@ from("file:inbox?scheduler=quartz&scheduler.cron=0/2+*+*+*+*+?&scheduler.trigger
   <to uri="bean:process"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -412,17 +425,14 @@ from("file:inbox?scheduler=quartz&scheduler.cron=0/2+*+*+*+*+?&scheduler.trigger
 
 There is also a CRON scheduler in Spring, so you can use the following as well:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox?scheduler=spring&scheduler.cron=0/2+*+*+*+*+?")
     .to("bean:process");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -430,6 +440,8 @@ from("file:inbox?scheduler=spring&scheduler.cron=0/2+*+*+*+*+?")
   <to uri="bean:process"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -453,17 +465,14 @@ Users can then use the cron component instead of the quartz component, as in the
 
 Example route for the cron component
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("cron://name?schedule=0+0/5+12-18+?+*+MON-FRI")
     .to("activemq:Totally.Rocks");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -471,6 +480,8 @@ from("cron://name?schedule=0+0/5+12-18+?+*+MON-FRI")
   <to uri="activemq:Totally.Rocks"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -24,7 +24,9 @@ where `${camel-version`} must be replaced by the actual version of Camel.
 
 ## URI Format
 
-openstack-neutron://hosturl\[?options\]
+```
+openstack-neutron://hosturl[?options]
+```
 
 ## Configuring Options
 
@@ -85,7 +87,9 @@ The OpenStack Neutron component supports the following options which are listed 
 
 The OpenStack Neutron endpoint is configured using URI syntax:
 
+```
 openstack-neutron:host
+```
 
 With the following _path_ and _query_ parameters:
 

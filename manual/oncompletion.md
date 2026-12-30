@@ -35,12 +35,7 @@ You may define multiple onCompletions at both context and route level.
 
 When you define route scoped onCompletions then any context scoped are disabled for that given route.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -56,6 +51,8 @@ from("direct:start")
     .to("mock:result");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:start"/>
@@ -70,6 +67,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 In YAML a route scoped `onCompletion` is declared in a `routeConfiguration` that the route refers to, so it only applies to that route.
 
@@ -96,12 +95,7 @@ In YAML a route scoped `onCompletion` is declared in a `routeConfiguration` that
 
 By default, the OnCompletion EIP will always be triggered when the Exchange is complete. In case you only want to trigger if the exchange completed successfully or only for failures, then this can be specified via `onCompleteOnly` or `onFailureOnly` as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -120,6 +114,8 @@ from("direct:start")
     .to("mock:result");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:start"/>
@@ -137,6 +133,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - routeConfiguration:
@@ -177,12 +175,7 @@ A global `onCompletion` is not global to the `CamelContext`. It applies to the r
 
 An example below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // define a global on completion that is invoked when the exchange is done being routed
@@ -192,6 +185,8 @@ from("direct:start")
     .process(new MyProcessor())
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <!-- this is a global onCompletion route that is invoked when any exchange is done being routed
@@ -207,6 +202,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - onCompletion:
@@ -241,12 +238,7 @@ Do not chain them, as you can do inside a route. Outside a route, `end()` return
 
 As other DSL in Camel you can attach a predicate to the `onCompletion`, so it only triggers in certain conditions, when the predicate matches. For example to only trigger if the message body contains the word _Hello_ we can do like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -262,6 +254,8 @@ from("direct:start")
     .to("mock:result");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:start"/>
@@ -276,6 +270,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - routeConfiguration:
@@ -306,12 +302,7 @@ from("direct:start")
 
 To use a thread pool then either set a `executorService` or set `parallelProcessing` to true.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 onCompletion().parallelProcessing()
@@ -328,6 +319,8 @@ onCompletion().executorService("myThreadPool")
     .delay(1000)
     .setBody(simple("OnComplete:${body}"));
 ```
+
+**XML**
 
 ```xml
 <onCompletion parallelProcessing="true">
@@ -346,6 +339,8 @@ You can also refer to a specific thread pool to be used, using the `executorServ
   <setBody><simple>OnComplete:${body}</simple></setBody>
 </onCompletion>
 ```
+
+**YAML**
 
 ```yaml
 - onCompletion:
@@ -398,18 +393,15 @@ The BeforeConsumer mode is used to run `onCompletion` before the consumer writes
 
 For example to always add a "created by" header you use `modeBeforeConsumer()` as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 .onCompletion().modeBeforeConsumer()
     .setHeader("createdBy", constant("Someone"))
 .end()
 ```
+
+**XML**
 
 ```xml
 <onCompletion mode="BeforeConsumer">
@@ -418,6 +410,8 @@ For example to always add a "created by" header you use `modeBeforeConsumer()` a
   </setHeader>
 </onCompletion>
 ```
+
+**YAML**
 
 ```yaml
 - onCompletion:

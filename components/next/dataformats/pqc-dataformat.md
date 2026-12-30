@@ -165,10 +165,7 @@ The KEM encapsulation allows the receiver to decapsulate the shared secret using
 
 PQC DataFormat basic encrypt and decrypt routes
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Create PQC DataFormat
@@ -185,6 +182,8 @@ from("file:encrypted")
     .unmarshal(pqcFormat)
     .to("direct:decrypted");
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -43,12 +43,7 @@ The component supports hybrid signatures that combine a classical signature (e.g
 
 **Example - Hybrid Signature with ECDSA P-256 + ML-DSA:**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:sign")
@@ -64,6 +59,8 @@ from("direct:verify")
     .to("mock:verified");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:sign"/>
@@ -76,6 +73,8 @@ from("direct:verify")
   <to uri="mock:verified"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -158,12 +157,7 @@ The component supports hybrid Key Encapsulation Mechanisms that combine classica
 
 **Example - Hybrid KEM with X25519 + ML-KEM:**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:encapsulate")
@@ -183,6 +177,8 @@ from("direct:extract")
     .to("mock:extracted");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:encapsulate"/>
@@ -195,6 +191,8 @@ from("direct:extract")
   <to uri="mock:extracted"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

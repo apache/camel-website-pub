@@ -18,7 +18,9 @@ This component will let you execute business logic of acceptance test cases in R
 
 ## URI format
 
-robotframework:templateName\[?options\]
+```
+robotframework:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (eg: file://folder/myfile.robot).
 
@@ -130,7 +132,9 @@ The Robot Framework component supports the following options which are listed be
 
 The Robot Framework endpoint is configured using URI syntax:
 
+```
 robotframework:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -291,17 +295,14 @@ The Robot Framework component supports the following message header(s), which is
 
 For example, you could use something like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:setVariableCamelBody")
     .to("robotframework:src/test/resources/org/apache/camel/component/robotframework/set_variable_camel_body.robot");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -309,6 +310,8 @@ from("direct:setVariableCamelBody")
   <to uri="robotframework:src/test/resources/org/apache/camel/component/robotframework/set_variable_camel_body.robot"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

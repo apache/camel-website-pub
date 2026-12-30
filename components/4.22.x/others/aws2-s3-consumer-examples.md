@@ -6,17 +6,14 @@
 
 In addition to deleteAfterRead, it has been added another option, moveAfterRead. With this option enabled, the consumed object will be moved to a target destinationBucket instead of being only deleted. This will require specifying the destinationBucket option. As example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
   from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&moveAfterRead=true&destinationBucket=myothercamelbucket")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -24,6 +21,8 @@ In addition to deleteAfterRead, it has been added another option, moveAfterRead.
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -44,17 +43,14 @@ You have also the possibility of using a key prefix/suffix while moving the file
 
 Both options support the [Simple](../languages/simple-language.md) expression language. Wrap an expression in `RAW()` to prevent the Camel URI parser from interpreting special characters:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&moveAfterRead=true&destinationBucket=myothercamelbucket&destinationBucketPrefix=RAW(pre-)&destinationBucketSuffix=RAW(-suff)")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -62,6 +58,8 @@ from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&moveAfterRead=true&
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -82,17 +80,14 @@ In this case, an object named `test` is moved to `myothercamelbucket` with the k
 
 Using a Simple expression, you can build dynamic paths at runtime. The following example organises moved objects by date:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&moveAfterRead=true&destinationBucket=myothercamelbucket&destinationBucketPrefix=RAW(${date:now:yyyy/MM/dd}/)")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -100,6 +95,8 @@ from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&moveAfterRead=true&
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -123,17 +120,14 @@ An object named `report.csv` consumed on 2026-05-19 is moved with the key `2026/
 
 You can configure the consumer to only process objects with a specific prefix:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
   from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&prefix=processed/&delay=30000")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -141,6 +135,8 @@ You can configure the consumer to only process objects with a specific prefix:
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -161,17 +157,14 @@ This will only consume objects that start with "processed/" prefix from the _myc
 
 Configure custom polling intervals and batch sizes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
   from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&delay=60000&maxMessagesPerPoll=5&includeBody=false")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -179,6 +172,8 @@ Configure custom polling intervals and batch sizes:
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -200,17 +195,14 @@ This consumer polls every 60 seconds, processes up to 5 objects per poll, and do
 
 Configure the consumer to not delete files after reading and include specific file patterns:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
   from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&deleteAfterRead=false&fileName=*.pdf")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -218,6 +210,8 @@ Configure the consumer to not delete files after reading and include specific fi
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -238,17 +232,14 @@ This consumer will read PDF files but won’t delete them after processing.
 
 Use a done file pattern to ensure files are completely uploaded before processing:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
   from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&doneFileName=*.done")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -256,6 +247,8 @@ Use a done file pattern to ensure files are completely uploaded before processin
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -8,7 +8,9 @@ The Kamelet Component provides support for interacting with the [Camel Route Tem
 
 ## URI format
 
-kamelet:templateId/routeId\[?options\]
+```
+kamelet:templateId/routeId[?options]
+```
 
 ## Configuring Options
 
@@ -77,7 +79,9 @@ The Kamelet component supports the following options which are listed below.
 
 The Kamelet endpoint is configured using URI syntax:
 
+```
 kamelet:templateId/routeId
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -248,17 +252,14 @@ routeTemplate("setMyBody")
 
 Then the template can be instantiated and invoked as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:setMyBody")
     .to("kamelet:setMyBody?bodyValue=myKamelet");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -266,6 +267,8 @@ from("direct:setMyBody")
   <to uri="kamelet:setMyBody?bodyValue=myKamelet"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

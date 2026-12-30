@@ -25,18 +25,15 @@ The replicatedmap producer provides 6 operations:
 
 ### Example for **put**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:put")
     .setHeader("CamelHazelcastOperationType", constant("put"))
     .to("hazelcast-replicatedmap:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -48,6 +45,8 @@ from("direct:put")
     <to uri="hazelcast-replicatedmap:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -65,12 +64,7 @@ from("direct:put")
 
 ### Example for **get**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:get")
@@ -78,6 +72,8 @@ from("direct:get")
     .to("hazelcast-replicatedmap:bar")
     .to("seda:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -90,6 +86,8 @@ from("direct:get")
     <to uri="seda:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -109,18 +107,15 @@ from("direct:get")
 
 ### Example for **delete**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:delete")
     .setHeader("CamelHazelcastOperationType", constant("delete"))
     .to("hazelcast-replicatedmap:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -132,6 +127,8 @@ from("direct:delete")
     <to uri="hazelcast-replicatedmap:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -199,7 +196,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Hazelcast Replicated Map endpoint is configured using URI syntax:
 
+```
 hazelcast-replicatedmap:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

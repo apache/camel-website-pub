@@ -23,21 +23,20 @@ When using the dead letter channel error handler, you must configure the dead le
 
 For example, here’s how to log the message at `ERROR` level:
 
--   Java
-    
--   Spring XML
-    
--   YAML
-    
+**Java**
 
 ```java
 errorHandler(deadLetterChannel("log:dead?level=ERROR"));
 ```
 
+**Spring XML**
+
 ```xml
 <errorHandler id="myErrorHandler" type="DeadLetterChannel"
               deadLetterUri="log:dead?level=ERROR"/>
 ```
+
+**YAML**
 
 ```yaml
 - errorHandler:
@@ -49,12 +48,7 @@ Pay attention to Spring XML DSL. The type attribute is used to declare which err
 
 The following listing shows the error handler together with a route:
 
--   Java
-    
--   Spring XML
-    
--   YAML
-    
+**Java**
 
 ```java
 errorHandler(deadLetterChannel("log:dead?level=ERROR"));
@@ -63,6 +57,8 @@ from("direct:newOrder")
     .bean("orderService", "validate")
     .bean("orderService", "store");
 ```
+
+**Spring XML**
 
 ```xml
 <camelContext errorHandlerRef="myErrorHandler">
@@ -75,6 +71,8 @@ from("direct:newOrder")
   </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - errorHandler:
@@ -188,17 +186,14 @@ When all attempts of redelivery have failed, the [Exchange](../../../manual/exch
 
 For instance, configuring the dead letter channel as:
 
--   Java
-    
--   Spring XML
-    
--   YAML
-    
+**Java**
 
 ```java
 errorHandler(deadLetterChannel("jms:queue:dead")
     .maximumRedeliveries(3).redeliveryDelay(5000));
 ```
+
+**Spring XML**
 
 ```xml
 <errorHandler id="myErrorHandler" type="DeadLetterChannel"
@@ -206,6 +201,8 @@ errorHandler(deadLetterChannel("jms:queue:dead")
   <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="5000"/>
 </errorHandler>
 ```
+
+**YAML**
 
 ```yaml
 - errorHandler:
@@ -228,12 +225,7 @@ The option `useOriginalMessage` is used for routing the original input message i
 
 For instance, if you have this route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:order:input")
@@ -241,6 +233,8 @@ from("jms:queue:order:input")
    .to("bean:transformOrder")
    .to("bean:handleOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -250,6 +244,8 @@ from("jms:queue:order:input")
   <to uri="bean:handleOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -273,18 +269,15 @@ By enabling `useOriginalMessage` on the dead letter channel, then the message mo
 > **Note**
 > There is also a **useOriginalBody** option, which only keeps the original message body, and does not change the message headers.
 
--   Java
-    
--   Spring XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // will use the original message (body and headers)
 errorHandler(deadLetterChannel("jms:queue:dead")
    .useOriginalMessage().maximumRedeliveries(5).redeliveryDelay(5000));
 ```
+
+**Spring XML**
 
 And in XML, you set `useOriginalMessage=true` on the `<errorHandler>` as shown:
 
@@ -294,6 +287,8 @@ And in XML, you set `useOriginalMessage=true` on the `<errorHandler>` as shown:
   <redeliveryPolicy maximumRedeliveries="5" redeliveryDelay="5000"/>
 </errorHandler>
 ```
+
+**YAML**
 
 ```yaml
 - errorHandler:
@@ -320,18 +315,15 @@ When the Dead Letter Channel is doing redelivery, it’s possible to configure a
 
 For example, you can do:
 
--   Java
-    
--   Spring XML
-    
--   YAML
-    
+**Java**
 
 ```java
 errorHandler(deadLetterChannel("jms:queue:dead")
   .maximumRedeliveries(3)
   .onRedelivery(new MyRedeliveryProcessor()));
 ```
+
+**Spring XML**
 
 And in XML DSL, you specify a bean id via `onRedeliveryRef` on the `<errorHandler>` as shown:
 
@@ -343,6 +335,8 @@ And in XML DSL, you specify a bean id via `onRedeliveryRef` on the `<errorHandle
   <redeliveryPolicy maximumRedeliveries="3"/>
 </errorHandler>
 ```
+
+**YAML**
 
 ```yaml
 - errorHandler:
@@ -376,16 +370,13 @@ public static class MyPrepareProcessor implements Processor {
 
 Then configure the error handler to use the processor as follows:
 
--   Java
-    
--   Spring XML
-    
--   YAML
-    
+**Java**
 
 ```java
 errorHandler(deadLetterChannel("jms:dead").onPrepareFailure(new MyPrepareProcessor()));
 ```
+
+**Spring XML**
 
 Configuring this from Spring XML is done with the `onPrepareFailureRef` to refer to the processor as a `<bean>` as shown:
 
@@ -394,6 +385,8 @@ Configuring this from Spring XML is done with the `onPrepareFailureRef` to refer
 
 <errorHandler id="dlc" type="DeadLetterChannel" deadLetterUri="jms:dead" onPrepareFailureRef="myPrepare"/>
 ```
+
+**YAML**
 
 ```yaml
 - errorHandler:
@@ -432,16 +425,13 @@ public static class OnErrorLogger implements Processor {
 
 You can then configure the Dead Letter Channel to use this as shown:
 
--   Java
-    
--   Spring XML
-    
--   YAML
-    
+**Java**
 
 ```java
 errorHandler(deadLetterChannel("jms:dead").onExceptionOccurred(new OnErrorLogger()));
 ```
+
+**Spring XML**
 
 Configuring this from Spring XML is done with the `onExceptionOccurredRef` to refer to the processor as a `<bean>` as shown:
 
@@ -450,6 +440,8 @@ Configuring this from Spring XML is done with the `onExceptionOccurredRef` to re
 
 <errorHandler id="dlc" type="DeadLetterChannel" deadLetterUri="jms:dead" onExceptionOccurredRef="myErrorLogger"/>
 ```
+
+**YAML**
 
 ```yaml
 - errorHandler:
@@ -560,18 +552,15 @@ This allows, for example, you to fetch this information in your dead letter queu
 
 This information is kept on the Exchange even if the message was successfully processed by a given endpoint, and then later fails, for example, in local [Bean](bean-eip.md) EIP processing instead. So beware that this is a hint that helps pinpoint errors to [Endpoints](../../../manual/endpoint.md), and not EIPs.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:foo")
     .to("http://someserver/somepath")
     .bean("foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -580,6 +569,8 @@ from("activemq:queue:foo")
   <bean ref="foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

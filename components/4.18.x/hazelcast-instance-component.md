@@ -67,7 +67,9 @@ The Hazelcast Instance component supports 4 options, which are listed below.
 
 The Hazelcast Instance endpoint is configured using URI syntax:
 
+```
 hazelcast-instance:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

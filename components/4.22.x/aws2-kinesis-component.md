@@ -14,7 +14,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-kinesis://stream-name\[?options\]
+```
+aws2-kinesis://stream-name[?options]
+```
 
 The stream needs to be created prior to it being used.
 
@@ -264,7 +266,9 @@ Enum values:
 
 The AWS Kinesis endpoint is configured using URI syntax:
 
+```
 aws2-kinesis:streamName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -617,17 +621,14 @@ For more information about this you can look at [AWS credentials documentation](
 
 You then have to reference the KinesisClient in the `amazonKinesisClient` URI option.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws2-kinesis://mykinesisstream?amazonKinesisClient=#kinesisClient")
     .to("log:out?showAll=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -635,6 +636,8 @@ from("aws2-kinesis://mykinesisstream?amazonKinesisClient=#kinesisClient")
   <to uri="log:out?showAll=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -659,17 +662,14 @@ The component supports also the KCL (Kinesis Client Library) for consuming from 
 
 To enable this feature you’ll need to set three different parameter in your endpoint and set the region:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws2-kinesis://mykinesisstream?asyncClient=true&useDefaultCredentialsProvider=true&useKclConsumers=true&region=myregion")
     .to("log:out?showAll=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -677,6 +677,8 @@ from("aws2-kinesis://mykinesisstream?asyncClient=true&useDefaultCredentialsProvi
   <to uri="log:out?showAll=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

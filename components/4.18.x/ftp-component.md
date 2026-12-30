@@ -21,9 +21,11 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-ftp://\[username@\]hostname\[:port\]/directoryname\[?options\]
-sftp://\[username@\]hostname\[:port\]/directoryname\[?options\]
-ftps://\[username@\]hostname\[:port\]/directoryname\[?options\]
+```
+ftp://[username@]hostname[:port]/directoryname[?options]
+sftp://[username@]hostname[:port]/directoryname[?options]
+ftps://[username@]hostname[:port]/directoryname[?options]
+```
 
 Where `directoryname` represents the underlying directory. The directory name is a relative path. Absolute path is **not** supported. The relative path can contain nested folders, such as /inbox/us.
 
@@ -103,7 +105,9 @@ The FTP component supports 5 options, which are listed below.
 
 The FTP endpoint is configured using URI syntax:
 
+```
 ftp:host:port/directoryName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -619,21 +623,21 @@ Note that stepwise changing of directory will in most cases only work when the u
 
 The difference between the two of them is best illustrated with an example. Suppose we have the following directory structure on the remote FTP server, we need to traverse and download files:
 
+```
 /
 /one
 /one/two
 /one/two/sub-a
 /one/two/sub-b
+```
 
 And that we have a file in each of `sub-a` (`a.txt`) and `sub-b` (`b.txt`) folder.
 
--   Default (Stepwise enabled)
-    
--   Stepwise Disabled
-    
+**Default (Stepwise enabled)**
 
 Using `stepwise=true` (default mode)
 
+```
 TYPE A
 200 Type set to A
 PWD
@@ -715,11 +719,15 @@ CWD /
 QUIT
 221 Goodbye
 disconnected.
+```
 
 As you can see when stepwise is enabled, it will traverse the directory structure using CD xxx.
 
+**Stepwise Disabled**
+
 Using `stepwise=false`
 
+```
 230 Logged on
 TYPE A
 200 Type set to A
@@ -758,6 +766,7 @@ RETR one/two/sub-b/b.txt
 QUIT
 221 Goodbye
 disconnected.
+```
 
 As you can see when not using stepwise, there is no CD operation invoked at all.
 
@@ -887,11 +896,13 @@ from("ftps://admin@localhost:2222/public/camel?password=admin&ftpClient.trustSto
 
 ### Examples
 
+```
 ftp://someone@someftpserver.com/public/upload/images/holiday2008?password=secret&binary=true
 
 ftp://someoneelse@someotherftpserver.co.uk:12049/reports/2008/password=secret&binary=false
 
 ftp://publicftpserver.com/download
+```
 
 ## More information
 

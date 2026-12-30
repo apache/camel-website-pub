@@ -8,7 +8,9 @@
 
 ## URI format
 
-schematron://path?\[options\]
+```
+schematron://path?[options]
+```
 
 ## Configuring Options
 
@@ -69,7 +71,9 @@ The Schematron component supports 2 options, which are listed below.
 
 The Schematron endpoint is configured using URI syntax:
 
+```
 schematron:path
+```
 
 With the following _path_ and _query_ parameters:
 

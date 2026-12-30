@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-arangodb:database\[?options\]
+```
+arangodb:database[?options]
+```
 
 ## Configuring Options
 
@@ -128,7 +130,9 @@ Enum values:
 
 The ArangoDb endpoint is configured using URI syntax:
 
+```
 arangodb:database
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -215,17 +219,14 @@ The ArangoDb component supports the following message header(s), which is/are li
 
 #### Save document on a collection
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:insert")
     .to("arangodb:testDb?documentCollection=collection&operation=SAVE_DOCUMENT");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -233,6 +234,8 @@ from("direct:insert")
   <to uri="arangodb:testDb?documentCollection=collection&amp;operation=SAVE_DOCUMENT"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -248,23 +251,22 @@ from("direct:insert")
 
 And you can set as body a BaseDocument class
 
+```
 BaseDocument myObject = new BaseDocument();
 myObject.addAttribute("a", "Foo");
 myObject.addAttribute("b", 42);
+```
 
 #### Query a collection
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:query")
     .to("arangodb:testDb?operation=AQL_QUERY");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -272,6 +274,8 @@ from("direct:query")
   <to uri="arangodb:testDb?operation=AQL_QUERY"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

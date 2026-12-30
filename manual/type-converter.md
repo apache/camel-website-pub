@@ -100,15 +100,14 @@ These statistics are turned off by default as there is some performance overhead
 
 Enabling statistics in Java:
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 ```java
 CamelContext context = ...;
 context.setTypeConverterStatisticsEnabled(true);
 ```
+
+**Application Properties**
 
 For example when using Spring Boot, Quarkus or Camel standalone, you can configure this in `application.properties`:
 

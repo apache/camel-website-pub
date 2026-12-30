@@ -28,7 +28,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The URI scheme for a netty component is as follows
 
-netty-http:http://0.0.0.0:8080\[?options\]
+```
+netty-http:http://0.0.0.0:8080[?options]
+```
 
 > **Note**
 > **Query parameters vs. endpoint options**
@@ -261,7 +263,9 @@ Enum values:
 
 The Netty HTTP endpoint is configured using URI syntax:
 
+```
 netty-http:protocol://host:port/path
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -507,17 +511,14 @@ Netty HTTP consumers can validate incoming `Authorization: Bearer` tokens by set
 > **Note**
 > If `oauthProfile` is set but no `OAuthTokenValidationFactory` is available, the route fails to start. Add `camel-oauth` for the default provider or include a runtime-specific provider from the platform integration.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty-http:http://0.0.0.0:8080/secure?oauthProfile=myprofile")
     .to("direct:businessLogic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -525,6 +526,8 @@ from("netty-http:http://0.0.0.0:8080/secure?oauthProfile=myprofile")
   <to uri="direct:businessLogic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -558,17 +561,14 @@ io.netty.handler.codec.http.HttpRequest request = exchange.getIn(NettyHttpMessag
 
 The Netty HTTP consumer supports HTTP basic authentication by specifying the security realm name to use, as shown below
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty-http:http://0.0.0.0:{{port}}/foo?securityConfiguration.realm=someRealm")
     .to("direct:secured");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -576,6 +576,8 @@ from("netty-http:http://0.0.0.0:{{port}}/foo?securityConfiguration.realm=someRea
    <to uri="direct:secured"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -637,17 +639,14 @@ An inclusion matches the path with or without one trailing slash, and the empty 
 
 To use this constraint, we just need to refer to the bean id as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty-http:http://0.0.0.0:{{port}}/foo?matchOnUriPrefix=true&securityConfiguration.realm=someRealm&securityConfiguration.securityConstraint=#constraint")
     .to("direct:secured");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -655,6 +654,8 @@ from("netty-http:http://0.0.0.0:{{port}}/foo?matchOnUriPrefix=true&securityConfi
    <to uri="direct:secured"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -673,17 +674,14 @@ from("netty-http:http://0.0.0.0:{{port}}/foo?matchOnUriPrefix=true&securityConfi
 
 In the route below, we use Netty HTTP as an HTTP server, which returns a hardcoded _"Bye World"_ message.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty-http:http://0.0.0.0:8080/foo")
   .transform().constant("Bye World");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -693,6 +691,8 @@ from("netty-http:http://0.0.0.0:8080/foo")
   </transform>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -718,16 +718,13 @@ And we get _"Bye World"_ as the output.
 
 By default, Netty HTTP will only match on exact uri’s. But you can instruct Netty to match prefixes. For example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty-http:http://0.0.0.0:8123/foo").to("mock:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -735,6 +732,8 @@ from("netty-http:http://0.0.0.0:8123/foo").to("mock:foo");
   <to uri="mock:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -750,16 +749,13 @@ In the route above Netty HTTP will only match if the uri is an exact match, so i
 
 So if you want to enable wildcard matching, you do as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty-http:http://0.0.0.0:8123/foo?matchOnUriPrefix=true").to("mock:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -767,6 +763,8 @@ from("netty-http:http://0.0.0.0:8123/foo?matchOnUriPrefix=true").to("mock:foo");
   <to uri="mock:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -783,16 +781,13 @@ So now Netty matches any endpoints with starts with `foo`.
 
 To match **any** endpoint, you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty-http:http://0.0.0.0:8123?matchOnUriPrefix=true").to("mock:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -800,6 +795,8 @@ from("netty-http:http://0.0.0.0:8123?matchOnUriPrefix=true").to("mock:foo");
   <to uri="mock:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -833,12 +830,7 @@ Here is an example with two routes that share the same port.
 
 **Two routes sharing the same port**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty-http:http://0.0.0.0:{{port}}/foo")
@@ -849,6 +841,8 @@ from("netty-http:http://0.0.0.0:{{port}}/bar")
     .to("mock:bar")
     .transform().constant("Bye Camel");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -866,6 +860,8 @@ from("netty-http:http://0.0.0.0:{{port}}/bar")
   </transform>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -917,12 +913,7 @@ By configuring the common server bootstrap option in a single instance of a `org
 
 And in the routes you refer to this option as shown below
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty-http:http://0.0.0.0:{{port}}/foo?bootstrapConfiguration=#nettyHttpBootstrapOptions")
@@ -934,6 +925,8 @@ from("netty-http:http://0.0.0.0:{{port}}/bar?bootstrapConfiguration=#nettyHttpBo
 from("netty-http:http://0.0.0.0:{{port}}/beer?bootstrapConfiguration=#nettyHttpBootstrapOptions")
     .to("direct:beer");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -951,6 +944,8 @@ from("netty-http:http://0.0.0.0:{{port}}/beer?bootstrapConfiguration=#nettyHttpB
   <to uri="direct:beer"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

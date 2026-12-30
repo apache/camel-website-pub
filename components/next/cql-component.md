@@ -198,16 +198,15 @@ While deserializing, it’s important to notice that the `unmarshallExchange` me
 
 To insert something on a table, you can use the following code:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 String CQL = "insert into camel_user(login, first_name, last_name) values (?, ?, ?)";
 from("direct:input")
     .to("cql://localhost/camel_ks?cql=" + CQL);
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -273,7 +272,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Cassandra CQL endpoint is configured using URI syntax:
 
+```
 cql:beanRef:hosts:port/keyspace
+```
 
 With the following _path_ and _query_ parameters:
 

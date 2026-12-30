@@ -36,7 +36,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-stripe:operation\[?options\]
+```
+stripe:operation[?options]
+```
 
 Where `operation` is one of the following:
 
@@ -151,17 +153,14 @@ stripe.setApiKey("sk_test_...");
 
 #### Option 2: Endpoint Level with Property Placeholder
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("stripe:customers?apiKey={{stripe.apiKey}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -169,6 +168,8 @@ from("direct:start")
   <to uri="stripe:customers?apiKey={{stripe.apiKey}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -183,21 +184,20 @@ from("direct:start")
 
 Then in `application.properties`:
 
-stripe.apiKey=sk\_test\_...
+```
+stripe.apiKey=sk_test_...
+```
 
 #### Option 3: System Property (Recommended for Production)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("stripe:customers?apiKey={{STRIPE_API_KEY}}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -205,6 +205,8 @@ from("direct:start")
   <to uri="stripe:customers?apiKey={{STRIPE_API_KEY}}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -219,7 +221,9 @@ from("direct:start")
 
 Set via system property:
 
-mvn camel:run -DSTRIPE\_API\_KEY=sk\_test\_...
+```
+mvn camel:run -DSTRIPE_API_KEY=sk_test_...
+```
 
 ## Usage Examples
 
@@ -244,12 +248,7 @@ from("direct:createCustomer")
 
 Using JSON:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createCustomerJson")
@@ -264,6 +263,8 @@ from("direct:createCustomerJson")
     .log("Created customer: ${body.id}");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:createCustomerJson"/>
@@ -274,6 +275,8 @@ from("direct:createCustomerJson")
   <log message="Created customer: ${body.id}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -310,12 +313,7 @@ from("direct:payment")
 
 Using JSON (useful when integrating with REST endpoints). The JSON can be a String, bytes or a stream, such as the body of a `rest` or `platform-http` route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rest:post:/payments")
@@ -323,6 +321,8 @@ from("rest:post:/payments")
     .to("stripe:paymentIntents?apiKey={{stripe.apiKey}}")
     .log("Payment intent created: ${body.id}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -332,6 +332,8 @@ from("rest:post:/payments")
   <log message="Payment intent created: ${body.id}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -350,12 +352,7 @@ from("rest:post:/payments")
 
 ### Retrieving a Customer
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getCustomer")
@@ -364,6 +361,8 @@ from("direct:getCustomer")
     .to("stripe:customers?apiKey={{stripe.apiKey}}")
     .log("Retrieved customer: ${body.email}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -378,6 +377,8 @@ from("direct:getCustomer")
   <log message="Retrieved customer: ${body.email}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -466,12 +467,7 @@ from("direct:refund")
 
 ### Canceling a Payment Intent
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:cancelPayment")
@@ -480,6 +476,8 @@ from("direct:cancelPayment")
     .to("stripe:paymentIntents?apiKey={{stripe.apiKey}}")
     .log("Payment intent canceled: ${body.id}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -494,6 +492,8 @@ from("direct:cancelPayment")
   <log message="Payment intent canceled: ${body.id}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -735,7 +735,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Stripe endpoint is configured using URI syntax:
 
+```
 stripe:operation
+```
 
 With the following _path_ and _query_ parameters:
 

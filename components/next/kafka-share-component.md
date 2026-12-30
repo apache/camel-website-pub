@@ -30,7 +30,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-kafka-share:topic\[?options\]
+```
+kafka-share:topic[?options]
+```
 
 The topic can be a comma-separated list of topics. The `groupId` option, the name of the share group, is required.
 
@@ -104,10 +106,7 @@ The `CamelKafkaShareAcknowledge` header starts with `Camel`, so a header with th
 
 The `CamelKafkaShareDeliveryCount` header holds how many times the record has been delivered, this delivery included. As the broker delivers a released record again, a route can stop retrying a record that keeps failing, and move it elsewhere:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 errorHandler(noErrorHandler()); // no local retries: the broker delivers the record again, possibly to another pod
@@ -125,6 +124,8 @@ from("kafka-share:invoices?brokers={{kafka.brokers}}&groupId=invoice-ocr")
     .to("http://ocr-service/extract")
     .to("kafka:invoices-extracted?brokers={{kafka.brokers}}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -150,10 +151,7 @@ from("kafka-share:invoices?brokers={{kafka.brokers}}&groupId=invoice-ocr")
 
 Each consumer (`consumersCount`) runs on its own thread with its own share consumer, as the Kafka client is not thread safe. Unlike a consumer group, consumers beyond the number of partitions are not idle: all of them receive records.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // 20 concurrent consumers on a topic with 3 partitions: a slow ticket does not hold up the others
@@ -161,6 +159,8 @@ from("kafka-share:support-tickets?brokers={{kafka.brokers}}&groupId=ticket-triag
     .to("langchain4j-chat:triage")
     .to("kafka:tickets-triaged?brokers={{kafka.brokers}}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -212,7 +212,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Kafka Share endpoint is configured using URI syntax:
 
+```
 kafka-share:topic
+```
 
 With the following _path_ and _query_ parameters:
 

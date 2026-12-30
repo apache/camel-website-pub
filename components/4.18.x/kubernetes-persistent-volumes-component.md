@@ -66,7 +66,9 @@ The Kubernetes Persistent Volume component supports 3 options, which are listed 
 
 The Kubernetes Persistent Volume endpoint is configured using URI syntax:
 
+```
 kubernetes-persistent-volumes:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

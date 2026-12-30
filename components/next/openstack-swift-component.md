@@ -27,7 +27,9 @@ where `${camel-version`} must be replaced by the actual version of Camel.
 
 ## URI Format
 
-openstack-swift://hosturl\[?options\]
+```
+openstack-swift://hosturl[?options]
+```
 
 ## Usage
 
@@ -106,7 +108,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The OpenStack Swift endpoint is configured using URI syntax:
 
+```
 openstack-swift:host
+```
 
 With the following _path_ and _query_ parameters:
 

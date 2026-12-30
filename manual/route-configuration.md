@@ -146,12 +146,7 @@ public class MyJavaErrorHandler extends RouteConfigurationBuilder {
 
 And the following two routes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
    from("file:cheese").routeId("cheese")
@@ -161,6 +156,8 @@ And the following two routes:
         .routeConfigurationId("retryError")
         .to("jms:beer");
 ```
+
+**XML**
 
 ```xml
 <route id="cheese">
@@ -173,6 +170,8 @@ And the following two routes:
     <to uri="jms:beer"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -363,14 +362,13 @@ If you set `startup-summary-level=verbose` then Camel will log for each route wh
 
 This option can be configured via Java API and also in `application.properties` for Camel on Spring Boot, Quarkus, and Camel standalone via `camel-main`
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 ```java
 camelContext.setStartupSummaryLevel(StartupSummaryLevel.Verbose);
 ```
+
+**Application Properties**
 
 For example with Spring Boot, Quarkus or Camel Standalone
 
@@ -384,12 +382,7 @@ The route configurations can be included or not according to the result of a tes
 
 In the next example, the route configuration is only included if the parameter `activate` has been set to `true`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 routeConfiguration().precondition("{{activate}}")
@@ -397,6 +390,8 @@ routeConfiguration().precondition("{{activate}}")
     .handled(true)
     .log("WARN: ${exception.message}");
 ```
+
+**XML**
 
 ```xml
 <routeConfiguration precondition="{{activate}}">
@@ -409,6 +404,8 @@ routeConfiguration().precondition("{{activate}}")
     </onException>
 </routeConfiguration>
 ```
+
+**YAML**
 
 ```yaml
 - routeConfiguration:

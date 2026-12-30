@@ -33,7 +33,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-couchdb:http://hostname\[:port\]/database?\[options\]
+```
+couchdb:http://hostname[:port]/database?[options]
+```
 
 Where **hostname** is the hostname of the running couchdb instance. Port is optional and if not specified, then defaults to 5984.
 
@@ -97,7 +99,9 @@ The CouchDB component supports 3 options, which are listed below.
 
 The CouchDB endpoint is configured using URI syntax:
 
+```
 couchdb:protocol:hostname:port/database
+```
 
 With the following _path_ and _query_ parameters:
 

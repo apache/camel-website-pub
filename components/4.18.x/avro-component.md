@@ -84,7 +84,9 @@ The Avro RPC component supports 10 options, which are listed below.
 
 The Avro RPC endpoint is configured using URI syntax:
 
+```
 avro:transport:host:port/messageName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -212,14 +214,18 @@ _Note: Existing classes can be used only for RPC (see below), not in data format
 
 As mentioned above, Avro also provides RPC support over multiple transports such as http and netty. Camel provides consumers and producers for these two transports.
 
-avro:\[transport\]:\[host\]:\[port\]\[?options\]
+```
+avro:[transport]:[host]:[port][?options]
+```
 
 The supported transport values are currently http or netty.
 
 > **Note**
 > You can specify the message name right in the URI:
 >
-> avro:\[transport\]:\[host\]:\[port\]\[/messageName\]\[?options\]
+> ```
+> avro:[transport]:[host]:[port][/messageName][?options]
+> ```
 
 For consumers, this allows you to have multiple routes attached to the same socket. Dispatching to the correct route will be done by the avro component automatically. Route with no messageName specified (if any) will be used as default.
 

@@ -36,18 +36,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 The `setHeader` EIP can utilize a constant expression like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:a")
   .setHeader("theHeader", constant("the value"))
   .to("mock:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -58,6 +55,8 @@ from("seda:a")
   <to uri="mock:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -81,18 +80,15 @@ The option `resultType` can be used to specify the type of the value, when the v
 
 For example to set a header with `int` type you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:a")
     .setHeader("zipCode", constant(90210))
     .to("mock:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -103,6 +99,8 @@ from("seda:a")
   <to uri="mock:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -124,18 +122,15 @@ from("seda:a")
 You can externalize the constant and have Camel load it from a resource such as `"classpath:"`, `"file:"`, or `"http:"`.  
 This is done using the following syntax: `"resource:scheme:location"`, eg to set the message body to the content of a file, such as a JSON document a rest service returns, you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:stock")
     .setBody(constant("resource:file:stock.json"))
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -146,6 +141,8 @@ from("direct:stock")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

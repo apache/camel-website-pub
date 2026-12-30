@@ -66,7 +66,9 @@ The Kubernetes Persistent Volume Claim component supports the following options 
 
 The Kubernetes Persistent Volume Claim endpoint is configured using URI syntax:
 
+```
 kubernetes-persistent-volumes-claims:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -141,18 +143,15 @@ The Kubernetes Persistent Volume Claim component supports the following message 
 -   `listPersistentVolumesClaims`: this operation lists the PVCs on a kubernetes cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-persistent-volumes-claims:///?kubernetesClient=#kubernetesClient&operation=listPersistentVolumesClaims")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -161,6 +160,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

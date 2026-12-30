@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-ai-tool:toolName\[?options\]
+```
+ai-tool:toolName[?options]
+```
 
 Where **toolName** is the name the LLM sees and uses to invoke the tool.
 
@@ -93,7 +95,9 @@ The AI Tool component supports the following options which are listed below.
 
 The AI Tool endpoint is configured using URI syntax:
 
+```
 ai-tool:toolName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -141,12 +145,7 @@ Enum values:
 
 ### Basic Tool Definition
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ai-tool:weather?tags=weather&description=Get current weather for a city" +
@@ -154,12 +153,16 @@ from("ai-tool:weather?tags=weather&description=Get current weather for a city" +
     .to("bean:weatherService");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="ai-tool:weather?tags=weather&amp;description=Get current weather for a city&amp;parameter.city=string&amp;parameter.city.description=The city name"/>
   <to uri="bean:weatherService"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -177,12 +180,7 @@ from("ai-tool:weather?tags=weather&description=Get current weather for a city" +
 
 ### Tool with Multiple Parameters
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ai-tool:calculator?tags=math" +
@@ -199,12 +197,16 @@ from("ai-tool:calculator?tags=math" +
     .to("direct:calculator");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="ai-tool:calculator?tags=math&amp;description=Calculate a math expression&amp;parameter.a=number&amp;parameter.a.description=First operand&amp;parameter.a.required=true&amp;parameter.b=number&amp;parameter.b.description=Second operand&amp;parameter.b.required=true&amp;parameter.operation=string&amp;parameter.operation.description=The operation to perform&amp;parameter.operation.enum=add,subtract,multiply,divide"/>
   <to uri="direct:calculator"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -231,8 +233,7 @@ from("ai-tool:calculator?tags=math" +
 
 Use `argSchema` when the flat `parameter.*` syntax is not expressive enough for nested objects, arrays, or other advanced JSON Schema constructs. `argSchema` is mutually exclusive with `parameter.*`.
 
--   YAML
-    
+**YAML**
 
 ```yaml
 - route:
@@ -282,10 +283,7 @@ When exposing `ai-tool` routes through the MCP Server component, you can declare
 
 These hints are **advisory only** — Camel does not enforce them. MCP clients must treat them as untrusted UX metadata (per the MCP specification), not as authorization. Inaccurate hints can mislead client-side confirmation flows.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ai-tool:delete_order?tags=orders&description=Delete an order"
@@ -296,6 +294,8 @@ from("ai-tool:delete_order?tags=orders&description=Delete an order"
      + "&openWorldHint=true")
     .to("direct:deleteOrder");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -321,12 +321,7 @@ The `title` option maps to the MCP tool’s top-level `title` field (not `ToolAn
 
 Tags group tools so that AI producers can select relevant subsets.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Define tools with tags
@@ -338,6 +333,8 @@ from("ai-tool:lookupUser?tags=users&description=Look up a user by ID" +
     "&parameter.id=integer&parameter.id.description=The user ID&parameter.id.required=true")
     .to("bean:userService?method=findById(${header.id})");
 ```
+
+**XML**
 
 ```xml
 <!-- Define tools with tags -->
@@ -351,6 +348,8 @@ from("ai-tool:lookupUser?tags=users&description=Look up a user by ID" +
   <to uri="bean:userService?method=findById(${header.id})"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 # Define tools with tags

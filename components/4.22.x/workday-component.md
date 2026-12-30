@@ -78,7 +78,9 @@ The Workday component supports the following options which are listed below.
 
 The Workday endpoint is configured using URI syntax:
 
+```
 workday:entity:path
+```
 
 With the following _path_ and _query_ parameters:
 

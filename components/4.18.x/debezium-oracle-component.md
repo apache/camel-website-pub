@@ -22,7 +22,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-oracle:name\[?options\]
+```
+debezium-oracle:name[?options]
+```
 
 ## Configuring Options
 
@@ -228,7 +230,9 @@ The Debezium Oracle Connector component supports 147 options, which are listed b
 
 The Debezium Oracle Connector endpoint is configured using URI syntax:
 
+```
 debezium-oracle:name
+```
 
 With the following _path_ and _query_ parameters:
 

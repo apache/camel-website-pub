@@ -22,7 +22,9 @@ build-property-route.yaml
 
 In order to give a value to the `quarkus.application.name` property you can pass it using the command line with the `--build-property` flag:
 
+```
 kamel run --build-property=quarkus.application.name=my-super-application build-property-route.yaml
+```
 
 You can provide more than one single `build-property` at once by just adding the flag repeatedly (ie, `--build-property=prop1=val1 --build-property=prop2=val2 …​`)
 
@@ -50,7 +52,9 @@ build-property-route.yaml
 
 The `quarkus.banner.enabled` is configured to show the banner during the `Integration` startup. Let’s use `--build-property` flag in conjunction with file:
 
+```
 kamel run --build-property=file:quarkus.properties build-property-route.yaml
+```
 
 The property file is parsed and its properties configured on the `Integration`. As soon as the application starts, you will see the log with the expected configuration.
 

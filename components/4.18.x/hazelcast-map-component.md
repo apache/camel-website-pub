@@ -70,7 +70,9 @@ The Hazelcast Map component supports 5 options, which are listed below.
 
 The Hazelcast Map endpoint is configured using URI syntax:
 
+```
 hazelcast-map:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -275,16 +277,15 @@ template.sendBodyAndHeader("direct:[put|get|update|delete|query|evict]", "my-foo
 
 ### Example for **put**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:put")
 .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.PUT))
 .toF("hazelcast-%sfoo", HazelcastConstants.MAP_PREFIX);
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -298,10 +299,7 @@ from("direct:put")
 
 Sample for **put** with eviction:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:put")
@@ -310,6 +308,8 @@ from("direct:put")
 .setHeader(HazelcastConstants.TTL_UNIT, constant(TimeUnit.MINUTES))
 .toF("hazelcast-%sfoo", HazelcastConstants.MAP_PREFIX);
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -329,10 +329,7 @@ from("direct:put")
 
 ### Example for **get**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:get")
@@ -340,6 +337,8 @@ from("direct:get")
 .toF("hazelcast-%sfoo", HazelcastConstants.MAP_PREFIX)
 .to("seda:out");
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -354,16 +353,15 @@ from("direct:get")
 
 ### Example for **update**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:update")
 .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.UPDATE))
 .toF("hazelcast-%sfoo", HazelcastConstants.MAP_PREFIX);
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -377,16 +375,15 @@ from("direct:update")
 
 ### Example for **delete**:
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:delete")
 .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.DELETE))
 .toF("hazelcast-%sfoo", HazelcastConstants.MAP_PREFIX);
 ```
+
+**Spring XML**
 
 ```xml
 <route>
@@ -400,10 +397,7 @@ from("direct:delete")
 
 ### Example for **query**
 
--   Java DSL
-    
--   Spring XML
-    
+**Java DSL**
 
 ```java
 from("direct:query")
@@ -411,6 +405,8 @@ from("direct:query")
 .toF("hazelcast-%sfoo", HazelcastConstants.MAP_PREFIX)
 .to("seda:out");
 ```
+
+**Spring XML**
 
 ```xml
 <route>

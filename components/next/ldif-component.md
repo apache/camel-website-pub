@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-ldif:ldapConnectionName\[?options\]
+```
+ldif:ldapConnectionName[?options]
+```
 
 The _ldapConnectionName_ portion of the URI is the name of a [LdapConnection](https://directory.apache.org/api/gen-docs/latest/apidocs/org/apache/directory/ldap/client/api/LdapConnection.html) bean in the registry. This should be constructed from a factory at the point of use to avoid connection timeouts. The LDIF component only supports producer endpoints, which means that an `ldif` URI cannot appear in the `from` at the start of a route.
 
@@ -36,7 +38,9 @@ For SSL configuration, refer to the `camel-ldap` component where there is an exa
 
 The body can be a URL to an LDIF file or an inline LDIF file. To signify the difference in body types, an inline LDIF must start with:
 
+```
 version: 1
+```
 
 If not, the component reads the body as a URL, but only when the `allowUrlBody` option is enabled. By default, such a body is rejected. With `allowUrlBody` enabled, a body that is not a valid absolute URL fails with an `InvalidPayloadException`.
 
@@ -44,8 +48,10 @@ If not, the component reads the body as a URL, but only when the `allowUrlBody` 
 
 The producer sets the result as the message body, a `List<String>`. This contains a status for each LDIF entry: either `success`, or for a failed change the LDAP result code, the DN of the entry and the message from the server, such as:
 
+```
 entryAlreadyExists (68) on uid=test1,ou=test,dc=example,dc=org
 noSuchObject (32) on uid=test2,ou=test,dc=example,dc=org: no such entry
+```
 
 The message is left out when the server sends none (OpenLDAP sends none for an entry that already exists).
 
@@ -137,7 +143,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The LDIF endpoint is configured using URI syntax:
 
+```
 ldif:ldapConnectionName
+```
 
 With the following _path_ and _query_ parameters:
 

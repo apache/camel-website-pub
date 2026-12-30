@@ -877,7 +877,7 @@ It lists:
 
 Without a version, the project is checked against the Camel version of the Camel CLI, as `camel update run` updates to it. Give a line, such as `4.22`, for its newest release.
 
-What the project uses comes from the Camel dependencies of its `pom.xml` and from its route files. The project is not built, so a component that only another library brings in is not seen. The Camel version in use comes from the `pom.xml`, with its modules and parents, or from `camel.jbang.camel-version` in `application.properties`. When the files of a Maven project do not have it, it is looked up in the Maven repositories: in a parent outside of the project, and in the BOMs that the project imports, such as the `quarkus-camel-bom` of a Camel Quarkus project. You can also give it with `--from`:
+What the project uses comes from the Camel dependencies of its `pom.xml` and from its route files. The project is not built, so a component that only another library brings in is not seen. The Camel version in use comes from the `pom.xml`, with its modules and parents, or from `camel.jbang.camel-version` in `application.properties`. When the files of a Maven project do not have it, it is looked up in the Maven repositories: in a parent outside of the project, and in the BOMs that the project imports, such as the `quarkus-camel-bom` of a Camel Quarkus project. You can also give it with `--from`, such as when you have already changed the version in the `pom.xml`:
 
 ```bash
 camel update check 4.24.0 --from=4.18.2
@@ -890,6 +890,8 @@ camel update check 4.24.0 --from=4.18.2
 | `--details` | Prints the whole text of the notes, with a link to each of them. |
 | `--json` | Prints a JSON document with all the notes, for a script or an AI coding assistant. Add `--details` for their text. |
 | `--fail-on` | Exits 1 when the version in use has a security advisory for what the project uses (`security`), is past its end of life (`eol`), or either of them (`any`), such as in a CI job. |
+
+Passing tests do not show that a note does not apply: many changes are in behavior that the tests of a project do not cover. Check each note against the routes, the code and the configuration.
 
 The [Upgrade](camel-jbang-tui-observe.md#_upgrade) tab of the Camel TUI has the same report, for a running integration and for a project you open. An AI coding assistant gets it with the `camel_migration_check` tool of the [Camel MCP server](camel-jbang-mcp.md).
 

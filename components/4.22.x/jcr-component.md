@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
+```
 jcr://user:password@repository/path/to/node
+```
 
 The `repository` element of the URI is used to look up the JCR `Repository` object in the Camel context registry.
 
@@ -85,7 +87,9 @@ The JCR component supports the following options which are listed below.
 
 The JCR endpoint is configured using URI syntax:
 
+```
 jcr:host/base
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -147,18 +151,15 @@ The JCR component supports the following message header(s), which is/are listed 
 
 The snippet below creates a node named `node` under the `/home/test` node in the content repository. One additional property is added to the node as well: `my.contents.property` which will contain the body of the message being sent.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a").setHeader("CamelJcrNodeName", constant("node"))
     .setHeader("my.contents.property", body())
     .to("jcr://user:pass@repository/home/test");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -172,6 +173,8 @@ from("direct:a").setHeader("CamelJcrNodeName", constant("node"))
     <to uri="jcr://user:pass@repository/home/test"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -194,17 +197,14 @@ from("direct:a").setHeader("CamelJcrNodeName", constant("node"))
 
 The following code will register an EventListener under the path import-application/inbox for `Event.NODE_ADDED` and `Event.NODE_REMOVED` events (event types 1 and 2, both masked as 3) and listening deep for all the children.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jcr://user:pass@repository/import-application/inbox?eventTypes=3&deep=true")
     .to("direct:execute-import-application");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -212,6 +212,8 @@ from("jcr://user:pass@repository/import-application/inbox?eventTypes=3&deep=true
     <to uri="direct:execute-import-application"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

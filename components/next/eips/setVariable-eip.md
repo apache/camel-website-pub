@@ -30,18 +30,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 The following example shows how to set a variable on the exchange in a Camel route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setVariable("myVar", constant("test"))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -52,6 +49,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -71,18 +70,15 @@ from("direct:a")
 
 You can also set a variable with the value from a message header.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setVariable("foo", header("bar"))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -93,6 +89,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -112,18 +110,15 @@ from("direct:a")
 
 It is of course also possible to set a variable with a value from anything on the `Exchange` such as the message body, where we use the [Simple](../../4.22.x/languages/simple-language.md) language to refer to the message body:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setVariable("myBody", simple("${body}"))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -134,6 +129,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -186,9 +186,11 @@ Karaf features
 
 Catalog-resolved dependencies
 
+```
 Spring Boot: org.apache.camel.springboot:camel-<component>-starter
 Quarkus:     org.apache.camel.quarkus:camel-quarkus-<component>
 Camel Main:  camel.jbang.dependencies in the module-root application.properties
+```
 
 The exact artifacts and versions are verified against the selected runtime catalog before `/camel-execute` writes them.
 

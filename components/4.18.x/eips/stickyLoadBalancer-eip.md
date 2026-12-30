@@ -21,10 +21,7 @@ The Sticky Load Balancer eip has no exchange properties.
 
 In this case, we are using the header myKey as correlation expression:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -34,6 +31,8 @@ from("direct:start")
         .to("seda:z")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>

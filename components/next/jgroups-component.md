@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jgroups:clusterName\[?options\]
+```
+jgroups:clusterName[?options]
+```
 
 Where **clusterName** represents the name of the JGroups cluster, the component should connect to.
 
@@ -84,16 +86,13 @@ from("jgroups:clusterName?acceptAllObjects=true").to("seda:queue");
 
 Using `jgroups` component on the consumer side of the route will capture messages received by the `JChannel` associated with the endpoint and forward them to the Camel route. JGroups consumer processes incoming messages [asynchronously](http://camel.apache.org/asynchronous-routing-engine.html).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jgroups:clusterName").to("seda:queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -101,6 +100,8 @@ from("jgroups:clusterName").to("seda:queue");
   <to uri="seda:queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -115,16 +116,13 @@ Using `jgroups` component on the producer side of the route will forward body of
 
 The body is Java-serialized into the JGroups message, so it must be `Serializable`. A stream body (such as an `InputStream`, a `Reader` or a stream cache), a file from the `file` component and a `java.nio.file.Path` are read and sent as a `byte[]` of their content. A `java.io.File` is `Serializable` and is sent as is. Any other body that is not `Serializable` fails with an `InvalidPayloadException` that says to convert it first, for example to a `String` or a `byte[]`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").to("jgroups:clusterName");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -132,6 +130,8 @@ from("direct:start").to("jgroups:clusterName");
   <to uri="jgroups:clusterName"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -233,7 +233,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The JGroups endpoint is configured using URI syntax:
 
+```
 jgroups:clusterName
+```
 
 With the following _path_ and _query_ parameters:
 

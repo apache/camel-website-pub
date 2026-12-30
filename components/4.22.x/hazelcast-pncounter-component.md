@@ -69,7 +69,9 @@ The Hazelcast PN Counter component supports the following options which are list
 
 The Hazelcast PN Counter endpoint is configured using URI syntax:
 
+```
 hazelcast-pncounter:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -193,18 +195,15 @@ The operations for this producer are:
 
 ### Example for **increment**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:increment")
     .setHeader("CamelHazelcastOperationType", constant("increment"))
     .to("hazelcast-pncounter:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -215,6 +214,8 @@ from("direct:increment")
     <to uri="hazelcast-pncounter:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -232,18 +233,15 @@ The actual value (after increment) will be provided inside the message body.
 
 ### Example for **decrement**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:decrement")
     .setHeader("CamelHazelcastOperationType", constant("decrement"))
     .to("hazelcast-pncounter:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -254,6 +252,8 @@ from("direct:decrement")
     <to uri="hazelcast-pncounter:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -271,18 +271,15 @@ The actual value (after decrement) will be provided inside the message body.
 
 ### Example for **get**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:get")
     .setHeader("CamelHazelcastOperationType", constant("get"))
     .to("hazelcast-pncounter:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -293,6 +290,8 @@ from("direct:get")
     <to uri="hazelcast-pncounter:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -310,18 +309,15 @@ You can get the counter value with `long body = template.requestBody("direct:get
 
 ### Example for **getAndAdd**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getAndAdd")
     .setHeader("CamelHazelcastOperationType", constant("getAndAdd"))
     .to("hazelcast-pncounter:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -332,6 +328,8 @@ from("direct:getAndAdd")
     <to uri="hazelcast-pncounter:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -351,18 +349,15 @@ The previous value (before the add) will be returned in the message body.
 
 ### Example for **destroy**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:destroy")
     .setHeader("CamelHazelcastOperationType", constant("destroy"))
     .to("hazelcast-pncounter:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -373,6 +368,8 @@ from("direct:destroy")
     <to uri="hazelcast-pncounter:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

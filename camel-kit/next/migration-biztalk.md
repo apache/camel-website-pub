@@ -79,10 +79,7 @@ MSMQ has no Camel equivalent. When it is found, the agent asks you to choose Act
 
 ## Pipelines
 
--   Receive pipeline
-    
--   Send pipeline
-    
+**Receive pipeline**
 
  
 | Component | Camel pattern |
@@ -94,6 +91,8 @@ MSMQ has no Camel equivalent. When it is found, the agent asks you to choose Act
 | MIME Decoder | MIME multipart data format (`camel-mail`) |
 | S/MIME Decoder | Manual, catalog-verified crypto or mail implementation after certificate and keystore review |
 | Party Resolution, custom components | `bean` or `process`, re-implemented in Groovy or Java |
+
+**Send pipeline**
 
  
 | Component | Camel pattern |

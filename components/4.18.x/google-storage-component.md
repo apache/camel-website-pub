@@ -31,11 +31,15 @@ Or by providing the path to the GCP credentials file location:
 
 Provide authentication credentials to your application code by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 
-export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
+export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
 
 ## URI Format
 
-google-storage://bucketNameOrArn?\[options\]
+```
+google-storage://bucketNameOrArn?[options]
+```
 
 By default, the bucket will be created if it doesn’t already exist. You can append query options to the URI in the following format: `?options=value&option2=value&…​`
 
@@ -148,7 +152,9 @@ Enum values:
 
 The Google Storage endpoint is configured using URI syntax:
 
+```
 google-storage:bucketName
+```
 
 With the following _path_ and _query_ parameters:
 

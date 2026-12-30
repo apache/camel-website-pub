@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-ldap:ldapServerBean\[?options\]
+```
+ldap:ldapServerBean[?options]
+```
 
 The _ldapServerBean_ portion of the URI refers to a [DirContext](https://docs.oracle.com/en/java/javase/17/docs/api/java.naming/javax/naming/directory/DirContext.html) bean in the registry. The LDAP component only supports producer endpoints, which means that an `ldap` URI cannot appear in the `from` at the start of a route.
 
@@ -84,7 +86,9 @@ The LDAP component supports the following options which are listed below.
 
 The LDAP endpoint is configured using URI syntax:
 
+```
 ldap:dirContextName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -132,10 +136,7 @@ The result is returned to Out body as a `List<javax.naming.directory.SearchResul
 
 The URI, `ldap:ldapserver`, references a bean with the ID `ldapserver`. The `ldapserver` bean may be defined as follows:
 
--   Java (Quarkus)
-    
--   XML (Spring)
-    
+**Java (Quarkus)**
 
 ```java
 public class LdapServerProducer {
@@ -153,6 +154,8 @@ public class LdapServerProducer {
     }
 }
 ```
+
+**XML (Spring)**
 
 ```xml
 <bean id="ldapserver" class="javax.naming.directory.InitialDirContext" scope="prototype">
@@ -207,7 +210,9 @@ if (results.size() > 0) {
 
 If no specific filter is required (for example, you need to look up a single entry), specify a wildcard filter expression. If the LDAP entry has a Common Name, use a filter expression like:
 
-(cn=\*)
+```
+(cn=*)
+```
 
 ### Binding using credentials
 
@@ -237,10 +242,7 @@ All that is required is to create a custom socket factory and reference it in th
 
 **SSL Configuration**
 
--   Java (Quarkus)
-    
--   XML (Spring)
-    
+**Java (Quarkus)**
 
 ```java
 public class LdapServerProducer {
@@ -259,6 +261,8 @@ public class LdapServerProducer {
     }
 }
 ```
+
+**XML (Spring)**
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -295,10 +299,7 @@ public class LdapServerProducer {
 
 **Custom Socket Factory**
 
--   Java (Quarkus)
-    
--   XML (Spring)
-    
+**Java (Quarkus)**
 
 ```java
 import java.io.FileInputStream;
@@ -388,6 +389,8 @@ The constructor uses the `ConfigProvider` to read the `ldap.trustStore` and `lda
 ldap.trustStore=/path/to/truststore.jks
 ldap.trustStorePassword=secret
 ```
+
+**XML (Spring)**
 
 ```java
 package com.example.ldap;

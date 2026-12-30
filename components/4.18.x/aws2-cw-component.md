@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-cw://namespace\[?options\]
+```
+aws2-cw://namespace[?options]
+```
 
 The metrics will be created if they don’t already exist.
 
@@ -228,7 +230,9 @@ Enum values:
 
 The AWS CloudWatch endpoint is configured using URI syntax:
 
+```
 aws2-cw:namespace
+```
 
 With the following _path_ and _query_ parameters:
 

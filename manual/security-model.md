@@ -623,18 +623,15 @@ Operators are responsible for the following. None of these are framework vulnera
     
 -   **Strip Camel-internal headers at the trust boundary.** When a consumer receives messages from an untrusted producer, remove Camel-controlled headers before the message reaches any dispatching processor:
     
-    -   Java
-        
-    -   XML
-        
-    -   YAML
-        
+    **Java**
     
     ```java
     from("jetty:http://0.0.0.0:8080/api")
         .removeHeaders("Camel*")
         .to("direct:trusted-pipeline");
     ```
+    
+    **XML**
     
     ```xml
     <route>
@@ -643,6 +640,8 @@ Operators are responsible for the following. None of these are framework vulnera
         <to uri="direct:trusted-pipeline"/>
     </route>
     ```
+    
+    **YAML**
     
     ```yaml
     - route:

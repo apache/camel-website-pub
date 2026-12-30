@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The GoogleMail Component uses the following URI format:
 
-google-mail://endpoint-prefix/endpoint?\[options\]
+```
+google-mail://endpoint-prefix/endpoint?[options]
+```
 
 ## Configuring Options
 
@@ -97,7 +99,9 @@ The Google Mail component supports the following options which are listed below.
 
 The Google Mail endpoint is configured using URI syntax:
 
+```
 google-mail:apiName/methodName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -277,7 +281,9 @@ Enum values:
 
 The Google Mail endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
+```
 google-mail:apiName/methodName
+```
 
 There are 7 API names as listed in the table below:
 
@@ -1065,12 +1071,7 @@ Both system labels (INBOX, UNREAD, STARRED, SPAM, TRASH, IMPORTANT, etc.) and cu
 
 ### Examples
 
--   Java
-    
--   YAML
-    
--   XML
-    
+**Java**
 
 ```java
 from("google-mail-stream:0")
@@ -1079,6 +1080,8 @@ from("google-mail-stream:0")
     .transformDataType(new DataType("google-mail:update-message-labels"))
     .to("google-mail:messages/modify");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1096,6 +1099,8 @@ from("google-mail-stream:0")
       - to:
           uri: "google-mail:messages/modify"
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1151,12 +1156,7 @@ The transformer:
 
 ### Examples
 
--   Java
-    
--   YAML
-    
--   XML
-    
+**Java**
 
 ```java
 // Create a draft reply from a received message
@@ -1174,6 +1174,8 @@ from("direct:newDraft")
     .transformDataType(new DataType("google-mail:draft"))
     .to("google-mail:drafts/create?inBody=content");
 ```
+
+**YAML**
 
 ```yaml
 # Create a draft reply from a received message
@@ -1213,6 +1215,8 @@ from("direct:newDraft")
           parameters:
             inBody: content
 ```
+
+**XML**
 
 ```xml
 <!-- Create a draft reply from a received message -->

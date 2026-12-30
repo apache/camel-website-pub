@@ -60,18 +60,15 @@ The following sample uses the popular PGP format for encrypting/decrypting files
 
 The following sample performs signing + encryption, and then signature verification + decryption. It uses the same keyring for both signing and encryption, but you can obviously use different keys:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:pgp-encrypt")
     .marshal().pgp("file:pubring.gpg", "alice@example.com")
     .unmarshal().pgp("file:secring.gpg", "alice@example.com", "letmein");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -80,6 +77,8 @@ from("direct:pgp-encrypt")
   <unmarshal><pgp keyFileName="file:secring.gpg" keyUserid="alice@example.com" password="letmein"/></unmarshal>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

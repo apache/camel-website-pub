@@ -74,7 +74,9 @@ The Grape component supports 3 options, which are listed below.
 
 The Grape endpoint is configured using URI syntax:
 
+```
 grape:defaultCoordinates
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jolt:resourceUri\[?options\]
+```
+jolt:resourceUri[?options]
+```
 
 Where `resourceUri` is the classpath-local URI of the specification to invoke; or the complete URL of the remote specification (e.g.: `file://folder/myspec.json`).
 
@@ -50,17 +52,14 @@ For example, you could use something like
 
 The messages of the queue are JSON text, so the examples set `inputType` and `outputType` to `JsonString`: the body is always parsed as JSON, and the result is JSON text. With the default, `Hydrated`, the result is parsed JSON (a Map or a List).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("jolt:com/acme/MyResponse.json?inputType=JsonString&outputType=JsonString");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -68,6 +67,8 @@ from("activemq:My.Queue")
   <to uri="jolt:com/acme/MyResponse.json?inputType=JsonString&amp;outputType=JsonString"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -83,18 +84,15 @@ from("activemq:My.Queue")
 
 And a file-based resource:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("jolt:file://myfolder/MyResponse.json?contentCache=true&inputType=JsonString&outputType=JsonString")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -103,6 +101,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -121,18 +121,15 @@ from("activemq:My.Queue")
 
 You can also specify what specification the component should use dynamically via a header, so, for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("CamelJoltResourceUri").constant("path/to/my/spec.json")
     .to("jolt:dummy?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -143,6 +140,8 @@ from("direct:in")
   <to uri="jolt:dummy?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -170,7 +169,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The JOLT endpoint is configured using URI syntax:
 
+```
 jolt:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

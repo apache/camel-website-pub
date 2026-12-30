@@ -18,7 +18,9 @@ This component will let you execute business logic of acceptance test cases in R
 
 ## URI format
 
-robotframework:resourceUri\[?options\]
+```
+robotframework:resourceUri[?options]
+```
 
 Where **resourceUri** is the file system path of the test suite file (such as `folder/mytests.robot`) or directory to run. It is passed to Robot Framework as is, so a relative path is resolved against the current working directory. A scheme such as `classpath:` or `file:` is not supported.
 
@@ -29,17 +31,14 @@ Where **resourceUri** is the file system path of the test suite file (such as `f
 
 For example, you could use something like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:setVariableCamelBody")
     .to("robotframework:src/test/resources/org/apache/camel/component/robotframework/set_variable_camel_body.robot");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -47,6 +46,8 @@ from("direct:setVariableCamelBody")
   <to uri="robotframework:src/test/resources/org/apache/camel/component/robotframework/set_variable_camel_body.robot"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -142,7 +143,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Robot Framework endpoint is configured using URI syntax:
 
+```
 robotframework:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

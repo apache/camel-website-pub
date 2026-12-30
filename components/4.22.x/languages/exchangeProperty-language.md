@@ -17,16 +17,13 @@ The ExchangeProperty language supports the following options which are listed be
 
 The `recipientList` EIP can utilize a exchangeProperty like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a").recipientList(exchangeProperty("myProperty"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -36,6 +33,8 @@ from("direct:a").recipientList(exchangeProperty("myProperty"));
   </recipientList>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

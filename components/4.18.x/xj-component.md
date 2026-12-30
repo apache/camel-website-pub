@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-xj:templateName?transformDirection=XML2JSON|JSON2XML\[&options\]
+```
+xj:templateName?transformDirection=XML2JSON|JSON2XML[&options]
+```
 
 > **Tip**
 > **More documentation**
@@ -100,7 +102,9 @@ The XJ component supports 13 options, which are listed below.
 
 The XJ endpoint is configured using URI syntax:
 
+```
 xj:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

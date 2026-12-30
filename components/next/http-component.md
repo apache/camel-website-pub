@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-http:hostname\[:port\]\[/resourceUri\]\[?options\]
+```
+http:hostname[:port][/resourceUri][?options]
+```
 
 Will by default use port 80 for HTTP and 443 for HTTPS.
 
@@ -47,12 +49,7 @@ The method is chosen in this order:
 
 For example, a stock lookup for each line of an order is a GET, whatever the line in the body is:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:checkStock")
@@ -61,6 +58,8 @@ from("direct:checkStock")
         .log("Stock answer: ${body}")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -72,6 +71,8 @@ from("direct:checkStock")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -93,18 +94,15 @@ from("direct:checkStock")
 
 To send the order as JSON, marshal the body first, and say that it is a POST:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createOrder")
     .marshal().json()
     .to("http://localhost:8080/orders?httpMethod=POST");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -115,6 +113,8 @@ from("direct:createOrder")
     <to uri="http://localhost:8080/orders?httpMethod=POST"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -164,12 +164,7 @@ The body of a form that `platform-http` received is such a `Map`, and can be sen
 
 A `String` is sent as it is: URL-encoded `name=value` pairs joined with `&`. Encode the values yourself, for example with `java.net.URLEncoder`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:subscribe")
@@ -177,6 +172,8 @@ from("direct:subscribe")
     .setBody(constant("name=Donald+Duck&email=donald%40example.com"))
     .to("http://localhost:8080/subscribe");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -190,6 +187,8 @@ from("direct:subscribe")
     <to uri="http://localhost:8080/subscribe"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -213,17 +212,14 @@ from("direct:subscribe")
 
 With `multipartUpload=true` (since Camel 4.12), the body is sent as a `multipart/form-data` request with a single part. The part is named by `multipartUploadName` (`data` by default). The part is a file for a `File` body, text for a `String` body, and binary for other bodies.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
     .to("http://localhost:8080/upload?multipartUpload=true&multipartUploadName=file");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -231,6 +227,8 @@ from("file:inbox")
     <to uri="http://localhost:8080/upload?multipartUpload=true&amp;multipartUploadName=file"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -314,18 +312,15 @@ To stop headers from being sent:
 
 For example, to remove all headers but `Content-Type`, which the request body needs:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .removeHeaders("*", "Content-Type")
     .to("http://localhost:8080/orders");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -334,6 +329,8 @@ from("direct:start")
     <to uri="http://localhost:8080/orders"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -453,17 +450,14 @@ With automatic retries disabled, a 429 response is treated as an error and a `Ht
 
 You can set the HTTP producer’s URI directly from the endpoint URI. In the route below, Camel will call out to the external server, `oldhost`, using HTTP.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("http://oldhost");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -471,6 +465,8 @@ from("direct:start")
   <to uri="http://oldhost"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -483,18 +479,15 @@ from("direct:start")
 
 You can override the HTTP endpoint URI by adding a header with the key `Exchange.HTTP_URI` on the message.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .setHeader("CamelHttpUri", constant("http://newhost"))
   .to("http://oldhost");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -505,6 +498,8 @@ from("direct:start")
   <to uri="http://oldhost"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -525,17 +520,14 @@ If the http endpoint is working in bridge mode, it will ignore the message heade
 
 The **http** producer supports URI parameters to be sent to the HTTP server. The URI parameters can either be set directly on the endpoint URI or as a header with the key `Exchange.HTTP_QUERY` on the message.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("http://oldhost?order=123&detail=short");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -543,6 +535,8 @@ from("direct:start")
   <to uri="http://oldhost?order=123&amp;detail=short"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -558,18 +552,15 @@ from("direct:start")
 
 Or options provided in a header:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .setHeader("CamelHttpQuery", constant("order=123&detail=short"))
   .to("http://oldhost");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -580,6 +571,8 @@ from("direct:start")
   <to uri="http://oldhost"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -599,12 +592,7 @@ The options of the endpoint, such as `authUsername`, are not sent: only the othe
 
 Set the `httpMethod` option of the endpoint, as in [Which HTTP method will be used](#_which_http_method_will_be_used). The `CamelHttpMethod` header sets the method for each message, when the endpoint has no `httpMethod` option. Here is an example with the header:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -612,6 +600,8 @@ from("direct:start")
   .to("http://www.google.com")
   .to("mock:results");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -623,6 +613,8 @@ from("direct:start")
   <to uri="mock:results"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -684,17 +676,14 @@ With Spring Boot, use `camel.component.http.connection-idle-timeout` instead, fo
 
 The HTTP component provides a way to configure a proxy.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("http://oldhost?proxyAuthHost=www.myproxy.com&proxyAuthPort=80");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -702,6 +691,8 @@ from("direct:start")
   <to uri="http://oldhost?proxyAuthHost=www.myproxy.com&amp;proxyAuthPort=80"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -767,12 +758,7 @@ exchange.setProperty(Exchange.CHARSET_NAME, "ISO-8859-1");
 
 This sample polls the Google homepage every 10 seconds and write the page to the file `message.html`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer://foo?fixedRate=true&delay=0&period=10000")
@@ -780,6 +766,8 @@ from("timer://foo?fixedRate=true&delay=0&period=10000")
   .setHeader("CamelFileName", constant("message.html"))
   .to("file:target/google");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -791,6 +779,8 @@ from("timer://foo?fixedRate=true&delay=0&period=10000")
   <to uri="file:target/google"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -904,17 +894,14 @@ The credentials go only to the scheme, host and port of the endpoint URI (or to 
 
 The following example sends a bearer token, read from a property, with each request:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("https://api.example.com/orders?authMethod=Bearer&authBearerToken={{orders.token}}&authenticationPreemptive=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -922,6 +909,8 @@ from("direct:start")
   <to uri="https://api.example.com/orders?authMethod=Bearer&amp;authBearerToken={{orders.token}}&amp;authenticationPreemptive=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -944,17 +933,14 @@ To get an access token from an Authorization Server and fill that in Authorizati
 
 In below example camel will do an underlying request to `[https://localhost:8080/realms/master/protocol/openid-connect/token](https://localhost:8080/realms/master/protocol/openid-connect/token)` using provided credentials (client id and client secret), then will get `access_token` from response and lastly will fill it at `Authorization` header of request which will be done to `[https://localhost:9090](https://localhost:9090)`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("https://localhost:9090/?oauth2ClientId=my-client-id&oauth2ClientSecret=my-client-secret&oauth2TokenEndpoint=https://localhost:8080/realms/master/protocol/openid-connect/token&oauth2Scope=my-scope");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -962,6 +948,8 @@ from("direct:start")
   <to uri="https://localhost:9090/?oauth2ClientId=my-client-id&amp;oauth2ClientSecret=my-client-secret&amp;oauth2TokenEndpoint=https://localhost:8080/realms/master/protocol/openid-connect/token&amp;oauth2Scope=my-scope"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -979,17 +967,14 @@ from("direct:start")
 
 Additional support for OAuth2 is for RFC 8707 where a _Resource Indicator_ must be provided in the body:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("https://localhost:9090/?oauth2ClientId=my-client-id&oauth2ClientSecret=my-client-secret&oauth2TokenEndpoint=https://localhost:8080/realms/master/protocol/openid-connect/token&oauth2Scope=my-scope&oauth2ResourceIndicator=https://localhost:9090");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -997,6 +982,8 @@ from("direct:start")
   <to uri="https://localhost:9090/?oauth2ClientId=my-client-id&amp;oauth2ClientSecret=my-client-secret&amp;oauth2TokenEndpoint=https://localhost:8080/realms/master/protocol/openid-connect/token&amp;oauth2Scope=my-scope&amp;oauth2ResourceIndicator=https://localhost:9090"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1035,17 +1022,14 @@ With `oauth2CacheTokens=true`, Camel caches the token until it expires (see `oau
 
 The client id, client secret, token endpoint, scope and resource indicator are always part of the key. The token request itself does not depend on the request URI, so the default `HOST_ONLY` does not request a new token for every new URI, for example with dynamic paths or queries in `toD`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .toD("https://localhost:9090/event/${header.eventId}?oauth2ClientId=my-client-id&oauth2ClientSecret=my-client-secret&oauth2TokenEndpoint=https://localhost:8080/realms/master/protocol/openid-connect/token&oauth2CacheTokens=true&oauth2CachedTokensKey=HOST_ONLY");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1053,6 +1037,8 @@ from("direct:start")
   <toD uri="https://localhost:9090/event/${header.eventId}?oauth2ClientId=my-client-id&amp;oauth2ClientSecret=my-client-secret&amp;oauth2TokenEndpoint=https://localhost:8080/realms/master/protocol/openid-connect/token&amp;oauth2CacheTokens=true&amp;oauth2CachedTokensKey=HOST_ONLY"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1081,17 +1067,14 @@ The `oauthProfile` endpoint option integrates with [camel-oauth](../4.22.x/other
 
 Set `oauthProfile` to the name of a profile configured under `camel.oauth.<profileName>.*` in your application properties. On each outgoing request Camel resolves a fresh bearer token (or reuses the cached one until it expires) from that profile and injects it as an `Authorization: Bearer` header.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("https://api.example.com/data?oauthProfile=myProfile");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1099,6 +1082,8 @@ from("direct:start")
   <to uri="https://api.example.com/data?oauthProfile=myProfile"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1272,15 +1257,14 @@ Using different SSLContextParameters
 
 The `sslContextParameters` option of an endpoint takes precedence over the one of the component. So endpoints of the same component can use different `SSLContextParameters` instances, and you do not need a component per instance. A dynamic endpoint can refer to one as well:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .toD("https://${header.host}/orders?sslContextParameters=#mySSL");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1329,18 +1313,15 @@ To call the endpoint URI as written, do one of these before the call:
 -   Set `bridgeEndpoint=true` when the route is a proxy that forwards the request. The producer then ignores `CamelHttpUri` but still appends `CamelHttpPath` and uses the query string of the request.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jetty://http://myhost:9000/myservice/")
   .removeHeaders("CamelHttp*")
   .to("otherEndpoint");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1349,6 +1330,8 @@ from("jetty://http://myhost:9000/myservice/")
   <to uri="otherEndpoint"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1371,7 +1354,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The HTTP endpoint is configured using URI syntax:
 
+```
 http://httpUri
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-paho-mqtt5:topic\[?options\]
+```
+paho-mqtt5:topic[?options]
+```
 
 Where `topic` is the name of the topic.
 
@@ -127,7 +129,9 @@ Enum values:
 
 The Paho MQTT 5 endpoint is configured using URI syntax:
 
+```
 paho-mqtt5:topic
+```
 
 With the following _path_ and _query_ parameters:
 

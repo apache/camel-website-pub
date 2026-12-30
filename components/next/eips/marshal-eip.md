@@ -17,18 +17,15 @@ So in other words, the [Marshal](#) and [Unmarshal](unmarshal-eip.md) EIPs are u
 
 The following example sends an order as JSON to a JMS queue. The message body is an object, such as a Map or a POJO, and `marshal` turns it into JSON text with [Jackson](../dataformats/jackson2-dataformat.md):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
   .marshal().json(JsonLibrary.Jackson)
   .to("jms:queue:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -37,6 +34,8 @@ from("direct:order")
   <to uri="jms:queue:order"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -54,12 +53,7 @@ The next example reads XML files from the inbox/xml directory. Each file is then
 
 Then the reverse operation happens to transform the Java objects back into XML also via JAXB, but using the `marshal` operation. And finally, the message is routed to a [JMS](../jms-component.md) queue.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox/xml")
@@ -68,6 +62,8 @@ from("file:inbox/xml")
   .marshal().jaxb("com.acme.order")
   .to("jms:queue:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -78,6 +74,8 @@ from("file:inbox/xml")
   <to uri="jms:queue:order"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -100,12 +98,7 @@ from("file:inbox/xml")
 
 By default, a `null` body is marshalled by the data format, and what that gives depends on the data format: JSON gives the text `null`, CSV an empty text. When `null` is a normal value of the body, for example a lookup that found nothing, use the option `allowNullBody` to skip the marshalling: the body then stays `null`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
@@ -113,6 +106,8 @@ from("direct:order")
   .marshal().allowNullBody().json()
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -124,6 +119,8 @@ from("direct:order")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

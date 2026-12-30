@@ -19,12 +19,7 @@ The model IDs are those available in IBM Cloud at the time of writing. The model
 
 Chat with a simple string message (automatically converted to a user message):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:simpleChat")
@@ -32,6 +27,8 @@ from("direct:simpleChat")
     .to("ibm-watsonx-ai:chat?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&modelId=ibm/granite-4-h-small&operation=chat")
     .log("Response: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -43,6 +40,8 @@ from("direct:simpleChat")
   <log message="Response: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -67,12 +66,7 @@ from("direct:simpleChat")
 
 Use a system message to control the assistant’s behavior:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chatWithSystem")
@@ -82,6 +76,8 @@ from("direct:chatWithSystem")
     .to("ibm-watsonx-ai:chat?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&modelId=ibm/granite-4-h-small&operation=chat")
     .log("Response: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -96,6 +92,8 @@ from("direct:chatWithSystem")
   <log message="Response: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -216,8 +214,7 @@ The chat options are plain endpoint options, and several have a header that over
 
 Stream chat responses to WebSocket clients in real-time, similar to ChatGPT’s streaming UI. This example uses the `camel-vertx-websocket` component to receive messages from clients and stream responses back token-by-token:
 
--   Java
-    
+**Java**
 
 ```java
 from("vertx-websocket:localhost:8080/chat")
@@ -271,10 +268,7 @@ This pattern enables building real-time chat applications where:
 
 Enable the LLM to call external tools (like Wikipedia search) and incorporate results into the conversation. This example shows a fully declarative route with no processors required:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 import com.ibm.watsonx.ai.chat.ToolRegistry;
@@ -322,6 +316,8 @@ from("direct:chatWithTools")
     .end()
     .log("Final response: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -416,12 +412,7 @@ from("direct:embed")
 
 Generate embedding for a single text input:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:embedSingle")
@@ -429,6 +420,8 @@ from("direct:embedSingle")
     .to("ibm-watsonx-ai:embed?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&modelId=ibm/granite-embedding-278m-multilingual&operation=embedding")
     .log("Embedding vector size: ${header.CamelIBMWatsonxAiEmbeddings[0].size()}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -440,6 +433,8 @@ from("direct:embedSingle")
   <log message="Embedding vector size: ${header.CamelIBMWatsonxAiEmbeddings[0].size()}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -561,12 +556,7 @@ from("direct:rerankTopN")
 
 Count tokens in text (useful for context window management):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:tokenize")
@@ -575,6 +565,8 @@ from("direct:tokenize")
     .log("Token count: ${header.CamelIBMWatsonxAiTokenCount}")
     .log("Tokens: ${header.CamelIBMWatsonxAiTokens}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -587,6 +579,8 @@ from("direct:tokenize")
   <log message="Tokens: ${header.CamelIBMWatsonxAiTokens}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -613,12 +607,7 @@ from("direct:tokenize")
 
 Detect personally identifiable information (PII) and harmful/abusive/profane (HAP) content:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:detect")
@@ -632,6 +621,8 @@ from("direct:detect")
             .log("No PII detected in content")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -652,6 +643,8 @@ from("direct:detect")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -712,12 +705,7 @@ For `detectContext`, the `CamelIBMWatsonxAiDetectionContext` header gives the do
 
 Detect harmful content with a custom threshold:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:detectHap")
@@ -730,6 +718,8 @@ from("direct:detectHap")
             .log("Content is safe")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -749,6 +739,8 @@ from("direct:detectHap")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -812,12 +804,7 @@ Extract text from documents stored in IBM Cloud Object Storage:
 > **Note**
 > This operation requires COS configuration including cosUrl, documentConnectionId, documentBucket, resultConnectionId, and resultBucket.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:extract")
@@ -826,6 +813,8 @@ from("direct:extract")
     .log("Extraction job started: ${header.CamelIBMWatsonxAiExtractionId}")
     .log("Status: ${header.CamelIBMWatsonxAiExtractionStatus}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -838,6 +827,8 @@ from("direct:extract")
   <log message="Status: ${header.CamelIBMWatsonxAiExtractionStatus}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -868,12 +859,7 @@ from("direct:extract")
 
 Poll for extraction completion and get results:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:fetchExtraction")
@@ -881,6 +867,8 @@ from("direct:fetchExtraction")
     .to("ibm-watsonx-ai:extract?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&operation=textExtractionFetch&cosUrl={{ibm.watsonx.cos-url}}&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket&resultConnectionId=your-cos-connection-id&resultBucket=your-output-bucket")
     .log("Extraction status: ${header.CamelIBMWatsonxAiExtractionStatus}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -892,6 +880,8 @@ from("direct:fetchExtraction")
   <log message="Extraction status: ${header.CamelIBMWatsonxAiExtractionStatus}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -921,12 +911,7 @@ from("direct:fetchExtraction")
 
 Upload a local file and get extracted text synchronously using `textExtractionUploadAndFetch`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:/path/to/documents?noop=true")
@@ -934,6 +919,8 @@ from("file:/path/to/documents?noop=true")
     .log("Extracted text: ${body}")
     .log("File processed: ${header.CamelFileName}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -943,6 +930,8 @@ from("file:/path/to/documents?noop=true")
   <log message="File processed: ${header.CamelFileName}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1021,12 +1010,7 @@ Text classification operations allow you to classify documents using IBM watsonx
 
 Classify documents already stored in Cloud Object Storage:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:classify")
@@ -1034,6 +1018,8 @@ from("direct:classify")
     .to("ibm-watsonx-ai:classify?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&operation=textClassification&cosUrl={{ibm.watsonx.cos-url}}&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket")
     .log("Classification job started: ${header.CamelIBMWatsonxAiClassificationId}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1045,6 +1031,8 @@ from("direct:classify")
   <log message="Classification job started: ${header.CamelIBMWatsonxAiClassificationId}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1071,12 +1059,7 @@ from("direct:classify")
 
 Upload a local file and get classification results synchronously using `textClassificationUploadAndFetch`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:/path/to/documents?noop=true")
@@ -1084,6 +1067,8 @@ from("file:/path/to/documents?noop=true")
     .log("Document type: ${header.CamelIBMWatsonxAiClassificationResult}")
     .log("Document classified: ${header.CamelIBMWatsonxAiDocumentClassified}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1093,6 +1078,8 @@ from("file:/path/to/documents?noop=true")
   <log message="Document classified: ${header.CamelIBMWatsonxAiDocumentClassified}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1201,12 +1188,7 @@ from("azure-storage-blob://mycontainer?prefix=documents/")
 
 Clean up a classification job:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteClassification")
@@ -1214,6 +1196,8 @@ from("direct:deleteClassification")
     .to("ibm-watsonx-ai:classify?operation=textClassificationDeleteRequest&apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&cosUrl={{ibm.watsonx.cos-url}}&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket")
     .log("Delete success: ${header.CamelIBMWatsonxAiDeleteSuccess}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1225,6 +1209,8 @@ from("direct:deleteClassification")
   <log message="Delete success: ${header.CamelIBMWatsonxAiDeleteSuccess}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1280,12 +1266,7 @@ For the latest list of supported models, see the [IBM watsonx.ai Text Classifica
 
 Provide input via header instead of body:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:headerInput")
@@ -1293,6 +1274,8 @@ from("direct:headerInput")
     .to("ibm-watsonx-ai:gen?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&modelId=ibm/granite-4-h-small&operation=textGeneration")
     .log("Generated text: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1304,6 +1287,8 @@ from("direct:headerInput")
   <log message="Generated text: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1329,12 +1314,7 @@ from("direct:headerInput")
 
 Access token counts and stop reason from response headers:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:metadata")
@@ -1345,6 +1325,8 @@ from("direct:metadata")
     .log("Output tokens: ${header.CamelIBMWatsonxAiOutputTokenCount}")
     .log("Stop reason: ${header.CamelIBMWatsonxAiStopReason}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1359,6 +1341,8 @@ from("direct:metadata")
   <log message="Stop reason: ${header.CamelIBMWatsonxAiStopReason}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1457,18 +1441,15 @@ The number of steps to forecast comes from the `CamelIBMWatsonxAiForecastPredict
 
 Explore the model catalog:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listModels")
     .to("ibm-watsonx-ai:models?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&operation=listModels")
     .log("Available models: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1477,6 +1458,8 @@ from("direct:listModels")
   <log message="Available models: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1499,18 +1482,15 @@ The `CamelIBMWatsonxAiFoundationModelFilter` header filters the models, in the s
 
 Discover available tasks:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listTasks")
     .to("ibm-watsonx-ai:tasks?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&operation=listTasks")
     .log("Available tasks: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1519,6 +1499,8 @@ from("direct:listTasks")
   <log message="Available tasks: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1539,12 +1521,7 @@ from("direct:listTasks")
 
 Chat using a deployed model:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deploymentChat")
@@ -1552,6 +1529,8 @@ from("direct:deploymentChat")
     .to("ibm-watsonx-ai:deploy?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&deploymentId=your-deployment-id&operation=deploymentChat")
     .log("Response: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1563,6 +1542,8 @@ from("direct:deploymentChat")
   <log message="Response: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1608,18 +1589,15 @@ from("direct:runTool")
 
 Discover available utility tools:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listTools")
     .to("ibm-watsonx-ai:tools?apiKey=RAW(yourApiKey)&wxUrl={{ibm.watsonx.wx-url}}&operation=listTools")
     .log("Available tools: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1628,6 +1606,8 @@ from("direct:listTools")
   <log message="Available tools: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

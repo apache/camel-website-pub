@@ -46,17 +46,14 @@ public class MyProcessor implements Processor {
 
 Then in Camel you can call this processor:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:myQueue")
   .process(new MyProcessor());
 ```
+
+**XML**
 
 ```xml
 <bean name="myProcessor" type="com.foo.MyProcessor"/>
@@ -66,6 +63,8 @@ from("activemq:myQueue")
   <process ref="myProcessor"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -81,19 +80,14 @@ from("activemq:myQueue")
 
 You can also call a processor by its bean id, if the processor has been enlisted in the [Registry](../../../manual/registry.md), such as with the id `myProcessor`:
 
--   Java
-    
--   XML
-    
--   Spring XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:myQueue")
   .process("myProcessor");
 ```
+
+**XML**
 
 And in XML you can refer to the fully qualified class name via `#class:` syntax:
 
@@ -103,6 +97,8 @@ And in XML you can refer to the fully qualified class name via `#class:` syntax:
   <process ref="#class:com.foo.MyProcessor"/>
 </route>
 ```
+
+**Spring XML**
 
 Or if you use Spring XML you can create the processor via `<bean>`:
 
@@ -120,6 +116,8 @@ Or if you use Spring XML you can create the processor via `<bean>`:
 
 </beans>
 ```
+
+**YAML**
 
 ```yaml
 - route:

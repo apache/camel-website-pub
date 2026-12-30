@@ -57,16 +57,15 @@ The consumer gives the body of a message as a `String` when it is UTF-8 text, an
 
 ### Queue producer example
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody(constant("Hello MNS"))
     .to("alibaba-mns:myQueue?operation=sendMessage&region=cn-hangzhou&accountEndpoint=https://123456.mns.cn-hangzhou.aliyuncs.com&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -89,16 +88,15 @@ from("direct:start")
 
 ### Topic producer example
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody(constant("Hello Topic"))
     .to("alibaba-mns:topic:myTopic?operation=publishMessage&region=cn-hangzhou&accountEndpoint=https://123456.mns.cn-hangzhou.aliyuncs.com&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -121,15 +119,14 @@ from("direct:start")
 
 ### Queue consumer example
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("alibaba-mns:myQueue?region=cn-hangzhou&accountEndpoint=https://123456.mns.cn-hangzhou.aliyuncs.com&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)&deleteAfterRead=true")
     .to("bean:processMessage");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -193,7 +190,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Alibaba Simple Message Queue (SMQ) endpoint is configured using URI syntax:
 
+```
 alibaba-mns:queueName
+```
 
 With the following _path_ and _query_ parameters:
 

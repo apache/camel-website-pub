@@ -66,12 +66,7 @@ The options are checked when the route starts, after its property placeholders a
 
 Chunk a text into segments of at most 32 characters, which repeat at most 14 characters of the previous segment, and send each segment to an endpoint:
 
--   YAML
-    
--   Java
-    
--   XML
-    
+**YAML**
 
 ```yaml
 - route:
@@ -89,12 +84,16 @@ Chunk a text into segments of at most 32 characters, which repeat at most 14 cha
                   uri: mock:segment
 ```
 
+**Java**
+
 ```java
 from("direct:start")
     .chunk(chunker().recursive().maxSegmentSize(32).maxOverlap(14).end())
     .split(body())
         .to("mock:segment");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -111,9 +110,11 @@ from("direct:start")
 
 The text `One red fox. Two red foxes. Three red foxes. Four red foxes.` gives three segments, and the second one repeats the last sentence of the first one:
 
+```
 One red fox. Two red foxes.
 Two red foxes. Three red foxes.
 Four red foxes.
+```
 
 ## Output
 
@@ -127,12 +128,7 @@ An empty text, a text of whitespace only, a `null` body and a document in which 
 
 Split the `List` with the [Split EIP](split-eip.md), for example to embed each segment and store it with its text. An empty `List` gives no message:
 
--   YAML
-    
--   Java
-    
--   XML
-    
+**YAML**
 
 ```yaml
 - route:
@@ -157,6 +153,8 @@ Split the `List` with the [Split EIP](split-eip.md), for example to embed each s
                   uri: direct:store
 ```
 
+**Java**
+
 ```java
 from("direct:index")
     .chunk(chunker().recursive().maxSegmentSize(1000).maxOverlap(200).end())
@@ -165,6 +163,8 @@ from("direct:index")
         .to("openai:embeddings?embeddingModel=nomic-embed-text")
         .to("direct:store");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -200,12 +200,7 @@ An endpoint that takes a batch takes the `List` as it is:
 
 The embedding endpoints refuse an empty batch: when the text can be blank, filter out the empty `List` first:
 
--   YAML
-    
--   Java
-    
--   XML
-    
+**YAML**
 
 ```yaml
 - route:
@@ -225,12 +220,16 @@ The embedding endpoints refuse an empty batch: when the text can be blank, filte
                     embeddingModel: nomic-embed-text
 ```
 
+**Java**
+
 ```java
 from("direct:index")
     .chunk(chunker().recursive().maxSegmentSize(1000).maxOverlap(200).end())
     .filter(simple("${body.size()} > 0"))
         .to("openai:embeddings?embeddingModel=nomic-embed-text");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -290,12 +289,7 @@ To configure a parser, for example to extract the metadata of a PDF, or to use a
 
 Chunk each PDF that arrives in a folder:
 
--   YAML
-    
--   Java
-    
--   XML
-    
+**YAML**
 
 ```yaml
 - route:
@@ -314,12 +308,16 @@ Chunk each PDF that arrives in a folder:
                   uri: direct:embed
 ```
 
+**Java**
+
 ```java
 from("file:inbox")
     .chunk(chunker().recursive().maxSegmentSize(1000).maxOverlap(200).parser("apache-pdfbox").end())
     .split(body())
         .to("direct:embed");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -349,12 +347,7 @@ By default, `maxSegmentSize` and `maxOverlap` count characters, and the chunker 
 
 The route fails to start when LangChain4j does not know the encoding of `modelName`, except for a name that starts with `o` or `gpt-4.` (and, with `open-ai`, `gpt-5` or `gpt-6`): LangChain4j counts any such name with the `o200k_base` encoding, even a misspelled one.
 
--   YAML
-    
--   Java
-    
--   XML
-    
+**YAML**
 
 ```yaml
 - route:
@@ -369,11 +362,15 @@ The route fails to start when LangChain4j does not know the encoding of `modelNa
               modelName: text-embedding-3-small
 ```
 
+**Java**
+
 ```java
 from("direct:start")
     .chunk(chunker().recursive().maxSegmentSize(500).maxOverlap(50)
             .tokenCountEstimator("open-ai").modelName("text-embedding-3-small").end());
 ```
+
+**XML**
 
 ```xml
 <route>

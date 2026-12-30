@@ -12,7 +12,9 @@ Refer to the [Saga EIP](eips/saga-eip.md) documentation for help on using sagas 
 
 ## URI format
 
+```
 saga:action
+```
 
 ## Usage
 
@@ -72,7 +74,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Saga endpoint is configured using URI syntax:
 
+```
 saga:action
+```
 
 With the following _path_ and _query_ parameters:
 

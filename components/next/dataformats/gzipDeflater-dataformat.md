@@ -34,16 +34,13 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 In this example, we marshal a regular text/XML payload to a compressed payload employing gzip compression format and send it an ActiveMQ queue called MY\_QUEUE.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").marshal().gzipDeflater().to("activemq:queue:MY_QUEUE");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -52,6 +49,8 @@ from("direct:start").marshal().gzipDeflater().to("activemq:queue:MY_QUEUE");
   <to uri="activemq:queue:MY_QUEUE"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -68,12 +67,7 @@ from("direct:start").marshal().gzipDeflater().to("activemq:queue:MY_QUEUE");
 
 In this example we unmarshal the `.gz` files of the `inbox` directory to their original format, and write them to the `outbox` directory. The data format does not change the `CamelFileName` header, so the route sets it to the name of the file without its last extension: `orders.csv.gz` is written as `orders.csv`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox?antInclude=*.gz")
@@ -81,6 +75,8 @@ from("file:inbox?antInclude=*.gz")
     .setHeader(Exchange.FILE_NAME, simple("${file:onlyname.noext.single}"))
     .to("file:outbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -92,6 +88,8 @@ from("file:inbox?antInclude=*.gz")
   <to uri="file:outbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

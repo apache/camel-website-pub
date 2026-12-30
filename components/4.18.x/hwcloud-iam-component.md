@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI Format
 
-hwcloud-iam:operation\[?options\]
+```
+hwcloud-iam:operation[?options]
+```
 
 ## Configuring Options
 
@@ -80,7 +82,9 @@ The Huawei Identity and Access Management (IAM) component supports 2 options, wh
 
 The Huawei Identity and Access Management (IAM) endpoint is configured using URI syntax:
 
+```
 hwcloud-iam:operation
+```
 
 With the following _path_ and _query_ parameters:
 

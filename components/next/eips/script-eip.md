@@ -36,18 +36,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 The route below will read the file contents and call a groovy script
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .script().groovy("some groovy code goes here")
   .to("bean:myServiceBean.processLine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -70,6 +67,8 @@ Mind that you can use _CDATA_ if the script uses `< >` etc:
   <to uri="bean:myServiceBean.processLine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -95,18 +94,15 @@ The scripting context has access to the current `Exchange` and can essentially c
 
 The script can also be a [Simple](../languages/simple-language.md) expression, for example to call a setter on the message body. A `void` method returns `null`, so [Set Body](setBody-eip.md) would replace the body with `null`. The Script EIP discards the result and keeps the body:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .script().simple("${body.setStatus('done')}")
   .to("direct:next");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -117,6 +113,8 @@ from("direct:start")
   <to uri="direct:next"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -135,18 +133,15 @@ from("direct:start")
 
 You can refer to external script files instead of inlining the script. For example, to load a groovy script from the classpath, you need to prefix the value with `resource:` as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .script().groovy("resource:classpath:com/foo/myscript.groovy")
   .to("bean:myServiceBean.processLine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -157,6 +152,8 @@ from("file:inbox")
   <to uri="bean:myServiceBean.processLine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

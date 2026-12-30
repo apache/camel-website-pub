@@ -20,7 +20,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-optaplanner:problemName\[?options\]
+```
+optaplanner:problemName[?options]
+```
 
 You can append query options to the URI in the following format, `?option=value&option=value&…​`
 
@@ -84,7 +86,9 @@ The OptaPlanner component supports 3 options, which are listed below.
 
 The OptaPlanner endpoint is configured using URI syntax:
 
+```
 optaplanner:problemName
+```
 
 With the following _path_ and _query_ parameters:
 

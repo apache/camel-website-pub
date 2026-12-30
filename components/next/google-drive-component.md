@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The GoogleDrive Component uses the following URI format:
 
-google-drive:apiName/methodName\[?options\]
+```
+google-drive:apiName/methodName[?options]
+```
 
 > **Note**
 > This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details. The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` of the Google API are never set on the request from options or headers: the client always calls the API with the credential of the endpoint.
@@ -158,7 +160,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Google Drive endpoint is configured using URI syntax:
 
+```
 google-drive:apiName/methodName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -373,7 +377,9 @@ All 15 component options
 
 The Google Drive endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
+```
 google-drive:apiName/methodName
+```
 
 There are 10 API names as listed in the table below:
 

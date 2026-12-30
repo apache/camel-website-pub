@@ -29,18 +29,15 @@ The Script eip has no exchange properties.
 
 The route below will read the file contents and call a groovy script
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .script().groovy("some groovy code goes here")
   .to("bean:myServiceBean.processLine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -63,6 +60,8 @@ Mind that you can use _CDATA_ if the script uses `< >` etc:
   <to uri="bean:myServiceBean.processLine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -88,18 +87,15 @@ The scripting context has access to the current `Exchange` and can essentially c
 
 You can refer to external script files instead of inlining the script. For example, to load a groovy script from the classpath, you need to prefix the value with `resource:` as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .script().groovy("resource:classpath:com/foo/myscript.groovy")
   .to("bean:myServiceBean.processLine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -110,6 +106,8 @@ from("file:inbox")
   <to uri="bean:myServiceBean.processLine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-ssh:\[username\[:password\]@\]host\[:port\]\[?options\]
+```
+ssh:[username[:password]@]host[:port][?options]
+```
 
 ## Configuring Options
 
@@ -104,7 +106,9 @@ The SSH component supports 26 options, which are listed below.
 
 The SSH endpoint is configured using URI syntax:
 
+```
 ssh:host:port
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -305,17 +309,14 @@ The entries are matched as OpenSSH matches them:
 
 The following route verifies the host key of a server listening on port 2222 against a `known_hosts` file that contains the line `[db.example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5…​`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:status")
     .to("ssh://scott@db.example.com:2222?certResource=classpath:test_rsa&knownHostsResource=file:/etc/camel/known_hosts&failOnUnknownHost=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -323,6 +324,8 @@ from("direct:status")
   <to uri="ssh://scott@db.example.com:2222?certResource=classpath:test_rsa&amp;knownHostsResource=file:/etc/camel/known_hosts&amp;failOnUnknownHost=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

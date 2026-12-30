@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-sns://topicNameOrArn\[?options\]
+```
+aws2-sns://topicNameOrArn[?options]
+```
 
 The topic will be created if they don’t already exist.
 
@@ -251,7 +253,9 @@ Enum values:
 
 The AWS Simple Notification System (SNS) endpoint is configured using URI syntax:
 
+```
 aws2-sns:topicNameOrArn
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -486,17 +490,14 @@ For more information about this you can look at [AWS credentials documentation](
 
 If you need more control over the `SnsClient` instance configuration you can create your own instance and refer to it from the URI:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("aws2-sns://MyTopic?amazonSNSClient=#client");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -504,6 +505,8 @@ from("direct:start")
   <to uri="aws2-sns://MyTopic?amazonSNSClient=#client"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -522,17 +525,14 @@ The `#client` refers to a `AmazonSNS` in the Registry.
 
 You can create a subscription of an SQS Queue to an SNS Topic in this way:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("aws2-sns://test-camel-sns1?amazonSNSClient=#amazonSNSClient&subscribeSNStoSQS=true&queueArn=arn:aws:sqs:eu-central-1:123456789012:test_camel");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -540,6 +540,8 @@ from("direct:start")
     <to uri="aws2-sns://test-camel-sns1?amazonSNSClient=#amazonSNSClient&amp;subscribeSNStoSQS=true&amp;queueArn=arn:aws:sqs:eu-central-1:123456789012:test_camel"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -558,17 +560,14 @@ The `#amazonSNSClient` refers to a `SnsClient` in the Registry. By specifying `s
 
 At this point, you can consume messages coming from SNS Topic through your SQS Queue
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws2-sqs://test-camel?amazonSQSClient=#amazonSQSClient&delay=50&maxMessagesPerPoll=5")
     .to("...");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -576,6 +575,8 @@ from("aws2-sqs://test-camel?amazonSQSClient=#amazonSQSClient&delay=50&maxMessage
   <to uri="..."/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -655,17 +656,14 @@ This behavior ensures compatibility with AWS SNS constraints while allowing seam
 
 Sending to a topic
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("aws2-sns://camel-topic?subject=The+subject+message&autoCreateTopic=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -673,6 +671,8 @@ from("direct:start")
     <to uri="aws2-sns://camel-topic?subject=The+subject+message&amp;autoCreateTopic=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

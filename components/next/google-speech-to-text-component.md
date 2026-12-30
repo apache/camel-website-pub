@@ -31,29 +31,30 @@ String endpoint = "google-speech-to-text://recognize?serviceAccountKey=file:/hom
 
 Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 
-export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
+export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
 
 The `serviceAccountKey` option is loaded as a resource: use the `file:` prefix for a file on the file system, as a value without a prefix is read from the classpath. The option (like the other options) can also be set once on the component, for example with `camel.component.google-speech-to-text.serviceAccountKey=file:/home/user/Downloads/my-key.json`.
 
 ## URI Format
 
-google-speech-to-text://operation\[?options\]
+```
+google-speech-to-text://operation[?options]
+```
 
 You can append query options to the URI in the following format, `?options=value&option2=value&…​`
 
 For example, in order to perform speech recognition on audio data, use the following snippet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -61,6 +62,8 @@ from("direct:start")
   <to uri="google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -94,17 +97,14 @@ The operation is specified as part of the endpoint URI (e.g., `google-speech-to-
 
 If you need to have more control over the `SpeechClient` instance configuration, you can create your own instance and refer to it in your Camel google-speech-to-text component configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("google-speech-to-text://recognize?client=#mySpeechClient");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -112,6 +112,8 @@ from("direct:start")
   <to uri="google-speech-to-text://recognize?client=#mySpeechClient"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -129,12 +131,7 @@ from("direct:start")
 -   `recognize`: this operation transcribes audio data to text. The message body should contain the audio data as a `byte[]`.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -142,6 +139,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -151,6 +150,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -175,12 +176,7 @@ This operation will return the transcribed text as a `String`. The full `Recogni
 -   Using different audio encodings:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -188,6 +184,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -197,6 +195,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -247,12 +247,7 @@ When using `pojoRequest=true`, the body should be a `RecognizeRequest` and the t
 -   Overriding the operation at runtime via header:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -261,6 +256,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -273,6 +270,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -302,7 +301,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Google Cloud Speech To Text endpoint is configured using URI syntax:
 
+```
 google-speech-to-text:operation
+```
 
 With the following _path_ and _query_ parameters:
 

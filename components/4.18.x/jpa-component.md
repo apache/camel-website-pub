@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jpa:entityClassName\[?options\]
+```
+jpa:entityClassName[?options]
+```
 
 For sending to the endpoint, the _entityClassName_ is optional. If specified, it helps the [Type Converter](http://camel.apache.org/type-converter.html) to ensure the body is of the correct type.
 
@@ -92,7 +94,9 @@ The JPA component supports 10 options, which are listed below.
 
 The JPA endpoint is configured using URI syntax:
 
+```
 jpa:entityType
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -428,6 +432,7 @@ Procedure
 
 If you run the [tests of this component](https://github.com/apache/camel/tree/main/components/camel-jpa/src/test) directly inside your IDE, and not through Maven, then you could see exceptions like these:
 
+```
 org.springframework.transaction.CannotCreateTransactionException: Could not open JPA EntityManager for transaction; nested exception is
 <openjpa-2.2.1-r422266:1396819 nonfatal user error> org.apache.openjpa.persistence.ArgumentException: This configuration disallows runtime optimization,
 but the following listed types were not enhanced at build time or at class load time with a javaagent: "org.apache.camel.examples.SendEmail".
@@ -438,10 +443,13 @@ but the following listed types were not enhanced at build time or at class load 
     at org.apache.camel.processor.jpa.JpaRouteTest.createCamelContext(JpaRouteTest.java:67)
     at org.apache.camel.test.junit5.CamelTestSupport.doSetUp(CamelTestSupport.java:238)
     at org.apache.camel.test.junit5.CamelTestSupport.setUp(CamelTestSupport.java:208)
+```
 
 The problem here is that the source has been compiled or recompiled through your IDE and not through Maven, which would [enhance the byte-code at build time](https://github.com/apache/camel/blob/main/components/camel-jpa/pom.xml). To overcome this, you need to enable [dynamic byte-code enhancement of OpenJPA](http://openjpa.apache.org/entity-enhancement.html#dynamic-enhancement). For example, assuming the current OpenJPA version being used in Camel is 2.2.1, to run the tests inside your IDE, you would need to pass the following argument to the JVM:
 
-\-javaagent:<path\_to\_your\_local\_m2\_cache>/org/apache/openjpa/openjpa/2.2.1/openjpa-2.2.1.jar
+```
+-javaagent:<path_to_your_local_m2_cache>/org/apache/openjpa/openjpa/2.2.1/openjpa-2.2.1.jar
+```
 
 ## Spring Boot Auto-Configuration
 

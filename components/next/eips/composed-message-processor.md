@@ -16,12 +16,7 @@ This example uses the [Split](split-eip.md) EIP as composed message processor to
 
 The route and the code comments below explain how you can use the [Split](split-eip.md) EIP to split each message to sub-message which are processed individually and then combined back into a single response message via the custom `AggregationStrategy` (`myStrategy`), as the output from the Split EIP.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // this routes starts from the direct:start endpoint
@@ -43,6 +38,8 @@ from("direct:start")
     .to("bean:MyOrderService?method=buildCombinedResponse")
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:start"/>
@@ -53,6 +50,8 @@ from("direct:start")
     <to uri="bean:MyOrderService?method=buildCombinedResponse"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

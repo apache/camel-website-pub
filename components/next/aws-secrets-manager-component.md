@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws-secrets-manager://label\[?options\]
+```
+aws-secrets-manager://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -99,17 +101,14 @@ camel.vault.aws.region = region
 
 At this point, you’ll be able to reference a property in the following way:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{aws:route}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -119,6 +118,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -133,17 +134,14 @@ Where route will be the name of the secret stored in the AWS Secrets Manager Ser
 
 You could specify a default value in case the secret is not present on AWS Secret Manager:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{aws:route:default}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -153,6 +151,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -180,17 +180,14 @@ Also, you are able to get a particular field of the secret, if you have, for exa
 
 You’re able to do get single secret value in your route, like for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{aws:database#username}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -200,6 +197,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -214,17 +213,14 @@ Or re-use the property as part of an endpoint.
 
 You could specify a default value in case the particular field of secret is not present on AWS Secret Manager:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{aws:database#username:admin}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -234,6 +230,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -248,17 +246,14 @@ In this case, if the secret doesn’t exist or the secret exists, but the userna
 
 There is also the syntax to get a particular version of the secret for both the approach, with field/default value specified or only with secret:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{aws:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -268,6 +263,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -280,17 +277,14 @@ from("direct:start")
 
 This approach will return the RAW route secret with the version 'bf9b4f4b-8e63-43fd-a73c-3e2d3748b451'.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{aws:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -300,6 +294,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -312,17 +308,14 @@ from("direct:start")
 
 This approach will return the route secret value with version 'bf9b4f4b-8e63-43fd-a73c-3e2d3748b451' or default value in case the secret doesn’t exist or the version doesn’t exist.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{aws:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -332,6 +325,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -493,12 +488,7 @@ The `operation` option selects what to do (the `CamelAwsSecretsManagerOperation`
 
 The message body is the value of the secret, stored as the string of the secret. With `binaryPayload=true` the bytes of the message body are stored as the binary of the secret instead (a text body is stored as its bytes in the charset of the exchange, UTF-8 by default). The `updateSecret` and `putSecretValue` operations take the value the same way; `updateSecret` without a message body changes only the description from the `CamelAwsSecretsManagerSecretDescription` header, and does not create a new version of the secret value:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createSecret")
@@ -506,6 +496,8 @@ from("direct:createSecret")
     .setBody(constant("{\"username\":\"camel\",\"password\":\"secret\"}"))
     .to("aws-secrets-manager:secrets?operation=createSecret&region=eu-west-1&useDefaultCredentialsProvider=true");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -521,6 +513,8 @@ from("direct:createSecret")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -546,12 +540,7 @@ The message body becomes the value of the secret, and the `CamelAwsSecretsManage
 
 The `batchGetSecret` operation gets the secrets of the `CamelAwsSecretsManagerSecretIds` header, a `Collection` of names or a comma separated `String`: the body is a `List` of their values (a `String` or a `byte[]` for each secret, as above), and the `CamelAwsSecretsManagerSecretVersionIds` header is the `List` of their version ids, in the same order. When a secret cannot be read, the exchange fails with a message that names the secret, the error code and the error message.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getSecret")
@@ -559,6 +548,8 @@ from("direct:getSecret")
     .to("aws-secrets-manager:secrets?operation=getSecret&region=eu-west-1&useDefaultCredentialsProvider=true")
     .log("The database secret is ${body}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -572,6 +563,8 @@ from("direct:getSecret")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -593,18 +586,15 @@ from("direct:getSecret")
 
 The secret is scheduled for deletion with the default recovery window; the `CamelAwsSecretsManagerSecretForceDeletion` header set to `true` deletes it without a retention period:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteSecret")
     .setHeader(SecretsManagerConstants.SECRET_ID, constant("database"))
     .to("aws-secrets-manager:secrets?operation=deleteSecret&region=eu-west-1&useDefaultCredentialsProvider=true");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -617,6 +607,8 @@ from("direct:deleteSecret")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -636,18 +628,15 @@ from("direct:deleteSecret")
 
 The message body becomes the `ListSecretsResponse` of the AWS SDK, with the list of the secrets in the region; the `CamelAwsSecretsManagerMaxResults` header limits how many are returned. The producer returns one page: when there are more secrets, the `CamelAwsSecretsManagerIsTruncated` header is `true` and the `CamelAwsSecretsManagerNextToken` header has the token of the next page; send the message again with that header to get the next page:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listSecrets")
     .to("aws-secrets-manager:secrets?operation=listSecrets&region=eu-west-1&useDefaultCredentialsProvider=true")
     .log("The secrets are ${body}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -658,6 +647,8 @@ from("direct:listSecrets")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -712,7 +703,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Secrets Manager endpoint is configured using URI syntax:
 
+```
 aws-secrets-manager:label
+```
 
 With the following _path_ and _query_ parameters:
 

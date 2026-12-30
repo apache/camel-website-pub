@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-ssh:\[username\[:password\]@\]host\[:port\]\[?options\]
+```
+ssh:[username[:password]@]host[:port][?options]
+```
 
 ## Usage
 
@@ -31,12 +33,7 @@ After the call, the message body is the standard output of the command as a stre
 
 Here is an example of this. Note that the command has a newline (`&#10;`).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:exampleSshProducer")
@@ -44,6 +41,8 @@ from("direct:exampleSshProducer")
     .to("ssh://user:pass@localhost:8101")
     .log("${body}");
 ```
+
+**XML**
 
 ```xml
 <route id="camel-example-ssh-producer">
@@ -55,6 +54,8 @@ from("direct:exampleSshProducer")
   <log message="${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -91,17 +92,14 @@ In all three cases, the client logs in as the user of the `username` option, unl
 
 The following route fragment shows an SSH polling consumer using a certificate from the classpath.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ssh://scott@localhost:8101?certResource=classpath:test_rsa&useFixedDelay=true&delay=5000&pollCommand=features:list%0A")
     .log("${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -109,6 +107,8 @@ from("ssh://scott@localhost:8101?certResource=classpath:test_rsa&useFixedDelay=t
   <log message="${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -150,12 +150,7 @@ With the option enabled:
 -   The `CamelSshPassword` header replaces the `password` option. It is used only for password authentication, so not when `certResource` or `keyPairProvider` is set.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:status")
@@ -163,6 +158,8 @@ from("direct:status")
     .setHeader("CamelSshPassword", constant("{{scott.password}}"))
     .to("ssh://db.example.com?allowUsernameAndPasswordFromHeaders=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -176,6 +173,8 @@ from("direct:status")
   <to uri="ssh://db.example.com?allowUsernameAndPasswordFromHeaders=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -219,17 +218,14 @@ The entries are matched as OpenSSH matches them:
 
 The following route verifies the host key of a server listening on port 2222 against a `known_hosts` file that contains the line `[db.example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5…​`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:status")
     .to("ssh://scott@db.example.com:2222?certResource=classpath:test_rsa&knownHostsResource=file:/etc/camel/known_hosts&failOnUnknownHost=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -237,6 +233,8 @@ from("direct:status")
   <to uri="ssh://scott@db.example.com:2222?certResource=classpath:test_rsa&amp;knownHostsResource=file:/etc/camel/known_hosts&amp;failOnUnknownHost=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -279,7 +277,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The SSH endpoint is configured using URI syntax:
 
+```
 ssh:host:port
+```
 
 With the following _path_ and _query_ parameters:
 

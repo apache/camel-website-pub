@@ -29,11 +29,15 @@ String endpoint = "google-functions://myCamelFunction?serviceAccountKey=/home/us
 
 Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 
-export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
+export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
 
 ## URI Format
 
-google-functions://functionName\[?options\]
+```
+google-functions://functionName[?options]
+```
 
 You can append query options to the URI in the following format, `?options=value&option2=value&…​`
 
@@ -103,7 +107,9 @@ The Google Cloud Functions component supports 2 options, which are listed below.
 
 The Google Cloud Functions endpoint is configured using URI syntax:
 
+```
 google-functions:functionName
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -93,7 +93,9 @@ The OpenAI component supports 6 options, which are listed below.
 
 The OpenAI endpoint is configured using URI syntax:
 
+```
 openai:operation
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -214,10 +216,7 @@ API key resolution order:
 
 ### Basic Chat Completion with String Input
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -225,6 +224,8 @@ from("direct:chat")
     .to("openai:chat-completion")
     .log("Response: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -532,16 +533,15 @@ The `embeddings` operation generates vector embeddings from text, which can be u
 
 ### Basic Embedding
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:embed")
     .setBody(constant("What is Apache Camel?"))
     .to("openai:embeddings?embeddingModel=nomic-embed-text")
 ```
+
+**YAML**
 
 ```yaml
 - route:

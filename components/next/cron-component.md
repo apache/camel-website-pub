@@ -34,18 +34,15 @@ Additional libraries may be needed to plug a specific implementation.
 
 The component can be used to trigger events at specified times, as in the following example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("cron:tab?schedule=0/1+*+*+*+*+?")
 .setBody().constant("event")
 .log("${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -56,6 +53,8 @@ from("cron:tab?schedule=0/1+*+*+*+*+?")
     <to uri="log:info"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -111,7 +110,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Cron endpoint is configured using URI syntax:
 
+```
 cron:name
+```
 
 With the following _path_ and _query_ parameters:
 

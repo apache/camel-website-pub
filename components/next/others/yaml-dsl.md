@@ -681,14 +681,13 @@ This results in a schema that is approximately 25% smaller and significantly eas
 
 #### Example: log shorthand
 
--   Classic
-    
--   Canonical
-    
+**Classic**
 
 ```yaml
 log: "${body}"
 ```
+
+**Canonical**
 
 ```yaml
 log:
@@ -697,15 +696,14 @@ log:
 
 #### Example: setBody with expression
 
--   Classic
-    
--   Canonical
-    
+**Classic**
 
 ```yaml
 setBody:
   simple: "Hello Camel from ${routeId}"
 ```
+
+**Canonical**
 
 ```yaml
 setBody:
@@ -716,16 +714,15 @@ setBody:
 
 #### Example: setHeader with constant
 
--   Classic
-    
--   Canonical
-    
+**Classic**
 
 ```yaml
 setHeader:
   name: Content-Type
   constant: "application/json"
 ```
+
+**Canonical**
 
 ```yaml
 setHeader:
@@ -737,10 +734,7 @@ setHeader:
 
 #### Example: choice with when
 
--   Classic
-    
--   Canonical
-    
+**Classic**
 
 ```yaml
 choice:
@@ -756,6 +750,8 @@ choice:
           name: myProp
           constant: "default"
 ```
+
+**Canonical**
 
 ```yaml
 choice:
@@ -780,10 +776,7 @@ choice:
 
 #### Example: complete route
 
--   Classic
-    
--   Canonical
-    
+**Classic**
 
 ```yaml
 - route:
@@ -794,6 +787,8 @@ choice:
             simple: "Hello Camel from ${routeId}"
         - log: "${body}"
 ```
+
+**Canonical**
 
 ```yaml
 - route:
@@ -818,7 +813,9 @@ The classic schema is registered in the [JSON Schema Store](https://www.schemast
 
 To use the canonical schema instead, configure your IDE to point to the canonical schema URL:
 
+```
 https://raw.githubusercontent.com/apache/camel/main/dsl/camel-yaml-dsl/camel-yaml-dsl/src/generated/resources/schema/camelYamlDsl-canonical.json
+```
 
 Or reference the schema locally from the `camel-yaml-dsl` JAR at `/schema/camelYamlDsl-canonical.json`.
 
@@ -842,9 +839,11 @@ Camel logs a WARN message when YAML routes use compact (shorthand) notation inst
 
 The warning is logged once per resource file and looks like:
 
+```
 YAML DSL compact notation detected in: myroute.yaml.
 It is recommended to use canonical/normalized YAML DSL notation which is more tooling and AI friendly.
 Use Camel CLI to normalize: camel validate normalize <file>
+```
 
 The Kamelets of the Kamelet catalog (the `camel-kamelets` jar) are not warned about: they are not files of the application to normalize. Any other file, in the application’s own jar or a custom Kamelet included, is.
 
@@ -864,9 +863,11 @@ camel validate yaml --canonical myroute.yaml
 
 This reports each use of the compact notation with the canonical form to write, for example:
 
+```
 /0/route/from/steps/0/setBody: setBody: {simple: ...} is the deprecated compact notation: an expression is written under expression: (setBody: {expression: {simple: {expression: "..."}}}); camel validate normalize rewrites a file in the canonical format
 /0/route/from/steps/1/log: log: "..." is the deprecated compact notation: write log: {message: "..."}; camel validate normalize rewrites a file in the canonical format
-/1: a top-level from: is the deprecated compact notation: a route is written under route: (- route: {from: {uri: "...", steps: \[...\]}}); camel validate normalize rewrites a file in the canonical format
+/1: a top-level from: is the deprecated compact notation: a route is written under route: (- route: {from: {uri: "...", steps: [...]}}); camel validate normalize rewrites a file in the canonical format
+```
 
 The `YamlValidator` class supports both schemas programmatically:
 

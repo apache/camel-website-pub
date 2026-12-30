@@ -26,7 +26,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-zookeeper://zookeeper-server\[:port\]\[/path\]\[?options\]
+```
+zookeeper://zookeeper-server[:port][/path][?options]
+```
 
 The path from the URI specifies the node in the ZooKeeper server (a.k.a. _znode_) that will be the target of the endpoint:
 
@@ -36,16 +38,13 @@ The path from the URI specifies the node in the ZooKeeper server (a.k.a. _znode_
 
 The following snippet will read the data from the _znode_ `/somepath/somenode/` provided that it already exists. The data retrieved will be placed into an exchange and passed onto the rest of the route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("zookeeper://localhost:39913/somepath/somenode").to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -53,6 +52,8 @@ from("zookeeper://localhost:39913/somepath/somenode").to("mock:result");
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -75,17 +76,14 @@ When data is read due to a `WatchedEvent` received from the ZooKeeper ensemble, 
 
 The following snippet will write the payload of the exchange into the znode at `/somepath/somenode/` provided that it already exists:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:write-to-znode")
     .to("zookeeper://localhost:39913/somepath/somenode");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -93,6 +91,8 @@ from("direct:write-to-znode")
   <to uri="zookeeper://localhost:39913/somepath/somenode"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -117,17 +117,14 @@ template.sendBodyAndHeader("direct:write-to-znode", testPayload, "CamelZooKeeper
 
 To also create the node if it does not exist the `create` option should be used.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:create-and-write-to-znode")
     .to("zookeeper://localhost:39913/somepath/somenode?create=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -135,6 +132,8 @@ from("direct:create-and-write-to-znode")
   <to uri="zookeeper://localhost:39913/somepath/somenode?create=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -151,18 +150,15 @@ The producer waits for ZooKeeper to confirm the write, for an InOnly exchange to
 
 It is also possible to **delete** a node using the header `CamelZookeeperOperation` by setting it to `DELETE`. A delete of a _znode_ that does not exist fails the exchange with a `NoNodeException`; the `create` option does not apply to a delete:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:delete-znode")
     .setHeader(ZooKeeperMessage.ZOOKEEPER_OPERATION, constant("DELETE"))
     .to("zookeeper://localhost:39913/somepath/somenode");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -173,6 +169,8 @@ from("direct:delete-znode")
   <to uri="zookeeper://localhost:39913/somepath/somenode"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -201,17 +199,14 @@ An unknown create mode in the `createMode` option fails the start of the endpoin
 
 For example, to create a persistent _znode_ via the URI config:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:create-and-write-to-persistent-znode")
     .to("zookeeper://localhost:39913/somepath/somenode?create=true&createMode=PERSISTENT");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -219,6 +214,8 @@ from("direct:create-and-write-to-persistent-znode")
   <to uri="zookeeper://localhost:39913/somepath/somenode?create=true&amp;createMode=PERSISTENT"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -254,7 +251,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The ZooKeeper endpoint is configured using URI syntax:
 
+```
 zookeeper:serverUrls/path
+```
 
 With the following _path_ and _query_ parameters:
 

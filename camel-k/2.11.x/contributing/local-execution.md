@@ -35,10 +35,13 @@ If you want to run a local operator together with `Minikube` you will need an ad
 
 Enable the addon registry (this should be already in place):
 
+```
 minikube addons enable registry
+```
 
 Get the `Pod` name that is in charge to run the registry and proxy the registry 5000 port to be used locally.
 
+```
 kubectl get pods -n kube-system
 NAME                               READY   STATUS    RESTARTS   AGE
 ...
@@ -46,6 +49,7 @@ registry-fttbv                     1/1     Running   40         89d
 ...
 
 kubectl port-forward --namespace kube-system registry-fttbv 5000:5000
+```
 
 Update the Registry environment variables to instruct it to use the `localhost` registry:
 

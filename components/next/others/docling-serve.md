@@ -4,10 +4,7 @@
 
 ## Basic usage with docling-serve
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -17,6 +14,8 @@ from("file:///data/documents?include=.*\\.pdf")
         log.info("Converted content: {}", markdown);
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -39,10 +38,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 When using docling-serve API mode, you can also process documents from URLs:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:convert?repeatCount=1")
@@ -50,6 +46,8 @@ from("timer:convert?repeatCount=1")
     .to("docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -73,16 +71,15 @@ from("timer:convert?repeatCount=1")
 
 ## Batch processing with docling-serve
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.(pdf|docx)")
     .to("docling:CONVERT_TO_HTML?useDoclingServe=true&doclingServeUrl=http://localhost:5001&contentInBody=true")
     .to("file:///data/converted?fileName=${file:name.noext}.html");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -109,10 +106,7 @@ The component supports multiple authentication mechanisms for secured docling-se
 
 ### Bearer Token Authentication
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -124,6 +118,8 @@ from("file:///data/documents?include=.*\\.pdf")
         "contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -146,10 +142,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### API Key Authentication
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -161,6 +154,8 @@ from("file:///data/documents?include=.*\\.pdf")
         "contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -187,10 +182,7 @@ The API key is always sent in the `X-Api-Key` header, which is the header the do
 
 For better security, store authentication tokens in properties or environment variables:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -202,6 +194,8 @@ from("file:///data/documents?include=.*\\.pdf")
         "contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -242,18 +236,15 @@ camel.oauth.docling.client-secret=my-secret
 camel.oauth.docling.token-endpoint=https://idp.example.com/token
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/input")
     .to("docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&doclingServeUrl=http://localhost:5001&oauthProfile=docling&contentInBody=true")
     .log("${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -262,6 +253,8 @@ from("file:///data/input")
   <log message="${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

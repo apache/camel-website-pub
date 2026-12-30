@@ -69,7 +69,9 @@ The XQuery component supports 6 options, which are listed below.
 
 The XQuery endpoint is configured using URI syntax:
 
+```
 xquery:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-ddbstream://table-name\[?options\]
+```
+aws2-ddbstream://table-name[?options]
+```
 
 The stream needs to be created prior to it being used.  
 You can append query options to the URI in the following format, ?options=value&option2=value&…​
@@ -106,7 +108,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS DynamoDB Streams endpoint is configured using URI syntax:
 
+```
 aws2-ddbstream:tableName
+```
 
 With the following _path_ and _query_ parameters:
 

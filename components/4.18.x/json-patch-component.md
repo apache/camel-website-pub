@@ -22,7 +22,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-json-patch:resourceUri\[?options\]
+```
+json-patch:resourceUri[?options]
+```
 
 Where **specName** is the classpath-local URI of the specification to invoke; or the complete URL of the remote specification (eg: file://folder/myfile.vm).
 
@@ -87,7 +89,9 @@ The JsonPatch component supports 4 options, which are listed below.
 
 The JsonPatch endpoint is configured using URI syntax:
 
+```
 json-patch:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

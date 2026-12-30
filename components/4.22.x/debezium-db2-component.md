@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-db2:name\[?options\]
+```
+debezium-db2:name[?options]
+```
 
 ## Configuring Options
 
@@ -181,7 +183,9 @@ The Debezium DB2 Connector component supports the following options which are li
 
 The Debezium DB2 Connector endpoint is configured using URI syntax:
 
+```
 debezium-db2:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -346,12 +350,7 @@ See below for more details.
 
 Here is a basic route that you can use to listen to Debezium events from the db2 connector:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("debezium-db2:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat&databaseHostname=localhost&databaseUser=debezium&databasePassword=dbz&databaseServerName=my-app-connector&databaseHistoryFileFilename=/usr/history-file-1.dat")
@@ -363,6 +362,8 @@ from("debezium-db2:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat&datab
     .log("    with the key ${headers.CamelDebeziumKey}")
     .log("    the previous value is ${headers.CamelDebeziumBefore}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -376,6 +377,8 @@ from("debezium-db2:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat&datab
   <log message="    the previous value is ${headers.CamelDebeziumBefore}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

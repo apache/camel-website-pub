@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jgroups-raft:clusterName\[?options\]
+```
+jgroups-raft:clusterName[?options]
+```
 
 Where **clusterName** represents the name of the JGroups-raft cluster, the component should connect to.
 
@@ -55,16 +57,13 @@ See the [JGroups-raft](http://belaban.github.io/jgroups-raft/) and [JGroups](htt
 
 Using `jgroups-raft` component with `enableRoleChangeEvents=true` on the consumer side of the route will capture change in JGroups-raft role and forward them to the Camel route. JGroups-raft consumer processes incoming messages [asynchronously](http://camel.apache.org/asynchronous-routing-engine.html).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jgroups-raft:clusterName?enableRoleChangeEvents=true").to("seda:queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -72,6 +71,8 @@ from("jgroups-raft:clusterName?enableRoleChangeEvents=true").to("seda:queue");
   <to uri="seda:queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -86,16 +87,13 @@ from("jgroups-raft:clusterName?enableRoleChangeEvents=true").to("seda:queue");
 
 Using `jgroups-raft` component on the producer side of the route will use the body of the camel exchange to perform a setX() operation on the raftHandle associated with the endpoint. The body is converted to a `byte[]` (such as from text, a stream or a file). A body that cannot be converted, such as a `Map`, a `List`, a number or a POJO, fails the exchange with an `InvalidPayloadException`. A null body is skipped: nothing is set.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").to("jgroups-raft:clusterName");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -103,6 +101,8 @@ from("direct:start").to("jgroups-raft:clusterName");
   <to uri="jgroups-raft:clusterName"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -119,17 +119,14 @@ from("direct:start").to("jgroups-raft:clusterName");
 
 The snippet below demonstrates how to create the consumer endpoint listening to the change role events. By default, this option is off.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jgroups-raft:clusterName?enableRoleChangeEvents=true")
     .to("mock:mockEndpoint");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -137,6 +134,8 @@ from("jgroups-raft:clusterName?enableRoleChangeEvents=true")
   <to uri="mock:mockEndpoint"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -181,7 +180,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The JGroups raft endpoint is configured using URI syntax:
 
+```
 jgroups-raft:clusterName
+```
 
 With the following _path_ and _query_ parameters:
 

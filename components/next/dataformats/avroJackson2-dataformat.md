@@ -7,18 +7,15 @@ Jackson Avro is a Data Format which uses the [Jackson library](https://github.co
 > **Tip**
 > If you are familiar with Jackson, this Avro data format behaves in the same way as its JSON counterpart, and thus can be used with classes annotated for JSON serialization/deserialization.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:topic")
     .unmarshal().avro(JsonNode.class)
     .to("log:info");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -27,6 +24,8 @@ from("kafka:topic")
   <to uri="log:info"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

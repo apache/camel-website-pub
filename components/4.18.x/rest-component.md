@@ -10,7 +10,9 @@ The REST component can also be used as a client (producer) to call REST services
 
 ## URI format
 
-rest://method:path\[:uriTemplate\]?\[options\]
+```
+rest://method:path[:uriTemplate]?[options]
+```
 
 ## Configuring Options
 
@@ -77,7 +79,9 @@ The REST component supports 8 options, which are listed below.
 
 The REST endpoint is configured using URI syntax:
 
+```
 rest:method:path:uriTemplate
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -30,12 +30,7 @@ Engine resolution mirrors the platform-http engine: a bean of type `McpServerEng
 
 Define tools as regular `ai-tool` routes and give them tags:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ai-tool:query_db?tags=crm" +
@@ -46,12 +41,16 @@ from("ai-tool:query_db?tags=crm" +
     .to("jdbc:dataSource");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="ai-tool:query_db?tags=crm&amp;description=Query customer database&amp;parameter.customerId=string&amp;parameter.customerId.description=The customer id&amp;parameter.customerId.required=true"/>
   <to uri="jdbc:dataSource"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

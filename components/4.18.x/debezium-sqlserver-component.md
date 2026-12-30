@@ -22,7 +22,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-sqlserver:name\[?options\]
+```
+debezium-sqlserver:name[?options]
+```
 
 ## Configuring Options
 
@@ -182,7 +184,9 @@ The Debezium SQL Server Connector component supports 101 options, which are list
 
 The Debezium SQL Server Connector endpoint is configured using URI syntax:
 
+```
 debezium-sqlserver:name
+```
 
 With the following _path_ and _query_ parameters:
 

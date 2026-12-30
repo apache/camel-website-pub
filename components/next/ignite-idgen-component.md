@@ -42,7 +42,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Ignite ID Generator endpoint is configured using URI syntax:
 
+```
 ignite-idgen:name
+```
 
 With the following _path_ and _query_ parameters:
 

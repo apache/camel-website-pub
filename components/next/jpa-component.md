@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jpa:entityClassName\[?options\]
+```
+jpa:entityClassName[?options]
+```
 
 For sending to the endpoint, the _entityClassName_ is optional. If specified, it helps the [Type Converter](../../manual/type-converter.md) to ensure the body is of the correct type.
 
@@ -95,12 +97,7 @@ public class Job {
 
 The consumer polls the new jobs, without deleting them (`consumeDelete=false`), and sends their ids to a SEDA queue. The second route loads each job, does the work in the `jobService` bean, which sets the status to `DONE`, and stores the job:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jpa:com.example.Job?consumeDelete=false&maximumResults=10&query=select j from Job j where j.status = 'NEW'")
@@ -112,6 +109,8 @@ from("seda:jobs")
     .to("bean:jobService")
     .to("jpa:com.example.Job");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -129,6 +128,8 @@ from("seda:jobs")
     <to uri="jpa:com.example.Job"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -289,17 +290,14 @@ public class MultiSteps {
 
 After that, you can define a consumer uri like this one:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jpa://org.apache.camel.examples.MultiSteps?namedQuery=step1")
     .to("bean:myBusinessLogic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -307,6 +305,8 @@ from("jpa://org.apache.camel.examples.MultiSteps?namedQuery=step1")
   <to uri="bean:myBusinessLogic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -323,17 +323,14 @@ from("jpa://org.apache.camel.examples.MultiSteps?namedQuery=step1")
 
 For consuming only selected entities, you can use the `query` URI query option. You only have to define the query option:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jpa://org.apache.camel.examples.MultiSteps?query=select o from org.apache.camel.examples.MultiSteps o where o.step = 1")
     .to("bean:myBusinessLogic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -341,6 +338,8 @@ from("jpa://org.apache.camel.examples.MultiSteps?query=select o from org.apache.
     <to uri="bean:myBusinessLogic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -357,17 +356,14 @@ from("jpa://org.apache.camel.examples.MultiSteps?query=select o from org.apache.
 
 For consuming only selected entities, you can use the `nativeQuery` URI query option. You only have to define the native query option:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jpa://org.apache.camel.examples.MultiSteps?nativeQuery=select * from MultiSteps where step = 1")
     .to("bean:myBusinessLogic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -375,6 +371,8 @@ from("jpa://org.apache.camel.examples.MultiSteps?nativeQuery=select * from Multi
     <to uri="bean:myBusinessLogic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -405,17 +403,14 @@ public class MultiSteps {
 
 After that, you can define a producer uri like this one:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:namedQuery")
     .to("jpa://org.apache.camel.examples.MultiSteps?namedQuery=step1");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -423,6 +418,8 @@ from("direct:namedQuery")
   <to uri="jpa://org.apache.camel.examples.MultiSteps?namedQuery=step1"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -441,17 +438,14 @@ Note that you need to specify `useExecuteUpdate` option to `true` to execute `UP
 
 For retrieving selected entities or execute bulk update/delete, you can use the `query` URI query option. You only have to define the query option:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:query")
     .to("jpa://org.apache.camel.examples.MultiSteps?query=select o from org.apache.camel.examples.MultiSteps o where o.step = 1");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -459,6 +453,8 @@ from("direct:query")
     <to uri="jpa://org.apache.camel.examples.MultiSteps?query=select o from org.apache.camel.examples.MultiSteps o where o.step = 1"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -475,17 +471,14 @@ from("direct:query")
 
 For retrieving selected entities or execute bulk update/delete, you can use the `nativeQuery` URI query option. You only have to define the native query option:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:nativeQuery")
     .to("jpa://org.apache.camel.examples.MultiSteps?resultClass=org.apache.camel.examples.MultiSteps&nativeQuery=select * from MultiSteps where step = 1");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -493,6 +486,8 @@ from("direct:nativeQuery")
     <to uri="jpa://org.apache.camel.examples.MultiSteps?resultClass=org.apache.camel.examples.MultiSteps&amp;nativeQuery=select * from MultiSteps where step = 1"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -514,17 +509,14 @@ Use named parameters in the query, such as `:name`, instead of putting values fr
 
 To set the parameters one by one, use `parameters.` followed by the name of the parameter:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:byName")
     .to("jpa:com.example.Customer?query=select c from com.example.Customer c where c.name = :name&parameters.name=${header.x}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -532,6 +524,8 @@ from("direct:byName")
     <to uri="jpa:com.example.Customer?query=select c from com.example.Customer c where c.name = :name&amp;parameters.name=${header.x}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -551,7 +545,7 @@ How a value is used depends on where it is set:
     
 -   On the consumer, the values of the `parameters` option are used as they are, as there is no message yet when the query runs: `${header.x}` is then the text `${header.x}`.
     
--   With [Poll Enrich](eips/pollEnrich-eip.md), which uses a consumer, the values of the `parameters` option are also used as they are. Known issue: this is also the case when its URI is dynamic, where `${header.x}` should be replaced with the header of the message that is enriched ([CAMEL-28884](https://issues.apache.org/jira/browse/CAMEL-28884)). Until this is fixed, call the endpoint as a producer to use values of that message, for example with [Enrich](eips/enrich-eip.md).
+-   With [Poll](eips/poll-eip.md) and [Poll Enrich](eips/pollEnrich-eip.md), which use a consumer, the values of the `parameters` option are also used as they are. When their URI is dynamic, the URI is computed from the current message before the consumer gets it, so `${header.x}` is replaced with the value of the header `x` of that message. As part of a URI, the value is URL-decoded (a `+` becomes a space) and a `&` ends it: write `parameters.name=RAW(${header.x})` to keep it as it is, see [To D](eips/toD-eip.md). The value is also always a String, which the JPA provider can reject for a parameter of another type, such as a number. To keep the type of the value, or when the value comes from an untrusted sender, which could add options to the URI with it, call the endpoint as a producer, for example with [Enrich](eips/enrich-eip.md). Each different computed URI is also an endpoint of its own, and creates its own `EntityManagerFactory` when none is configured: configure one on the component, see [Configuring EntityManagerFactory](#_configuring_entitymanagerfactory).
     
 -   The values of the `CamelJpaParameters` header are used as they are, also a String value such as `${header.x}`. Only the producer reads this header.
     
@@ -599,18 +593,15 @@ Procedure
 3.  Use the repository in a route:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .idempotentConsumer(header("messageId")).idempotentRepository("jpaStore")
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route id="JpaMessageIdRepositoryTest">
@@ -621,6 +612,8 @@ from("direct:start")
     </idempotentConsumer>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -662,6 +655,7 @@ Create the table of the `MessageProcessed` entity in the database, or let Hibern
 
 If you run the [tests of this component](https://github.com/apache/camel/tree/main/components/camel-jpa/src/test) directly inside your IDE, and not through Maven, then you could see exceptions like these:
 
+```
 org.springframework.transaction.CannotCreateTransactionException: Could not open JPA EntityManager for transaction; nested exception is
 <openjpa-2.2.1-r422266:1396819 nonfatal user error> org.apache.openjpa.persistence.ArgumentException: This configuration disallows runtime optimization,
 but the following listed types were not enhanced at build time or at class load time with a javaagent: "org.apache.camel.examples.SendEmail".
@@ -672,10 +666,13 @@ but the following listed types were not enhanced at build time or at class load 
     at org.apache.camel.processor.jpa.JpaRouteTest.createCamelContext(JpaRouteTest.java:67)
     at org.apache.camel.test.junit6.CamelTestSupport.doSetUp(CamelTestSupport.java:238)
     at org.apache.camel.test.junit6.CamelTestSupport.setUp(CamelTestSupport.java:208)
+```
 
 The problem here is that the source has been compiled or recompiled through your IDE and not through Maven, which would [enhance the byte-code at build time](https://github.com/apache/camel/blob/main/components/camel-jpa/pom.xml). To overcome this, you need to enable [dynamic byte-code enhancement of OpenJPA](http://openjpa.apache.org/entity-enhancement.html#dynamic-enhancement). For example, assuming the current OpenJPA version being used in Camel is 4.1.1, to run the tests inside your IDE, you would need to pass the following argument to the JVM:
 
-\-javaagent:<path\_to\_your\_local\_m2\_cache>/org/apache/openjpa/openjpa/4.1.1/openjpa-4.1.1.jar
+```
+-javaagent:<path_to_your_local_m2_cache>/org/apache/openjpa/openjpa/4.1.1/openjpa-4.1.1.jar
+```
 
 ## Configuring Options
 
@@ -687,7 +684,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The JPA endpoint is configured using URI syntax:
 
+```
 jpa:entityType
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -777,7 +776,7 @@ Enum values:
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **usePassedInEntityManager** (producer (advanced)) | Whether the producer uses the EntityManager in the CamelEntityManager header, such as the one a JPA consumer sets, instead of getting one from the EntityManagerFactory. | false | boolean |
 | **entityManagerProperties** (advanced) | Properties given to the JPA provider when the endpoint creates its own EntityManagerFactory from the persistenceUnit (Persistence.createEntityManagerFactory()). When not set, the JVM system properties are given. This is a multi-value option with prefix: emf. |  | Map |
-| **parameters** (advanced) | The parameters of the query: a Map of the names of the named parameters of the query to their values. The producer evaluates a String value as a Simple expression, so a value can come from the message body or headers; the consumer uses the values as they are. This is a multi-value option with prefix: parameters. |  | Map |
+| **parameters** (advanced) | The parameters of the query: a Map of the names of the named parameters of the query to their values. The producer evaluates a String value as a Simple expression, so a value can come from the message body or headers; the consumer uses the values as they are. With a dynamic poll or pollEnrich, the uri is computed from the message first, so the consumer gets the computed value. This is a multi-value option with prefix: parameters. |  | Map |
 | **sharedEntityManager** (advanced) | Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the EntityManager of the current Spring-managed transaction, instead of creating an EntityManager. In most cases set joinTransaction to false with it, as it is not an EXTENDED EntityManager. | false | boolean |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |

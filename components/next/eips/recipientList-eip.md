@@ -76,17 +76,14 @@ Without an `aggregationStrategy`, the message after the Recipient List is the re
 
 The following example shows how to route a request from an input `queue:a` endpoint to a static list of destinations, using `constant`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:a")
     .recipientList(constant("seda:x,seda:y,seda:z"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -96,6 +93,8 @@ from("jms:queue:a")
     </recipientList>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -114,17 +113,14 @@ Usually one of the main reasons for using the Recipient List pattern is that the
 
 The following example demonstrates how to create a dynamic recipient list using an [Expression](../../../manual/expression.md) (which in this case extracts a named header value dynamically) to calculate the list of endpoints; which are either of type `Endpoint` or are converted to a `String` and then resolved using the endpoint URIs (separated by comma).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:a")
     .recipientList(header("foo"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -134,6 +130,8 @@ from("jms:queue:a")
     </recipientList>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -164,17 +162,14 @@ public class MyRouter {
 
 Then call the method from the Recipient List, here with the bean bound in the registry as `myRouter`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:a")
     .recipientList().method("myRouter", "route");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -184,6 +179,8 @@ from("jms:queue:a")
     </recipientList>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -218,12 +215,7 @@ The dynamic list of recipients that are defined in the header must be iterable s
 
 You can set the `delimiter` option for setting a delimiter to be used if the header value is a single `String` with multiple separated endpoints. By default, Camel uses comma as delimiter, but this option lets you specify a custom delimiter to use instead.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 In Java DSL, you specify the delimiter as second parameter:
 
@@ -231,6 +223,8 @@ In Java DSL, you specify the delimiter as second parameter:
 from("direct:a")
     .recipientList(header("myHeader"), ";");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -241,6 +235,8 @@ from("direct:a")
   </recipientList>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -262,17 +258,14 @@ The Recipient List supports `parallelProcessing` similar to what [Multicast](mul
 
 You can enable parallel mode using `parallelProcessing` as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .recipientList(header("myHeader")).parallelProcessing();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -282,6 +275,8 @@ from("direct:a")
     </recipientList>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -308,12 +303,7 @@ For example, if you want to route to three destinations and the second destinati
 
 But sometimes you want the Camel to stop and let the exception be propagated back, and let the Camel [Error Handler](../../../manual/error-handler.md) handle it. You can do this by specifying that it should stop in case of an exception occurred. This is done by the `stopOnException` option as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -326,6 +316,8 @@ from("direct:start")
 
     from("direct:baz").to("mock:baz");
 ```
+
+**XML**
 
 ```xml
 <routes>
@@ -354,6 +346,8 @@ from("direct:start")
     </route>
 </routes>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -397,17 +391,14 @@ Now suppose that the `MyProcessor` is causing a failure and throws an exception.
 
 The Recipient List supports `ignoreInvalidEndpoints` (like [Routing Slip](routingSlip-eip.md) EIP). You can use it to skip endpoints which are invalid.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .recipientList(header("myHeader")).ignoreInvalidEndpoints();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -417,6 +408,8 @@ from("direct:a")
     </recipientList>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -445,12 +438,7 @@ Camel will then process the messages in parallel until the timeout is hit. This 
 
 For example, in the unit test below, you can see that we multicast the message to three destinations. We have a timeout of 250 milliseconds, which means only the last two messages can be completed within the timeframe. This means we will only aggregate the last two which yields a result aggregation which outputs "BC".
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -476,6 +464,8 @@ from("direct:b").to("mock:B").setBody(constant("B"));
 
 from("direct:c").to("mock:C").setBody(constant("C"));
 ```
+
+**XML**
 
 ```xml
 <routes>
@@ -517,6 +507,8 @@ from("direct:c").to("mock:C").setBody(constant("C"));
     </route>
 </routes>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -588,12 +580,7 @@ The recipient list will by default use the current Exchange Pattern. Though one 
 
 For example, in the route below we pick up new files (which will be started as `InOnly`) and then route to a recipient list. As we want to use `InOut` with the ActiveMQ (JMS) endpoint we can now specify this using the `exchangePattern=InOut` option. Then the response from the JMS request/reply will then be continued routed, and thus the response is what will be stored in as a file in the outbox directory.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
@@ -601,6 +588,8 @@ from("file:inbox")
     .recipientList().constant("activemq:queue:inbox?exchangePattern=InOut")
     .to("file:outbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -611,6 +600,8 @@ from("file:inbox")
     <to uri="file:outbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

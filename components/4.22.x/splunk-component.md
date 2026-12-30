@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 ## URI format
 
-splunk://\[endpoint\]?\[options\]
+```
+splunk://[endpoint]?[options]
+```
 
 ## Configuring Options
 
@@ -89,7 +91,9 @@ The Splunk component supports the following options which are listed below.
 
 The Splunk endpoint is configured using URI syntax:
 
+```
 splunk:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -248,17 +252,14 @@ When publishing events, the message body should contain a SplunkEvent. See comme
 
 **Example**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").convertBodyTo(SplunkEvent.class)
     .to("splunk://submit?username=user&password=123&index=myindex&sourceType=someSourceType&source=mySource");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -267,6 +268,8 @@ from("direct:start").convertBodyTo(SplunkEvent.class)
   <to uri="splunk://submit?username=user&amp;password=123&amp;index=myindex&amp;sourceType=someSourceType&amp;source=mySource"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -298,17 +301,14 @@ In this example, a converter is required to convert to a SplunkEvent class.
 
 **Example**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("splunk://normal?delay=5000&username=user&password=123&initEarliestTime=-10s&search=search index=myindex sourcetype=someSourcetype")
     .to("direct:search-result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -316,6 +316,8 @@ from("splunk://normal?delay=5000&username=user&password=123&initEarliestTime=-10
   <to uri="direct:search-result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -344,18 +346,15 @@ You can send raw data to Splunk by setting the raw option on the producer endpoi
 
 Search Twitter for tweets with music and publish events to Splunk
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("twitter://search?type=polling&keywords=music&delay=10&consumerKey=abc&consumerSecret=def&accessToken=hij&accessTokenSecret=xxx")
     .convertBodyTo(SplunkEvent.class)
     .to("splunk://submit?username=foo&password=bar&index=camel-tweets&sourceType=twitter&source=music-tweets");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -364,6 +363,8 @@ from("twitter://search?type=polling&keywords=music&delay=10&consumerKey=abc&cons
   <to uri="splunk://submit?username=foo&amp;password=bar&amp;index=camel-tweets&amp;sourceType=twitter&amp;source=music-tweets"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -423,17 +424,14 @@ public class Tweet2SplunkEvent {
 
 Search Splunk for tweets:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("splunk://normal?username=foo&password=bar&initEarliestTime=-2m&search=search index=camel-tweets sourcetype=twitter")
     .log("${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -441,6 +439,8 @@ from("splunk://normal?username=foo&password=bar&initEarliestTime=-2m&search=sear
   <log message="${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -15,7 +15,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-sts://label\[?options\]
+```
+aws2-sts://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -218,7 +220,9 @@ Enum values:
 
 The AWS Security Token Service (STS) endpoint is configured using URI syntax:
 
+```
 aws2-sts:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -446,12 +450,7 @@ The producer also sets the `CamelAwsStsAccessKeyId` and `CamelAwsStsExpiration` 
 -   assumeRole: this operation will make an AWS user assume a different role temporary
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:assumeRole")
@@ -459,6 +458,8 @@ from("direct:assumeRole")
     .setHeader(STS2Constants.ROLE_SESSION_NAME, constant("groot"))
     .to("aws2-sts://test?stsClient=#amazonSTSClient&operation=assumeRole");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -472,6 +473,8 @@ from("direct:assumeRole")
     <to uri="aws2-sts://test?stsClient=#amazonSTSClient&amp;operation=assumeRole"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -494,17 +497,14 @@ from("direct:assumeRole")
 -   getSessionToken: this operation will return a temporary session token
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getSessionToken")
     .to("aws2-sts://test?stsClient=#amazonSTSClient&operation=getSessionToken");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -512,6 +512,8 @@ from("direct:getSessionToken")
   <to uri="aws2-sts://test?stsClient=#amazonSTSClient&amp;operation=getSessionToken"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -528,18 +530,15 @@ from("direct:getSessionToken")
 -   getFederationToken: this operation will return a temporary federation token
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getFederationToken")
     .setHeader(STS2Constants.FEDERATED_NAME, constant("federation-account"))
     .to("aws2-sts://test?stsClient=#amazonSTSClient&operation=getFederationToken");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -550,6 +549,8 @@ from("direct:getFederationToken")
     <to uri="aws2-sts://test?stsClient=#amazonSTSClient&amp;operation=getFederationToken"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

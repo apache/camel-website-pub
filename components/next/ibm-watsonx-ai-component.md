@@ -27,7 +27,9 @@ To use this component, you need:
 
 ## URI Format
 
-ibm-watsonx-ai:label\[?options\]
+```
+ibm-watsonx-ai:label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -71,17 +73,14 @@ camel.oauth.myidp.client-secret=my-secret
 camel.oauth.myidp.token-endpoint=https://idp.example.com/oauth2/token
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:generate")
     .to("ibm-watsonx-ai:myLabel?oauthProfile=myidp&baseUrl={{ibm.watsonx.base-url}}&projectId=my-project&modelId=ibm/granite-4-h-small");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -89,6 +88,8 @@ from("direct:generate")
   <to uri="ibm-watsonx-ai:myLabel?oauthProfile=myidp&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=my-project&amp;modelId=ibm/granite-4-h-small"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -311,12 +312,7 @@ camel.component.ibm-watsonx-ai.configuration.max-new-tokens=200
 
 Then use the component in routes without repeating configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:generate")
@@ -324,6 +320,8 @@ from("direct:generate")
     .to("ibm-watsonx-ai:gen?operation=textGeneration")
     .log("Generated: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -335,6 +333,8 @@ from("direct:generate")
   <log message="Generated: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -452,7 +452,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The IBM watsonx.ai endpoint is configured using URI syntax:
 
+```
 ibm-watsonx-ai:label
+```
 
 With the following _path_ and _query_ parameters:
 

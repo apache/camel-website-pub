@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-mq://label\[?options\]
+```
+aws2-mq://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -229,7 +231,9 @@ Enum values:
 
 The AWS MQ endpoint is configured using URI syntax:
 
+```
 aws2-mq:label
+```
 
 With the following _path_ and _query_ parameters:
 

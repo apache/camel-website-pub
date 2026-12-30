@@ -172,23 +172,18 @@ The `breakOnFirstError` option is also supported in batching mode, providing the
 
 When `breakOnFirstError=true` is configured with batching enabled:
 
--   **Auto Commit Mode**: When an error occurs during batch processing, Camel does not commit the failed batch: it commits the offset of the first record of the batch and triggers a consumer reconnection. The consumer polls again from that offset, so the whole batch is consumed again, also the records in it that were processed before the error. This also works when the partition had no committed offset yet, for example with a new consumer group, where the consumer would otherwise start from `autoOffsetReset`. Camel retries the batch until it completes without an error.
+-   **Auto Commit Mode**: When an error occurs during batch processing, Camel does not commit the failed batch: it commits the offset of the first record of the batch. The same Kafka consumer then seeks back to that offset and polls again, so the whole batch is consumed again, also the records in it that were processed before the error. This also works when the partition had no committed offset yet, for example with a new consumer group, where the consumer would otherwise start from `autoOffsetReset`. Camel retries the batch until it completes without an error.
     
--   **Manual Commit Mode**: When an error occurs, the route’s error handler is responsible for performing the manual commit (if desired) before the consumer reconnects.
+-   **Manual Commit Mode**: When an error occurs, the route’s error handler is responsible for performing the manual commit (if desired) before the consumer seeks back.
     
--   **Reconnection**: After an error triggers `breakOnFirstError`, the consumer automatically reconnects and resumes polling from the committed position.
+-   **Seek back**: After an error triggers `breakOnFirstError`, the same Kafka consumer seeks back to the committed position, waits `breakOnFirstErrorDelayMs`, and polls again. A partition with no committed offset is seeked to the first record of the failed batch. It does not leave the consumer group.
     
 
 The behavior is consistent with streaming mode, ensuring that error handling patterns work similarly across both processing modes.
 
 Example with automatic commits:
 
--   Java DSL
-    
--   YAML
-    
--   Processor Implementation
-    
+**Java DSL**
 
 ```java
 from("kafka:topic?groupId=myGroup&pollTimeoutMs=1000&batching=true&maxPollRecords=10&breakOnFirstError=true&autoCommitEnable=true")
@@ -200,6 +195,8 @@ from("kafka:topic?groupId=myGroup&pollTimeoutMs=1000&batching=true&maxPollRecord
         }
     }).to("mock:result");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -218,6 +215,8 @@ from("kafka:topic?groupId=myGroup&pollTimeoutMs=1000&batching=true&maxPollRecord
         - to:
             uri: mock:result
 ```
+
+**Processor Implementation**
 
 ```java
 @Component("batchProcessor")
@@ -257,15 +256,10 @@ public class BatchProcessor implements Processor {
 
 Example with manual commits:
 
--   Java DSL
-    
--   YAML
-    
--   Processor Implementations
-    
+**Java DSL**
 
 ```java
-// Error handler that performs manual commit before reconnection
+// Error handler that performs manual commit before the consumer seeks back
 onException(Exception.class)
     .handled(false)
     .process(exchange -> {
@@ -291,6 +285,8 @@ from("kafka:topic?groupId=myGroup&batching=true&breakOnFirstError=true&autoCommi
     })
     .to("mock:result");
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -319,6 +315,8 @@ from("kafka:topic?groupId=myGroup&batching=true&breakOnFirstError=true&autoCommi
         - to:
             uri: mock:result
 ```
+
+**Processor Implementations**
 
 ```java
 @Component("batchProcessorManual")
@@ -360,7 +358,7 @@ public class ErrorCommitProcessor implements Processor {
 
     @Override
     public void process(Exchange exchange) throws Exception {
-        LOG.warn("Error occurred, performing manual commit before reconnection");
+        LOG.warn("Error occurred, performing manual commit before the consumer seeks back");
 
         KafkaManualCommit manual = exchange.getMessage()
             .getHeader("CamelKafkaManualCommit", KafkaManualCommit.class);
@@ -503,12 +501,7 @@ _XML: registering the bean_
 </bean>
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:performInsert")
@@ -516,6 +509,8 @@ from("direct:performInsert")
         .to("sql:INSERT INTO ...")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -526,6 +521,8 @@ from("direct:performInsert")
   </idempotentConsumer>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

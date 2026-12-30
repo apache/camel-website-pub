@@ -38,15 +38,14 @@ Only the `Code` `OK` means success, so the producer fails the exchange for any o
 
 ### Producer example
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("alibaba-sms:sendSms?phoneNumbers=13800138000&signName=MySign&templateCode=SMS_123456&templateParam={\"code\":\"1234\"}&region=cn-hangzhou&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -79,7 +78,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Alibaba Short Message Service (SMS) endpoint is configured using URI syntax:
 
+```
 alibaba-sms:operation
+```
 
 With the following _path_ and _query_ parameters:
 

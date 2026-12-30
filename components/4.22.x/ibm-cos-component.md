@@ -12,7 +12,9 @@ You must have a valid IBM Cloud account, and be signed up to use IBM Cloud Objec
 
 ## URI Format
 
-ibm-cos://bucketName\[?options\]
+```
+ibm-cos://bucketName[?options]
+```
 
 The bucket will be created if it doesn’t already exist.
 
@@ -138,7 +140,9 @@ Enum values:
 
 The IBM Cloud Object Storage endpoint is configured using URI syntax:
 
+```
 ibm-cos:bucketName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -374,17 +378,14 @@ If you don’t specify an operation explicitly, the producer will do:
 
 For example, to read file `hello.txt` from bucket `helloBucket`, use the following snippet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ibm-cos://helloBucket?apiKey=yourApiKey&serviceInstanceId=yourServiceInstanceId&endpointUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud&prefix=hello.txt")
   .to("file:/var/downloaded");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -392,6 +393,8 @@ from("ibm-cos://helloBucket?apiKey=yourApiKey&serviceInstanceId=yourServiceInsta
   <to uri="file:/var/downloaded"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -411,17 +414,14 @@ from("ibm-cos://helloBucket?apiKey=yourApiKey&serviceInstanceId=yourServiceInsta
 
 If your Camel Application is running behind a firewall or if you need to have more control over the `AmazonS3` client instance configuration, you can create your own instance and refer to it in your Camel ibm-cos component configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ibm-cos://MyBucket?cosClient=#client&delay=5000&maxMessagesPerPoll=5")
 .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -429,6 +429,8 @@ from("ibm-cos://MyBucket?cosClient=#client&delay=5000&maxMessagesPerPoll=5")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -478,12 +480,7 @@ Note that several operations requires a regional endpoint, as opposed to a cross
 -   Single Upload: This operation will upload a file to IBM COS based on the body content
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -492,6 +489,8 @@ from("direct:start")
     .to("ibm-cos://mycamelbucket?apiKey=RAW(myApiKey)&serviceInstanceId=RAW(myServiceInstanceId)&endpointUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -506,6 +505,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -550,12 +551,7 @@ This operation will perform a multipart upload of the file largefile.zip in the 
 -   CopyObject: this operation copies an object from one bucket to a different one
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -565,6 +561,8 @@ from("direct:start")
     .to("ibm-cos://mycamelbucket?cosClient=#cosClient&operation=copyObject")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -582,6 +580,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -611,12 +611,7 @@ This operation will copy the object with the name expressed in the header camelK
 -   DeleteObject: this operation deletes an object from a bucket
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -624,6 +619,8 @@ from("direct:start")
     .to("ibm-cos://mycamelbucket?cosClient=#cosClient&operation=deleteObject")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -635,6 +632,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -675,18 +674,15 @@ This operation will delete the objects file1.txt, file2.txt, and file3.txt from 
 -   ListBuckets: this operation lists the buckets for this account in this region
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("ibm-cos://mycamelbucket?cosClient=#cosClient&operation=listBuckets")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -695,6 +691,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -715,18 +713,15 @@ This operation will list the buckets for this account.
 -   DeleteBucket: this operation deletes the bucket specified as URI parameter or header
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("ibm-cos://mycamelbucket?cosClient=#cosClient&operation=deleteBucket")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -735,6 +730,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -755,12 +752,7 @@ This operation will delete the bucket _mycamelbucket_.
 -   CreateBucket: this operation creates a new bucket
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -768,6 +760,8 @@ from("direct:start")
     .to("ibm-cos://mycamelbucket?cosClient=#cosClient&operation=createBucket")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -779,6 +773,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -802,18 +798,15 @@ This operation will create a new bucket named _newBucket_.
 -   ListObjects: this operation lists objects in a specific bucket
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("ibm-cos://mycamelbucket?cosClient=#cosClient&operation=listObjects")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -822,6 +815,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -842,12 +837,7 @@ This operation will list the objects in the _mycamelbucket_ bucket.
 -   ListObjects with prefix: this operation lists objects in a specific bucket with a prefix filter
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -855,6 +845,8 @@ from("direct:start")
     .to("ibm-cos://mycamelbucket?cosClient=#cosClient&operation=listObjects")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -866,6 +858,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -889,12 +883,7 @@ This operation will list only the objects in the _mycamelbucket_ bucket that sta
 -   GetObject: this operation gets a single object in a specific bucket
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -902,6 +891,8 @@ from("direct:start")
     .to("ibm-cos://mycamelbucket?cosClient=#cosClient&operation=getObject")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -913,6 +904,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -936,12 +929,7 @@ This operation will return an InputStream with the content of the camelKey objec
 -   GetObjectRange: this operation gets a single object range in a specific bucket
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -951,6 +939,8 @@ from("direct:start")
     .to("ibm-cos://mycamelbucket?cosClient=#cosClient&operation=getObjectRange")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -968,6 +958,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -997,18 +989,15 @@ This operation will return an InputStream with the content of the camelKey objec
 -   HeadBucket: this operation checks if a bucket exists and you have permission to access it
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("ibm-cos://mycamelbucket?cosClient=#cosClient&operation=headBucket")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1017,6 +1006,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1038,17 +1029,14 @@ This operation will check if the bucket _mycamelbucket_ exists and is accessible
 
 The IBM COS consumer will poll a bucket for new objects and process them.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ibm-cos://mycamelbucket?cosClient=#cosClient&delay=5000&maxMessagesPerPoll=10&deleteAfterRead=true")
   .to("file:/var/downloaded");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1056,6 +1044,8 @@ from("ibm-cos://mycamelbucket?cosClient=#cosClient&delay=5000&maxMessagesPerPoll
   <to uri="file:/var/downloaded"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1077,17 +1067,14 @@ This route will poll the _mycamelbucket_ bucket every 5 seconds, processing up t
 
 Instead of deleting objects after reading, you can move them to a different bucket or prefix:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ibm-cos://mycamelbucket?cosClient=#cosClient&deleteAfterRead=false&moveAfterRead=true&destinationBucket=processed-bucket&destinationBucketPrefix=done-")
   .to("direct:process");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1095,6 +1082,8 @@ from("ibm-cos://mycamelbucket?cosClient=#cosClient&deleteAfterRead=false&moveAft
   <to uri="direct:process"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1117,17 +1106,14 @@ This route will move processed objects from _mycamelbucket_ to _processed-bucket
 
 You can filter which objects to consume by using a prefix:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ibm-cos://mycamelbucket?cosClient=#cosClient&prefix=inbox/&deleteAfterRead=true")
   .to("direct:process");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1135,6 +1121,8 @@ from("ibm-cos://mycamelbucket?cosClient=#cosClient&prefix=inbox/&deleteAfterRead
   <to uri="direct:process"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -8,17 +8,14 @@ Endpoints are created by a [Component](component.md) and these endpoints are ref
 
 The following example route demonstrates the use of a [File](../components/4.22.x/file-component.md) consumer endpoint and a [JMS](../components/4.22.x/jms-component.md) producer endpoint, by their [URIs](uris.md):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:messages/foo")
     .to("jms:queue:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -26,6 +23,8 @@ from("file:messages/foo")
     <to uri="jms:queue:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -45,17 +44,14 @@ When configuring endpoints using the URI syntax you can refer to beans in the [R
 
 If the URI parameter value starts with `#bean:` then Camel will lookup in the [Registry](registry.md) for a bean of the given type by id. For instance:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:messages/foo?sorter=#bean:mySpecialFileSorter")
     .to("jms:queue:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -63,6 +59,8 @@ from("file:messages/foo?sorter=#bean:mySpecialFileSorter")
     <to uri="jms:queue:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -115,9 +113,11 @@ If you try and use one of the Camel [URIs](uris.md) in an XML DSL using the URI 
 
 you might get errors such as…​
 
+```
 Caused by: org.xml.sax.SAXParseException: The reference to entity "paramB" must end with the ';' delimiter.
   at com.sun.org.apache.xerces.internal.util.ErrorHandlerWrapper.createSAXParseException(ErrorHandlerWrapper.java:236)
   at
+```
 
 This is because in XML you need to escape some special XML characters like these:
 
@@ -145,14 +145,13 @@ Because of this, you have to replace all `&` in your URIs by `&amp;` when using 
 
 For example, the following is the same endpoint URI in Java DSL and XML DSL where `&` has been replaced with `&amp;`:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("timer://myTimer?fixedRate=true&delay=0&period=2000")
 ```
+
+**XML**
 
 ```xml
 <from uri="timer://myTimer?fixedRate=true&amp;delay=0&amp;period=2000"/>
@@ -166,19 +165,14 @@ You can define parameter value to be **raw** using the following syntax `RAW(val
 
 Here is a little example with the password: `se+re?t&23`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
--   YAML expanded
-    
+**Java**
 
 ```java
 from("file:inbox")
   .to("ftp:joe@myftpserver.com?password=RAW(se+re?t&23)&binary=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -186,6 +180,8 @@ from("file:inbox")
     <to uri="ftp:joe@myftpserver.com?password=RAW(se+re?t&amp;23)&amp;binary=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -195,6 +191,8 @@ from("file:inbox")
         - to:
             uri: ftp:joe@myftpserver.com?password=RAW(se+re?t&23)&binary=true
 ```
+
+**YAML expanded**
 
 ```yaml
 - route:
@@ -220,17 +218,14 @@ In the above example, we have declared the password value as raw, and the actual
 
 If you need to use environment variables, for example as username or passwords, then you can inline the [Simple](../components/4.22.x/languages/simple-language.md) language using `$simple{xxx}` syntax in `RAW(…​)` as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .to("ftp:joe@myftpserver.com?password=RAW($simple{env:MY_FTP_PASSWORD})&binary=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -238,6 +233,8 @@ from("file:inbox")
     <to uri="ftp:joe@myftpserver.com?password=RAW($simple{env:MY_FTP_PASSWORD})&amp;binary=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -266,17 +263,14 @@ myFtpPassword=RAW(se+re?t&23)
 
 And the Camel routes can then refer to this placeholder using `{{key}}` style.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .to("ftp:joe@myftpserver.com?password={{myFtpPassword}}&binary=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -284,6 +278,8 @@ from("file:inbox")
     <to uri="ftp:joe@myftpserver.com?password={{myFtpPassword}}&amp;binary=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -352,16 +348,13 @@ In Camel you can configure this in a more readable syntax as explained:
 
 So for example the [Timer](../components/4.22.x/timer-component.md) endpoint can be configured as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:foo?period=45m").to("log:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -369,6 +362,8 @@ from("timer:foo?period=45m").to("log:foo");
     <to uri="log:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -381,18 +376,15 @@ from("timer:foo?period=45m").to("log:foo");
 
 You can mix and match the units so you can do this as well:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:foo?period=1h15m").to("log:foo");
 from("timer:bar?period=2h30s").to("log:bar");
 from("timer:bar?period=3h45m58s").to("log:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -410,6 +402,8 @@ from("timer:bar?period=3h45m58s").to("log:bar");
     <to uri="log:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -443,16 +437,13 @@ However, you can also use long syntax:
 | sec, secs, second _or_ seconds | second (sec and secs: Camel 4.24 or newer) |
 | milli _or_ millis | millisecond (Camel 4.24 or newer) |
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:foo?period=45minutes").to("log:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -460,6 +451,8 @@ from("timer:foo?period=45minutes").to("log:foo");
     <to uri="log:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

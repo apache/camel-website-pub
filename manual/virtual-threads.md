@@ -122,18 +122,15 @@ jetty.setThreadPool(virtualThreadPool);
 
 The camel-platform-http-vertx component uses Vert.x’s event loop model. Virtual threads aren’t directly applicable, but you can offload blocking work:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/api/orders")
     .threads()  // Offload to virtual thread pool
     .to("jpa:Order");  // Blocking JPA operation
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -142,6 +139,8 @@ from("platform-http:/api/orders")
     <to uri="jpa:Order"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -170,12 +169,7 @@ Undertow can use virtual threads via XNIO worker configuration. Check Undertow d
 
 Virtual threads shine with blocking database operations:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // With virtual threads, these blocking calls don't waste platform threads
@@ -185,6 +179,8 @@ from("seda:process?virtualThreadPerTask=true&concurrentConsumers=500")
     .to("mongodb:orders");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="seda:process?virtualThreadPerTask=true&amp;concurrentConsumers=500"/>
@@ -193,6 +189,8 @@ from("seda:process?virtualThreadPerTask=true&concurrentConsumers=500")
     <to uri="mongodb:orders"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -231,18 +229,15 @@ The default SEDA consumer model uses a **fixed pool of long-running consumer thr
 
 #### Configuration
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:orders?concurrentConsumers=10")
     .process(this::processOrder)
     .to("direct:fulfillment");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -251,6 +246,8 @@ from("seda:orders?concurrentConsumers=10")
     <to uri="direct:fulfillment"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -295,18 +292,15 @@ The `virtualThreadPerTask` mode uses a fundamentally different approach: **spawn
 
 #### Configuration
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:orders?virtualThreadPerTask=true&concurrentConsumers=100")
     .process(this::processOrder)  // I/O-bound operation
     .to("direct:fulfillment");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -315,6 +309,8 @@ from("seda:orders?virtualThreadPerTask=true&concurrentConsumers=100")
     <to uri="direct:fulfillment"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -383,21 +379,20 @@ When using virtual threads with high concurrency, proper backpressure is essenti
 
 The SEDA queue itself acts as a buffer with configurable size:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Queue holds up to 10,000 messages
 from("seda:orders?size=10000")
 ```
 
+**XML**
+
 ```xml
 <from uri="seda:orders?size=10000"/>
 ```
+
+**YAML**
 
 ```yaml
 from:
@@ -418,12 +413,7 @@ When the queue is full, producers can be configured to:
 
 Example with blocking and timeout:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Producer blocks up to 10 seconds when queue is full
@@ -431,12 +421,16 @@ from("direct:incoming")
     .to("seda:processing?size=5000&blockWhenFull=true&offerTimeout=10000");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:incoming"/>
     <to uri="seda:processing?size=5000&amp;blockWhenFull=true&amp;offerTimeout=10000"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -455,12 +449,7 @@ from("direct:incoming")
 
 In `virtualThreadPerTask` mode, the `concurrentConsumers` parameter controls maximum concurrent processing tasks:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Max 200 concurrent virtual threads processing messages
@@ -468,12 +457,16 @@ from("seda:orders?virtualThreadPerTask=true&concurrentConsumers=200")
     .to("http://downstream-service/api");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="seda:orders?virtualThreadPerTask=true&amp;concurrentConsumers=200"/>
     <to uri="http://downstream-service/api"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -493,12 +486,7 @@ This uses a `Semaphore` internally to gate message dispatch, ensuring you don’
 
 For robust production systems, combine both:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // Producer side: buffer up to 10,000, block if full (with timeout)
@@ -511,6 +499,8 @@ from("seda:order-queue?virtualThreadPerTask=true&concurrentConsumers=500")
     .to("http://payment-service/process")
     .to("jpa:Order");
 ```
+
+**XML**
 
 ```xml
 <!-- Producer side: buffer up to 10,000, block if full (with timeout) -->
@@ -527,6 +517,8 @@ from("seda:order-queue?virtualThreadPerTask=true&concurrentConsumers=500")
     <to uri="jpa:Order"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 # Producer side: buffer up to 10,000, block if full (with timeout)
@@ -771,12 +763,7 @@ camel.main.virtualThreadsEnabled=true
 
 #### SEDA Tuning
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // For I/O-bound: use virtualThreadPerTask with high concurrency limit
@@ -786,6 +773,8 @@ from("seda:io-bound?virtualThreadPerTask=true&concurrentConsumers=1000")
 from("seda:cpu-bound?concurrentConsumers=4")  // ~number of CPU cores
 ```
 
+**XML**
+
 ```xml
 <!-- For I/O-bound: use virtualThreadPerTask with high concurrency limit -->
 <from uri="seda:io-bound?virtualThreadPerTask=true&amp;concurrentConsumers=1000"/>
@@ -793,6 +782,8 @@ from("seda:cpu-bound?concurrentConsumers=4")  // ~number of CPU cores
 <!-- For CPU-bound: stick with traditional model, tune pool size -->
 <from uri="seda:cpu-bound?concurrentConsumers=4"/>
 ```
+
+**YAML**
 
 ```yaml
 # For I/O-bound: use virtualThreadPerTask with high concurrency limit

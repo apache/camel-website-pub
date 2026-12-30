@@ -109,12 +109,7 @@ It assumes that the `spiffeIdentity` and `opaAuthorization` policies are registe
 
 All the decision events of an exchange share its exchange id, and each keeps its own engine.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
@@ -128,6 +123,8 @@ from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
         .to("direct:serveDocument")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -144,6 +141,8 @@ from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
   </policy>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

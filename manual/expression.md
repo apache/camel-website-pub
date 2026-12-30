@@ -67,12 +67,7 @@ The `resolveResource` option (default `false`) works the other way around: the e
 
 Use it to pick a template or a fixed payload per message, for example a JSON file to send, in any language. The option is available on every expression, in Java, XML and YAML.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
@@ -83,6 +78,8 @@ from("direct:order")
     .to("direct:send");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:order"/>
@@ -92,6 +89,8 @@ from("direct:order")
   <to uri="direct:send"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

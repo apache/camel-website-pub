@@ -72,18 +72,15 @@ Where Value is an Avro Maven Plugin Generated class.
 
 The same route can be expressed in XML or YAML:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .marshal().avro(AvroLibrary.ApacheAvro, "org.apache.camel.dataformat.avro.Message")
     .to("log:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -94,6 +91,8 @@ from("direct:in")
     <to uri="log:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

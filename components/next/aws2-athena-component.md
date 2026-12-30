@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-athena://label\[?options\]
+```
+aws2-athena://label[?options]
+```
 
 You can append query options to the URI in the following format: `?options=value&option2=value&…​`
 
@@ -30,12 +32,7 @@ The message body is used as the SQL only when the `useMessageBodyForSql` option 
 
 For example, to run the same query each time a message arrives, whatever its body:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -43,6 +40,8 @@ from("direct:start")
     .to("aws2-athena://label?outputLocation=s3://bucket/path/")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -54,6 +53,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -81,12 +82,7 @@ The examples below set the SQL in the message body, so they set `useMessageBodyF
 
 For example, to run a simple query, wait up to 60 seconds for completion, and log the results:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -97,6 +93,8 @@ from("direct:start")
     .to("log:out")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -113,6 +111,8 @@ from("direct:start")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -144,12 +144,7 @@ from("direct:start")
 
 Similarly, running the query and returning a path to the results in S3:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -158,6 +153,8 @@ from("direct:start")
     .to("aws2-athena://label?operation=getQueryResults&outputType=S3Pointer")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -170,6 +167,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -235,18 +234,15 @@ The Camel-AWS Athena component provides the following operation on the producer 
 
 If your Camel Application is running behind a firewall or if you need to have more control over the `AthenaClient` instance configuration, you can create your own instance and refer to it in your Camel aws2-athena component configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("aws2-athena://MyQuery?amazonAthenaClient=#client")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -255,6 +251,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -275,12 +273,7 @@ Message headers listed in "Message headers evaluated by the Athena producer" ove
 
 For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -288,6 +281,8 @@ from("direct:start")
      .to("aws2-athena:label?outputLocation=s3://foo/bar/")
      .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -299,6 +294,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -332,18 +329,15 @@ A header that the route sets itself is always used.
 -   getQueryExecution: this operation returns information about a query given its query execution ID
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("aws2-athena://label?operation=getQueryExecution&queryExecutionId=11111111-1111-1111-1111-111111111111")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -352,6 +346,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -371,12 +367,7 @@ The preceding example will yield a [GetQueryExecutionResponse](https://sdk.amazo
 
 The getQueryExecution operation also supports retrieving the query execution ID from a header (`CamelAwsAthenaQueryExecutionId`), and since startQueryExecution sets the same header, upon starting a query, these operations can be used together:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -385,6 +376,8 @@ from("direct:start")
     .to("aws2-athena://label?operation=getQueryExecution")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -397,6 +390,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -426,12 +421,7 @@ The preceding example will yield a GetQueryExecutionResponse in the body for the
 
 `StreamList` - the default - returns a [GetQueryResultsIterable](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/athena/paginators/GetQueryResultsIterable.html) in the body that can page through all results:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -440,6 +430,8 @@ from("direct:start")
     .to("aws2-athena://label?operation=getQueryResults&outputType=StreamList")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -452,6 +444,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -502,12 +496,7 @@ The preceding example will print the results of the query as CSV to the console.
 
 `SelectList` - returns a [GetQueryResultsResponse](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/athena/model/GetQueryResultsResponse.html) in the body containing at most 1,000 rows, plus the NextToken value as a header (`CamelAwsAthenaNextToken`), which can be used for manual pagination of results:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -516,6 +505,8 @@ from("direct:start")
     .to("aws2-athena://label?operation=getQueryResults&outputType=SelectList")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -528,6 +519,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -556,12 +549,7 @@ The preceding example will return a [GetQueryResultsResponse](https://sdk.amazon
 
 `S3Pointer` - returns the S3 location of the results of the query as text:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -570,6 +558,8 @@ from("direct:start")
     .to("aws2-athena://label?operation=getQueryResults&outputType=S3Pointer")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -582,6 +572,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -611,18 +603,15 @@ The preceding example will return the S3 location of the results of the query as
 -   listQueryExecutions: this operation returns a list of query execution IDs
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("aws2-athena://label?operation=listQueryExecutions")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -631,6 +620,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -650,12 +641,7 @@ The preceding example will return a ListQueryExecutionsResponse in the body, who
 -   startQueryExecution: this operation starts the execution of a query. It supports waiting for the query to complete before proceeding, and retrying the query based on a set of configurable failure conditions:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -663,6 +649,8 @@ from("direct:start")
     .to("aws2-athena://label?operation=startQueryExecution&useMessageBodyForSql=true&outputLocation=s3://bucket/path/")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -674,6 +662,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -694,12 +684,7 @@ from("direct:start")
 
 The preceding example will start the query `SELECT 1` and configure the results to be saved to `s3://bucket/path/`, but will not wait for the query to complete. The body is then empty, and the id of the query is in the `CamelAwsAthenaQueryExecutionId` header.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -707,6 +692,8 @@ from("direct:start")
     .to("aws2-athena://label?operation=startQueryExecution&useMessageBodyForSql=true&waitTimeout=60000&outputLocation=s3://bucket/path/")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -718,6 +705,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -739,12 +728,7 @@ from("direct:start")
 
 The preceding example will start a query and wait up to 60 seconds for it to reach a status that indicates it is complete (one of SUCCEEDED, FAILED, CANCELLED, or UNKNOWN\_TO\_SDK\_VERSION). Upon failure, the query would not be retried. The body is then the GetQueryExecutionResponse of the last check: a query that fails, or still runs after the wait, does not fail the exchange, so check the state of the query in the `CamelAwsAthenaQueryExecutionState` header.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -752,6 +736,8 @@ from("direct:start")
     .to("aws2-athena://label?operation=startQueryExecution&useMessageBodyForSql=true&waitTimeout=60000&initialDelay=10000&delay=1000&maxAttempts=3&retry=retryable&outputLocation=s3://bucket/path/")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -763,6 +749,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -790,12 +778,7 @@ The preceding example will start a query and wait up to 60 seconds for it to rea
 
 ### Putting it all together
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -804,6 +787,8 @@ from("direct:start")
     .to("aws2-athena://label?operation=getQueryResults&outputType=StreamList")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -816,6 +801,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -845,12 +832,7 @@ The preceding example will start the query and wait up to 60 seconds for it to c
 
 For the sake of completeness, a similar outcome could be achieved with the following:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -863,6 +845,8 @@ from("direct:start")
     .to("aws2-athena://label?operation=getQueryResults&outputType=StreamList")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -882,6 +866,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -943,7 +929,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Athena endpoint is configured using URI syntax:
 
+```
 aws2-athena:label
+```
 
 With the following _path_ and _query_ parameters:
 

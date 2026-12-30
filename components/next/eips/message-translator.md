@@ -25,18 +25,15 @@ You can use a [Transform](transform-eip.md) which uses an [Expression](../../../
 
 In the example below, we prepend Hello to the message body using the [Simple](../../4.22.x/languages/simple-language.md) language:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:cheese")
     .setBody(simple("Hello ${body}"))
     .to("log:hello");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -47,6 +44,8 @@ from("direct:cheese")
     <to uri="activemq:wine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -68,18 +67,15 @@ from("direct:cheese")
 
 You can transform a message using Camel’s [Bean Integration](../../../manual/bean-integration.md) to call any method on a bean that performs the message translation:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:cheese")
   .bean("myTransformerBean", "doTransform")
   .to("activemq:wine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -88,6 +84,8 @@ from("activemq:cheese")
     <to uri="activemq:wine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -109,18 +107,15 @@ from("activemq:cheese")
 
 You can also use a [Processor](../../../manual/processor.md) to do the transformation:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:cheese")
   .process(new MyTransformerProcessor())
   .to("activemq:wine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -129,6 +124,8 @@ from("activemq:cheese")
     <to uri="activemq:wine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -149,18 +146,15 @@ from("activemq:cheese")
 
 You can also consume a message from one destination, transform it with something like [Velocity](../velocity-component.md) or [XQuery](../xquery-component.md), and then send it on to another destination.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:cheese")
     .to("velocity:com/acme/MyResponse.vm")
     .to("activemq:wine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -169,6 +163,8 @@ from("activemq:cheese")
     <to uri="activemq:wine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

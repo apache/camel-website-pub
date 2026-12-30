@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-apicurio-registry:groupId/artifactId\[?options\]
+```
+apicurio-registry:groupId/artifactId[?options]
+```
 
 Where `groupId` and `artifactId` identify the registry artifact. Both are optional for operations that do not require them (e.g., `searchArtifacts`, `createGroup`).
 
@@ -91,18 +93,15 @@ When `fetchContent=true`, the consumer fetches the version content and sets it a
 
 ### Create an artifact
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:create")
     .setBody(constant("{\"type\":\"record\",\"name\":\"Test\",\"fields\":[]}"))
     .to("apicurio-registry:myGroup/myArtifact?registryUrl=http://localhost:8080/apis/registry/v3&operation=createArtifact&artifactType=AVRO");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -111,6 +110,8 @@ from("direct:create")
   <to uri="apicurio-registry:myGroup/myArtifact?registryUrl=http://localhost:8080/apis/registry/v3&amp;operation=createArtifact&amp;artifactType=AVRO"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -129,18 +130,15 @@ from("direct:create")
 
 ### Poll for new versions
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("apicurio-registry:myGroup/myArtifact?registryUrl=http://localhost:8080/apis/registry/v3&delay=5000")
     .log("New version detected: ${header.CamelApicurioRegistryVersion}")
     .to("log:newVersions");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -149,6 +147,8 @@ from("apicurio-registry:myGroup/myArtifact?registryUrl=http://localhost:8080/api
   <to uri="log:newVersions"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -221,7 +221,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Apicurio Registry endpoint is configured using URI syntax:
 
+```
 apicurio-registry:groupId/artifactId
+```
 
 With the following _path_ and _query_ parameters:
 

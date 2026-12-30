@@ -86,18 +86,15 @@ The following headers are supported by this data format:
 
 In this example, we marshal a regular text/XML payload to a compressed payload using Zip file compression, and send it to an ActiveMQ queue called MY\_QUEUE.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .marshal().zipFile()
     .to("activemq:queue:MY_QUEUE");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -108,6 +105,8 @@ from("direct:start")
     <to uri="activemq:queue:MY_QUEUE"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -122,18 +121,15 @@ from("direct:start")
 
 The name of the Zip entry inside the created Zip file is based on the incoming `CamelFileName` message header, which is the standard message header used by the file component. Additionally, the outgoing `CamelFileName` message header is automatically set to the file name of the incoming `CamelFileName` message header, without its path, with the ".zip" suffix. So, for example, if the following route finds a file named "test.txt" in the input directory, the output will be a Zip file named "test.txt.zip" containing a single Zip entry named "test.txt":
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:input/directory?antInclude=*/.txt")
     .marshal().zipFile()
     .to("file:output/directory");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -144,6 +140,8 @@ from("file:input/directory?antInclude=*/.txt")
     <to uri="file:output/directory"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -160,12 +158,7 @@ from("file:input/directory?antInclude=*/.txt")
 
 If there is no incoming `CamelFileName` message header, (for example, if the file component is not the consumer), then the message ID is used by default. Since the message ID is normally a unique generated ID, you will end up with filenames like `ID-MACHINENAME-2443-1211718892437-1-0.zip`. If you want to override this behavior, then you can set the value of the `CamelFileName` header explicitly in your route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -173,6 +166,8 @@ from("direct:start")
     .marshal().zipFile()
     .to("file:output/directory");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -186,6 +181,8 @@ from("direct:start")
     <to uri="file:output/directory"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -207,18 +204,15 @@ This route would result in a Zip file named "report.txt.zip" in the output direc
 
 In this example we unmarshal a Zip file payload from an ActiveMQ queue called MY\_QUEUE to its original format, and write it to the `outbox` directory. The outgoing `CamelFileName` message header is set to the name of the Zip entry, without its path.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:MY_QUEUE")
     .unmarshal().zipFile()
     .to("file:outbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -229,6 +223,8 @@ from("activemq:queue:MY_QUEUE")
     <to uri="file:outbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -243,12 +239,7 @@ from("activemq:queue:MY_QUEUE")
 
 This works for a Zip file with one file entry only: a Zip file with more file entries fails with an `IllegalStateException`. To read a Zip file with several entries, set the `usingIterator` option to `true`, and split the result with the Split EIP in streaming mode. Each entry then becomes a message of its own:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 ZipFileDataFormat zipFile = new ZipFileDataFormat();
@@ -260,6 +251,8 @@ from("file:inbox")
         .to("file:outbox")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -273,6 +266,8 @@ from("file:inbox")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -345,18 +340,15 @@ A wrong password fails the exchange with a `net.lingala.zip4j.exception.ZipExcep
 
 Keep the password out of the route: use a property placeholder, which can also be resolved from a vault, such as `{{aws:zip-password}}`. The data format does not log the password, but a `CamelZipFilePassword` header can be seen by tracing, and by log steps that show the headers, until the data format removes it.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:input/directory")
     .marshal(dataFormat().zipFile().password("{{zip.password}}").end())
     .to("sftp:partner@example.com/upload");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -367,6 +359,8 @@ from("file:input/directory")
     <to uri="sftp:partner@example.com/upload"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -382,12 +376,7 @@ from("file:input/directory")
 
 To read an encrypted zip file with several entries, combine the password with `usingIterator`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
@@ -395,6 +384,8 @@ from("file:inbox")
     .split(bodyAs(Iterator.class)).streaming()
         .to("file:outbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -408,6 +399,8 @@ from("file:inbox")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

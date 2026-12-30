@@ -117,12 +117,7 @@ These EIPs make it possible to set and remove variables from routes. And you can
 
 In the following route, we set a variable on the exchange which we use later to build a human-readable event message:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:order.in")
@@ -131,6 +126,8 @@ from("kafka:order.in")
   .transform().simple("Order received from customer ${variable.customerId} in ${variable.country}")
   .to("kafka:order.event");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -147,6 +144,8 @@ from("kafka:order.in")
     <to uri="kafka:order.event"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -173,12 +172,7 @@ from("kafka:order.in")
 
 When `route` variables in Camel routes, then the `routeId` is implied as the current route, if not explicit declared. For example, the following example the first route will set a variable (`route:second:foo`) in the second route. Then the second route can get hold of the variable without having to specify its route id `route:foo`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").routeId("first")
@@ -190,6 +184,8 @@ from("direct:second").routeId("second")
     // use variable from this route
     .setBody().variable("route:foo");
 ```
+
+**XML**
 
 ```xml
 <route id="first">
@@ -207,6 +203,8 @@ from("direct:second").routeId("second")
     </setBody>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -234,18 +232,15 @@ from("direct:second").routeId("second")
 
 A route or global variable is kept after the exchange is done, so the next message of the route sees it. In Simple, read it with `${variable.route:name}` or `${variable.global:name}`. For example, to poll from where the last poll ended (the variable is empty on the first poll):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:poll?period=60000").routeId("poll")
     .toD("https://example.com/items?since=${variable.route:lastId}")
     .setVariable("route:lastId").jsonpath("$.lastId");
 ```
+
+**XML**
 
 ```xml
 <route id="poll">
@@ -256,6 +251,8 @@ from("timer:poll?period=60000").routeId("poll")
     </setVariable>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -403,18 +400,15 @@ body=Hello World
 
 And a remote service is called via the route below, and this service returns a new header (`level`) and body: 'Bye World'
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:service")
   .to("http:myservice")
   .to("log:after");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -423,6 +417,8 @@ from("direct:service")
   <to uri="log:after"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -446,18 +442,15 @@ body=Bye World
 
 However, if you use **VariableReceive=myVar** to store the returned data from calling the remote service into a variable, then the result changes as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:service")
   .toV("http:myservice", null, "myVar")
   .to("log:after");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -466,6 +459,8 @@ from("direct:service")
   <to uri="log:after"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -503,12 +498,7 @@ You can configure the `from` to store the message body into a variable, instead 
 
 The following example from a unit test shows how to do this. Notice how Java DSL uses `fromV` to make it possible to specify the name of the variable. In XML and YAML DSL you specify this using the `variableReceive` parameter.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 fromV("direct:start", "myKey")
@@ -517,6 +507,8 @@ fromV("direct:start", "myKey")
     .setBody(variable("myKey"))
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -531,6 +523,8 @@ fromV("direct:start", "myKey")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

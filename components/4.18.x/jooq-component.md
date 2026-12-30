@@ -91,7 +91,9 @@ Enum values:
 
 The JOOQ endpoint is configured using URI syntax:
 
+```
 jooq:entityType
+```
 
 With the following _path_ and _query_ parameters:
 

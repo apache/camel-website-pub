@@ -81,7 +81,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Workday endpoint is configured using URI syntax:
 
+```
 workday:entity:path
+```
 
 With the following _path_ and _query_ parameters:
 

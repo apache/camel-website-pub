@@ -19,7 +19,9 @@ To get started, Maven users need to add the following dependency to their `pom.x
 
 ## URI format
 
-opentelemetry-metrics:\[ counter | summary | timer \]:metricname\[?options\]
+```
+opentelemetry-metrics:[ counter | summary | timer ]:metricname[?options]
+```
 
 ## Configuring Options
 
@@ -81,7 +83,9 @@ The OpenTelemetry Metrics component supports the following options which are lis
 
 The OpenTelemetry Metrics endpoint is configured using URI syntax:
 
+```
 opentelemetry-metrics:metricType:metricName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -235,7 +239,9 @@ All Metrics specific headers are removed from the message once the OpenTelemetry
 
 ### Counter
 
-opentelemetry-metrics:counter:name\[?options\]
+```
+opentelemetry-metrics:counter:name[?options]
+```
 
 #### Options
 
@@ -247,12 +253,7 @@ opentelemetry-metrics:counter:name\[?options\]
 
 If neither `increment` or `decrement` is defined then value of the counter will be incremented by one. If `increment` and `decrement` are both defined only the increment operation is called.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // update counter 'simple.counter' by 7
@@ -261,6 +262,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -268,6 +271,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -282,12 +287,7 @@ from("direct:in")
             uri: direct:out
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // increment counter 'simple.counter' by 1
@@ -296,6 +296,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -303,6 +305,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -317,12 +321,7 @@ from("direct:in")
 
 Both `increment` and `decrement` values are evaluated as `Simple` expressions with a Long result. For instance, if header `X` contains a value that evaluates to `3`, the counter with name `simple.counter` is decremented by 3:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // decrement counter 'simple.counter' by 3
@@ -331,6 +330,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -338,6 +339,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -362,12 +365,7 @@ Message headers can be used to override `increment` and `decrement` values speci
 | CamelMetricsCounterIncrement | Override increment value in URI | Long |
 | CamelMetricsCounterDecrement | Override decrement value in URI | Long |
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // update counter 'simple.counter' by 417
@@ -376,6 +374,8 @@ from("direct:in")
     .to("opentelemetry-metrics:counter:simple.counter?increment=7")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -387,6 +387,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -404,12 +406,7 @@ from("direct:in")
             uri: direct:out
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // updates counter using simple language to evaluate 'body.length'
@@ -418,6 +415,8 @@ from("direct:in")
     .to("opentelemetry-metrics:counter:body.len")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -429,6 +428,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -446,7 +447,9 @@ from("direct:in")
 
 ### Distribution Summary
 
-opentelemetry-metrics:summary:metricname\[?options\]
+```
+opentelemetry-metrics:summary:metricname[?options]
+```
 
 #### Options
 
@@ -457,12 +460,7 @@ opentelemetry-metrics:summary:metricname\[?options\]
 
 If `value` is not set then nothing is added to histogram and warning is logged.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // adds value 9923 to 'simple.histogram'
@@ -471,6 +469,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -478,6 +478,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -492,12 +494,7 @@ from("direct:in")
             uri: direct:out
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // nothing is added to 'simple.histogram', and a warning is logged
@@ -506,6 +503,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -513,6 +512,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -527,18 +528,15 @@ from("direct:in")
 
 The histogram `value` is evaluated as a `Simple` expressions with a Long result. For example, if header `X` contains a value that evaluates to `3`, and this value is registered with the `simple.histogram`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .to("opentelemetry-metrics:summary:simple.histogram?value=${header.X}")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -547,6 +545,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -570,12 +570,7 @@ A specific Message header can be used to override the value specified in the Ope
 | --- | --- | --- |
 | CamelMetricsHistogramValue | Override histogram value in URI | Long |
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // adds value 992 to 'simple.histogram'
@@ -584,6 +579,8 @@ from("direct:in")
     .to("opentelemetry-metrics:summary:simple.histogram?value=700")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -595,6 +592,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -614,7 +613,9 @@ from("direct:in")
 
 ### Timer
 
-opentelemetry-metrics:timer:metricname\[?options\]
+```
+opentelemetry-metrics:timer:metricname[?options]
+```
 
 #### Options
 
@@ -625,12 +626,7 @@ opentelemetry-metrics:timer:metricname\[?options\]
 
 If no `action` or an invalid value is provided then a warning is logged without any timer update.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // measure time spent in route "direct:calculate"
@@ -640,6 +636,8 @@ from("direct:in")
     .to("opentelemetry-metrics:timer:simple.timer?action=stop");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -648,6 +646,8 @@ from("direct:in")
   <to uri="opentelemetry-metrics:timer:simple.timer?action=stop"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

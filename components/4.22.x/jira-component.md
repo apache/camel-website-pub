@@ -34,7 +34,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 ## URI format
 
-jira://type\[?options\]
+```
+jira://type[?options]
+```
 
 The Jira type accepts the following operations:
 
@@ -137,7 +139,9 @@ The Jira component supports the following options which are listed below.
 
 The Jira endpoint is configured using URI syntax:
 
+```
 jira:type
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -362,7 +366,9 @@ The JQL URI option is used by both consumer endpoints. Theoretically, items like
 
 At the bare minimum, the consumers will require the following:
 
-jira://\[type\]?\[required options\]&jql=project=\[project key\]
+```
+jira://[type]?[required options]&jql=project=[project key]
+```
 
 One important thing to note is that the newIssues consumer will automatically set the JQL as:
 
@@ -375,7 +381,9 @@ This is in order to optimize startup processing, rather than having to index eve
 
 Another note is that, similarly, the newComments consumer will have to index every single issue **and** comment on the project. Therefore, for large projects, it’s **vital** to optimize the JQL expression as much as possible. For example, the JIRA Toolkit Plugin includes a `"Number of comments"` custom field use `'"Number of comments" > 0'` in your query. Also try to minimize based on state (`status=Open`), increase the polling delay, etc. Example:
 
-jira://\[type\]?\[required options\]&jql=RAW(project=\[project key\] AND status in (Open, \\"Coding In Progress\\") AND \\"Number of comments\\">0)"
+```
+jira://[type]?[required options]&jql=RAW(project=[project key] AND status in (Open, \"Coding In Progress\") AND \"Number of comments\">0)"
+```
 
 ### Operations
 

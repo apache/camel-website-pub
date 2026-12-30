@@ -21,7 +21,9 @@ Maven users need to add the following dependency to their `pom.xml` for this com
 
 ## URI format
 
-micrometer:\[ counter | summary | timer \]:metricname\[?options\]
+```
+micrometer:[ counter | summary | timer ]:metricname[?options]
+```
 
 ## Options
 
@@ -85,7 +87,9 @@ The Micrometer component supports 3 options, which are listed below.
 
 The Micrometer endpoint is configured using URI syntax:
 
+```
 micrometer:metricsType:metricsName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -250,7 +254,9 @@ All Metrics specific headers are removed from the message once the Micrometer en
 
 ### Counter
 
-micrometer:counter:name\[?options\]
+```
+micrometer:counter:name[?options]
+```
 
 #### Options
 
@@ -313,7 +319,9 @@ from("direct:in")
 
 ### Distribution Summary
 
-micrometer:summary:metricname\[?options\]
+```
+micrometer:summary:metricname[?options]
+```
 
 #### Options
 
@@ -365,7 +373,9 @@ from("direct:in")
 
 ### Timer
 
-micrometer:timer:metricname\[?options\]
+```
+micrometer:timer:metricname[?options]
+```
 
 #### Options
 
@@ -543,10 +553,7 @@ To achieve this, add the following dependency:
 
 and add a `JmxMeterRegistry` instance:
 
--   Java
-    
--   CDI
-    
+**Java**
 
 ```java
     @Bean(name = MicrometerConstants.METRICS_REGISTRY_NAME)
@@ -560,6 +567,8 @@ and add a `JmxMeterRegistry` instance:
         return meterRegistry;
     }
 ```
+
+**CDI**
 
 ```java
     @Produces

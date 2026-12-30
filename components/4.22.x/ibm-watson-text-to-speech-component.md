@@ -12,7 +12,9 @@ You must have a valid IBM Cloud account and an instance of the Watson Text to Sp
 
 ## URI Format
 
-ibm-watson-text-to-speech:label\[?options\]
+```
+ibm-watson-text-to-speech:label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -108,7 +110,9 @@ Enum values:
 
 The IBM Watson Text to Speech endpoint is configured using URI syntax:
 
+```
 ibm-watson-text-to-speech:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -203,12 +207,7 @@ If you don’t specify an operation explicitly, you must set it via the `operati
 
 Convert text to speech using the default voice:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -216,6 +215,8 @@ from("direct:start")
   .to("ibm-watson-text-to-speech:myTTS?apiKey=RAW(yourApiKey)&operation=synthesize")
   .to("file:/var/audio?fileName=output.wav");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -227,6 +228,8 @@ from("direct:start")
   <to uri="file:/var/audio?fileName=output.wav"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -253,12 +256,7 @@ This will synthesize the text and produce an audio WAV file.
 
 Convert text to speech using a specific voice:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -266,6 +264,8 @@ from("direct:start")
   .to("ibm-watson-text-to-speech:myTTS?apiKey=RAW(yourApiKey)&operation=synthesize&voice=fr-FR_NicolasV3Voice&accept=audio/mp3")
   .to("file:/var/audio?fileName=output.mp3");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -277,6 +277,8 @@ from("direct:start")
   <to uri="file:/var/audio?fileName=output.mp3"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -373,12 +375,7 @@ The component supports various audio formats via the `accept` parameter:
 
 Example with MP3 output:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:mp3")
@@ -386,6 +383,8 @@ from("direct:mp3")
   .to("ibm-watson-text-to-speech:myTTS?apiKey=RAW(yourApiKey)&operation=synthesize&accept=audio/mp3")
   .to("file:/var/audio?fileName=speech.mp3");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -397,6 +396,8 @@ from("direct:mp3")
   <to uri="file:/var/audio?fileName=speech.mp3"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -421,12 +422,7 @@ from("direct:mp3")
 
 If you have created a custom voice model, you can use it for synthesis:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:customVoice")
@@ -435,6 +431,8 @@ from("direct:customVoice")
   .to("ibm-watson-text-to-speech:myTTS?apiKey=RAW(yourApiKey)&operation=synthesize")
   .to("file:/var/audio");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -449,6 +447,8 @@ from("direct:customVoice")
   <to uri="file:/var/audio"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -517,12 +517,7 @@ For more information about authentication, see the [IBM Watson TTS documentation
 
 If you have a dedicated or regional instance, you can specify a custom service URL:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -530,6 +525,8 @@ from("direct:start")
   .to("ibm-watson-text-to-speech:myTTS?apiKey=RAW(yourApiKey)&serviceUrl=https://api.eu-gb.text-to-speech.watson.cloud.ibm.com&operation=synthesize")
   .to("file:/var/audio");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -541,6 +538,8 @@ from("direct:start")
   <to uri="file:/var/audio"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

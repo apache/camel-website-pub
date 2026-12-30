@@ -12,8 +12,10 @@ Argument files are supported by standalone commands except direct `camel-kit shi
 
 Creates a project, or adds Camel Kit to the current directory with `--here`. See [Create a project](getting-started.md#init) for what is generated.
 
-camel-kit init <project-name> \[options\]
-camel-kit init --here \[options\]
+```
+camel-kit init <project-name> [options]
+camel-kit init --here [options]
+```
 
   
 | Option | Default | Description |
@@ -52,8 +54,10 @@ A narrower MCP tool list survives regeneration. Init names each server whose lis
 
 Print the active runtime profile as JSON. Add `--migration` for the destination saved by [the migration workflow](migration.md#target-profile). Incomplete selections or evidence return exit code 1. Incompatible options return usage error 2.
 
-camel-kit target \[--project-dir <path>\] \[--migration\] \[--pom-template\]
-camel-kit target \[--project-dir <path>\] \[--migration\] \[--check-effective-pom <xml> \[--dependency-tree <json>\]\] \[--check-catalog <json>\]
+```
+camel-kit target [--project-dir <path>] [--migration] [--pom-template]
+camel-kit target [--project-dir <path>] [--migration] [--check-effective-pom <xml> [--dependency-tree <json>]] [--check-catalog <json>]
+```
 
 `--pom-template` prints a runtime-specific Maven template ready for the four project identity fields. `--check-effective-pom` reads a leaf module’s `help:effective-pom` XML and checks the managed core, framework, starter or extension versions and the build plugin. For an existing application, add a JSON `--dependency-tree` from the same module to check its resolved transitive Camel core. See [recovering a BOM-only project’s versions](existing-project.md#resolved-maven-core). The two checks can run together. Evidence files must be inside the workspace. `--check-catalog` reads a JSON evidence file. It contains the captured profile under `profile` and the two MCP calls under `list` and `maven`. Each call contains its tool `name`, actual `arguments` and original `result`. A successful check prints the profile. Stale or mismatched evidence exits 1 with [an incomplete catalog diagnostic](mcp.md#binding).
 
@@ -61,7 +65,9 @@ camel-kit target \[--project-dir <path>\] \[--migration\] \[--check-effective-po
 
 Validates a generated workspace and prints `PASS`, `WARN` and `FAIL` findings with remediation text. Missing external prerequisites are warnings; broken generated files are failures and return exit code 1.
 
-camel-kit doctor \[--project-dir <path>\] \[--json\]
+```
+camel-kit doctor [--project-dir <path>] [--json]
+```
 
 It checks `.camel-kit/config.properties`, the command stubs where the target uses them, the skill directories and manifests, the supporting files selected by the catalog, the registered workspace templates, the exposure of user-invocable commands, the MCP filtering and permission fields the runtime supports, graph availability, the command prefix, the prerequisites and common stale references in generated files. Target specifics: for Codex it parses `.codex/config.toml`, the exact MCP allowlists, the prompt approval modes and the required fields of every custom-agent file; for Bob 2 it fails each public skill hidden by `user-invocable: false`; for Claude Code it accepts the legacy `agent.folder=.claude/commands` of a workspace that has not been regenerated yet; for Qwen it checks `includeTools` and `trust`; for OpenCode it evaluates all configuration layers as one and names the file that defines each rule. Configurations that predate the current filter and permission fields produce upgrade warnings; malformed current ones fail. Internal skills must exist as skills but must not be exposed as command stubs. A missing catalog-selected file produces a `FAIL` finding that names its path and an exit code of 1. Doctor also fails if a symbolic link lies on the path from the workspace to the selected assistant’s skills directory. It reports the recovery directory of an interrupted catalog update and identifies retained, recorded skill entry points and legacy command stubs. See [recovery instructions](getting-started.md#existing-project).
 
@@ -71,10 +77,12 @@ In the development snapshot, Citrus MCP configuration is optional. When the proj
 
 Creates the next numbered pipeline directory under `docs/camel-kit/` and prints its ID. The slug is lowercase letters, digits and single hyphens.
 
+```
 $ camel-kit nextId order-processing
 001-order-processing
 $ camel-kit nextId inventory-sync
 002-inventory-sync
+```
 
 Exit code 1 means an invalid slug or a directory that could not be created.
 
@@ -82,13 +90,15 @@ Exit code 1 means an invalid slug or a directory that could not be created.
 
 Manages the provenance and staleness of pipeline artifacts through YAML front matter.
 
-camel-kit doc init --by <skill> \[--from <source>\] <file>
-camel-kit doc check <file> \[--project <root>\]
-camel-kit doc publish-validation --project <root> --input <draft> \[--pipeline <id>\]
-camel-kit doc snapshot --project <root> --source <path> \[--source <path> ...\]
+```
+camel-kit doc init --by <skill> [--from <source>] <file>
+camel-kit doc check <file> [--project <root>]
+camel-kit doc publish-validation --project <root> --input <draft> [--pipeline <id>]
+camel-kit doc snapshot --project <root> --source <path> [--source <path> ...]
 camel-kit doc record <file> --project <root> --snapshot <json> --evidence <report> --result <complete|partial|failed>
-camel-kit doc stale --reason "..." \[--cascade\] <file>
+camel-kit doc stale --reason "..." [--cascade] <file>
 camel-kit doc unstale <file>
+```
 
 `doc publish-validation` moves a nonempty `docs/validation-report-draft-<name>.md` to the report path it prints. A project report gets a numeric suffix when the minute’s filename is taken. Only `--pipeline` selects an existing pipeline directory. See [camel-validate](camel-validate.md).
 
@@ -111,7 +121,9 @@ camel-kit doc unstale docs/camel-kit/001-order-processing/implementation-plan.md
 
 Run a required assistant workflow contribution from the project root.
 
-camel-kit hook --id <step-contribution> --input <caller.json> \[--resume <pending.json>\] \[--result <skill-result.json>\]
+```
+camel-kit hook --id <step-contribution> --input <caller.json> [--resume <pending.json>] [--result <skill-result.json>]
+```
 
 The CLI prints a JSON request for an installed skill or invokes the bundled Java provider. Only a verified `passed` result exits zero. See [responding to a question or failed check](skills.md#workflow-hooks).
 
@@ -119,11 +131,12 @@ The CLI prints a JSON request for an installed skill or invokes the bundled Java
 
 Builds and queries the project’s property graph, persisted at `.camel-kit/project-graph.json`.
 
+```
 camel-kit graph analyze mule                  # summarize the graph with the Mule adapter
 camel-kit graph generate                      # build or rebuild the graph
 camel-kit graph generate --require-parser mule-xml  # require the bundled Mule parser
 camel-kit graph stats                         # availability, node and edge counts
-camel-kit graph find --type CAMEL\_ROUTE       # nodes by type, name or ID
+camel-kit graph find --type CAMEL_ROUTE       # nodes by type, name or ID
 camel-kit graph neighbors <node-id>           # connected nodes
 camel-kit graph path <from> <to>              # shortest path
 camel-kit graph subgraph <node-id>            # the subgraph around a node
@@ -134,8 +147,9 @@ camel-kit graph dead-code                     # structural retirement candidates
 camel-kit graph project-norms                 # naming, error-handling and step norms
 camel-kit graph project-context               # context for implementation
 camel-kit graph route-context <route-id>      # context for testing
-camel-kit graph migration-context <route-id> \[--depth N\]
+camel-kit graph migration-context <route-id> [--depth N]
 camel-kit graph visualize                     # interactive HTML page
+```
 
 See [Graph intelligence](graph.md#commands) for what each command returns.
 
@@ -143,16 +157,20 @@ See [Graph intelligence](graph.md#commands) for what each command returns.
 
 Reads the `yaml plan-metadata` block of an implementation plan (falling back to the Markdown tasks for older plans) and prints the dependency waves and the task dependencies as JSON. `/camel-execute` runs it before dispatching tasks; see [Waves](camel-plan.md#waves).
 
+```
 camel-kit plan analyze docs/camel-kit/001-order-processing/implementation-plan.md
+```
 
 ### ship
 
 Starts, inspects, resumes or aborts a Ship run (Technology Preview). The full option table, the oversight policies, the state and recovery rules and the examples are on the [Ship page](ship.md#command).
 
-camel-kit ship \[--text TEXT\]... \[--document PATH\]... \[--ask always|smart|never\]
-               \[--start-from STAGE\]
-camel-kit ship --resume RUN\_ID | --status RUN\_ID | --abort RUN\_ID
-camel-kit ship --submit RUN\_ID --result PATH \[--json\]
+```
+camel-kit ship [--text TEXT]... [--document PATH]... [--ask always|smart|never]
+               [--start-from STAGE]
+camel-kit ship --resume RUN_ID | --status RUN_ID | --abort RUN_ID
+camel-kit ship --submit RUN_ID --result PATH [--json]
+```
 
 ## Skills
 
@@ -175,7 +193,8 @@ In a chained run started with `/camel-start`, or with `/camel-brainstorm` or `/c
 
 ## Cheat sheet
 
-\# CLI
+```
+# CLI
 camel-kit init my-project --ai claude            # create a project
 camel-kit init --here --ai claude --source-platform mulesoft
 camel-kit doctor                                 # validate the workspace
@@ -188,6 +207,7 @@ camel-kit ship --document requirements.md        # Technology Preview
 # In the agent
 /camel-start                                     # route the request
 /camel-brainstorm   /camel-migrate               # design stage
-/camel-plan         /camel-execute   /camel-validate <PIPELINE\_ID>
+/camel-plan         /camel-execute   /camel-validate <PIPELINE_ID>
 /camel-knowledge    /camel-debug     /camel-ship
 /camel-citrus       /camel-prototype
+```

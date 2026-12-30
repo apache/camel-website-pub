@@ -76,7 +76,9 @@ The HashiCorp Vault component supports the following options which are listed be
 
 The HashiCorp Vault endpoint is configured using URI syntax:
 
+```
 hashicorp-vault:secretsEngine
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -210,17 +212,14 @@ This will make the Properties function works even in the HashiCorp Cloud deploym
 
 At this point, you’ll be able to reference a property in the following way:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{hashicorp:secret:route}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -230,6 +229,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -244,17 +245,14 @@ Where route will be the name of the secret stored in the HashiCorp Vault instanc
 
 You could specify a default value in case the secret is not present on HashiCorp Vault instance:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{hashicorp:secret:route:default}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -264,6 +262,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -291,17 +291,14 @@ Also, you are able to get a particular field of the secret, if you have, for exa
 
 You’re able to do get single secret value in your route, in the 'secret' engine, like for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{hashicorp:secret:database#username}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -311,6 +308,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -325,17 +324,14 @@ Or re-use the property as part of an endpoint.
 
 You could specify a default value in case the particular field of secret is not present on HashiCorp Vault instance, in the 'secret' engine:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{hashicorp:secret:database#username:admin}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -345,6 +341,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -359,17 +357,14 @@ In this case, if the secret doesn’t exist or the secret exists (in the 'secret
 
 There is also the syntax to get a particular version of the secret for both the approach, with field/default value specified or only with secret:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{hashicorp:secret:route@2}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -379,6 +374,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -391,17 +388,14 @@ from("direct:start")
 
 This approach will return the RAW route secret with version '2', in the 'secret' engine.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{hashicorp:route:default@2}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -411,6 +405,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -423,17 +419,14 @@ from("direct:start")
 
 This approach will return the route secret value with version '2' or default value in case the secret doesn’t exist or the version doesn’t exist (in the 'secret' engine).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{hashicorp:secret:database#username:admin@2}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -443,6 +436,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -64,12 +64,7 @@ TokenCredential credential = new ClientSecretCredentialBuilder()
 context.getRegistry().bind("myCredential", credential);
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-servicebus:myQueue?credentialType=TOKEN_CREDENTIAL&tokenCredential=#myCredential"
@@ -77,12 +72,16 @@ from("azure-servicebus:myQueue?credentialType=TOKEN_CREDENTIAL&tokenCredential=#
     .to("log:received");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="azure-servicebus:myQueue?credentialType=TOKEN_CREDENTIAL&amp;tokenCredential=#myCredential&amp;fullyQualifiedNamespace=mynamespace.servicebus.windows.net"/>
   <to uri="log:received"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -205,18 +204,15 @@ from("direct:start")
 -   `receiveMessages`
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-servicebus:test//?connectionString=test")
   .log("${body}")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -225,6 +221,8 @@ from("azure-servicebus:test//?connectionString=test")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -239,18 +237,15 @@ from("azure-servicebus:test//?connectionString=test")
             uri: mock:result
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-servicebus:test//?connectionString=test&sessionEnabled=true")
   .log("${body}")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -259,6 +254,8 @@ from("azure-servicebus:test//?connectionString=test&sessionEnabled=true")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -298,7 +295,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Azure ServiceBus endpoint is configured using URI syntax:
 
+```
 azure-servicebus:topicOrQueueName
+```
 
 With the following _path_ and _query_ parameters:
 

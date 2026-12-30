@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-mq://label\[?options\]
+```
+aws2-mq://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -73,17 +75,14 @@ Camel-AWS MQ component provides the following operation on the producer side:
 -   listBrokers: this operation will list the available MQ Brokers in AWS
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listBrokers")
     .to("aws2-mq://test?amazonMqClient=#amazonMqClient&operation=listBrokers");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -91,6 +90,8 @@ from("direct:listBrokers")
   <to uri="aws2-mq://test?amazonMqClient=#amazonMqClient&amp;operation=listBrokers"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -129,18 +130,15 @@ The `CamelAwsMQBrokerEngineVersion` and `CamelAwsMQBrokerUsers` headers are opti
 -   deleteBroker: this operation will delete an MQ Broker in AWS
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteBroker")
     .setHeader("CamelAwsMQBrokerID", constant("123"))
     .to("aws2-mq://test?amazonMqClient=#amazonMqClient&operation=deleteBroker");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -151,6 +149,8 @@ from("direct:deleteBroker")
     <to uri="aws2-mq://test?amazonMqClient=#amazonMqClient&amp;operation=deleteBroker"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -170,18 +170,15 @@ from("direct:deleteBroker")
 -   rebootBroker: this operation will reboot an MQ Broker in AWS
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:rebootBroker")
     .setHeader("CamelAwsMQBrokerID", constant("123"))
     .to("aws2-mq://test?amazonMqClient=#amazonMqClient&operation=rebootBroker");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -192,6 +189,8 @@ from("direct:rebootBroker")
     <to uri="aws2-mq://test?amazonMqClient=#amazonMqClient&amp;operation=rebootBroker"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -248,7 +247,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS MQ endpoint is configured using URI syntax:
 
+```
 aws2-mq:label
+```
 
 With the following _path_ and _query_ parameters:
 

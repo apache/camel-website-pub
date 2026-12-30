@@ -17,7 +17,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-mongodb-gridfs:connectionBean?database=databaseName&bucket=bucketName\[&moreOptions...\]
+```
+mongodb-gridfs:connectionBean?database=databaseName&bucket=bucketName[&moreOptions...]
+```
 
 ## Usage
 
@@ -50,11 +52,13 @@ Long count = template.requestBodyAndHeaders("direct:count", "irrelevantBody", he
 
 Returns a Reader that lists all the filenames and their IDs in a tab separated stream. The ID of a file is the hex string of its ObjectId.
 
+```
 // from("direct:listAll").to("mongodb-gridfs?database=tickets&operation=listAll");
 Reader result = template.requestBodyAndHeader("direct:listAll", "irrelevantBody");
 
 filename1.txt   665f1c2e8b3e4a5d6c7b8a90
 filename2.txt   665f1c2e8b3e4a5d6c7b8a91
+```
 
 #### findOne
 
@@ -119,18 +123,15 @@ The following route defined in Spring XML executes the operation [**findOne**](#
 
 **Get a file from GridFS**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("mongodb-gridfs:mongoBean?database={{mongodb.database}}&operation=findOne")
     .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -140,6 +141,8 @@ from("direct:start")
   <to uri="direct:result" />
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -180,7 +183,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The MongoDB GridFS endpoint is configured using URI syntax:
 
+```
 mongodb-gridfs:connectionBean
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -71,18 +71,15 @@ To expose a Syslog listener service, we reuse the existing [Mina Component](../m
 In our Spring XML file, we configure an endpoint to listen for udp messages on port 10514, note that in netty we disable the defaultCodec, this  
 will allow a fallback to a NettyTypeConverter and delivers the message as an InputStream:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty:udp://localhost:10514?sync=false&allowDefaultCodec=false")
     .unmarshal(new SyslogDataFormat())
     .to("mock:stop1");
 ```
+
+**XML**
 
 ```xml
 <camelContext id="myCamel" xmlns="http://camel.apache.org/schema/spring">
@@ -100,6 +97,8 @@ from("netty:udp://localhost:10514?sync=false&allowDefaultCodec=false")
 </camelContext>
 ```
 
+**YAML**
+
 ```yaml
 - route:
     from:
@@ -116,18 +115,15 @@ from("netty:udp://localhost:10514?sync=false&allowDefaultCodec=false")
 
 The same route using [Mina Component](../mina-component.md)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mina:udp://localhost:10514")
     .unmarshal(new SyslogDataFormat())
     .to("mock:stop1");
 ```
+
+**XML**
 
 ```xml
 <camelContext id="myCamel" xmlns="http://camel.apache.org/schema/spring">
@@ -145,6 +141,8 @@ from("mina:udp://localhost:10514")
 </camelContext>
 ```
 
+**YAML**
+
 ```yaml
 - route:
     from:
@@ -158,18 +156,15 @@ from("mina:udp://localhost:10514")
 
 ### Sending syslog messages to a remote destination
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:syslogMessages")
     .marshal(new SyslogDataFormat())
     .to("mina:udp://remotehost:10514");
 ```
+
+**XML**
 
 ```xml
 <camelContext id="myCamel" xmlns="http://camel.apache.org/schema/spring">
@@ -186,6 +181,8 @@ from("direct:syslogMessages")
 
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:

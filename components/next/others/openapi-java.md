@@ -125,12 +125,7 @@ The `apiDocs` option leaves operations out of the API document, while they still
 
 In the Java DSL, `apiDocs` applies to the operation before it, or to the rest when it comes before the first operation:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 rest("/user")
@@ -142,6 +137,8 @@ rest("/user")
 rest("/internal").apiDocs(false)
     .get("/health").to("direct:health");
 ```
+
+**XML**
 
 ```xml
 <rest path="/user">
@@ -159,6 +156,8 @@ rest("/internal").apiDocs(false)
     </get>
 </rest>
 ```
+
+**YAML**
 
 ```yaml
 - rest:

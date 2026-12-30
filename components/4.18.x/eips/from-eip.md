@@ -27,17 +27,14 @@ The From eip has no exchange properties.
 
 In the route below, the route starts from a [File](../file-component.md) endpoint.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .to("log:inbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -45,6 +42,8 @@ from("file:inbox")
   <to uri="log:inbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:

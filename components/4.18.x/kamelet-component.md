@@ -8,7 +8,9 @@ The Kamelet Component provides support for interacting with the [Camel Route Tem
 
 ## URI format
 
-kamelet:templateId/routeId\[?options\]
+```
+kamelet:templateId/routeId[?options]
+```
 
 ## Configuring Options
 
@@ -77,7 +79,9 @@ The Kamelet component supports 10 options, which are listed below.
 
 The Kamelet endpoint is configured using URI syntax:
 
+```
 kamelet:templateId/routeId
+```
 
 With the following _path_ and _query_ parameters:
 

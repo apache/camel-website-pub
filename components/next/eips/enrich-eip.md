@@ -99,12 +99,7 @@ By default, the reply of the resource endpoint becomes the message, as with `to`
 
 For example, the body is an order that is sent to the stock service with request-reply, and the order stays the body, so it can be sent on after the stock service has answered:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:orders")
@@ -112,6 +107,8 @@ from("jms:queue:orders")
   .log("Stock service answered for ${header.orderId}: ${variable.stock}")
   .to("jms:queue:reserved");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -123,6 +120,8 @@ from("jms:queue:orders")
   <to uri="jms:queue:reserved"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -170,12 +169,7 @@ public class ExampleAggregationStrategy implements AggregationStrategy {
 
 In the example Camel will call the http endpoint to collect some data, that will then be merged with the original message using the `AggregationStrategy`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 AggregationStrategy aggregationStrategy = ...
@@ -184,6 +178,8 @@ from("direct:start")
   .enrich("http:remoteserver/foo", aggregationStrategy)
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
   <route>
@@ -194,6 +190,8 @@ from("direct:start")
     <to uri="mock:result"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -217,18 +215,15 @@ The aggregation strategy is optional. If not provided, then Camel will just use 
 
 The following example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .enrich("http:remoteserver/foo")
   .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -239,6 +234,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -254,18 +251,15 @@ from("direct:start")
 
 Would be the same as using `to`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("http:remoteserver/foo")
   .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -274,6 +268,8 @@ from("direct:start")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -290,18 +286,15 @@ from("direct:start")
 
 Both `enrich` and `pollEnrich` supports using dynamic uris computed based on information from the current Exchange. For example, to enrich from a HTTP endpoint where the header with key orderId is used as part of the content-path of the HTTP url:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .enrich().simple("http:myserver/${header.orderId}/order")
   .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -312,6 +305,8 @@ from("direct:start")
   <to uri="direct:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

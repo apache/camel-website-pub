@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-vertx-http:hostname\[:port\]\[/resourceUri\]\[?options\]
+```
+vertx-http:hostname[:port][/resourceUri][?options]
+```
 
 ## Configuring Options
 
@@ -131,7 +133,9 @@ Enum values:
 
 The Vert.x HTTP Client endpoint is configured using URI syntax:
 
+```
 vertx-http:httpUri
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -30,10 +30,7 @@ To use the `BeanIODataFormat` you need to configure the data format with the map
 
 This can be done as shown below. The streamName is `employeeFile`.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 DataFormat format = new BeanIODataFormat(
@@ -53,6 +50,8 @@ from("direct:marshal")
         .marshal(format)
         .to("mock:beanio-marshal");
 ```
+
+**XML**
 
 ```xml
 <route>

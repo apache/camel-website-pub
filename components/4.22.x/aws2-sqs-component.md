@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-sqs://queueNameOrArn\[?options\]
+```
+aws2-sqs://queueNameOrArn[?options]
+```
 
 The queue will be created if they don’t already exist.
 
@@ -310,7 +312,9 @@ Enum values:
 
 The AWS Simple Queue Service (SQS) endpoint is configured using URI syntax:
 
+```
 aws2-sqs:queueNameOrArn
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -739,12 +743,7 @@ There is a set of Server Side Encryption attributes for a queue. The related opt
 
 SQS does not allow selectors, but you can effectively achieve this by using the Camel Filter EIP and setting an appropriate `visibilityTimeout`. When SQS dispatches a message, it will wait up to the visibility timeout before it tries to dispatch the message to a different consumer unless a DeleteMessage is received. By default, Camel will always send the DeleteMessage at the end of the route, unless the route ended in failure. To achieve appropriate filtering and not send the DeleteMessage even on successful completion of the route, use a Filter:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws2-sqs://MyQueue?amazonSQSClient=#client&defaultVisibilityTimeout=5000&deleteIfFiltered=false&deleteAfterRead=false")
@@ -752,6 +751,8 @@ from("aws2-sqs://MyQueue?amazonSQSClient=#client&defaultVisibilityTimeout=5000&d
   .setProperty("CamelAwsSqsDeleteFiltered", constant(true))
   .to("mock:filter");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -765,6 +766,8 @@ from("aws2-sqs://MyQueue?amazonSQSClient=#client&defaultVisibilityTimeout=5000&d
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -806,18 +809,15 @@ Note we must set the property `CamelAwsSqsDeleteFiltered` to `true` to instruct 
 
 ### Send Message
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody(constant("Camel rocks!"))
     .to("aws2-sqs://camel-1?accessKey=RAW(xxx)&secretKey=RAW(xxx)&region=eu-west-1");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -828,6 +828,8 @@ from("direct:start")
   <to uri="aws2-sqs://camel-1?accessKey=RAW(xxx)&amp;secretKey=RAW(xxx)&amp;region=eu-west-1"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -870,12 +872,7 @@ As result, you’ll get an exchange containing a `SendMessageBatchResponse` inst
 
 Use deleteMessage operation to delete a single message. You’ll need to set a receipt handle header for the message you want to delete.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -883,6 +880,8 @@ from("direct:start")
     .setHeader("CamelAwsSqsReceiptHandle", constant("123456"))
     .to("aws2-sqs://camel-1?accessKey=RAW(xxx)&secretKey=RAW(xxx)&region=eu-west-1");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -896,6 +895,8 @@ from("direct:start")
     <to uri="aws2-sqs://camel-1?accessKey=RAW(xxx)&amp;secretKey=RAW(xxx)&amp;region=eu-west-1"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -922,18 +923,15 @@ As result, you’ll get an exchange containing a `DeleteMessageResponse` instanc
 
 Use listQueues operation to list queues.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setHeader("CamelAwsSqsOperation", constant("listQueues"))
     .to("aws2-sqs://camel-1?accessKey=RAW(xxx)&secretKey=RAW(xxx)&region=eu-west-1");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -944,6 +942,8 @@ from("direct:start")
     <to uri="aws2-sqs://camel-1?accessKey=RAW(xxx)&amp;secretKey=RAW(xxx)&amp;region=eu-west-1"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -967,18 +967,15 @@ As result, you’ll get an exchange containing a `ListQueuesResponse` instance, 
 
 Use purgeQueue operation to purge queue.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setHeader("CamelAwsSqsOperation", constant("purgeQueue"))
     .to("aws2-sqs://camel-1?accessKey=RAW(xxx)&secretKey=RAW(xxx)&region=eu-west-1");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -989,6 +986,8 @@ from("direct:start")
     <to uri="aws2-sqs://camel-1?accessKey=RAW(xxx)&amp;secretKey=RAW(xxx)&amp;region=eu-west-1"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

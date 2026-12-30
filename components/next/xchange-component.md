@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
+```
 xchange://exchange?options
+```
 
 ## Usage
 
@@ -35,12 +37,14 @@ The `apiKey` and `secretKey` options set the API access keys of an endpoint, for
 
 If they are not set, the XChange module of the exchange decides. Some modules read the keys from an exchange specific properties file in your SSH directory. For Binance, for example, this would be: `~/.ssh/binance-secret.keys`
 
+```
 ##
 # This file MUST NEVER be committed to source control.
 # It is therefore added to .gitignore.
 #
-apiKey = GuRW0\*\*\*\*\*\*\*\*\*
-secretKey = nKLki\*\*\*\*\*\*\*\*\*\*\*\*
+apiKey = GuRW0*********
+secretKey = nKLki************
+```
 
 ### Services and methods
 
@@ -118,16 +122,13 @@ The following YAML route fetches a ticker and transforms the response to JSON:
 
 In this sample we find the current Bitcoin market price in USDT:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:ticker").to("xchange:binance?service=marketdata&method=ticker&currencyPair=BTC/USDT");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -135,6 +136,8 @@ from("direct:ticker").to("xchange:binance?service=marketdata&method=ticker&curre
   <to uri="xchange:binance?service=marketdata&amp;method=ticker&amp;currencyPair=BTC/USDT"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -159,7 +162,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The XChange endpoint is configured using URI syntax:
 
+```
 xchange:name
+```
 
 With the following _path_ and _query_ parameters:
 

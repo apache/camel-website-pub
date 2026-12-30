@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI Format
 
-hwcloud-obs:operation\[?options\]
+```
+hwcloud-obs:operation[?options]
+```
 
 ## Configuring Options
 
@@ -83,7 +85,9 @@ The Huawei Object Storage Service (OBS) component supports 5 options, which are 
 
 The Huawei Object Storage Service (OBS) endpoint is configured using URI syntax:
 
+```
 hwcloud-obs:operation
+```
 
 With the following _path_ and _query_ parameters:
 

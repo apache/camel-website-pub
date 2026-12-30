@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-whatsapp:phoneNumberId\[?options\]
+```
+whatsapp:phoneNumberId[?options]
+```
 
 ## Usage
 
@@ -85,14 +87,13 @@ To enable webhook mode, users need first to add a REST implementation to their a
 
 Once done, you need to prepend the webhook URI to the whatsapp URI you want to use.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 fromF("webhook:whatsapp:%s?authorizationToken=%s&webhookVerifyToken=%s&webhookSecret=%s", "<phoneNumberId>", "<AuthorizationToken>", "<webhookVerifyToken>", "<appSecret>").log("${body}")
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -123,7 +124,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The WhatsApp endpoint is configured using URI syntax:
 
+```
 whatsapp:phoneNumberId
+```
 
 With the following _path_ and _query_ parameters:
 

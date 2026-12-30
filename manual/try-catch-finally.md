@@ -26,12 +26,7 @@ A route called from the `doTry` block, such as with `direct`, still uses its own
 
 In the route below we have all of them in action:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -44,6 +39,8 @@ from("direct:start")
         .to("mock:finally")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -62,6 +59,8 @@ from("direct:start")
   </doTry>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -91,12 +90,7 @@ from("direct:start")
 
 You can use [Predicate](predicate.md)s with `doCatch` to make it runtime determine if the block should be triggered or not. In our case, we only want to trigger if the caused exception message contains the **damn** word.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -111,6 +105,8 @@ from("direct:start")
         .to("mock:finally")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -136,6 +132,8 @@ from("direct:start")
   </doTry>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -224,10 +222,7 @@ from("direct:test")
 
 And by using the `endDoTry()` we can end the block correctly, and an XML or YAML representation of the route would be as follows:
 
--   XML
-    
--   YAML
-    
+**XML**
 
 ```xml
 <route>
@@ -248,6 +243,8 @@ And by using the `endDoTry()` we can end the block correctly, and an XML or YAML
     </doTry>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

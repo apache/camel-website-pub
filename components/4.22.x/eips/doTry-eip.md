@@ -36,12 +36,7 @@ The Do Try eip supports the following options which are listed below.
 
 In the route below we have all of them in action:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -54,6 +49,8 @@ from("direct:start")
         .to("mock:finally")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -72,6 +69,8 @@ from("direct:start")
   </doTry>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -101,12 +100,7 @@ from("direct:start")
 
 You can use [Predicates](../../../manual/predicate.md) with `doCatch` to make it determine at runtime if the block should be triggered or not. In this example, we only want to trigger if the caused exception message contains the word **Damn**.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -122,6 +116,8 @@ from("direct:start")
         .to("mock:finally")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -147,6 +143,8 @@ from("direct:start")
   </doTry>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

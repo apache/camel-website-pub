@@ -6,8 +6,10 @@
 
 In a chained run `/camel-execute` continues to `/camel-validate` after the implementation and the runtime verification, with no further approval. A standalone `/camel-execute` stops after its summary, so invoke validation explicitly when you want the static gate:
 
+```
 /camel-validate <pipeline-id>
 /camel-validate
+```
 
 With an explicit pipeline ID or a handoff from Execute, validation is pipeline-scoped: it cross-references the design, the plan and the execution report under `docs/camel-kit/<pipeline-id>/`, checks their provenance with `camel-kit doc check`, and stops on a stale artifact until you choose to regenerate it, abort, or proceed with that exact revision. A bare direct invocation is always project-scoped and validates the routes found in the current project. For an existing project it also compares current per-test results with a usable baseline from `init --record-baseline`. Missing or incomplete evidence is reported as unverified.
 

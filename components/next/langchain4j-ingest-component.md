@@ -15,7 +15,9 @@ Every written segment carries two metadata entries, so retrieval can cite where 
 
 ## URI format
 
-langchain4j-ingest:pipelineName\[?options\]
+```
+langchain4j-ingest:pipelineName[?options]
+```
 
 ## Usage
 
@@ -23,15 +25,14 @@ langchain4j-ingest:pipelineName\[?options\]
 
 Point a file consumer at a folder and the files in it become a knowledge base:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:/var/data/product-docs?noop=true&recursive=true&readLock=changed&charset=UTF-8")
     .to("langchain4j-ingest:products?documentIdHeader=CamelFileName");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -60,16 +61,15 @@ The `embeddingStore` and `embeddingModel` options may be omitted when the regist
 
 Any Camel consumer can feed the endpoint; where the document id lives in the exchange is the consumer’s business, and `documentIdHeader` names it:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws2-s3://product-docs?region=eu-west-1&deleteAfterRead=false")
     .to("langchain4j-ingest:s3docs?documentIdHeader=CamelAwsS3Key"
         + "&embeddingStore=#bean:productsStore&embeddingModel=#bean:miniLm");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -97,16 +97,15 @@ After ingestion the message body is replaced with the `IngestResult`, so a reque
 
 Not everything a consumer delivers belongs in a knowledge base. `includeId` and `excludeId` take comma-separated Ant-style patterns matched against the document id — exclusion wins — and act before the body is read and before the dedup claim, so a rejected delivery costs nothing and never occupies its id. A pattern and an id must agree on a leading `/`: `docs/**` never matches `/docs/guide.md`, so ids derived from absolute paths need patterns starting with `/`. `minDocumentSize` filters documents too short to carry retrievable content, and `documentFilter` names a `Predicate` bean evaluated with the body available; both answer `filtered` and release the dedup claim like a blank document does, so a later, acceptable delivery under the same id still ingests. A duplicate id is answered `skipped` before the content filters run, and the predicate runs before the blank-document check — it must tolerate an absent body, and rejecting a blank delivery answers `filtered` rather than `empty`.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:knowledge-base?noop=true")
     .to("langchain4j-ingest:docs?documentIdHeader=CamelFileName"
         + "&includeId=**/*.md,**/*.txt&excludeId=**/draft-*&minDocumentSize=100");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -130,16 +129,15 @@ from("file:knowledge-base?noop=true")
 
 With an `idempotentRepository` configured, the producer claims each document id before writing: a redelivered record or re-listed object ingests once, and a duplicate is answered `skipped` instead of being written twice — first write wins per id. An update arriving under the same id is skipped, not replaced; streams that carry updates need a version-aware id. Only a delivery that wrote segments keeps its claim: a blank document answers `empty` and releases it, so an object created empty and populated later under the same id still ingests, and a failed write releases it so the delivery can be retried. The claim is eager — a duplicate racing an in-flight first delivery is answered `skipped` even if that delivery then fails.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:ingest-events?groupId=ingest")
     .to("langchain4j-ingest:events?documentIdHeader=CamelKafkaKey"
         + "&idempotentRepository=#bean:eventsRegister");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -163,10 +161,7 @@ Two limits of this deduplication are worth knowing. The claim is **eager**: a du
 
 A parser such as Tika copies document metadata over the message headers, so a route that parses untrusted documents must capture the id **before** the parse — a crafted document could otherwise forge its own identity. The `CamelLangChain4jIngestDocumentId` exchange property exists for exactly this and always wins over the header:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:/var/data/reports?noop=true&readLock=changed")
@@ -175,6 +170,8 @@ from("file:/var/data/reports?noop=true&readLock=changed")
     .process(new TikaTextDecode())
     .to("langchain4j-ingest:reports");
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -240,16 +237,15 @@ public class MarkdownSections implements Processor {
 }
 ```
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:/var/data/manuals?noop=true&readLock=changed&charset=UTF-8&antInclude=*.md")
     .process(new MarkdownSections())
     .to("langchain4j-ingest:manuals?documentIdHeader=CamelFileName");
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -286,15 +282,14 @@ A body that is not yet a String, such as a file or a stream, is read only one ch
 
 With `modality=media` the body is read as bytes and embedded whole, as one vector, by a multimodal embedding model. The model must list the medium (`IMAGE`, `AUDIO`, `VIDEO` or `PDF`) in its `supportedContentTypes()`; a text-only model fails the start. The vector is stored under a placeholder segment whose text is the document id, with the same identity metadata as text segments plus the MIME type under `camel_ingest_content_type`, so retrieval and citation work unchanged and a retriever on a shared store can tell a media hit from text.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:/var/data/photos?noop=true&recursive=true&readLock=changed&antInclude=**/*.jpg,**/*.png")
     .to("langchain4j-ingest:photos?modality=media&documentIdHeader=CamelFileName");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -335,7 +330,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The LangChain4j Ingest endpoint is configured using URI syntax:
 
+```
 langchain4j-ingest:pipelineName
+```
 
 With the following _path_ and _query_ parameters:
 

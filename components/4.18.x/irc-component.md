@@ -78,7 +78,9 @@ The IRC component supports 4 options, which are listed below.
 
 The IRC endpoint is configured using URI syntax:
 
+```
 irc:hostname:port
+```
 
 With the following _path_ and _query_ parameters:
 

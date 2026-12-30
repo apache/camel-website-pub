@@ -231,7 +231,9 @@ Enum values:
 
 The AWS Kinesis Firehose endpoint is configured using URI syntax:
 
+```
 aws2-kinesis-firehose:streamName
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -12,12 +12,7 @@ The instance consumer fires if a new cache instance joins or leaves the cluster.
 
 Here’s a sample:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("hazelcast-instance:foo")
@@ -30,6 +25,8 @@ from("hazelcast-instance:foo")
             .log("...removed")
             .to("mock:removed");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -48,6 +45,8 @@ from("hazelcast-instance:foo")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -82,7 +81,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Hazelcast Instance endpoint is configured using URI syntax:
 
+```
 hazelcast-instance:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-weather://<unused name>\[?options\]
+```
+weather://<unused name>[?options]
+```
 
 ## Configuring Options
 
@@ -85,7 +87,9 @@ The Weather component supports 5 options, which are listed below.
 
 The Weather endpoint is configured using URI syntax:
 
+```
 weather:name
+```
 
 With the following _path_ and _query_ parameters:
 

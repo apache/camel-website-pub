@@ -41,12 +41,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 The Camel [Simple](../languages/simple-language.md) language is great to use with the Filter EIP when routing is based on the content of the message, such as checking message headers.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -55,6 +50,8 @@ from("direct:a")
     .end()
     .to("direct:b")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -66,6 +63,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -89,18 +88,15 @@ The route above, drawn by Camel:
 
 You can use many languages as the predicate, such as [XPath](../languages/xpath-language.md):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").
         filter().xpath("/person[@name='James']").
         to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -111,6 +107,8 @@ from("direct:start").
     </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -128,12 +126,7 @@ from("direct:start").
 
 Here is another example of calling a [method on a bean](../languages/bean-language.md) to define the filter behavior:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -142,6 +135,8 @@ from("direct:start")
     .end()
     .to("mock:all");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -153,6 +148,8 @@ from("direct:start")
     <to uri="mock:all"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -187,12 +184,7 @@ public static class MyBean {
 
 To know whether an `Exchange` was filtered or not, then you can choose to specify a name of a property to store on the exchange with the result (boolean), using `statusPropertyName` as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -201,6 +193,8 @@ from("direct:start")
     .end()
     .to("mock:all");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -212,6 +206,8 @@ from("direct:start")
     <to uri="mock:all"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -241,12 +237,7 @@ For example, in the previous example then for a message that is a gold customer 
 
 Sometimes you may want to stop routing for messages that were filtered. To do this, you can use the [Stop](stop-eip.md) EIP as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -256,6 +247,8 @@ from("direct:start")
     .end()
     .to("mock:all");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -268,6 +261,8 @@ from("direct:start")
     <to uri="mock:all"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

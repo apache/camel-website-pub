@@ -18,7 +18,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-freemarker:templateName\[?options\]
+```
+freemarker:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (e.g.: `file://folder/myfile.ftl`).
 
@@ -86,7 +88,9 @@ The Freemarker component supports the following options which are listed below.
 
 The Freemarker endpoint is configured using URI syntax:
 
+```
 freemarker:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -127,7 +131,9 @@ Headers set during the FreeMarker evaluation are returned to the message and add
 
 For example, set the header value of `fruit` in the FreeMarker template:
 
+```
 ${request.setHeader('fruit', 'Apple')}
+```
 
 The header, `fruit`, is now accessible from the `message.out.headers`.
 
@@ -182,17 +188,14 @@ Such a template can still do all else that FreeMarker allows, such as calling th
 
 For example, you could use something like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("freemarker:com/acme/MyResponse.ftl");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -200,6 +203,8 @@ from("activemq:My.Queue")
   <to uri="freemarker:com/acme/MyResponse.ftl"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -214,18 +219,15 @@ To use a FreeMarker template to formulate a response for a message for InOut mes
 
 If you want to use InOnly and consume the message and send it to another destination, you could use:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("freemarker:com/acme/MyResponse.ftl")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -234,6 +236,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -248,18 +252,15 @@ from("activemq:My.Queue")
 
 And to disable the content cache, e.g., for development usage where the `.ftl` template should be hot reloaded:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("freemarker:com/acme/MyResponse.ftl?contentCache=false")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -268,6 +269,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -284,18 +287,15 @@ from("activemq:My.Queue")
 
 And a file-based resource:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("freemarker:file://myfolder/MyResponse.ftl?contentCache=false")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -304,6 +304,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -320,18 +322,15 @@ from("activemq:My.Queue")
 
 It’s possible to specify what template the component should use dynamically via a header, so for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("FreemarkerResourceUri").constant("path/to/my/template.ftl")
     .to("freemarker:dummy?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -342,6 +341,8 @@ from("direct:in")
   <to uri="freemarker:dummy?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -363,9 +364,11 @@ from("direct:in")
 
 In this sample, we want to use FreeMarker templating for an order confirmation email. The email template is laid out in FreeMarker as:
 
+```
 Dear ${headers.lastName}, ${headers.firstName}
 
 Thanks for the order of ${headers.item}.
 
 Regards Camel Riders Bookstore
 ${body}
+```

@@ -82,7 +82,9 @@ The Huawei Cloud Image Recognition component supports 2 options, which are liste
 
 The Huawei Cloud Image Recognition endpoint is configured using URI syntax:
 
+```
 hwcloud-imagerecognition:operation
+```
 
 With the following _path_ and _query_ parameters:
 

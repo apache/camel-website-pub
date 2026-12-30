@@ -72,10 +72,7 @@ camel.component.typesafe-ai.state=${body}
 camel.component.typesafe-ai.result-property=evaluation
 ```
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:route")
@@ -85,6 +82,8 @@ from("direct:route")
             .to("direct:refund-handler")
         .otherwise().to("direct:general-handler");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -139,10 +138,7 @@ camel.component.typesafe-ai.state=${body}
 camel.component.typesafe-ai.result-property=evaluation
 ```
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triage")
@@ -152,6 +148,8 @@ from("direct:triage")
             .to("direct:billing")
         .otherwise().to("direct:other");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -233,7 +231,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The TypeSafe AI endpoint is configured using URI syntax:
 
+```
 typesafe-ai:name
+```
 
 With the following _path_ and _query_ parameters:
 

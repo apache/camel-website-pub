@@ -80,7 +80,9 @@ The FTPS component supports 6 options, which are listed below.
 
 The FTPS endpoint is configured using URI syntax:
 
+```
 ftps:host:port/directoryName
+```
 
 With the following _path_ and _query_ parameters:
 

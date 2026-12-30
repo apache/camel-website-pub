@@ -31,7 +31,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-rest-openapi:\[specificationPath#\]operationId
+```
+rest-openapi:[specificationPath#]operationId
+```
 
 Where `operationId` is the ID of the operation in the OpenApi specification, and `specificationPath` is the path to the specification. If the `specificationPath` is not specified it defaults to `openapi.json`. The lookup mechanism uses Camels `ResourceHelper` to load the resource, which means that you can use CLASSPATH resources (`classpath:my-specification.json`), files (`file:/some/path.json`), the web (`http://api.example.com/openapi.json`) or reference a bean (`ref:nameOfBean`) or use a method of a bean (`bean:nameOfBean.methodName`) to get the specification resource, failing that OpenApi’s own resource loading support.
 
@@ -141,7 +143,9 @@ Enum values:
 
 The REST OpenApi endpoint is configured using URI syntax:
 
+```
 rest-openapi:specificationUri#operationId
+```
 
 With the following _path_ and _query_ parameters:
 

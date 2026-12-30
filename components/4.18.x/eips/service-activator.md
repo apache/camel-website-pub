@@ -18,15 +18,14 @@ In addition, you can use the [Bean Integration](../../../manual/bean-integration
 
 Here is a simple example of using a [Direct](../direct-component.md) endpoint to create a messaging interface to a POJO [Bean](../bean-component.md) service.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:invokeMyService")
   .to("bean:myService");
 ```
+
+**XML**
 
 ```xml
 <route>

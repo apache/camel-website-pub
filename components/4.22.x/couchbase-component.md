@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
+```
 couchbase:url
+```
 
 ## Configuring Options
 
@@ -83,7 +85,9 @@ The Couchbase component supports the following options which are listed below.
 
 The Couchbase endpoint is configured using URI syntax:
 
+```
 couchbase:protocol://hostname:port
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -241,17 +245,14 @@ By default, the consumer uses SQL++ queries. You can either provide an explicit 
 
 The simplest way to consume documents is to just use the existing endpoint options. The consumer auto-generates a SQL++ query from `bucket`, `collection`, `limit`, `skip`, `descending`, `rangeStartKey`, and `rangeEndKey`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("couchbase:http://localhost?bucket=myBucket&username=user&password=pass&limit=10&descending=true")
     .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -259,6 +260,8 @@ from("couchbase:http://localhost?bucket=myBucket&username=user&password=pass&lim
   <to uri="direct:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

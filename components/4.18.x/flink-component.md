@@ -21,8 +21,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 Currently, the Flink Component supports only Producers. One can create DataSet, DataStream jobs.
 
+```
 flink:dataset?dataset=#myDataSet&dataSetCallback=#dataSetCallback
 flink:datastream?datastream=#myDataStream&dataStreamCallback=#dataStreamCallback
+```
 
 > **Important**
 > The DataSet API has been deprecated by Apache Flink since version 1.12. It is recommended to migrate to the DataStream API with bounded streams for batch processing. See the Migration Guide section below for more details.
@@ -89,7 +91,9 @@ The Flink component supports 5 options, which are listed below.
 
 The Flink endpoint is configured using URI syntax:
 
+```
 flink:endpointType
+```
 
 With the following _path_ and _query_ parameters:
 

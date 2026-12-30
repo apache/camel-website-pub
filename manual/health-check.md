@@ -230,7 +230,9 @@ from("sftp:myserver/inbox?username=scott&password=RAW(tiger)&healthCheckMaxPollD
     .to("direct:process");
 ```
 
+```
 Consumer has been polling for 10m5s, longer than healthCheckMaxPollDuration (10m0s) route: route1 (sftp://myserver/inbox)
+```
 
 When the poll is done, the check is UP or DOWN by the result of the poll, as before. The check only reports: it does not interrupt the poll. To end a poll that hangs, configure a read timeout on the client, such as the `soTimeout` option of ftp and sftp, or the `socketTimeout` of the JDBC driver.
 
@@ -347,14 +349,13 @@ Then the [camel-component-maven-plugin](camel-component-maven-plugin.md) can be 
 
 You must also enable loading custom health check by setting:
 
--   Application Properties
-    
--   Java
-    
+**Application Properties**
 
 ```properties
 camel.main.load-health-checks = true
 ```
+
+**Java**
 
 ```java
 CamelContext context = ...

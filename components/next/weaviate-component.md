@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-weaviate:collection\[?options\]
+```
+weaviate:collection[?options]
+```
 
 Where **collection** is the name of a Weaviate collection: a set of objects, each with properties and a vector.
 
@@ -97,7 +99,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The weaviate endpoint is configured using URI syntax:
 
+```
 weaviate:collection
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -66,16 +66,15 @@ The Kamelet eip has no exchange properties.
 
 ## Using Kamelet EIP
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
     .kamelet("foo")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>

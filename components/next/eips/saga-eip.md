@@ -239,12 +239,7 @@ With the Saga EIP you can model the `direct:buy` route as a Saga composed of two
 
 **Both actions must be executed, or none of them**: an order placed without enough credits can be considered an inconsistent outcome (and a payment without an order).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:buy")
@@ -252,6 +247,8 @@ from("direct:buy")
     .to("direct:newOrder")
     .to("direct:reserveCredit");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -262,6 +259,8 @@ from("direct:buy")
     </saga>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -285,12 +284,7 @@ The Saga EIP is a block: only the steps nested in the saga take part in it. See 
 
 Both services called by the `direct:buy` route can **participate in the Saga** and declare their compensating actions.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:newOrder")
@@ -301,6 +295,8 @@ from("direct:newOrder")
     .bean("orderManagerService", "newOrder")
     .log("Order ${body} created");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -314,6 +310,8 @@ from("direct:newOrder")
     </saga>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -343,12 +341,7 @@ Each exchange always contains a `Exchange.SAGA_LONG_RUNNING_ACTION` header that 
 
 The compensating action of `direct:newOrder` is `direct:cancelOrder`, and it’s shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:cancelOrder")
@@ -356,6 +349,8 @@ from("direct:cancelOrder")
   .bean("orderManagerService", "cancelOrder")
   .log("Order ${body} cancelled");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -367,6 +362,8 @@ from("direct:cancelOrder")
     <log message="Order ${body} cancelled"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -399,12 +396,7 @@ If compensation cannot be done after all retries, a manual intervention process 
 
 The credit service may be implemented almost in the same way as the order service.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // action
@@ -422,6 +414,8 @@ from("direct:refundCredit")
   .bean("creditService", "refundCredit")
   .log("Credit for action ${body} refunded");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -444,6 +438,8 @@ from("direct:refundCredit")
     <log message="Credit for action ${body} refunded"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -503,12 +499,7 @@ A saga block that joins the saga of the exchange (`REQUIRED`, `MANDATORY` or `SU
 
 In the Java DSL, `end()` ends the saga block. Without `end()`, the saga covers all the steps after it in the route. An `end()` that ends an EIP nested in the saga (such as a `filter` or a `choice`) does not end the saga. In the YAML DSL, a `saga` without `steps` likewise takes the steps written after it.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
@@ -518,6 +509,8 @@ from("direct:order")
   .end()
   .to("direct:notify"); // not part of the saga
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -530,6 +523,8 @@ from("direct:order")
     <to uri="direct:notify"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -565,12 +560,7 @@ For example, in the order service above, we may need to know when the order is c
 
 This can be done easily with a modified version of the `direct:newOrder` endpoint:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 The compensation route is the same as in the previous example above
 
@@ -593,6 +583,8 @@ from("direct:completeOrder")
   .to("jms:prepareOrder")
   .log("Order ${body} sent for preparation");
 ```
+
+**XML**
 
 The compensation route is the same as in the previous example above
 
@@ -618,6 +610,8 @@ The compensation route is the same as in the previous example above
     <log message="Order ${body} sent for preparation"/>
 </route>
 ```
+
+**YAML**
 
 The compensation route is the same as in the previous example above
 
@@ -670,12 +664,7 @@ The example shown so far uses the `Exchange.SAGA_LONG_RUNNING_ACTION` as identif
 
 An alternative approach is to use Saga options to "register" custom identifiers. For example, the credit service may be refactored as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 Notice the listing below is not using the `Exchange.SAGA_LONG_RUNNING_ACTION` header at all.
 
@@ -700,6 +689,8 @@ from("direct:creditRefund")
   .bean("creditService", "refundCredit")
   .log("Credit for Custom Id ${body} refunded");
 ```
+
+**XML**
 
 Notice the listing below is not using the `Long-Running-Action` header at all.
 
@@ -730,6 +721,8 @@ Notice the listing below is not using the `Long-Running-Action` header at all.
     <log message="Credit for Custom Id ${body} refunded"/>
 </route>
 ```
+
+**YAML**
 
 Notice the listing below is not using the `Long-Running-Action` header at all.
 
@@ -791,12 +784,7 @@ When the timeout expires, the Saga EIP will decide to **cancel the Saga** (and c
 
 Timeouts can be set on Saga participants as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:newOrder")
@@ -809,6 +797,8 @@ from("direct:newOrder")
     .log("Order ${body} created");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:newOrder"/>
@@ -817,6 +807,8 @@ from("direct:newOrder")
     </saga>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -837,12 +829,7 @@ All participants, e.g., credit service, order service, can set their own timeout
 
 A timeout can also be specified at Saga level as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:buy")
@@ -850,6 +837,8 @@ from("direct:buy")
     .to("direct:newOrder")
     .to("direct:reserveCredit");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -860,6 +849,8 @@ from("direct:buy")
     </saga>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -897,12 +888,7 @@ When a Saga cannot be all executed in a synchronous way, but it requires e.g. co
 
 This is often the case for Sagas that have long execution times (hours, days). In these cases, the `MANUAL` completion mode should be used.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:mysaga")
@@ -927,6 +913,8 @@ from("seda:operationCompleted") // an asynchronous callback
 // You can put here the direct:finalize endpoint to execute final actions
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:mysaga"/>
@@ -947,6 +935,8 @@ from("seda:operationCompleted") // an asynchronous callback
     </saga>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -19,12 +19,14 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-stream:in\[?options\]
-stream:out\[?options\]
-stream:err\[?options\]
-stream:header\[?options\]
+```
+stream:in[?options]
+stream:out[?options]
+stream:err[?options]
+stream:header[?options]
 stream:file?fileName=/foo/bar.txt
 stream:http?httpUrl=http:myserver:8080/data
+```
 
 If the `stream:header` URI is specified, the `stream` header is used to find the stream to write to. This option is available only for stream producers (that is, it cannot appear in `from()`).
 
@@ -88,7 +90,9 @@ The Stream component supports 3 options, which are listed below.
 
 The Stream endpoint is configured using URI syntax:
 
+```
 stream:kind
+```
 
 With the following _path_ and _query_ parameters:
 

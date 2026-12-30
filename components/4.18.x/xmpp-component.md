@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-xmpp://\[login@\]hostname\[:port\]\[/participant\]\[?Options\]
+```
+xmpp://[login@]hostname[:port][/participant][?Options]
+```
 
 The component supports both room based and private person-person conversations.  
 The component supports both producer and consumer (you can get messages from XMPP or send messages to XMPP). Consumer mode supports rooms starting.
@@ -84,7 +86,9 @@ The XMPP component supports 3 options, which are listed below.
 
 The XMPP endpoint is configured using URI syntax:
 
+```
 xmpp:host:port/participant
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -159,11 +163,15 @@ Camel sets the message IN headers as properties on the XMPP message. You can con
 
 User `superman` to join room `krypton` at `jabber` server with password, `secret`:
 
+```
 xmpp://superman@jabber.org/?room=krypton@conference.jabber.org&password=secret
+```
 
 User `superman` to send messages to `joker`:
 
+```
 xmpp://superman@jabber.org/joker@jabber.org?password=secret
+```
 
 Routing example in Java:
 

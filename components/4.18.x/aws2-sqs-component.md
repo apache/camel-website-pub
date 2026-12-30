@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-sqs://queueNameOrArn\[?options\]
+```
+aws2-sqs://queueNameOrArn[?options]
+```
 
 The queue will be created if they don’t already exist.
 
@@ -310,7 +312,9 @@ Enum values:
 
 The AWS Simple Queue Service (SQS) endpoint is configured using URI syntax:
 
+```
 aws2-sqs:queueNameOrArn
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -67,7 +67,9 @@ The Kubernetes HPA component supports 4 options, which are listed below.
 
 The Kubernetes HPA endpoint is configured using URI syntax:
 
+```
 kubernetes-hpa:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

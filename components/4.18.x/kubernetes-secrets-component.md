@@ -66,7 +66,9 @@ The Kubernetes Secrets component supports 3 options, which are listed below.
 
 The Kubernetes Secrets endpoint is configured using URI syntax:
 
+```
 kubernetes-secrets:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

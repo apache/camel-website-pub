@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
+```
 jcr://user:password@repository/path/to/node
+```
 
 The `repository` element of the URI is used to look up the JCR `Repository` object in the Camel context registry.
 
@@ -85,7 +87,9 @@ The JCR component supports 3 options, which are listed below.
 
 The JCR endpoint is configured using URI syntax:
 
+```
 jcr:host/base
+```
 
 With the following _path_ and _query_ parameters:
 

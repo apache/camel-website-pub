@@ -46,17 +46,14 @@ You can also use the `autoStartup` option to configure if a given route should b
 
 You disable auto startup on a route as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:special").autoStartup(false)
   .to("file://backup");
 ```
+
+**XML**
 
 ```xml
 <route autoStartup="false">
@@ -64,6 +61,8 @@ from("activemq:queue:special").autoStartup(false)
    <to uri="file://backup"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -77,17 +76,14 @@ from("activemq:queue:special").autoStartup(false)
 
 And to explicit state it should be started:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:special").autoStartup(true)
   .to("file://backup");
 ```
+
+**XML**
 
 ```xml
 <route autoStartup="true">
@@ -95,6 +91,8 @@ from("activemq:queue:special").autoStartup(true)
    <to uri="file://backup"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -159,12 +157,7 @@ Let’s try a couple of examples.
 
 ### Startup ordering example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:foo").startupOrder(1)
@@ -173,6 +166,8 @@ from("seda:foo").startupOrder(1)
 from("direct:start").startupOrder(2)
     .to("seda:foo");
 ```
+
+**XML**
 
 ```xml
 <route startupOrder="1">
@@ -185,6 +180,8 @@ from("direct:start").startupOrder(2)
     <to uri="seda:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -209,12 +206,7 @@ In this example, we have two routes in which we have started that the direct:sta
 
 You can also mix and match routes with and without `startupOrder` defined. The first two routes below have start order defined, and the last route has not.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:foo").startupOrder(1)
@@ -226,6 +218,8 @@ from("direct:start").startupOrder(2)
 from("direct:bar")
     .to("seda:bar");
 ```
+
+**XML**
 
 ```xml
 <route startupOrder="1">
@@ -243,6 +237,8 @@ from("direct:bar")
     <to uri="seda:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -275,12 +271,7 @@ So you can use this to your advantage to only assign a `startupOrder` on the rou
 
 You can use a high number in `startupOrder` to have a specific route startup last as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // use auto assigned startup ordering
@@ -295,6 +286,8 @@ from("direct:bar").startupOrder(12345).to("seda:bar");
 // use auto assigned startup ordering
 from("seda:bar").to("mock:other");
 ```
+
+**XML**
 
 ```xml
     <route>
@@ -317,6 +310,8 @@ from("seda:bar").to("mock:other");
         <to uri="mock:other"/>
     </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

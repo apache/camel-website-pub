@@ -18,7 +18,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-mustache:templateName\[?options\]
+```
+mustache:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (e.g.: `file://folder/myfile.mustache`).
 
@@ -85,7 +87,9 @@ The Mustache component supports the following options which are listed below.
 
 The Mustache endpoint is configured using URI syntax:
 
+```
 mustache:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -145,17 +149,14 @@ Camel provides two headers by which you can define a different resource location
 
 For example, you could use something like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("mustache:com/acme/MyResponse.mustache");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -163,6 +164,8 @@ from("activemq:My.Queue")
   <to uri="mustache:com/acme/MyResponse.mustache"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -177,18 +180,15 @@ To use a Mustache template to formulate a response for a message for InOut messa
 
 If you want to use InOnly and consume the message and send it to another destination, you could use:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("mustache:com/acme/MyResponse.mustache")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -197,6 +197,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -211,18 +213,15 @@ from("activemq:My.Queue")
 
 It’s possible to specify what template the component should use dynamically via a header, so for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("CamelMustacheResourceUri").constant("path/to/my/template.mustache")
     .to("mustache:dummy?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -233,6 +232,8 @@ from("direct:in")
   <to uri="mustache:dummy?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -254,9 +255,11 @@ from("direct:in")
 
 In this sample, we want to use Mustache templating for an order confirmation email. The email template is laid out in Mustache as:
 
+```
 Dear {{headers.lastName}}, {{headers.firstName}}
 
 Thanks for the order of {{headers.item}}.
 
 Regards Camel Riders Bookstore
 {{body}}
+```

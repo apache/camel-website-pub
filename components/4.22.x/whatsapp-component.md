@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-whatsapp:type\[?options\]
+```
+whatsapp:type[?options]
+```
 
 ## Configuring Options
 
@@ -88,7 +90,9 @@ The WhatsApp component supports the following options which are listed below.
 
 The WhatsApp endpoint is configured using URI syntax:
 
+```
 whatsapp:phoneNumberId
+```
 
 With the following _path_ and _query_ parameters:
 

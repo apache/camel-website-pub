@@ -90,7 +90,9 @@ The Cron component supports the following options which are listed below.
 
 The Cron endpoint is configured using URI syntax:
 
+```
 cron:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -129,18 +131,15 @@ Enum values:
 
 The component can be used to trigger events at specified times, as in the following example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("cron:tab?schedule=0/1+*+*+*+*+?")
 .setBody().constant("event")
 .log("${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -151,6 +150,8 @@ from("cron:tab?schedule=0/1+*+*+*+*+?")
     <to uri="log:info"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

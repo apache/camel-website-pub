@@ -52,12 +52,7 @@ For example with Maven, in the `dependencies` section of your `pom.xml`:
 
 ## Usage
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 import static org.apache.camel.language.jactl.JactlLanguage.jactl;
@@ -72,6 +67,8 @@ public class MyRouteBuilder extends RouteBuilder {
 }
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:orders"/>
@@ -81,6 +78,8 @@ public class MyRouteBuilder extends RouteBuilder {
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

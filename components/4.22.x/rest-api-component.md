@@ -66,7 +66,9 @@ The REST API component supports the following options which are listed below.
 
 The REST API endpoint is configured using URI syntax:
 
+```
 rest-api:path
+```
 
 With the following _path_ and _query_ parameters:
 

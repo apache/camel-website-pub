@@ -8,7 +8,9 @@ The Spring Event component provides access to the Spring `ApplicationEvent` obje
 
 ## URI format
 
-spring-event://default\[?options\]
+```
+spring-event://default[?options]
+```
 
 > **Note**
 > At the moment, there are no options for this component. That may change in future releases, so please check back.
@@ -52,7 +54,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Spring Event endpoint is configured using URI syntax:
 
+```
 spring-event:name
+```
 
 With the following _path_ and _query_ parameters:
 

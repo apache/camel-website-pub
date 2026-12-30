@@ -82,18 +82,15 @@ You can call a method that changes the body, such as a setter: `${body.setStatus
 
 Do not use such an expression with [Set Body](../eips/setBody-eip.md) or [Transform](../eips/transform-eip.md). They use the result of the expression as the new body, so the body becomes `null`. Use the [Script](../eips/script-eip.md) EIP instead. It evaluates the expression and keeps the body:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .script().simple("${body.setStatus('done')}")
     .to("direct:next");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -104,6 +101,8 @@ from("direct:start")
     <to uri="direct:next"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

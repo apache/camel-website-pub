@@ -66,7 +66,9 @@ The Kubernetes Cronjob component supports 3 options, which are listed below.
 
 The Kubernetes Cronjob endpoint is configured using URI syntax:
 
+```
 kubernetes-cronjob:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

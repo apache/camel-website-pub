@@ -18,7 +18,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 ## URI format
 
-consul://domain?\[options\]
+```
+consul://domain?[options]
+```
 
 ## Configuring Options
 
@@ -140,7 +142,9 @@ Enum values:
 
 The Consul endpoint is configured using URI syntax:
 
+```
 consul:apiEndpoint
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -343,7 +347,9 @@ from("direct:registerFooService")
 
 It is also possible to set a default action on the consul endpoint and do without the header:
 
+```
 consul:agent?action=REGISTER
+```
 
 ## Registering Camel Routes with Consul
 

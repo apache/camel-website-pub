@@ -187,7 +187,9 @@ Enum values:
 
 The Azure Storage Data Lake Service endpoint is configured using URI syntax:
 
+```
 azure-storage-datalake:accountName/fileSystemName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -584,17 +586,14 @@ The default is `CLIENT_SECRET`.
 
 For example, to download content from file `test.txt` located on the `filesystem` in `camelTesting` storage account, use the following snippet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-datalake:camelTesting/filesystem?fileName=test.txt&accountKey=key")
     .to("file://fileDirectory");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -602,6 +601,8 @@ from("azure-storage-datalake:camelTesting/filesystem?fileName=test.txt&accountKe
     <to uri="file://fileDirectory"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -676,17 +677,14 @@ Refer to the examples section below for more details on how to use these operati
 
 To consume a file from the storage datalake into a file using the file component, this can be done like this:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-datalake:cameltesting/filesystem?fileName=test.txt&accountKey=yourAccountKey")
     .to("file:/filelocation");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -694,6 +692,8 @@ from("azure-storage-datalake:cameltesting/filesystem?fileName=test.txt&accountKe
   <to uri="file:/filelocation"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -709,17 +709,14 @@ from("azure-storage-datalake:cameltesting/filesystem?fileName=test.txt&accountKe
 
 You can also directly write to a file without using the file component. For this, you will need to specify the path in `fileDir` option, to save it to your machine.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-datalake:cameltesting/filesystem?fileName=test.txt&accountKey=yourAccountKey&fileDir=/test/directory")
     .to("mock:results");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -727,6 +724,8 @@ from("azure-storage-datalake:cameltesting/filesystem?fileName=test.txt&accountKe
   <to uri="mock:results"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -743,17 +742,14 @@ from("azure-storage-datalake:cameltesting/filesystem?fileName=test.txt&accountKe
 
 This component also supports batch consumer. So, you can consume multiple files from a file system by specifying the path from where you want to consume the files.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-datalake:cameltesting/filesystem?accountKey=yourAccountKey&fileDir=/test/directory&path=abc/test")
     .to("mock:results");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -761,6 +757,8 @@ from("azure-storage-datalake:cameltesting/filesystem?accountKey=yourAccountKey&f
   <to uri="mock:results"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -795,12 +793,7 @@ from("direct:start")
 -   `createFileSystem`
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -808,6 +801,8 @@ from("direct:start")
     .to("azure-storage-datalake:cameltesting?operation=createFileSystem&serviceClient=#serviceClient")
     .to("mock:results");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -819,6 +814,8 @@ from("direct:start")
   <to uri="mock:results"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -840,12 +837,7 @@ from("direct:start")
 -   `deleteFileSystem`
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -853,6 +845,8 @@ from("direct:start")
     .to("azure-storage-datalake:cameltesting?operation=deleteFileSystem&serviceClient=#serviceClient")
     .to("mock:results");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -864,6 +858,8 @@ from("direct:start")
   <to uri="mock:results"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -930,18 +926,15 @@ from("direct:start")
 -   `deleteFile`
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("azure-storage-datalake:cameltesting/filesystem?operation=deleteFile&fileName=test.txt&serviceClient=#serviceClient")
     .to("mock:results");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -950,6 +943,8 @@ from("direct:start")
     <to uri="mock:results"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -969,18 +964,15 @@ from("direct:start")
 -   `downloadToFile`
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("azure-storage-datalake:cameltesting/filesystem?operation=downloadToFile&fileName=test.txt&fileDir=/test/mydir&serviceClient=#serviceClient")
     .to("mock:results");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -989,6 +981,8 @@ from("direct:start")
     <to uri="mock:results"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1040,12 +1034,7 @@ from("direct:start")
 -   `flushToFile`
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -1053,6 +1042,8 @@ from("direct:start")
     .to("azure-storage-datalake:cameltesting/filesystem?operation=flushToFile&fileName=test.txt&serviceClient=#serviceClient")
     .to("mock:results");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1064,6 +1055,8 @@ from("direct:start")
   <to uri="mock:results"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1119,12 +1112,7 @@ from("direct:start")
 -   `uploadFromFile`
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -1132,6 +1120,8 @@ from("direct:start")
     .to("azure-storage-datalake:cameltesting/filesystem?operation=uploadFromFile&fileName=test.txt&serviceClient=#serviceClient")
     .to("mock:results");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1143,6 +1133,8 @@ from("direct:start")
   <to uri="mock:results"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1165,12 +1157,7 @@ from("direct:start")
 -   `createFile`
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -1178,6 +1165,8 @@ from("direct:start")
     .to("azure-storage-datalake:cameltesting/filesystem?operation=createFile&fileName=test.txt&serviceClient=#serviceClient")
     .to("mock:results");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1189,6 +1178,8 @@ from("direct:start")
   <to uri="mock:results"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1211,12 +1202,7 @@ from("direct:start")
 -   `deleteDirectory`
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -1224,6 +1210,8 @@ from("direct:start")
     .to("azure-storage-datalake:cameltesting/filesystem?operation=deleteDirectory&serviceClient=#serviceClient")
     .to("mock:results");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1235,6 +1223,8 @@ from("direct:start")
   <to uri="mock:results"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -23,8 +23,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 Since the URI scheme for a printer has not been standardized (the nearest thing to a standard being the IETF print standard), and therefore not uniformly applied by vendors, we have chosen **"lpr"** as the scheme.
 
-lpr://localhost/default\[?options\]
-lpr://remotehost:port/path/to/printer\[?options\]
+```
+lpr://localhost/default[?options]
+lpr://remotehost:port/path/to/printer[?options]
+```
 
 ## Configuring Options
 
@@ -85,7 +87,9 @@ The Printer component supports the following options which are listed below.
 
 The Printer endpoint is configured using URI syntax:
 
+```
 lpr:hostname:port/printername
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -179,17 +183,14 @@ Usage samples.
 
 Printing text-based payloads on a Default printer using letter stationary and one-sided mode
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inputdir/?delete=true")
     .to("lpr://localhost/default?copies=2&flavor=DocFlavor.INPUT_STREAM&mimeType=AUTOSENSE&mediaSize=NA_LETTER&sides=one-sided");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -197,6 +198,8 @@ from("file://inputdir/?delete=true")
   <to uri="lpr://localhost/default?copies=2&amp;flavor=DocFlavor.INPUT_STREAM&amp;mimeType=AUTOSENSE&amp;mediaSize=NA_LETTER&amp;sides=one-sided"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -219,17 +222,14 @@ from("file://inputdir/?delete=true")
 
 Printing GIF-based payloads on a remote printer using A4 stationary and one-sided mode
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inputdir/?delete=true")
     .to("lpr://remotehost/sales/salesprinter?copies=2&sides=one-sided&mimeType=GIF&mediaSize=ISO_A4&flavor=DocFlavor.INPUT_STREAM");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -237,6 +237,8 @@ from("file://inputdir/?delete=true")
   <to uri="lpr://remotehost/sales/salesprinter?copies=2&amp;sides=one-sided&amp;mimeType=GIF&amp;mediaSize=ISO_A4&amp;flavor=DocFlavor.INPUT_STREAM"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -259,17 +261,14 @@ from("file://inputdir/?delete=true")
 
 Printing JPEG-based payloads on a remote printer using Japanese Postcard stationary and one-sided mode
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inputdir/?delete=true")
     .to("lpr://remotehost/sales/salesprinter?copies=2&sides=one-sided&mimeType=JPEG&mediaSize=JAPANESE_POSTCARD&flavor=DocFlavor.INPUT_STREAM");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -277,6 +276,8 @@ from("file://inputdir/?delete=true")
   <to uri="lpr://remotehost/sales/salesprinter?copies=2&amp;sides=one-sided&amp;mimeType=JPEG&amp;mediaSize=JAPANESE_POSTCARD&amp;flavor=DocFlavor.INPUT_STREAM"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

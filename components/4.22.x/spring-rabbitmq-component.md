@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-spring-rabbitmq:exchangeName?\[options\]
+```
+spring-rabbitmq:exchangeName?[options]
+```
 
 The exchange name determines the exchange to which the produced messages will be sent to. In the case of consumers, the exchange name determines the exchange the queue will be bound to.
 
@@ -144,7 +146,9 @@ Enum values:
 
 The Spring RabbitMQ endpoint is configured using URI syntax:
 
+```
 spring-rabbitmq:exchangeName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -348,17 +352,14 @@ To connect to RabbitMQ, you need to set up a `ConnectionFactory` (same as with J
 
 The `ConnectionFactory` is auto-detected by default, so you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:cheese")
     .to("spring-rabbitmq:foo?routingKey=cheese");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -368,6 +369,8 @@ from("direct:cheese")
   </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -384,20 +387,19 @@ from("direct:cheese")
 
 To use default exchange name (which would be an empty exchange name in RabbitMQ) then you should use `default` as name in the endpoint uri, such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 to("spring-rabbitmq:default?routingKey=foo")
 ```
 
+**XML**
+
 ```xml
 <to uri="spring-rabbitmq:default?routingKey=foo"/>
 ```
+
+**YAML**
 
 ```yaml
 - to:
@@ -494,18 +496,15 @@ You can specify using the following headers:
 
 For example, the following route shows how you can compute a destination at run time and use it to override the exchange appearing in the endpoint URL:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox")
     .to("bean:computeDestination")
     .to("spring-rabbitmq:dummy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -514,6 +513,8 @@ from("file://inbox")
   <to uri="spring-rabbitmq:dummy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -549,17 +550,14 @@ If you need to send messages to a lot of different exchanges, it makes sense to 
 
 For example, suppose you need to send messages to exchanges with order types, then using toD could, for example, be done as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
   .toD("spring-rabbit:order-${header.orderType}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -567,6 +565,8 @@ from("direct:order")
   <toD uri="spring-rabbit:order-${header.orderType}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

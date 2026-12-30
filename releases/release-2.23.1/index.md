@@ -87,9 +87,11 @@ Replace the `COMPONENT` with the artifact outlined in the [component documentati
 
 Release is tagged with `camel-2.23.1` in the Git, to fetch it use:
 
+```
 git clone https://github.com/apache/camel.git
 cd camel
 git checkout camel-2.23.1
+```
 
 ## Resolved issues
 

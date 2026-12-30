@@ -23,7 +23,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jetty:http://hostname\[:port\]\[/resourceUri\]\[?options\]
+```
+jetty:http://hostname[:port][/resourceUri][?options]
+```
 
 ## Configuring Options
 
@@ -121,7 +123,9 @@ The Jetty component supports the following options which are listed below.
 
 The Jetty endpoint is configured using URI syntax:
 
+```
 jetty:httpUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -208,17 +212,14 @@ Jetty consumers can validate incoming `Authorization: Bearer` tokens by setting 
 > **Note**
 > If `oauthProfile` is set but no `OAuthTokenValidationFactory` is available, the route fails to start. Add `camel-oauth` for the default provider or include a runtime-specific provider from the platform integration.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jetty:http://0.0.0.0:8080/secure?oauthProfile=myprofile")
     .to("direct:businessLogic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -226,6 +227,8 @@ from("jetty:http://0.0.0.0:8080/secure?oauthProfile=myprofile")
   <to uri="direct:businessLogic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -275,16 +278,13 @@ In this sample we define a route that exposes an HTTP service at `http://localho
 
 By default, Jetty will only match on exact uri’s. But you can instruct Jetty to match prefixes. For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jetty://0.0.0.0:8123/foo").to("mock:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -292,6 +292,8 @@ from("jetty://0.0.0.0:8123/foo").to("mock:foo");
   <to uri="mock:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -306,16 +308,13 @@ In the route above Jetty will only match if the uri is an exact match, so it wil
 
 So if you want to enable wildcard matching you need to set `matchOnUriPrefix=true` as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jetty://0.0.0.0:8123/foo?matchOnUriPrefix=true").to("mock:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -323,6 +322,8 @@ from("jetty://0.0.0.0:8123/foo?matchOnUriPrefix=true").to("mock:foo");
   <to uri="mock:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -339,16 +340,13 @@ So now Jetty matches any endpoints with starts with `foo`.
 
 To match **any** endpoint you can remove the prefix so it will match anything from the root:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jetty://0.0.0.0:8123?matchOnUriPrefix=true").to("mock:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -356,6 +354,8 @@ from("jetty://0.0.0.0:8123?matchOnUriPrefix=true").to("mock:foo");
   <to uri="mock:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -380,17 +380,14 @@ So if a client sends the HTTP request, `http://serverUri?one=hello`, the Jetty c
 
 The session support option, `sessionSupport`, can be used to enable a `HttpSession` object and access the session object while processing the exchange. For example, the following route enables sessions:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jetty:http://0.0.0.0/myapp/myservice/?sessionSupport=true")
     .process("myCode");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -398,6 +395,8 @@ from("jetty:http://0.0.0.0/myapp/myservice/?sessionSupport=true")
     <process ref="myCode"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -477,20 +476,19 @@ Configuring Jetty Directly
 
 Jetty provides SSL support out of the box. To enable Jetty to run in SSL mode, format the URI with the `\https://` prefix---for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jetty:https://0.0.0.0/myapp/myservice/");
 ```
 
+**XML**
+
 ```xml
 <from uri="jetty:https://0.0.0.0/myapp/myservice/"/>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -633,17 +631,14 @@ _XML-only: Spring bean definition for custom HttpBinding_
 
 And then we can reference this binding when we define the route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jetty:http://0.0.0.0:8080/myapp/myservice?httpBinding=#mybinding")
     .to("bean:doSomething");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -651,6 +646,8 @@ from("jetty:http://0.0.0.0:8080/myapp/myservice?httpBinding=#mybinding")
   <to uri="bean:doSomething"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -722,16 +719,13 @@ _XML-only: Spring bean definitions for Jetty constraint-based security handler_
 
 You can then define the endpoint as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jetty:http://0.0.0.0:9080/myservice?handlers=securityHandler");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -739,6 +733,8 @@ from("jetty:http://0.0.0.0:9080/myservice?handlers=securityHandler");
     <!-- ... -->
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -764,20 +760,19 @@ The camel-jetty component supports multipart form post out of the box. The submi
 
 The camel-jetty component supports the enabling of Jetty’s JMX capabilities at the component and endpoint level with the endpoint configuration taking priority. Note that JMX must be enabled within the Camel context to enable JMX support in this component as the component provides Jetty with a reference to the MBeanServer registered with the Camel context. Because the camel-jetty component caches and reuses Jetty resources for a given protocol/host/port pairing, this configuration option will only be evaluated during the creation of the first endpoint to use a protocol/host/port pairing. For example, given two routes created from the following XML fragments, JMX support would remain enabled for all endpoints listening on `[https://0.0.0.0](https://0.0.0.0)`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jetty:https://0.0.0.0/myapp/myservice1/?enableJmx=true");
 ```
 
+**XML**
+
 ```xml
 <from uri="jetty:https://0.0.0.0/myapp/myservice1/?enableJmx=true"/>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -786,20 +781,19 @@ from("jetty:https://0.0.0.0/myapp/myservice1/?enableJmx=true");
       enableJmx: true
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jetty:https://0.0.0.0/myapp/myservice2/?enableJmx=false");
 ```
 
+**XML**
+
 ```xml
 <from uri="jetty:https://0.0.0.0/myapp/myservice2/?enableJmx=false"/>
 ```
+
+**YAML**
 
 ```yaml
 - from:

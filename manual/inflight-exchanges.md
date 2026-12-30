@@ -23,14 +23,13 @@ An exchange counts in each route it is in: an exchange that a route sends to ano
 
 The `browse` and `oldest` methods need browsing to be turned on, because the repository then keeps a reference to each exchange, at a small cost for every exchange. When it is off, they return an empty list or `null`, and only the counts are available.
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 ```java
 context.getInflightRepository().setInflightBrowseEnabled(true);
 ```
+
+**Application Properties**
 
 ```properties
 camel.main.inflightRepositoryBrowseEnabled = true

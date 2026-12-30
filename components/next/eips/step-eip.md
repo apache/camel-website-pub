@@ -62,12 +62,7 @@ The exchange properties are set on the `Exchange` by the EIP, unless otherwise s
 
 ## Using Step EIP
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 In Java, you use `step` to group together sub nodes as shown:
 
@@ -82,6 +77,8 @@ from("activemq:SomeQueue")
 
 As you can see this groups together `.bean("foo")` and `.to("activemq:OutputQueue")` into a logical unit with the name foo.
 
+**XML**
+
 In XML, you use the `<step>` tag:
 
 ```xml
@@ -94,6 +91,8 @@ In XML, you use the `<step>` tag:
   <to uri="direct:bar"/>
 </route>
 ```
+
+**YAML**
 
 In YAML, you use the `step:` node, **not** `steps:`.
 
@@ -119,12 +118,7 @@ The route above, drawn by Camel:
 
 You can have multiple steps:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:SomeQueue")
@@ -137,6 +131,8 @@ from("activemq:SomeQueue")
       .to("log:Something")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -151,6 +147,8 @@ from("activemq:SomeQueue")
   </step>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

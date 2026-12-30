@@ -22,7 +22,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-fop://outputFormat?\[options\]
+```
+fop://outputFormat?[options]
+```
 
 ## Usage
 
@@ -105,7 +107,9 @@ The FOP component supports 2 options, which are listed below.
 
 The FOP endpoint is configured using URI syntax:
 
+```
 fop:outputType
+```
 
 With the following _path_ and _query_ parameters:
 

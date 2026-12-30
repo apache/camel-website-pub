@@ -67,7 +67,9 @@ The OpenShift Deployment Configs component supports 4 options, which are listed 
 
 The OpenShift Deployment Configs endpoint is configured using URI syntax:
 
+```
 openshift-deploymentconfigs:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

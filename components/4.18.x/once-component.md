@@ -12,7 +12,9 @@ You can find more features when using the [Timer](timer-component.md) component,
 
 ## URI format
 
-once:name\[?options\]
+```
+once:name[?options]
+```
 
 Where `name` is a logical name.
 
@@ -77,7 +79,9 @@ The Once component supports 4 options, which are listed below.
 
 The Once endpoint is configured using URI syntax:
 
+```
 once:name
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -25,17 +25,14 @@ context.getRegistry().bind("safeAgent", safeAgent);
 
 Use the agent with guardrails:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:agent-with-guardrails")
     .to("langchain4j-agent:safe?agent=#safeAgent")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -43,6 +40,8 @@ from("direct:agent-with-guardrails")
   <to uri="langchain4j-agent:safe?agent=#safeAgent"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -106,17 +105,14 @@ Agent secureAgent = new AgentWithoutMemory(configuration);
 context.getRegistry().bind("secureAgent", secureAgent);
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:secure-chat")
     .to("langchain4j-agent:chat?agent=#secureAgent");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -124,6 +120,8 @@ from("direct:secure-chat")
   <to uri="langchain4j-agent:chat?agent=#secureAgent"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

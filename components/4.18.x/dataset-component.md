@@ -12,7 +12,9 @@ Camel will use the [throughput logger](log-component.md) when sending the datase
 
 ## URI format
 
-dataset:name\[?options\]
+```
+dataset:name[?options]
+```
 
 Where **name** is used to find the [DataSet instance](https://www.javadoc.io/doc/org.apache.camel/camel-dataset/current/org/apache/camel/component/dataset/DataSet.html) in the Registry
 
@@ -80,7 +82,9 @@ The Dataset component supports 5 options, which are listed below.
 
 The Dataset endpoint is configured using URI syntax:
 
+```
 dataset:name
+```
 
 With the following _path_ and _query_ parameters:
 

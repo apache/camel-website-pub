@@ -197,7 +197,9 @@ Enum values:
 
 The Azure CosmosDB endpoint is configured using URI syntax:
 
+```
 azure-cosmosdb:databaseName/containerName
+```
 
 With the following _path_ and _query_ parameters:
 

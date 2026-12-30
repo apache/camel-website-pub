@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI Format
 
-hwcloud-dms:operation\[?options\]
+```
+hwcloud-dms:operation[?options]
+```
 
 ## Configuring Options
 
@@ -80,7 +82,9 @@ The Huawei Distributed Message Service (DMS) component supports the following op
 
 The Huawei Distributed Message Service (DMS) endpoint is configured using URI syntax:
 
+```
 hwcloud-dms:operation
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -201,18 +205,15 @@ from("direct:triggerRoute")
  .to("hwcloud-dms:createInstance?region=cn-north-4&accessKey=********&secretKey=********&projectId=*******")
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
  .setBody("{\"name\":\"new-instance\",\"description\":\"description\"}") // add remaining options
  .to("hwcloud-dms:createInstance?region=cn-north-4&accessKey=********&secretKey=********&projectId=*******")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -223,6 +224,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-dms:createInstance?region=cn-north-4&amp;accessKey=********&amp;secretKey=********&amp;projectId=*******"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -252,18 +255,15 @@ from("direct:triggerRoute")
  .to("hwcloud-dms:updateInstance?instanceId=******&region=cn-north-4&accessKey=********&secretKey=********&projectId=*******")
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
  .setBody("{\"name\":\"new-instance\",\"description\":\"description\"}") // add remaining options
  .to("hwcloud-dms:updateInstance?instanceId=******&region=cn-north-4&accessKey=********&secretKey=********&projectId=*******")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -274,6 +274,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-dms:updateInstance?instanceId=******&amp;region=cn-north-4&amp;accessKey=********&amp;secretKey=********&amp;projectId=*******"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -305,17 +307,14 @@ Check the following code snippets:
 </bean>
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
  .to("hwcloud-dms:listInstances?region=cn-north-4&serviceKeys=#myServiceKeyConfig")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -323,6 +322,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-dms:listInstances?region=cn-north-4&amp;serviceKeys=#myServiceKeyConfig"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

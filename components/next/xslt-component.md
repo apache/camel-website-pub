@@ -8,7 +8,9 @@ The XSLT component allows you to process a message using an [XSLT](http://www.w3
 
 ## URI format
 
-xslt:templateName\[?options\]
+```
+xslt:templateName[?options]
+```
 
 The URI format contains **templateName**, which can be one of the following:
 
@@ -41,6 +43,18 @@ The `xslt` component gets its `TransformerFactory` from JAXP (`TransformerFactor
 
 The transformer factory that Camel creates denies access to external resources from a stylesheet, see [Getting Usable Parameters into the XSLT](#_getting_usable_parameters_into_the_xslt).
 
+### Message bodies with a DOCTYPE
+
+A message body that Camel has to parse, such as a `String`, an `InputStream` or a file, is refused when it has a `<!DOCTYPE …​>` declaration. The transformation fails with an error that names the `disallow-doctype-decl` feature.
+
+If your application only gets trusted documents, set this system property when you start it. It applies to the SAX parser that Camel uses to convert message bodies, and external entities are still not read:
+
+```text
+-Dorg.apache.camel.xmlconverter.saxParserFactory.feature:http://apache.org/xml/features/disallow-doctype-decl=false
+```
+
+To accept a `DOCTYPE` in a single route only, set the message body to a `javax.xml.transform.sax.SAXSource` with your own `XMLReader` before the `xslt` step. Camel does not change the features of that reader.
+
 ### Secure processing and extension functions
 
 The transformer factory that Camel creates turns on `FEATURE_SECURE_PROCESSING`. It also sets `ACCESS_EXTERNAL_DTD` and `ACCESS_EXTERNAL_STYLESHEET` to the empty value, which denies all external access.
@@ -72,17 +86,14 @@ The message body, or the input that the `source` option names, is the source doc
 
 The following format is an example of using an XSLT template to formulate a response for a message for InOut message exchanges (where there is a `JMSReplyTo` header)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("xslt:com/acme/mytransform.xsl");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -90,6 +101,8 @@ from("activemq:My.Queue")
   <to uri="xslt:com/acme/mytransform.xsl"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -102,18 +115,15 @@ from("activemq:My.Queue")
 
 If you want to use InOnly and consume the message and send it to another destination, you could use the following route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("xslt:com/acme/mytransform.xsl")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -122,6 +132,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -142,18 +154,15 @@ To make the parameters usable, you will need to declare them.
 -   Header
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setHeader("myParam", constant("42"))
     .to("xslt:MyTransform.xsl");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -162,6 +171,8 @@ from("direct:start")
   <to uri="xslt:MyTransform.xsl"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -178,18 +189,15 @@ from("direct:start")
 -   Variable
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setVariable("myParam", constant("42"))
     .to("xslt:MyTransform.xsl");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -198,6 +206,8 @@ from("direct:start")
   <to uri="xslt:MyTransform.xsl"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -239,18 +249,15 @@ The parameter also needs to be declared in the top level of the XSLT for it to b
 
 To use the above examples in Spring XML, you would use something like the following code:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("xslt:org/apache/camel/spring/processor/example.xsl")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <camelContext xmlns="http://camel.apache.org/schema/spring">
@@ -261,6 +268,8 @@ from("activemq:My.Queue")
   </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -310,18 +319,15 @@ To provide a dynamic stylesheet at runtime, you can either:
 
 When using a header for dynamic stylesheet, then you can either refer to the stylesheet as a `file` or `classpath` with the header `CamelXsltResourceUri`, such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:transform")
     .setHeader("CamelXsltResourceUri", simple("file:styles/${header.region}.xsl"))
     .to("xslt:template.xsl?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -332,6 +338,8 @@ from("direct:transform")
   <to uri="xslt:template.xsl?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -394,7 +402,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The XSLT endpoint is configured using URI syntax:
 
+```
 xslt:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -436,7 +446,7 @@ Enum values:
 | **source** (producer) | Where to read the input from instead of the message body: header:name for a header, exchangeProperty:name (or property:name) for an exchange property, or variable:name for a variable. A name without a prefix is a variable. When empty, the message body is used. |  | String |
 | **transformerCacheSize** (producer) | The number of javax.xml.transform.Transformer instances to keep for reuse, so that a message does not need a new Transformer from the compiled stylesheet (Templates.newTransformer()). 0 creates a new Transformer for each message. | 0 | int |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **entityResolver** (advanced) | A custom org.xml.sax.EntityResolver that resolves the external entities of the input document. It is set on the XMLReader of the input only when the input reaches the transformer as a javax.xml.transform.sax.SAXSource. |  | EntityResolver |
+| **entityResolver** (advanced) | A custom org.xml.sax.EntityResolver that resolves the external entities of the input document. It is set on the XMLReader of the input only when the input reaches the transformer as a javax.xml.transform.sax.SAXSource. It is not called for a message body that Camel parses, such as a String or InputStream, as external entities are disabled for it, but a DOCTYPE declaration in such a body is then accepted. |  | EntityResolver |
 | **errorListener** (advanced) | A custom javax.xml.transform.ErrorListener for the warnings and errors of the stylesheet compilation and of the transformation. It replaces the default listener, which logs the compilation errors and, during the transformation, stores the warnings and errors on the exchange as the properties CamelXsltWarning, CamelXsltError and CamelXsltFatalError and fails the exchange on an error. |  | ErrorListener |
 | **resultHandlerFactory** (advanced) | A custom org.apache.camel.component.xslt.ResultHandlerFactory that creates, for each message, the javax.xml.transform.Result the transformer writes to and sets the message body from it. Used instead of the output option. |  | ResultHandlerFactory |
 | **transformerFactory** (advanced) | A custom javax.xml.transform.TransformerFactory to compile the stylesheet with. When set, transformerFactoryClass is not used. |  | TransformerFactory |

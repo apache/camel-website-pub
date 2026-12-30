@@ -17,12 +17,7 @@ So in other words, the [Marshal](marshal-eip.md) and [Unmarshal](#) EIPs are use
 
 The following example reads JSON files from the inbox/json directory. `unmarshal` turns each file into a Map with [Jackson](../dataformats/jackson2-dataformat.md) (a JSON object becomes a Map, a JSON array a List), so the route can read its fields, such as `${body[orderId]}`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox/json")
@@ -30,6 +25,8 @@ from("file:inbox/json")
   .log("Order ${body[orderId]} for customer ${body[customer]}")
   .to("bean:validateOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -39,6 +36,8 @@ from("file:inbox/json")
   <to uri="bean:validateOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -58,12 +57,7 @@ The next example reads XML files from the inbox/xml directory. Each file is then
 
 Then the reverse operation happens to transform the Java objects back into XML also via JAXB, but using the `marshal` operation. And finally, the message is routed to a [JMS](../jms-component.md) queue.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox/xml")
@@ -72,6 +66,8 @@ from("file:inbox/xml")
   .marshal().jaxb("com.acme.order")
   .to("jms:queue:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -82,6 +78,8 @@ from("file:inbox/xml")
   <to uri="jms:queue:order"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -104,18 +102,15 @@ from("file:inbox/xml")
 
 Sometimes, there are situations where `null` can be a normal value for the body of a message but `null` by default is not an accepted value to unmarshal. To work around that, it is possible to allow `null` as value to a body to unmarshall using the option `allowNullBody` as shown in the next code snippets. A `null` body then skips the unmarshalling and leaves the message as it is, as `marshal` does; with `variableReceive`, that variable is set to `null`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox/xml")
   .unmarshal().allowNullBody().jaxb()
   .to("bean:validateOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -126,6 +121,8 @@ from("file:inbox/xml")
     <to uri="bean:validateOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

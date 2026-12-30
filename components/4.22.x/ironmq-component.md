@@ -26,7 +26,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
- ironmq:queueName\[?options\]
+```
+ ironmq:queueName[?options]
+```
 
 Where `queueName` identifies the IronMQ queue you want to publish or consume messages from.
 
@@ -92,7 +94,9 @@ The IronMQ component supports the following options which are listed below.
 
 The IronMQ endpoint is configured using URI syntax:
 
+```
 ironmq:queueName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -226,17 +230,14 @@ It should be either a String or an array of Strings. In the latter case, the bat
 
 Consume 50 messages per poll from the queue `testqueue` on aws eu, and save the messages to files.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ironmq:testqueue?ironMQCloud=https://mq-aws-eu-west-1-1.iron.io&projectId=myIronMQProjectid&token=myIronMQToken&maxMessagesPerPoll=50")
   .to("file:somefolder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -244,6 +245,8 @@ from("ironmq:testqueue?ironMQCloud=https://mq-aws-eu-west-1-1.iron.io&projectId=
   <to uri="file:somefolder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -263,17 +266,14 @@ from("ironmq:testqueue?ironMQCloud=https://mq-aws-eu-west-1-1.iron.io&projectId=
 
 Dequeue from activemq jms and enqueue the messages on IronMQ.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:foo")
   .to("ironmq:testqueue?projectId=myIronMQProjectid&token=myIronMQToken");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -281,6 +281,8 @@ from("activemq:foo")
   <to uri="ironmq:testqueue?projectId=myIronMQProjectid&amp;token=myIronMQToken"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml`.
 
 ## URI Format
 
-spiffe:label\[?options\]
+```
+spiffe:label[?options]
+```
 
 Where `label` is a logical name for the endpoint.
 
@@ -83,12 +85,7 @@ Set `preserveBody=true` on `validateJwtSvid` to validate a request without repla
 
 After validation the `CamelSpiffeJwtIdentity` exchange property contains a `SpiffeJwtIdentity` with getters for `spiffeId`, `expiry` (`Instant`), `audience` and `claims`. It contains no bearer token. Claims are copied into unmodifiable maps/lists and omitted from `toString`, but can still contain sensitive application data: select only the fields a downstream authorization policy needs. The identity property and identity/expiry output headers are cleared before each validation, including one that fails.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/orders")
@@ -97,6 +94,8 @@ from("platform-http:/orders")
     .setProperty("subject", simple("${exchangeProperty.CamelSpiffeJwtIdentity.spiffeId}"))
     .to("direct:handleOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -107,6 +106,8 @@ from("platform-http:/orders")
   <to uri="direct:handleOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -130,12 +131,7 @@ from("platform-http:/orders")
 
 Each guarded processor owns an endpoint-managed Workload API client, released when its route stops and recreated on restart. The policy starts from the configuration of the `spiffe` component, so the `camel.component.spiffe.*` settings and a client autowired on the component apply to it; its own `workloadApiClient` and `spiffeSocketPath` options take precedence, and `SPIFFE_ENDPOINT_SOCKET` is used when neither names a client or a socket. An injected `workloadApiClient` remains owned by its supplier and is never closed by the policy.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 SpiffeJwtSecurityPolicy jwtPolicy = new SpiffeJwtSecurityPolicy();
@@ -148,6 +144,8 @@ from("platform-http:/orders")
     .removeHeaders("Authorization")
     .to("direct:handleOrder");
 ```
+
+**XML**
 
 ```xml
 <bean id="jwtPolicy" class="org.apache.camel.component.spiffe.SpiffeJwtSecurityPolicy">
@@ -162,6 +160,8 @@ from("platform-http:/orders")
   </policy>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -195,10 +195,7 @@ Because it extends `SSLContextParameters`, the inherited configuration is still 
 
 `SpiffeSSLContextParameters` also implements `AutoCloseable` for standalone use. When neither the `createSSLContext` argument nor the parameters instance supplies a `CamelContext`, use try-with-resources or call `close()` explicitly to release the Workload API watcher. Closing invalidates the cached context and is idempotent; a subsequent `createSSLContext` call creates a new source. Stop using existing SSL contexts and TLS connections before closing their parameters.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 SpiffeSSLContextParameters ssl = new SpiffeSSLContextParameters();
@@ -209,6 +206,8 @@ getCamelContext().getRegistry().bind("spiffeSsl", ssl);
 from("direct:start")
     .to("https://backend.example.org/api?sslContextParameters=#spiffeSsl");
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -233,17 +232,14 @@ A workload can receive several X.509-SVIDs from the Workload API. Set `localSpif
 
 The selector is route/bean configuration, never a message header or a per-message expression. An invalid SPIFFE ID fails before opening the source. An identity that is missing does not fall back to the default or another identity. `fetchJwtSvid` mints the JWT-SVID with `localSpiffeId` as its subject, and the Workload API refuses a subject the workload is not entitled to, so the option fails closed there too. `validateJwtSvid` has no local identity to choose and ignores it.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:identity")
     .to("spiffe:identity?operation=fetchX509Svid&localSpiffeId=spiffe://example.org/billing&x509Response=id");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -251,6 +247,8 @@ from("direct:identity")
   <to uri="spiffe:identity?operation=fetchX509Svid&amp;localSpiffeId=spiffe://example.org/billing&amp;x509Response=id"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -265,12 +263,7 @@ The selected identity’s normal `x509Response` behavior and identity/expiry hea
 
 For TLS, configure the same option on the SSL parameters bean:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 SpiffeSSLContextParameters ssl = new SpiffeSSLContextParameters();
@@ -282,6 +275,8 @@ from("direct:callBackend")
     .to("https://backend.example.org/api?sslContextParameters=#billingSsl");
 ```
 
+**XML**
+
 ```xml
 <bean id="billingSsl" class="org.apache.camel.component.spiffe.SpiffeSSLContextParameters">
   <property name="localSpiffeId" value="spiffe://example.org/billing"/>
@@ -292,6 +287,8 @@ from("direct:callBackend")
   <to uri="https://backend.example.org/api?sslContextParameters=#billingSsl"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -314,10 +311,7 @@ The TLS source reselects on every Workload API update and retains only the confi
 
 `SpiffeSSLContextParameters` decides **which peers may connect**; `org.apache.camel.component.spiffe.SpiffeSecurityPolicy` decides **what a given peer may reach**. It is an `AuthorizationPolicy` - the SPIFFE sibling of `ShiroSecurityPolicy`, `KeycloakSecurityPolicy` and `OpaSecurityPolicy` - that wraps a route segment and authorizes it on the caller’s verified SPIFFE ID:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // the server must REQUIRE a client certificate, or the policy has no verified peer to authorize
@@ -335,6 +329,8 @@ from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
     .policy(spiffePolicy)
     .to("direct:handleOrder");
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -399,10 +395,7 @@ Setting both is rejected and setting neither fails closed, mirroring `SpiffeSSLC
 
 The policy answers "is the peer who they claim to be"; it is designed to **compose** with `camel-opa` ("may they do this") rather than duplicate it. On a successful authorization the verified SPIFFE ID is stored as the `CamelSpiffePeerId` exchange property, so an OPA policy downstream can forward it to a Rego rule through its `includeProperties` option:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
@@ -410,6 +403,8 @@ from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
     .policy(opaPolicy)      // opaPolicy.setIncludeProperties("CamelSpiffePeerId")
     .to("direct:handleOrder");
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -497,7 +492,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The SPIFFE endpoint is configured using URI syntax:
 
+```
 spiffe:label
+```
 
 With the following _path_ and _query_ parameters:
 

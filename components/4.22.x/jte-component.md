@@ -20,7 +20,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jte:templateName\[?options\]
+```
+jte:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (e.g.: `file://folder/myfile.jte`).
 
@@ -103,7 +105,9 @@ Enum values:
 
 The JTE endpoint is configured using URI syntax:
 
+```
 jte:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -161,17 +165,14 @@ Camel provides two headers by which you can define a different resource location
 
 For example, you could use something like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rest:get:item/{id}")
     .to("jte:com/acme/response.jte");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -179,6 +180,8 @@ from("rest:get:item/{id}")
   <to uri="jte:com/acme/response.jte"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

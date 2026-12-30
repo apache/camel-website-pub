@@ -46,16 +46,13 @@ errorHandler(deadLetterChannel("log:dead"));
 
 The no error handler is to be used for disabling error handling.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 errorHandler(noErrorHandler());
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -66,6 +63,8 @@ errorHandler(noErrorHandler());
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -170,12 +169,7 @@ With `bridgeErrorHandler=true` on the endpoint, the consumer sends such errors t
 
 Then `onException` or a dead letter channel handles the error as any other failure. With Camel Main or Spring Boot, `camel.main.endpointBridgeErrorHandler=true` turns it on for all endpoints.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(Exception.class)
@@ -185,6 +179,8 @@ onException(Exception.class)
 from("file:inbox?directoryMustExist=true&autoCreate=false&bridgeErrorHandler=true")
     .to("direct:orders");
 ```
+
+**XML**
 
 ```xml
 <camel>
@@ -204,6 +200,8 @@ from("file:inbox?directoryMustExist=true&autoCreate=false&bridgeErrorHandler=tru
     </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -321,12 +319,7 @@ To deal with the failure in the calling route instead, either:
 
 In the example below, the error handler of the `direct:inventory` route redelivers a failure up to 3 times. When the last attempt fails too, the `doCatch` of the `direct:order` route catches the exception and sets the reply:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:order")
@@ -340,6 +333,8 @@ from("direct:inventory")
     .errorHandler(defaultErrorHandler().maximumRedeliveries(3).redeliveryDelay(1000))
     .bean("inventory", "reserve");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -365,6 +360,8 @@ from("direct:inventory")
     <bean ref="inventory" method="reserve"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -404,17 +401,13 @@ Java DSL uses fluent builders to configure the error handler. XML and YAML DSL u
 Spring XML files can also configure the error handler with `errorHandlerRef`, see [Spring XML](spring-xml-extensions.md#_error_handler).
 
 > **Tip**
-> **Error Handler Hierarchy**  
-> The error handlers are inherited, so if you only have set a global error handler, then it is used everywhere. But you can override this in a route and use another error handler.
+> **Error Handler Hierarchy** The error handlers are inherited, so if you only have set a global error handler, then it is used everywhere. But you can override this in a route and use another error handler.
 
 In this example, we configure a [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) on the route that should redeliver at most 3 times and use a little delay before retrying.
 
 The route fails on purpose when an order is not reserved: a [Filter](../components/4.22.x/eips/filter-eip.md) with [Throw Exception](../components/4.22.x/eips/throwException-eip.md) in it. After the redeliveries, the order goes to the dead letter endpoint. Any exception does the same, such as one that a bean or a processor throws.
 
--   XML
-    
--   YAML
-    
+**XML**
 
 ```xml
 <route>
@@ -431,6 +424,8 @@ The route fails on purpose when an order is not reserved: a [Filter](../componen
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -484,12 +479,7 @@ By default, Camel will perform any redelivery (retry) attempts from the point of
 
 In the example below we have 2 routes (`direct:start`, `direct:sub`). In case of a failure anywhere in the `direct:sub` route, then the entire route is retried. This happens because we have instructed the `direct:sub` route to not use any error handler (e.g. the no error handler). Then we link the routes using the [Direct](../components/4.22.x/direct-component.md) component by calling the sub route from the 1st route.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // in case of io exception then try to redeliver up till 2 times
@@ -509,6 +499,8 @@ from("direct:sub")
     .to("mock:b")
     .bean("myProcessor");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -531,6 +523,8 @@ from("direct:sub")
     <process ref="myProcessor"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - onException:

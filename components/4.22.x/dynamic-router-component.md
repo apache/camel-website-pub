@@ -39,7 +39,9 @@ For some use cases, the core Dynamic Router will be more appropriate. In other c
 
 ## URI format
 
-dynamic-router:channel\[?options\]
+```
+dynamic-router:channel[?options]
+```
 
 The `channel` is the routing channel that allows messaging to be logically separate from other channels. Any string that can be included in a URI is a valid channel name. Each channel can have a set of participant subscriptions, and can consume messages to be routed to appropriate recipients. The only reserved channel is the `control` channel. This is a single channel that handles control messages for participants to subscribe or unsubscribe for messaging over a desired channel.
 
@@ -104,7 +106,9 @@ The Dynamic Router component supports the following options which are listed bel
 
 The Dynamic Router endpoint is configured using URI syntax:
 
+```
 dynamic-router:channel
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -178,12 +182,7 @@ implementation group: 'org.apache.camel', name: 'camel-dynamic-router', version:
 
 The Dynamic Router component is used in the same way that other components are used. Include the dynamic-router URI as a consumer in a route, along with the channel name.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 Example Java DSL Route Definition
 
@@ -191,6 +190,8 @@ Example Java DSL Route Definition
 // Send a message to the Dynamic Router channel named "orders"
 from("direct:start").to("dynamic-router:orders");
 ```
+
+**XML**
 
 Example XML Route Definition
 
@@ -200,6 +201,8 @@ Example XML Route Definition
    <to uri="dynamic-router:orders"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -275,18 +278,15 @@ The order messages get sent to the dynamic router:
 
 Routing order/return request messages
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .process(myOrderProcessor)
     .to("dynamic-router:orders");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -295,6 +295,8 @@ from("direct:start")
   <to uri="dynamic-router:orders"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -371,18 +373,15 @@ In another module, additional routing will serve as a bridge to get the message 
 
 Bridge from Kafka to the Dynamic Router control channel
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:subscriptions")
     .unmarshal().json(DynamicRouterControlMessage.class)
     .to("dynamic-router-control:subscribe?allowPredicateFromMessage=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -393,6 +392,8 @@ from("kafka:subscriptions")
   <to uri="dynamic-router-control:subscribe?allowPredicateFromMessage=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -413,12 +414,7 @@ Order requests or return requests might also arrive via Kafka. The route is esse
 
 Routing order/return request messages from Kafka to the Dynamic Router
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka://orders")
@@ -426,6 +422,8 @@ from("kafka://orders")
     .process(myOrderProcessor)
     .to("dynamic-router:orders");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -437,6 +435,8 @@ from("kafka://orders")
   <to uri="dynamic-router:orders"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

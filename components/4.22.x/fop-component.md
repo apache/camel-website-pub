@@ -22,7 +22,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-fop://outputFormat?\[options\]
+```
+fop://outputFormat?[options]
+```
 
 ## Usage
 
@@ -105,7 +107,9 @@ The FOP component supports the following options which are listed below.
 
 The FOP endpoint is configured using URI syntax:
 
+```
 fop:outputType
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -206,12 +210,7 @@ The `CamelFop.Render.` **headers set the metadata and rendering options of each 
 
 Below is an example route that renders PDFs from XML data and XSLT template and saves the PDF files in the target folder:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:source/data/xml")
@@ -219,6 +218,8 @@ from("file:source/data/xml")
     .to("fop:application/pdf")
     .to("file:target/data");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -228,6 +229,8 @@ from("file:source/data/xml")
   <to uri="file:target/data"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -18,7 +18,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-mustache:templateName\[?options\]
+```
+mustache:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (e.g.: `file://folder/myfile.mustache`).
 
@@ -85,7 +87,9 @@ The Mustache component supports 6 options, which are listed below.
 
 The Mustache endpoint is configured using URI syntax:
 
+```
 mustache:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -172,12 +176,14 @@ to("mustache:dummy?allowTemplateFromHeader=true");
 
 In this sample, we want to use Mustache templating for an order confirmation email. The email template is laid out in Mustache as:
 
+```
 Dear {{headers.lastName}}, {{headers.firstName}}
 
 Thanks for the order of {{headers.item}}.
 
 Regards Camel Riders Bookstore
 {{body}}
+```
 
 ## Spring Boot Auto-Configuration
 

@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-snmp://hostname\[:port\]\[?Options\]
+```
+snmp://hostname[:port][?Options]
+```
 
 The component supports polling OID values from an SNMP enabled device and receiving traps.
 
@@ -91,7 +93,9 @@ The SNMP component supports 5 options, which are listed below.
 
 The SNMP endpoint is configured using URI syntax:
 
+```
 snmp:host:port
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -296,10 +300,12 @@ Given the situation, that I poll for the following OIDs:
 
 **OIDs**
 
+```
 1.3.6.1.2.1.1.3.0
 1.3.6.1.2.1.25.3.2.1.5.1
 1.3.6.1.2.1.25.3.5.1.1.1
 1.3.6.1.2.1.43.5.1.1.11.1
+```
 
 The result will be the following:
 
@@ -335,7 +341,9 @@ As you maybe recognized, there is one more result than requested: `…​.1.3.6.
 
 **OID starting with dot representation**
 
+```
 .1.3.6.1.4.1.6527.3.1.2.21.2.1.50
+```
 
 As you may notice, default `snmpVersion` is 0, which means `version1` in the endpoint if it is not set explicitly. Make sure you explicitly set `snmpVersion` which is not default value, in a case of where you are able to query SNMP tables with different versions. Other possible values are `version2c` and `version3`.
 
@@ -343,11 +351,15 @@ As you may notice, default `snmpVersion` is 0, which means `version1` in the end
 
 Polling a remote device:
 
+```
 snmp:192.168.178.23:161?protocol=udp&type=POLL&oids=1.3.6.1.2.1.1.5.0
+```
 
 Setting up a trap receiver (**Note that no OID info is needed here!**):
 
+```
 snmp:127.0.0.1:162?protocol=udp&type=TRAP
+```
 
 You can get the community of SNMP TRAP with message header `securityName`, peer address of the SNMP TRAP with message header `peerAddress`.
 
@@ -358,8 +370,10 @@ The trap receiver receives only the traps of its `snmpVersion`:
 -   With `snmpVersion` 3, it receives only the SNMPv3 traps of the user set in `securityName`, with at least the `securityLevel` of the endpoint (the default is 3, authentication and privacy). The traps are checked and decrypted with the `authenticationProtocol`, `authenticationPassphrase`, `privacyProtocol` and `privacyPassphrase` of the endpoint. These protocols must be registered in the `org.snmp4j.security.SecurityProtocols` of SNMP4J, for example with `SecurityProtocols.getInstance().addAuthenticationProtocol(new AuthSHA())`.
     
 
+```
 snmp:0.0.0.0:162?protocol=udp&type=TRAP&snmpVersion=3&securityName=camel&securityLevel=3
     &authenticationProtocol=SHA1&authenticationPassphrase=RAW(...)&privacyProtocol=AES128&privacyPassphrase=RAW(...)
+```
 
 Routing example in Java: (converts the SNMP PDU to XML String)
 

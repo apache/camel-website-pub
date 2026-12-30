@@ -93,18 +93,15 @@ Any other body will throw an exception.
 
 ### Usage example: marshalling a Map into CSV format
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:input")
     .marshal().univocityCsv()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -115,6 +112,8 @@ from("direct:input")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -129,18 +128,15 @@ from("direct:input")
 
 ### Usage example: marshalling a Map into fixed-width format
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:input")
     .marshal().univocityFixed()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -156,6 +152,8 @@ from("direct:input")
 </route>
 ```
 
+**YAML**
+
 ```yaml
 - route:
     from:
@@ -170,18 +168,15 @@ from("direct:input")
 
 ### Usage example: marshalling a Map into TSV format
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:input")
     .marshal().univocityTsv()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -192,6 +187,8 @@ from("direct:input")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -227,18 +224,15 @@ All the rows can either:
 
 ### Usage example: unmarshalling a CSV format into maps with automatic headers
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:input")
     .unmarshal().univocityCsv()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -249,6 +243,8 @@ from("direct:input")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -265,18 +261,15 @@ from("direct:input")
 
 ### Usage example: unmarshalling a fixed-width format into lists
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:input")
     .unmarshal().univocityFixed()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -291,6 +284,8 @@ from("direct:input")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

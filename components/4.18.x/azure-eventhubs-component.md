@@ -142,7 +142,9 @@ Enum values:
 
 The Azure Event Hubs endpoint is configured using URI syntax:
 
+```
 azure-eventhubs:namespace/eventHubName
+```
 
 With the following _path_ and _query_ parameters:
 

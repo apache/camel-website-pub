@@ -20,15 +20,21 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
+```
 stax:content-handler-class
+```
 
 example:
 
+```
 stax:org.superbiz.FooContentHandler
+```
 
 You can look up a `org.xml.sax.ContentHandler` bean from the Registry using the # syntax as shown:
 
+```
 stax:#myHandler
+```
 
 ## Configuring Options
 
@@ -89,7 +95,9 @@ The StAX component supports the following options which are listed below.
 
 The StAX endpoint is configured using URI syntax:
 
+```
 stax:contentHandlerClass
+```
 
 With the following _path_ and _query_ parameters:
 

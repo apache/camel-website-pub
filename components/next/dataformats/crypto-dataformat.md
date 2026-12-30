@@ -50,12 +50,7 @@ Use AES in the CBC mode with these options, on both sides:
 > **Warning**
 > Do not use `DES` or `DESede` (Triple DES) for new data. A DES key is so short that it can be found by trying all of them. Use them only to read data from a system that cannot be changed.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 byte[] bytes = Base64.getDecoder().decode(getContext().resolvePropertyPlaceholders("{{my.aes.key}}"));
@@ -71,6 +66,8 @@ from("direct:encrypt")
     .unmarshal(aes)
     .to("mock:decrypted");
 ```
+
+**XML**
 
 ```xml
 <camel>
@@ -91,6 +88,8 @@ from("direct:encrypt")
   </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -170,12 +169,7 @@ When using a Recipient list or similar EIP, the recipient of an exchange can var
 -   CryptoDataFormat.KEY "CamelCryptoKey"
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 CryptoDataFormat aes = new CryptoDataFormat("AES/CBC/PKCS5Padding", null);
@@ -193,6 +187,8 @@ from("direct:key-in-header-decrypt")
     .removeHeader(CryptoDataFormat.KEY)
     .to("mock:decrypted");
 ```
+
+**XML**
 
 ```xml
 <camel>
@@ -215,6 +211,8 @@ from("direct:key-in-header-decrypt")
   </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - route:

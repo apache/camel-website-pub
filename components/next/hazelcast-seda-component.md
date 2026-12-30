@@ -10,17 +10,14 @@ The [Hazelcast](http://www.hazelcast.com/) SEDA component is one of Camel Hazelc
 
 The SEDA producer provides no operations. You only send data to the specified queue.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:foo")
     .to("hazelcast-seda:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -28,6 +25,8 @@ from("direct:foo")
   <to uri="hazelcast-seda:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -42,17 +41,14 @@ from("direct:foo")
 
 The SEDA consumer provides no operations. You only retrieve data from the specified queue.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("hazelcast-seda:foo")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -60,6 +56,8 @@ from("hazelcast-seda:foo")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -103,7 +101,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Hazelcast SEDA endpoint is configured using URI syntax:
 
+```
 hazelcast-seda:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

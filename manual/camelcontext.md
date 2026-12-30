@@ -54,18 +54,15 @@ In Camel with Java, DSL means a fluent Java API that contains methods named for 
 
 Here, in a single Java statement, you define a route that consumes files from a [file](../components/4.22.x/file-component.md) endpoint. Camel uses the [Filter EIP](../components/4.22.x/eips/filter-eip.md) to route the messages using an XPath predicate to test whether the message is not a test order. If a message passes the test, Camel forwards it to the [JMS](../components/4.22.x/jms-component.md) endpoint. Messages failing the filter test are skipped.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:data/inbox")
     .filter().xpath("/order[not(@test)]")
         .to("jms:queue:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -76,6 +73,8 @@ from("file:data/inbox")
     </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

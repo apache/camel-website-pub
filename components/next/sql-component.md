@@ -33,11 +33,15 @@ The SQL component also supports:
 
 The SQL component uses the following endpoint URI notation:
 
-sql:select \* from table where id=# order by name\[?options\]
+```
+sql:select * from table where id=# order by name[?options]
+```
 
 You can use named parameters by using `:#name_of_the_parameter` style as shown:
 
-sql:select \* from table where id=:#myId order by name\[?options\]
+```
+sql:select * from table where id=:#myId order by name[?options]
+```
 
 When using named parameters, Camel will look up the names in the given precedence:
 
@@ -54,12 +58,16 @@ If a named parameter cannot be resolved, then an exception is thrown.
 
 You can use [Simple](languages/simple-language.md) expressions as parameters as shown:
 
-sql:select \* from table where id=:#${exchangeProperty.myId} order by name\[?options\]
+```
+sql:select * from table where id=:#${exchangeProperty.myId} order by name[?options]
+```
 
 And the [Simple](languages/simple-language.md) can also be used with POJO message bodies, to use getters for SQL parameters such as:
 
-sql:insert into project (FIRST, LAST, CONTACT\_MAIL)
+```
+sql:insert into project (FIRST, LAST, CONTACT_MAIL)
   values (:#${body.firstName}, :#${body.lastName}, :#${body.email})
+```
 
 > **Tip**
 > See more details in [Simple](languages/simple-language.md) for more complex syntax that can be used in the SQL queries, than the small example above.
@@ -69,7 +77,9 @@ sql:insert into project (FIRST, LAST, CONTACT\_MAIL)
 
 You can externalize your SQL queries to files in the classpath or file system as shown:
 
-sql:classpath:sql/myquery.sql\[?options\]
+```
+sql:classpath:sql/myquery.sql[?options]
+```
 
 And the `myquery.sql` file is in the classpath and is just a plain text
 
@@ -105,18 +115,15 @@ When the query has several statements (where the JDBC driver allows it, such as 
 
 By default, the result is placed in the message body. If the outputHeader parameter is set, the result is placed in the header (for an `update` or a batch there is no result, so the header is not set). This is an alternative to using a full message enrichment pattern to add headers, it provides a concise syntax for querying a sequence or some other small value into a header. It is convenient to use outputHeader and outputType together:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:order.inbox")
     .to("sql:select order_seq.nextval from dual?outputHeader=OrderId&outputType=SelectOne")
     .to("jms:order.booking");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -125,6 +132,8 @@ from("jms:order.inbox")
   <to uri="jms:order.booking"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -155,12 +164,7 @@ The consumer does not remember which rows it has read: each poll runs the same q
 -   `onConsumeBatchComplete` runs once after all the rows of a poll were processed. It cannot have parameters, and it does not run when the exchange of a row failed.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("sql:select * from orders where status = 'NEW'"
@@ -169,12 +173,16 @@ from("sql:select * from orders where status = 'NEW'"
     .to("jms:queue:orders");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="sql:select * from orders where status = 'NEW'?onConsume=update orders set status = 'DONE' where id = :#id&amp;onConsumeFailed=update orders set status = 'FAILED' where id = :#id"/>
   <to uri="jms:queue:orders"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -194,12 +202,7 @@ from("sql:select * from orders where status = 'NEW'"
 
 The producer supports `outputType=StreamList` that uses an iterator to stream the output of the query. This allows processing the data in a streaming fashion which, for example, can be used by the Splitter EIP to process each row one at a time, and load data from the database as needed. The rows can be read once: when reading a row fails (for example, the connection is lost), the iterator keeps failing instead of ending, so a split that is redelivered over it fails too, rather than succeeding with the rows read before the failure. The same applies when a row cannot be mapped to the `outputClass` (for example, a value that does not convert to the type of its property).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:withSplitModel")
@@ -210,6 +213,8 @@ from("direct:withSplitModel")
         .to("mock:result")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -223,6 +228,8 @@ from("direct:withSplitModel")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -335,12 +342,7 @@ In the given route below, we want to get all the projects from the `projects` ta
 
 Notice in the example above we set two headers with constant value for the named parameters:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:projects")
@@ -348,6 +350,8 @@ from("direct:projects")
     .setHeader("min", constant(123))
     .to("sql:select * from projects where license = :#lic and id > :#min order by id")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -361,6 +365,8 @@ from("direct:projects")
   <to uri="sql:select * from projects where license = :#lic and id > :#min order by id"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -379,17 +385,14 @@ from("direct:projects")
 
 Though if the message body is a `java.util.Map` then the named parameters will be taken from the body.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:projects")
     .to("sql:select * from projects where license = :#lic and id > :#min order by id")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -397,6 +400,8 @@ from("direct:projects")
   <to uri="sql:select * from projects where license = :#lic and id > :#min order by id"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -420,12 +425,7 @@ SQL has no one statement that inserts a row, or updates it when a row with the s
 
 In the route below, the body is a `java.util.Map` with the keys `sku` and `qty`, such as JSON unmarshalled with Jackson. A new SKU gets a row, and the quantity of a SKU that has a row is added to it (`EXCLUDED` is the row the `INSERT` would have added). The query does not fail when the row is there already, so the route can process the same data again. After an `INSERT` or an `UPDATE` the body is the same as before, and the header `CamelSqlUpdateCount` holds the number of rows.
 
--   YAML
-    
--   Java
-    
--   XML
-    
+**YAML**
 
 ```yaml
 - route:
@@ -438,11 +438,15 @@ In the route below, the body is a `java.util.Map` with the keys `sku` and `qty`,
             message: "Stock of ${body[sku]} updated"
 ```
 
+**Java**
+
 ```java
 from("direct:stock")
     .to("sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty) ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty")
     .log("Stock of ${body[sku]} updated");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -458,12 +462,7 @@ With `batch=true`, one exchange is one JDBC batch. The body is a `List` with one
 
 When each row arrives as a message of its own, group the rows with the [Aggregate](eips/aggregate-eip.md) EIP first. In the route below, each body is a `Map` with the keys `sku` and `qty`. The aggregator collects the bodies in a `List`, of up to 100 rows, or the rows that arrived within one second. The SQL component then inserts each `List` in one batch.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:stock")
@@ -473,6 +472,8 @@ from("direct:stock")
         .to("sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty)?batch=true")
         .log("Inserted ${header.CamelSqlUpdateCount} rows");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -486,6 +487,8 @@ from("direct:stock")
   </aggregate>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -517,12 +520,7 @@ In XML, bind a `GroupedBodyAggregationStrategy` bean with the name `groupedBodie
 
 In the given route below, we want to get all the projects from the database. It uses the body of the exchange for defining the license and uses the value of a property as the second parameter.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:projects")
@@ -530,6 +528,8 @@ from("direct:projects")
     .setProperty("min", constant(123))
     .to("sql:select * from projects where license = :#${body} and id > :#${exchangeProperty.min} order by id");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -543,6 +543,8 @@ from("direct:projects")
     <to uri="sql:select * from projects where license = :#${body} and id &gt; :#${exchangeProperty.min} order by id"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -562,17 +564,14 @@ from("direct:projects")
 
 The expression parameters (`:#${…​}`, `:#$simple{…​}` and `:#in:${…​}`) also work in a dynamic uri, such as `toD`, `enrich` and `wireTap` with a dynamic uri. They keep the text that is written in the route, and the producer binds their values for each message, as with `to`. The rest of the uri is computed from the message as usual, such as the table name in the example below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:projects")
     .toD("sql:select * from ${header.table} where license = :#${header.lic} order by id");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -580,6 +579,8 @@ from("direct:projects")
     <toD uri="sql:select * from ${header.table} where license = :#${header.lic} order by id"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -598,17 +599,14 @@ When using the SQL component as consumer, you can now also use expression parame
 
 For example, in the sample below we call the nextId method on the bean myIdGenerator:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("sql:select * from projects where id = :#${bean:myIdGenerator.nextId}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -616,6 +614,8 @@ from("sql:select * from projects where id = :#${bean:myIdGenerator.nextId}")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -667,12 +667,7 @@ order by id
 
 In the following route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:query")
@@ -680,6 +675,8 @@ from("direct:query")
     .to("log:query")
     .to("mock:query");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -689,6 +686,8 @@ from("direct:query")
   <to uri="mock:query"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -724,12 +723,7 @@ template.requestBodyAndHeader("direct:query", "Hi there!", "names", "Camel,AMQ")
 
 The query can also be specified in the endpoint instead of being externalized (notice that externalizing makes maintaining the SQL queries easier)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:query")
@@ -737,6 +731,8 @@ from("direct:query")
     .to("log:query")
     .to("mock:query");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -746,6 +742,8 @@ from("direct:query")
   <to uri="mock:query"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -823,12 +821,7 @@ You can pass them to the constructor, or create the repository with the no-arg c
 
 The same applies to `JdbcCachedMessageIdRepository` and `JdbcOrphanLockAwareIdempotentRepository` (whose constructors also take the `CamelContext`).
 
--   Java DSL
-    
--   Spring XML
-    
--   YAML DSL
-    
+**Java DSL**
 
 ```java
 import javax.sql.DataSource;
@@ -843,12 +836,16 @@ public IdempotentRepository messageIdRepository(DataSource myDataSource) {
 }
 ```
 
+**Spring XML**
+
 ```xml
 <bean id="messageIdRepository" class="org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository">
     <property name="dataSource" ref="myDataSource"/>
     <property name="processorName" value="myProcessor"/>
 </bean>
 ```
+
+**YAML DSL**
 
 ```yaml
 - beans:
@@ -1177,7 +1174,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The SQL endpoint is configured using URI syntax:
 
+```
 sql:query
+```
 
 With the following _path_ and _query_ parameters:
 

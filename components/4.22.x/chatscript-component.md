@@ -68,7 +68,9 @@ The ChatScript component supports the following options which are listed below.
 
 The ChatScript endpoint is configured using URI syntax:
 
+```
 chatscript:host:port/botName
+```
 
 With the following _path_ and _query_ parameters:
 

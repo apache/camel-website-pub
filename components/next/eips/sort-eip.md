@@ -44,18 +44,15 @@ Imagine you consume text files and before processing each file, you want to be s
 
 In the route below, it will read the file content and tokenize by line breaks so each line can be sorted.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
     .sort(body().tokenize("\n"))
     .to("bean:MyServiceBean.processLine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -66,6 +63,8 @@ from("file:inbox")
   <to uri="bean:myServiceBean.processLine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -82,18 +81,15 @@ from("file:inbox")
 
 You can control how to sort using a custom `java.util.Comparator`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
     .sort().tokenize("\n").comparator("myComparator")
     .to("bean:MyServiceBean.processLine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -104,6 +100,8 @@ from("file:inbox")
     <to uri="bean:MyServiceBean.processLine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -122,12 +120,7 @@ from("file:inbox")
 > **Tip**
 > You can also refer to the custom comparator using `#class:` syntax as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
@@ -143,6 +136,8 @@ from("file:inbox")
     .to("bean:MyServiceBean.processLine");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="file:inbox"/>
@@ -152,6 +147,8 @@ from("file:inbox")
   <bean ref="MyServiceBean" method="processLine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

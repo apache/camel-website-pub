@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-thrift://service\[?options\]
+```
+thrift://service[?options]
+```
 
 ## Configuring Options
 
@@ -82,7 +84,9 @@ The Thrift component supports the following options which are listed below.
 
 The Thrift endpoint is configured using URI syntax:
 
+```
 thrift:host:port/service
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -220,17 +224,14 @@ Incoming parameters in the service consumer will also be passed to the message b
 
 Below is a simple synchronous method invoke with host and port parameters
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:thrift-calculate")
     .to("thrift://localhost:1101/org.apache.camel.component.thrift.generated.Calculator?method=calculate&synchronous=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -238,6 +239,8 @@ from("direct:thrift-calculate")
   <to uri="thrift://localhost:1101/org.apache.camel.component.thrift.generated.Calculator?method=calculate&amp;synchronous=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -253,17 +256,14 @@ from("direct:thrift-calculate")
 
 Thrift service consumer with asynchronous communication
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("thrift://localhost:1101/org.apache.camel.component.thrift.generated.Calculator")
     .to("direct:thrift-service");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -271,6 +271,8 @@ from("thrift://localhost:1101/org.apache.camel.component.thrift.generated.Calcul
   <to uri="direct:thrift-service"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

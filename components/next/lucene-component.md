@@ -31,8 +31,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-lucene:searcherName:insert\[?options\]
-lucene:searcherName:query\[?options\]
+```
+lucene:searcherName:insert[?options]
+lucene:searcherName:query[?options]
+```
 
 ## Usage
 
@@ -52,18 +54,15 @@ Lucene usage samples.
 
 ### Example 1: Creating a Lucene index
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("lucene:whitespaceQuotesIndex:insert?analyzer=#whitespaceAnalyzer&indexDir=#whitespace&srcDir=#load_dir")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -72,6 +71,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -102,12 +103,7 @@ registry.bind("whitespaceAnalyzer", new WhitespaceAnalyzer());
 
 ### Example 2: Performing searches using a Query Producer
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -119,6 +115,8 @@ from("direct:next")
     .to("bean:searchResultProcessor")
     .to("mock:searchResult");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -136,6 +134,8 @@ from("direct:next")
   <to uri="mock:searchResult"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -189,7 +189,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Lucene endpoint is configured using URI syntax:
 
+```
 lucene:host:operation
+```
 
 With the following _path_ and _query_ parameters:
 

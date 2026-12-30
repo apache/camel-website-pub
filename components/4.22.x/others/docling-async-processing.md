@@ -6,10 +6,7 @@ The component supports asynchronous document conversion when using docling-serve
 
 ## Enabling Async Mode
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -21,6 +18,8 @@ from("file:///data/documents?include=.*\\.pdf")
         "contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -45,10 +44,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 For very large documents, you may need to increase the timeout:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/large-documents?include=.*\\.pdf")
@@ -60,6 +56,8 @@ from("file:///data/large-documents?include=.*\\.pdf")
         "contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -84,10 +82,7 @@ from("file:///data/large-documents?include=.*\\.pdf")
 
 You can override async settings per-message using headers:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -102,6 +97,8 @@ from("file:///data/documents?include=.*\\.pdf")
     .to("docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -182,10 +179,7 @@ if (status.isCompleted()) {
 
 ### Submit and Poll Pattern (Camel Route)
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Submit async conversion and poll until complete
@@ -255,6 +249,8 @@ public class MyPollingHelper {
 }
 ```
 
+**YAML**
+
 ```yaml
 # Note: For YAML, consider using the built-in async mode (useAsyncMode=true)
 # which handles polling automatically. Custom polling is easier in Java DSL.
@@ -306,10 +302,7 @@ Helper methods: - `isCompleted()` - Returns true if conversion completed success
 
 ### Parallel Processing with Custom Workflow
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Submit multiple conversions
@@ -358,6 +351,8 @@ from("seda:task-queue?concurrentConsumers=5")
             .to("file:///data/output?fileName=${header.CamelFileName}")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 # For parallel processing in YAML, recommend using built-in async mode

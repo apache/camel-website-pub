@@ -6,17 +6,14 @@
 
 To consume a blob into a file using the file component, this can be done like this:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-blob://camelazure/container1?blobName=hello.txt&accountName=yourAccountName&accessKey=yourAccessKey")
     .to("file://blobdirectory");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -24,6 +21,8 @@ from("azure-storage-blob://camelazure/container1?blobName=hello.txt&accountName=
     <to uri="file://blobdirectory"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -40,17 +39,14 @@ from("azure-storage-blob://camelazure/container1?blobName=hello.txt&accountName=
 
 However, you can also write to file directly without using the file component, you will need to specify `fileDir` folder path to save your blob in your machine.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-blob://camelazure/container1?blobName=hello.txt&accountName=yourAccountName&accessKey=yourAccessKey&fileDir=/var/to/awesome/dir")
     .to("mock:results");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -58,6 +54,8 @@ from("azure-storage-blob://camelazure/container1?blobName=hello.txt&accountName=
     <to uri="mock:results"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -75,17 +73,14 @@ from("azure-storage-blob://camelazure/container1?blobName=hello.txt&accountName=
 
 Also, the component supports batch consumer, hence you can consume multiple blobs with only specifying the container name, the consumer will return multiple exchanges depending on the number of the blobs in the container. Example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-blob://camelazure/container1?accountName=yourAccountName&accessKey=yourAccessKey&fileDir=/var/to/awesome/dir")
     .to("mock:results");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -93,6 +88,8 @@ from("azure-storage-blob://camelazure/container1?accountName=yourAccountName&acc
     <to uri="mock:results"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -111,18 +108,15 @@ from("azure-storage-blob://camelazure/container1?accountName=yourAccountName&acc
 
 The consumer supports automatic deletion of blobs after they have been successfully processed. This is useful when you want to ensure that blobs are only processed once.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-blob://camelazure/container1?deleteAfterRead=true&accessKey=RAW(yourAccessKey)")
     .log("Processing blob: ${header.CamelAzureStorageBlobBlobName}")
     .to("direct:processBlob");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -131,6 +125,8 @@ from("azure-storage-blob://camelazure/container1?deleteAfterRead=true&accessKey=
   <to uri="direct:processBlob"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -156,18 +152,15 @@ from("azure-storage-blob://camelazure/container1?deleteAfterRead=true&accessKey=
 
 The consumer can move blobs to a different container after successful processing. This is useful for archiving processed blobs or implementing a processing pipeline across containers.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-blob://camelazure/incoming?moveAfterRead=true&destinationContainer=archive&accessKey=RAW(yourAccessKey)")
     .log("Processing blob: ${header.CamelAzureStorageBlobBlobName}")
     .to("direct:processBlob");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -176,6 +169,8 @@ from("azure-storage-blob://camelazure/incoming?moveAfterRead=true&destinationCon
   <to uri="direct:processBlob"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -194,18 +189,15 @@ from("azure-storage-blob://camelazure/incoming?moveAfterRead=true&destinationCon
 
 You can also customize the destination blob name by adding a prefix and/or suffix:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-storage-blob://camelazure/source?moveAfterRead=true&destinationContainer=archive&prefix=incoming/&removePrefixOnMove=true&destinationBlobPrefix=processed/&destinationBlobSuffix=.done&accessKey=RAW(yourAccessKey)")
     .log("Processing: ${header.CamelAzureStorageBlobBlobName}")
     .to("direct:processBlob");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -214,6 +206,8 @@ from("azure-storage-blob://camelazure/source?moveAfterRead=true&destinationConta
   <to uri="direct:processBlob"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

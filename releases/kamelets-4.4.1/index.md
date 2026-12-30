@@ -18,9 +18,11 @@ This version supports Java 17 and 21.
 
 Release is tagged with `v4.4.1` in the Git, to fetch it use:
 
+```
 git clone https://github.com/apache/camel-kamelets.git
 cd camel-kamelets
 git checkout v4.4.1
+```
 
 ## Keys
 

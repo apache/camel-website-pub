@@ -8,7 +8,9 @@ The Milvus Component provides support for interacting with the [Milvus Vector Da
 
 ## URI format
 
-milvus:collection\[?options\]
+```
+milvus:collection[?options]
+```
 
 Where **collection** represents a named set of points (vectors with a payload) defined in your database.
 
@@ -76,7 +78,9 @@ The Milvus component supports the following options which are listed below.
 
 The Milvus endpoint is configured using URI syntax:
 
+```
 milvus:collection
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -144,8 +148,7 @@ Enum values:
 
 In the route below, we use the milvus component to create a collection named _test_ with the given parameters:
 
--   Java
-    
+**Java**
 
 ```java
 FieldType fieldType1 = FieldType.newBuilder()
@@ -192,8 +195,7 @@ from("direct:in")
 
 In the route below we use the milvus component to perform insert on points in the collection named _test_:
 
--   Java
-    
+**Java**
 
 ```java
 private List<List<Float>> generateFloatVectors(int count) {
@@ -236,8 +238,7 @@ from("direct:in")
 
 In the route below, we use the milvus component to retrieve information by query from the collection named _test_:
 
--   Java
-    
+**Java**
 
 ```java
 private List<Float> generateFloatVector() {

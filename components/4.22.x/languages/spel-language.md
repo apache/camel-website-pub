@@ -42,18 +42,15 @@ The following Camel related variables are made available:
 
 You can use SpEL as an expression for [Recipient List](../eips/recipientList-eip.md) or as a predicate inside a [Message Filter](../eips/filter-eip.md):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:foo")
     .filter().spel("#{request.headers.foo == 'bar'}")
     .to("direct:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -64,6 +61,8 @@ from("direct:foo")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

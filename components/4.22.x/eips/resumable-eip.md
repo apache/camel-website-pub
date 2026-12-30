@@ -42,8 +42,7 @@ Enum values:
 
 ## Example
 
--   Java
-    
+**Java**
 
 ```java
 KafkaResumeStrategyConfigurationBuilder kafkaConfigurationBuilder =

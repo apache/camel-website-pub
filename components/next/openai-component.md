@@ -130,17 +130,14 @@ camel.oauth.azure.token-endpoint=https://login.microsoftonline.com/tenant/oauth2
 camel.oauth.azure.scope=https://cognitiveservices.azure.com/.default
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("openai:chat-completion?model=gpt-4&oauthProfile=azure");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -148,6 +145,8 @@ from("direct:chat")
   <to uri="openai:chat-completion?model=gpt-4&amp;oauthProfile=azure"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -163,12 +162,7 @@ from("direct:chat")
 
 MCP servers can also use OAuth independently via per-server `oauthProfile`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -179,12 +173,16 @@ from("direct:chat")
         + "&mcpServer.tools.oauthProfile=keycloak");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:chat"/>
     <to uri="openai:chat-completion?model=gpt-4&amp;oauthProfile=azure&amp;mcpServer.tools.transportType=streamableHttp&amp;mcpServer.tools.url=https://mcp.internal/mcp&amp;mcpServer.tools.oauthProfile=keycloak"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -206,12 +204,7 @@ from("direct:chat")
 
 ### Basic Chat Completion with String Input
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -219,6 +212,8 @@ from("direct:chat")
     .to("openai:chat-completion")
     .log("Response: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -230,6 +225,8 @@ from("direct:chat")
   <log message="Response: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -248,10 +245,7 @@ from("direct:chat")
 
 The user prompt can change on every exchange. Set the body to the prompt text, or override with the `CamelOpenAIUserMessage` header (Simple expressions work):
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:score")
@@ -259,6 +253,8 @@ from("direct:score")
     .to("openai:chat-completion?model=gpt-4o-mini&temperature=0.2")
     .log("${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -281,10 +277,7 @@ from("direct:score")
 
 Control randomness for chat completions with `temperature` (0.0–2.0) and `topP` (0.0–1.0). Low temperature (for example `0.1`) is recommended for structured JSON extraction.
 
--   YAML
-    
--   Java
-    
+**YAML**
 
 ```yaml
 steps:
@@ -296,6 +289,8 @@ steps:
         topP: 1.0
 ```
 
+**Java**
+
 ```java
 .to("openai:chat-completion?model=gpt-4o-mini&temperature=0.1")
 ```
@@ -306,18 +301,15 @@ For provider-specific request fields not exposed as URI options, use `additional
 
 ### File-Backed Prompt with Text File
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:prompts?noop=true")
     .to("openai:chat-completion")
     .log("Response: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -326,6 +318,8 @@ from("file:prompts?noop=true")
   <log message="Response: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -340,18 +334,15 @@ from("file:prompts?noop=true")
 
 ### Image File Input with Vision Model
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:images?noop=true")
     .to("openai:chat-completion?model=gpt-4.1-mini&userMessage=Describe what you see in this image")
     .log("Response: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -360,6 +351,8 @@ from("file:images?noop=true")
   <log message="Response: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -377,18 +370,15 @@ from("file:images?noop=true")
 
 Image input also works with bodies produced by remote file and cloud storage components, such as FTP/SFTP (`WrappedFile`), AWS S3, Azure Blob Storage or MinIO (`byte[]` or `InputStream`). The MIME type is detected from the component’s content-type header or the file name:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws2-s3:my-bucket")
     .to("openai:chat-completion?model=gpt-4.1-mini&userMessage=Describe what you see in this image")
     .log("Response: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -397,6 +387,8 @@ from("aws2-s3:my-bucket")
   <log message="Response: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -414,12 +406,7 @@ from("aws2-s3:my-bucket")
 
 When no content-type header is available, set the `CamelOpenAIMediaType` header explicitly:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:image")
@@ -428,6 +415,8 @@ from("direct:image")
     .to("openai:chat-completion?model=gpt-4.1-mini")
     .log("Response: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -442,6 +431,8 @@ from("direct:image")
   <log message="Response: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -557,12 +548,7 @@ from("direct:structured")
 
 The `jsonSchema` option instructs the model to return JSON that conforms to the provided schema. The response will be valid JSON but is not automatically validated against the schema (see `jsonSchemaStrict` below to have the model follow it exactly):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:json-schema")
@@ -571,6 +557,8 @@ from("direct:json-schema")
     .to("openai:chat-completion")
     .log("JSON response: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -585,6 +573,8 @@ from("direct:json-schema")
   <log message="JSON response: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -608,12 +598,7 @@ from("direct:json-schema")
 
 You can also load the schema from a resource file:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:json-schema-resource")
@@ -621,6 +606,8 @@ from("direct:json-schema-resource")
     .to("openai:chat-completion?jsonSchema=resource:classpath:schemas/product.schema.json")
     .log("JSON response: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -632,6 +619,8 @@ from("direct:json-schema-resource")
   <log message="JSON response: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -657,12 +646,7 @@ from("direct:json-schema-resource")
 
 Usage example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:conversation")
@@ -673,6 +657,8 @@ from("direct:conversation")
     .to("openai:chat-completion?conversationMemory=true")
     .log("Second response: ${body}"); // Will remember "Alice"
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -689,6 +675,8 @@ from("direct:conversation")
   <log message="Second response: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -885,10 +873,7 @@ openai.setUseGlobalSslContextParameters(true);
 
 To trust a server using a self-signed or private CA certificate:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -897,6 +882,8 @@ from("direct:chat")
         + "&sslTruststoreLocation=/path/to/truststore.jks"
         + "&sslTruststorePassword=changeit");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -916,12 +903,7 @@ from("direct:chat")
 
 For two-way authentication, configure both trust store and key store:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -934,12 +916,16 @@ from("direct:chat")
         + "&sslKeyPassword=keypass");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="openai:chat-completion?model=gpt-4&amp;baseUrl=https://my-llm-server:8443/v1&amp;sslTruststoreLocation=/path/to/truststore.jks&amp;sslTruststorePassword=changeit&amp;sslKeystoreLocation=/path/to/keystore.jks&amp;sslKeystorePassword=changeit&amp;sslKeyPassword=keypass"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -962,12 +948,7 @@ from("direct:chat")
 
 In development or test environments, hostname verification can be disabled by setting `sslEndpointAlgorithm` to an empty string or `none`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -978,12 +959,16 @@ from("direct:chat")
         + "&sslEndpointAlgorithm=none");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
   <to uri="openai:chat-completion?model=gpt-4&amp;baseUrl=https://localhost:8443/v1&amp;sslTruststoreLocation=/path/to/truststore.jks&amp;sslTruststorePassword=changeit&amp;sslEndpointAlgorithm=none"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1032,12 +1017,7 @@ This is independent from the inline `<think>…​</think>` tag stripping contro
 -   `CamelOpenAIThinkingContent` — from inline `<think>` tags in the `content` field (requires `stripThinking=true`)
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -1046,6 +1026,8 @@ from("direct:chat")
     .log("Reasoning: ${header.CamelOpenAIReasoningContent}")
     .log("Thinking: ${header.CamelOpenAIThinkingContent}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1056,6 +1038,8 @@ from("direct:chat")
   <log message="Thinking: ${header.CamelOpenAIThinkingContent}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1084,12 +1068,7 @@ The `additionalResponseHeader` option allows mapping any extra field from the AP
 
 The key is the field name in the API response, and the value is the Camel header name to set:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -1099,6 +1078,8 @@ from("direct:chat")
     .log("Custom reasoning: ${header.MyReasoning}");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:chat"/>
@@ -1106,6 +1087,8 @@ from("direct:chat")
   <log message="Custom reasoning: ${header.MyReasoning}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1162,16 +1145,15 @@ The `temperature` endpoint option controls how deterministic the model’s outpu
 
 For structured extraction tasks (JSON parsing, data extraction, classification), use a low temperature such as `0.1` to reduce the chance of the model adding unexpected commentary or formatting around the structured output:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:extract-skills")
     .to("openai:chat-completion?temperature=0.1&outputClass=com.example.SkillList")
     .log("Extracted: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1193,10 +1175,7 @@ Temperature can also be set per-exchange via the `CamelOpenAITemperature` header
 
 The `CamelOpenAIUserMessage` header is evaluated per-exchange, so you can construct prompts dynamically using Camel’s Simple language or any other expression:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:summarize")
@@ -1205,6 +1184,8 @@ from("direct:summarize")
     .to("openai:chat-completion")
     .log("Summary: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1488,7 +1469,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The OpenAI endpoint is configured using URI syntax:
 
+```
 openai:operation
+```
 
 With the following _path_ and _query_ parameters:
 

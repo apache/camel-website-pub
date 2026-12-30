@@ -68,7 +68,9 @@ The Ignite Queues component supports the following options which are listed belo
 
 The Ignite Queues endpoint is configured using URI syntax:
 
+```
 ignite-queue:name
+```
 
 With the following _path_ and _query_ parameters:
 

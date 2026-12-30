@@ -26,9 +26,11 @@ This version supports Java 17, 21 and 25.
 
 Release is tagged with `4.21.0` in the Git, to fetch it use:
 
+```
 git clone https://github.com/apache/camel-upgrade-recipes.git
 cd camel-upgrade-recipes
 git checkout 4.21.0
+```
 
 ## Keys
 

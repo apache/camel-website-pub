@@ -47,12 +47,7 @@ So pay attention to the message exchange pattern set on your exchanges.
 If you send a message to a JMS destination in the middle of your route, you can specify the exchange pattern to use, see more at Request Reply.  
 This is useful if you want to send an `InOnly` message to a JMS topic:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:in")
@@ -60,6 +55,8 @@ from("activemq:queue:in")
    .to(ExchangePattern.InOnly, "activemq:topic:order")
    .to("bean:handleOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -69,6 +66,8 @@ from("activemq:queue:in")
   <to uri="bean:handleOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -182,16 +181,15 @@ A producer that sends an `InOut` exchange waits for the reply up to `requestTime
 
 An exchange is `InOut` when the consumer of the route answers its caller, such as an HTTP, REST or platform-http consumer, or a JMS consumer that receives a message with a `JMSReplyTo`, or when it comes from a `request` method of a `ProducerTemplate`. Then a `to("jms:queue:orders")` sends the message as a request and waits for a reply, also when no consumer of `orders` sends one. When no reply is expected, send the message `InOnly`, with the `exchangePattern` option:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/orders")
   .to("jms:queue:orders?exchangePattern=InOnly")
   .setBody(constant("Accepted"));
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -223,18 +221,15 @@ When you do request/reply (InOut) over [JMS](../jms-component.md) with Camel, th
 
 You can provide a header in the message to override and use as the request timeout value instead of the endpoint configured value. For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:someWhere")
   .to("jms:queue:foo?replyTo=bar&requestTimeout=30s")
   .to("bean:processReply");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -243,6 +238,8 @@ from("direct:someWhere")
   <to uri="bean:processReply"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -267,12 +264,7 @@ If you want to use a per message timeout value, you can set the header `CamelJms
 
 For example, we can use a bean to compute the timeout value per individual message, such as calling the `"whatIsTheTimeout"` method on the service bean as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:someWhere")
@@ -280,6 +272,8 @@ from("direct:someWhere")
   .to("jms:queue:foo?replyTo=bar&requestTimeout=30s")
   .to("bean:processReply");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -291,6 +285,8 @@ from("direct:someWhere")
   <to uri="bean:processReply"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

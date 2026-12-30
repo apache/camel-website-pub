@@ -242,20 +242,19 @@ _Java-only: bean binding with wildcard and fixed parameter_
 
 In the example above, we defined the first parameter using the wild card symbol `*`, which tells Camel to bind this parameter to any type, and let Camel figure this out. The second parameter has a fixed value of `true`. Instead of the wildcard symbol, we can instruct Camel to use the message body as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 .bean(OrderService.class, "doSomething(${body}, true)")
 ```
 
+**XML**
+
 ```xml
 <bean beanType="com.foo.OrderService" method="doSomething(${body}, true)"/>
 ```
+
+**YAML**
 
 ```yaml
 - from:

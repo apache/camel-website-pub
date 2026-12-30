@@ -10,7 +10,9 @@ This component is designed as a near drop-in replacement for the JSch-based `sft
 
 ## URI format
 
-mina-sftp://\[username@\]host\[:port\]/directoryName\[?options\]
+```
+mina-sftp://[username@]host[:port]/directoryName[?options]
+```
 
 Where **directoryName** represents the underlying directory. The directory name is a relative path.
 
@@ -76,7 +78,9 @@ The MINA SFTP component supports 5 options, which are listed below.
 
 The MINA SFTP endpoint is configured using URI syntax:
 
+```
 mina-sftp:host:port/directoryName
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-mybatis:statementName\[?options\]
+```
+mybatis:statementName[?options]
+```
 
 Where **statementName** is the statement name in the MyBatis XML mapping file which maps to the query, insert, update or delete operation you wish to evaluate.
 
@@ -92,7 +94,9 @@ The MyBatis component supports 7 options, which are listed below.
 
 The MyBatis endpoint is configured using URI syntax:
 
+```
 mybatis:statement
+```
 
 With the following _path_ and _query_ parameters:
 

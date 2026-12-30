@@ -67,7 +67,9 @@ The OpenShift Deployment Configs component supports the following options which 
 
 The OpenShift Deployment Configs endpoint is configured using URI syntax:
 
+```
 openshift-deploymentconfigs:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -194,18 +196,15 @@ Enum values:
 -   `listDeploymentConfigs`: this operation lists the deployments on an Openshift cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("openshift-deploymentconfigs:///?kubernetesClient=#kubernetesClient&operation=listDeploymentConfigs")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -214,6 +213,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -250,17 +251,14 @@ This operation returns a list of deployment configs from your cluster using a la
 
 ### Openshift Deployment Configs Consumer Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("openshift-deploymentconfigs://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -268,6 +266,8 @@ from("openshift-deploymentconfigs://{{kubernetes-host}}?oauthToken={{kubernetes-
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

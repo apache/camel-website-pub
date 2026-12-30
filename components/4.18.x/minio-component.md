@@ -12,7 +12,9 @@ You must have valid credentials for authorized access to the buckets/folders. Mo
 
 ## URI Format
 
-minio://bucketName\[?options\]
+```
+minio://bucketName[?options]
+```
 
 The bucket will be created if it doesn’t already exist.  
 You can append query options to the URI in the following format: `?options=value&option2=value&…​`
@@ -160,7 +162,9 @@ Enum values:
 
 The Minio endpoint is configured using URI syntax:
 
+```
 minio:bucketName
+```
 
 With the following _path_ and _query_ parameters:
 

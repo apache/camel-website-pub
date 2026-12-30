@@ -25,9 +25,11 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-mina:tcp://hostname\[:port\]\[?options\]
-mina:udp://hostname\[:port\]\[?options\]
-mina:vm://hostname\[:port\]\[?options\]
+```
+mina:tcp://hostname[:port][?options]
+mina:udp://hostname[:port][?options]
+mina:vm://hostname[:port][?options]
+```
 
 You can specify a codec in the Registry using the **codec** option. If you are using TCP and no codec is specified then the `textline` flag is used to determine if text-line-based codec or object serialization should be used instead. By default, the object serialization is used.
 
@@ -170,7 +172,9 @@ Enum values:
 
 The Mina endpoint is configured using URI syntax:
 
+```
 mina:protocol:host:port
+```
 
 With the following _path_ and _query_ parameters:
 

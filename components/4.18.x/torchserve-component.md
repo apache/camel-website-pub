@@ -25,7 +25,9 @@ To use the TorchServe component, Maven users will need to add the following depe
 
 ## URI format
 
-torchserve:api/operation\[?options\]
+```
+torchserve:api/operation[?options]
+```
 
 Where `api` represents one of the [TorchServe REST API](https://pytorch.org/serve/rest_api.html), and `operation` represents a specific operation supported by the API.
 
@@ -108,7 +110,9 @@ The TorchServe component supports 22 options, which are listed below.
 
 The TorchServe endpoint is configured using URI syntax:
 
+```
 torchserve:api/operation
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -216,45 +220,42 @@ Each API endpoint supports the following operations.
 
 The Inference API provides the inference operations.
 
-torchserve:inference/<operation>\[?options\]
+```
+torchserve:inference/<operation>[?options]
+```
 
    
 | Operation | Description | Options | Result |
 | --- | --- | --- | --- |
 | `ping` | Get TorchServe status. | \- | `String` |
-| `predictions` | Predictions entry point to get inference using a model. | `modelName`  
-`modelVersion` | `Object` |
+| `predictions` | Predictions entry point to get inference using a model. | `modelName` `modelVersion` | `Object` |
 | `explanations` | Not supported yet. | \- | `Object` |
 
 ### Management API
 
 The Management API provides the operations to manage models at runtime.
 
-torchserve:management/<operation>\[?options\]
+```
+torchserve:management/<operation>[?options]
+```
 
    
 | Operation | Description | Options | Result |
 | --- | --- | --- | --- |
-| `register` | Register a new model in TorchServe. | `url`  
-`registerOptions` | `String` |
-| `scale-worker` | Configure number of workers for a model. This is an asynchronous call by default. Caller need to call `describe` to check if the model workers has been changed. | `modelName`  
-`modelVersion`  
-`scaleWorkerOptions` | `String` |
-| `describe` | Provides detailed information about a model. If "all" is specified as version, returns the details about all the versions of the model. | `modelName`  
-`modelVersion` | `List<ModelDetail>` \[[1](#_footnotedef_1 "View footnote.")\] |
-| `unregister` | Unregister a model from TorchServe. This is an asynchronous call by default. Caller can call `list` to confirm the model is unregistered. | `modelName`  
-`modelVersion`  
-`unregisterOptions` | `String` |
-| `list` | List registered models in TorchServe. | `listLimit`  
-`listNextPageToken` | `ModelList` \[[2](#_footnotedef_2 "View footnote.")\] |
-| `set-default` | Set default version of a model. | `modelName`  
-`modelVersion` | `String` |
+| `register` | Register a new model in TorchServe. | `url` `registerOptions` | `String` |
+| `scale-worker` | Configure number of workers for a model. This is an asynchronous call by default. Caller need to call `describe` to check if the model workers has been changed. | `modelName` `modelVersion` `scaleWorkerOptions` | `String` |
+| `describe` | Provides detailed information about a model. If "all" is specified as version, returns the details about all the versions of the model. | `modelName` `modelVersion` | `List<ModelDetail>` \[[1](#_footnotedef_1 "View footnote.")\] |
+| `unregister` | Unregister a model from TorchServe. This is an asynchronous call by default. Caller can call `list` to confirm the model is unregistered. | `modelName` `modelVersion` `unregisterOptions` | `String` |
+| `list` | List registered models in TorchServe. | `listLimit` `listNextPageToken` | `ModelList` \[[2](#_footnotedef_2 "View footnote.")\] |
+| `set-default` | Set default version of a model. | `modelName` `modelVersion` | `String` |
 
 ### Metrics API
 
 The Metrics API provides the operations to fetch metrics in the Prometheus format.
 
-torchserve:metrics/<operation>\[?options\]
+```
+torchserve:metrics/<operation>[?options]
+```
 
    
 | Operation | Description | Options | Result |

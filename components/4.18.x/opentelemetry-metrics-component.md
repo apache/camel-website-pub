@@ -19,7 +19,9 @@ To get started, Maven users need to add the following dependency to their `pom.x
 
 ## URI format
 
-opentelemetry-metrics:\[ counter | summary | timer \]:metricname\[?options\]
+```
+opentelemetry-metrics:[ counter | summary | timer ]:metricname[?options]
+```
 
 ## Configuring Options
 
@@ -81,7 +83,9 @@ The OpenTelemetry Metrics component supports 3 options, which are listed below.
 
 The OpenTelemetry Metrics endpoint is configured using URI syntax:
 
+```
 opentelemetry-metrics:metricType:metricName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -233,7 +237,9 @@ All Metrics specific headers are removed from the message once the OpenTelemetry
 
 ### Counter
 
-opentelemetry-metrics:counter:name\[?options\]
+```
+opentelemetry-metrics:counter:name[?options]
+```
 
 #### Options
 
@@ -296,7 +302,9 @@ from("direct:in")
 
 ### Distribution Summary
 
-opentelemetry-metrics:summary:metricname\[?options\]
+```
+opentelemetry-metrics:summary:metricname[?options]
+```
 
 #### Options
 
@@ -348,7 +356,9 @@ from("direct:in")
 
 ### Timer
 
-opentelemetry-metrics:timer:metricname\[?options\]
+```
+opentelemetry-metrics:timer:metricname[?options]
+```
 
 #### Options
 

@@ -22,7 +22,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-db2:name\[?options\]
+```
+debezium-db2:name[?options]
+```
 
 ## Configuring Options
 
@@ -174,7 +176,9 @@ The Debezium DB2 Connector component supports 93 options, which are listed below
 
 The Debezium DB2 Connector endpoint is configured using URI syntax:
 
+```
 debezium-db2:name
+```
 
 With the following _path_ and _query_ parameters:
 

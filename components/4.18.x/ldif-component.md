@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-ldif:ldapServerBean\[?options\]
+```
+ldif:ldapServerBean[?options]
+```
 
 The _ldapServerBean_ portion of the URI refers to a [LdapConnection](https://directory.apache.org/api/gen-docs/latest/apidocs/org/apache/directory/ldap/client/api/LdapConnection.html). This should be constructed from a factory at the point of use to avoid connection timeouts. The LDIF component only supports producer endpoints, which means that an `ldif` URI cannot appear in the `from` at the start of a route.
 
@@ -89,7 +91,9 @@ The LDIF component supports 2 options, which are listed below.
 
 The LDIF endpoint is configured using URI syntax:
 
+```
 ldif:ldapConnectionName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -113,7 +117,9 @@ With the following _path_ and _query_ parameters:
 
 The body can be a URL to an LDIF file or an inline LDIF file. To signify the difference in body types, an inline LDIF must start with:
 
+```
 version: 1
+```
 
 If not, the component will try to parse the body as a URL.
 

@@ -75,16 +75,13 @@ from("direct:start").marshal().zipDeflater(Deflater.BEST_COMPRESSION).to("active
 
 Alternatively, if you would like to use the default setting, you could send it as
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").marshal().zipDeflater().to("activemq:queue:MY_QUEUE");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -93,6 +90,8 @@ from("direct:start").marshal().zipDeflater().to("activemq:queue:MY_QUEUE");
   <to uri="activemq:queue:MY_QUEUE"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -109,16 +108,13 @@ from("direct:start").marshal().zipDeflater().to("activemq:queue:MY_QUEUE");
 
 In this example, we unmarshal a zipped payload from an ActiveMQ queue called MY\_QUEUE to its original format, and write it to the `outbox` directory. Unmarshal reads the data of any compression level, so the level of the marshal does not need to be set.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:MY_QUEUE").unmarshal().zipDeflater().to("file:outbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -127,6 +123,8 @@ from("activemq:queue:MY_QUEUE").unmarshal().zipDeflater().to("file:outbox");
   <to uri="file:outbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

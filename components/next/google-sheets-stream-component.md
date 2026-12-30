@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The Google Sheets Component uses the following URI format:
 
-google-sheets-stream:spreadsheetId?\[options\]
+```
+google-sheets-stream:spreadsheetId?[options]
+```
 
 ## Usage
 
@@ -62,7 +64,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Google Sheets Stream endpoint is configured using URI syntax:
 
+```
 google-sheets-stream:spreadsheetId
+```
 
 With the following _path_ and _query_ parameters:
 

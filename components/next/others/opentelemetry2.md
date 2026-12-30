@@ -337,17 +337,14 @@ You should expect your custom span "myLogic" to be nested under the Bean process
 
 If you instead call it with an endpoint producer, the process is converted to an event, and as we cannot capture the scope, then it would nest the custom span under the endpoint instead. For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("bean:myBean");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -355,6 +352,8 @@ from("direct:start")
   <to uri="bean:myBean"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

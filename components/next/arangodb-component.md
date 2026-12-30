@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-arangodb:database\[?options\]
+```
+arangodb:database[?options]
+```
 
 The `operation` option must be set, on the endpoint or on the component configuration: there is no default operation, and a route that sends to an arangodb endpoint without it fails to start.
 
@@ -29,17 +31,14 @@ The `operation` option must be set, on the endpoint or on the component configur
 
 #### Save document on a collection
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:insert")
     .to("arangodb:testDb?documentCollection=collection&operation=SAVE_DOCUMENT");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -47,6 +46,8 @@ from("direct:insert")
   <to uri="arangodb:testDb?documentCollection=collection&amp;operation=SAVE_DOCUMENT"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -62,25 +63,24 @@ from("direct:insert")
 
 And you can set as body a BaseDocument class
 
+```
 BaseDocument myObject = new BaseDocument();
 myObject.addAttribute("a", "Foo");
 myObject.addAttribute("b", 42);
+```
 
 A `Collection` body, such as a `List` of documents, saves each of them as a document, with or without the `CamelArangoDbMultiInsert` header, and the body after the operation is a `MultiDocumentEntity`.
 
 #### Query a collection
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:query")
     .to("arangodb:testDb?operation=AQL_QUERY");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -88,6 +88,8 @@ from("direct:query")
   <to uri="arangodb:testDb?operation=AQL_QUERY"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -125,7 +127,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The ArangoDb endpoint is configured using URI syntax:
 
+```
 arangodb:database
+```
 
 With the following _path_ and _query_ parameters:
 

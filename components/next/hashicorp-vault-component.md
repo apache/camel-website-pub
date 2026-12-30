@@ -135,17 +135,14 @@ The producer works on a secrets engine, given as the path of the endpoint (`secr
 
 The message body is the map of key/value pairs to store as the secret. A POJO is written as JSON, and text, bytes, a stream or a file must hold a JSON object of the fields. A message without a body fails, instead of writing a new, empty version of the secret:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createSecret")
     .to("hashicorp-vault:secret?operation=createSecret&secretPath=database&host=localhost&port=8200&scheme=http&token={{vault.token}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -155,6 +152,8 @@ from("direct:createSecret")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -169,18 +168,15 @@ from("direct:createSecret")
 
 The message body becomes a Map with the fields of the secret under `data` and its version details under `metadata`, or no body when the secret does not exist; the `CamelHashicorpVaultSecretVersion` header reads a given version (a number) instead of the latest:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getSecret")
     .to("hashicorp-vault:secret?operation=getSecret&secretPath=database&host=localhost&port=8200&scheme=http&token={{vault.token}}")
     .log("The database secret is ${body}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -191,6 +187,8 @@ from("direct:getSecret")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -205,18 +203,15 @@ from("direct:getSecret")
 
 The secret can also be chosen per message with the `CamelHashicorpVaultSecretPath` header:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getSecret")
     .setHeader(HashicorpVaultConstants.SECRET_PATH, constant("database"))
     .to("hashicorp-vault:secret?operation=getSecret&host=localhost&port=8200&scheme=http&token={{vault.token}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -229,6 +224,8 @@ from("direct:getSecret")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -246,17 +243,14 @@ from("direct:getSecret")
 
 #### Deleting a secret
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteSecret")
     .to("hashicorp-vault:secret?operation=deleteSecret&secretPath=database&host=localhost&port=8200&scheme=http&token={{vault.token}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -266,6 +260,8 @@ from("direct:deleteSecret")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -280,18 +276,15 @@ from("direct:deleteSecret")
 
 The message body becomes the list of the names of the secrets in the engine:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listSecrets")
     .to("hashicorp-vault:secret?operation=listSecrets&host=localhost&port=8200&scheme=http&token={{vault.token}}")
     .log("The secrets are ${body}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -302,6 +295,8 @@ from("direct:listSecrets")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -378,17 +373,14 @@ The properties function also reads these options from the environment variables 
 
 At this point, you’ll be able to reference a property in the following way:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{hashicorp:secret:route}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -398,6 +390,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -415,17 +409,14 @@ Where route will be the name of the secret stored in the HashiCorp Vault instanc
 
 You could specify a default value in case the secret is not present on HashiCorp Vault instance:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{hashicorp:secret:route:default}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -435,6 +426,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -462,17 +455,14 @@ Also, you are able to get a particular field of the secret, if you have, for exa
 
 You’re able to do get single secret value in your route, in the 'secret' engine, like for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{hashicorp:secret:database#username}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -482,6 +472,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -496,17 +488,14 @@ Or re-use the property as part of an endpoint.
 
 You could specify a default value in case the particular field of secret is not present on HashiCorp Vault instance, in the 'secret' engine:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{hashicorp:secret:database#username:admin}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -516,6 +505,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -530,17 +521,14 @@ In this case, if the secret doesn’t exist or the secret exists (in the 'secret
 
 There is also the syntax to get a particular version of the secret for both the approach, with field/default value specified or only with secret:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{hashicorp:secret:route@2}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -550,6 +538,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -562,17 +552,14 @@ from("direct:start")
 
 This approach will return the RAW route secret with version '2', in the 'secret' engine.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{hashicorp:secret:route:default@2}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -582,6 +569,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -594,17 +583,14 @@ from("direct:start")
 
 This approach will return the route secret value with version '2' or default value in case the secret doesn’t exist or the version doesn’t exist (in the 'secret' engine).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{hashicorp:secret:database#username:admin@2}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -614,6 +600,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -714,7 +702,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The HashiCorp Vault endpoint is configured using URI syntax:
 
+```
 hashicorp-vault:secretsEngine
+```
 
 With the following _path_ and _query_ parameters:
 

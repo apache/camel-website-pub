@@ -6,12 +6,7 @@ A group is an identifier for multiple routes that belong together. For example, 
 
 In the route below, we use the `group` option to give the 2 first routes the same group name `order` to identify that these two routes are grouped together. The last route has no group assigned.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:order.in")
@@ -29,6 +24,8 @@ from("direct:processOrder")
 from("timer:tick")
     .to("bean:wakeUp");
 ```
+
+**XML**
 
 ```xml
 <route id="validate" group="order">
@@ -48,6 +45,8 @@ from("timer:tick")
   <to uri="bean:wakeUp"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -88,12 +87,7 @@ When creating new routes from [Route Template](route-template.md) then you can a
 
 In the example below we are creating 2 new routes from the template `myTemplate` with the given set of parameters, and assign `greetings` as the group name to the created routes.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 templatedRoute("myTemplate")
@@ -106,6 +100,8 @@ templatedRoute("myTemplate")
         .parameter("greeting", "Bonjour")
         .parameter("myPeriod", "5s");
 ```
+
+**XML**
 
 ```xml
 <templatedRoutes>
@@ -120,6 +116,8 @@ templatedRoute("myTemplate")
   </templatedRoute>
 </templatedRoutes>
 ```
+
+**YAML**
 
 ```yaml
 - templatedRoute:

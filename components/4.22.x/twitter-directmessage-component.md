@@ -81,7 +81,9 @@ The Twitter Direct Message component supports the following options which are li
 
 The Twitter Direct Message endpoint is configured using URI syntax:
 
+```
 twitter-directmessage:user
+```
 
 With the following _path_ and _query_ parameters:
 

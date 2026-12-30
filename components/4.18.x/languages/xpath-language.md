@@ -354,12 +354,16 @@ This unit test shows how this can be done to use Saxon instead:
 
 Camel will log at `INFO` level if it uses a non-default `XPathFactory` such as:
 
+```
 XPathBuilder  INFO  Using system property javax.xml.xpath.XPathFactory:http://saxon.sf.net/jaxp/xpath/om with value:
                     net.sf.saxon.xpath.XPathFactoryImpl when creating XPathFactory
+```
 
 To use Apache Xerces, you can configure the system property
 
-\-Djavax.xml.xpath.XPathFactory=org.apache.xpath.jaxp.XPathFactoryImpl
+```
+-Djavax.xml.xpath.XPathFactory=org.apache.xpath.jaxp.XPathFactoryImpl
+```
 
 ### Enabling Saxon from XML DSL
 
@@ -443,9 +447,11 @@ XML DSL:
 
 The result of the auditing will be appeared at the INFO level under the `org.apache.camel.language.xpath.XPathBuilder` logger and will look like the following:
 
-2012-01-16 13:23:45,878 \[stSaxonWithFlag\] INFO  XPathBuilder  - Namespaces discovered in message:
-{xmlns:a=\[http://apache.org/camel\], DEFAULT=\[http://apache.org/default\],
-xmlns:b=\[http://apache.org/camelA, http://apache.org/camelB\]}
+```
+2012-01-16 13:23:45,878 [stSaxonWithFlag] INFO  XPathBuilder  - Namespaces discovered in message:
+{xmlns:a=[http://apache.org/camel], DEFAULT=[http://apache.org/default],
+xmlns:b=[http://apache.org/camelA, http://apache.org/camelB]}
+```
 
 ## Loading script from external resource
 

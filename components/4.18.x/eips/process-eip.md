@@ -49,17 +49,14 @@ from("activemq:myQueue")
 
 You can also call a processor by its bean id, if the processor has been enlisted in the [Registry](../../../manual/registry.md), such as with the id `myProcessor`:
 
--   Java
-    
--   XML
-    
--   Spring XML
-    
+**Java**
 
 ```java
 from("activemq:myQueue")
   .process("myProcessor");
 ```
+
+**XML**
 
 And in XML you can refer to the fully qualified class name via `#class:` syntax:
 
@@ -69,6 +66,8 @@ And in XML you can refer to the fully qualified class name via `#class:` syntax:
   <process ref="#class:com.foo.MyProcessor"/>
 </route>
 ```
+
+**Spring XML**
 
 Or if you use Spring XML you can create the processor via `<bean>`:
 

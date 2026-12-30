@@ -205,18 +205,15 @@ echo()=${bodyAs(String)} ${bodyAs(String)}
 
 Which allows to use _echo()_ in the csimple language script such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:hello")
     .transform(csimple("Hello echo()"))
     .log("You said ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -227,6 +224,8 @@ from("direct:hello")
   <log message="You said ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

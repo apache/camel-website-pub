@@ -23,12 +23,7 @@ The Failover Load Balancer eip has no exchange properties.
 
 In the example below, calling the three http services is done with the load balancer:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -38,6 +33,8 @@ from("direct:start")
         .to("http:service3")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -50,6 +47,8 @@ from("direct:start")
     </loadBalance>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -73,12 +72,7 @@ In the default mode, the fail-over load balancer will always start with the firs
 
 You can use the `roundRobin` mode to start again from the beginning, which then will keep trying until one succeed. To prevent endless retries, then it’s recommended to set a maximum fail-over value.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 Setting this in Java DSL is not _pretty_ as there are three parameters:
 
@@ -93,6 +87,8 @@ from("direct:start")
 
 Where `10` is the maximum fail-over attempts, And `false` is a special feature related to inheriting error handler. The last parameter `true` is to use round-robin mode.
 
+**XML**
+
 In XML and YAML DSL it is easier.
 
 ```xml
@@ -106,6 +102,8 @@ In XML and YAML DSL it is easier.
     </loadBalance>
 </route>
 ```
+
+**YAML**
 
 In XML and YAML DSL it is easier.
 
@@ -136,12 +134,7 @@ For example, support that http:service1 is down, and that service2 is up. With s
 
 If sticky mode is not enabled (it’s disabled by default), then Camel will always start from the beginning, which means calling service1.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 Setting sticky mode in Java DSL is not _pretty_ as there are four parameters.
 
@@ -157,6 +150,8 @@ from("direct:start")
 > **Note**
 > The last `true` argument is to enable sticky mode.
 
+**XML**
+
 In XML and YAML DSL it is easier.
 
 ```xml
@@ -170,6 +165,8 @@ In XML and YAML DSL it is easier.
     </loadBalance>
 </route>
 ```
+
+**YAML**
 
 In XML and YAML DSL it is easier.
 
@@ -197,12 +194,7 @@ In XML and YAML DSL it is easier.
 
 The fail-over load balancer can be configured to only apply for a specific set of exceptions. Suppose you only want to fail-over in case of `java.io.Exception` or `HttpOperationFailedException` then you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -212,6 +204,8 @@ from("direct:start")
         .to("http:service3")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -227,6 +221,8 @@ from("direct:start")
     </loadBalance>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

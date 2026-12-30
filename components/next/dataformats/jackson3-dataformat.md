@@ -4,18 +4,15 @@
 
 Jackson 3 is a Data Format that uses the [Jackson 3 Library](https://github.com/FasterXML/jackson)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .marshal().json(JsonLibrary.Jackson)
     .to("mqseries:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -24,6 +21,8 @@ from("activemq:My.Queue")
   <to uri="mqseries:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -125,18 +124,15 @@ from("activemq:My.Queue")
 
 Without an unmarshal type, the data format unmarshals a JSON object to a `LinkedHashMap`, and a JSON array to an `ArrayList` of maps. Set `unmarshalType` to unmarshal to a class of your own:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
     .unmarshal().json(MyOrder.class)
     .to("bean:orderService");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -145,6 +141,8 @@ from("file:inbox")
   <to uri="bean:orderService"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -162,18 +160,15 @@ from("file:inbox")
 
 With `unmarshalType` alone, the JSON must be an object: Jackson cannot read a JSON array into a single `MyOrder`. To unmarshal a JSON array to a `List` of your class, set `useList=true` together with `unmarshalType`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
     .unmarshal(new JsonDataFormat(JsonLibrary.Jackson).useList(true).unmarshalType(MyOrder.class))
     .to("bean:orderService");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -182,6 +177,8 @@ from("file:inbox")
   <to uri="bean:orderService"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -212,12 +209,7 @@ With `allowUnmarshallType=true`, the `CamelJacksonUnmarshalType` header picks th
 
 A sender that can set this header picks the class that Camel creates. Enable the option only when the route itself, or another trusted source, sets the header. See the [security model](../../../manual/security-model.md).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:orders")
@@ -225,6 +217,8 @@ from("direct:orders")
     .unmarshal(new JsonDataFormat(JsonLibrary.Jackson).allowUnmarshallType(true))
     .to("bean:orderService");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -236,6 +230,8 @@ from("direct:orders")
   <to uri="bean:orderService"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -270,12 +266,7 @@ Use `enableFeatures` and `disableFeatures` to turn Jackson 3 features on or off.
 
 Jackson 3 changed several defaults of Jackson 2. For example, it ignores a JSON field that the POJO does not have. To fail on such fields, enable `FAIL_ON_UNKNOWN_PROPERTIES`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
@@ -284,6 +275,8 @@ from("file:inbox")
         .enableFeatures("FAIL_ON_UNKNOWN_PROPERTIES"))
     .to("bean:orderService");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -294,6 +287,8 @@ from("file:inbox")
   <to uri="bean:orderService"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

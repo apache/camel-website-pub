@@ -12,7 +12,9 @@ You must have a valid IBM Cloud account and an instance of the Watson Speech to 
 
 ## URI Format
 
-ibm-watson-speech-to-text:label\[?options\]
+```
+ibm-watson-speech-to-text:label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -55,18 +57,15 @@ The `recognize` operation reads the audio from the file of the `CamelIBMWatsonST
 
 Transcribe a WAV audio file to text:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:/var/audio?noop=true")
   .to("ibm-watson-speech-to-text:mySTT?apiKey=RAW(yourApiKey)&operation=recognize&contentType=audio/wav")
   .log("Transcription: ${header.CamelIBMWatsonSTTTranscript}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -75,6 +74,8 @@ from("file:/var/audio?noop=true")
   <log message="Transcription: ${header.CamelIBMWatsonSTTTranscript}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -211,18 +212,15 @@ The component supports various audio formats via the `contentType` parameter:
 
 Example with MP3 input:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:/var/audio?include=.*\\.mp3")
   .to("ibm-watson-speech-to-text:mySTT?apiKey=RAW(yourApiKey)&operation=recognize&contentType=audio/mp3")
   .log("Transcript: ${header.CamelIBMWatsonSTTTranscript}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -231,6 +229,8 @@ from("file:/var/audio?include=.*\\.mp3")
   <log message="Transcript: ${header.CamelIBMWatsonSTTTranscript}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -296,12 +296,7 @@ from("direct:speakers")
 
 If you have created a custom language model, you can use it for recognition:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:customModel")
@@ -309,6 +304,8 @@ from("direct:customModel")
   .to("ibm-watson-speech-to-text:mySTT?apiKey=RAW(yourApiKey)&operation=recognize")
   .log("Custom model transcript: ${header.CamelIBMWatsonSTTTranscript}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -320,6 +317,8 @@ from("direct:customModel")
   <log message="Custom model transcript: ${header.CamelIBMWatsonSTTTranscript}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -588,7 +587,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The IBM Watson Speech to Text endpoint is configured using URI syntax:
 
+```
 ibm-watson-speech-to-text:label
+```
 
 With the following _path_ and _query_ parameters:
 

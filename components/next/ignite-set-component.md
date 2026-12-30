@@ -45,7 +45,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Ignite Sets endpoint is configured using URI syntax:
 
+```
 ignite-set:name
+```
 
 With the following _path_ and _query_ parameters:
 

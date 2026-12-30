@@ -309,17 +309,14 @@ protected Class<?>[] excludeRoutes() {
 
 You can use Spring XML configuration to specify your XML Configuration for Routes such as in the following
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:start")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <beans xmlns="http://www.springframework.org/schema/beans"
@@ -338,6 +335,8 @@ from("seda:start")
 
 </beans>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -395,17 +394,14 @@ Maven users will need to add the following additional dependency to their `pom.x
 
 Users can then use the cron component inside routes of their Spring or Spring Boot application:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("cron:tab?schedule=0/1+*+*+*+*+?")
     .to("log:info");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -413,6 +409,8 @@ from("cron:tab?schedule=0/1+*+*+*+*+?")
   <to uri="log:info"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -133,10 +133,7 @@ The same behavior can be simulated with `CamelMainTest` by setting the attribute
 
 In the next examples, the main class of the application to test is the class `SomeMainClass`.
 
--   Legacy
-    
--   Annotation
-    
+**Legacy**
 
 ```java
 class SomeTest extends CamelMainTestSupport {
@@ -149,6 +146,8 @@ class SomeTest extends CamelMainTestSupport {
     // Rest of the test class
 }
 ```
+
+**Annotation**
 
 ```java
 @CamelMainTest(mainClass = SomeMainClass.class)
@@ -174,10 +173,7 @@ The annotation `Configure` allows to mark a method with an arbitrary name and a 
 
 In the next examples, the test class `SomeTest` adds a configuration class and specifies the XML routes to include.
 
--   Legacy
-    
--   Annotation
-    
+**Legacy**
 
 ```java
 import org.apache.camel.main.MainConfigurationProperties;
@@ -195,6 +191,8 @@ class SomeTest extends CamelMainTestSupport {
     // Rest of the test class
 }
 ```
+
+**Annotation**
 
 ```java
 import org.apache.camel.main.MainConfigurationProperties;
@@ -235,10 +233,7 @@ The order in the list matters, especially in case of a property defined at sever
 
 In the next examples, the property placeholder locations configured are `extra-application.properties` and `application.properties` both available in the default package.
 
--   Legacy
-    
--   Annotation
-    
+**Legacy**
 
 ```java
 class SomeTest extends CamelMainTestSupport {
@@ -251,6 +246,8 @@ class SomeTest extends CamelMainTestSupport {
     // Rest of the test class
 }
 ```
+
+**Annotation**
 
 ```java
 @CamelMainTest(propertyPlaceholderLocations = { "classpath:extra-application.properties", "classpath:application.properties" })
@@ -281,10 +278,7 @@ In the next examples, since the test class is `com.somecompany.SomeTest` and the
 > **Note**
 > Since the properties files are declared as optional, no exception is raised if they are both absent.
 
--   Legacy
-    
--   Annotation
-    
+**Legacy**
 
 ```java
 package com.somecompany;
@@ -299,6 +293,8 @@ class SomeTest extends CamelMainTestSupport {
     // Rest of the test class
 }
 ```
+
+**Annotation**
 
 ```java
 package com.somecompany;
@@ -331,12 +327,7 @@ The annotation `ReplaceInRegistry` allows to mark a method or a field to replace
 
 In the next examples, an instance of a custom bean of type `CustomGreetings` is used to replace the bean of type `Greetings` automatically bound by Camel with the name `myGreetings`.
 
--   Legacy
-    
--   Annotation (field)
-    
--   Annotation (method)
-    
+**Legacy**
 
 ```java
 class SomeTest extends CamelMainTestSupport {
@@ -352,6 +343,8 @@ class SomeTest extends CamelMainTestSupport {
     // Rest of the test class
 }
 ```
+
+**Annotation (field)**
 
 Using a field
 
@@ -369,6 +362,8 @@ class SomeTest {
 ```
 
 <table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>We cannot rely on the value of property that is injected thanks to <code>@PropertyInject</code> like in the previous code snippet because the injection occurs after the instantiation of the test class, so it would be <code>null</code>.</td></tr></tbody></table>
+
+**Annotation (method)**
 
 Using a method
 
@@ -406,10 +401,7 @@ The attribute `properties` can be set to provide an array of `String` representi
 
 In the next examples, the value of the property whose name is `host` is replaced with `localhost`.
 
--   Legacy
-    
--   Annotation
-    
+**Legacy**
 
 ```java
 import static org.apache.camel.util.PropertiesHelper.asProperties;
@@ -424,6 +416,8 @@ class SomeTest extends CamelMainTestSupport {
     // Rest of the test class
 }
 ```
+
+**Annotation**
 
 ```java
 @CamelMainTest(properties = { "host=localhost" })
@@ -449,10 +443,7 @@ The attribute `replaceRouteFromWith` can be set to provide an array of `String` 
 
 In the next examples, the route whose id is `main-route` is advised to replace its current from endpoint with a `direct:main` endpoint.
 
--   Legacy
-    
--   Annotation
-    
+**Legacy**
 
 ```java
 class SomeTest extends CamelMainTestSupport {
@@ -467,6 +458,8 @@ class SomeTest extends CamelMainTestSupport {
     // Rest of the test class
 }
 ```
+
+**Annotation**
 
 ```java
 @CamelMainTest(replaceRouteFromWith = { "main-route=direct:main" })
@@ -492,10 +485,7 @@ The attribute `configurationClasses` can be set to provide an array of additiona
 
 In the next examples, the camel configuration class `SomeCamelConfiguration` is added to the global configuration.
 
--   Legacy
-    
--   Annotation
-    
+**Legacy**
 
 ```java
 class SomeTest extends CamelMainTestSupport {
@@ -509,6 +499,8 @@ class SomeTest extends CamelMainTestSupport {
     // Rest of the test class
 }
 ```
+
+**Annotation**
 
 ```java
 @CamelMainTest(configurationClasses = SomeCamelConfiguration.class)
@@ -534,10 +526,7 @@ The attribute `advices` can be set to provide an array of annotations of type `A
 
 In the next examples, the route whose id is `main-route` is advised to replace its current from endpoint with a `direct:main` endpoint.
 
--   Legacy
-    
--   Annotation
-    
+**Legacy**
 
 ```java
 class SomeTest extends CamelMainTestSupport {
@@ -563,6 +552,8 @@ class SomeTest extends CamelMainTestSupport {
 ```
 
 <table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Override the method <code>isUseAdviceWith</code> to return <code>true</code> indicating that the Camel context should not be started before calling the test method as there is at least one route to advise.</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>Call a utility method <code>AdviceWith.adviceWith</code> to advice a route</td></tr><tr><td><i class="conum" data-value="3"></i><b>3</b></td><td>Start the Camel context as it was not yet started</td></tr></tbody></table>
+
+**Annotation**
 
 ```java
 @CamelMainTest(advices = @AdviceRouteMapping(route = "main-route", advice = SomeTest.SomeRouteBuilder.class))
@@ -596,10 +587,7 @@ The attribute `mockEndpoints` can be set to provide the pattern that should matc
 
 In the next examples, the endpoints whose URI starts with `direct:` are mocked.
 
--   Legacy
-    
--   Annotation
-    
+**Legacy**
 
 ```java
 class SomeTest extends CamelMainTestSupport {
@@ -612,6 +600,8 @@ class SomeTest extends CamelMainTestSupport {
     // Rest of the test class
 }
 ```
+
+**Annotation**
 
 ```java
 @CamelMainTest(mockEndpoints = "direct:*")
@@ -675,10 +665,7 @@ The attribute `useJmx` can be set to `true`. It is set to `false` by default.
 
 In the next examples, JMX has been enabled for the test.
 
--   Legacy
-    
--   Annotation
-    
+**Legacy**
 
 ```java
 class SomeTest extends CamelMainTestSupport {
@@ -691,6 +678,8 @@ class SomeTest extends CamelMainTestSupport {
     // Rest of the test class
 }
 ```
+
+**Annotation**
 
 ```java
 @CamelMainTest(useJmx = true)

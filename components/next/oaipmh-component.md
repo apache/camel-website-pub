@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-oaipmh:baseUrl\[?options\]
+```
+oaipmh:baseUrl[?options]
+```
 
 ## Usage
 
@@ -29,16 +31,13 @@ The OAI-PMH component supports both consumer and producer endpoints.
 
 The following is a basic example of how to send a request to an OAI-PMH Server.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").to("oaipmh:baseUrlRepository/oai/request");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -46,6 +45,8 @@ from("direct:start").to("oaipmh:baseUrlRepository/oai/request");
   <to uri="oaipmh:baseUrlRepository/oai/request"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -64,17 +65,14 @@ The following is a basic example of how to receive all messages from an OAI-PMH 
 
 The consumer uses the `ScheduledPollConsumer` pattern. On each scheduled poll, it fetches one page from the OAI-PMH server (following resumption tokens across successive polls). After a full pass through all pages, the harvester resets and the next poll re-harvests from the same `from` date, ensuring that records added since the last pass are not missed. With the default `delay` of 500 ms, this means the full repository is re-harvested every pass; consider raising `delay` or using an Idempotent Consumer to avoid reprocessing records already seen.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("oaipmh:baseUrlRepository/oai/request")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -82,6 +80,8 @@ from("oaipmh:baseUrlRepository/oai/request")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -106,7 +106,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The OAI-PMH endpoint is configured using URI syntax:
 
+```
 oaipmh:baseUrl
+```
 
 With the following _path_ and _query_ parameters:
 

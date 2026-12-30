@@ -130,7 +130,9 @@ Enum values:
 
 The ArangoDb endpoint is configured using URI syntax:
 
+```
 arangodb:database
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -224,9 +226,11 @@ from("direct:insert")
 
 And you can set as body a BaseDocument class
 
+```
 BaseDocument myObject = new BaseDocument();
 myObject.addAttribute("a", "Foo");
 myObject.addAttribute("b", 42);
+```
 
 #### Query a collection
 
@@ -237,14 +241,16 @@ from("direct:query")
 
 And you can invoke an AQL Query in this way
 
-String query = "FOR t IN " + COLLECTION\_NAME + " FILTER t.value == @value";
+```
+String query = "FOR t IN " + COLLECTION_NAME + " FILTER t.value == @value";
 Map<String, Object> bindVars = new MapBuilder().put("value", "hello")
         .get();
 
 Exchange result = template.request("direct:query", exchange -> {
-    exchange.getMessage().setHeader(AQL\_QUERY, query);
-    exchange.getMessage().setHeader(AQL\_QUERY\_BIND\_PARAMETERS, bindVars);
+    exchange.getMessage().setHeader(AQL_QUERY, query);
+    exchange.getMessage().setHeader(AQL_QUERY_BIND_PARAMETERS, bindVars);
 });
+```
 
 ## Spring Boot Auto-Configuration
 

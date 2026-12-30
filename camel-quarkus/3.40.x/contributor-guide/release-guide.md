@@ -483,40 +483,52 @@ In addition to the above, the following is needed:
 
 If you encounter an error related to `ksshaskpass`, such as:
 
-\[ERROR\] The git-push command failed.
-\[ERROR\] Command output:
-\[ERROR\] fatal: cannot exec '/usr/bin/ksshaskpass': No such file or directory
-\[ERROR\] fatal: could not read Username for 'https://gitbox.apache.org': terminal
+```
+[ERROR] The git-push command failed.
+[ERROR] Command output:
+[ERROR] fatal: cannot exec '/usr/bin/ksshaskpass': No such file or directory
+[ERROR] fatal: could not read Username for 'https://gitbox.apache.org': terminal
+```
 
 In some environments, an SSH askpass helper may be invoked unexpectedly for credential handling. If the helper is missing or incompatible with the desktop/session configuration, Git operations can fail. One way to prevent the use of an askpass helper is to disable it explicitly:
 
-unset SSH\_ASKPASS
-export SSH\_ASKPASS\_REQUIRE=never
+```
+unset SSH_ASKPASS
+export SSH_ASKPASS_REQUIRE=never
+```
 
 After applying these settings, the error may change to:
 
-\[ERROR\] The git-push command failed.
-\[ERROR\] Command output:
-\[ERROR\] fatal: could not read Username for 'https://gitbox.apache.org': terminal prompts disabled
-\[ERROR\] -> \[Help 1\]
+```
+[ERROR] The git-push command failed.
+[ERROR] Command output:
+[ERROR] fatal: could not read Username for 'https://gitbox.apache.org': terminal prompts disabled
+[ERROR] -> [Help 1]
+```
 
 At this point, Git is no longer attempting to use an askpass helper, but is also unable to prompt for credentials interactively. To restore normal credential prompting or authentication behavior, several commands may be helpful, depending on the environment and Git configuration. The following commands were executed during troubleshooting; the exact one that resolved the issue is unclear, but they are documented here for reference:
 
+```
 ssh -T git@gitbox.apache.org
 git config --global credential.helper store
 ssh-add -l
-mvn help:evaluate -Dexpression=env.SSH\_AUTH\_SOCK -q -DforceStdout
+mvn help:evaluate -Dexpression=env.SSH_AUTH_SOCK -q -DforceStdout
+```
 
 ### GPG signing failure caused by a stale lock file
 
 If GPG signing fails during the release with output such as:
 
-\[INFO\] \[INFO\] Signer 'gpg' is signing 4 files with key default
-\[INFO\] gpg: Note: database\_open 134217901 waiting for lock (held by 5376) ...
-\[INFO\] gpg: keydb\_search failed: Connection timed out
-\[INFO\] gpg: no default secret key: Connection timed out
-\[INFO\] gpg: signing failed: Connection timed out
+```
+[INFO] [INFO] Signer 'gpg' is signing 4 files with key default
+[INFO] gpg: Note: database_open 134217901 waiting for lock (held by 5376) ...
+[INFO] gpg: keydb_search failed: Connection timed out
+[INFO] gpg: no default secret key: Connection timed out
+[INFO] gpg: signing failed: Connection timed out
+```
 
 the cause may be a stale lock file in the GnuPG keybox database. The lock references the process ID that created it (`held by 5376`). If no such process is running, remove the lock file:
 
+```
 sudo rm ~/.gnupg/public-keys.d/pubring.db.lock
+```

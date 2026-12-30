@@ -18,17 +18,23 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 ## URI format
 
+```
 cxfrs://address?options
+```
 
 Where **address** represents the CXF endpoint’s address
 
+```
 cxfrs:bean:rsEndpoint
+```
 
 Where **rsEndpoint** represents the spring bean’s name, which presents the CXFRS client or server
 
 For either style above, you can append options to the URI as follows:
 
+```
 cxfrs:bean:cxfEndpoint?resourceClasses=org.apache.camel.rs.Example
+```
 
 ## Configuring Options
 
@@ -93,7 +99,9 @@ The CXF-RS component supports the following options which are listed below.
 
 The CXF-RS endpoint is configured using URI syntax:
 
+```
 cxfrs:beanId:address
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -262,17 +270,14 @@ Additionally, the following rules apply to the **Response mapping**:
 
 This binding style can be activated by setting the `bindingStyle` parameter in the consumer endpoint to value `SimpleConsumer`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
     .to("log:TEST?showAll=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -280,6 +285,8 @@ from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
   <to uri="log:TEST?showAll=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -322,12 +329,7 @@ public Response newCustomer(Customer customer, @PathParam("type") String type, @
 
 Serviced by the following route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
@@ -336,6 +338,8 @@ from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
 from("direct:newCustomer")
     .log("Request: type=${header.type}, active=${header.active}, customerData=${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -349,6 +353,8 @@ from("direct:newCustomer")
   <log message="Request: type=${header.type}, active=${header.active}, customerData=${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -367,6 +373,7 @@ from("direct:newCustomer")
 
 The following HTTP request with XML payload (given that the Customer DTO is JAXB-annotated):
 
+```
 POST /customers/gold?active=true
 
 Payload:
@@ -375,10 +382,13 @@ Payload:
   <country>Spain</country>
   <project>Apache Camel</project>
 </Customer>
+```
 
 Will print the message:
 
+```
 Request: type=gold, active=true, customerData=<Customer.toString() representation>
+```
 
 > **Note**
 > More examples on how to process requests and write responses can be found [here](https://github.com/apache/camel/tree/main/components/camel-cxf/camel-cxf-rest/src/test/java/org/apache/camel/component/cxf/jaxrs/simplebinding).

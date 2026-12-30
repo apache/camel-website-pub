@@ -66,7 +66,9 @@ The Kubernetes Service Account component supports the following options which ar
 
 The Kubernetes Service Account endpoint is configured using URI syntax:
 
+```
 kubernetes-service-accounts:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -141,18 +143,15 @@ The Kubernetes Service Account component supports the following message header(s
 -   `listServiceAccounts`: this operation lists the SAs on a kubernetes cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-service-accounts:///?kubernetesClient=#kubernetesClient&operation=listServiceAccounts")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -161,6 +160,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

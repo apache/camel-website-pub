@@ -12,7 +12,9 @@ Camel will use the [throughput logger](log-component.md) when sending the datase
 
 ## URI format
 
-dataset:name\[?options\]
+```
+dataset:name[?options]
+```
 
 Where **name** is used to find the [DataSet instance](https://www.javadoc.io/doc/org.apache.camel/camel-dataset/current/org/apache/camel/component/dataset/DataSet.html) in the Registry
 
@@ -80,7 +82,9 @@ The Dataset component supports the following options which are listed below.
 
 The Dataset endpoint is configured using URI syntax:
 
+```
 dataset:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -224,12 +228,7 @@ The `FileDataSet` extends `ListDataSet`, and adds support for loading the bodies
 
 For example, to test that a set of messages are sent to a queue and then consumed from the queue without losing any messages:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // send the dataset to a queue
@@ -238,6 +237,8 @@ from("dataset:foo").to("activemq:SomeQueue");
 // now lets test that the messages are consumed correctly
 from("activemq:SomeQueue").to("dataset:foo");
 ```
+
+**XML**
 
 ```xml
 <!-- send the dataset to a queue -->
@@ -251,6 +252,8 @@ from("activemq:SomeQueue").to("dataset:foo");
   <to uri="dataset:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 # send the dataset to a queue

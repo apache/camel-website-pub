@@ -19,24 +19,23 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-vertx-websocket://hostname\[:port\]\[/resourceUri\]\[?options\]
+```
+vertx-websocket://hostname[:port][/resourceUri][?options]
+```
 
 ## Usage
 
 The following example shows how to expose a WebSocket on [http://localhost:8080/echo](http://localhost:8080/echo) and returns an '_echo_' response back to the same channel:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("vertx-websocket:localhost:8080/echo")
     .transform().simple("Echo: ${body}")
     .to("vertx-websocket:localhost:8080/echo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -47,6 +46,8 @@ from("vertx-websocket:localhost:8080/echo")
   <to uri="vertx-websocket:localhost:8080/echo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -61,17 +62,14 @@ from("vertx-websocket:localhost:8080/echo")
 
 It’s also possible to configure the consumer to connect as a WebSocket client on a remote address with the `consumeAsClient` option:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("vertx-websocket:my.websocket.com:8080/chat?consumeAsClient=true")
     .log("Got WebSocket message ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -79,6 +77,8 @@ from("vertx-websocket:my.websocket.com:8080/chat?consumeAsClient=true")
   <log message="Got WebSocket message ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -120,12 +120,7 @@ The producer and a consumer with `consumeAsClient=true` are WebSocket clients. T
 -   When a consumer loses its connection, it reconnects. `reconnectInitialDelay` is the delay before the first attempt, `reconnectInterval` the time between the attempts (1000 milliseconds by default), and `maxReconnectAttempts` the limit (no limit by default).
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("vertx-websocket:wss://example.com/feed?consumeAsClient=true&reconnectInterval=5000"
@@ -135,6 +130,8 @@ from("vertx-websocket:wss://example.com/feed?consumeAsClient=true&reconnectInter
 from("direct:send")
     .to("vertx-websocket:wss://example.com/chat?handshake.Authorization=RAW(Bearer {{api.token}})");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -146,6 +143,8 @@ from("direct:send")
   <to uri="vertx-websocket:wss://example.com/chat?handshake.Authorization=RAW(Bearer {{api.token}})"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -172,17 +171,14 @@ from("direct:send")
 
 The WebSocket server consumer supports the configuration of parameterized paths. The path parameter value will be set as a Camel exchange header:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("vertx-websocket:localhost:8080/chat/{user}")
     .log("New message from ${header.user} >>> ${body}")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -190,6 +186,8 @@ from("vertx-websocket:localhost:8080/chat/{user}")
   <log message="New message from ${header.user} >>> ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -202,12 +200,7 @@ from("vertx-websocket:localhost:8080/chat/{user}")
 
 Similarly, you can retrieve any query parameter values used by the WebSocket client to connect to the server endpoint:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:sendChatMessage")
@@ -216,6 +209,8 @@ from("direct:sendChatMessage")
 from("vertx-websocket:localhost:8080/chat/{user}")
     .log("New message from ${header.user} (${header.role}) >>> ${body}")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -228,6 +223,8 @@ from("vertx-websocket:localhost:8080/chat/{user}")
   <log message="New message from ${header.user} (${header.role}) >>> ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -255,12 +252,7 @@ A message the producer sends completes on a Vert.x event loop thread. The route 
 
 To send a message to all peers connected to a WebSocket hosted by the vertx-websocket server consumer, use the `sendToAll=true` endpoint option, or the `CamelVertxWebsocket.sendToAll` header.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("vertx-websocket:localhost:8080/chat")
@@ -270,6 +262,8 @@ from("direct:broadcastMessage")
     .setBody().constant("This is a broadcast message!")
     .to("vertx-websocket:localhost:8080/chat?sendToAll=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -285,6 +279,8 @@ from("direct:broadcastMessage")
   <to uri="vertx-websocket:localhost:8080/chat?sendToAll=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -311,12 +307,7 @@ The value of the `connectionKey` can be determined whenever a peer triggers an e
 
 If none of the peers with these keys is connected, for example because the peer has disconnected before a delayed reply, the message is not sent, and a WARN is logged. The header is only used when a vertx-websocket consumer serves the host name and port of the producer. Otherwise the producer ignores it and connects as a WebSocket client, so a route can forward the messages of a vertx-websocket consumer to an external WebSocket server.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("vertx-websocket:localhost:8080/chat")
@@ -327,6 +318,8 @@ from("direct:broadcastMessage")
     .setHeader("CamelVertxWebsocket.connectionKey").constant("key-1,key-2,key-3")
     .to("vertx-websocket:localhost:8080/chat");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -345,6 +338,8 @@ from("direct:broadcastMessage")
   <to uri="vertx-websocket:localhost:8080/chat"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -386,7 +381,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Vert.x WebSocket endpoint is configured using URI syntax:
 
+```
 vertx-websocket:host:port/path
+```
 
 With the following _path_ and _query_ parameters:
 

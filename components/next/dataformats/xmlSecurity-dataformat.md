@@ -228,12 +228,7 @@ from("direct:start")
 
 In XML, a prefix that is declared on the root element can be used in `secureTag`. In YAML, `namespace` refers to a bean with the prefixes, here made with a Groovy script (this needs `camel-groovy`).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 Map<String, String> namespaces = Map.of("cheese", "http://cheese.xmlsecurity.camel.apache.org/");
@@ -242,6 +237,8 @@ from("direct:start")
     .marshal().xmlSecurity("//cheese:cheesesites/italy", namespaces, true, "Just another 32 Byte key for AES")
     .to("mock:encrypted");
 ```
+
+**XML**
 
 ```xml
 <camel xmlns:cheese="http://cheese.xmlsecurity.camel.apache.org/">
@@ -255,6 +252,8 @@ from("direct:start")
   </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -282,12 +281,7 @@ The sender encrypts with the public key of the recipient, so only the recipient 
 
 **The sender** has the public key (the certificate) of the recipient in a truststore:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 Map<String, String> namespaces = Map.of("cheese", "http://cheese.xmlsecurity.camel.apache.org/");
@@ -302,6 +296,8 @@ from("direct:start")
             "recipient", XMLCipher.AES_256_GCM, XMLCipher.RSA_OAEP, trustStoreParams)
     .to("mock:encrypted");
 ```
+
+**XML**
 
 ```xml
 <camel xmlns:cheese="http://cheese.xmlsecurity.camel.apache.org/">
@@ -324,6 +320,8 @@ from("direct:start")
   </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -355,12 +353,7 @@ from("direct:start")
 
 **The recipient** has its private key in a keystore. The `keyPassword` is the password of the private key:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 Map<String, String> namespaces = Map.of("cheese", "http://cheese.xmlsecurity.camel.apache.org/");
@@ -375,6 +368,8 @@ from("direct:encrypted")
             "recipient", XMLCipher.AES_256_GCM, XMLCipher.RSA_OAEP, keyStoreParams, "{{key.password}}")
     .to("mock:decrypted");
 ```
+
+**XML**
 
 ```xml
 <camel xmlns:cheese="http://cheese.xmlsecurity.camel.apache.org/">
@@ -397,6 +392,8 @@ from("direct:encrypted")
   </route>
 </camel>
 ```
+
+**YAML**
 
 ```yaml
 - beans:

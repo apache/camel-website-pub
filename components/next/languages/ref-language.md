@@ -36,16 +36,13 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 The Splitter EIP can utilize a custom expression using `ref` like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:a").split().ref("myExpression").to("seda:b");
 ```
+
+**XML**
 
 ```xml
 <bean id="myExpression" class="com.mycompany.MyCustomExpression"/>
@@ -58,6 +55,8 @@ from("seda:a").split().ref("myExpression").to("seda:b");
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -28,12 +28,7 @@ There is also messaging based in the cloud from cloud providers such as Amazon, 
 
 The following example demonstrates publish subscriber messaging using the [JMS](../jms-component.md) component with JMS topics:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -45,6 +40,8 @@ from("jms:topic:cheese")
 from("jms:topic:cheese")
     .to("bean:bar");
 ```
+
+**XML**
 
 ```xml
 <routes>
@@ -62,6 +59,8 @@ from("jms:topic:cheese")
     </route>
 </routes>
 ```
+
+**YAML**
 
 ```yaml
 - route:

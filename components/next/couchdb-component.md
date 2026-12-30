@@ -30,7 +30,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-couchdb:http://hostname\[:port\]/database?\[options\]
+```
+couchdb:http://hostname[:port]/database?[options]
+```
 
 Where **hostname** is the hostname of the running couchdb instance. Port is optional and if not specified, then defaults to 5984.
 
@@ -81,16 +83,13 @@ The transformer sets the `Content-Type` header to `application/json` when it con
 
 For example, if you wish to consume all inserts, updates and deletes from the `mydb` database of a CouchDB instance running locally, on port 9999, then you could use the following:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("couchdb:http://localhost:9999/mydb").process(someProcessor);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -98,6 +97,8 @@ from("couchdb:http://localhost:9999/mydb").process(someProcessor);
     <process ref="someProcessor"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -110,16 +111,13 @@ from("couchdb:http://localhost:9999/mydb").process(someProcessor);
 
 If you were only interested in deleting, then you could use the following:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("couchdb:http://localhost:9999/mydb?updates=false").process(someProcessor);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -127,6 +125,8 @@ from("couchdb:http://localhost:9999/mydb?updates=false").process(someProcessor);
     <process ref="someProcessor"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -141,16 +141,13 @@ from("couchdb:http://localhost:9999/mydb?updates=false").process(someProcessor);
 
 If you want to insert a message as a document, then the body of the exchange is used:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("someProducingEndpoint").process(someProcessor).to("couchdb:http://localhost:9999/mydb")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -159,6 +156,8 @@ from("someProducingEndpoint").process(someProcessor).to("couchdb:http://localhos
     <to uri="couchdb:http://localhost:9999/mydb"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -183,7 +182,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The CouchDB endpoint is configured using URI syntax:
 
+```
 couchdb:protocol:hostname:port/database
+```
 
 With the following _path_ and _query_ parameters:
 

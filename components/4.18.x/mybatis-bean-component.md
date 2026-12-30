@@ -84,7 +84,9 @@ The MyBatis Bean component supports 6 options, which are listed below.
 
 The MyBatis Bean endpoint is configured using URI syntax:
 
+```
 mybatis-bean:beanName:methodName
+```
 
 With the following _path_ and _query_ parameters:
 

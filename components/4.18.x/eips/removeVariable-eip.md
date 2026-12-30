@@ -22,16 +22,15 @@ The Remove Variable eip has no exchange properties.
 
 We want to remove a variable with key "myVar" from the exchange:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("seda:b")
   .removeVariable("myVar")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>

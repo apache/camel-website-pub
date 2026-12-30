@@ -8,7 +8,9 @@ Communicate with the Flowable Event Registry for sending and receiving messages 
 
 ## URI format
 
-flowable:channelKey\[?options\]
+```
+flowable:channelKey[?options]
+```
 
 Where **channelKey** is the unique key value of the channel model deployed in the Flowable Event Registry.
 
@@ -72,7 +74,9 @@ The Flowable component supports 3 options, which are listed below.
 
 The Flowable endpoint is configured using URI syntax:
 
+```
 flowable:channelKey
+```
 
 With the following _path_ and _query_ parameters:
 

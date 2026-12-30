@@ -13,7 +13,9 @@ This component allows sending and receiving messages from [Redis](https://redis.
 
 ## URI Format
 
-spring-redis://host:port\[?options\]
+```
+spring-redis://host:port[?options]
+```
 
 ## Usage
 
@@ -398,7 +400,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Spring Redis endpoint is configured using URI syntax:
 
+```
 spring-redis:host:port
+```
 
 With the following _path_ and _query_ parameters:
 

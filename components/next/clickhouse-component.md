@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-clickhouse://database\[.table\]?\[options\]
+```
+clickhouse://database[.table]?[options]
+```
 
 The producer can either use a shared `com.clickhouse.client.api.Client` bean (autowired from the registry) or build its own client from the `serverUrl`, `username`, `password` and `ssl` options. Connection settings can also be configured once on the **component** (for example `camel.component.clickhouse.serverUrl`) and inherited by every endpoint, so they do not need to be repeated in each URI.
 
@@ -50,10 +52,7 @@ When the messages come from an untrusted producer through a consumer that does n
 
 Batch-insert aggregated events into ClickHouse using the native `RowBinary` format:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:events?groupId=analytics")
@@ -62,6 +61,8 @@ from("kafka:events?groupId=analytics")
     .to("clickhouse://analytics.events?operation=insert&format=RowBinary")
     .log("Inserted ${header.CamelClickHouseWrittenRows} rows");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -91,15 +92,14 @@ from("kafka:events?groupId=analytics")
 
 Let ClickHouse buffer and flush inserts server-side, ideal for many concurrent producers sending small payloads:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/ingest")
     .to("clickhouse://metrics.samples?operation=insert&asyncInsert=true&waitForAsyncInsert=false");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -118,10 +118,7 @@ from("platform-http:/ingest")
 
 Run an aggregation query on a timer and route the result set downstream:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:rollup?period=60000")
@@ -129,6 +126,8 @@ from("timer:rollup?period=60000")
     .to("clickhouse://analytics?operation=query&format=JSONEachRow")
     .to("kafka:rollup-metrics");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -154,10 +153,7 @@ from("timer:rollup?period=60000")
 
 Verify connectivity to the ClickHouse server:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:health?period=30000")
@@ -169,6 +165,8 @@ from("timer:health?period=30000")
             .to("direct:alertOps")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -205,7 +203,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The ClickHouse endpoint is configured using URI syntax:
 
+```
 clickhouse:database
+```
 
 With the following _path_ and _query_ parameters:
 

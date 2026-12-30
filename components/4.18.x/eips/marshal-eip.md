@@ -19,12 +19,7 @@ The following example reads XML files from the inbox/xml directory. Each file is
 
 Then the reverse operation happens to transform the Java objects back into XML also via JAXB, but using the `marshal` operation. And finally, the message is routed to a [JMS](../jms-component.md) queue.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox/xml")
@@ -33,6 +28,8 @@ from("file:inbox/xml")
   .marshal().jaxb()
   .to("jms:queue:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -43,6 +40,8 @@ from("file:inbox/xml")
   <to uri="jms:queue:order"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:

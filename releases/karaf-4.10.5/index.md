@@ -16,9 +16,11 @@ This version supports Java 17 and 21.
 
 Release is tagged with `camel-karaf-4.10.5` in the Git, to fetch it use:
 
+```
 git clone https://github.com/apache/camel-karaf.git
 cd camel-karaf
 git checkout camel-karaf-4.10.5
+```
 
 ## Resolved issues
 

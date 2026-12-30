@@ -179,12 +179,7 @@ from("direct:start")
 
 The following example shows the `Push` and `Pop` operations in action:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -195,6 +190,8 @@ from("direct:start")
     .claimCheck(ClaimCheckOperation.Pop)
     .to("mock:c");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -209,6 +206,8 @@ from("direct:start")
   <to uri="mock:c"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -232,12 +231,7 @@ In the above example, imagine message body from the beginning is `Hello World`. 
 
 Here is an example using `Get` and `Set` operations, which uses the key `foo`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -252,6 +246,8 @@ from("direct:start")
     .claimCheck(ClaimCheckOperation.Get, "foo")
     .to("mock:e");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -272,6 +268,8 @@ from("direct:start")
   <to uri="mock:e"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -307,12 +305,7 @@ Notice how we can `Get` the same data twice using the `Get` operation as it will
 
 The last example shows how to use the `filter` option where we only want to get back header named `foo` or `bar`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -326,6 +319,8 @@ from("direct:start")
     .claimCheck(ClaimCheckOperation.Pop, null, "header:(foo|bar)")
     .to("mock:c");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -345,6 +340,8 @@ from("direct:start")
   <to uri="mock:c"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:

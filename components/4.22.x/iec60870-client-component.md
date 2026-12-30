@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The URI syntax of the endpoint is:
 
+```
 iec60870-client:host:port/00-01-02-03-04
+```
 
 The information object address is encoded in the path in the syntax above. Please note that always the full, 5-octet address format is being used. Unused octets have to be filled with zero.
 
@@ -107,7 +109,9 @@ The IEC 60870 Client component supports the following options which are listed b
 
 The IEC 60870 Client endpoint is configured using URI syntax:
 
+```
 iec60870-client:uriPath
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -277,12 +281,7 @@ Long uptime = result.getMessage().getHeader("CamelIec60870ConnectionUptime", Lon
 
 ### Triggering Interrogation
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:interrogate")
@@ -294,6 +293,8 @@ from("direct:interrogateGroup")
     .setHeader("CamelIec60870Qoi", constant((short) 21))
     .to("iec60870-client:localhost:2404/00-01-00-00-01");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -315,6 +316,8 @@ from("direct:interrogateGroup")
   <to uri="iec60870-client:localhost:2404/00-01-00-00-01"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -343,12 +346,7 @@ from("direct:interrogateGroup")
 
 ### Sending Value Commands
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:bool").setBody(constant(true))
@@ -357,6 +355,8 @@ from("direct:bool").setBody(constant(true))
 from("direct:float").setBody(constant(42.5f))
     .to("iec60870-client:localhost:2404/00-01-00-00-01");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -375,6 +375,8 @@ from("direct:float").setBody(constant(42.5f))
   <to uri="iec60870-client:localhost:2404/00-01-00-00-01"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -422,12 +424,7 @@ from("iec60870-client:localhost:2404/00-01-00-00-01")
 
 ### Filtering by Quality
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("iec60870-client:localhost:2404/00-01-00-00-01")
@@ -435,6 +432,8 @@ from("iec60870-client:localhost:2404/00-01-00-00-01")
     .log("Good value: ${header.CamelIec60870Value}")
     .to("seda:process");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -446,6 +445,8 @@ from("iec60870-client:localhost:2404/00-01-00-00-01")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

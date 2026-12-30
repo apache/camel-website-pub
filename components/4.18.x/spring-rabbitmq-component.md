@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-spring-rabbitmq:exchangeName?\[options\]
+```
+spring-rabbitmq:exchangeName?[options]
+```
 
 The exchange name determines the exchange to which the produced messages will be sent to. In the case of consumers, the exchange name determines the exchange the queue will be bound to.
 
@@ -144,7 +146,9 @@ Enum values:
 
 The Spring RabbitMQ endpoint is configured using URI syntax:
 
+```
 spring-rabbitmq:exchangeName
+```
 
 With the following _path_ and _query_ parameters:
 

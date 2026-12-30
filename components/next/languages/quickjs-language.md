@@ -83,18 +83,15 @@ Assigning to `headers`, `properties`, `variables` or `body` inside a script chan
 | `camel.getVariable(name)` / `camel.setVariable(name, value)` / `camel.removeVariable(name)` | the same for exchange variables |
 | `camel.log(level, message)` | logs through the `org.apache.camel.language.quickjs.script` logger at `trace`, `debug`, `info`, `warn` or `error` |
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody().quickjs("camel.setHeader('processed', true); body.toUpperCase()")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -105,6 +102,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -175,12 +174,7 @@ QuickJS4J host plumbing is not available to user scripts: `java_invoke` throws a
 
 ## Usage
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 import static org.apache.camel.language.quickjs.QuickjsLanguage.quickjs;
@@ -196,6 +190,8 @@ public class MyRouteBuilder extends RouteBuilder {
 }
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:start"/>
@@ -210,6 +206,8 @@ public class MyRouteBuilder extends RouteBuilder {
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -232,18 +230,15 @@ public class MyRouteBuilder extends RouteBuilder {
 
 Transform the body with the expression result:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .transform().quickjs("body.toUpperCase()")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -254,6 +249,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -18,17 +18,23 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 ## URI format
 
+```
 cxfrs://address?options
+```
 
 Where **address** represents the CXF endpoint’s address
 
+```
 cxfrs:bean:rsEndpoint
+```
 
 Where **rsEndpoint** represents the spring bean’s name, which presents the CXFRS client or server
 
 For either style above, you can append options to the URI as follows:
 
+```
 cxfrs:bean:cxfEndpoint?resourceClasses=org.apache.camel.rs.Example
+```
 
 ## Configuring Options
 
@@ -93,7 +99,9 @@ The CXF-RS component supports 6 options, which are listed below.
 
 The CXF-RS endpoint is configured using URI syntax:
 
+```
 cxfrs:beanId:address
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -305,6 +313,7 @@ from("direct:newCustomer")
 
 The following HTTP request with XML payload (given that the Customer DTO is JAXB-annotated):
 
+```
 POST /customers/gold?active=true
 
 Payload:
@@ -313,10 +322,13 @@ Payload:
   <country>Spain</country>
   <project>Apache Camel</project>
 </Customer>
+```
 
 Will print the message:
 
+```
 Request: type=gold, active=true, customerData=<Customer.toString() representation>
+```
 
 > **Note**
 > More examples on how to process requests and write responses can be found [here](https://github.com/apache/camel/tree/main/components/camel-cxf/camel-cxf-rest/src/test/java/org/apache/camel/component/cxf/jaxrs/simplebinding).

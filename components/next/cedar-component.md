@@ -197,7 +197,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Cedar endpoint is configured using URI syntax:
 
+```
 cedar:operation
+```
 
 With the following _path_ and _query_ parameters:
 

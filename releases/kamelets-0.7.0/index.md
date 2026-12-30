@@ -16,9 +16,11 @@ This version supports Java 11.
 
 Release is tagged with `v0.7.0` in the Git, to fetch it use:
 
+```
 git clone https://github.com/apache/camel-kamelets.git
 cd camel-kamelets
 git checkout v0.7.0
+```
 
 ## Keys
 

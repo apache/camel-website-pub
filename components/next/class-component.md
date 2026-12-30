@@ -8,7 +8,9 @@ The Class component binds beans to Camel message exchanges. It works in the same
 
 ## URI format
 
-class:className\[?options\]
+```
+class:className[?options]
+```
 
 Where `className` is the fully qualified class name to create and use as bean.
 
@@ -16,18 +18,15 @@ Where `className` is the fully qualified class name to create and use as bean.
 
 You simply use the **class** component just as the [Bean](bean-component.md) component but by specifying the fully qualified class name instead. For example to use the `MyFooBean` you have to do as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("class:org.apache.camel.component.bean.MyFooBean")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -36,6 +35,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -50,18 +51,15 @@ from("direct:start")
 
 You can also specify which method to invoke on the `MyFooBean`, for example `hello`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("class:org.apache.camel.component.bean.MyFooBean?method=hello")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -70,6 +68,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -90,18 +90,15 @@ from("direct:start")
 
 In the endpoint uri you can specify properties to set on the created instance, for example, if it has a `setPrefix` method:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("class:org.apache.camel.component.bean.MyPrefixBean?bean.prefix=Bye")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -110,6 +107,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -126,18 +125,15 @@ from("direct:start")
 
 And you can also use the `#` syntax to refer to properties to be looked up in the Registry.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("class:org.apache.camel.component.bean.MyPrefixBean?bean.cool=#foo")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -146,6 +142,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -175,7 +173,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Class endpoint is configured using URI syntax:
 
+```
 class:beanName
+```
 
 With the following _path_ and _query_ parameters:
 

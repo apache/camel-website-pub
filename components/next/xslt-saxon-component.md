@@ -8,7 +8,9 @@ The XSLT Saxon component allows you to process a message using an [XSLT](http://
 
 ## URI format
 
-xslt-saxon:templateName\[?options\]
+```
+xslt-saxon:templateName[?options]
+```
 
 The URI format contains **templateName**, which can be one of the following:
 
@@ -34,17 +36,14 @@ Table 1. Example URIs
 
 The following format is an example of using an XSLT template to formulate a response for a message for InOut message exchanges (where there is a `JMSReplyTo` header)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("xslt-saxon:com/acme/mytransform.xsl");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -52,6 +51,8 @@ from("activemq:My.Queue")
   <to uri="xslt-saxon:com/acme/mytransform.xsl"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -64,18 +65,15 @@ from("activemq:My.Queue")
 
 If you want to use InOnly and consume the message and send it to another destination, you could use the following route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("xslt-saxon:com/acme/mytransform.xsl")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -84,6 +82,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -104,18 +104,15 @@ To make the parameters usable, you will need to declare them.
 -   Header
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setHeader("myParam", constant("42"))
     .to("xslt-saxon:MyTransform.xsl");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -124,6 +121,8 @@ from("direct:start")
   <to uri="xslt-saxon:MyTransform.xsl"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -140,18 +139,15 @@ from("direct:start")
 -   Variable
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setVariable("myParam", constant("42"))
     .to("xslt-saxon:MyTransform.xsl");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -160,6 +156,8 @@ from("direct:start")
   <to uri="xslt-saxon:MyTransform.xsl"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -190,18 +188,15 @@ The parameter also needs to be declared in the top level of the XSLT for it to b
 
 To use the above examples in Spring XML, you would use something like the following code:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("xslt-saxon:org/apache/camel/spring/processor/example.xsl")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <camelContext xmlns="http://camel.apache.org/schema/spring">
@@ -212,6 +207,8 @@ from("activemq:My.Queue")
   </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -320,18 +317,15 @@ To provide a dynamic stylesheet at runtime, you can either:
 
 When using a header for dynamic stylesheet, then you can either refer to the stylesheet as a `file` or `classpath` with the header `CamelXsltResourceUri`, such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:transform")
     .setHeader("CamelXsltResourceUri", simple("file:styles/${header.region}.xsl"))
     .to("xslt-saxon:template.xsl?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -342,6 +336,8 @@ from("direct:transform")
   <to uri="xslt-saxon:template.xsl?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -394,17 +390,14 @@ The exception is stored on the Exchange as a warning with the key `Exchange.XSLT
 
 By default, the input body is assumed as XML. You can set `useJsonBody=true` to consume JSON data from Camel Message body.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:transform")
     .to("xslt-saxon:template.xsl?useJsonBody=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -412,6 +405,8 @@ from("direct:transform")
   <to uri="xslt-saxon:template.xsl?useJsonBody=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -473,7 +468,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The XSLT Saxon endpoint is configured using URI syntax:
 
+```
 xslt-saxon:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -517,7 +514,7 @@ Enum values:
 | **transformerCacheSize** (producer) | The number of javax.xml.transform.Transformer instances to keep for reuse, so that a message does not need a new Transformer from the compiled stylesheet (Templates.newTransformer()). 0 creates a new Transformer for each message. | 0 | int |
 | **useJsonBody** (producer) | Whether the message body is JSON. When enabled, the body is converted to the XML representation of JSON of the XPath 3.1 function json-to-xml() (map, array, string, number, boolean and null elements in the namespace [http://www.w3.org/2005/xpath-functions](http://www.w3.org/2005/xpath-functions)), which the stylesheet then transforms. A body that cannot be converted is read as XML. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **entityResolver** (advanced) | A custom org.xml.sax.EntityResolver that resolves the external entities of the input document. It is set on the XMLReader of the input only when the input reaches the transformer as a javax.xml.transform.sax.SAXSource. |  | EntityResolver |
+| **entityResolver** (advanced) | A custom org.xml.sax.EntityResolver that resolves the external entities of the input document. It is set on the XMLReader of the input only when the input reaches the transformer as a javax.xml.transform.sax.SAXSource. It is not called for a message body that Camel parses, such as a String or InputStream, as external entities are disabled for it, but a DOCTYPE declaration in such a body is then accepted. |  | EntityResolver |
 | **errorListener** (advanced) | A custom javax.xml.transform.ErrorListener for the warnings and errors of the stylesheet compilation and of the transformation. It replaces the default listener, which logs the compilation errors and, during the transformation, stores the warnings and errors on the exchange as the properties CamelXsltWarning, CamelXsltError and CamelXsltFatalError and fails the exchange on an error. |  | ErrorListener |
 | **resultHandlerFactory** (advanced) | A custom org.apache.camel.component.xslt.ResultHandlerFactory that creates, for each message, the javax.xml.transform.Result the transformer writes to and sets the message body from it. Used instead of the output option. |  | ResultHandlerFactory |
 | **saxonConfiguration** (advanced) | A custom Saxon configuration (net.sf.saxon.Configuration) for the Saxon TransformerFactory that the endpoint creates. The secureProcessing option is applied to this configuration, which Saxon uses by reference, so endpoints that share the same configuration must use the same secureProcessing value. |  | Configuration |

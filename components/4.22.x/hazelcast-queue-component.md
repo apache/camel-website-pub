@@ -68,7 +68,9 @@ The Hazelcast Queue component supports the following options which are listed be
 
 The Hazelcast Queue endpoint is configured using URI syntax:
 
+```
 hazelcast-queue:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -254,18 +256,15 @@ The queue producer provides 12 operations:
 
 ### Example for **add**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:add")
     .setHeader("CamelHazelcastOperationType", constant("add"))
     .to("hazelcast-queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -276,6 +275,8 @@ from("direct:add")
   <to uri="hazelcast-queue:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -291,18 +292,15 @@ from("direct:add")
 
 ### Example for **put**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:put")
     .setHeader("CamelHazelcastOperationType", constant("put"))
     .to("hazelcast-queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -313,6 +311,8 @@ from("direct:put")
   <to uri="hazelcast-queue:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -328,18 +328,15 @@ from("direct:put")
 
 ### Example for **poll**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:poll")
     .setHeader("CamelHazelcastOperationType", constant("poll"))
     .to("hazelcast-queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -350,6 +347,8 @@ from("direct:poll")
   <to uri="hazelcast-queue:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -365,18 +364,15 @@ from("direct:poll")
 
 ### Example for **peek**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:peek")
     .setHeader("CamelHazelcastOperationType", constant("peek"))
     .to("hazelcast-queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -387,6 +383,8 @@ from("direct:peek")
   <to uri="hazelcast-queue:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -402,18 +400,15 @@ from("direct:peek")
 
 ### Example for **offer**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:offer")
     .setHeader("CamelHazelcastOperationType", constant("offer"))
     .to("hazelcast-queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -424,6 +419,8 @@ from("direct:offer")
   <to uri="hazelcast-queue:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -439,18 +436,15 @@ from("direct:offer")
 
 ### Example for **removevalue**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:removevalue")
     .setHeader("CamelHazelcastOperationType", constant("removeValue"))
     .to("hazelcast-queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -461,6 +455,8 @@ from("direct:removevalue")
   <to uri="hazelcast-queue:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -476,18 +472,15 @@ from("direct:removevalue")
 
 ### Example for **remaining capacity**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:remaining-capacity")
     .setHeader("CamelHazelcastOperationType", constant("remainingCapacity"))
     .to("hazelcast-queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -498,6 +491,8 @@ from("direct:remaining-capacity")
   <to uri="hazelcast-queue:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -513,18 +508,15 @@ from("direct:remaining-capacity")
 
 ### Example for **remove all**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:removeAll")
     .setHeader("CamelHazelcastOperationType", constant("removeAll"))
     .to("hazelcast-queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -535,6 +527,8 @@ from("direct:removeAll")
   <to uri="hazelcast-queue:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -550,18 +544,15 @@ from("direct:removeAll")
 
 ### Example for **remove if**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:removeIf")
     .setHeader("CamelHazelcastOperationType", constant("removeIf"))
     .to("hazelcast-queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -572,6 +563,8 @@ from("direct:removeIf")
   <to uri="hazelcast-queue:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -587,18 +580,15 @@ from("direct:removeIf")
 
 ### Example for **drain to**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:drainTo")
     .setHeader("CamelHazelcastOperationType", constant("drainTo"))
     .to("hazelcast-queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -609,6 +599,8 @@ from("direct:drainTo")
   <to uri="hazelcast-queue:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -624,18 +616,15 @@ from("direct:drainTo")
 
 ### Example for **take**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:take")
     .setHeader("CamelHazelcastOperationType", constant("take"))
     .to("hazelcast-queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -646,6 +635,8 @@ from("direct:take")
   <to uri="hazelcast-queue:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -661,18 +652,15 @@ from("direct:take")
 
 ### Example for **retain all**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:retainAll")
     .setHeader("CamelHazelcastOperationType", constant("retainAll"))
     .to("hazelcast-queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -683,6 +671,8 @@ from("direct:retainAll")
   <to uri="hazelcast-queue:bar"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -707,17 +697,14 @@ The queue consumer provides two different modes:
 
 Sample for **Poll** mode
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("hazelcast-queue:foo?queueConsumerMode=Poll")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -725,6 +712,8 @@ from("hazelcast-queue:foo?queueConsumerMode=Poll")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -745,12 +734,7 @@ The queue consumer in Listen mode provides 2 operations: \* add \* remove
 
 Sample for **Listen** mode
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("hazelcast-queue:mm")
@@ -765,6 +749,8 @@ from("hazelcast-queue:mm")
         .otherwise()
             .log("fail!");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -787,6 +773,8 @@ from("hazelcast-queue:mm")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

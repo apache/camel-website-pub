@@ -34,7 +34,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-pubnub:channel\[?options\]
+```
+pubnub:channel[?options]
+```
 
 Where **channel** is the PubNub channel to publish or subscribe to.
 
@@ -83,18 +85,15 @@ from("pubnub:eon-map-geolocation-output?subscribeKey=mysubkey&uuid=myuuid")
 
 The following snippet listens for events on the iot channel. If you can add the option withPresence, you will also receive channel Join, Leave asf events.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("pubnub:iot?subscribeKey=mySubscribeKey&uuid=myuuid")
     .log("${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -103,6 +102,8 @@ from("pubnub:iot?subscribeKey=mySubscribeKey&uuid=myuuid")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -123,18 +124,15 @@ from("pubnub:iot?subscribeKey=mySubscribeKey&uuid=myuuid")
 -   `herenow`: obtain information about the current state of a channel including a list of unique user-ids currently subscribed to the channel and the total occupancy count of the channel:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:control")
     .to("pubnub:myChannel?publishKey=mypublishKey&subscribeKey=mySubscribeKey&operation=herenow&uuid=myuuid")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -143,6 +141,8 @@ from("direct:control")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -174,17 +174,14 @@ from("direct:control")
 -   `gethistory`: Fetches historical messages of a channel:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:control")
     .to("pubnub:myChannel?publishKey=mypublishKey&subscribeKey=mySubscribeKey&operation=gethistory&uuid=myuuid");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -192,6 +189,8 @@ from("direct:control")
   <to uri="pubnub:myChannel?publishKey=mypublishKey&amp;subscribeKey=mySubscribeKey&amp;operation=gethistory&amp;uuid=myuuid"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -217,7 +216,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The PubNub endpoint is configured using URI syntax:
 
+```
 pubnub:channel
+```
 
 With the following _path_ and _query_ parameters:
 

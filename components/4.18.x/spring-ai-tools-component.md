@@ -21,7 +21,9 @@ Function calling (also known as tool use) allows AI models to:
 
 ## URI format
 
-spring-ai-tools:toolId\[?options\]
+```
+spring-ai-tools:toolId[?options]
+```
 
 Where **toolId** is a unique identifier for the tool or tool set
 
@@ -86,7 +88,9 @@ The Spring AI Tools component supports 4 options, which are listed below.
 
 The Spring AI Tools endpoint is configured using URI syntax:
 
+```
 spring-ai-tools:toolId
+```
 
 With the following _path_ and _query_ parameters:
 

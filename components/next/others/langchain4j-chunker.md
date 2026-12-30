@@ -23,12 +23,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 A route that reads the PDF files of a folder and stores their segments with the [LangChain4j Ingest](../langchain4j-ingest-component.md) component, which takes the `List<TextSegment>` of a document as it is, with no processor. The chunker needs no bean; the LangChain4j Ingest component needs an `EmbeddingModel` and an `EmbeddingStore` bean (see its page):
 
--   YAML
-    
--   Java
-    
--   XML
-    
+**YAML**
 
 ```yaml
 - route:
@@ -49,12 +44,16 @@ A route that reads the PDF files of a folder and stores their segments with the 
               documentIdHeader: CamelFileName
 ```
 
+**Java**
+
 ```java
 from("file:/var/data/manuals?include=.*\\.pdf")
     .chunk(chunker().recursive().maxSegmentSize(1000).maxOverlap(200)
             .parser("apache-pdfbox").textSegments().end())
     .to("langchain4j-ingest:manuals?documentIdHeader=CamelFileName");
 ```
+
+**XML**
 
 ```xml
 <route>

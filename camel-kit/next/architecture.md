@@ -83,10 +83,12 @@ Where the agent supports subagents, research, implementation and review run in i
 
 ## The orchestration model
 
+```
 brainstorm or migrate  ->  approved design (package)
         plan           ->  implementation plan
         execute        ->  artifacts, execution report with verification evidence
         validate       ->  validation report
+```
 
 The approved design is the only user gate of a chained run; planning, execution and validation follow automatically. For a migration the same gate covers the complete package, runbook included, without authorizing any of the runbook’s operational actions. Execute starts with an environment probe and can enter a bounded re-plan loop (at most three rounds) that modifies only the affected flow sections of the design. Both entries produce the same design specification contract, so plan and execute work identically afterwards; the plan never consumes the migration runbook. See [Stages, approval gate and Iron Laws](pipeline.md) and [Environment-in-the-loop](eitl.md).
 

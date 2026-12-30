@@ -6,18 +6,15 @@
 
 Most producer operations follow the same pattern: set the `operation` parameter on the endpoint URI, optionally override the container or blob name via headers, and send the exchange.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("azure-storage-blob://camelazure/container1?blobName=hello.txt&operation=getBlob&serviceClient=#client")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -26,6 +23,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -108,12 +107,7 @@ If you don’t set a body, then this operation will give you an `InputStream` in
 
 This operation is recommended for uploading large files (larger than 256MB) as it uses chunked parallel uploads for memory efficiency.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://data?noop=true")
@@ -121,6 +115,8 @@ from("file://data?noop=true")
     .toD("azure-storage-blob://camelazure/container1?blobName=${header.CamelFileName}&operation=uploadBlockBlobChunked&blockSize=52428800&maxConcurrency=4&serviceClient=#client")
     .log("Upload completed: ${header.CamelFileName}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -130,6 +126,8 @@ from("file://data?noop=true")
   <log message="Upload completed: ${header.CamelFileName}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -221,12 +219,7 @@ The same pattern applies to `resizePageBlob`, `clearPageBlob`, and `getPageBlobR
 
 To copy a blob between containers (or across accounts), set the source container and account via headers:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:copyBlob")
@@ -236,6 +229,8 @@ from("direct:copyBlob")
     .to("azure-storage-blob://account/containerblob2?operation=copyBlob&sourceBlobAccessKey=RAW(accessKey)")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -253,6 +248,8 @@ from("direct:copyBlob")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -325,12 +322,7 @@ from("direct:rehydrate")
 
 The `getBlob`, `downloadBlobToFile` and `downloadLink` operations can target a specific snapshot by setting the `snapshotId` URI parameter or the `CamelAzureStorageBlobSnapshotId` exchange header. When set, the read is scoped to the snapshot version of the blob instead of the live one. The header takes precedence over the URI parameter.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:readSnapshot")
@@ -338,6 +330,8 @@ from("direct:readSnapshot")
     .to("azure-storage-blob://camelazure/container1?blobName=hello.txt&operation=getBlob&serviceClient=#client")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -349,6 +343,8 @@ from("direct:readSnapshot")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -372,12 +368,7 @@ from("direct:readSnapshot")
 
 When blob versioning is enabled on the storage account, the `getBlob`, `downloadBlobToFile` and `downloadLink` operations can target a specific version by setting the `versionId` URI parameter or the `CamelAzureStorageBlobVersionId` exchange header. When set, the read is scoped to the version of the blob instead of the live one. The header takes precedence over the URI parameter.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:readVersion")
@@ -385,6 +376,8 @@ from("direct:readVersion")
     .to("azure-storage-blob://camelazure/container1?blobName=hello.txt&operation=getBlob&serviceClient=#client")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -396,6 +389,8 @@ from("direct:readVersion")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -466,17 +461,14 @@ The generated SAS token can be then stored to an application.properties file so 
 camel.component.azure-storage-blob.sas-token=MY_TOKEN_HERE
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:uploadBlob")
     .to("azure-storage-blob://account/containerblob2?operation=uploadBlockBlob&credentialType=AZURE_SAS");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -484,6 +476,8 @@ from("direct:uploadBlob")
   <to uri="azure-storage-blob://account/containerblob2?operation=uploadBlockBlob&amp;credentialType=AZURE_SAS"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

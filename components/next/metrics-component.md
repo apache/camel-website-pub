@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-metrics:\[ meter | counter | histogram | timer | gauge \]:metricname\[?options\]
+```
+metrics:[ meter | counter | histogram | timer | gauge ]:metricname[?options]
+```
 
 ## Metric Registry
 
@@ -37,12 +39,7 @@ Metric name defined in URI can be overridden by using header with name `CamelMet
 
 For example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
@@ -50,6 +47,8 @@ from("direct:in")
     .to("metrics:counter:name.not.used")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -61,6 +60,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -82,7 +83,9 @@ All Metrics specific headers are removed from the message once Metrics endpoint 
 
 ### Metrics type counter
 
-metrics:counter:metricname\[?options\]
+```
+metrics:counter:metricname[?options]
+```
 
 #### Options
 
@@ -94,12 +97,7 @@ metrics:counter:metricname\[?options\]
 
 If neither `increment` or `decrement` is defined then the value of the counter will be incremented by one. If `increment` and `decrement` are both defined only increment operation is called.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // update counter simple.counter by 7
@@ -108,6 +106,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -115,6 +115,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -129,12 +131,7 @@ from("direct:in")
             uri: direct:out
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // increment counter simple.counter by 1
@@ -143,6 +140,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -150,6 +149,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -162,12 +163,7 @@ from("direct:in")
             uri: direct:out
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // decrement counter simple.counter by 3
@@ -176,6 +172,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -183,6 +181,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -207,12 +207,7 @@ Message headers can be used to override `increment` and `decrement` values speci
 | CamelMetricsCounterIncrement | Override increment value in URI | Long |
 | CamelMetricsCounterDecrement | Override decrement value in URI | Long |
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // update counter simple.counter by 417
@@ -221,6 +216,8 @@ from("direct:in")
     .to("metrics:counter:simple.counter?increment=7")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -232,6 +229,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -249,12 +248,7 @@ from("direct:in")
             uri: direct:out
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // updates counter using simple language to evaluate body.length
@@ -263,6 +257,8 @@ from("direct:in")
     .to("metrics:counter:body.length")
     .to("mock:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -274,6 +270,8 @@ from("direct:in")
   <to uri="mock:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -291,7 +289,9 @@ from("direct:in")
 
 ### Metric type histogram
 
-metrics:histogram:metricname\[?options\]
+```
+metrics:histogram:metricname[?options]
+```
 
 #### Options
 
@@ -302,12 +302,7 @@ metrics:histogram:metricname\[?options\]
 
 If `value` is not set, nothing is added to histogram and warning is logged.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // adds value 9923 to simple.histogram
@@ -316,6 +311,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -323,6 +320,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -337,12 +336,7 @@ from("direct:in")
             uri: direct:out
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // nothing is added to simple.histogram; warning is logged
@@ -351,6 +345,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -358,6 +354,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -379,12 +377,7 @@ Message header can be used to override value specified in Metrics component URI.
 | --- | --- | --- |
 | CamelMetricsHistogramValue | Override histogram value in URI | Long |
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // adds value 992 to simple.histogram
@@ -393,6 +386,8 @@ from("direct:in")
     .to("metrics:histogram:simple.histogram?value=700")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -404,6 +399,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -423,7 +420,9 @@ from("direct:in")
 
 ### Metric type meter
 
-metrics:meter:metricname\[?options\]
+```
+metrics:meter:metricname[?options]
+```
 
 #### Options
 
@@ -434,12 +433,7 @@ metrics:meter:metricname\[?options\]
 
 If `mark` is not set then `meter.mark()` is called without argument.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // marks the simple.meter meter without value
@@ -448,6 +442,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -455,6 +451,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -467,12 +465,7 @@ from("direct:in")
             uri: direct:out
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // marks simple.meter with value 81
@@ -481,6 +474,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -488,6 +483,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -511,12 +508,7 @@ Message header can be used to override `mark` value specified in Metrics compone
 | --- | --- | --- |
 | CamelMetricsMeterMark | Override mark value in URI | Long |
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // updates meter simple.meter with value 345
@@ -525,6 +517,8 @@ from("direct:in")
     .to("metrics:meter:simple.meter?mark=123")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -536,6 +530,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -555,7 +551,9 @@ from("direct:in")
 
 ### Metrics type timer
 
-metrics:timer:metricname\[?options\]
+```
+metrics:timer:metricname[?options]
+```
 
 #### Options
 
@@ -566,12 +564,7 @@ metrics:timer:metricname\[?options\]
 
 If no `action` or invalid value is provided then warning is logged without any timer update. If action `start` is called on already running timer or `stop` is called on not running timer then nothing is updated and warning is logged.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // measure time taken by route "calculate"
@@ -581,6 +574,8 @@ from("direct:in")
     .to("metrics:timer:simple.timer?action=stop");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -589,6 +584,8 @@ from("direct:in")
   <to uri="metrics:timer:simple.timer?action=stop"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -618,12 +615,7 @@ Message header can be used to override action value specified in Metrics compone
 | --- | --- | --- |
 | CamelMetricsTimerAction | Override timer action in URI | `org.apache.camel.component.metrics.MetricsTimerAction` |
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // sets timer action using header
@@ -632,6 +624,8 @@ from("direct:in")
     .to("metrics:timer:simple.timer")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -643,6 +637,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -660,7 +656,9 @@ from("direct:in")
 
 ### Metric type gauge
 
-metrics:gauge:metricname\[?options\]
+```
+metrics:gauge:metricname[?options]
+```
 
 #### Options
 
@@ -671,12 +669,7 @@ metrics:gauge:metricname\[?options\]
 
 If `subject` is not defined it’s simply ignored, i.e., the gauge is not registered.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // update gauge "simple.gauge" by a bean "mySubjectBean"
@@ -685,6 +678,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -692,6 +687,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -715,12 +712,7 @@ Message headers can be used to override `subject` values specified in Metrics co
 | --- | --- | --- |
 | CamelMetricsGaugeSubject | Override subject value in URI | Object |
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // update gauge simple.gauge by a String literal "myUpdatedSubject"
@@ -729,6 +721,8 @@ from("direct:in")
     .to("metrics:counter:simple.gauge?subject=#mySubjectBean")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -740,6 +734,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -784,8 +780,7 @@ The `MetricsRoutePolicyFactory` and `MetricsRoutePolicy` supports the following 
   
 | Name | Default | Description |
 | --- | --- | --- |
-| useJmx | false | Whether to report fine-grained statistics to JMX by using the `com.codahale.metrics.JmxReporter`.  
-Notice that if JMX is enabled on CamelContext then a `MetricsRegistryService` mbean is enlisted under the services type in the JMX tree. That mbean has a single operation to output the statistics using json. Setting `useJmx` to true is only needed if you want fine-grained mbeans per statistics type. |
+| useJmx | false | Whether to report fine-grained statistics to JMX by using the `com.codahale.metrics.JmxReporter`. Notice that if JMX is enabled on CamelContext then a `MetricsRegistryService` mbean is enlisted under the services type in the JMX tree. That mbean has a single operation to output the statistics using json. Setting `useJmx` to true is only needed if you want fine-grained mbeans per statistics type. |
 | jmxDomain | org.apache.camel.metrics | The JMX domain name |
 | prettyPrint | false | Whether to use pretty print when outputting statistics in json format |
 | metricsRegistry |  | Allow using a shared `com.codahale.metrics.MetricRegistry`. If none is provided, then the `metricRegistry` bean is used, or else a new registry that the route policies share (not the registry of the `metrics:` endpoints). |
@@ -829,8 +824,7 @@ The following options are supported on the factory:
   
 | Name | Default | Description |
 | --- | --- | --- |
-| useJmx | false | Whether to report fine-grained statistics to JMX by using the `com.codahale.metrics.JmxReporter`.  
-Notice that if JMX is enabled on CamelContext then a `MetricsRegistryService` mbean is enlisted under the services type in the JMX tree. That mbean has a single operation to output the statistics using json. Setting `useJmx` to true is only needed if you want fine-grained mbeans per statistics type. |
+| useJmx | false | Whether to report fine-grained statistics to JMX by using the `com.codahale.metrics.JmxReporter`. Notice that if JMX is enabled on CamelContext then a `MetricsRegistryService` mbean is enlisted under the services type in the JMX tree. That mbean has a single operation to output the statistics using json. Setting `useJmx` to true is only needed if you want fine-grained mbeans per statistics type. |
 | jmxDomain | org.apache.camel.metrics | The JMX domain name |
 | prettyPrint | false | Whether to use pretty print when outputting statistics in json format |
 | metricsRegistry |  | Allow using a shared `com.codahale.metrics.MetricRegistry`. If none is provided, then the `metricRegistry` bean is used, or else a new registry for the message history (not the registry of the `metrics:` endpoints or of the route policies). |
@@ -865,7 +859,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Metrics endpoint is configured using URI syntax:
 
+```
 metrics:metricsType:metricsName
+```
 
 With the following _path_ and _query_ parameters:
 

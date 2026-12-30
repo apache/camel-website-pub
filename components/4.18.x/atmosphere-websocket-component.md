@@ -86,7 +86,9 @@ The Atmosphere Websocket component supports 12 options, which are listed below.
 
 The Atmosphere Websocket endpoint is configured using URI syntax:
 
+```
 atmosphere-websocket:servicePath
+```
 
 With the following _path_ and _query_ parameters:
 

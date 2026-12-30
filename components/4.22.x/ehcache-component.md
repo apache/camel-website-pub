@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-ehcache://cacheName\[?options\]
+```
+ehcache://cacheName[?options]
+```
 
 ## Configuring Options
 
@@ -175,7 +177,9 @@ Enum values:
 
 The Ehcache endpoint is configured using URI syntax:
 
+```
 ehcache:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

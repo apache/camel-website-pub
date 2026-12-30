@@ -31,7 +31,9 @@ String endpoint = "google-functions://myCamelFunction?serviceAccountKey=file:/ho
 
 Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 
-export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
+export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
 
 ### Application Default Credentials and GKE
 
@@ -43,17 +45,14 @@ The Google authentication library obtains credentials through the GKE metadata s
 
 For example, this route lists functions using the pod’s identity. Unlike the examples further down, it leaves `serviceAccountKey` out; there is nothing else to configure:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listFunctions")
     .to("google-functions://myCamelFunction?project=myProject&location=us-central1&operation=listFunctions");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -61,6 +60,8 @@ from("direct:listFunctions")
   <to uri="google-functions://myCamelFunction?project=myProject&amp;location=us-central1&amp;operation=listFunctions"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -80,23 +81,22 @@ from("direct:listFunctions")
 
 ## URI Format
 
-google-functions://functionName\[?options\]
+```
+google-functions://functionName[?options]
+```
 
 You can append query options to the URI in the following format, `?options=value&option2=value&…​`
 
 For example, to call the function `myCamelFunction` from the project `myProject` and location `us-central1`, use the following snippet:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("google-functions://myCamelFunction?project=myProject&location=us-central1&operation=callFunction&serviceAccountKey=file:/home/user/Downloads/my-key.json");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -104,6 +104,8 @@ from("direct:start")
   <to uri="google-functions://myCamelFunction?project=myProject&amp;location=us-central1&amp;operation=callFunction&amp;serviceAccountKey=file:/home/user/Downloads/my-key.json"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -148,17 +150,14 @@ If you don’t specify an operation by default, the producer will use the `callF
 
 If you need to have more control over the `client` instance configuration, you can create your own instance and refer to it in your Camel google-functions component configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("google-functions://myCamelFunction?client=#myClient");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -166,6 +165,8 @@ from("direct:start")
   <to uri="google-functions://myCamelFunction?client=#myClient"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -183,18 +184,15 @@ from("direct:start")
 -   `ListFunctions`: This operation invokes the Google Functions client and gets the list of cloud Functions
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=listFunctions")
     .log("body:${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -203,6 +201,8 @@ from("direct:start")
   <log message="body:${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -225,12 +225,7 @@ This operation will get the list of cloud functions for the project `myProject` 
 -   `GetFunction`: this operation gets the Cloud Functions object
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -238,6 +233,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -247,6 +244,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -271,12 +270,7 @@ This operation will get the `CloudFunction` object for the project `myProject`, 
 -   `CallFunction`: this operation calls the function using an HTTP request
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -285,6 +279,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -297,6 +293,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -325,12 +323,7 @@ This operation will return the result of the function as a `String`, with the wh
 -   `GenerateDownloadUrl`: this operation generates the signed URL for downloading deployed function source code.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -338,6 +331,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -347,6 +342,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -369,12 +366,7 @@ from("direct:start")
 -   `GenerateUploadUrl`: this operation generates a signed URL for uploading a function source code.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -382,6 +374,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -391,6 +385,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -413,12 +409,7 @@ from("direct:start")
 -   `createFunction`: this operation creates a new function.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -429,6 +420,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -447,6 +440,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -496,12 +491,7 @@ from("direct:start")
 -   `deleteFunction`: this operation Deletes a function with the given name from the specified project.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -509,6 +499,8 @@ from("direct:start")
     .log("body:${body}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -518,6 +510,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -547,7 +541,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Google Cloud Functions endpoint is configured using URI syntax:
 
+```
 google-functions:functionName
+```
 
 With the following _path_ and _query_ parameters:
 

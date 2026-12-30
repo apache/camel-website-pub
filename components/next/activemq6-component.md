@@ -27,11 +27,15 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-activemq6:\[queue:|topic:\]destinationName\[?options\]
+```
+activemq6:[queue:|topic:]destinationName[?options]
+```
 
 Where `destinationName` is a JMS queue or topic name. By default, the `destinationName` is interpreted as a queue name. For example, to connect to the queue, `foo` use:
 
+```
 activemq6:foo
+```
 
 ## Examples
 
@@ -39,18 +43,15 @@ You’ll need to provide a connectionFactory to the ActiveMQ Component, to have 
 
 ### Producer Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:mytimer?period=5000")
     .setBody(constant("HELLO from Camel!"))
     .to("activemq6:queue:HELLO.WORLD");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -61,6 +62,8 @@ from("timer:mytimer?period=5000")
   <to uri="activemq6:queue:HELLO.WORLD"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -77,17 +80,14 @@ from("timer:mytimer?period=5000")
 
 ### Consumer Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq6:queue:HELLO.WORLD")
     .log("Received a message - ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -95,6 +95,8 @@ from("activemq6:queue:HELLO.WORLD")
   <log message="Received a message - ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -145,7 +147,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The ActiveMQ 6.x endpoint is configured using URI syntax:
 
+```
 activemq6:destinationType:destinationName
+```
 
 With the following _path_ and _query_ parameters:
 

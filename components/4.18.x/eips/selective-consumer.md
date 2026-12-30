@@ -21,15 +21,14 @@ In Camel, the Selective Consumer EIP is implemented in two ways:
 
 The first solution is to provide a Message Selector to the underlying URIs when creating your consumer. For example, when using [JMS](../../4.22.x/jms-component.md), you can specify a JMS selector parameter so that the message broker will only deliver messages matching your criteria.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("jms:queue:hello?selector=color='red'")
   .to("bean:red");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -42,16 +41,15 @@ from("jms:queue:hello?selector=color='red'")
 
 The other approach is to use a [Message Filter](filter-eip.md) which is applied; if the filter matches the message, your "consumer" is invoked as shown in the following example:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("seda:colors")
     .filter(header("color").isEqualTo("red"))
         .to("bean:red")
 ```
+
+**XML**
 
 ```xml
 <route>

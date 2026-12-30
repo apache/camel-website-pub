@@ -9,11 +9,15 @@ The Flatpack component supports fixed width and delimited file parsing via the [
 
 ## URI format
 
-flatpack:\[delim|fixed\]:flatPackConfig.pzmap.xml\[?options\]
+```
+flatpack:[delim|fixed]:flatPackConfig.pzmap.xml[?options]
+```
 
 Or for a delimited file handler with no configuration file just use
 
-flatpack:someName\[?options\]
+```
+flatpack:someName[?options]
+```
 
 ## Configuring Options
 
@@ -75,7 +79,9 @@ The Flatpack component supports 3 options, which are listed below.
 
 The Flatpack endpoint is configured using URI syntax:
 
+```
 flatpack:type:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

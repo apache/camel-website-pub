@@ -20,7 +20,9 @@ The above simulates the \[Exclusive Consumers\]([http://activemq.apache.org/excl
 
 ## URI format
 
-zookeeper-master:name:endpoint\[?options\]
+```
+zookeeper-master:name:endpoint[?options]
+```
 
 Where endpoint is any Camel endpoint, you want to run in master/slave mode.
 
@@ -89,7 +91,9 @@ The ZooKeeper Master component supports 8 options, which are listed below.
 
 The ZooKeeper Master endpoint is configured using URI syntax:
 
+```
 zookeeper-master:groupName:consumerEndpointUri
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-langchain4j-web-search:searchId\[?options\]
+```
+langchain4j-web-search:searchId[?options]
+```
 
 Where **searchId** can be any string to uniquely identify the endpoint
 
@@ -82,7 +84,9 @@ The LangChain4j Web Search component supports 2 options, which are listed below.
 
 The LangChain4j Web Search endpoint is configured using URI syntax:
 
+```
 langchain4j-web-search:searchId
+```
 
 With the following _path_ and _query_ parameters:
 

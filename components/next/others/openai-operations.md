@@ -8,16 +8,15 @@ The `embeddings` operation generates vector embeddings from text, which can be u
 
 ### Basic Embedding
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:embed")
     .setBody(constant("What is Apache Camel?"))
     .to("openai:embeddings?embeddingModel=nomic-embed-text")
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -58,10 +57,7 @@ The vectors are paired with the texts by the index that the API gives each vecto
 
 A `List` body is sent in one request, whatever its size. OpenAI limits a request to 2,048 texts and to 300,000 tokens summed over its texts, and each text to 8,192 tokens; an OpenAI-compatible server can have other limits. To embed more texts, such as all the chunks of a large document, set `maxEmbeddingInputsPerRequest`: a `List` with more texts is sent in several requests of at most that many texts, one after the other. A few large requests are much faster than one request per text, also with a local server.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:embed-chunks")
@@ -69,6 +65,8 @@ from("direct:embed-chunks")
     .to("openai:embeddings?embeddingModel=nomic-embed-text&maxEmbeddingInputsPerRequest=256")
     .log("Generated ${header.CamelOpenAIEmbeddingCount} embeddings");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -249,10 +247,7 @@ The message body is passed through unchanged and the verdict is exposed as heade
 
 ### Guarding a Route
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/chat")
@@ -264,6 +259,8 @@ from("platform-http:/chat")
             .to("openai:chat-completion?model=gpt-5")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -294,10 +291,7 @@ An image body is sent to the multi-modal input of the moderation API instead of 
 
 Text posted together with the image, such as its caption, goes in the `CamelOpenAIModerationText` header. The API scores the text and the image as one input, so they share a single verdict, whose `input` key holds that text, or `null` for an image moderated on its own. The header is ignored when the body is not an image.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/upload")
@@ -310,6 +304,8 @@ from("platform-http:/upload")
             .to("aws2-s3:uploads")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -416,16 +412,15 @@ The `audio-transcription` operation transcribes audio files to text using OpenAI
 
 ### Basic Audio Transcription
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:audio?noop=true")
     .to("openai:audio-transcription?audioModel=whisper-1")
     .log("Transcription: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -495,12 +490,7 @@ The audio transcription operation works with any OpenAI-compatible server that i
 
 Example using MLX Audio for local transcription:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:transcribe")
@@ -508,12 +498,16 @@ from("direct:transcribe")
         + "&baseUrl=http://127.0.0.1:8003/v1");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:transcribe"/>
   <to uri="openai:audio-transcription?audioModel=mlx-community/whisper-large-v3-turbo&amp;baseUrl=http://127.0.0.1:8003/v1"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -536,18 +530,15 @@ The `audio-translation` operation transcribes audio in any supported language an
 
 ### Basic Audio Translation
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox/voicemail?noop=true")
     .to("openai:audio-translation?audioModel=whisper-1")
     .log("English transcript: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -556,6 +547,8 @@ from("file:inbox/voicemail?noop=true")
   <log message="English transcript: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -611,18 +604,15 @@ The `audio-speech` operation synthesizes spoken audio from text using OpenAIâ€™s
 
 ### Basic Text-to-Speech
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:speak")
     .to("openai:audio-speech?speechModel=gpt-4o-mini-tts&speechVoice=alloy&speechResponseFormat=mp3")
     .to("file:out?fileName=answer.mp3");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -631,6 +621,8 @@ from("direct:speak")
   <to uri="file:out?fileName=answer.mp3"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -682,12 +674,7 @@ The `image-generation` operation creates images from a text prompt using OpenAIâ
 
 ### Basic Image Generation
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:product-image")
@@ -696,6 +683,8 @@ from("direct:product-image")
     .to("file:target/images?fileName=${header.productName}.png");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:product-image"/>
@@ -703,6 +692,8 @@ from("direct:product-image")
   <to uri="file:target/images?fileName=${header.productName}.png"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -67,7 +67,9 @@ The Kubernetes HPA component supports the following options which are listed bel
 
 The Kubernetes HPA endpoint is configured using URI syntax:
 
+```
 kubernetes-hpa:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -190,18 +192,15 @@ Enum values:
 -   `listHPA`: this operation lists the HPAs on a kubernetes cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-hpa:///?kubernetesClient=#kubernetesClient&operation=listHPA")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -210,6 +209,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -246,17 +247,14 @@ This operation returns a List of HPAs from your cluster using a label selector (
 
 ### Kubernetes HPA Consumer Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kubernetes-hpa://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -264,6 +262,8 @@ from("kubernetes-hpa://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

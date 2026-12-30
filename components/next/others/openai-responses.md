@@ -10,10 +10,7 @@ With `background=true` the request runs in the background on the server: the exc
 
 The `responses-retrieve` operation retrieves a stored response, and `responses-cancel` cancels one that is still running. Both read the response id from the `CamelOpenAIResponseId` header and set the same headers as `responses`, including `CamelOpenAIResponseStatus`, with the answer text as body once the status is `completed`. The route below starts a background response and polls it until it is done:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:report")
@@ -24,6 +21,8 @@ from("direct:report")
     .end()
     .log("${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -63,10 +62,7 @@ Pass hosted MCP tools as a JSON array via `hostedMcpTools`. Each entry is sent a
 
 When `storeFullResponse=true`, the SDK `Response` object is stored on exchange property `CamelOpenAIResponsesResponse`.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:ask")
@@ -78,6 +74,8 @@ from("direct:continue")
     .to("openai:responses?model=gpt-4o")
     .setVariable("lastId", header("CamelOpenAIResponseId"));
 ```
+
+**YAML**
 
 ```yaml
 - route:

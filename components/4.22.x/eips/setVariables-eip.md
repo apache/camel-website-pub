@@ -22,18 +22,15 @@ The Set Variables eip has no exchange properties.
 
 The following example shows how to set multiple variables in a Camel route using Java, XML or YAML. Note that the syntax is slightly different in each case.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setVariables("myVar", constant("test"), "otherVar", constant("other"))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -49,6 +46,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -69,18 +68,15 @@ For example, the variables values are [constants](../languages/constant-language
 
 Any of the Camel languages can be used, such as [Simple](../languages/simple-language.md).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setVariables("randomNumber", simple("${random(1,100)}"), "body", simple("${body}"))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -96,6 +92,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -122,18 +120,15 @@ You can also set several variables where later ones depend on earlier ones.
 
 In the example, we first set the variable foo to the body and then set bar based on comparing foo with a value.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .setVariables("foo", simple("${body}"), "bar", simple("${variable.foo} > 10", Boolean.class))
     .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -149,6 +144,8 @@ from("direct:a")
     <to uri="direct:b"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

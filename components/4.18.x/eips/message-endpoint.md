@@ -14,17 +14,14 @@ When using the [DSL](../../../manual/dsl.md) to create [Routes](../../../manual/
 
 The following example route demonstrates the use of a [File](../file-component.md) consumer endpoint and a [JMS](../jms-component.md) producer endpoint, by their [URIs](../../../manual/uris.md):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:messages/foo")
     .to("jms:queue:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -32,6 +29,8 @@ from("file:messages/foo")
     <to uri="jms:queue:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

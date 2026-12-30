@@ -19,10 +19,12 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
+```
 quartz://timerName?options
 quartz://groupName/timerName?options
 quartz://groupName/timerName?cron=expression
 quartz://timerName?cron=expression
+```
 
 The component uses either a `CronTrigger` or a `SimpleTrigger`. If no cron expression is provided, the component uses a simple trigger. If no `groupName` is provided, the quartz component uses the `Camel` group name.
 
@@ -95,7 +97,9 @@ The Quartz component supports 12 options, which are listed below.
 
 The Quartz endpoint is configured using URI syntax:
 
+```
 quartz:groupName/triggerName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -213,7 +217,9 @@ from("quartz://myGroup/myTimerName?cron=0+0/5+12-18+?+*+MON-FRI")
 
 which is equivalent to using the cron expression
 
-0 0/5 12-18 ? \* MON-FRI
+```
+0 0/5 12-18 ? * MON-FRI
+```
 
 The following table shows the URI character encodings we use to preserve valid URI syntax:
 
@@ -226,7 +232,9 @@ The following table shows the URI character encodings we use to preserve valid U
 
 The Quartz Scheduler allows you to configure time zone per trigger. For example, to use a time zone of your country, then you can do as follows:
 
-quartz://groupName/timerName?cron=0+0/5+12-18+?+\*+MON-FRI&trigger.timeZone=Europe/Stockholm
+```
+quartz://groupName/timerName?cron=0+0/5+12-18+?+*+MON-FRI&trigger.timeZone=Europe/Stockholm
+```
 
 The timeZone value is the values accepted by `java.util.TimeZone`.
 
@@ -234,13 +242,17 @@ The timeZone value is the values accepted by `java.util.TimeZone`.
 
 The Quartz Scheduler allows you to configure start date per trigger. You can provide the start date in the date format yyyy-MM-dd’T’HH:mm:ssz.
 
-quartz://groupName/timerName?cron=0+0/5+12-18+?+\*+MON-FRI&trigger.startAt=2023-11-22T14:32:36UTC
+```
+quartz://groupName/timerName?cron=0+0/5+12-18+?+*+MON-FRI&trigger.startAt=2023-11-22T14:32:36UTC
+```
 
 ### Specifying end date
 
 The Quartz Scheduler allows you to configure end date per trigger. You can provide the end date in the date format `yyyy-MM-dd’T’HH:mm:ssz`.
 
-quartz://groupName/timerName?cron=0+0/5+12-18+?+\*+MON-FRI&trigger.endAt=2023-11-22T14:32:36UTC
+```
+quartz://groupName/timerName?cron=0+0/5+12-18+?+*+MON-FRI&trigger.endAt=2023-11-22T14:32:36UTC
+```
 
 Note: Start and end dates may be affected by time drifts and unpredictable behavior during daylight-saving time changes. Exercise caution, especially in environments where precise timing is critical.
 
@@ -250,11 +262,15 @@ The quartz scheduler can be configured with a misfire instruction to handle misf
 
 For example, to configure the simple trigger to use misfire instruction 4:
 
+```
 quartz://myGroup/myTimerName?trigger.repeatInterval=2000&trigger.misfireInstruction=4
+```
 
 And likewise, you can configure the cron trigger with one of its misfire instructions as well:
 
-quartz://myGroup/myTimerName?cron=0/2+\*+\*+\*+\*+?&trigger.misfireInstruction=2
+```
+quartz://myGroup/myTimerName?cron=0/2+*+*+*+*+?&trigger.misfireInstruction=2
+```
 
 The simple and cron triggers have the following misfire instructions representative:
 

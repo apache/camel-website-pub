@@ -119,18 +119,15 @@ The idempotent consumer needs an expression that gives the id of each message, a
 
 In XML and YAML the repository is a bean, and the idempotent consumer refers to it by name.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .idempotentConsumer(header("messageId"), MemoryIdempotentRepository.memoryIdempotentRepository())
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <bean name="myRepo" type="org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository"/>
@@ -143,6 +140,8 @@ from("direct:start")
     </idempotentConsumer>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -168,12 +167,7 @@ The memory repository forgets the ids when the application stops. To keep them, 
 
 By default, a duplicate is skipped. When `skipDuplicate` is `false`, a duplicate goes through the idempotent consumer too, and the exchange property `CamelDuplicateMessage` is `true`. The route can then decide what to do with it, for example log it:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -187,6 +181,8 @@ from("direct:start")
         .end()
     .end();
 ```
+
+**XML**
 
 ```xml
 <bean name="myRepo" type="org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository"/>
@@ -207,6 +203,8 @@ from("direct:start")
     </idempotentConsumer>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - beans:

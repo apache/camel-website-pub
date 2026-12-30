@@ -8,7 +8,9 @@ The JCache component enables you to perform caching operations using JSR107/JCac
 
 ## URI Format
 
-jcache:cacheName\[?options\]
+```
+jcache:cacheName[?options]
+```
 
 ## Configuring Options
 
@@ -75,7 +77,9 @@ The JCache component supports 8 options, which are listed below.
 
 The JCache endpoint is configured using URI syntax:
 
+```
 jcache:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 

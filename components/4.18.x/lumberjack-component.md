@@ -19,8 +19,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
+```
 lumberjack:host
 lumberjack:host:port
+```
 
 ## Configuring Options
 
@@ -83,7 +85,9 @@ The Lumberjack component supports 4 options, which are listed below.
 
 The Lumberjack endpoint is configured using URI syntax:
 
+```
 lumberjack:host:port
+```
 
 With the following _path_ and _query_ parameters:
 

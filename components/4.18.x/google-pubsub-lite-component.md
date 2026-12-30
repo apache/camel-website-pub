@@ -34,7 +34,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The Google PubSub Component uses the following URI format:
 
-google-pubsub-lite://project-id:location:destinationName?\[options\]
+```
+google-pubsub-lite://project-id:location:destinationName?[options]
+```
 
 Destination Name can be either a topic or a subscription name.
 
@@ -104,7 +106,9 @@ The Google PubSub Lite component supports 9 options, which are listed below.
 
 The Google PubSub Lite endpoint is configured using URI syntax:
 
+```
 google-pubsub-lite:projectId:location:destinationName
+```
 
 With the following _path_ and _query_ parameters:
 

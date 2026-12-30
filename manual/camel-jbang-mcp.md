@@ -196,8 +196,10 @@ Here are example prompts you can give your AI assistant. The assistant automatic
 
 Ask the assistant to build a route from requirements:
 
+```
 Build me a Camel route that generates a message every 5 seconds with a random number,
 logs it, and sends it to a SEDA queue called "numbers".
+```
 
 The assistant discovers components, looks up documentation, builds a YAML route, and validates it with `camel_validate_source`. Use the `camel_build_integration` prompt for a structured multi-step workflow.
 
@@ -283,11 +285,13 @@ MCP clients that support prompts offer them as workflows to pick, such as `camel
 
 ## Available Tools
 
-The server registers 88 tools: catalog and authoring tools for building routes, tools for security, dependencies and migration, and runtime tools that inspect and control the integrations running on the machine. It also has [resources](#_available_resources) and [prompts](#_available_prompts).
+The server registers 89 tools: catalog and authoring tools for building routes, tools for security, dependencies and migration, and runtime tools that inspect and control the integrations running on the machine. It also has [resources](#_available_resources) and [prompts](#_available_prompts).
 
 ### All tools at a glance
 
 **Read-only** is the `readOnlyHint` of the tool and **Destructive** its `destructiveHint`. A client that honors them can ask before it runs a tool that changes something, and the [security layer](#_security_layer) offers the tools by them. The sections below describe each tool.
+
+Six of the tools that change something also set `idempotentHint`: `camel_write_file`, `camel_save_project_summary`, `camel_runtime_route_control`, `camel_runtime_route_resume`, `camel_runtime_trace` and `camel_runtime_chaos_remove`. A second call with the same arguments leaves things as the first one did, so a client that got no answer can call them again. The other tools that change something do not set it: `camel_runtime_send`, for example, sends the message twice.
 
    
 | Tool | What it does | Read-only | Destructive |
@@ -462,7 +466,9 @@ The note also names an argument the tool does not take, which is ignored, with t
 
 A call of any tool that misses a required argument is answered, as a tool error, with the arguments of the tool in the order it declares them and the ones the call gave, rather than with the name of the missing one only:
 
-camel\_validate\_source takes directory, file (required), content, runtime, camelVersion; got q
+```
+camel_validate_source takes directory, file (required), content, runtime, camelVersion; got q
+```
 
 `camel ask` (see [Camel CLI - AI Tools](camel-jbang-ai.md)) takes the same names, and adds the same note to its JSON answers.
 
@@ -567,7 +573,7 @@ These tools do what `camel generate wsdl` does, from the content of a WSDL 1.1 d
 | Tool | Description |
 | --- | --- |
 | `camel_migration_recipes` | Returns Maven commands to run Camel OpenRewrite migration recipes for upgrading between versions: the `CamelMigrationRecipe` of `camel-upgrade-recipes` for Camel Main, the `CamelSpringBootMigrationRecipe` of `camel-spring-boot-upgrade-recipes` for Spring Boot, and the `update` goal of the `quarkus-maven-plugin` for Quarkus, at the Quarkus platform version given as `quarkusPlatformVersion` (the one `camel_version_list` reports for the target Camel version), else at the latest recommended platform. For a patch release of an LTS line (such as 4.18.6), it gives the LTS recipe (such as `Camel418LTSMigrationRecipe`) of the recipes release that updates to exactly this release, looked up in the Maven repositories as `camel update run` does. For any other target, or when the lookup fails (see `notes`), it gives the recipe of the minor version, and the Camel version is set afterwards. The project must compile successfully before running the recipes, as OpenRewrite requires a compilable project to parse and transform the code. With `javaVersion`, it also checks the target release against it, from the JDK versions each release supports in the catalog (as `camel_version_list` reports them): see `compatible` and `javaCompatibility`. Both are absent when not checked (no readable `javaVersion`, or no release data), and `warnings` says why. The answer has the relevant migration guide URLs. |
-| `camel_migration_check` | Tells what an upgrade of an existing project brings, as `camel update check` does: the end of life of the version in use, the Java version the target needs, the security advisories the upgrade fixes, the components that are removed or deprecated, and the notes of the upgrade guides about what the project uses. It reads the project in `directory` (the only root of the client by default) and changes nothing. The Camel version in use comes from the `pom.xml` with its modules, its parents and the BOMs it imports, also for Spring Boot and Quarkus projects, or give it as `currentVersion`. `targetVersion` is the newest release the server knows by default. The first answer has the titles of the notes; call it again with `filter`, such as `camel-kafka` or a word of a title, for their text. See [Checking an update](camel-jbang-projects.md#_checking_an_update). |
+| `camel_migration_check` | Tells what an upgrade of an existing project brings, as `camel update check` does: the end of life of the version in use, the Java version the target needs, the security advisories the upgrade fixes, the components that are removed or deprecated, and the notes of the upgrade guides about what the project uses. It reads the project in `directory` (the only root of the client by default) and changes nothing. The Camel version in use comes from the `pom.xml` with its modules, its parents and the BOMs it imports, also for Spring Boot and Quarkus projects, or give it as `currentVersion`, such as when the `pom.xml` has the new version already. `targetVersion` is the newest release the server knows by default. The first answer has the titles of the notes; call it again with `filter` for their text: a component such as `camel-kafka`, a word of a title, or a header, option or method the project uses, which is also searched in the text. See [Checking an update](camel-jbang-projects.md#_checking_an_update). |
 | `camel_migration_guide_search` | Searches Camel migration and upgrade guides for a specific term or component name. Each result is one topic entry of a release (e.g. `Upgrading Camel 4.20 to 4.21 / camel-cxf`) with the lines around the best match, version info and URL. Results are ranked by relevance with typo tolerance, generic words such as camel, migration or upgrade are ignored, and no results are returned when nothing is relevant. An entry of a 4.x upgrade guide also has its `components`, `kind` (`change`, `deprecation` or `removal`), `impact` (`breaking`, `behavior`, `deprecation` or `info`) and `releases`: the minor release and the patch releases that have the change. A change that was backported is returned once. The optional `currentVersion` and `targetVersion` arguments (e.g. `4.18.2` and `4.22.3`) restrict the search to the changes that this upgrade brings, without the ones that were backported to the current version, and rank the 2.x to 3.0 and 3.x to 4.0 migration guides higher. A target with no patch number (`4.22`) is the newest patch release of its line. Use this instead of web search when looking up migration-related changes, removed components, API renames, or breaking changes. |
 | `camel_migration_wildfly_karaf` | Provides migration guidance for Camel projects running on WildFly, Karaf, or WAR-based application servers. Takes the `sourceRuntime` (`wildfly`, also for a plain WAR, or `karaf`), and returns the Maven archetype command to create a new target project, migration steps, and relevant migration guide URLs. |
 
@@ -697,12 +703,14 @@ The answer names the application and its pid, lists the `core` tools (the shared
 | `camel_runtime_ai_trace` | 
 Trace how a running application used AI. The answer starts with the GenAI calls of the `genai` dev console (camel-ai-observability, which `camel run` adds when a `camel.aiObservability` option is set), in the same words as the Camel TUI: \* a summary line with the GenAI observability level and the number of agent runs, model calls and tool calls \* the model calls per model, with their tokens (input, output, cached), average time and failed calls \* the newest five agent runs (and how many more there are), each with its model calls and tool calls in order, their time and tokens, the route and exchange id, and at level `full` the question, the answer and the tool arguments and results (cut at 200 characters)
 
-It needs no tracer: the console records while the dev console is enabled, as with \`camel run\`. Without the
+```
+It needs no tracer: the console records while the dev console is enabled, as with `camel run`. Without the
 console, the summary says how to turn it on. Then come the token usage, model ids, guardrail
 outcomes, completion reasons, streaming chunk counts and per-component latency of the AI components (Bedrock,
 LangChain4j, Docling, Textract, OpenAI, KServe, DJL, TensorFlow Serving, HuggingFace), from the message history
-and the processor statistics. A process that does not answer is reported as an error. \`routeFilter\` is a route id
-(or \`\*\` for all, the default); \`routeId\` is accepted for it, as on the other runtime tools.
+and the processor statistics. A process that does not answer is reported as an error. `routeFilter` is a route id
+(or `*` for all, the default); `routeId` is accepted for it, as on the other runtime tools.
+```
 
 
 
@@ -753,7 +761,7 @@ MCP clients that support prompts (such as Claude Desktop) expose them as selecta
 | Prompt | Arguments | Description |
 | --- | --- | --- |
 | `camel_build_integration` | `requirements` (required), `runtime` (optional) | Guided workflow to build a Camel integration from natural-language requirements. Walks through seven steps: identify components, identify EIPs, get component documentation, build the YAML route, validate it with the YAML DSL schema, run a security review, and present the final result with explanations and run instructions. |
-| `camel_migrate_project` | `pomContent` (required), `targetVersion` (optional) | Guided workflow to migrate a Camel project to a newer version. Walks through six steps: analyze the project’s `pom.xml`, determine the target version, get the replatforming guidance for WildFly/Karaf, get OpenRewrite migration recipes with the Java version check, search migration guides for breaking changes per component, and produce a structured migration summary with blockers, breaking changes, commands, and manual steps. |
+| `camel_migrate_project` | `pomContent` (optional), `targetVersion` (optional) | Guided workflow to migrate a Camel project to a newer version. Walks through six steps: analyze the project’s `pom.xml`, determine the target version, get the replatforming guidance for WildFly/Karaf, get OpenRewrite migration recipes with the Java version check, search migration guides for breaking changes per component, and produce a structured migration summary with blockers, breaking changes, commands, and manual steps. |
 | `camel_security_review` | `route` (required), `format` (optional) | Guided workflow to perform a security audit of a Camel route. Walks through three steps: analyze the route for security-sensitive components and vulnerabilities, understand the route structure and data flow, and produce an actionable audit checklist organized into critical issues, warnings, positive findings, recommendations, and compliance notes. |
 | `camel_diagnose_route` | `routeId` (optional), `symptom` (optional) | Guided workflow to diagnose issues with a running Camel route: gather runtime state, errors, health, message history, and produce a root cause analysis with actionable fixes. |
 | `camel_optimize_route` | `routeId` (optional), `goal` (optional) | Guided workflow to optimize a Camel application’s performance: analyze throughput, identify bottlenecks, review resource usage, and produce prioritized optimization recommendations. |

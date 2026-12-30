@@ -15,7 +15,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-redshift-data://label\[?options\]
+```
+aws2-redshift-data://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -84,17 +86,14 @@ Camel-AWS Redshift Data component provides the following operation on the produc
 -   listDatabases: this operation will list redshift databases
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listDatabases")
     .to("aws2-redshift-data://test?awsRedshiftDataClient=#awsRedshiftDataClient&operation=listDatabases");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -102,6 +101,8 @@ from("direct:listDatabases")
   <to uri="aws2-redshift-data://test?awsRedshiftDataClient=#awsRedshiftDataClient&amp;operation=listDatabases"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -155,7 +156,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS RedshiftData endpoint is configured using URI syntax:
 
+```
 aws2-redshift-data:label
+```
 
 With the following _path_ and _query_ parameters:
 

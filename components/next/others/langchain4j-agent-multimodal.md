@@ -59,12 +59,7 @@ The text of the `CamelLangChain4jAgentUserMessage` header is sent before the con
 
 #### Example: Processing Images from File Component
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox/images?noop=true&include=.*\\.png")
@@ -72,6 +67,8 @@ from("file:inbox/images?noop=true&include=.*\\.png")
     .to("langchain4j-agent:vision?agent=#visionAgent")
     .to("log:response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -83,6 +80,8 @@ from("file:inbox/images?noop=true&include=.*\\.png")
   <to uri="log:response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -107,12 +106,7 @@ from("file:inbox/images?noop=true&include=.*\\.png")
 
 #### Example: Processing Files from AWS S3
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws2-s3://my-bucket?prefix=images/&includeBody=true")
@@ -120,6 +114,8 @@ from("aws2-s3://my-bucket?prefix=images/&includeBody=true")
     .to("langchain4j-agent:vision?agent=#visionAgent")
     .to("log:response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -131,6 +127,8 @@ from("aws2-s3://my-bucket?prefix=images/&includeBody=true")
   <to uri="log:response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -166,12 +164,7 @@ from("aws2-s3://my-bucket?prefix=images/&includeBody=true")
 
 #### Example: Overriding MIME Type
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:process-file")
@@ -179,6 +172,8 @@ from("direct:process-file")
     .setHeader("CamelLangChain4jAgentMediaType", constant("application/pdf"))
     .to("langchain4j-agent:analyzer?agent=#analyzerAgent");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -192,6 +187,8 @@ from("direct:process-file")
   <to uri="langchain4j-agent:analyzer?agent=#analyzerAgent"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -237,12 +234,7 @@ context.getRegistry().bind("visionAgent", visionAgent);
 
 Route to process images:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox/images?noop=true&include=.*\\.(png|jpg|jpeg)")
@@ -252,6 +244,8 @@ from("file:inbox/images?noop=true&include=.*\\.(png|jpg|jpeg)")
     .log("AI Response: ${body}")
     .to("file:outbox/descriptions");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -264,6 +258,8 @@ from("file:inbox/images?noop=true&include=.*\\.(png|jpg|jpeg)")
   <to uri="file:outbox/descriptions"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

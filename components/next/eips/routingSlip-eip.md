@@ -61,17 +61,14 @@ There can be 1 or more endpoint [uris](../../../manual/uris.md) in the slip.
 
 The following route will take any messages sent to the Apache ActiveMQ queue cheese and use the header with key "whereTo" that is used to compute the slip (endpoint [uris](../../../manual/uris.md)).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:cheese")
   .routingSlip(header("whereTo"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -81,6 +78,8 @@ from("activemq:cheese")
   </routingSlip>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -126,17 +125,14 @@ A step that is a route of its own, such as `direct:foo`, can also have its own e
 
 The Routing Slip supports `ignoreInvalidEndpoints` (like [Recipient List](recipientList-eip.md) EIP). You can use it to skip endpoints which are invalid.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .routingSlip(header("myHeader")).ignoreInvalidEndpoints();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -146,6 +142,8 @@ from("direct:start")
   </routingSlip>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

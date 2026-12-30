@@ -118,12 +118,7 @@ public class ExampleAggregationStrategy implements AggregationStrategy {
 
 You then use the `AggregationStrategy` with the `pollEnrich` in the following example, where Camel will poll a file (timeout 10 seconds). The `AggregationStrategy` is then used to merge the file with the existing `Exchange`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 AggregationStrategy aggregationStrategy = ...
@@ -132,6 +127,8 @@ from("direct:start")
   .pollEnrich("file:inbox?fileName=data.txt", 10000, aggregationStrategy)
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <bean id="myStrategy" class="com.foo.ExampleAggregationStrategy"/>
@@ -144,6 +141,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -164,12 +163,7 @@ from("direct:start")
 
 You can also use `pollEnrich` with [Rest DSL](../../../manual/rest-dsl.md) to, for example, download a file from [AWS S3](../aws2-s3-component.md) as the response of an API call.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 rest("/report")
@@ -179,6 +173,8 @@ rest("/report")
 from("direct:report")
   .pollEnrich("aws-s3:xavier-dev?amazonS3Client=#s3client&amp;deleteAfterRead=false&amp;fileName=report-file.pdf");
 ```
+
+**XML**
 
 ```xml
 <rest path="/report">
@@ -194,6 +190,8 @@ from("direct:report")
     </pollEnrich>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - rest:
@@ -221,18 +219,15 @@ Both `enrich` and `pollEnrich` supports using dynamic uris computed based on inf
 
 For example to `pollEnrich` from an endpoint that uses a header to indicate a SEDA queue name:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .pollEnrich().simple("seda:${header.queueName}")
   .to("direct:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -243,6 +238,8 @@ from("direct:start")
   <to uri="direct:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

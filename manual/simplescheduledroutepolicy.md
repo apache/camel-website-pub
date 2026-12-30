@@ -61,12 +61,7 @@ Once the `org.apache.camel.routepolicy.quartz.SimpleScheduledRoutePolicy` is cre
 
 The `SimpleScheduledRoutePolicy` can be used as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 SimpleScheduledRoutePolicy policy = new SimpleScheduledRoutePolicy();
@@ -81,6 +76,8 @@ from("file:inbox")
    .noAutoStartup()
    .to("log:inbox");
 ```
+
+**XML**
 
 ```xml
 <bean name="startPolicy" type="org.apache.camel.routepolicy.quartz.SimpleScheduledRoutePolicy">
@@ -97,6 +94,8 @@ from("file:inbox")
     <to uri="log:inbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - beans:

@@ -19,11 +19,15 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-quickfix:configFile\[?sessionID=sessionID&lazyCreateEngine=true|false\]
+```
+quickfix:configFile[?sessionID=sessionID&lazyCreateEngine=true|false]
+```
 
 The `configFile` is the name of the QuickFIX/J configuration to use for the FIX engine (located as a resource found in your classpath). The optional `sessionID` identifies a specific FIX session. The format of the sessionID is:
 
-(BeginString):(SenderCompID)\[/(SenderSubID)\[/(SenderLocationID)\]\]->(TargetCompID)\[/(TargetSubID)\[/(TargetLocationID)\]\]
+```
+(BeginString):(SenderCompID)[/(SenderSubID)[/(SenderLocationID)]]->(TargetCompID)[/(TargetSubID)[/(TargetLocationID)]]
+```
 
 The optional `lazyCreateEngine` parameter allows creating QuickFIX/J engine on demand:
 
@@ -36,11 +40,13 @@ When this parameter is missing, the value of component’s property `lazyCreateE
 
 Example URIs:
 
+```
 quickfix:config.cfg
 
 quickfix:config.cfg?sessionID=FIX.4.2:MyTradingCompany->SomeExchange
 
 quickfix:config.cfg?sessionID=FIX.4.2:MyTradingCompany->SomeExchange&lazyCreateEngine=true
+```
 
 ## Endpoints
 
@@ -118,11 +124,13 @@ The component provides some default settings for what are normally required sett
 
 #### Minimal Initiator Configuration Example
 
-\[SESSION\]
+```
+[SESSION]
 ConnectionType=initiator
 BeginString=FIX.4.4
-SenderCompID=YOUR\_SENDER
-TargetCompID=YOUR\_TARGET
+SenderCompID=YOUR_SENDER
+TargetCompID=YOUR_TARGET
+```
 
 ### Using the InOut Message Exchange Pattern
 
@@ -132,10 +140,7 @@ Although the FIX protocol is event-driven and asynchronous, there are specific p
 
 Add `exchangePattern=InOut` to the QuickFIX/J endpoint URI. The `MessageOrderStatusService` in the example below is a bean with a synchronous service method. The method returns the response to the request (an ExecutionReport in this case) which is then sent back to the requestor session. The `otherwise` sets a null body, so the other messages are not answered.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
     from("quickfix:examples/inprocess.qf.cfg?sessionID=FIX.4.2:MARKET->TRADER&exchangePattern=InOut")
@@ -145,6 +150,8 @@ Add `exchangePattern=InOut` to the QuickFIX/J endpoint URI. The `MessageOrderSta
             .otherwise()
                 .setBody(simple("${null}"));
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -293,16 +300,15 @@ Several examples are included in the QuickFIX/J component source code (test subd
 
 The following route receives messages for the trade executor session and passes application messages to the trade executor component.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("quickfix:examples/inprocess.qf.cfg?sessionID=FIX.4.2:MARKET->TRADER").
     filter(header(QuickfixjEndpoint.EVENT_CATEGORY_KEY).isEqualTo(QuickfixjEventCategory.AppMessageReceived)).
     to("trade-executor:market");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -322,14 +328,13 @@ from("quickfix:examples/inprocess.qf.cfg?sessionID=FIX.4.2:MARKET->TRADER").
 
 The trade executor component generates messages that are routed back to the trade session. The session ID must be set in the FIX message itself since no session ID is specified in the endpoint URI.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("trade-executor:market").to("quickfix:examples/inprocess.qf.cfg");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -342,16 +347,15 @@ from("trade-executor:market").to("quickfix:examples/inprocess.qf.cfg");
 
 The trader session consumes execution report messages from the market and processes them.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("quickfix:examples/inprocess.qf.cfg?sessionID=FIX.4.2:TRADER->MARKET").
     filter(header(QuickfixjEndpoint.MESSAGE_TYPE_KEY).isEqualTo(MsgType.EXECUTION_REPORT)).
     bean(new MyTradeExecutionProcessor());
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -385,7 +389,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The QuickFix endpoint is configured using URI syntax:
 
+```
 quickfix:configurationName
+```
 
 With the following _path_ and _query_ parameters:
 

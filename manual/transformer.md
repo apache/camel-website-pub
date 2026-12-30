@@ -40,18 +40,15 @@ When using the `scheme:name` identifier users may reference the transformer by i
 
 Here we declare the route has a given expected input type:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:abc")
     .inputType("myScheme:myTransformer")
     .to("log:abc");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -60,6 +57,8 @@ from("direct:abc")
     <to uri="log:abc"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -90,12 +89,7 @@ If not already preloaded by the configuration the Transformer resolving mechanis
 
 Here is an example to specify [Bindy](../components/4.22.x/dataformats/bindy-dataformat.md) DataFormat type:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 BindyDataFormat bindy = new BindyDataFormat().type(BindyType.Csv).classType(com.example.Order.class);
@@ -106,6 +100,8 @@ transformer()
     .withDataFormat(bindy);
 ```
 
+**XML**
+
 ```xml
 <transformers>
     <dataFormatTransformer fromType="java:com.example.Order" toType="csv:CSVOrder">
@@ -113,6 +109,8 @@ transformer()
     </dataFormatTransformer>
 </transformers>
 ```
+
+**YAML**
 
 ```yaml
 - transformers:
@@ -134,12 +132,7 @@ transformer()
 
 Here is an example to specify endpoint URI in Java DSL:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 transformer()
@@ -148,11 +141,15 @@ transformer()
     .withUri("component:componentPathOptions?mappingFile=myMapping.xml");
 ```
 
+**XML**
+
 ```xml
 <transformers>
     <endpointTransformer uri="component:componentPathOptions?mappingFile=myMapping.xml" fromType="xml" toType="json"/>
 </transformers>
 ```
+
+**YAML**
 
 ```yaml
 - transformers:
@@ -174,12 +171,7 @@ Note that Transformer must be a subclass of `org.apache.camel.spi.Transformer`
 
 Here is an example to specify custom Transformer class:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 transformer()
@@ -188,11 +180,15 @@ transformer()
     .withJava(com.example.MyCustomTransformer.class);
 ```
 
+**XML**
+
 ```xml
 <transformers>
     <customTransformer className="com.example.MyCustomTransformer" fromType="xml" toType="json"/>
 </transformers>
 ```
+
+**YAML**
 
 ```yaml
 - transformers:
@@ -214,23 +210,22 @@ Users are able to preload known default transformers. Also users may load transf
 
 Here is an example to load default `Transformer` classes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 transformer()
     .withDefaults();
 ```
 
+**XML**
+
 ```xml
 <transformers>
     <loadTransformer defaults="true"/>
 </transformers>
 ```
+
+**YAML**
 
 ```yaml
 - transformers:
@@ -240,23 +235,22 @@ transformer()
 
 Here is an example to load Transformer classes via classpath scan:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 transformer()
     .scan("com.example.transformers");
 ```
 
+**XML**
+
 ```xml
 <transformers>
     <loadTransformer packageScan="com.example.transformers"/>
 </transformers>
 ```
+
+**YAML**
 
 ```yaml
 - transformers:
@@ -281,12 +275,7 @@ public class UppercaseDataTypeTransformer extends Transformer {
 
 For example to declare the Endpoint Transformer which uses xslt component to transform from `xml:ABCOrder` to `xml:XYZOrder`, we can do as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 transformer()
@@ -295,11 +284,15 @@ transformer()
     .withUri("xslt:transform.xsl");
 ```
 
+**XML**
+
 ```xml
 <transformers>
     <endpointTransformer uri="xslt:transform.xsl" fromType="xml:ABCOrder" toType="xml:XYZOrder"/>
 </transformers>
 ```
+
+**YAML**
 
 ```yaml
 - transformers:
@@ -311,12 +304,7 @@ transformer()
 
 If you have the following route definition, above transformer will be applied when `direct:abc` endpoint sends the message to `direct:xyz`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:abc")
@@ -327,6 +315,8 @@ from("direct:xyz")
     .inputType("xml:XYZOrder")
     .to("somewhere:else");
 ```
+
+**XML**
 
 ```xml
 <routes>
@@ -342,6 +332,8 @@ from("direct:xyz")
     </route>
 </routes>
 ```
+
+**YAML**
 
 ```yaml
 - route:

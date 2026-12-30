@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-elasticsearch-rest-client://clusterName\[?options\]
+```
+elasticsearch-rest-client://clusterName[?options]
+```
 
 ## Elasticsearch Low level Rest Client Operations
 
@@ -43,18 +45,15 @@ The document id and the index name are each sent as one path segment of the requ
 
 To index some content.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:index")
     .setBody().constant("{\"content\": \"ElasticSearch With Camel\"}")
     .to("elasticsearch-rest-client://myCluster?operation=INDEX_OR_UPDATE&indexName=myIndex");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -65,6 +64,8 @@ from("direct:index")
   <to uri="elasticsearch-rest-client://myCluster?operation=INDEX_OR_UPDATE&amp;indexName=myIndex"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -82,12 +83,7 @@ from("direct:index")
 
 To update existing indexed content, provide the `CamelElasticsearchId` message header and the message body with the updated content.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:index")
@@ -95,6 +91,8 @@ from("direct:index")
     .setBody().constant("{\"content\": \"ElasticSearch REST Client With Camel\"}")
     .to("elasticsearch-rest-client://myCluster?operation=INDEX_OR_UPDATE&indexName=myIndex");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -108,6 +106,8 @@ from("direct:index")
   <to uri="elasticsearch-rest-client://myCluster?operation=INDEX_OR_UPDATE&amp;indexName=myIndex"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -128,18 +128,15 @@ from("direct:index")
 
 ### Get By ID Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getById")
     .setHeader("CamelElasticsearchId").constant("1")
     .to("elasticsearch-rest-client://myCluster?operation=GET_BY_ID&indexName=myIndex");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -150,6 +147,8 @@ from("direct:getById")
   <to uri="elasticsearch-rest-client://myCluster?operation=GET_BY_ID&amp;indexName=myIndex"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -170,18 +169,15 @@ from("direct:getById")
 
 To delete indexed content, provide the `CamelElasticsearchId` message header.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getById")
     .setHeader("CamelElasticsearchId").constant("1")
     .to("elasticsearch-rest-client://myCluster?operation=DELETE&indexName=myIndex");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -192,6 +188,8 @@ from("direct:getById")
   <to uri="elasticsearch-rest-client://myCluster?operation=DELETE&amp;indexName=myIndex"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -212,17 +210,14 @@ from("direct:getById")
 
 To create a new index.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createIndex")
     .to("elasticsearch-rest-client://myCluster?operation=CREATE_INDEX&indexName=myIndex");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -230,6 +225,8 @@ from("direct:createIndex")
   <to uri="elasticsearch-rest-client://myCluster?operation=CREATE_INDEX&amp;indexName=myIndex"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -263,17 +260,14 @@ from("direct:createIndex")
 
 To delete an index.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteIndex")
     .to("elasticsearch-rest-client://myCluster?operation=DELETE_INDEX&indexName=myIndex");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -281,6 +275,8 @@ from("direct:deleteIndex")
   <to uri="elasticsearch-rest-client://myCluster?operation=DELETE_INDEX&amp;indexName=myIndex"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -298,18 +294,15 @@ from("direct:deleteIndex")
 
 Search with a JSON query.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
     .setHeader("CamelElasticsearchSearchQuery").constant("{\"query\":{\"match\":{\"content\":\"ElasticSearch With Camel\"}}}")
     .to("elasticsearch-rest-client://myCluster?operation=SEARCH&indexName=myIndex");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -320,6 +313,8 @@ from("direct:search")
   <to uri="elasticsearch-rest-client://myCluster?operation=SEARCH&amp;indexName=myIndex"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -373,7 +368,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Elasticsearch Low level Rest Client endpoint is configured using URI syntax:
 
+```
 elasticsearch-rest-client:clusterName
+```
 
 With the following _path_ and _query_ parameters:
 

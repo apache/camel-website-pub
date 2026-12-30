@@ -75,7 +75,9 @@ The Hazelcast Atomic Number component supports the following options which are l
 
 The Hazelcast Atomic Number endpoint is configured using URI syntax:
 
+```
 hazelcast-atomicvalue:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -209,18 +211,15 @@ The operations for this producer are:
 
 ### Example for **set**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:set")
     .setHeader("CamelHazelcastOperationType", constant("setValue"))
     .to("hazelcast-atomicvalue:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -231,6 +230,8 @@ from("direct:set")
     <to uri="hazelcast-atomicvalue:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -248,18 +249,15 @@ Provide the value to set inside the message body (here the value is 10): `templa
 
 ### Example for **get**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:get")
     .setHeader("CamelHazelcastOperationType", constant("get"))
     .to("hazelcast-atomicvalue:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -270,6 +268,8 @@ from("direct:get")
     <to uri="hazelcast-atomicvalue:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -287,18 +287,15 @@ You can get the number with `long body = template.requestBody("direct:get", null
 
 ### Example for **increment**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:increment")
     .setHeader("CamelHazelcastOperationType", constant("increment"))
     .to("hazelcast-atomicvalue:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -309,6 +306,8 @@ from("direct:increment")
     <to uri="hazelcast-atomicvalue:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -326,18 +325,15 @@ The actual value (after increment) will be provided inside the message body.
 
 ### Example for **decrement**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:decrement")
     .setHeader("CamelHazelcastOperationType", constant("decrement"))
     .to("hazelcast-atomicvalue:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -348,6 +344,8 @@ from("direct:decrement")
     <to uri="hazelcast-atomicvalue:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -365,18 +363,15 @@ The actual value (after decrement) will be provided inside the message body.
 
 ### Example for **destroy**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:destroy")
     .setHeader("CamelHazelcastOperationType", constant("destroy"))
     .to("hazelcast-atomicvalue:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -387,6 +382,8 @@ from("direct:destroy")
     <to uri="hazelcast-atomicvalue:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

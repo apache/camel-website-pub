@@ -10,7 +10,9 @@ You can only consume events from this endpoint.
 
 ## URI format
 
-scheduler:name\[?options\]
+```
+scheduler:name[?options]
+```
 
 Where `name` is the name of the scheduler, which is created and shared across endpoints. So if you use the same name for all your scheduler endpoints, only one scheduler thread pool and thread will be used - but you can configure the thread pool to allow more concurrent threads.
 
@@ -79,7 +81,9 @@ The Scheduler component supports the following options which are listed below.
 
 The Scheduler endpoint is configured using URI syntax:
 
+```
 scheduler:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -219,16 +223,13 @@ The consumer will otherwise as by default return 1 message polled to the schedul
 
 To set up a route that generates an event every 60 seconds:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("scheduler://foo?delay=60000").to("bean:myBean?method=someMethodName");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -236,6 +237,8 @@ from("scheduler://foo?delay=60000").to("bean:myBean?method=someMethodName");
   <to uri="bean:myBean?method=someMethodName"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

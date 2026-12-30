@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-iam://label\[?options\]
+```
+aws2-iam://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -282,7 +284,9 @@ Enum values:
 
 The AWS Identity and Access Management (IAM) endpoint is configured using URI syntax:
 
+```
 aws2-iam:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -646,18 +650,15 @@ Camel-AWS2 IAM component provides the following operation on the producer side:
 -   createUser: this operation will create a user in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createUser")
     .setHeader("CamelAwsIAMUsername", constant("camel"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=createUser");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -668,6 +669,8 @@ from("direct:createUser")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=createUser"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -687,18 +690,15 @@ from("direct:createUser")
 -   deleteUser: this operation will delete a user in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteUser")
     .setHeader("CamelAwsIAMUsername", constant("camel"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=deleteUser");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -709,6 +709,8 @@ from("direct:deleteUser")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=deleteUser"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -728,17 +730,14 @@ from("direct:deleteUser")
 -   listUsers: this operation will list the users in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listUsers")
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=listUsers");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -746,6 +745,8 @@ from("direct:listUsers")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=listUsers"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -762,18 +763,15 @@ from("direct:listUsers")
 -   createGroup: this operation will add a group in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createGroup")
     .setHeader("CamelAwsIAMGroupName", constant("camel"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=createGroup");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -784,6 +782,8 @@ from("direct:createGroup")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=createGroup"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -803,18 +803,15 @@ from("direct:createGroup")
 -   deleteGroup: this operation will delete a group in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteGroup")
     .setHeader("CamelAwsIAMGroupName", constant("camel"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=deleteGroup");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -825,6 +822,8 @@ from("direct:deleteGroup")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=deleteGroup"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -844,17 +843,14 @@ from("direct:deleteGroup")
 -   listGroups: this operation will list the groups in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listGroups")
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=listGroups");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -862,6 +858,8 @@ from("direct:listGroups")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=listGroups"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -880,12 +878,7 @@ from("direct:listGroups")
 -   createRole: this operation will create a role in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createRole")
@@ -893,6 +886,8 @@ from("direct:createRole")
     .setHeader("CamelAwsIAMAssumeRolePolicyDocument", constant("{...}"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=createRole");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -906,6 +901,8 @@ from("direct:createRole")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=createRole"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -928,18 +925,15 @@ from("direct:createRole")
 -   deleteRole: this operation will delete a role in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteRole")
     .setHeader("CamelAwsIAMRoleName", constant("myRole"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=deleteRole");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -950,6 +944,8 @@ from("direct:deleteRole")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=deleteRole"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -969,18 +965,15 @@ from("direct:deleteRole")
 -   getRole: this operation will get a role in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getRole")
     .setHeader("CamelAwsIAMRoleName", constant("myRole"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=getRole");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -991,6 +984,8 @@ from("direct:getRole")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=getRole"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1010,17 +1005,14 @@ from("direct:getRole")
 -   listRoles: this operation will list the roles in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listRoles")
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=listRoles");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1028,6 +1020,8 @@ from("direct:listRoles")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=listRoles"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1046,12 +1040,7 @@ from("direct:listRoles")
 -   createPolicy: this operation will create a policy in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createPolicy")
@@ -1059,6 +1048,8 @@ from("direct:createPolicy")
     .setHeader("CamelAwsIAMPolicyDocument", constant("{...}"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=createPolicy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1072,6 +1063,8 @@ from("direct:createPolicy")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=createPolicy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1094,18 +1087,15 @@ from("direct:createPolicy")
 -   deletePolicy: this operation will delete a policy in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deletePolicy")
     .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=deletePolicy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1116,6 +1106,8 @@ from("direct:deletePolicy")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=deletePolicy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1135,18 +1127,15 @@ from("direct:deletePolicy")
 -   getPolicy: this operation will get a policy in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getPolicy")
     .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=getPolicy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1157,6 +1146,8 @@ from("direct:getPolicy")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=getPolicy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1176,17 +1167,14 @@ from("direct:getPolicy")
 -   listPolicies: this operation will list the policies in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listPolicies")
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=listPolicies");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1194,6 +1182,8 @@ from("direct:listPolicies")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=listPolicies"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1212,12 +1202,7 @@ from("direct:listPolicies")
 -   attachUserPolicy: this operation will attach a policy to a user
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:attachUserPolicy")
@@ -1225,6 +1210,8 @@ from("direct:attachUserPolicy")
     .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=attachUserPolicy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1238,6 +1225,8 @@ from("direct:attachUserPolicy")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=attachUserPolicy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1260,12 +1249,7 @@ from("direct:attachUserPolicy")
 -   detachUserPolicy: this operation will detach a policy from a user
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:detachUserPolicy")
@@ -1273,6 +1257,8 @@ from("direct:detachUserPolicy")
     .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=detachUserPolicy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1286,6 +1272,8 @@ from("direct:detachUserPolicy")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=detachUserPolicy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1308,12 +1296,7 @@ from("direct:detachUserPolicy")
 -   attachGroupPolicy: this operation will attach a policy to a group
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:attachGroupPolicy")
@@ -1321,6 +1304,8 @@ from("direct:attachGroupPolicy")
     .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=attachGroupPolicy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1334,6 +1319,8 @@ from("direct:attachGroupPolicy")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=attachGroupPolicy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1356,12 +1343,7 @@ from("direct:attachGroupPolicy")
 -   detachGroupPolicy: this operation will detach a policy from a group
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:detachGroupPolicy")
@@ -1369,6 +1351,8 @@ from("direct:detachGroupPolicy")
     .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=detachGroupPolicy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1382,6 +1366,8 @@ from("direct:detachGroupPolicy")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=detachGroupPolicy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1404,12 +1390,7 @@ from("direct:detachGroupPolicy")
 -   attachRolePolicy: this operation will attach a policy to a role
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:attachRolePolicy")
@@ -1417,6 +1398,8 @@ from("direct:attachRolePolicy")
     .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=attachRolePolicy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1430,6 +1413,8 @@ from("direct:attachRolePolicy")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=attachRolePolicy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1452,12 +1437,7 @@ from("direct:attachRolePolicy")
 -   detachRolePolicy: this operation will detach a policy from a role
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:detachRolePolicy")
@@ -1465,6 +1445,8 @@ from("direct:detachRolePolicy")
     .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=detachRolePolicy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1478,6 +1460,8 @@ from("direct:detachRolePolicy")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=detachRolePolicy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1502,18 +1486,15 @@ from("direct:detachRolePolicy")
 -   createInstanceProfile: this operation will create an instance profile in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createInstanceProfile")
     .setHeader("CamelAwsIAMInstanceProfileName", constant("myInstanceProfile"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=createInstanceProfile");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1524,6 +1505,8 @@ from("direct:createInstanceProfile")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=createInstanceProfile"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1543,18 +1526,15 @@ from("direct:createInstanceProfile")
 -   deleteInstanceProfile: this operation will delete an instance profile in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteInstanceProfile")
     .setHeader("CamelAwsIAMInstanceProfileName", constant("myInstanceProfile"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=deleteInstanceProfile");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1565,6 +1545,8 @@ from("direct:deleteInstanceProfile")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=deleteInstanceProfile"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1584,18 +1566,15 @@ from("direct:deleteInstanceProfile")
 -   getInstanceProfile: this operation will get an instance profile in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getInstanceProfile")
     .setHeader("CamelAwsIAMInstanceProfileName", constant("myInstanceProfile"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=getInstanceProfile");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1606,6 +1585,8 @@ from("direct:getInstanceProfile")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=getInstanceProfile"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1625,17 +1606,14 @@ from("direct:getInstanceProfile")
 -   listInstanceProfiles: this operation will list the instance profiles in IAM
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listInstanceProfiles")
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=listInstanceProfiles");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1643,6 +1621,8 @@ from("direct:listInstanceProfiles")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=listInstanceProfiles"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1659,12 +1639,7 @@ from("direct:listInstanceProfiles")
 -   addRoleToInstanceProfile: this operation will add a role to an instance profile
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:addRoleToInstanceProfile")
@@ -1672,6 +1647,8 @@ from("direct:addRoleToInstanceProfile")
     .setHeader("CamelAwsIAMRoleName", constant("myRole"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=addRoleToInstanceProfile");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1685,6 +1662,8 @@ from("direct:addRoleToInstanceProfile")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=addRoleToInstanceProfile"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1707,12 +1686,7 @@ from("direct:addRoleToInstanceProfile")
 -   removeRoleFromInstanceProfile: this operation will remove a role from an instance profile
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:removeRoleFromInstanceProfile")
@@ -1720,6 +1694,8 @@ from("direct:removeRoleFromInstanceProfile")
     .setHeader("CamelAwsIAMRoleName", constant("myRole"))
     .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=removeRoleFromInstanceProfile");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1733,6 +1709,8 @@ from("direct:removeRoleFromInstanceProfile")
     <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=removeRoleFromInstanceProfile"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

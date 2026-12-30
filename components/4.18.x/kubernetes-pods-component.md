@@ -67,7 +67,9 @@ The Kubernetes Pods component supports 4 options, which are listed below.
 
 The Kubernetes Pods endpoint is configured using URI syntax:
 
+```
 kubernetes-pods:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

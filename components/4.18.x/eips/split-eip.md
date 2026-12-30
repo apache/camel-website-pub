@@ -95,16 +95,15 @@ And in XML:
 
 The splitter can use any [Expression](../../../manual/expression.md), so you could use any of the supported languages such as [Simple](../../4.22.x/languages/simple-language.md), [XPath](../../4.22.x/languages/xpath-language.md), [JSonPath](../../4.22.x/languages/jsonpath-language.md), [Groovy](../../4.22.x/languages/groovy-language.md) to perform the split.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("activemq:my.queue")
     .split(xpath("//foo/bar"))
         .to("file:some/directory")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -141,16 +140,15 @@ For any other type, the message body is not split, and instead used _as-is_, mea
 
 To use this with the splitter, you should _just_ use body as the expression:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:splitUsingBody")
     .split(body())
         .to("mock:result");
 ```
+
+**XML**
 
 In XML, you use [Simple](../../4.22.x/languages/simple-language.md) to refer to the message body:
 
@@ -170,10 +168,7 @@ You can enable parallel processing with Split EIP so each split message is proce
 
 The example below enabled parallel mode:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -182,6 +177,8 @@ from("direct:a")
     .to("direct:y")
     .to("direct:z");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -204,10 +201,7 @@ You may want to continue routing the exchange after the Split EIP. In Java DSL y
 
 In the example above then sending to mock:result happens after the Split EIP has finished. In other words, the message should finish splitting the entire message before the message continues.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -218,6 +212,8 @@ from("direct:a")
   .end()
   .to("mock:result");
 ```
+
+**XML**
 
 And in XML its intuitive as `</split>` marks the end of the block:
 
@@ -246,10 +242,7 @@ The `AggregationStrategy` is used for aggregating all the split exchanges togeth
 
 The example now aggregates with the `MyAggregationStrategy` class:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -260,6 +253,8 @@ from("direct:start")
   .end()
   .to("mock:result");
 ```
+
+**XML**
 
 And in XML we can refer to the FQN class name with `#class:` syntax as shown below:
 
@@ -292,16 +287,15 @@ The Split EIP operates in two modes when splitting:
 
 You can split in streaming mode as shown:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:streaming")
   .split(body().tokenize(",")).streaming()
     .to("activemq:my.parts");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -315,16 +309,15 @@ from("direct:streaming")
 
 You can also supply a custom [Bean](../../4.22.x/languages/bean-language.md) to perform the splitting in streaming mode like this:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:streaming")
   .split(method(new MyCustomSplitter(), "splitMe")).streaming()
     .to("activemq:my.parts")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -398,16 +391,15 @@ For example, you may have an XML payload structured as follows:
 
 Now to split this big file using [XPath](../../4.22.x/languages/xpath-language.md) would cause the entire content to be loaded into memory. So instead, we can use the [Tokenize](../../4.22.x/languages/tokenize-language.md) language to do this as follows:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .split().tokenizeXML("order").streaming()
      .to("activemq:queue:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -431,16 +423,15 @@ So for example, a split message would be structured as follows:
 
 If you want to inherit namespaces from a root/parent tag, then you can do this as well by providing the name of the root/parent tag:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .split().tokenizeXML("order", "orders").streaming()
      .to("activemq:queue:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -538,16 +529,15 @@ The [Tokenize](../../4.22.x/languages/tokenize-language.md) language can be used
 
 Doing this is easy as the following example shows:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .split().tokenize("\n", 1000).streaming()
      .to("activemq:queue:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -677,10 +667,7 @@ For example, if you have an Exchange with 1000 rows that you split. During proce
 
 But sometimes you want Apache Camel to stop and let the exception be propagated back, and let the Camel [Error Handler](../../../manual/error-handler.md) handle it. You can do this by specifying that it should stop in case of an exception occurred. This is done by the `stopOnException` option as shown below:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -690,6 +677,8 @@ from("direct:start")
     .end()
     .to("direct:cheese");
 ```
+
+**XML**
 
 ```xml
 <route>

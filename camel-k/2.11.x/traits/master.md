@@ -10,9 +10,11 @@ It’s activated automatically when using the master endpoint in a route, e.g. `
 > **Warning**
 > The Master trait is **deprecated** and will be removed in future release versions. This trait requires the operator to manage RBAC explicitly, which should be avoided for security and simplicity reasons. Users should manually create the required Role and RoleBinding, then configure Quarkus properties directly:
 
-\-p quarkus.camel.cluster.kubernetes.resource-name=<integration>-lock
+```
+-p quarkus.camel.cluster.kubernetes.resource-name=<integration>-lock
 -p quarkus.camel.cluster.kubernetes.resource-type=Lease
 -p quarkus.camel.cluster.kubernetes.labels."camel.apache.org/integration"=<integration-name>
+```
 
 This trait is available in the following profiles: **Kubernetes, Knative, OpenShift**.
 

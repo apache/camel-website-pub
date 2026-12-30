@@ -29,8 +29,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The tokenization process is done in route, using a DSL that handles the parameters of the tokenization:
 
--   Java
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -74,12 +73,7 @@ The following tokenizers are supported:
 
 The application must provide the specific implementation of the tokenizer from LangChain4j. At this moment, they are:
 
--   Open AI
-    
--   Azure
-    
--   Qwen
-    
+**Open AI**
 
 ```xml
 <dependency>
@@ -89,6 +83,8 @@ The application must provide the specific implementation of the tokenizer from L
 </dependency>
 ```
 
+**Azure**
+
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -96,6 +92,8 @@ The application must provide the specific implementation of the tokenizer from L
     <version>${langchain4j-version}</version>
 </dependency>
 ```
+
+**Qwen**
 
 ```xml
 <dependency>
@@ -107,8 +105,7 @@ The application must provide the specific implementation of the tokenizer from L
 
 Starting with Camel 4.12, the code defaults to using segment sizes for determining the maximum number of data to tokenize. To actually tokenize by tokens, you must inform the underlying model used instead. For instance:
 
--   Java
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -126,8 +123,7 @@ from("direct:start")
 
 Replace the dependency `camel-langchain4j-tokenizer` with `camel-langchain4j-chunker`, and the Tokenizer EIP with the [Chunk EIP](../eips/chunker-eip.md):
 
--   Java
-    
+**Java**
 
 ```java
 from("direct:start")

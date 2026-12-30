@@ -18,17 +18,14 @@ You have two different ways to configure the SSL communication on the Kafka comp
 
 The first way is through the many SSL endpoint parameters:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my-topic?brokers=localhost:9092&groupId=A&sslKeystoreLocation=/path/to/keystore.jks&sslKeystorePassword=changeit&sslKeyPassword=changeit&securityProtocol=SSL")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -36,6 +33,8 @@ from("kafka:my-topic?brokers=localhost:9092&groupId=A&sslKeystoreLocation=/path/
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -71,17 +70,14 @@ Registry registry = createCamelRegistry();
 registry.bind("ssl", scp);
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my-topic?brokers=localhost:9092&groupId=A&sslContextParameters=#ssl&securityProtocol=SSL")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -89,6 +85,8 @@ from("kafka:my-topic?brokers=localhost:9092&groupId=A&sslContextParameters=#ssl&
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -130,17 +128,14 @@ The following authentication types are supported:
 
 **SCRAM Authentication Example**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my-topic?brokers=localhost:9092&saslAuthType=SCRAM_SHA_512&saslUsername=myuser&saslPassword=mypassword")
     .to("log:received");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -148,6 +143,8 @@ from("kafka:my-topic?brokers=localhost:9092&saslAuthType=SCRAM_SHA_512&saslUsern
   <to uri="log:received"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -173,17 +170,14 @@ camel.component.kafka.sasl-password=mypassword
 
 **OAuth Authentication Example**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my-topic?brokers=localhost:9092&saslAuthType=OAUTH&oauthClientId=my-client&oauthClientSecret=my-secret&oauthTokenEndpointUri=https://auth.example.com/oauth/token")
     .to("log:received");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -191,6 +185,8 @@ from("kafka:my-topic?brokers=localhost:9092&saslAuthType=OAUTH&oauthClientId=my-
   <to uri="log:received"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -214,17 +210,14 @@ from("kafka:my-topic?brokers=localhost:9092&saslAuthType=OAUTH&oauthClientId=my-
 
 When using AWS MSK with IAM authentication, ensure the `aws-msk-iam-auth` library is on the classpath:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my-topic?brokers=b-1.mycluster.kafka.us-east-1.amazonaws.com:9098&saslAuthType=AWS_MSK_IAM")
     .to("log:received");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -232,6 +225,8 @@ from("kafka:my-topic?brokers=b-1.mycluster.kafka.us-east-1.amazonaws.com:9098&sa
   <to uri="log:received"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -267,12 +262,7 @@ Put each value of the JAAS configuration in double quotes. Kafka reads an unquot
 
 To set `saslJaasConfig` in an endpoint URI, wrap the value in `RAW()`, so Camel keeps its spaces, quotes and characters such as `&` or `+` as they are. In YAML, the `parameters` of an endpoint need no `RAW()`: Camel wraps secret options such as `saslJaasConfig` in `RAW()` itself.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:my-topic?brokers=localhost:9093&securityProtocol=SASL_SSL&saslMechanism=PLAIN"
@@ -281,12 +271,16 @@ from("kafka:my-topic?brokers=localhost:9093&securityProtocol=SASL_SSL&saslMechan
     .to("log:received");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="kafka:my-topic?brokers=localhost:9093&amp;securityProtocol=SASL_SSL&amp;saslMechanism=PLAIN&amp;saslJaasConfig=RAW(org.apache.kafka.common.security.plain.PlainLoginModule required username=&quot;my_username&quot; password=&quot;my_password&quot;;)"/>
   <to uri="log:received"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

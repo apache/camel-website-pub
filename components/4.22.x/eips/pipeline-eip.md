@@ -26,12 +26,7 @@ The Pipeline eip has no exchange properties.
 
 You can create pipelines of logic using multiple [Endpoint](../../../manual/endpoint.md) or [Message Translator](message-translator.md) instances as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:cheese")
@@ -40,6 +35,8 @@ from("activemq:cheese")
         .to("bean:bar")
         .to("activemq:wine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -51,6 +48,8 @@ from("activemq:cheese")
     </pipeline>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -69,12 +68,7 @@ from("activemq:cheese")
 
 Though a pipeline is the default mode of operation when you specify multiple outputs in Camel. Therefore, it’s much more common to see this with Camel:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:SomeQueue")
@@ -82,6 +76,8 @@ from("activemq:SomeQueue")
     .to("bean:bar")
     .to("activemq:OutputQueue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -91,6 +87,8 @@ from("activemq:SomeQueue")
     <to uri="activemq:wine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -113,12 +111,7 @@ The opposite to `pipeline` is [`multicast`](multicast-eip.md). A [Multicast](mul
 
 Using a pipeline becomes necessary when you need to group together a series of steps into a single logical step. For example, in the example below where [Multicast](multicast-eip.md) EIP is in use, to process the same message in two different pipelines. The first pipeline calls the something bean, and the second pipeline calls the foo and bar beans and then routes the message to another queue.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:SomeQueue")
@@ -138,6 +131,8 @@ from("activemq:SomeQueue")
 
 Notice how we have to use `end()` to mark the end of the blocks.
 
+**XML**
+
 ```xml
 <route>
   <from uri="activemq:SomeQueue"/>
@@ -155,6 +150,8 @@ Notice how we have to use `end()` to mark the end of the blocks.
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

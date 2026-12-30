@@ -8,7 +8,9 @@ The Ref component is used for lookup of existing endpoints bound in the Registry
 
 ## URI format
 
-ref:someName\[?options\]
+```
+ref:someName[?options]
+```
 
 Where **someName** is the name of an endpoint in the Registry (usually, but not always, the Spring registry). If you are using the Spring registry, `someName` would be the bean ID of an endpoint in the Spring registry.
 
@@ -59,17 +61,14 @@ context.getRegistry().bind("endpoint2", context.getEndpoint("log:end"));
 
 Use the `ref` URI scheme to refer to endpoint’s bond to the Camel registry:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ref:endpoint1")
     .to("ref:endpoint2");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -77,6 +76,8 @@ from("ref:endpoint1")
   <to uri="ref:endpoint2"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -97,7 +98,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Ref endpoint is configured using URI syntax:
 
+```
 ref:name
+```
 
 With the following _path_ and _query_ parameters:
 

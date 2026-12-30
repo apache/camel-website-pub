@@ -18,7 +18,9 @@ Maven users will need to add the following dependency to their `pom.xml`:
 
 ## URI format
 
-spring-ai-chat:chatId\[?options\]
+```
+spring-ai-chat:chatId[?options]
+```
 
 Where **chatId** can be any string to uniquely identify the endpoint.
 
@@ -82,7 +84,9 @@ The Spring AI Chat component supports 3 options, which are listed below.
 
 The Spring AI Chat endpoint is configured using URI syntax:
 
+```
 spring-ai-chat:chatId
+```
 
 With the following _path_ and _query_ parameters:
 

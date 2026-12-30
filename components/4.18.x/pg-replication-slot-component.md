@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The pg-replication-slot component uses the following two styles of endpoint URI notation:
 
-pg-replication-slot://host:port/database/slot:plugin\[?parameters\]
+```
+pg-replication-slot://host:port/database/slot:plugin[?parameters]
+```
 
 ## Configuring Options
 
@@ -84,7 +86,9 @@ The PostgresSQL Replication Slot component supports 4 options, which are listed 
 
 The PostgresSQL Replication Slot endpoint is configured using URI syntax:
 
+```
 pg-replication-slot:host:port/database/slot:outputPlugin
+```
 
 With the following _path_ and _query_ parameters:
 

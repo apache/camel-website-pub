@@ -21,9 +21,11 @@ This version supports Java 11.
 
 Release is tagged with `v2.0.1` in the Git, to fetch it use:
 
+```
 git clone https://github.com/apache/camel-k.git
 cd camel-k
 git checkout v2.0.1
+```
 
 ## Resolved issues
 

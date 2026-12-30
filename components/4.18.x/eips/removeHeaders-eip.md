@@ -34,18 +34,15 @@ The Remove Headers EIP supports pattern matching by the following rules in the g
 
 To remove all headers you can use `*` as the pattern:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:b")
   .removeHeaders("*")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -54,6 +51,8 @@ from("seda:b")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -69,18 +68,15 @@ from("seda:b")
 
 To remove all headers that start with `Camel` then use `Camel*` as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:b")
   .removeHeaders("Camel*")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -89,6 +85,8 @@ from("seda:b")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:

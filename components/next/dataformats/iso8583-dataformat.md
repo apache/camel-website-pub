@@ -53,12 +53,7 @@ The `configFile` option sets another configuration file. It is loaded from the c
 
 The data format requires to know the ISO-Type of the message to understand how to parse the data. A default ISO-Type can be configured on the data format. However, you can use a custom header with id `CamelIso8583IsoType` on the Exchange message to override and specify another ISO-Type, such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:payment")
@@ -66,6 +61,8 @@ from("direct:payment")
     .unmarshal().iso8583()
     .to("bean:payment");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -75,6 +72,8 @@ from("direct:payment")
   <to uri="bean:payment"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -94,12 +93,7 @@ from("direct:payment")
 
 You can use this data format to unmarshal a ISO-8853 message such as a 0210 payment response, and then select the information from the message you need and covert this to JSon as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:payment:response")
@@ -118,6 +112,8 @@ from("jms:queue:payment:response")
         .to("direct:payementResponse");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="jms:queue:payment:response"/>
@@ -135,6 +131,8 @@ from("jms:queue:payment:response")
   <to uri="direct:payementResponse"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -27,11 +27,15 @@ The URI scheme for a netty component is as follows
 
 TCP
 
-netty:tcp://0.0.0.0:99999\[?options\]
+```
+netty:tcp://0.0.0.0:99999[?options]
+```
 
 UDP
 
-netty:udp://remotehost:99999/\[?options\]
+```
+netty:udp://remotehost:99999/[?options]
+```
 
 This component supports producer and consumer endpoints for both TCP and UDP.
 
@@ -250,7 +254,9 @@ Enum values:
 
 The Netty endpoint is configured using URI syntax:
 
+```
 netty:protocol://host:port
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -596,16 +602,15 @@ Spring’s native collections support can be used to specify the codec lists in 
 
 The bean names can then be used in netty endpoint definitions either as a comma-separated list or contained in a list, e.g.:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
  from("direct:multiple-codec").to("netty:tcp://0.0.0.0:{{port}}?encoders=#encoders&sync=false");
 
  from("netty:tcp://0.0.0.0:{{port}}?decoders=#length-decoder,#string-decoder&sync=false").to("mock:multiple-codec");
 ```
+
+**XML**
 
 ```xml
 <camelContext id="multiple-netty-codecs-context" xmlns="http://camel.apache.org/schema/spring">
@@ -769,10 +774,7 @@ To enable native transport, you need to add additional dependency for epoll or k
 
 So then you need to add the following dependency:
 
--   Linux/Unix
-    
--   MacOS/BSD
-    
+**Linux/Unix**
 
 ```xml
 <dependency>
@@ -781,6 +783,8 @@ So then you need to add the following dependency:
     <classifier>${os.detected.classifier}</classifier>
 </dependency>
 ```
+
+**MacOS/BSD**
 
 ```xml
 <dependency>

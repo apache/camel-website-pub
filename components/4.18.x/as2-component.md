@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 ## URI format
 
+```
 as2://apiName/methodName
+```
 
 apiName can be one of:
 
@@ -91,7 +93,9 @@ The AS2 component supports 6 options, which are listed below.
 
 The AS2 endpoint is configured using URI syntax:
 
+```
 as2:apiName/methodName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -426,7 +430,9 @@ Enum values:
 
 The AS2 endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
+```
 as2:apiName/methodName
+```
 
 There are 3 API names as listed in the table below:
 

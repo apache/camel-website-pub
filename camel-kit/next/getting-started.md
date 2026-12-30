@@ -60,14 +60,7 @@ The unqualified catalog alias follows the latest deployed snapshot, which may la
 
 ## Install
 
--   Standalone (JBang)
-    
--   Camel JBang plugin
-    
--   Development snapshot
-    
--   Build from source
-    
+**Standalone (JBang)**
 
 ```bash
 # Install JBang (if not already installed)
@@ -88,6 +81,8 @@ jbang run camel-kit@luigidemasi/camel-kit/camel-kit-0.4.1 \
   init my-integration --ai claude
 ```
 
+**Camel JBang plugin**
+
 ```bash
 camel plugin add kit \
   --gav io.github.luigidemasi:camel-jbang-plugin-kit:0.4.1 \
@@ -96,6 +91,8 @@ camel plugin add kit \
 camel kit init my-integration --ai claude
 ```
 
+**Development snapshot**
+
 After the first successful Kit snapshot deployment for `0.4.2-SNAPSHOT`, install it from the [Apache snapshot repository](https://repository.apache.org/snapshots/) with the development alias:
 
 ```bash
@@ -103,6 +100,8 @@ jbang app install --force camel-kit@apache/camel-kit
 ```
 
 Until that version is available, use the "Build from source" instructions below.
+
+**Build from source**
 
 ```bash
 git clone https://github.com/apache/camel-kit.git
@@ -182,9 +181,11 @@ Instruction files are merged
 
 `AGENTS.md`, `CLAUDE.md`, `QWEN.md` and `.github/copilot-instructions.md` hold Camel Kit’s content inside a marked block:
 
+```
 <!-- CAMEL-KIT-MANAGED-BLOCK-START: camel-kit-generated -->
 ...
 <!-- CAMEL-KIT-MANAGED-BLOCK-END: camel-kit-generated -->
+```
 
 In a file that has no block, `init` appends one after your content. On later runs it replaces only the block, so keep your own text outside it. A file whose block lost one of its markers is preserved as described below.
 
@@ -309,7 +310,9 @@ camel-kit doctor --json   # for automation
 
 Open your coding agent in the project directory and start the router:
 
+```
 /camel-start
+```
 
 `/camel-start` reads the project state and routes to the right stage: migration for an existing MuleSoft, BizTalk, Fuse or Camel 2.x/3.x source, planning for an approved design, execution for a plan, validation for generated routes, debugging for a broken project outside a pipeline, and the design interview for everything else. You can also describe the work in plain words, for example "I want to build an integration that reads from Kafka and writes to a database"; the agent reads the routing table and invokes the skill.
 

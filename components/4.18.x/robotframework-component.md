@@ -18,7 +18,9 @@ This component will let you execute business logic of acceptance test cases in R
 
 ## URI format
 
-robotframework:templateName\[?options\]
+```
+robotframework:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (eg: file://folder/myfile.robot).
 
@@ -130,7 +132,9 @@ The Robot Framework component supports 51 options, which are listed below.
 
 The Robot Framework endpoint is configured using URI syntax:
 
+```
 robotframework:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

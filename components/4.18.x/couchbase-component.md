@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
+```
 couchbase:url
+```
 
 ## Configuring Options
 
@@ -83,7 +85,9 @@ The Couchbase component supports 5 options, which are listed below.
 
 The Couchbase endpoint is configured using URI syntax:
 
+```
 couchbase:protocol://hostname:port
+```
 
 With the following _path_ and _query_ parameters:
 

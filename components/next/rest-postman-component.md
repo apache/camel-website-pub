@@ -33,7 +33,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-rest-postman:\[collectionSource#\]requestId
+```
+rest-postman:[collectionSource#]requestId
+```
 
 `collectionSource` is either a resource URI of a Collection v2.1 JSON document (`classpath:`, `file:` or `http:`), or the uid of a collection to fetch from the Postman cloud. It defaults to `postman-collection.json` on the classpath.
 
@@ -64,15 +66,14 @@ A Postman item has a human readable name rather than an operation id, so this co
 
 ### Invoking a single request
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("rest-postman:petstore.json#getPetById");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -91,16 +92,15 @@ Path parameters written as `:petId` become `{petId}` placeholders resolved per e
 
 Naming a folder, or naming nothing at all, runs every request in turn, in the manner of Postman’s collection runner:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:smokeTest")
     .to("rest-postman:petstore.json#pets")    // every request in the Pets folder
     .to("rest-postman:petstore.json");        // every request in the collection
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -121,10 +121,7 @@ The message body becomes a `List` of `PostmanRunResult`, one per request, each c
 
 By default the run stops and fails on the first request that fails. Set `runFailFast=false` to attempt every request and record the failures in their results instead:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:smoke?period=60000")
@@ -133,6 +130,8 @@ from("timer:smoke?period=60000")
         .filter(simple("${body.success} == false"))
         .to("log:failures");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -163,10 +162,7 @@ from("timer:smoke?period=60000")
 
 Pointing a route’s `from` at a collection serves its requests over HTTP, dispatching each one to a route consuming from `direct:<requestId>`:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("rest-postman:petstore.json")
@@ -175,6 +171,8 @@ from("rest-postman:petstore.json")
 from("direct:getPetById")
     .setBody(constant("{ \"id\": 42 }"));
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -207,15 +205,14 @@ How the requests are serviced can be customized by setting a `RestPostmanProcess
 
 `{{variable}}` placeholders are resolved from the collection’s own `variable` arrays, with folder scopes overriding the collection scope, then from the endpoint’s `variables` option, then, for a collection read from the classpath or the file system, from Camel property placeholders:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("rest-postman:petstore.json#getPetById?variable.baseUrl=https://staging.example.com/v3");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -232,16 +229,15 @@ Postman environment files are not supported. Unresolved placeholders are left as
 
 A collection fetched from the Postman cloud is editable by anyone with access to the Postman workspace, and one fetched over HTTP by whoever serves it. Camel properties by default also cover JVM system properties and OS environment variables, so resolving such a collection’s placeholders from them would let its content copy any of those values into an outgoing request. Its placeholders are therefore **not** resolved from Camel properties: only `classpath:` and `file:` sources, and names without a scheme, are. Pass a property to such a collection explicitly in the endpoint URI, or set `resolveVariablesFromProperties=enabled` if you trust its content as much as your own configuration (`disabled` turns the lookup off for a local collection too; the default, `auto`, decides by source):
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("rest-postman:12ece9e1-2abf-4edc-8e34-de66e74114d2#getPetById?postmanApiKey={{postman.apiKey}}"
         + "&variable.apiToken={{petstore.token}}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -276,15 +272,14 @@ authenticates against **the API the collection describes**. It is governed by th
 
 ### Fetching a collection from the Postman cloud
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("rest-postman:12ece9e1-2abf-4edc-8e34-de66e74114d2#getPetById?postmanApiKey=PMAK-xxxx");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -336,7 +331,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The REST Postman endpoint is configured using URI syntax:
 
+```
 rest-postman:collectionSource#requestId
+```
 
 With the following _path_ and _query_ parameters:
 

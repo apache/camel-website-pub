@@ -97,7 +97,9 @@ By default (`replayPreset` set to `LATEST`) the Kamelet receives only the events
 
 The Pub/Sub API is gRPC based and needs a `protobuf-java` new enough for the generated stubs in `camel-salesforce`. Under Camel JBang an older protobuf is resolved and the route fails to start during class loading:
 
+```
 java.lang.NoClassDefFoundError: com/google/protobuf/RuntimeVersion$RuntimeDomain
+```
 
 Adding protobuf-java as an explicit dependency resolves it.
 

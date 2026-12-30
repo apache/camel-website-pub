@@ -27,16 +27,15 @@ A client id belongs to one JMS connection. The broker refuses a second connectio
 
 To keep several durable subscriptions under one client id, let those routes share one connection: a Spring `SingleConnectionFactory` with the client id set on it. Do not set `clientId` on these endpoints: Spring refuses to set another client id on the shared connection.
 
--   Application properties
-    
--   Spring XML
-    
+**Application properties**
 
 ```properties
 camel.beans.durableCF = #class:org.springframework.jms.connection.SingleConnectionFactory
 camel.beans.durableCF.targetConnectionFactory = #bean:myConnectionFactory
 camel.beans.durableCF.clientId = orders-app
 ```
+
+**Spring XML**
 
 ```xml
 <bean id="durableCF" class="org.springframework.jms.connection.SingleConnectionFactory">
@@ -47,12 +46,7 @@ camel.beans.durableCF.clientId = orders-app
 
 Each route then refers to that connection factory, with its own subscription name:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:topic:orders?connectionFactory=#durableCF&durableSubscriptionName=orders")
@@ -61,6 +55,8 @@ from("jms:topic:orders?connectionFactory=#durableCF&durableSubscriptionName=orde
 from("jms:topic:invoices?connectionFactory=#durableCF&durableSubscriptionName=invoices")
     .to("direct:invoices");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -72,6 +68,8 @@ from("jms:topic:invoices?connectionFactory=#durableCF&durableSubscriptionName=in
   <to uri="direct:invoices"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -100,17 +98,14 @@ The `useSingleConnection` option of the [ActiveMQ](../activemq-component.md) com
 
 A common requirement with JMS is to consume messages concurrently in multiple threads to make an application more responsive. You can set the `concurrentConsumers` option to specify the number of threads servicing the JMS endpoint, as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:SomeQueue?concurrentConsumers=20")
   .bean(MyClass.class);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -118,6 +113,8 @@ from("jms:SomeQueue?concurrentConsumers=20")
   <to uri="bean:MyClass"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -145,17 +142,14 @@ On a topic, each concurrent consumer is a subscriber of its own and receives eve
 
 To have several consumers share the messages of a topic, so each message is processed once, use a shared subscription (requires a JMS 2.0 broker) with `subscriptionShared=true` and a `subscriptionName`. Add `subscriptionDurable=true` to keep the messages sent while no consumer is connected:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:topic:SomeTopic?concurrentConsumers=5&subscriptionShared=true&subscriptionName=myApp")
   .bean(MyClass.class);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -163,6 +157,8 @@ from("jms:topic:SomeTopic?concurrentConsumers=5&subscriptionShared=true&subscrip
   <to uri="bean:MyClass"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -181,17 +177,14 @@ from("jms:topic:SomeTopic?concurrentConsumers=5&subscriptionShared=true&subscrip
 
 Notice that each concurrent consumer will only pick up the next available message from the JMS broker, when the current message has been fully processed. You can set the option `asyncConsumer=true` to let the consumer pick up the next message from the JMS queue, while the previous message is being processed asynchronously (by the Asynchronous Routing Engine). See more details in the table on top of the page about the `asyncConsumer` option.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:SomeQueue?concurrentConsumers=20&asyncConsumer=true")
   .bean(MyClass.class);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -199,6 +192,8 @@ from("jms:SomeQueue?concurrentConsumers=20&asyncConsumer=true")
   <to uri="bean:MyClass"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

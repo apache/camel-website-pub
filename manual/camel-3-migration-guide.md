@@ -357,8 +357,10 @@ The attachments API (`javax.activation`) has been moved out of `org.apache.camel
 
 To use this API, you can get it via the `getMessage` method on `Exchange`:
 
+```
 AttachmentMessage am = exchange.getMessage(AttachmentMessage.class);
 am.addAttachment("myAtt", new DataHandler(...));
+```
 
 ### Fault API on Message
 
@@ -374,7 +376,9 @@ The `hasOut` and `getOut` methods on `Exchange` has been deprecated in favour of
 
 The simple language has removed the OUT message concepts eg `${out.body}`. Also, the mock component has removed OUT message from its assertion API, eg
 
+```
 mock.message(0).outBody()...
+```
 
 Also, the `@OutHeaders` annotation for bean parameter binding has been removed, instead use `@Headers` instead.
 
@@ -433,11 +437,15 @@ The `camel-kafka` component has removed the options `bridgeEndpoint` and `circul
 
 The `camel-telegram` component has moved the authorization token from uri-path to a query parameter instead, e.g. migrate
 
+```
 telegram:bots/myTokenHere
+```
 
 to
 
+```
 telegram:bots?authorizationToken=myTokenHere
+```
 
 ### JMX
 
@@ -445,7 +453,9 @@ If you run Camel standalone with just `camel-core` as a dependency, and you want
 
 For using `ManagedCamelContext` you now need to get this an extension from `CamelContext` as follows:
 
+```
 ManagedCamelContext managed = camelContext.getExtension(ManagedCamelContext.class);
+```
 
 ### XSLT
 
@@ -544,7 +554,9 @@ The following API changes may affect your existing Camel applications, which nee
 
 The methods on `CamelContext` that are related to catalog has been moved into a new `CatalogCamelContext` interface, which you can access by adapting:
 
+```
 CatalogCamelContext ccc = context.adapt(CatalogCamelContext.class);
+```
 
 The `loadRouteDefinitions` and `loadRestDefinitions` on `ModelCamelContext` has been changed to `addRouteDefinitions` and `addRestDefinitions` to be aligned with the other methods. You can find `getModelToXMLDumper` and `getXMLRoutesDefinitionLoader` loader methods on the `ExtendedCamelContext` class.
 
@@ -552,13 +564,17 @@ The `loadRouteDefinitions` and `loadRestDefinitions` on `ModelCamelContext` has 
 
 If you need to access the routes model (such as `addRouteDefinitions`, etc.), then you need to adapt form CamelContext as shown:
 
+```
 ModelCamelContext mcc = camelContext.adapt(ModelCamelContext.class);
+```
 
 #### Extended CamelContext
 
 The APIs on `CamelContext` has been reduced a bit to focus on relevant API for Camel end users. The advanced use-cases and for SPI and component developers, then some of the APIs from `CamelContext` has been moved to `ExtendedCamelContext` which you can access via adapt:
 
+```
 ExtendedCamelContext ecc = context.adapt(ExtendedCamelContext.class);
+```
 
 ### Checked vs unchecked exceptions
 
@@ -638,13 +654,17 @@ The option `resolvePropertyPlaceholders` on all the components has been removed,
 
 If you are using camel-test and override the `createRegistry` method, for example to register beans from the `JndiRegistry` class, then this is no longer necessary, and instead you should use the `bind` method from the `Registry` API which you can call directly from `CamelContext`, such as:
 
+```
 context.getRegistry().bind("myId", myBean);
+```
 
 ### Controlling routes
 
 The `startRoute`, `stopRoute`, `suspendRoute`, `resumeRoute`, `getRouteStatus`, and other related methods on `CamelContext` has been moved to the `RouteController` as shown below:
 
+```
 context.getRouteController().startRoute("myRoute");
+```
 
 ### JMX events
 

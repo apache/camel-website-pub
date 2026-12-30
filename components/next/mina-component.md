@@ -25,9 +25,11 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-mina:tcp://hostname\[:port\]\[?options\]
-mina:udp://hostname\[:port\]\[?options\]
-mina:vm://hostname\[:port\]\[?options\]
+```
+mina:tcp://hostname[:port][?options]
+mina:udp://hostname[:port][?options]
+mina:vm://hostname[:port][?options]
+```
 
 You can specify a codec in the Registry using the **codec** option. If you are using TCP and no codec is specified then the `textline` flag is used to determine if text-line-based codec or object serialization should be used instead. By default, the object serialization is used.
 
@@ -97,17 +99,14 @@ MockEndpoint.assertIsSatisfied(context);
 
 In the next sample, we have a more common use case where we expose a TCP service on port 6201 also use the `textline` codec. However, this time we want to return a response, so we set the `sync` option to `true` on the consumer.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mina:tcp://localhost:{{port}}?textline=true&sync=true")
     .setBody(simple("Bye ${body}"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -117,6 +116,8 @@ from("mina:tcp://localhost:{{port}}?textline=true&sync=true")
   </setBody>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -143,17 +144,14 @@ assertEquals("Bye World", response);
 
 Spring DSL can also be used for [MINA](#). In the sample below, we expose a TCP server on port 5555:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mina:tcp://localhost:5555?textline=true")
     .to("bean:myTCPOrderHandler");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -161,6 +159,8 @@ from("mina:tcp://localhost:5555?textline=true")
   <to uri="bean:myTCPOrderHandler"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -190,18 +190,15 @@ When acting as a server, you sometimes want to close the session when, for examp
 
 For instance, the example below will close the session after it has written the `bye` message back to the client:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mina:tcp://localhost:8080?sync=true&textline=true")
     .setBody(simple("Bye ${body}"))
     .setHeader("CamelMinaCloseSessionWhenComplete", constant(true));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -214,6 +211,8 @@ from("mina:tcp://localhost:8080?sync=true&textline=true")
   </setHeader>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -240,7 +239,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Mina endpoint is configured using URI syntax:
 
+```
 mina:protocol:host:port
+```
 
 With the following _path_ and _query_ parameters:
 

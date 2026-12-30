@@ -67,7 +67,9 @@ The Hazelcast Ringbuffer component supports the following options which are list
 
 The Hazelcast Ringbuffer endpoint is configured using URI syntax:
 
+```
 hazelcast-ringbuffer:cacheName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -197,18 +199,15 @@ The ringbuffer producer provides 5 operations:
 
 ### Example for **put**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:put")
 .setHeader("CamelHazelcastOperationType", constant("add"))
 .to("hazelcast-ringbuffer:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -220,6 +219,8 @@ from("direct:put")
     <to uri="hazelcast-ringbuffer:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -235,12 +236,7 @@ from("direct:put")
 
 ### Example for **readonce from head**:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:get")
@@ -248,6 +244,8 @@ from("direct:get")
     .to("hazelcast-ringbuffer:bar")
     .to("seda:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -259,6 +257,8 @@ from("direct:get")
   <to uri="seda:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

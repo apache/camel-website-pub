@@ -34,18 +34,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 For example, to convert the foo variable to `String`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:foo")
   .convertVariableTo("foo", String.class)
   .log("The variable content: ${variable.foo}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -54,6 +51,8 @@ from("seda:foo")
   <log message="The variable content: ${variable.foo}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -71,18 +70,15 @@ from("seda:foo")
 
 By default, the converted value is replaced in the existing variable. However, you can tell Camel to store the result into another variable, such as shown below where the value is stored in the `bar` variable:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:foo")
   .convertVariableTo("foo", "bar", String.class)
   .log("The variable content: ${variable.bar}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -91,6 +87,8 @@ from("seda:foo")
   <log message="The variable content: ${variable.bar}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -122,18 +120,15 @@ Suppose you have multiple variables:
 
 And that region points to either `emea`, `na` or `pacific` which has some order details. Then you can use dynamic variable to convert the header of choice. Now suppose that the region variable has value `emea`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:foo")
   .convertVariableTo("${variable.region}", String.class)
   .log("Order from EMEA: ${variable.emea}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -142,6 +137,8 @@ from("seda:foo")
   <log message="Order from EMEA: ${variable.emea}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

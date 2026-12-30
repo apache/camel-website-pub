@@ -8,17 +8,14 @@ The routes are typically defined using a simple, declarative syntax that is easy
 
 For instance, you could write a _route_ to consume files from an FTP server and send them to an [ActiveMQ](http://activemq.apache.org) messaging system. A _route_ to do so, would look like this:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ftp:myserver/folder")
   .to("activemq:queue:cheese");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -26,6 +23,8 @@ from("ftp:myserver/folder")
   <to uri="activemq:queue:cheese"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -40,12 +39,7 @@ from("ftp:myserver/folder")
 
 You can assign names to your routes using the route id (`routeId` in Java DSL):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 In Java DSL you use `routeId` to declare the name/id of the route.
 
@@ -53,6 +47,8 @@ In Java DSL you use `routeId` to declare the name/id of the route.
 from("ftp:myserver/folder").routeId("myRoute")
   .to("activemq:queue:cheese");
 ```
+
+**XML**
 
 In XML DSL you use `id` in the `<route>` element to declare the name/id of the route.
 
@@ -62,6 +58,8 @@ In XML DSL you use `id` in the `<route>` element to declare the name/id of the r
   <to uri="activemq:queue:cheese"/>
 </route>
 ```
+
+**YAML**
 
 In YAML DSL you use `id` in the `- route` node to declare the name/id of the route.
 
@@ -79,17 +77,14 @@ In YAML DSL you use `id` in the `- route` node to declare the name/id of the rou
 
 You can add a description to your routes, for example to provide a short human summary of what the route does.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ftp:myserver/folder").routeDescription("Routes files from the FTP server to internal messaging system")
   .to("activemq:queue:cheese");
 ```
+
+**XML**
 
 ```xml
 <route description="Routes files from the FTP server to internal messaging system">
@@ -97,6 +92,8 @@ from("ftp:myserver/folder").routeDescription("Routes files from the FTP server t
   <to uri="activemq:queue:cheese"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -110,18 +107,15 @@ from("ftp:myserver/folder").routeDescription("Routes files from the FTP server t
 
 A note on the other hand is like a _code comments_ for developers or some other kind of information you want to keep. Both the notes and descriptions has no impact at runtime but are read-only information.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ftp:myserver/folder").routeDescription("Routes files from the FTP server to internal messaging system")
     .routeNote("The FTP server can be offline from time to time, and if so then just restart Camel")
   .to("activemq:queue:cheese");
 ```
+
+**XML**
 
 ```xml
 <route description="Routes files from the FTP server to internal messaging system"
@@ -130,6 +124,8 @@ from("ftp:myserver/folder").routeDescription("Routes files from the FTP server t
   <to uri="activemq:queue:cheese"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -191,18 +187,15 @@ The routes can be included or not according to the result of a test. You can exp
 
 Here’s an example that includes the route only if the parameter `format` has been set to `xml`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in").precondition("'{{format}}' == 'xml'")
    .unmarshal().jaxb()
    .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route precondition="'{{format}}' == 'xml'">
@@ -211,6 +204,8 @@ from("direct:in").precondition("'{{format}}' == 'xml'")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -256,12 +251,9 @@ The checksum needs `camel-xml-io` on the classpath, which comes with `camel-core
   
 | Options | What they select | Pattern |
 | --- | --- | --- |
-| `camel.main.routesIncludePattern`  
-`camel.main.routesExcludePattern` | The route files to load. The default include is `classpath:camel/*,classpath:camel-template/*,classpath:camel-rest/*`; use `file:` for files on the file system, such as `file:routes/*.camel.yaml`. | Ant-style path of the file |
-| `camel.main.javaRoutesIncludePattern`  
-`camel.main.javaRoutesExcludePattern` | The `RouteBuilder` classes to use, from the registry or from the classpath scanning, such as `com/mycompany/foo/*` for the classes of a package. | Ant-style path of the class name, with `/` instead of `.` |
-| `camel.main.routeFilterIncludePattern`  
-`camel.main.routeFilterExcludePattern` | The routes to add, once they are loaded: a route that is filtered out is not added at all. | Route id or endpoint URI of the route input |
+| `camel.main.routesIncludePattern` `camel.main.routesExcludePattern` | The route files to load. The default include is `classpath:camel/*,classpath:camel-template/*,classpath:camel-rest/*`; use `file:` for files on the file system, such as `file:routes/*.camel.yaml`. | Ant-style path of the file |
+| `camel.main.javaRoutesIncludePattern` `camel.main.javaRoutesExcludePattern` | The `RouteBuilder` classes to use, from the registry or from the classpath scanning, such as `com/mycompany/foo/*` for the classes of a package. | Ant-style path of the class name, with `/` instead of `.` |
+| `camel.main.routeFilterIncludePattern` `camel.main.routeFilterExcludePattern` | The routes to add, once they are loaded: a route that is filtered out is not added at all. | Route id or endpoint URI of the route input |
 | `camel.main.autoStartupExcludePattern` | The routes that are added, but not started when Camel starts. You can start them later (see [Starting a route later](#_starting_a_route_later)). | Route id or endpoint URI of the route input |
 
 In each pair the exclude pattern takes precedence over the include pattern. Separate several patterns with a comma. A pattern on the route id or endpoint URI matches exactly, with a wildcard (`kafka*`) or as a regular expression.
@@ -324,17 +316,14 @@ boolean removed = camelContext.removeRoute("orders");
 
 A route with `autoStartup` set to `false` does not start with Camel:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox").routeId("import").autoStartup(false)
     .to("log:import");
 ```
+
+**XML**
 
 ```xml
 <route id="import" autoStartup="false">
@@ -342,6 +331,8 @@ from("file:inbox").routeId("import").autoStartup(false)
     <to uri="log:import"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -4,18 +4,15 @@
 
 Jackson is a Data Format that uses the [Jackson Library](https://github.com/FasterXML/jackson-core)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .marshal().json(JsonLibrary.Jackson)
     .to("mqseries:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -24,6 +21,8 @@ from("activemq:My.Queue")
   <to uri="mqseries:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -97,18 +96,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 Without an unmarshal type, the data format unmarshals a JSON object to a `LinkedHashMap`, and a JSON array to an `ArrayList` of maps. Set `unmarshalType` to unmarshal to a class of your own:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
     .unmarshal().json(MyOrder.class)
     .to("bean:orderService");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -117,6 +113,8 @@ from("file:inbox")
   <to uri="bean:orderService"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -134,18 +132,15 @@ from("file:inbox")
 
 With `unmarshalType` alone, the JSON must be an object: Jackson cannot read a JSON array into a single `MyOrder`. To unmarshal a JSON array to a `List` of your class, set `useList=true` together with `unmarshalType`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
     .unmarshal(new JsonDataFormat(JsonLibrary.Jackson).useList(true).unmarshalType(MyOrder.class))
     .to("bean:orderService");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -154,6 +149,8 @@ from("file:inbox")
   <to uri="bean:orderService"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -184,12 +181,7 @@ With `allowUnmarshallType=true`, the `CamelJacksonUnmarshalType` header picks th
 
 A sender that can set this header picks the class that Camel creates. Enable the option only when the route itself, or another trusted source, sets the header. See the [security model](../../../manual/security-model.md).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:orders")
@@ -197,6 +189,8 @@ from("direct:orders")
     .unmarshal(new JsonDataFormat(JsonLibrary.Jackson).allowUnmarshallType(true))
     .to("bean:orderService");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -208,6 +202,8 @@ from("direct:orders")
   <to uri="bean:orderService"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -238,12 +234,7 @@ Jackson 2 does not handle `java.time` types such as `LocalDate` and `Instant` ou
 
 This module writes dates as numbers and arrays by default, such as `[2026,12,20]`. Disable the `WRITE_DATES_AS_TIMESTAMPS` feature to write ISO-8601 text, such as `"2026-12-20"`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:orders")
@@ -252,6 +243,8 @@ from("direct:orders")
         .disableFeatures("WRITE_DATES_AS_TIMESTAMPS"))
     .to("file:outbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -263,6 +256,8 @@ from("direct:orders")
   <to uri="file:outbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -283,12 +278,7 @@ Use `enableFeatures` and `disableFeatures` to turn Jackson features on or off. T
 
 For example, Jackson 2 fails on a JSON field that the POJO does not have. To ignore such fields, disable `FAIL_ON_UNKNOWN_PROPERTIES`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
@@ -297,6 +287,8 @@ from("file:inbox")
         .disableFeatures("FAIL_ON_UNKNOWN_PROPERTIES"))
     .to("bean:orderService");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -307,6 +299,8 @@ from("file:inbox")
   <to uri="bean:orderService"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

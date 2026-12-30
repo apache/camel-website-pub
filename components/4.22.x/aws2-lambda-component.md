@@ -14,7 +14,9 @@ When creating a Lambda function, you need to specify an IAM role which has at le
 
 ## URI Format
 
-aws2-lambda://functionName\[?options\]
+```
+aws2-lambda://functionName[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -282,7 +284,9 @@ Enum values:
 
 The AWS Lambda endpoint is configured using URI syntax:
 
+```
 aws2-lambda:function
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -671,18 +675,15 @@ To have a full understanding of how the component works, you may have a look at 
 -   CreateFunction: this operation will create a function for you in AWS Lambda
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createFunction")
     .to("aws2-lambda://GetHelloWithName?operation=createFunction")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -691,6 +692,8 @@ from("direct:createFunction")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -735,12 +738,7 @@ Function URLs provide a dedicated HTTP(S) endpoint for your Lambda function, ena
 -   createFunctionUrlConfig: this operation will create a function URL for your Lambda function
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createFunctionUrl")
@@ -748,6 +746,8 @@ from("direct:createFunctionUrl")
     .to("aws2-lambda://myFunction?operation=createFunctionUrlConfig")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -759,6 +759,8 @@ from("direct:createFunctionUrl")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -781,18 +783,15 @@ The `FUNCTION_URL_AUTH_TYPE` can be either `NONE` (public access) or `AWS_IAM` (
 -   getFunctionUrlConfig: this operation will retrieve the function URL configuration
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getFunctionUrl")
     .to("aws2-lambda://myFunction?operation=getFunctionUrlConfig")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -801,6 +800,8 @@ from("direct:getFunctionUrl")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -818,12 +819,7 @@ from("direct:getFunctionUrl")
 -   updateFunctionUrlConfig: this operation will update the function URL configuration
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:updateFunctionUrl")
@@ -831,6 +827,8 @@ from("direct:updateFunctionUrl")
     .to("aws2-lambda://myFunction?operation=updateFunctionUrlConfig")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -842,6 +840,8 @@ from("direct:updateFunctionUrl")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -862,18 +862,15 @@ from("direct:updateFunctionUrl")
 -   deleteFunctionUrlConfig: this operation will delete the function URL
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteFunctionUrl")
     .to("aws2-lambda://myFunction?operation=deleteFunctionUrlConfig")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -882,6 +879,8 @@ from("direct:deleteFunctionUrl")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -899,18 +898,15 @@ from("direct:deleteFunctionUrl")
 -   listFunctionUrlConfigs: this operation will list all function URLs for a function
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listFunctionUrls")
     .to("aws2-lambda://myFunction?operation=listFunctionUrlConfigs")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -919,6 +915,8 @@ from("direct:listFunctionUrls")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -940,18 +938,15 @@ Function Configuration operations allow you to view and modify your Lambda funct
 -   getFunctionConfiguration: this operation will retrieve the configuration details of a function
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getFunctionConfiguration")
     .to("aws2-lambda://myFunction?operation=getFunctionConfiguration")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -960,6 +955,8 @@ from("direct:getFunctionConfiguration")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -977,12 +974,7 @@ from("direct:getFunctionConfiguration")
 -   updateFunctionConfiguration: this operation will update the configuration of a function
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:updateFunctionConfiguration")
@@ -992,6 +984,8 @@ from("direct:updateFunctionConfiguration")
     .to("aws2-lambda://myFunction?operation=updateFunctionConfiguration")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1009,6 +1003,8 @@ from("direct:updateFunctionConfiguration")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1039,12 +1035,7 @@ Concurrency operations allow you to manage reserved concurrency for your Lambda 
 -   putFunctionConcurrency: this operation will set the reserved concurrency for a function
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:putFunctionConcurrency")
@@ -1052,6 +1043,8 @@ from("direct:putFunctionConcurrency")
     .to("aws2-lambda://myFunction?operation=putFunctionConcurrency")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1063,6 +1056,8 @@ from("direct:putFunctionConcurrency")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1083,18 +1078,15 @@ from("direct:putFunctionConcurrency")
 -   deleteFunctionConcurrency: this operation will remove reserved concurrency from a function
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteFunctionConcurrency")
     .to("aws2-lambda://myFunction?operation=deleteFunctionConcurrency")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1103,6 +1095,8 @@ from("direct:deleteFunctionConcurrency")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1120,18 +1114,15 @@ from("direct:deleteFunctionConcurrency")
 -   getFunctionConcurrency: this operation will retrieve the reserved concurrency for a function
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getFunctionConcurrency")
     .to("aws2-lambda://myFunction?operation=getFunctionConcurrency")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1140,6 +1131,8 @@ from("direct:getFunctionConcurrency")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1161,12 +1154,7 @@ Permission operations allow you to manage the resource-based policy for your Lam
 -   addPermission: this operation will add a permission to the function’s resource-based policy
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:addPermission")
@@ -1177,6 +1165,8 @@ from("direct:addPermission")
     .to("aws2-lambda://myFunction?operation=addPermission")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1197,6 +1187,8 @@ from("direct:addPermission")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1226,12 +1218,7 @@ from("direct:addPermission")
 -   removePermission: this operation will remove a permission from the function’s resource-based policy
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:removePermission")
@@ -1239,6 +1226,8 @@ from("direct:removePermission")
     .to("aws2-lambda://myFunction?operation=removePermission")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1250,6 +1239,8 @@ from("direct:removePermission")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1270,18 +1261,15 @@ from("direct:removePermission")
 -   getPolicy: this operation will retrieve the resource-based policy for a function
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:getPolicy")
     .to("aws2-lambda://myFunction?operation=getPolicy")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1290,6 +1278,8 @@ from("direct:getPolicy")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -34,20 +34,28 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jms:\[queue:|topic:\]destinationName\[?options\]
+```
+jms:[queue:|topic:]destinationName[?options]
+```
 
 Where `destinationName` is a JMS queue or topic name. By default, the `destinationName` is interpreted as a queue name. For example, to connect to the queue, `FOO.BAR` use:
 
+```
 jms:FOO.BAR
+```
 
 You can include the optional `queue:` prefix, if you prefer:
 
+```
 jms:queue:FOO.BAR
+```
 
 To connect to a topic, you _must_ include the `topic:` prefix. For example, to  
 connect to the topic, `Stocks.Prices`, use:
 
+```
 jms:topic:Stocks.Prices
+```
 
 You append query options to the URI by using the following format, `?option=value&option=value&…​`
 
@@ -529,7 +537,9 @@ Enum values:
 
 The JMS endpoint is configured using URI syntax:
 
+```
 jms:destinationType:destinationName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -1138,8 +1148,10 @@ For the `exchange.in.header`, the following rules apply for the header **values*
 
 Camel will log with category `org.apache.camel.component.jms.JmsBinding` at **DEBUG** level if it drops a given header value. For example:
 
-2008-07-09 06:43:04,046 \[main           \] DEBUG JmsBinding
+```
+2008-07-09 06:43:04,046 [main           ] DEBUG JmsBinding
   - Ignoring non primitive header: order of class: org.apache.camel.component.jms.issues.DummyOrder with value: DummyOrder{orderId=333, itemId=4444, quantity=2}
+```
 
 ### Message format when receiving
 
@@ -1508,9 +1520,11 @@ Some JMS providers, like IBM’s WebSphere MQ, need options to be set on the JMS
 
 Some versions of WMQ won’t accept this option on the destination name, and you will get an exception like:
 
+```
 com.ibm.msg.client.jms.DetailedJMSException: JMSCC0005: The specified
-value 'MY\_QUEUE?targetClient=1' is not allowed for
-'XMSC\_DESTINATION\_NAME'
+value 'MY_QUEUE?targetClient=1' is not allowed for
+'XMSC_DESTINATION_NAME'
+```
 
 A workaround is to use a custom DestinationResolver:
 

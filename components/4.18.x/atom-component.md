@@ -87,7 +87,9 @@ The Atom component supports 2 options, which are listed below.
 
 The Atom endpoint is configured using URI syntax:
 
+```
 atom:feedUri
+```
 
 With the following _path_ and _query_ parameters:
 

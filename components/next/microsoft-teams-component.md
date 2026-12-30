@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-microsoft-teams:teamId/channelId\[?options\]
+```
+microsoft-teams:teamId/channelId[?options]
+```
 
 The `teamId` and the `channelId` are the IDs that Microsoft Graph uses, such as `19:abc…​@thread.tacv2` for a channel. Both are required.
 
@@ -119,7 +121,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Microsoft Teams endpoint is configured using URI syntax:
 
+```
 microsoft-teams:teamId/channelId
+```
 
 With the following _path_ and _query_ parameters:
 

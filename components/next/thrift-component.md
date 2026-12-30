@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-thrift://host:port/service\[?options\]
+```
+thrift://host:port/service[?options]
+```
 
 ## Thrift method parameters mapping
 
@@ -56,17 +58,14 @@ The body at the end of the consumer route is the result of the method, converted
 
 Below is a simple synchronous method invoke with host and port parameters
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:thrift-calculate")
     .to("thrift://localhost:1101/org.apache.camel.component.thrift.generated.Calculator?method=calculate&synchronous=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -74,6 +73,8 @@ from("direct:thrift-calculate")
   <to uri="thrift://localhost:1101/org.apache.camel.component.thrift.generated.Calculator?method=calculate&amp;synchronous=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -89,17 +90,14 @@ from("direct:thrift-calculate")
 
 Thrift service consumer with asynchronous communication
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("thrift://localhost:1101/org.apache.camel.component.thrift.generated.Calculator")
     .to("direct:thrift-service");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -107,6 +105,8 @@ from("thrift://localhost:1101/org.apache.camel.component.thrift.generated.Calcul
   <to uri="direct:thrift-service"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -190,7 +190,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Thrift endpoint is configured using URI syntax:
 
+```
 thrift:host:port/service
+```
 
 With the following _path_ and _query_ parameters:
 

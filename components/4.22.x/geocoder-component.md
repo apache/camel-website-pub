@@ -21,8 +21,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-geocoder:address:name\[?options\]
-geocoder:latlng:latitude,longitude\[?options\]
+```
+geocoder:address:name[?options]
+geocoder:latlng:latitude,longitude[?options]
+```
 
 ## Configuring Options
 
@@ -84,7 +86,9 @@ The Geocoder component supports the following options which are listed below.
 
 The Geocoder endpoint is configured using URI syntax:
 
+```
 geocoder:address:latlng
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -197,17 +201,14 @@ If the option `headersOnly` is set to `true` then the message body is left as-is
 
 In the example below, we get the latitude and longitude for Paris, France
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("geocoder:address:Paris, France?type=NOMINATIM&serverUrl=https://nominatim.openstreetmap.org");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -215,6 +216,8 @@ from("direct:start")
   <to uri="geocoder:address:Paris, France?type=NOMINATIM&amp;serverUrl=https://nominatim.openstreetmap.org"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -238,18 +241,15 @@ template.sendBodyAndHeader("direct:start", "Hello", "CamelGeoCoderAddress", "Cop
 
 To get the address for a latitude and longitude we can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("geocoder:latlng:40.714224,-73.961452")
     .log("Location ${header.CamelGeocoderAddress} is at lat/lng: ${header.CamelGeocoderLatlng} and in country ${header.CamelGeoCoderCountryShort}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -258,6 +258,8 @@ from("direct:start")
   <log message="Location ${header.CamelGeocoderAddress} is at lat/lng: ${header.CamelGeocoderLatlng} and in country ${header.CamelGeoCoderCountryShort}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -272,21 +274,20 @@ from("direct:start")
 
 Which will log
 
+```
 Location 285 Bedford Avenue, Brooklyn, NY 11211, USA is at lat/lng: 40.71412890,-73.96140740 and in country US
+```
 
 To get the current location using the Google GeoCoder, you can use "current" as the address as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("geocoder:address:current");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -294,6 +295,8 @@ from("direct:start")
   <to uri="geocoder:address:current"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

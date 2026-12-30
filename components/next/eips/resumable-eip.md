@@ -55,12 +55,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 This route reads only the lines that were added to a file since the last time, also after a restart:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:{{log.dir}}?fileName=app.log&noop=true&idempotent=false&delay=5000")
@@ -70,6 +65,8 @@ from("file:{{log.dir}}?fileName=app.log&noop=true&idempotent=false&delay=5000")
         .log("New lines: ${body}")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -82,6 +79,8 @@ from("file:{{log.dir}}?fileName=app.log&noop=true&idempotent=false&delay=5000")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -46,7 +46,9 @@ This component supports two modes of operation:
 
 ## URI format
 
-docling:operation\[?options\]
+```
+docling:operation[?options]
+```
 
 Where `operation` represents the document processing operation to perform.
 
@@ -239,7 +241,9 @@ Enum values:
 
 The Docling endpoint is configured using URI syntax:
 
+```
 docling:operationId
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -466,16 +470,15 @@ The component behavior depends on the `contentInBody` configuration option:
 
 ### Basic document conversion to Markdown
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
     .to("docling:CONVERT_TO_MARKDOWN")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -492,10 +495,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### Convert to HTML with content in body
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -505,6 +505,8 @@ from("file:///data/documents?include=.*\\.pdf")
         // Process the HTML content
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -525,10 +527,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 When using docling-serve API mode, `EXTRACT_STRUCTURED_DATA` returns a `DoclingDocument` object with table structure recognition enabled by default. In CLI mode, the JSON output is parsed into a `DoclingDocument`.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -544,6 +543,8 @@ from("file:///data/documents?include=.*\\.pdf")
         }
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -565,10 +566,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 In CLI mode, use `enableOCR=false`. In API mode, setting `enableOCR=false` sends `doOcr(false)` to the server. You can also use the `doOcr` property directly for API mode control.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // CLI mode
@@ -581,6 +579,8 @@ from("file:///data/documents?include=.*\\.pdf")
     .to("docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&doOcr=false&contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 # CLI mode
@@ -624,10 +624,7 @@ If you need header or footer content in the output, restructure the source docum
 
 ### Using headers to control processing
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -637,6 +634,8 @@ from("file:///data/documents?include=.*\\.pdf")
     .to("docling:CONVERT_TO_MARKDOWN")  // Operation will be overridden by header
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -662,10 +661,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### Processing with custom arguments
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -676,6 +672,8 @@ from("file:///data/documents?include=.*\\.pdf")
     .to("docling:CONVERT_TO_MARKDOWN")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -728,10 +726,7 @@ Additionally, the following are rejected:
 
 ### Extracting document metadata
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -753,6 +748,8 @@ from("file:///data/documents?include=.*\\.pdf")
     });
 ```
 
+**YAML**
+
 ```yaml
 - route:
     from:
@@ -772,10 +769,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### Extract metadata with all fields
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -790,6 +784,8 @@ from("file:///data/documents?include=.*\\.pdf")
         log.info("Raw metadata: {}", rawMetadata);
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -808,10 +804,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### Route documents based on metadata
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -830,6 +823,8 @@ from("file:///data/documents?include=.*\\.pdf")
             .to("file:///data/other-docs")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -874,10 +869,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### Extract metadata without headers
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -890,6 +882,8 @@ from("file:///data/documents?include=.*\\.pdf")
         log.info("Metadata: {}", metadata);
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -908,10 +902,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### Content in body vs file path output
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Get content directly in body (file is automatically deleted)
@@ -930,6 +921,8 @@ from("file:///data/documents?include=.*\\.pdf")
         log.info("Output file saved at: {}", outputFilePath);
     });
 ```
+
+**YAML**
 
 ```yaml
 # Get content directly in body (file is automatically deleted)
@@ -1051,10 +1044,7 @@ When `contentInBody=false`, the full `ChunkDocumentResponse` is returned.
 
 ### Basic Chunking
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -1069,6 +1059,8 @@ from("file:///data/documents?include=.*\\.pdf")
         .log("Chunk ${body.chunkIndex}: ${body.text}")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1103,10 +1095,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 A common use case is to chunk documents, generate embeddings, and store them in a vector database:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:ingest-pdf")
@@ -1124,6 +1113,8 @@ from("direct:ingest-pdf")
         .to("direct:store-embedding")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1165,10 +1156,7 @@ from("direct:ingest-pdf")
 
 Use hierarchical chunking when you want to preserve complete structural units without token limits:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -1180,6 +1168,8 @@ from("file:///data/documents?include=.*\\.pdf")
         .log("Section [${body.headings}] page ${body.pageNumbers}: ${body.text}")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1257,10 +1247,7 @@ When using docling-serve API mode (`useDoclingServe=true`), the component expose
 
 ### Example: Advanced Processing Configuration
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -1279,6 +1266,8 @@ from("file:///data/documents?include=.*\\.pdf")
         // Process the structured document
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1307,10 +1296,7 @@ from("file:///data/documents?include=.*\\.pdf")
 
 When using docling-serve API mode, the `CONVERT_TO_JSON` and `EXTRACT_STRUCTURED_DATA` operations return a `DoclingDocument` object (from the `ai.docling.core` package) instead of a raw JSON string. This object provides type-safe access to the document structure.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -1337,6 +1323,8 @@ from("file:///data/documents?include=.*\\.pdf")
         log.info("Found {} pictures", pictures.size());
     });
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1425,10 +1413,7 @@ When using docling-serve API mode, the component uses the [docling-java](https:/
 
 For large documents that take a long time to process, increase the async timeout:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/large-documents?include=.*\\.pdf")
@@ -1440,6 +1425,8 @@ from("file:///data/large-documents?include=.*\\.pdf")
         "contentInBody=true")
     .to("file:///data/output");
 ```
+
+**YAML**
 
 ```yaml
 - route:

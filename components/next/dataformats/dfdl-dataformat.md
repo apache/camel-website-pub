@@ -25,16 +25,15 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 Below is an example of using the DFDL Data Format to unmarshal an EDI message into an XML DOM Document:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:unmarshal")
     .unmarshal().dfdl("X12-837P.dfdl.xsd")
     .log("Unmarshalled X12 837P message: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -52,16 +51,15 @@ from("direct:unmarshal")
 
 Below is an example of using the DFDL Data Format to marshal XML (a DOM Document, or XML text) into an EDI message:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:marshal")
     .marshal().dfdl("X12-837P.dfdl.xsd")
     .log("Marshalled X12 837P message: ${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -19,7 +19,9 @@ Vector stores enable:
 
 ## URI format
 
-spring-ai-vector-store:storeId\[?options\]
+```
+spring-ai-vector-store:storeId[?options]
+```
 
 Where **storeId** can be any string to uniquely identify the endpoint
 
@@ -105,17 +107,14 @@ The component returns matching documents in the message body and sets the follow
 
 This is the **recommended best practice** for adding documents. The vector store component handles embedding generation internally:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:store")
     .to("spring-ai-vector-store:myStore?operation=ADD&vectorStore=#vectorStore");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -123,6 +122,8 @@ from("direct:store")
   <to uri="spring-ai-vector-store:myStore?operation=ADD&amp;vectorStore=#vectorStore"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -158,10 +159,7 @@ The page numbers and the headings are JSON text, as in the `TextSegment` of the 
 
 A document that docling-serve converted only in part gives no chunks (see the [document status](docling-component.md#_document_status) of the Docling component), and a vector store such as `SimpleVectorStore` fails to add an empty `List`. The route below skips `ADD` then; or set `failOnPartialSuccess=true` on the Docling endpoint to fail such a document instead.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:///data/documents?include=.*\\.pdf")
@@ -172,6 +170,8 @@ from("file:///data/documents?include=.*\\.pdf")
         .to("spring-ai-vector-store:myStore?operation=ADD&vectorStore=#vectorStore")
     .end();
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -207,18 +207,15 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ADD also takes the output of the spring-ai-embeddings component, for example in a route that needs the vectors for something else too. ADD stores the text of the `CamelSpringAiEmbeddingInputText` header, and the vector store embeds it again, so the vectors of the embeddings component are not stored:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:embedAndStore")
     .to("spring-ai-embeddings:test?embeddingModel=#embeddingModel")
     .to("spring-ai-vector-store:test?vectorStore=#vectorStore");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -227,6 +224,8 @@ from("direct:embedAndStore")
   <to uri="spring-ai-vector-store:test?vectorStore=#vectorStore"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -250,12 +249,7 @@ from("direct:embedAndStore")
 
 UPSERT stores the vectors that the spring-ai-embeddings component computes, and `searchByVector` searches with the vector of the query. The vector store does not embed any text, so it must support UPSERT and the search with a vector.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:store")
@@ -266,6 +260,8 @@ from("direct:search")
     .to("spring-ai-embeddings:embed?embeddingModel=#embeddingModel")
     .to("spring-ai-vector-store:myStore?operation=SIMILARITY_SEARCH&searchByVector=true&topK=5&vectorStore=#vectorStore");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -279,6 +275,8 @@ from("direct:search")
   <to uri="spring-ai-vector-store:myStore?operation=SIMILARITY_SEARCH&amp;searchByVector=true&amp;topK=5&amp;vectorStore=#vectorStore"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -315,12 +313,7 @@ To replace a document, for example when its text changes, set its ID in the `Cam
 
 ### Similarity Search
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
@@ -329,6 +322,8 @@ from("direct:search")
     .log("Found ${header.CamelSpringAiVectorStoreSimilarDocuments.size()} similar documents")
     .log("Document IDs: ${header.CamelSpringAiVectorStoreDocumentIds}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -339,6 +334,8 @@ from("direct:search")
   <log message="Document IDs: ${header.CamelSpringAiVectorStoreDocumentIds}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -453,7 +450,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Spring AI Vector Store endpoint is configured using URI syntax:
 
+```
 spring-ai-vector-store:storeId
+```
 
 With the following _path_ and _query_ parameters:
 

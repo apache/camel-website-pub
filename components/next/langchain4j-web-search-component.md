@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-langchain4j-web-search:searchId\[?options\]
+```
+langchain4j-web-search:searchId[?options]
+```
 
 Where **searchId** can be any string to uniquely identify the endpoint
 
@@ -57,17 +59,14 @@ The web search engine is autowired when it is the only `WebSearchEngine` in the 
 
 Example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:web-search")
     .to("langchain4j-web-search:test?webSearchEngine=#web-search-engine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -75,6 +74,8 @@ from("direct:web-search")
   <to uri="langchain4j-web-search:test?webSearchEngine=#web-search-engine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -145,17 +146,14 @@ The request is not autowired: set it on each endpoint that should use it with th
 
 Example of route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:web-search")
     .to("langchain4j-web-search:test?webSearchRequest=#web-search-request");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -163,6 +161,8 @@ from("direct:web-search")
   <to uri="langchain4j-web-search:test?webSearchRequest=#web-search-request"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -185,7 +185,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The LangChain4j Web Search endpoint is configured using URI syntax:
 
+```
 langchain4j-web-search:searchId
+```
 
 With the following _path_ and _query_ parameters:
 

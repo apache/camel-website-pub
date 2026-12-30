@@ -40,27 +40,37 @@ Receive Sparkplug B messages and metrics from MQTT servers as a Host Application
 
 Edge Node and Device endpoints, where `groupId`, `edgeNodeId`, and `deviceId` are the Sparkplug Group, Edge Node, and Device IDs describing the Edge Node or Device.
 
-tahu-edge://groupId/edgeNodeId\[/deviceId\]?options
+```
+tahu-edge://groupId/edgeNodeId[/deviceId]?options
+```
 
 Example: Edge Node Producer for Group 'Basic' and Edge Node 'EdgeNode' using MQTT Client ID 'EdgeClient1' connecting to Host Application 'BasicHostApp'
 
+```
 tahu-edge://Basic/EdgeNode?clientId=EdgeClient1&primaryHostId=BasicHostApp&deviceIds=D2,D3,D4
+```
 
 Example: Device Producers for Devices 'D2', 'D3', and 'D4' connected to Edge Node 'EdgeNode' in Group 'Basic', i.e. the Devices of the Edge Node in the example above
 
+```
 tahu-device://Basic/EdgeNode/D2
 tahu-device://Basic/EdgeNode/D3
 tahu-device://Basic/EdgeNode/D4
+```
 
 ### Host Applications (Consumers)
 
 Host Application endpoints, where `hostId` is the Sparkplug Host Application ID
 
+```
 tahu-host://hostId?options
+```
 
 Example: Host Application Consumer for Host App 'BasicHostApp' using MQTT Client ID 'HostClient1'
 
+```
 tahu-host:BasicHostApp?clientId=HostClient1
+```
 
 ## Endpoints
 
@@ -78,7 +88,9 @@ Tahu Component configuration is primarily composed of MQTT Server connection inf
 
 The `servers` property is a comma-separated list with the following syntax:
 
-MqttServerName:\[MqttClientId:\](tcp|ssl)://hostname\[:port\],...
+```
+MqttServerName:[MqttClientId:](tcp|ssl)://hostname[:port],...
+```
 
 This gives a unique server name to each MQTT Server as well as its connection scheme (`tcp` or `ssl`), hostname, and optionally the port number. A connection-specific MQTT Client ID may also be assigned when connecting to this particular server. MQTT Client ID uniqueness requirements apply.
 

@@ -30,18 +30,15 @@ The Kubernetes ConfigMap component is one of [Kubernetes Components](kubernetes-
 -   `listConfigMaps`: this operation lists the configmaps
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-config-maps:///?kubernetesClient=#kubernetesClient&operation=listConfigMaps")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -50,6 +47,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -70,12 +69,7 @@ This operation returns a List of ConfigMaps from your cluster
 -   `listConfigMapsByLabels`: this operation lists the configmaps selected by label
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listByLabels")
@@ -83,6 +77,8 @@ from("direct:listByLabels")
     .to("kubernetes-config-maps:///?kubernetesClient=#kubernetesClient&operation=listConfigMapsByLabels")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -94,6 +90,8 @@ from("direct:listByLabels")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -118,17 +116,14 @@ This operation returns a List of ConfigMaps from your cluster, using a label sel
 
 ### Kubernetes ConfigMaps Consumer Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kubernetes-config-maps://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -136,6 +131,8 @@ from("kubernetes-config-maps://{{kubernetes-host}}?oauthToken={{kubernetes-token
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -192,18 +189,15 @@ first = Carlsberg
 
 Then these values can be used in your Camel routes such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("What {{configmap:myconfig/drink}} do you want?")
     .log("I want {{configmap:myconfig/first}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -214,6 +208,8 @@ from("direct:start")
   </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -260,7 +256,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Kubernetes ConfigMap endpoint is configured using URI syntax:
 
+```
 kubernetes-config-maps:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

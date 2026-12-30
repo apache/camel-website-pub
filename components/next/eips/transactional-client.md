@@ -123,18 +123,15 @@ When using transactions (JTA or Spring Transaction) in Camel then you enable thi
 
 For example, that would be:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:cheese")
     .transacted()
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -143,6 +140,8 @@ from("jms:cheese")
     <to uri="bean:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -224,8 +223,7 @@ When the exchange completes, the transaction manager will issue commits or rollb
 
 In Camel, you need to configure the propagations using `SpringTransactionPolicy` as shown in the following Spring XML snippets:
 
--   Spring XML
-    
+**Spring XML**
 
 ```xml
 <bean id="txRequired" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
@@ -247,12 +245,7 @@ A `SpringTransactionPolicy` can also set the `name` of its transactions, such as
 
 Then we have routes where each of the routes uses their different policy:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:inbox")
@@ -269,6 +262,8 @@ from("direct:order")
     .transacted("txMandatory")
     .bean("orderService", "insertOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -291,6 +286,8 @@ from("direct:order")
     <bean ref="orderService" method="insertOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -342,8 +339,7 @@ First, we set up the usual spring stuff in its configuration file. Here we have 
 
 As we use the new convention over configuration, we do **not** need to configure a transaction policy bean, so we do not have any `PROPAGATION_REQUIRED` beans. All the beans needed to be configured are **standard** Spring beans only, there is no Camel specific configuration at all.
 
--   Spring XML
-    
+**Spring XML**
 
 ```xml
 <!-- this example uses JDBC so we define a data source -->
@@ -367,12 +363,7 @@ Then we are ready to define our Camel routes. We have two routes: 1 for success 
 
 This is, after all, based on a unit test. Notice that we mark each route as transacted using the `<transacted/>` XML tag.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:okay")
@@ -391,6 +382,8 @@ from("direct:fail")
     .setBody(constant("Donkey in Action"))
     .bean("bookService");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -425,6 +418,8 @@ from("direct:fail")
     <bean ref="bookService"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -471,8 +466,7 @@ In this sample, we want to listen for messages in a queue and process the messag
 
 First, we configure the standard Spring XML to declare a JMS connection factory, a JMS transaction manager and our ActiveMQ component that we use in our routing.
 
--   Spring XML
-    
+**Spring XML**
 
 ```xml
 <!-- setup JMS connection factory -->
@@ -504,12 +498,7 @@ First, we configure the standard Spring XML to declare a JMS connection factory,
 
 And then we configure our routes. Notice that all we have to do is mark the route as transacted using the `<transacted/>` XML tag.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // 1: from the jms queue
@@ -521,6 +510,8 @@ from("activemq:queue:okay")
     // 4: if success then send it to the mock
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -534,6 +525,8 @@ from("activemq:queue:okay")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

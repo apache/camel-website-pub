@@ -21,8 +21,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The pgevent component uses the following two styles of endpoint URI notation:
 
-pgevent:datasource\[?parameters\]
-pgevent://host:port/database/channel\[?parameters\]
+```
+pgevent:datasource[?parameters]
+pgevent://host:port/database/channel[?parameters]
+```
 
 ## Configuring Options
 
@@ -84,7 +86,9 @@ The PostgreSQL Event component supports the following options which are listed b
 
 The PostgreSQL Event endpoint is configured using URI syntax:
 
+```
 pgevent:host:port/database/channel
+```
 
 With the following _path_ and _query_ parameters:
 

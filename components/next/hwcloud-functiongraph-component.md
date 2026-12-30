@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI Format
 
-hwcloud-functiongraph:operation\[?options\]
+```
+hwcloud-functiongraph:operation[?options]
+```
 
 ## Usage
 
@@ -71,12 +73,7 @@ Check the following code snippets:
 </bean>
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
@@ -85,6 +82,8 @@ from("direct:triggerRoute")
  .setProperty("CamelHwCloudFgPackage", constant("your_function_package"))
  .to("hwcloud-functiongraph:invokeFunction?projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&region=cn-north-4&serviceKeys=#myServiceKeyConfig")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -101,6 +100,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-functiongraph:invokeFunction?projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&amp;region=cn-north-4&amp;serviceKeys=#myServiceKeyConfig"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -134,7 +135,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Huawei FunctionGraph endpoint is configured using URI syntax:
 
+```
 hwcloud-functiongraph:operation
+```
 
 With the following _path_ and _query_ parameters:
 

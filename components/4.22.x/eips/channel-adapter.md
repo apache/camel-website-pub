@@ -16,17 +16,14 @@ An application must receive messages from a Kafka topic, which can be done by us
 
 One solution is to use a Camel route which consumes from the Kafka topic which calls a bean with the data.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kafka:cheese?brokers={{kafka.host}}:{{kafka.port}}")
   .to("bean:cheeseBean");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -34,6 +31,8 @@ from("kafka:cheese?brokers={{kafka.host}}:{{kafka.port}}")
     <to uri="bean:cheeseBean"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

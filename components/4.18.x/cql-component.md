@@ -69,7 +69,9 @@ The Cassandra CQL component supports 3 options, which are listed below.
 
 The Cassandra CQL endpoint is configured using URI syntax:
 
+```
 cql:beanRef:hosts:port/keyspace
+```
 
 With the following _path_ and _query_ parameters:
 

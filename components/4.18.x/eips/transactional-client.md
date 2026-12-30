@@ -119,16 +119,15 @@ When using transactions (JTA or Spring Transaction) in Camel then you enable thi
 
 For example, that would be:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("jms:cheese")
     .transacted()
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route>

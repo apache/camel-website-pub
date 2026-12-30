@@ -33,18 +33,15 @@ The Dynamic Router sets the exchange property (`Exchange.SLIP_ENDPOINT`) with th
 
 You can use the `dynamicRouter` as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     // use a bean as the dynamic router
     .dynamicRouter(method(MySlipBean.class, "slip"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -55,6 +52,8 @@ from("direct:start")
     </dynamicRouter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:

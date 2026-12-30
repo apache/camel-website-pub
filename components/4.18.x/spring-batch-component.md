@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-spring-batch:jobName\[?options\]
+```
+spring-batch:jobName[?options]
+```
 
 Where **jobName** represents the name of the Spring Batch job located in the Camel registry. Alternatively, if a JobRegistry is provided, it will be used to locate the job instead.
 
@@ -87,7 +89,9 @@ The Spring Batch component supports 4 options, which are listed below.
 
 The Spring Batch endpoint is configured using URI syntax:
 
+```
 spring-batch:jobName
+```
 
 With the following _path_ and _query_ parameters:
 

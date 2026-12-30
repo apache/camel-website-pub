@@ -60,16 +60,13 @@ from("direct:start").marshal().zipDeflater(Deflater.BEST_COMPRESSION).to("active
 
 Alternatively, if you would like to use the default setting, you could send it as
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").marshal().zipDeflater().to("activemq:queue:MY_QUEUE");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -78,6 +75,8 @@ from("direct:start").marshal().zipDeflater().to("activemq:queue:MY_QUEUE");
   <to uri="activemq:queue:MY_QUEUE"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

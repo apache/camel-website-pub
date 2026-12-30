@@ -8,7 +8,9 @@ The File component provides access to file systems, allowing files to be process
 
 ## URI format
 
-file:directoryName\[?options\]
+```
+file:directoryName[?options]
+```
 
 Where `directoryName` represents the underlying file directory.
 
@@ -42,16 +44,13 @@ By default, Camel will move consumed files to the `.camel` subfolder relative to
 
 If you want to delete the file after processing, the route should be:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?delete=true").to("bean:handleOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -59,6 +58,8 @@ from("file://inbox?delete=true").to("bean:handleOrder");
   <to uri="bean:handleOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -83,16 +84,13 @@ Any move or delete operations are executed after the routing has completed. So, 
 
 Let’s illustrate this with an example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?move=.done").to("bean:handleOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -100,6 +98,8 @@ from("file://inbox?move=.done").to("bean:handleOrder");
   <to uri="bean:handleOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -118,7 +118,9 @@ With `delete=true`, if the delete fails, such as on Windows when the route left 
 
 The `move` and the `preMove` options are considered as a directory name. Though, if you use an expression such as [File Language](languages/file-language.md), or [Simple](languages/simple-language.md), then the result of the expression evaluation is the file name to be used. E.g., if you set:
 
+```
 move=../backup/copy-of-${file:name}
+```
 
 Then that’s using the [File Language](languages/file-language.md) which we use to return the file name to be used. This can be either relative or absolute. If relative, the directory is created as a subfolder from within the folder where the file was consumed.
 
@@ -126,16 +128,13 @@ Then that’s using the [File Language](languages/file-language.md) which we use
 
 We have introduced a `preMove` operation to move files **before** they are processed. This allows you to mark which files have been scanned as they are moved to this subfolder before being processed.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?preMove=inprogress").to("bean:handleOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -143,6 +142,8 @@ from("file://inbox?preMove=inprogress").to("bean:handleOrder");
   <to uri="bean:handleOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -157,16 +158,13 @@ from("file://inbox?preMove=inprogress").to("bean:handleOrder");
 
 You can combine the `preMove` and the regular `move`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?preMove=inprogress&move=.done").to("bean:handleOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -174,6 +172,8 @@ from("file://inbox?preMove=inprogress&move=.done").to("bean:handleOrder");
   <to uri="bean:handleOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -199,7 +199,9 @@ This is only done if Camel detects that you have not provided a `${ }` in the op
 
 So if we want to move the file into a backup folder with today’s date, as the pattern, we can do:
 
+```
 move=backup/${date:now:yyyyMMdd}/${file:name}
+```
 
 #### About moveFailed
 
@@ -218,12 +220,7 @@ A file goes to `moveFailed` only when the exchange has failed at the end of the 
 
 To move the file to `moveFailed`, leave the exception not handled, such as with `handled(false)`, or throw it again from the `doCatch` block. The `onException` below logs the error, and the file still goes to the `.error` folder:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(ValidationException.class)
@@ -233,6 +230,8 @@ onException(ValidationException.class)
 from("file:inbox?moveFailed=.error")
     .to("direct:validate");
 ```
+
+**XML**
 
 ```xml
 <onException>
@@ -248,6 +247,8 @@ from("file:inbox?moveFailed=.error")
     <to uri="direct:validate"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -296,17 +297,14 @@ This allows you, for instance, to know how many files exist in this batch and fo
 
 The `charset` option allows configuring the encoding of the files on both the consumer and producer endpoints. For example, if you read utf-8 files and want to convert the files to iso-8859-1, you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox?charset=utf-8")
   .to("file:outbox?charset=iso-8859-1")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -314,6 +312,8 @@ from("file:inbox?charset=utf-8")
   <to uri="file:outbox?charset=iso-8859-1"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -330,12 +330,7 @@ from("file:inbox?charset=utf-8")
 
 You can also use the `convertBodyTo` in the route. In the example below, we have still input files in utf-8 format, but we want to convert the file content to a byte array in iso-8859-1 format. And then let a bean process the data. Before writing the content to the outbox folder using the current charset.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox?charset=utf-8")
@@ -343,6 +338,8 @@ from("file:inbox?charset=utf-8")
   .to("bean:myBean")
   .to("file:outbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -352,6 +349,8 @@ from("file:inbox?charset=utf-8")
   <to uri="file:outbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -373,12 +372,7 @@ If you omit the charset on the consumer endpoint, then Camel does not know the c
 
 In the example below, this could be a problem if the files are not in UTF-8 encoding, which would be the default encoding for read the files. In this example when writing the files, the content has already been converted to a byte array, and thus would write the content directly as is (without any further encodings).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
@@ -386,6 +380,8 @@ from("file:inbox")
   .to("bean:myBean")
   .to("file:outbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -395,6 +391,8 @@ from("file:inbox")
   <to uri="file:outbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -412,12 +410,7 @@ from("file:inbox")
 
 You can also override and control the encoding dynamic when writing files, by setting a property on the exchange with the key `Exchange.CHARSET_NAME`. For example, in the route below, we set the property with a value from a message header.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
@@ -426,6 +419,8 @@ from("file:inbox")
   .setProperty(Exchange.CHARSET_NAME, header("someCharsetHeader"))
   .to("file:outbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -438,6 +433,8 @@ from("file:inbox")
   <to uri="file:outbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -462,17 +459,14 @@ Notice that if you have explicitly configured a `charset` option on the endpoint
 
 If you have some issues then you can enable DEBUG logging on `org.apache.camel.component.file`, and Camel logs when it reads/write a file using a specific charset. For example, the route below will log the following:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox?charset=utf-8")
   .to("file:outbox?charset=iso-8859-1")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -480,6 +474,8 @@ from("file:inbox?charset=utf-8")
   <to uri="file:outbox?charset=iso-8859-1"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -496,8 +492,10 @@ from("file:inbox?charset=utf-8")
 
 And the logs:
 
+```
 DEBUG GenericFileConverter           - Read file /Users/davsclaus/workspace/camel/camel-core/target/charset/input/input.txt with charset utf-8
 DEBUG FileOperations                 - Using Reader to write file: target/charset/output.txt with charset: iso-8859-1
+```
 
 #### Characters the charset cannot read or write
 
@@ -535,17 +533,14 @@ The option is only on the `file` component. The FTP, SFTP and SMB components rep
 
 For example, to read files in UTF-8 and write them in ISO-8859-1, with a replacement character where a character cannot be read or written:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox?charset=utf-8&charsetErrorAction=REPLACE")
   .to("file:outbox?charset=iso-8859-1&charsetErrorAction=REPLACE");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -553,6 +548,8 @@ from("file:inbox?charset=utf-8&charsetErrorAction=REPLACE")
   <to uri="file:outbox?charset=iso-8859-1&amp;charsetErrorAction=REPLACE"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -575,16 +572,13 @@ When Camel is producing files (writing files), there are a few gotchas affecting
 
 The sample code below produces files using the message ID as the filename:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:report").to("file:target/reports");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -592,6 +586,8 @@ from("direct:report").to("file:target/reports");
   <to uri="file:target/reports"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -604,16 +600,13 @@ from("direct:report").to("file:target/reports");
 
 To use `report.txt` as the filename you have to do (using the `CamelFileName` header):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:report").setHeader("CamelFileName", constant("report.txt")).to("file:target/reports");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -624,6 +617,8 @@ from("direct:report").setHeader("CamelFileName", constant("report.txt")).to("fil
   <to uri="file:target/reports"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -639,16 +634,13 @@ from("direct:report").setHeader("CamelFileName", constant("report.txt")).to("fil
 
 And a syntax where we set the filename on the endpoint with the `fileName` URI option.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:report").to("file:target/reports/?fileName=report.txt");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -656,6 +648,8 @@ from("direct:report").to("file:target/reports/?fileName=report.txt");
   <to uri="file:target/reports/?fileName=report.txt"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -674,12 +668,7 @@ A `to("file:…​")` only writes files: the file producer never reads one. Read
 
 To read a given file while a message is routed, use the [Poll Enrich](eips/pollEnrich-eip.md) EIP. It polls the directory once, and the content of the file becomes the message body. Set a timeout: without one, `pollEnrich` waits until the file is there. When no file is found within the timeout, the body is `null`, so check for it:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -691,6 +680,8 @@ from("direct:start")
             .to("direct:process")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -709,6 +700,8 @@ from("direct:start")
     </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -777,17 +770,14 @@ Use `readLock=changed` when other applications write files directly into the dir
 
 For example, to also consume empty files, and to wait up to 30 seconds for a file to stop changing:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox?readLock=changed&readLockCheckInterval=2000&readLockTimeout=30000&readLockMinLength=0")
     .to("bean:processInbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -795,6 +785,8 @@ from("file:inbox?readLock=changed&readLockCheckInterval=2000&readLockTimeout=300
   <to uri="bean:processInbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -828,20 +820,19 @@ See also section [_writing done files_](#File2-WritingDoneFiles) below.
 
 If you want only to consume files when a _done file_ exists, then you can use the `doneFileName` option on the endpoint.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:bar?doneFileName=done");
 ```
 
+**XML**
+
 ```xml
 <from uri="file:bar?doneFileName=done"/>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -860,10 +851,7 @@ It will only consume files from the _bar_ folder if a _done file_ exists in the 
 
 However, it is more common to have one _done file_ per target file. This means there is a 1:1 correlation. To do this, you must use dynamic placeholders in the `doneFileName` option. Currently, Camel supports the following two dynamic tokens: `file:name` and `file:name.noext` which must be enclosed in `${ }`. The consumer only supports the static part of the _done file_ name as either prefix or suffix (not both).
 
--   Suffix
-    
--   Prefix
-    
+**Suffix**
 
 ```java
 from("file:bar?doneFileName=${file:name}.done");
@@ -875,6 +863,8 @@ In this example, the files will only be polled if there exists a _done file_ wit
     
 -   `hello.txt.done`: is the associated `done` file
     
+
+**Prefix**
 
 ```java
 from("file:bar?doneFileName=ready-${file:name}");
@@ -891,20 +881,19 @@ You can also use a prefix for the _done file_, such as:
 
 After you have written a file, you may want to write an additional _done file_ as a kind of marker, to indicate to others that the file is finished and has been written. To do that, you can use the `doneFileName` option on the file producer endpoint.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 .to("file:bar?doneFileName=done");
 ```
 
+**XML**
+
 ```xml
 <to uri="file:bar?doneFileName=done"/>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -921,12 +910,7 @@ This will create a file named `done` in the same directory as the target file.
 
 However, it is more common to have one _done file_ per target file. This means there is a 1:1 correlation. To do this, you must use dynamic placeholders in the `doneFileName` option. Currently, Camel supports the following two dynamic tokens: `file:name` and `file:name.noext`. They must be enclosed in `${ }`:
 
--   Prefix and file name
-    
--   Suffix and file name
-    
--   File name without the extension
-    
+**Prefix and file name**
 
 ```java
 .to("file:bar?doneFileName=done-${file:name}");
@@ -934,11 +918,15 @@ However, it is more common to have one _done file_ per target file. This means t
 
 This will, for example, create a file named `done-foo.txt` if the target file was `foo.txt` in the same directory as the target file.
 
+**Suffix and file name**
+
 ```java
 .to("file:bar?doneFileName=${file:name}.done");
 ```
 
 This will, for example, create a file named `foo.txt.done` if the target file was `foo.txt` in the same directory as the target file.
+
+**File name without the extension**
 
 ```java
 .to("file:bar?doneFileName=${file:name.noext}.done");
@@ -950,16 +938,13 @@ Will, for example, create a file named `foo.done` if the target file was `foo.tx
 
 If you want to store the files in the `outputdir` directory in the same directory, disregarding the source directory layout (e.g., to flatten out the path), you add the `flatten=true` option on the file producer side:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inputdir/?recursive=true&delete=true").to("file://outputdir?flatten=true")
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -967,6 +952,8 @@ from("file://inputdir/?recursive=true&delete=true").to("file://outputdir?flatten
   <to uri="file://outputdir?flatten=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -984,8 +971,10 @@ from("file://inputdir/?recursive=true&delete=true").to("file://outputdir?flatten
 
 It will result in the following output layout:
 
+```
 outputdir/foo.txt
 outputdir/bar.txt
+```
 
 ### Writing to files
 
@@ -997,18 +986,15 @@ The exchanges that one `to` step writes to the same file name are written one at
 
 Using a single route, it is possible to write a file to any number of subdirectories. If you have a route setup as such:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:reports")
     .to("bean:myBean")
     .to("file:/rootDirectory");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1017,6 +1003,8 @@ from("seda:reports")
   <to uri="file:/rootDirectory"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1031,8 +1019,10 @@ from("seda:reports")
 
 You can have `myBean` set the header `Exchange.FILE_NAME` to values such as:
 
-Exchange.FILE\_NAME = hello.txt => /rootDirectory/hello.txt
-Exchange.FILE\_NAME = foo/bye.txt => /rootDirectory/foo/bye.txt
+```
+Exchange.FILE_NAME = hello.txt => /rootDirectory/hello.txt
+Exchange.FILE_NAME = foo/bye.txt => /rootDirectory/foo/bye.txt
+```
 
 This allows you to have a single route to write files to multiple destinations.
 
@@ -1040,17 +1030,14 @@ This allows you to have a single route to write files to multiple destinations.
 
 Sometimes you need to temporarily write the files to some directory relative to the destination directory. Such a situation usually happens when some external process with limited filtering capabilities is reading from the directory you are writing to. In the example below files will be written to the `/var/myapp/filesInProgress` directory and after data transfer is done, they will be atomically moved to the\` /var/myapp/finalDirectory \`directory.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").
   to("file:///var/myapp/finalDirectory?tempPrefix=/../filesInProgress/");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1058,6 +1045,8 @@ from("direct:start").
   <to uri="file:///var/myapp/finalDirectory?tempPrefix=/../filesInProgress/"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1074,20 +1063,19 @@ from("direct:start").
 
 Camel supports Idempotent Consumer directly within the component, so it will skip already processed files. This feature can be enabled by setting the `idempotent=true` option.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?idempotent=true").to("...");
 ```
 
+**XML**
+
 ```xml
 <from uri="file://inbox?idempotent=true"/>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -1101,17 +1089,14 @@ from("file://inbox?idempotent=true").to("...");
 
 Camel uses the absolute file name as the idempotent key, to detect duplicate files. You can customize this key by using an expression in the idempotentKey option. For example, to use both the name and the file size as the key
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?idempotent=true&idempotentKey=${file:name}-${file:size}")
     .to("bean:processInbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1119,6 +1104,8 @@ from("file://inbox?idempotent=true&idempotentKey=${file:name}-${file:size}")
   <to uri="bean:processInbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1134,17 +1121,14 @@ from("file://inbox?idempotent=true&idempotentKey=${file:name}-${file:size}")
 
 By default, Camel uses an in-memory store for keeping track of consumed files. It uses the least recently used cache holding up to 1000 entries. You can plug in your own implementation of this store by using the `idempotentRepository` option using the `#` sign in the value to indicate it’s a referring to a bean in the Registry with the specified `id`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?idempotent=true&idempotentRepository=#myStore")
     .to("bean:processInbox");
 ```
+
+**XML**
 
 ```xml
 <!-- define our store as a plain spring bean -->
@@ -1155,6 +1139,8 @@ from("file://inbox?idempotent=true&idempotentRepository=#myStore")
   <to uri="bean:processInbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -1174,23 +1160,22 @@ The 1000 entries matter when the files stay in the directory, as they do with `n
 
 Camel will log at `DEBUG` level if it skips a file because it has been consumed before:
 
-DEBUG FileConsumer is idempotent and the file has been consumed before. Will skip this file: target\\idempotent\\report.txt
+```
+DEBUG FileConsumer is idempotent and the file has been consumed before. Will skip this file: target\idempotent\report.txt
+```
 
 ### Consuming a changed file again
 
 With `noop=true`, the file stays in the directory, and the consumer turns on `idempotent` to not read it again on the next poll. The idempotent key is the absolute file name. So when the file is changed, or written again with the same name, the consumer skips it. To consume the file again after a change, add the modification time to the key:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox?noop=true&idempotentKey=${file:name}-${file:modified}")
     .to("bean:processInbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1198,6 +1183,8 @@ from("file:inbox?noop=true&idempotentKey=${file:name}-${file:modified}")
   <to uri="bean:processInbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1219,10 +1206,7 @@ In this section we will use the file-based idempotent repository `org.apache.cam
 
 We declare the repository as a bean with the name of its file (`fileName`), and define our file consumer to use the repository with the `idempotentRepository` option, using `#bean:` to look it up in the Registry. After a restart, the files that were read before are skipped, and only the new files are read:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 @BindToRegistry("readFiles")
@@ -1236,6 +1220,8 @@ public void configure() {
         .log("${header.CamelFileName}");
 }
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -1292,17 +1278,14 @@ _XML-only: Spring bean definition for JPA-based idempotent repository_
 
 And yes then we just need to refer to the **jpaStore** bean in the file consumer endpoint using the `idempotentRepository` using the `#` syntax option:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?idempotent=true&idempotentRepository=#jpaStore")
     .to("bean:processInbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1310,6 +1293,8 @@ from("file://inbox?idempotent=true&idempotentRepository=#jpaStore")
   <to uri="bean:processInbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1331,17 +1316,14 @@ The first is an idempotent read lock (`readLock=idempotent`, `idempotent-changed
 
 By default, the key stays in the repository after the file was processed (`readLockRemoveOnCommit=false`), so another node does not pick up the file in a race. When processing fails, the key is removed (`readLockRemoveOnRollback=true`), so the file can be picked up again.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:/shared/inbox?readLock=idempotent&idempotentRepository=#myRepo")
     .to("bean:processInbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1349,6 +1331,8 @@ from("file:/shared/inbox?readLock=idempotent&idempotentRepository=#myRepo")
   <to uri="bean:processInbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1397,17 +1381,14 @@ In the sample we have built our own filter that skips files starting with `skip`
 
 And then we can configure our route using the `filter` attribute to reference our filter (using `#` notation) that we have defined in the spring XML file:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?filter=#myFilter")
     .to("bean:processInbox");
 ```
+
+**XML**
 
 ```xml
 <!-- define our filter as a plain spring bean -->
@@ -1418,6 +1399,8 @@ from("file://inbox?filter=#myFilter")
   <to uri="bean:processInbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -1446,20 +1429,19 @@ The `antInclude` and `antExclude` options make it easy to specify ANT style incl
 
 The sample below demonstrates how to use it:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?antInclude=**/*.txt").to("...");
 ```
 
+**XML**
+
 ```xml
 <from uri="file://inbox?antInclude=**/*.txt"/>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -1486,17 +1468,14 @@ In the sample, we have built our own comparator that just sorts by file name:
 
 And then we can configure our route using the **sorter** option to reference to our sorter (`mySorter`) we have defined in the spring XML file:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?sorter=#mySorter")
     .to("bean:processInbox");
 ```
+
+**XML**
 
 ```xml
 <!-- define our sorter as a plain spring bean -->
@@ -1507,6 +1486,8 @@ from("file://inbox?sorter=#mySorter")
   <to uri="bean:processInbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -1527,43 +1508,63 @@ from("file://inbox?sorter=#mySorter")
 
 Camel supports pluggable sorting strategies. This strategy uses the [File Language](languages/file-language.md) to configure the sorting. The `sortBy` option is configured as follows:
 
+```
 sortBy=group 1;group 2;group 3;...
+```
 
 Where each group is separated with semicolon. In the simple situations you just use one group, so a simple example could be:
 
+```
 sortBy=file:name
+```
 
 This will sort by file name, you can reverse the order by prefixing `reverse:` to the group, so the sorting is now Z to A:
 
+```
 sortBy=reverse:file:name
+```
 
 As we have the full power of [File Language](languages/file-language.md), we can use some of the other parameters, so if we want to sort by file size, we do:
 
+```
 sortBy=file:length
+```
 
 You can configure to ignore the case, using `ignoreCase:` for string comparison, so if you want to use file name sorting but to ignore the case, then we do:
 
+```
 sortBy=ignoreCase:file:name
+```
 
 You can combine ignore case and reverse. However, `reverse` must be specified first:
 
+```
 sortBy=reverse:ignoreCase:file:name
+```
 
 In the sample below we want to sort by the last modified file, so we do:
 
+```
 sortBy=file:modified
+```
 
 And then we want to group by name as a second option, so files with the same modification time are sorted by name:
 
+```
 sortBy=file:modified;file:name
+```
 
 Now there is an issue here, can you spot it? Well, the modified timestamp of the file is too fine as it will be in milliseconds, but what if we want to sort by date only and then subgroup by name? Well, as we have the true power of [File Language](languages/file-language.md), we can use its date command that supports patterns. So this can be solved as:
 
+```
 sortBy=date:file:yyyyMMdd;file:name
+```
 
 Yeah, that is pretty powerful, oh by the way, you can also use reverse per group, so we could reverse the file names:
 
+```
 sortBy=date:file:yyyyMMdd;reverse:file:name
+```
 
 ### Using GenericFileProcessStrategy
 
@@ -1614,16 +1615,13 @@ This component has log level **TRACE** that can be helpful if you have problems.
 
 By default, Camel will move any processed file into a `.camel` subdirectory in the directory the file was consumed from.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inputdir/?recursive=true").to("file://outputdir");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1631,6 +1629,8 @@ from("file://inputdir/?recursive=true").to("file://outputdir");
   <to uri="file://outputdir"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1646,30 +1646,31 @@ from("file://inputdir/?recursive=true").to("file://outputdir");
 Affects the layout as follows:  
 **before**
 
+```
 inputdir/foo.txt
 inputdir/sub/bar.txt
+```
 
 **after**
 
+```
 inputdir/.camel/foo.txt
 inputdir/sub/.camel/bar.txt
 outputdir/foo.txt
 outputdir/sub/bar.txt
+```
 
 With `recursive=true`, the consumer skips the directories whose name starts with a dot, such as `.camel`, and reads all the others. So a `move` into a directory inside the starting directory whose name has no dot, such as `move=done`, makes the next poll consume the moved files again. Use a name that starts with a dot (`move=.done`), or a directory outside the starting directory.
 
 ### Read from a directory and write to another directory
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inputdir/?delete=true").to("file://outputdir");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1677,6 +1678,8 @@ from("file://inputdir/?delete=true").to("file://outputdir");
   <to uri="file://outputdir"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1691,16 +1694,13 @@ from("file://inputdir/?delete=true").to("file://outputdir");
 
 ### Read from a directory and write to another directory using a dynamic name
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inputdir/?delete=true").to("file://outputdir?fileName=copy-of-${file:name}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1708,6 +1708,8 @@ from("file://inputdir/?delete=true").to("file://outputdir?fileName=copy-of-${fil
   <to uri="file://outputdir?fileName=copy-of-${file:name}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1726,16 +1728,13 @@ Listen to a directory and create a message for each file dropped there. Copy the
 
 ### Reading recursively from a directory and writing to another
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inputdir/?recursive=true&delete=true").to("file://outputdir");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1743,6 +1742,8 @@ from("file://inputdir/?recursive=true&delete=true").to("file://outputdir");
   <to uri="file://outputdir"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1758,13 +1759,17 @@ from("file://inputdir/?recursive=true&delete=true").to("file://outputdir");
 
 Listen to a directory and create a message for each file dropped there. Copy the contents to the `outputdir` and delete the file in the `inputdir`. Will scan recursively into subdirectories. Will lay out the files in the same directory structure in the `outputdir` as the `inputdir`, including any subdirectories.
 
+```
 inputdir/foo.txt
 inputdir/sub/bar.txt
+```
 
 It will result in the following output layout:
 
+```
 outputdir/foo.txt
 outputdir/sub/bar.txt
+```
 
 ### Read from a directory and process the message in java
 
@@ -1785,16 +1790,13 @@ The consumer does not read the content of the file. Converting the body to an `I
 
 In this sample, we want to move consumed files to a backup folder using today’s date as a subfolder name:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox?move=backup/${date:now:yyyyMMdd}/${file:name}").to("...");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1802,6 +1804,8 @@ from("file://inbox?move=backup/${date:now:yyyyMMdd}/${file:name}").to("...");
   <to uri="..."/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1826,7 +1830,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The File endpoint is configured using URI syntax:
 
+```
 file:directoryName
+```
 
 With the following _path_ and _query_ parameters:
 

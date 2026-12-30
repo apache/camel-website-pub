@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-transcribe://label\[?options\]
+```
+aws2-transcribe://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -198,7 +200,9 @@ Enum values:
 
 The AWS Transcribe endpoint is configured using URI syntax:
 
+```
 aws2-transcribe:label
+```
 
 With the following _path_ and _query_ parameters:
 

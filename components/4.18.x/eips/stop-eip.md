@@ -25,10 +25,7 @@ The Stop eip has no exchange properties.
 
 We want to stop routing a message if the message body contains the word Bye. In the [Content-Based Router](choice-eip.md) below we use `stop` in such a case.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -39,6 +36,8 @@ from("direct:start")
     .end()
 .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>

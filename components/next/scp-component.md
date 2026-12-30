@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-scp://host\[:port\]/destination\[?options\]
+```
+scp://host[:port]/destination[?options]
+```
 
 The file name can be specified either in the <path> part of the URI or as a "CamelFileName" header on the message (`Exchange.FILE_NAME` if used in code).
 
@@ -53,16 +55,15 @@ With the `password` option the producer can log in with the `password` and the `
 
 Camel supports OpenSSH certificate-based authentication for SCP connections, where a user’s public key is signed by a Certificate Authority (CA). This is configured using the `certFile` or `certBytes` parameters (or the deprecated `certUri`) alongside the private key:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 to("scp://host/path?username=myuser"
    + "&privateKeyFile=/path/to/user_key"
    + "&certFile=/path/to/user_key-cert.pub");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -97,7 +98,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The SCP endpoint is configured using URI syntax:
 
+```
 scp:host:port/directoryName
+```
 
 With the following _path_ and _query_ parameters:
 

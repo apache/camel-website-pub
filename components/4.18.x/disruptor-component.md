@@ -38,7 +38,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
- disruptor:someId\[?options\]
+```
+ disruptor:someId[?options]
+```
 
 Where _someId_ can be any string that uniquely identifies the endpoint within the current CamelContext.
 
@@ -143,7 +145,9 @@ Enum values:
 
 The Disruptor endpoint is configured using URI syntax:
 
+```
 disruptor:name
+```
 
 With the following _path_ and _query_ parameters:
 

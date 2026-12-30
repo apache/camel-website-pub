@@ -4,18 +4,15 @@
 
 CBOR is a Data Format that uses the [Jackson library](https://github.com/FasterXML/jackson/) with the [CBOR extension](https://github.com/FasterXML/jackson-dataformats-binary/tree/master/cbor) to unmarshal a CBOR payload into Java objects or to marshal Java objects into a CBOR payload.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .unmarshal().cbor()
     .to("mqseries:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -24,6 +21,8 @@ from("activemq:My.Queue")
   <to uri="mqseries:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -100,18 +99,15 @@ _XML-only: Spring XML data format configuration_
 
 And then you can refer to this id in the route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:back")
     .unmarshal("test")
     .to("mock:reverse");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -120,6 +116,8 @@ from("direct:back")
     <to uri="mock:reverse"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

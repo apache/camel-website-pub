@@ -66,7 +66,9 @@ The Kubernetes Persistent Volume component supports the following options which 
 
 The Kubernetes Persistent Volume endpoint is configured using URI syntax:
 
+```
 kubernetes-persistent-volumes:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -133,18 +135,15 @@ The Kubernetes Persistent Volume component supports the following message header
 -   `listPersistentVolumes`: this operation lists the PVs on a kubernetes cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-persistent-volumes:///?kubernetesClient=#kubernetesClient&operation=listPersistentVolumes")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -153,6 +152,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

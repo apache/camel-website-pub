@@ -14,14 +14,13 @@ The message history is disabled by default (to optimize for lower footprint out 
 
 The Message History can be enabled or disabled per CamelContext or per route (disabled by default). For example, you can turn it on with:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 camelContext.setMessageHistory(true);
 ```
+
+**XML**
 
 ```xml
 <camelContext messageHistory="true">
@@ -31,14 +30,13 @@ camelContext.setMessageHistory(true);
 
 Or when using Spring Boot or Quarkus, you can enable this in the configuration file:
 
--   Quarkus
-    
--   Spring Boot
-    
+**Quarkus**
 
 ```properties
 camel.quarkus.message-history = true
 ```
+
+**Spring Boot**
 
 ```properties
 camel.springboot.message-history = true
@@ -62,10 +60,7 @@ from("jms:cheese")
 
 You can also turn off message history per route:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("jms:cheese")
@@ -74,6 +69,8 @@ from("jms:cheese")
   .to("bean:transform")
   .to("jms:wine");
 ```
+
+**XML**
 
 ```xml
 <route messageHistory="true">
@@ -90,14 +87,13 @@ Camel is capable of gathering precise source file:line-number for each EIPs in t
 
 To enable source location:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 camelContext.setSourceLocationEnabled(true);
 ```
+
+**XML**
 
 ```xml
 <camelContext sourceLocationEnabled="true">
@@ -107,14 +103,13 @@ camelContext.setSourceLocationEnabled(true);
 
 Or when using Spring Boot or Quarkus, you can enable this in the configuration file:
 
--   Quarkus
-    
--   Spring Boot
-    
+**Quarkus**
 
 ```properties
 camel.quarkus.source-location-enabled = true
 ```
+
+**Spring Boot**
 
 ```properties
 camel.springboot.source-location-enabled = true
@@ -207,14 +202,13 @@ errorHandler(defaultErrorHandler().logExhaustedMessageHistory(false));
 
 The [Error Handler](../../../manual/error-handler.md) does not log the message body/header details (to avoid logging sensitive message body details). You can enable this with `logExhaustedMessageBody` on the error handler as shown:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 errorHandler(defaultErrorHandler().logExhaustedMessageBody(true));
 ```
+
+**XML**
 
 In XML configuring this is a bit different, as you configure this in the `redeliveryPolicy` of the `<errorHandler>` as shown:
 

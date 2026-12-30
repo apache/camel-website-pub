@@ -85,10 +85,7 @@ See the [JSONPath](https://github.com/json-path/JsonPath) project page for more 
 
 For example, you can use JSONPath in a [Predicate](../../../manual/predicate.md) with the [Content-Based Router](../eips/choice-eip.md) EIP.
 
--   Java
-    
--   XML DSL
-    
+**Java**
 
 ```java
 from("queue:books.new")
@@ -100,6 +97,8 @@ from("queue:books.new")
     .otherwise()
       .to("jms:queue:book.expensive");
 ```
+
+**XML DSL**
 
 ```xml
 <route>
@@ -140,10 +139,7 @@ If a message body is of unsupported type, then an exception is thrown by default
 
 By default, jsonpath will throw an exception if the json payload does not have a valid path accordingly to the configured jsonpath expression. In some use-cases, you may want to ignore this in case the json payload contains optional data. Therefore, you can set the option `suppressExceptions` to `true` to ignore this as shown:
 
--   Java
-    
--   XML DSL
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -154,6 +150,8 @@ from("direct:start")
         .otherwise()
             .to("mock:other");
 ```
+
+**XML DSL**
 
 ```xml
 <route>
@@ -178,10 +176,7 @@ It’s possible to inlined [Simple](simple-language.md) language in the JSONPath
 
 An example is shown below:
 
--   Java
-    
--   XML DSL
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -193,6 +188,8 @@ from("direct:start")
     .otherwise()
       .to("mock:expensive");
 ```
+
+**XML DSL**
 
 ```xml
 <route>
@@ -215,14 +212,13 @@ from("direct:start")
 
 You can turn off support for inlined Simple expression by setting the option `allowSimple` to `false` as shown:
 
--   Java
-    
--   XML DSL
-    
+**Java**
 
 ```java
 .when().jsonpath("$.store.book[?(@.price < 10)]", false, false)
 ```
+
+**XML DSL**
 
 ```xml
 <jsonpath allowSimple="false">$.store.book[?(@.price &lt; 10)]</jsonpath>

@@ -14,10 +14,7 @@ The Topic Load Balancer eip has no exchange properties.
 
 In this example, we send the message to all three endpoints:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -27,6 +24,8 @@ from("direct:start")
         .to("seda:z")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>

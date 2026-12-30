@@ -29,7 +29,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-comprehend://label\[?options\]
+```
+aws2-comprehend://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -100,12 +102,7 @@ Common language codes: `en` (English), `es` (Spanish), `fr` (French), `de` (Germ
 
 Automatically detect the language of the input text:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:detectLanguage")
@@ -113,6 +110,8 @@ from("direct:detectLanguage")
     .to("aws2-comprehend://test?operation=detectDominantLanguage&useDefaultCredentialsProvider=true&region=us-east-1")
     .log("Detected language: ${header.CamelAwsComprehendDetectedLanguage}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -124,6 +123,8 @@ from("direct:detectLanguage")
   <log message="Detected language: ${header.CamelAwsComprehendDetectedLanguage}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -148,12 +149,7 @@ The result body will contain a list of `DominantLanguage` objects with language 
 
 Extract named entities from text:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:detectEntities")
@@ -163,6 +159,8 @@ from("direct:detectEntities")
     .split(body())
         .log("Entity: ${body.text} - Type: ${body.type} - Score: ${body.score}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -178,6 +176,8 @@ from("direct:detectEntities")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -208,12 +208,7 @@ This will detect entities like: \* Jeff Bezos (PERSON) \* Amazon (ORGANIZATION) 
 
 Analyze the sentiment of text:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:analyzeSentiment")
@@ -222,6 +217,8 @@ from("direct:analyzeSentiment")
     .log("Sentiment: ${header.CamelAwsComprehendDetectedSentiment}")
     .log("Sentiment scores: ${header.CamelAwsComprehendDetectedSentimentScore}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -234,6 +231,8 @@ from("direct:analyzeSentiment")
   <log message="Sentiment scores: ${header.CamelAwsComprehendDetectedSentimentScore}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -261,12 +260,7 @@ The sentiment will be one of: POSITIVE, NEGATIVE, NEUTRAL, or MIXED.
 
 Extract key phrases from text:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:detectKeyPhrases")
@@ -275,6 +269,8 @@ from("direct:detectKeyPhrases")
     .split(body())
         .log("Key phrase: ${body.text} (score: ${body.score})");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -289,6 +285,8 @@ from("direct:detectKeyPhrases")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -315,12 +313,7 @@ from("direct:detectKeyPhrases")
 
 Identify personally identifiable information in text:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:detectPii")
@@ -329,6 +322,8 @@ from("direct:detectPii")
     .split(body())
         .log("PII found: ${body.type} at position ${body.beginOffset}-${body.endOffset}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -343,6 +338,8 @@ from("direct:detectPii")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -371,12 +368,7 @@ This detects PII types such as EMAIL, PHONE, SSN, CREDIT\_DEBIT\_NUMBER, etc.
 
 Analyze the grammatical structure of text:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:detectSyntax")
@@ -385,6 +377,8 @@ from("direct:detectSyntax")
     .split(body())
         .log("Token: ${body.text} - POS: ${body.partOfSpeech.tag}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -399,6 +393,8 @@ from("direct:detectSyntax")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -427,12 +423,7 @@ Returns part-of-speech tags like NOUN, VERB, ADJ (adjective), DET (determiner), 
 
 Analyze text for toxic content:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:detectToxic")
@@ -440,6 +431,8 @@ from("direct:detectToxic")
     .to("aws2-comprehend://test?operation=detectToxicContent&languageCode=en&useDefaultCredentialsProvider=true&region=us-east-1")
     .log("Toxicity analysis: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -451,6 +444,8 @@ from("direct:detectToxic")
   <log message="Toxicity analysis: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -507,12 +502,7 @@ from("direct:dynamicOperation")
 
 If you need to use explicit credentials:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:withCredentials")
@@ -520,6 +510,8 @@ from("direct:withCredentials")
     .to("aws2-comprehend://test?operation=detectDominantLanguage&accessKey=YOUR_ACCESS_KEY&secretKey=YOUR_SECRET_KEY&region=eu-west-1")
     .log("Detected language: ${header.CamelAwsComprehendDetectedLanguage}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -531,6 +523,8 @@ from("direct:withCredentials")
   <log message="Detected language: ${header.CamelAwsComprehendDetectedLanguage}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -631,7 +625,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Comprehend endpoint is configured using URI syntax:
 
+```
 aws2-comprehend:label
+```
 
 With the following _path_ and _query_ parameters:
 

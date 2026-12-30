@@ -113,18 +113,15 @@ Refer to the example section in this page to learn how to use these operations i
 
 For example, to consume records from a specific container in a specific database to a file, use the following snippet. The consumer gives a `List` of the changed items as `Map`, so marshal it to JSON before writing it:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-cosmosdb://camelDb/myContainer?accountKey=MyaccountKey&databaseEndpoint=https//myazure.com:443&leaseDatabaseName=myLeaseDB&createLeaseDatabaseIfNotExists=true&createLeaseContainerIfNotExists=true")
     .marshal().json()
     .to("file://directory");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -133,6 +130,8 @@ from("azure-cosmosdb://camelDb/myContainer?accountKey=MyaccountKey&databaseEndpo
     <to uri="file://directory"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -156,18 +155,15 @@ from("azure-cosmosdb://camelDb/myContainer?accountKey=MyaccountKey&databaseEndpo
 -   `listDatabases`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("azure-cosmosdb://?operation=listDatabases")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -176,6 +172,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -193,12 +191,7 @@ from("direct:start")
 -   `createDatabase`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -206,6 +199,8 @@ from("direct:start")
     .to("azure-cosmosdb://?operation=createDatabase")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -217,6 +212,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -237,12 +234,7 @@ from("direct:start")
 -   `deleteDatabase`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -250,6 +242,8 @@ from("direct:start")
     .to("azure-cosmosdb://?operation=deleteDatabase")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -261,6 +255,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -281,12 +277,7 @@ from("direct:start")
 -   `createContainer`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -297,6 +288,8 @@ from("direct:start")
     .to("azure-cosmosdb://?operation=createContainer")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -317,6 +310,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -346,12 +341,7 @@ from("direct:start")
 -   `deleteContainer`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -360,6 +350,8 @@ from("direct:start")
     .to("azure-cosmosdb://?operation=deleteContainer")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -374,6 +366,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -413,12 +407,7 @@ from("direct:start")
 -   `queryContainers`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -427,6 +416,8 @@ from("direct:start")
     .to("azure-cosmosdb://?operation=queryContainers")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -441,6 +432,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -464,12 +457,7 @@ from("direct:start")
 -   `createItem`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -481,6 +469,8 @@ from("direct:start")
     .to("azure-cosmosdb://?operation=createItem")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -504,6 +494,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -535,12 +527,7 @@ from("direct:start")
 -   `replaceItem`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -552,6 +539,8 @@ from("direct:start")
     .to("azure-cosmosdb://?operation=replaceItem")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -575,6 +564,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -606,12 +597,7 @@ from("direct:start")
 -   `deleteItem`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -622,6 +608,8 @@ from("direct:start")
     .to("azure-cosmosdb://?operation=deleteItem")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -642,6 +630,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -671,12 +661,7 @@ from("direct:start")
 -   `queryItems`:
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -686,6 +671,8 @@ from("direct:start")
     .to("azure-cosmosdb://?operation=queryItems")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -703,6 +690,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -747,17 +736,14 @@ The consumer will set `List<Map<String,>>` in exchange message body which reflec
 
 For example, to listen to the events in `myContainer` container in `myDb`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-cosmosdb://myDb/myContainer?leaseDatabaseName=myLeaseDb&createLeaseDatabaseIfNotExists=true&createLeaseContainerIfNotExists=true")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -765,6 +751,8 @@ from("azure-cosmosdb://myDb/myContainer?leaseDatabaseName=myLeaseDb&createLeaseD
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -805,7 +793,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Azure CosmosDB endpoint is configured using URI syntax:
 
+```
 azure-cosmosdb:databaseName/containerName
+```
 
 With the following _path_ and _query_ parameters:
 

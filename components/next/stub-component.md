@@ -8,7 +8,9 @@ The Stub component provides a simple way to stub out any physical endpoints whil
 
 ## URI format
 
+```
 stub:someUri
+```
 
 Where **`someUri`** can be any URI with any query parameters.
 
@@ -34,8 +36,10 @@ When a route consumes from the stub endpoint, the messages are queued as with [S
 
 Here are a few samples of stubbing endpoint uris
 
+```
 stub:smtp://somehost.foo.com?user=whatnot&something=else
 stub:http://somehost.bar.com/something
+```
 
 In a route, put `stub:` in front of the endpoint you do not want to call. The message goes to an in-memory queue instead. Another route can read the queue from the same stub endpoint, for example to log what would have been sent. The query parameters do not matter: `stub:smtp://somehost.foo.com` is the same queue.
 
@@ -70,7 +74,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Stub endpoint is configured using URI syntax:
 
+```
 stub:name
+```
 
 With the following _path_ and _query_ parameters:
 

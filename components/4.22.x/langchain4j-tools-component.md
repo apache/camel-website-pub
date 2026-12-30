@@ -27,11 +27,15 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 Producer
 
-langchain4j-tools:toolSet\[?options\]
+```
+langchain4j-tools:toolSet[?options]
+```
 
 Consumer
 
-langchain4j-tools:toolSet\[?options\]
+```
+langchain4j-tools:toolSet[?options]
+```
 
 Where **toolSet** can be any string to uniquely identify the endpoint
 
@@ -97,7 +101,9 @@ The LangChain4j Tools component supports the following options which are listed 
 
 The LangChain4j Tools endpoint is configured using URI syntax:
 
+```
 langchain4j-tools:toolId
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -180,17 +186,14 @@ Consider, for instance, two consumer routes capable of query an user database by
 
 Queries user by ID
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("langchain4j-tools:userInfo?tags=users&description=Query database by user ID")
     .to("sql:SELECT name FROM users WHERE id = :#number");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -198,6 +201,8 @@ from("langchain4j-tools:userInfo?tags=users&description=Query database by user I
   <to uri="sql:SELECT name FROM users WHERE id = :#number"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -213,17 +218,14 @@ from("langchain4j-tools:userInfo?tags=users&description=Query database by user I
 
 Queries user by SSN
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("langchain4j-tools:userInfo?tags=users&description=Query database by user social security ID")
     .to("sql:SELECT name FROM users WHERE ssn = :#ssn");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -231,6 +233,8 @@ from("langchain4j-tools:userInfo?tags=users&description=Query database by user s
   <to uri="sql:SELECT name FROM users WHERE ssn = :#ssn"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -281,12 +285,7 @@ Parameters support optional metadata:
 
 Producer and consumer example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:test")
@@ -295,6 +294,8 @@ from("direct:test")
 from("langchain4j-tools:test1?tags=users&description=Query user database by user ID&parameter.userId=integer")
     .to("sql:SELECT name FROM users WHERE id = :#userId");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -307,6 +308,8 @@ from("langchain4j-tools:test1?tags=users&description=Query user database by user
   <to uri="sql:SELECT name FROM users WHERE id = :#userId"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -389,17 +392,14 @@ Each tool route is registered with a name that the LLM uses to invoke it. By def
 
 You can override the generated name by setting the `name` option explicitly on the consumer endpoint:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("langchain4j-tools:test1?tags=orders&name=amendOrder&description=Amend an order by its ID&parameter.orderId=string")
     .setBody(constant("order amended"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -409,6 +409,8 @@ from("langchain4j-tools:test1?tags=orders&name=amendOrder&description=Amend an o
   </setBody>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -430,12 +432,7 @@ Tool routes can use the `stop()` EIP to discontinue route processing early. When
 
 Example with two tools where one uses stop():
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
@@ -449,6 +446,8 @@ from("langchain4j-tools:test1?tags=orders&description=Amend an order by its ID&p
 from("langchain4j-tools:test1?tags=orders&description=Get current promotions")
     .setBody(constant("{\"status\":\"ok\",\"promotions\":[\"10% off\"]}"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -472,6 +471,8 @@ from("langchain4j-tools:test1?tags=orders&description=Get current promotions")
   </setBody>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -544,17 +545,14 @@ context.getRegistry().bind("chatModel", model);
 
 Use the model in the Camel LangChain4j Chat Producer
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-tools:test?tags=users&chatModel=#chatModel");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -562,6 +560,8 @@ from("direct:chat")
   <to uri="langchain4j-tools:test?tags=users&amp;chatModel=#chatModel"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -603,17 +603,14 @@ The Tool Search Tool solves this by allowing you to mark certain tools as "searc
 
 By default, all tools are exposed to the LLM (`exposed=true`). To make a tool searchable instead:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("langchain4j-tools:queryBySSN?tags=users&description=Query user database by social security number&parameter.ssn=string&exposed=false")
     .to("sql:SELECT name FROM users WHERE ssn = :#ssn");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -621,6 +618,8 @@ from("langchain4j-tools:queryBySSN?tags=users&description=Query user database by
   <to uri="sql:SELECT name FROM users WHERE ssn = :#ssn"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -649,12 +648,7 @@ from("langchain4j-tools:queryBySSN?tags=users&description=Query user database by
 
 #### Example: Mixed Exposed and Searchable Tools
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // This tool is immediately available to the LLM
@@ -669,6 +663,8 @@ from("langchain4j-tools:queryBySSN?tags=users&description=Query user database by
 from("langchain4j-tools:sendEmail?tags=users,email&description=Send email to a user&parameter.email=string&parameter.message=string&exposed=false")
     .to("smtp://mailserver");
 ```
+
+**XML**
 
 ```xml
 <!-- This tool is immediately available to the LLM -->
@@ -689,6 +685,8 @@ from("langchain4j-tools:sendEmail?tags=users,email&description=Send email to a u
   <to uri="smtp://mailserver"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 # This tool is immediately available to the LLM

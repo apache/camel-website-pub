@@ -44,18 +44,15 @@ The Transform Data Type eip has no exchange properties.
 
 The [Transform DataType](#) references a given from/to data type (`org.apache.camel.spi.DataType`).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:cheese")
     .transformDataType("myDataType")
     .to("log:hello");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -64,6 +61,8 @@ from("direct:cheese")
     <to uri="log:hello"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

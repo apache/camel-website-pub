@@ -28,7 +28,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-stomp:queue:destination\[?options\]
+```
+stomp:queue:destination[?options]
+```
 
 Where **destination** is the name of the queue.
 
@@ -102,7 +104,9 @@ The Stomp component supports 13 options, which are listed below.
 
 The Stomp endpoint is configured using URI syntax:
 
+```
 stomp:destination
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -64,12 +64,7 @@ The following tokenizers are supported:
 
 The tokenization creates a composite message (an array of Strings). This composite message can be split using the [Split EIP](split-eip.md) so that each text segment is sent separately to an endpoint.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -83,6 +78,8 @@ from("direct:start")
     .to("mock:result");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:start"/>
@@ -95,6 +92,8 @@ from("direct:start")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -123,12 +122,7 @@ The route above, drawn by Camel:
 
 Starting with Camel 4.12, the code defaults to using segment sizes for determining the maximum amount of data to tokenize. To tokenize by tokens, you must specify the underlying model:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -142,6 +136,8 @@ from("direct:start")
     .to("mock:result");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:start"/>
@@ -154,6 +150,8 @@ from("direct:start")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

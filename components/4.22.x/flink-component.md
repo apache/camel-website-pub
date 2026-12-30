@@ -21,8 +21,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 Currently, the Flink Component supports only Producers. One can create DataSet, DataStream jobs.
 
+```
 flink:dataset?dataset=#myDataSet&dataSetCallback=#dataSetCallback
 flink:datastream?datastream=#myDataStream&dataStreamCallback=#dataStreamCallback
+```
 
 > **Important**
 > The DataSet API has been deprecated by Apache Flink since version 1.12. It is recommended to migrate to the DataStream API with bounded streams for batch processing. See the Migration Guide section below for more details.
@@ -89,7 +91,9 @@ The Flink component supports the following options which are listed below.
 
 The Flink endpoint is configured using URI syntax:
 
+```
 flink:endpointType
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -277,17 +281,14 @@ public DataStreamCallback wordCountCallback() {
 
 Then use the beans in the route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:wordCount")
     .to("flink:datastream?dataStream=#myDataStream&dataStreamCallback=#wordCountCallback");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -295,6 +296,8 @@ from("direct:wordCount")
   <to uri="flink:datastream?dataStream=#myDataStream&amp;dataStreamCallback=#wordCountCallback"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -350,17 +353,14 @@ public DataStreamCallback streamingProcessCallback() {
 
 Configure a DataStream endpoint for batch processing with custom settings:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:batchProcess")
     .to("flink:datastream?dataStream=#myDataStream&dataStreamCallback=#myCallback&executionMode=BATCH&parallelism=4&jobName=MyBatchJob");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -368,6 +368,8 @@ from("direct:batchProcess")
   <to uri="flink:datastream?dataStream=#myDataStream&amp;dataStreamCallback=#myCallback&amp;executionMode=BATCH&amp;parallelism=4&amp;jobName=MyBatchJob"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -388,17 +390,14 @@ from("direct:batchProcess")
 
 Configure a streaming job with checkpointing for fault tolerance:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:streamProcess")
     .to("flink:datastream?dataStream=#myDataStream&dataStreamCallback=#streamCallback&executionMode=STREAMING&checkpointInterval=60000&checkpointingMode=EXACTLY_ONCE&checkpointTimeout=120000&minPauseBetweenCheckpoints=30000&parallelism=8&maxParallelism=128&jobName=StreamingPipeline");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -406,6 +405,8 @@ from("direct:streamProcess")
   <to uri="flink:datastream?dataStream=#myDataStream&amp;dataStreamCallback=#streamCallback&amp;executionMode=STREAMING&amp;checkpointInterval=60000&amp;checkpointingMode=EXACTLY_ONCE&amp;checkpointTimeout=120000&amp;minPauseBetweenCheckpoints=30000&amp;parallelism=8&amp;maxParallelism=128&amp;jobName=StreamingPipeline"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

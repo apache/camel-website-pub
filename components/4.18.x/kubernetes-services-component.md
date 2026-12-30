@@ -67,7 +67,9 @@ The Kubernetes Services component supports 4 options, which are listed below.
 
 The Kubernetes Services endpoint is configured using URI syntax:
 
+```
 kubernetes-services:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

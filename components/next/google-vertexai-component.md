@@ -17,7 +17,9 @@ For setup instructions, see [Vertex AI Documentation](https://cloud.google.com/v
 
 ## URI Format
 
-google-vertexai:projectId:location:modelId\[?options\]
+```
+google-vertexai:projectId:location:modelId[?options]
+```
 
 -   `projectId` - Your GCP project ID
     
@@ -34,7 +36,9 @@ The component supports two authentication methods:
 
 1.  **Service Account Key File** - Set the `serviceAccountKey` parameter to a file path:
     
+    ```
     serviceAccountKey=file:/path/to/service-account.json
+    ```
     
 2.  **Application Default Credentials** - If no key is provided, the component uses ADC automatically.
     
@@ -72,12 +76,7 @@ Partner models require the `publisher` parameter: `anthropic`, `meta`, or `mistr
 
 ### Text Generation with Gemini
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:prompt")
@@ -85,6 +84,8 @@ from("direct:prompt")
     .to("google-vertexai:my-project:us-central1:gemini-2.0-flash")
     .log("${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -96,6 +97,8 @@ from("direct:prompt")
   <log message="${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -112,18 +115,15 @@ from("direct:prompt")
 
 ### Using a Service Account
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:prompt")
     .to("google-vertexai:my-project:us-central1:gemini-2.0-flash?serviceAccountKey=file:/path/to/key.json")
     .log("${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -132,6 +132,8 @@ from("direct:prompt")
   <log message="${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -167,12 +169,7 @@ When the safety filters block the prompt, the response has no text: the body is 
 
 ### Calling Claude with rawPredict
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:claude")
@@ -180,6 +177,8 @@ from("direct:claude")
     .to("google-vertexai:my-project:us-east5:claude-sonnet-4@20250514?operation=rawPredict&publisher=anthropic")
     .log("${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -191,6 +190,8 @@ from("direct:claude")
   <log message="${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -212,12 +213,7 @@ The component automatically wraps simple text prompts in the required Anthropic 
 
 ### Streaming Chat with Gemini
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:streaming")
@@ -225,6 +221,8 @@ from("direct:streaming")
     .to("google-vertexai:my-project:us-central1:gemini-2.0-flash?operation=generateChatStreaming&maxOutputTokens=512")
     .log("Response: ${body}, Chunks: ${header.CamelGoogleVertexAIChunkCount}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -236,6 +234,8 @@ from("direct:streaming")
   <log message="Response: ${body}, Chunks: ${header.CamelGoogleVertexAIChunkCount}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -255,12 +255,7 @@ from("direct:streaming")
 
 ### Image Generation with Imagen
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:image")
@@ -269,6 +264,8 @@ from("direct:image")
     .to("google-vertexai:my-project:us-central1:imagen-3.0-generate-002?operation=generateImage")
     .log("Generated ${body.size()} image(s)");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -283,6 +280,8 @@ from("direct:image")
   <log message="Generated ${body.size()} image(s)"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -306,12 +305,7 @@ The body will contain a `List<Image>` with the generated images. Each `Image` ha
 
 ### Text Embeddings
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:embed")
@@ -319,6 +313,8 @@ from("direct:embed")
     .to("google-vertexai:my-project:us-central1:text-embedding-005?operation=generateEmbeddings")
     .log("Embedding dimensions: ${body[0].size()}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -330,6 +326,8 @@ from("direct:embed")
   <log message="Embedding dimensions: ${body[0].size()}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -350,12 +348,7 @@ The body will contain a `List<List<Float>>` — one embedding vector per input t
 
 ### Multimodal Input (Image + Text)
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:multimodal")
@@ -365,6 +358,8 @@ from("direct:multimodal")
     .to("google-vertexai:my-project:us-central1:gemini-2.0-flash?operation=generateMultimodal")
     .log("${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -382,6 +377,8 @@ from("direct:multimodal")
   <log message="${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -418,10 +415,7 @@ When neither the `CamelGoogleVertexAIMediaData` nor the `CamelGoogleVertexAIMedi
 
 For example, to describe the images dropped in a folder:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:images")
@@ -429,6 +423,8 @@ from("file:images")
     .to("google-vertexai:my-project:us-central1:gemini-2.0-flash?operation=generateMultimodal")
     .log("${body}");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -450,12 +446,7 @@ from("file:images")
 
 ### Streaming Claude with streamRawPredict
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:stream-claude")
@@ -463,6 +454,8 @@ from("direct:stream-claude")
     .to("google-vertexai:my-project:us-east5:claude-sonnet-4@20250514?operation=streamRawPredict&publisher=anthropic")
     .log("${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -474,6 +467,8 @@ from("direct:stream-claude")
   <log message="${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -563,7 +558,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Google Vertex AI endpoint is configured using URI syntax:
 
+```
 google-vertexai:projectId:location:modelId
+```
 
 With the following _path_ and _query_ parameters:
 

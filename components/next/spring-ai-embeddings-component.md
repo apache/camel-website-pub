@@ -22,7 +22,9 @@ Embeddings are numerical vector representations of text that capture semantic re
 
 ## URI format
 
-spring-ai-embeddings:embeddingId\[?options\]
+```
+spring-ai-embeddings:embeddingId[?options]
+```
 
 Where **embeddingId** can be any string to uniquely identify the endpoint
 
@@ -43,18 +45,15 @@ The embedding vectors are returned in the message body, with additional metadata
 
 ### Single Text Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("spring-ai-embeddings:myEmbedding")
     .log("Embedding vector: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -63,6 +62,8 @@ from("direct:start")
   <log message="Embedding vector: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -93,12 +94,7 @@ When processing a single String, the component returns:
 
 ### Batch Processing Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:batch")
@@ -106,6 +102,8 @@ from("direct:batch")
     .to("spring-ai-embeddings:myEmbedding")
     .log("Number of embeddings: ${body.size()}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -117,6 +115,8 @@ from("direct:batch")
   <log message="Number of embeddings: ${body.size()}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -157,7 +157,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Spring AI Embeddings endpoint is configured using URI syntax:
 
+```
 spring-ai-embeddings:embeddingId
+```
 
 With the following _path_ and _query_ parameters:
 

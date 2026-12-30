@@ -21,7 +21,9 @@ Maven users need to add the following dependency to their `pom.xml` for this com
 
 ## URI format
 
-micrometer:\[ counter | summary | timer \]:metricname\[?options\]
+```
+micrometer:[ counter | summary | timer ]:metricname[?options]
+```
 
 ## Options
 
@@ -85,7 +87,9 @@ The Micrometer component supports the following options which are listed below.
 
 The Micrometer endpoint is configured using URI syntax:
 
+```
 micrometer:metricsType:metricsName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -254,7 +258,9 @@ All Metrics specific headers are removed from the message once the Micrometer en
 
 ### Counter
 
-micrometer:counter:name\[?options\]
+```
+micrometer:counter:name[?options]
+```
 
 #### Options
 
@@ -266,12 +272,7 @@ micrometer:counter:name\[?options\]
 
 If neither `increment` or `decrement` is defined then value of the counter will be incremented by one. If `increment` and `decrement` are both defined only increment operation is called.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // update counter simple.counter by 7
@@ -280,6 +281,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -287,6 +290,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -301,12 +306,7 @@ from("direct:in")
             uri: direct:out
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // increment counter simple.counter by 1
@@ -315,6 +315,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -322,6 +324,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -336,12 +340,7 @@ from("direct:in")
 
 Both `increment` and `decrement` values are evaluated as `Simple` expressions with a Double result, e.g., if header `X` contains a value that evaluates to 3.0, the `simple.counter` counter is decremented by 3.0:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // decrement counter simple.counter by 3
@@ -350,6 +349,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -357,6 +358,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -381,12 +384,7 @@ Like in `camel-metrics`, specific Message headers can be used to override `incre
 | CamelMetricsCounterIncrement | Override increment value in URI | Double |
 | CamelMetricsCounterDecrement | Override decrement value in URI | Double |
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // update counter simple.counter by 417
@@ -395,6 +393,8 @@ from("direct:in")
     .to("micrometer:counter:simple.counter?increment=7")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -406,6 +406,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -423,12 +425,7 @@ from("direct:in")
             uri: direct:out
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // updates counter using simple language to evaluate body.length
@@ -437,6 +434,8 @@ from("direct:in")
     .to("micrometer:counter:body.length")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -448,6 +447,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -465,7 +466,9 @@ from("direct:in")
 
 ### Distribution Summary
 
-micrometer:summary:metricname\[?options\]
+```
+micrometer:summary:metricname[?options]
+```
 
 #### Options
 
@@ -476,12 +479,7 @@ micrometer:summary:metricname\[?options\]
 
 If no `value` is not set, nothing is added to histogram and warning is logged.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // adds value 9923 to simple.histogram
@@ -490,6 +488,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -497,6 +497,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -511,12 +513,7 @@ from("direct:in")
             uri: direct:out
 ```
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // nothing is added to simple.histogram; warning is logged
@@ -525,6 +522,8 @@ from("direct:in")
     .to("direct:out");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -532,6 +531,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -546,18 +547,15 @@ from("direct:in")
 
 `value` is evaluated as `Simple` expressions with a Double result, e.g., if header `X` contains a value that evaluates to 3.0, this value is registered with the `simple.histogram`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .to("micrometer:summary:simple.histogram?value=${header.X}")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -566,6 +564,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -589,12 +589,7 @@ Like in `camel-metrics`, a specific Message header can be used to override the v
 | --- | --- | --- |
 | CamelMetricsHistogramValue | Override histogram value in URI | Long |
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // adds value 992.0 to simple.histogram
@@ -603,6 +598,8 @@ from("direct:in")
     .to("micrometer:summary:simple.histogram?value=700")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -614,6 +611,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -633,7 +632,9 @@ from("direct:in")
 
 ### Timer
 
-micrometer:timer:metricname\[?options\]
+```
+micrometer:timer:metricname[?options]
+```
 
 #### Options
 
@@ -644,12 +645,7 @@ micrometer:timer:metricname\[?options\]
 
 If no `action` or invalid value is provided then warning is logged without any timer update. If action `start` is called on an already running timer or `stop` is called on an unknown timer, nothing is updated and warning is logged.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // measure time spent in route "direct:calculate"
@@ -659,6 +655,8 @@ from("direct:in")
     .to("micrometer:timer:simple.timer?action=stop");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="direct:in"/>
@@ -667,6 +665,8 @@ from("direct:in")
   <to uri="micrometer:timer:simple.timer?action=stop"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -698,12 +698,7 @@ Like in `camel-metrics`, a specific Message header can be used to override actio
 | --- | --- | --- |
 | CamelMetricsTimerAction | Override timer action in URI | `org.apache.camel.component.micrometer.MicrometerTimerAction` |
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // sets timer action using header
@@ -712,6 +707,8 @@ from("direct:in")
     .to("micrometer:timer:simple.timer")
     .to("direct:out");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -723,6 +720,8 @@ from("direct:in")
   <to uri="direct:out"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -886,10 +885,7 @@ To achieve this, add the following dependency:
 
 and add a `JmxMeterRegistry` instance:
 
--   Java
-    
--   CDI
-    
+**Java**
 
 ```java
     @Bean(name = "metricsRegistry")
@@ -903,6 +899,8 @@ and add a `JmxMeterRegistry` instance:
         return meterRegistry;
     }
 ```
+
+**CDI**
 
 ```java
     @Produces

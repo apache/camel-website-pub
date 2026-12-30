@@ -78,16 +78,15 @@ You can use the log EIP which allows you to use [Simple](../languages/simple-lan
 
 For example, you can do
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Processing ${id}")
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -177,16 +176,15 @@ The log message will be logged at `INFO` level using the route id as the logger 
 
 To use "fooRoute" as the route id, you can do:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start").routeId("fooRoute")
     .log("Processing ${id}")
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route id="fooRoute">
@@ -211,14 +209,13 @@ You can configure a global log name that is used instead of the route id, by set
 
 In Java, you can do:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 camelContext.getGlobalOptions().put(Exchange.LOG_EIP_NAME, "com.foo.myapp");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -234,14 +231,13 @@ You can enable security masking for logging by setting `logMask` flag to `true`.
 
 To enable mask in Java DSL at CamelContext level:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 camelContext.setLogMask(true);
 ```
+
+**XML**
 
 And in XML you set the option on `<camelContext>`:
 
@@ -253,16 +249,15 @@ And in XML you set the option on `<camelContext>`:
 
 You can also turn it on|off at route level. To enable mask in at route level:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start").logMask()
     .log("Processing ${id}")
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route logMask="true">

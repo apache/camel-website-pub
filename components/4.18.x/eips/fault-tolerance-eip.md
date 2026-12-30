@@ -18,10 +18,7 @@ See [Fault Tolerance Configuration](faultToleranceConfiguration-eip.md) for all 
 
 Below is an example route showing a Fault Tolerance EIP circuit breaker that protects against a downstream HTTP operation with fallback.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -32,6 +29,8 @@ from("direct:start")
     .end()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -61,10 +60,7 @@ You can fine-tune the Fault Tolerance EIP by the many [Fault Tolerance Configura
 
 For example, to use a 2-second execution timeout, you can do as follows:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -77,6 +73,8 @@ from("direct:start")
     .end()
     .log("After Fault Tolerance ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>

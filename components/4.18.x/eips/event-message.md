@@ -30,15 +30,14 @@ foo:bar?exchangePattern=InOnly
 
 In the example below the message will be forced as an event message as the consumer is in `InOnly` mode.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("mq:someQueue?exchangePattern=InOnly")
   .to("activemq:queue:one-way");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -51,16 +50,15 @@ from("mq:someQueue?exchangePattern=InOnly")
 
 You can specify the [Exchange Pattern](../../../manual/exchange-pattern.md) using `setExchangePattern` in the DSL.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("mq:someQueue")
   .setExchangePattern(ExchangePattern.InOnly)
   .to("activemq:queue:one-way");
 ```
+
+**XML**
 
 ```xml
 <route>

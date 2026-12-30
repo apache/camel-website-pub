@@ -18,8 +18,10 @@ For implementation work, the router answers these questions in order; the first 
 | 5 | A build, startup or runtime failure outside a pipeline run | [`/camel-debug`](camel-debug.md) |
 | 6 | A new integration, a new feature, or an unclear request | [`/camel-brainstorm`](camel-brainstorm.md) |
 
-Greenfield: /camel-brainstorm -> /camel-plan -> /camel-execute -> /camel-validate <PIPELINE\_ID>
-Migration:  /camel-migrate    -> /camel-plan -> /camel-execute -> /camel-validate <PIPELINE\_ID>
+```
+Greenfield: /camel-brainstorm -> /camel-plan -> /camel-execute -> /camel-validate <PIPELINE_ID>
+Migration:  /camel-migrate    -> /camel-plan -> /camel-execute -> /camel-validate <PIPELINE_ID>
+```
 
 Both pipelines share plan, execute and validate; only the design entry differs. Runtime verification runs inside execute (see [Runtime verification](verification.md)).
 

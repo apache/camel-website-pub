@@ -33,12 +33,7 @@ JMX is only enabled in Camel when the `camel-management` JAR is included on the 
 
 It is also possible to enable or disable JMX via configuration as documented below.
 
--   JVM
-    
--   Java
-    
--   Application Properties
-    
+**JVM**
 
 You can disable the JMX instrumentation agent by setting the Java VM system property as follows:
 
@@ -46,12 +41,16 @@ You can disable the JMX instrumentation agent by setting the Java VM system prop
 -Dorg.apache.camel.jmx.disabled=true
 ```
 
+**Java**
+
 In Java, you can disable JMX directly on the `CamelContext` as follows:
 
 ```java
 CamelContext camel = new DefaultCamelContext();
 camel.disableJMX();
 ```
+
+**Application Properties**
 
 And you can also disable JMX from `application.properties` such as when using Spring Boot
 
@@ -213,15 +212,14 @@ You can set a level for whether performance statistics are enabled or not when C
 >
 > Statistics enabled means that Camel will do fine-grained performance statistics for that particular MBean. There are statistics you can see, such as number of exchanges completed/failed, last/total/min/max/mean processing time, first/last failed time, etc.
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 ```java
 // only enable routes when Camel starts
 context.getManagementStrategy().getManagementAgent().setStatisticsLevel(ManagementStatisticsLevel.RoutesOnly);
 ```
+
+**Application Properties**
 
 ```properties
 camel.main.jmxManagementStatisticsLevel = RoutesOnly

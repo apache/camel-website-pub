@@ -35,12 +35,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 In a specific situation we want to fail processing the current message by throwing an exception. In the [Content-Based Router](choice-eip.md) below we use `throwException` in such a case.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -51,6 +46,8 @@ from("direct:start")
     .end()
 .to("mock:result");
 ```
+
+**XML**
 
 In XML you specify the FQN class name via `exceptionType` and the `message` is the caused text to include in the exception.
 
@@ -74,6 +71,8 @@ In XML you specify the FQN class name via `exceptionType` and the `message` is t
         <to uri="mock:result"/>
     </route>
 ```
+
+**YAML**
 
 In YML you specify the FQN class name via `exceptionType` and the `message` is the caused text to include in the exception.
 

@@ -81,7 +81,9 @@ The Kudu component supports 3 options, which are listed below.
 
 The Kudu endpoint is configured using URI syntax:
 
+```
 kudu:host:port/tableName
+```
 
 With the following _path_ and _query_ parameters:
 

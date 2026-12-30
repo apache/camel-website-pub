@@ -66,7 +66,9 @@ The OpenShift Build Config component supports 3 options, which are listed below.
 
 The OpenShift Build Config endpoint is configured using URI syntax:
 
+```
 openshift-build-configs:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

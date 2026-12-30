@@ -14,7 +14,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws-security-hub://label\[?options\]
+```
+aws-security-hub://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -233,7 +235,9 @@ Enum values:
 
 The AWS Security Hub endpoint is configured using URI syntax:
 
+```
 aws-security-hub:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -566,18 +570,15 @@ from("direct:updateFindings")
 
 Get information about the Security Hub configuration in your account.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:describeHub")
     .to("aws-security-hub://hub?operation=describeHub")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -586,6 +587,8 @@ from("direct:describeHub")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

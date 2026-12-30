@@ -23,7 +23,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The URI scheme for this component is as follows
 
-spring-ws:\[mapping-type:\]address\[?options\]
+```
+spring-ws:[mapping-type:]address[?options]
+```
 
 To expose a web service **mapping-type** needs to be set to any of the following:
 
@@ -100,7 +102,9 @@ The Spring WebService component supports 4 options, which are listed below.
 
 The Spring WebService endpoint is configured using URI syntax:
 
+```
 spring-ws:type:lookupKey:webServiceEndpointUri
+```
 
 With the following _path_ and _query_ parameters:
 

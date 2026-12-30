@@ -33,7 +33,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-mongodb:name\[?options\]
+```
+debezium-mongodb:name[?options]
+```
 
 For more information about configuration: [Debezium engine properties](https://debezium.io/documentation/reference/stable/development/engine.html#engine-properties) [Debezium MongoDB connector properties](https://debezium.io/documentation/reference/stable/connectors/mongodb.html#mongodb-connector-properties)
 
@@ -63,12 +65,7 @@ To save the position in a Kafka topic instead, such as for an integration that h
 
 Here is a basic route that you can use to listen to Debezium events from MongoDB connector:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("debezium-mongodb:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&mongodbConnectionString=RAW(mongodb://localhost:27017/?replicaSet=rs0)&mongodbUser=debezium&mongodbPassword=dbz&topicPrefix=dbserver1&schemaHistoryInternalFileFilename=data/history-file-1.dat")
@@ -85,6 +82,8 @@ from("debezium-mongodb:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&m
          .end()
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -104,6 +103,8 @@ from("debezium-mongodb:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&m
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -154,7 +155,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Debezium MongoDB Connector endpoint is configured using URI syntax:
 
+```
 debezium-mongodb:name
+```
 
 With the following _path_ and _query_ parameters:
 

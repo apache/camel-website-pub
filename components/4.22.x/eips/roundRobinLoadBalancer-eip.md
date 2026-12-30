@@ -20,12 +20,7 @@ The Round Robin Load Balancer eip has no exchange properties.
 
 We want to load balance between three endpoints in round-robin mode.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -35,6 +30,8 @@ from("direct:start")
         .to("seda:z")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -47,6 +44,8 @@ from("direct:start")
     </loadBalance>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

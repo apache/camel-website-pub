@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The Google Pubsub Component uses the following URI format:
 
-google-pubsub://project-id:destinationName?\[options\]
+```
+google-pubsub://project-id:destinationName?[options]
+```
 
 Destination Name can be either a topic or a subscription name.
 
@@ -93,7 +95,9 @@ The Google Pubsub component supports the following options which are listed belo
 
 The Google Pubsub endpoint is configured using URI syntax:
 
+```
 google-pubsub:projectId:destinationName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -251,17 +255,14 @@ The `maxDeliveryAttempts` value is resolved as follows:
 4.  A value of `0` disables enforcement.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("google-pubsub:{{project.name}}:{{subscription.name}}?maxDeliveryAttempts=5")
     .to("direct:process");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -269,6 +270,8 @@ from("google-pubsub:{{project.name}}:{{subscription.name}}?maxDeliveryAttempts=5
   <to uri="direct:process"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

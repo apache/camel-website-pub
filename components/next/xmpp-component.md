@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-xmpp://\[login@\]hostname\[:port\]\[/participant\]\[?Options\]
+```
+xmpp://[login@]hostname[:port][/participant][?Options]
+```
 
 The component supports both room based and private person-person conversations.  
 The component supports both producer and consumer (you can get messages from XMPP or send messages to XMPP). Consumer mode supports rooms starting.
@@ -70,26 +72,27 @@ Camel sets the message IN headers as properties on the XMPP message. You can con
 
 User `superman` to join room `krypton` at `jabber` server with password, `secret`:
 
+```
 xmpp://superman@jabber.org/?room=krypton@conference.jabber.org&password=secret
+```
 
 User `superman` to send messages to `joker`:
 
+```
 xmpp://superman@jabber.org/joker@jabber.org?password=secret
+```
 
 Routing example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer://kickoff?period=10000")
     .setBody(constant("I will win! Your Superman."))
     .to("xmpp://superman@jabber.org/joker@jabber.org?password=secret");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -100,6 +103,8 @@ from("timer://kickoff?period=10000")
   <to uri="xmpp://superman@jabber.org/joker@jabber.org?password=secret"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -118,17 +123,14 @@ from("timer://kickoff?period=10000")
 
 Consumer configuration, which writes all messages from `joker` into the queue, `evil.talk`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("xmpp://superman@jabber.org/joker@jabber.org?password=secret")
     .to("activemq:evil.talk");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -136,6 +138,8 @@ from("xmpp://superman@jabber.org/joker@jabber.org?password=secret")
   <to uri="activemq:evil.talk"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -150,17 +154,14 @@ from("xmpp://superman@jabber.org/joker@jabber.org?password=secret")
 
 Consumer configuration, which listens to room messages:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("xmpp://superman@jabber.org/?password=secret&room=krypton@conference.jabber.org")
     .to("activemq:krypton.talk");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -168,6 +169,8 @@ from("xmpp://superman@jabber.org/?password=secret&room=krypton@conference.jabber
   <to uri="activemq:krypton.talk"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -183,17 +186,14 @@ from("xmpp://superman@jabber.org/?password=secret&room=krypton@conference.jabber
 
 Room in short notation (no domain part):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("xmpp://superman@jabber.org/?password=secret&room=krypton")
     .to("activemq:krypton.talk");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -201,6 +201,8 @@ from("xmpp://superman@jabber.org/?password=secret&room=krypton")
   <to uri="activemq:krypton.talk"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -216,18 +218,15 @@ from("xmpp://superman@jabber.org/?password=secret&room=krypton")
 
 When connecting to the Google Chat service, you’ll need to specify the `serviceName` as well as your credentials:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("xmpp://talk.google.com:5222/touser@gmail.com?serviceName=gmail.com&user=fromuser&password=secret")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -236,6 +235,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -262,7 +263,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The XMPP endpoint is configured using URI syntax:
 
+```
 xmpp:host:port/participant
+```
 
 With the following _path_ and _query_ parameters:
 

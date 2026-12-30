@@ -20,12 +20,16 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-cometd://host:port/channelName\[?options\]
+```
+cometd://host:port/channelName[?options]
+```
 
 The **channelName** represents a topic that can be subscribed to by the Camel endpoints.
 
+```
 cometd://localhost:8080/service/mychannel
 cometds://localhost:8443/service/mychannel
+```
 
 where `cometds:` represents an SSL configured endpoint.
 
@@ -96,7 +100,9 @@ The CometD component supports the following options which are listed below.
 
 The CometD endpoint is configured using URI syntax:
 
+```
 cometd:host:port/channelName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -227,10 +233,7 @@ You can configure custom `SecurityPolicy` and ``Extension’s to the `CometdComp
 
 The Cometd component supports SSL/TLS configuration through the [Camel JSSE Configuration Utility](../../manual/camel-configuration-utilities.md). This utility greatly decreases the amount of component-specific code you need to write and is configurable at the endpoint and component levels. The following examples demonstrate how to use the utility with the Cometd component. You need to configure SSL on the CometdComponent.x
 
--   Java
-    
--   Spring XML
-    
+**Java**
 
 Programmatic configuration of the component:
 
@@ -253,6 +256,8 @@ scp.setTrustManagers(tmp);
 CometdComponent commetdComponent = getContext().getComponent("cometds", CometdComponent.class);
 commetdComponent.setSslContextParameters(scp);
 ```
+
+**Spring XML**
 
 ```xml
   <camel:sslContextParameters

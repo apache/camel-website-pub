@@ -79,7 +79,9 @@ The GraphQL component supports 5 options, which are listed below.
 
 The GraphQL endpoint is configured using URI syntax:
 
+```
 graphql:httpUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -146,12 +148,14 @@ More complex queries can be stored in a file and referenced in the URI:
 
 booksQuery.graphql file:
 
+```
 query Books {
   books {
     id
     name
   }
 }
+```
 
 ```java
 from("direct:start")
@@ -169,6 +173,7 @@ Queries with variables need to reference a JsonObject instance from the registry
 
 bookByIdQuery.graphql file:
 
+```
 query BookById($id: Int!) {
   bookById(id: $id) {
     id
@@ -176,6 +181,7 @@ query BookById($id: Int!) {
     author
   }
 }
+```
 
 ```java
 @BindToRegistry("bookByIdQueryVariables")
@@ -207,6 +213,7 @@ Mutations are like queries with variables. They specify a query and a reference 
 
 addBookMutation.graphql file:
 
+```
 mutation AddBook($bookInput: BookInput) {
   addBook(bookInput: $bookInput) {
     id
@@ -216,6 +223,7 @@ mutation AddBook($bookInput: BookInput) {
     }
   }
 }
+```
 
 ```java
 @BindToRegistry("addBookMutationVariables")

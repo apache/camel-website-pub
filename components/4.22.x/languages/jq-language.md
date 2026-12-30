@@ -113,11 +113,13 @@ from("direct:start")
 
 For basic JSon transformation where you have a fixed structure, you can represent with a combination of using Camel simple and JQ language as:
 
+```
 {
   "company": "${jq(.customer.name)}",
   "location": "${jq(.customer.address.country)}",
-  "gold": ${jq(.customer.orders\[\] | length > 5)}
+  "gold": ${jq(.customer.orders[] | length > 5)}
 }
+```
 
 Here we use the simple language to define the structure and use JQ as inlined functions via the `${jq(exp)}` syntax.
 
@@ -134,12 +136,7 @@ This makes it possible to use simple as a template language to define a basic st
 
 For example, you can use JQ in a [Predicate](../../../manual/predicate.md) with the [Content-Based Router](../eips/choice-eip.md) EIP.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("queue:books.new")
@@ -151,6 +148,8 @@ from("queue:books.new")
     .otherwise()
       .to("jms:queue:book.expensive");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -170,6 +169,8 @@ from("queue:books.new")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -77,18 +77,15 @@ _Java-only: inline Processor accessing Vertx request and response objects_
 
 When large request / response payloads are expected, there is a `useStreaming` option, which can be enabled to improve performance. When `useStreaming` is `true`, it will take advantage of [stream caching](../../../manual/stream-caching.md). In conjunction with enabling disk spooling, you can avoid having to store the entire request body payload in memory.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/upload?httpMethodRestrict=POST&useStreaming=true")
     .log("Processing large request body...")
     .to("file:/uploads?fileName=uploaded.txt");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -97,6 +94,8 @@ from("platform-http:/upload?httpMethodRestrict=POST&useStreaming=true")
   <to uri="file:/uploads?fileName=uploaded.txt"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

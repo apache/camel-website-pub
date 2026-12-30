@@ -21,11 +21,15 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 To send a message to a channel.
 
-slack:#channel\[?options\]
+```
+slack:#channel[?options]
+```
 
 To send a direct message to a Slack user.
 
-slack:@userID\[?options\]
+```
+slack:@userID[?options]
+```
 
 ## Configuring Options
 
@@ -91,7 +95,9 @@ The Slack component supports the following options which are listed below.
 
 The Slack endpoint is configured using URI syntax:
 
+```
 slack:channel
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -240,17 +246,14 @@ The SlackComponent with XML must be configured as a Spring bean that contains th
 
 You can now use a token to send a message instead of WebhookUrl
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:test")
     .to("slack:#random?token=RAW(<YOUR_TOKEN>)");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -258,6 +261,8 @@ from("direct:test")
   <to uri="slack:#random?token=RAW(&lt;YOUR_TOKEN&gt;)"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -314,17 +319,14 @@ For User tokens, you’ll need the following permissions:
 
 You can also use a consumer for messages in a channel
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("slack://general?token=RAW(<YOUR_TOKEN>)&maxResults=1")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -332,6 +334,8 @@ from("slack://general?token=RAW(<YOUR_TOKEN>)&maxResults=1")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

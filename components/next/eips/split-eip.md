@@ -76,18 +76,15 @@ The following example shows how to take a request from the `direct:a` endpoint, 
 
 The example splits the message body using a tokenizer to split into lines using the new-line character as separator.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .split(body().tokenize("\n"))
         .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -98,6 +95,8 @@ from("direct:a")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -144,18 +143,15 @@ To not split the value, whatever its type, set `delimiter` to `single`: the whol
 
 To use this with the splitter, you should _just_ use body as the expression:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:splitUsingBody")
     .split(body())
         .to("mock:result");
 ```
+
+**XML**
 
 In XML, you use [Simple](../../4.22.x/languages/simple-language.md) to refer to the message body:
 
@@ -168,6 +164,8 @@ In XML, you use [Simple](../../4.22.x/languages/simple-language.md) to refer to 
   </split>
 </route>
 ```
+
+**YAML**
 
 In YAML, you use [Simple](../../4.22.x/languages/simple-language.md) to refer to the message body:
 
@@ -191,18 +189,15 @@ The Split EIP has special support for splitting using a delimiter, instead of us
 
 The first example can also be done as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
     .split(body()).delimiter("\n")
         .to("direct:b");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -213,6 +208,8 @@ from("direct:a")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -233,18 +230,15 @@ from("direct:a")
 
 The splitter can use any [Expression](../../../manual/expression.md), so you could use any of the supported languages such as [Simple](../../4.22.x/languages/simple-language.md), [XPath](../../4.22.x/languages/xpath-language.md), [JSonPath](../../4.22.x/languages/jsonpath-language.md), [Groovy](../../4.22.x/languages/groovy-language.md) to perform the split.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:my.queue")
     .split(xpath("//foo/bar"))
         .to("file:some/directory");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -255,6 +249,8 @@ from("activemq:my.queue")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -272,12 +268,7 @@ from("activemq:my.queue")
 
 When you split with XPath, each part is evaluated as its own document, with the node as its root element. An XPath inside the split, for example to set a variable from the part, starts a relative path at that document, above the root element: `@sku` finds nothing there, and gives empty text with no error. Start the path at the root element instead:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 Namespaces ns = new Namespaces("s", "urn:acme:stock");
@@ -289,6 +280,8 @@ from("direct:stock")
         .setVariable("available", xpath("/s:item/s:available", String.class, ns))
         .to("mock:item");
 ```
+
+**XML**
 
 ```xml
 <routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:s="urn:acme:stock">
@@ -308,6 +301,8 @@ from("direct:stock")
   </route>
 </routes>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -350,12 +345,7 @@ You can enable parallel processing with Split EIP so each split message is proce
 
 The example below enabled parallel mode:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -364,6 +354,8 @@ from("direct:a")
     .to("direct:c")
     .to("direct:d");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -376,6 +368,8 @@ from("direct:a")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -407,12 +401,7 @@ You may want to continue routing the exchange after the Split EIP. In Java DSL y
 
 In the example below then sending to mock:result happens after the Split EIP has finished. In other words, the message should finish splitting the entire message before the message continues.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -423,6 +412,8 @@ from("direct:a")
   .end()
   .to("mock:result");
 ```
+
+**XML**
 
 And in XML its intuitive as `</split>` marks the end of the block:
 
@@ -438,6 +429,8 @@ And in XML its intuitive as `</split>` marks the end of the block:
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -475,12 +468,7 @@ The split messages are copies of the input message, and the Splitter returns the
 
 To do something once all the messages are split, such as logging how many lines a file had, use a [Filter](filter-eip.md) inside the split that matches only the last split message. The exchange property `CamelSplitComplete` is `true` for the last split message, and `CamelSplitSize` holds the total number of split messages. This also works in streaming mode, where `CamelSplitSize` is only set on the last split message (unless the iterator only finds its end after the last element, see [Reading one element at a time](#_reading_one_element_at_a_time)).
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
@@ -491,6 +479,8 @@ from("file:inbox")
         .end()
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -505,6 +495,8 @@ from("file:inbox")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -541,12 +533,7 @@ Each split message is a new `Exchange`, which is a copy of the input exchange wi
 
 To give each split message its own copy, use `onPrepare` with a `Processor` that makes a deep copy. The processor is called for each split message, before it is routed:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -554,6 +541,8 @@ from("direct:start")
         .to("direct:order")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -564,6 +553,8 @@ from("direct:start")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -604,12 +595,7 @@ The `AggregationStrategy` is used for aggregating all the split exchanges togeth
 
 The example now aggregates with the `MyAggregationStrategy` class:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a")
@@ -620,6 +606,8 @@ from("direct:a")
   .end()
   .to("mock:result");
 ```
+
+**XML**
 
 And in XML we can refer to the FQN class name with `#class:` syntax as shown below:
 
@@ -635,6 +623,8 @@ And in XML we can refer to the FQN class name with `#class:` syntax as shown bel
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -673,18 +663,15 @@ The Split EIP operates in two modes when splitting:
 
 You can split in streaming mode as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:streaming")
   .split(body().tokenize(",")).streaming()
     .to("activemq:my.parts");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -695,6 +682,8 @@ from("direct:streaming")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -713,18 +702,15 @@ from("direct:streaming")
 
 You can also supply a custom [Bean](../../4.22.x/languages/bean-language.md) to perform the splitting in streaming mode like this:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:streaming")
   .split(method(new MyCustomSplitter(), "splitMe")).streaming()
     .to("activemq:my.parts");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -735,6 +721,8 @@ from("direct:streaming")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -842,18 +830,15 @@ For example, you may have an XML payload structured as follows:
 
 Now to split this big file using [XPath](../../4.22.x/languages/xpath-language.md) would cause the entire content to be loaded into memory. So instead, we can use the [Tokenize](../../4.22.x/languages/tokenize-language.md) language to do this as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .split().tokenizeXML("order").streaming()
      .to("activemq:queue:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -864,6 +849,8 @@ from("file:inbox")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -893,18 +880,15 @@ So for example, a split message would be structured as follows:
 
 If you want to inherit namespaces from a root/parent tag, then you can do this as well by providing the name of the root/parent tag:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .split().tokenizeXML("order", "orders").streaming()
      .to("activemq:queue:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -915,6 +899,8 @@ from("file:inbox")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -941,12 +927,7 @@ The second tokenizer ([XML Tokenize](../../4.22.x/languages/xtokenize-language.m
 
 To split with XML namespaces on a tag with a local namespace such as `{urn:shop}order`, we can write:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 var ns = new org.apache.camel.support.builder.Namespaces("ns1", "urn:shop");
@@ -955,6 +936,8 @@ from("file:inbox")
   .split().xtokenize("//ns1:order", 'i', ns).streaming()
     .to("activemq:queue:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -967,6 +950,8 @@ from("file:inbox")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1061,18 +1046,15 @@ The [Tokenize](../../4.22.x/languages/tokenize-language.md) language can be used
 
 Doing this is easy as the following example shows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .split().tokenize("\n", 1000).streaming()
      .to("activemq:queue:order");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1083,6 +1065,8 @@ from("file:inbox")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1112,12 +1096,7 @@ This sample shows how you can split an Exchange, process each split message, agg
 
 The route below illustrates this and how the split supports a custom `AggregationStrategy` to build up the combined response message.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // this routes starts from the direct:start endpoint
@@ -1138,6 +1117,8 @@ from("direct:start")
     .to("bean:MyOrderService?method=buildCombinedResponse");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:start"/>
@@ -1148,6 +1129,8 @@ from("direct:start")
     <to uri="bean:MyOrderService?method=buildCombinedResponse"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1249,18 +1232,15 @@ Response to caller: Response[(id=1,item=A);(id=2,item=B);(id=3,item=C)]
 
 The `group` option on the Split EIP allows grouping N split items together into a single message with a `java.util.List` body. This is useful when you want to process items in batches rather than one at a time.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .split(body()).group(3)
         .to("mock:batch");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1271,6 +1251,8 @@ from("direct:start")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1300,12 +1282,7 @@ The `stopOnException` option is all-or-nothing: a single failure stops the entir
 
 The `maxFailedRecords` option sets the maximum number of failed split items before aborting. Processing continues as long as the failure count stays below this threshold. When the threshold is reached, the splitter stops and sets an exception on the exchange.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -1315,6 +1292,8 @@ from("direct:start")
         })
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1326,6 +1305,8 @@ from("direct:start")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1350,12 +1331,7 @@ In this example, the first 4 failures are tolerated and processing continues. Wh
 
 The `errorThreshold` option sets the maximum allowed failure ratio as a fraction between 0.0 and 1.0. After each failure, the ratio of failed items to total processed items is calculated. If this ratio meets or exceeds the threshold, the splitter stops.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -1365,6 +1341,8 @@ from("direct:start")
         })
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1376,6 +1354,8 @@ from("direct:start")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1442,12 +1422,7 @@ This is useful when processing a data source repeatedly (e.g., polling a databas
 
 The simplest form uses the split index as the watermark. On each run, items up to and including the stored watermark index are skipped. After successful processing, the watermark is updated to the last processed index.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 ResumeStrategy strategy = ... // any ResumeStrategy implementation
@@ -1456,6 +1431,8 @@ from("direct:start")
     .split(body()).resumeStrategy(strategy, "myJob")
         .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1466,6 +1443,8 @@ from("direct:start")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1489,12 +1468,7 @@ On the first run with 5 items, all are processed and the watermark is stored as 
 
 For more control, you can use a `watermarkExpression` to extract a watermark value from each processed item. The value from the last successfully processed item (by index order) is stored.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 ResumeStrategy strategy = ... // any ResumeStrategy implementation
@@ -1506,6 +1480,8 @@ from("direct:start")
         .to("mock:result");
 ```
 
+**XML**
+
 ```xml
 <route>
     <from uri="direct:start"/>
@@ -1515,6 +1491,8 @@ from("direct:start")
     </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1552,12 +1530,7 @@ For example, if you have an Exchange with 1000 rows that you split. During proce
 
 But sometimes you want Apache Camel to stop and let the exception be propagated back, and let the Camel [Error Handler](../../../manual/error-handler.md) handle it. You can do this by specifying that it should stop in case of an exception occurred. This is done by the `stopOnException` option as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -1567,6 +1540,8 @@ from("direct:start")
     .end()
     .to("direct:cheese");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1579,6 +1554,8 @@ from("direct:start")
     <to uri="direct:cheese"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1635,14 +1612,7 @@ For example, you need to split a big message, and regard that process as an atom
 
 To support this use case, you would have to share the unit of work on the Splitter.
 
--   Java
-    
--   XML
-    
--   Spring XML
-    
--   YAML
-    
+**Java**
 
 ```java
 errorHandler(deadLetterChannel("mock:dead").useOriginalMessage()
@@ -1664,6 +1634,8 @@ from("direct:line")
     .process(new MyProcessor())
     .to("mock:line");
 ```
+
+**XML**
 
 ```xml
 <!-- define error handler as DLC, with use original message enabled -->
@@ -1697,6 +1669,8 @@ from("direct:line")
   <to uri="mock:line"/>
 </route>
 ```
+
+**Spring XML**
 
 ```xml
 <bean id="myProcessor" class="com.foo.MyProcessor"/>
@@ -1732,6 +1706,8 @@ from("direct:line")
 
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - errorHandler:

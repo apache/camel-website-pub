@@ -8,7 +8,9 @@
 
 ## URI format
 
-schematron://path?\[options\]
+```
+schematron://path?[options]
+```
 
 ## Configuring Options
 
@@ -69,7 +71,9 @@ The Schematron component supports the following options which are listed below.
 
 The Schematron endpoint is configured using URI syntax:
 
+```
 schematron:path
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -104,16 +108,13 @@ With the following _path_ and _query_ parameters:
 
 The following example shows how to invoke the schematron processor. The schematron rules file is sourced from the class path:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start").to("schematron://sch/schematron.sch").to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -122,6 +123,8 @@ from("direct:start").to("schematron://sch/schematron.sch").to("mock:result");
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -136,12 +139,7 @@ from("direct:start").to("schematron://sch/schematron.sch").to("mock:result");
 
 The following example shows a more advanced route with validation and error handling. The schematron rules file is sourced from the file system:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -155,6 +153,8 @@ from("direct:start")
             .setBody(header("CamelSchematronValidationReport"))
             .to("mock:failure");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -176,6 +176,8 @@ from("direct:start")
   </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

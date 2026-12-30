@@ -16,9 +16,11 @@ This version supports Java 11.
 
 Release is tagged with `2.8.0-M1` in the Git, to fetch it use:
 
+```
 git clone https://github.com/apache/camel-quarkus.git
 cd camel-quarkus
 git checkout 2.8.0-M1
+```
 
 ## Resolved issues
 

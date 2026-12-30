@@ -17,7 +17,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-pulsar:\[persistent|non-persistent\]://tenant/namespace/topic
+```
+pulsar:[persistent|non-persistent]://tenant/namespace/topic
+```
 
 ## Configuring Options
 
@@ -276,7 +278,9 @@ Enum values:
 
 The Pulsar endpoint is configured using URI syntax:
 
+```
 pulsar:persistence://tenant/namespace/topic
+```
 
 With the following _path_ and _query_ parameters:
 

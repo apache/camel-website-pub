@@ -214,12 +214,7 @@ Without either, the route fails to start with a `JAXBException` that names the `
 
 For a hand-written class without an `ObjectFactory` or `jaxb.index` file, set `contextPathIsClassName` to `true` and use the class name as `contextPath`. This works with one class only.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -227,6 +222,8 @@ from("direct:start")
         .contextPath("com.acme.model.Order").contextPathIsClassName(true).end())
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -237,6 +234,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -320,12 +319,7 @@ To write a large XML file without holding all the data in memory, write the file
 
 In the example below, the `findOrders` method of the `orderService` bean returns an `Iterator` of `Order` objects. The [Split](../eips/split-eip.md) EIP in streaming mode takes one order at a time from the iterator. The data can also come from a component that streams its result, such as the [SQL](../sql-component.md) component with `outputType=StreamList`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 JaxbDataFormat jaxb = new JaxbDataFormat("com.mycompany.model");
@@ -346,6 +340,8 @@ from("direct:export")
     .setBody(constant("</orders>\n"))
     .to("file:export?fileName=orders.xml&fileExist=Append");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -368,6 +364,8 @@ from("direct:export")
     <to uri="file:export?fileName=orders.xml&amp;fileExist=Append"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

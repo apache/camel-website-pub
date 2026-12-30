@@ -18,8 +18,10 @@ The Telemetry trait is disabled by default.
 
 Migration example:
 
+```
 Before: --trait telemetry.endpoint=http://jaeger:4317
 After:  -p quarkus.otel.exporter.otlp.traces.endpoint=http://jaeger:4317
+```
 
 > **Warning**
 > The Telemetry trait can’t be enabled at the same time as the Tracing trait.

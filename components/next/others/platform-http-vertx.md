@@ -99,17 +99,14 @@ The route runs with the asynchronous routing engine, and the worker thread is fr
 
 The worker thread waits until the route is complete, also while the route waits for an asynchronous step. So the size of the worker pool limits how many requests are routed at the same time, and further requests wait for a free worker thread. Choose this mode when you rely on that limit, for example to bound the number of concurrent calls to a backend, and the route does not call an asynchronous producer on the same Vert.x. The consumer worked this way from Camel 4.2 to 4.23.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/orders?synchronous=true")
     .to("bean:orderService");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -117,6 +114,8 @@ from("platform-http:/orders?synchronous=true")
   <to uri="bean:orderService"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -137,18 +136,15 @@ A route in the asynchronous mode that needs a bound on the requests in flight ca
 
 When large request / response payloads are expected, there is a `useStreaming` option, which can be enabled to improve performance. When `useStreaming` is `true`, it will take advantage of [stream caching](../../../manual/stream-caching.md). In conjunction with enabling disk spooling, you can avoid having to store the entire request body payload in memory.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("platform-http:/upload?httpMethodRestrict=POST&useStreaming=true")
     .log("Processing large request body...")
     .to("file:/uploads?fileName=uploaded.txt");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -157,6 +153,8 @@ from("platform-http:/upload?httpMethodRestrict=POST&useStreaming=true")
   <to uri="file:/uploads?fileName=uploaded.txt"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

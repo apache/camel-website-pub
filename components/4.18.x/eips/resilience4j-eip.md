@@ -18,10 +18,7 @@ The Resilience4j EIP supports two options which are listed below:
 
 Below is an example route showing a Resilience4j circuit breaker that protects against a downstream HTTP operation with fallback.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -32,6 +29,8 @@ from("direct:start")
     .end()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -61,10 +60,7 @@ You can fine-tune Resilience4j by the many [Resilience4j Configuration](resilien
 
 For example, to use a 2-second execution timeout, you can do as follows:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -77,6 +73,8 @@ from("direct:start")
     .end()
     .log("After Resilience ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>

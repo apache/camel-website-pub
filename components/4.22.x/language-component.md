@@ -12,11 +12,15 @@ You only have to include additional Camel components if the language of choice m
 
 ## URI format
 
-language://languageName\[:script\]\[?options\]
+```
+language://languageName[:script][?options]
+```
 
 You can refer to an external resource for the script using the same notation as supported by the other [Language](#)s in Camel
 
-language://languageName:resource:scheme:location\]\[?options\]
+```
+language://languageName:resource:scheme:location][?options]
+```
 
 ## Configuring Options
 
@@ -79,7 +83,9 @@ The Language component supports the following options which are listed below.
 
 The Language endpoint is configured using URI syntax:
 
+```
 language:languageName:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -181,17 +187,14 @@ The Language component supports the following message header(s), which is/are li
 
 For example, you can use the [Simple](languages/simple-language.md) language as [Message Translator](eips/message-translator.md) EIP:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:hello")
     .to("language:simple:Hello ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -199,6 +202,8 @@ from("direct:hello")
   <to uri="language:simple:Hello ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -211,17 +216,14 @@ from("direct:hello")
 
 In case you want to convert the message body type, you can do this as well. However, it is better to use [Convert Body To](eips/convertBodyTo-eip.md):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:toString")
     .to("language:simple:${bodyAs(String.class)}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -229,6 +231,8 @@ from("direct:toString")
   <to uri="language:simple:${bodyAs(String.class)}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -241,17 +245,14 @@ from("direct:toString")
 
 You can also use the [Groovy](languages/groovy-language.md) language, such as this example where the input message will be multiplied with 2:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:double")
     .to("language:groovy:${body} * 2}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -259,6 +260,8 @@ from("direct:double")
   <to uri="language:groovy:${body} * 2}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -284,18 +287,15 @@ A script from the header is used for that message only: it is never cached as th
 
 You can specify a resource uri for a script to load in either the endpoint uri, or in the `Exchange.LANGUAGE_SCRIPT` header. The uri must start with one of the following schemes: `file:`, `classpath:`, or `http:`
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("language:simple:resource:classpath:org/apache/camel/component/language/mysimplescript.txt")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -304,6 +304,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -318,18 +320,15 @@ from("direct:start")
 
 By default, the script is loaded once and cached. However, you can disable the `contentCache` option and have the script loaded on each evaluation. For example, if the file `myscript.txt` is changed on disk, then the updated script is used:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("language:simple:myscript.txt?contentCache=false")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -338,6 +337,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -354,18 +355,15 @@ from("direct:start")
 
 You can also refer to the script as a resource similar to how all the other [Language](#)s in Camel functions, by prefixing with `resource:` as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("language:constant:resource:classpath:org/apache/camel/component/language/hello.txt")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -374,6 +372,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

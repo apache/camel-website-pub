@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws-bedrock-agent-runtime://label\[?options\]
+```
+aws-bedrock-agent-runtime://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -127,15 +129,14 @@ The in-message body is the input text sent to the agent. A `Map` or a Jackson `J
 
 The agent APIs are session based. Set `sessionId` on the endpoint, or the `CamelAwsBedrockAgentRuntimeSessionId` header, to continue an existing conversation; when neither is supplied a random session id is generated for the invocation. The session id used is always echoed back on the `CamelAwsBedrockAgentRuntimeSessionId` header of the out-message so a route can reuse it on the next call.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:agent")
     .to("aws-bedrock-agent-runtime://label?operation=invokeAgent&agentId=RAWAGENTID&agentAliasId=RAWALIASID");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -236,7 +237,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Bedrock Agent Runtime endpoint is configured using URI syntax:
 
+```
 aws-bedrock-agent-runtime:label
+```
 
 With the following _path_ and _query_ parameters:
 

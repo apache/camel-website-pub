@@ -19,14 +19,13 @@ The settings are configurable, so you can change the timeout, and whether in cas
 
 The timeout is in seconds. To set it to 30 seconds:
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 ```java
 context.getShutdownStrategy().setTimeout(30);
 ```
+
+**Application Properties**
 
 With Camel Main and Spring Boot, in `application.properties`:
 
@@ -58,14 +57,13 @@ The forced shutdown stops the consumers, but it does not stop a step that is run
 
 If you do not want to see these logs, you can suppress this by setting the option `suppressLoggingOnTimeout` to true.
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 ```java
 context.getShutdownStrategy().setSuppressLoggingOnTimeout(true);
 ```
+
+**Application Properties**
 
 Or in `application.properties`:
 
@@ -94,14 +92,13 @@ The `dev` profile (the default with the Camel CLI) turns the listing at the time
 
 If you do not want to see these logs, you can turn this off by setting the option `shutdownLogInflightExchangesOnTimeout` to false.
 
--   Java
-    
--   Application Properties
-    
+**Java**
 
 ```java
 context.getShutdownStrategy().setLogInflightExchangesOnTimeout(false);
 ```
+
+**Application Properties**
 
 Or in `application.properties`:
 

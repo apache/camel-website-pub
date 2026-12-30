@@ -21,9 +21,11 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-ftp://\[username@\]hostname\[:port\]/directoryname\[?options\]
-sftp://\[username@\]hostname\[:port\]/directoryname\[?options\]
-ftps://\[username@\]hostname\[:port\]/directoryname\[?options\]
+```
+ftp://[username@]hostname[:port]/directoryname[?options]
+sftp://[username@]hostname[:port]/directoryname[?options]
+ftps://[username@]hostname[:port]/directoryname[?options]
+```
 
 Where `directoryname` represents the underlying directory. The directory name is a path relative to the directory the user logs in to, usually its home directory. Absolute path is **not** supported. The relative path can contain nested folders, such as /inbox/us.
 
@@ -72,16 +74,13 @@ You can configure additional options on the `ftpClient` and `ftpClientConfig` fr
 
 For example, to set the `setDataTimeout` on the `FTPClient` to 30 seconds you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ftp://foo@myserver?password=secret&ftpClient.dataTimeout=30000").to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -89,6 +88,8 @@ from("ftp://foo@myserver?password=secret&ftpClient.dataTimeout=30000").to("bean:
   <to uri="bean:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -104,16 +105,13 @@ from("ftp://foo@myserver?password=secret&ftpClient.dataTimeout=30000").to("bean:
 
 You can mix and match and use both prefixes, for example, to configure date format or timezones.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ftp://foo@myserver?password=secret&ftpClient.dataTimeout=30000&ftpClientConfig.serverLanguageCode=fr").to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -121,6 +119,8 @@ from("ftp://foo@myserver?password=secret&ftpClient.dataTimeout=30000&ftpClientCo
   <to uri="bean:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -152,16 +152,13 @@ For example:
 
 And then let Camel look up this bean when you use the # notation in the url.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ftp://foo@myserver?password=secret&ftpClientConfig=#myConfig").to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -169,6 +166,8 @@ from("ftp://foo@myserver?password=secret&ftpClientConfig=#myConfig").to("bean:fo
   <to uri="bean:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -205,17 +204,14 @@ The first is `idempotent=true` with an `idempotentRepository` that all the nodes
 -   `idempotentRepository` and `idempotentKey` have no effect without `idempotent=true`: the consumer logs a WARN then.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&idempotent=true&idempotentRepository=#myRepo")
     .to("bean:processInbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -223,6 +219,8 @@ from("sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&idempotent=true&id
   <to uri="bean:processInbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -358,12 +356,7 @@ With `throwExceptionOnConnectFailed=true`, the failure fails the poll, with a `G
 
 In this example, after three failed polls in a row the consumer skips the next 20 polls, and `onException` logs each failure:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(GenericFileOperationFailedException.class)
@@ -374,6 +367,8 @@ from("sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&throwExceptionOnCo
         + "&bridgeErrorHandler=true&backoffErrorThreshold=3&backoffMultiplier=20")
     .to("bean:processInbox");
 ```
+
+**XML**
 
 ```xml
 <onException>
@@ -389,6 +384,8 @@ from("sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&throwExceptionOnCo
   <to uri="bean:processInbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - onException:
@@ -433,16 +430,13 @@ Camel will store to a local file with the same name as the remote file, though w
 
 So if you want to download files from a remote FTP server and store it as files, then you need to route to a file endpoint such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ftp://someone@someserver.com?password=secret&localWorkDirectory=/tmp").to("file://inbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -450,6 +444,8 @@ from("ftp://someone@someserver.com?password=secret&localWorkDirectory=/tmp").to(
   <to uri="file://inbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -483,21 +479,21 @@ Note that stepwise changing of directory will in most cases only work when the u
 
 The difference between the two of them is best illustrated with an example. Suppose we have the following directory structure on the remote FTP server, we need to traverse and download files:
 
+```
 /
 /one
 /one/two
 /one/two/sub-a
 /one/two/sub-b
+```
 
 And that we have a file in each of `sub-a` (`a.txt`) and `sub-b` (`b.txt`) folder.
 
--   Default (Stepwise enabled)
-    
--   Stepwise Disabled
-    
+**Default (Stepwise enabled)**
 
 Using `stepwise=true` (default mode)
 
+```
 TYPE A
 200 Type set to A
 PWD
@@ -571,11 +567,15 @@ RETR b.txt
 QUIT
 221 Goodbye
 disconnected.
+```
 
 As you can see when stepwise is enabled, it will traverse the directory structure using CD xxx. The current directory is asked for only when the connection does not know it, usually once per connection, and after a download the connection stays in the directory of the file: the next file in the same directory is downloaded without changing directory, and the connection changes back only before an operation that needs the starting directory.
 
+**Stepwise Disabled**
+
 Using `stepwise=false`
 
+```
 230 Logged on
 TYPE A
 200 Type set to A
@@ -614,6 +614,7 @@ RETR one/two/sub-b/b.txt
 QUIT
 221 Goodbye
 disconnected.
+```
 
 As you can see when not using stepwise, there is no CD operation invoked at all.
 
@@ -632,17 +633,14 @@ In the sample, we have built our own filter that only accepts files starting wit
 
 And then we can configure our route using the **filter** attribute to reference our filter (using `#` notation) that we have defined in the spring XML file:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ftp://someuser@someftpserver.com?password=secret&filter=#myFilter")
     .to("bean:processInbox");
 ```
+
+**XML**
 
 ```xml
    <!-- define our sorter as a plain spring bean -->
@@ -653,6 +651,8 @@ from("ftp://someuser@someftpserver.com?password=secret&filter=#myFilter")
     <to uri="bean:processInbox"/>
   </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -681,16 +681,13 @@ The file paths are matched with the following rules:
 
 The sample below demonstrates how to use it:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ftp://admin@localhost:2222/public/camel?antInclude=**/*.txt").to("...");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -698,6 +695,8 @@ from("ftp://admin@localhost:2222/public/camel?antInclude=**/*.txt").to("...");
   <to uri="..."/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -714,17 +713,14 @@ from("ftp://admin@localhost:2222/public/camel?antInclude=**/*.txt").to("...");
 
 To use an HTTP proxy to connect to your remote host, you can configure your route in the following way:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("sftp://localhost:9999/root?username=admin&password=admin&proxy=#proxy")
     .to("bean:processFile");
 ```
+
+**XML**
 
 ```xml
 <!-- define our sorter as a plain spring bean -->
@@ -738,6 +734,8 @@ from("sftp://localhost:9999/root?username=admin&password=admin&proxy=#proxy")
   <to uri="bean:processFile"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -758,17 +756,14 @@ You can also assign a username and password to the proxy, if necessary. Please c
 
 If you want to explicitly specify the list of authentication methods that should be used by `sftp` component, use `preferredAuthentications` option. If, for example, you would like Camel to attempt to authenticate with a private/public SSH key and fallback to user/password authentication in the case when no public key is available, use the following route configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("sftp://localhost:9999/root?username=admin&password=admin&preferredAuthentications=publickey,password")
     .to("bean:processFile");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -776,6 +771,8 @@ from("sftp://localhost:9999/root?username=admin&password=admin&preferredAuthenti
   <to uri="bean:processFile"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -796,17 +793,14 @@ When you want to download a single file and knows the file name, you can use `fi
 
 For example, to have a Camel route that picks up a single file, and delete it after use you can do
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ftp://admin@localhost:21/nolist/?password=admin&stepwise=false&useList=false&ignoreFileNotFoundOrPermissionError=true&fileName=report.txt&delete=true")
   .to("activemq:queue:report");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -814,6 +808,8 @@ from("ftp://admin@localhost:21/nolist/?password=admin&stepwise=false&useList=fal
   <to uri="activemq:queue:report"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -853,17 +849,14 @@ The [FTP](../4.22.x/ftp-component.md) component has many options. So make sure y
 
 In the sample below, we set up Camel to download all the reports from the FTP server once every hour (60 min) as BINARY content and store it as files on the local file system.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ftp://scott@localhost/public/reports?password=tiger&binary=true&delay=60000")
     .to("file://target/test-reports");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -871,6 +864,8 @@ from("ftp://scott@localhost/public/reports?password=tiger&binary=true&delay=6000
   <to uri="file://target/test-reports"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -887,17 +882,14 @@ from("ftp://scott@localhost/public/reports?password=tiger&binary=true&delay=6000
 
 ### Consuming a remote FTPS server (implicit SSL) and client authentication
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ftps://admin@localhost:2222/public/camel?password=admin&securityProtocol=SSL&implicit=true&ftpClient.keyStore.file=./src/test/resources/server.jks&ftpClient.keyStore.password=password&ftpClient.keyStore.keyPassword=password")
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -905,6 +897,8 @@ from("ftps://admin@localhost:2222/public/camel?password=admin&securityProtocol=S
   <to uri="bean:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -924,17 +918,14 @@ from("ftps://admin@localhost:2222/public/camel?password=admin&securityProtocol=S
 
 ### Consuming a remote FTPS server (explicit TLS) and a custom trust store configuration
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("ftps://admin@localhost:2222/public/camel?password=admin&ftpClient.trustStore.file=./src/test/resources/server.jks&ftpClient.trustStore.password=password")
     .to("bean:foo");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -942,6 +933,8 @@ from("ftps://admin@localhost:2222/public/camel?password=admin&ftpClient.trustSto
   <to uri="bean:foo"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -958,11 +951,13 @@ from("ftps://admin@localhost:2222/public/camel?password=admin&ftpClient.trustSto
 
 ### Examples
 
+```
 ftp://someone@someftpserver.com/public/upload/images/holiday2008?password=secret&binary=true
 
 ftp://someoneelse@someotherftpserver.co.uk:12049/reports/2008/password=secret&binary=false
 
 ftp://publicftpserver.com/download
+```
 
 ## More information
 
@@ -980,7 +975,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The FTP endpoint is configured using URI syntax:
 
+```
 ftp:host:port/directoryName
+```
 
 With the following _path_ and _query_ parameters:
 

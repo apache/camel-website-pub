@@ -7,17 +7,14 @@
 -   invokeTextModel: this operation will invoke a model from Bedrock. This is an example for both Titan Express and Titan Lite.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:invoke")
     .to("aws-bedrock://test?bedrockRuntimeClient=#amazonBedrockRuntimeClient&operation=invokeTextModel&modelId=amazon.titan-text-express-v1");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -25,6 +22,8 @@ from("direct:invoke")
   <to uri="aws-bedrock://test?bedrockRuntimeClient=#amazonBedrockRuntimeClient&amp;operation=invokeTextModel&amp;modelId=amazon.titan-text-express-v1"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -114,18 +113,15 @@ where template is a ProducerTemplate.
 -   invokeEmbeddingsModel: this operation will invoke an Embeddings model from Bedrock. This is an example for Titan Embeddings G1.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:send_titan_embeddings")
     .to("aws-bedrock:label?useDefaultCredentialsProvider=true&region=us-east-1&operation=invokeEmbeddingsModel&modelId=amazon.titan-embed-text-v1")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -134,6 +130,8 @@ from("direct:send_titan_embeddings")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -173,18 +171,15 @@ where template is a ProducerTemplate.
 -   invokeTextModelStreaming (Complete Mode): this operation will invoke a model from Bedrock with streaming, accumulating the complete response.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:stream_complete")
     .to("aws-bedrock://test?useDefaultCredentialsProvider=true&region=us-east-1&operation=invokeTextModelStreaming&modelId=amazon.titan-text-express-v1&streamOutputMode=complete")
     .to("log:response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -193,6 +188,8 @@ from("direct:stream_complete")
   <to uri="log:response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -246,12 +243,7 @@ _Java-only: uses `ProducerTemplate` test API with complex JSON construction_
 -   invokeTextModelStreaming (Chunks Mode): this operation will invoke a model from Bedrock with streaming, emitting individual chunks.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:stream_chunks")
@@ -259,6 +251,8 @@ from("direct:stream_chunks")
     .split(body())
         .to("websocket:chat-output");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -270,6 +264,8 @@ from("direct:stream_chunks")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -335,18 +331,15 @@ _Java-only: uses `ProducerTemplate` test API with complex JSON construction_
 -   converse: this operation uses the unified Converse API for model-agnostic conversations.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:converse")
     .to("aws-bedrock://test?useDefaultCredentialsProvider=true&region=us-east-1&operation=converse&modelId=anthropic.claude-3-sonnet-20240229-v1:0")
     .to("log:response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -355,6 +348,8 @@ from("direct:converse")
   <to uri="log:response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -421,18 +416,15 @@ _Java-only: uses `ProducerTemplate` test API with AWS SDK objects_
 -   converseStream (Complete Mode): this operation uses the Converse API with streaming, accumulating the complete response.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:converse_stream")
     .to("aws-bedrock://test?useDefaultCredentialsProvider=true&region=us-east-1&operation=converseStream&modelId=anthropic.claude-3-sonnet-20240229-v1:0")
     .to("log:response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -441,6 +433,8 @@ from("direct:converse_stream")
   <to uri="log:response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -495,12 +489,7 @@ _Java-only: uses `ProducerTemplate` test API with AWS SDK objects_
 -   converseStream (Chunks Mode): this operation uses the Converse API with streaming, emitting individual chunks.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:converse_stream_chunks")
@@ -508,6 +497,8 @@ from("direct:converse_stream_chunks")
     .split(body())
         .to("websocket:chat-output");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -519,6 +510,8 @@ from("direct:converse_stream_chunks")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -570,18 +563,15 @@ _Java-only: uses `ProducerTemplate` test API with AWS SDK objects_
 -   Multi-turn Conversation with Converse API: demonstrates maintaining conversation history.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:conversation")
     .to("aws-bedrock://test?useDefaultCredentialsProvider=true&region=us-east-1&operation=converse&modelId=anthropic.claude-3-sonnet-20240229-v1:0")
     .to("log:response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -590,6 +580,8 @@ from("direct:conversation")
   <to uri="log:response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -654,18 +646,15 @@ _Java-only: uses `ProducerTemplate` test API with multi-turn conversation histor
 -   Converse with Guardrails (Endpoint Configuration): Apply guardrails configured at the endpoint level.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:converse_with_guardrails")
     .to("aws-bedrock://test?useDefaultCredentialsProvider=true&region=us-east-1&operation=converse&modelId=anthropic.claude-3-sonnet-20240229-v1:0&guardrailIdentifier=abc123xyz&guardrailVersion=DRAFT&guardrailTrace=true")
     .to("log:response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -674,6 +663,8 @@ from("direct:converse_with_guardrails")
   <to uri="log:response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -735,18 +726,15 @@ _Java-only: uses `ProducerTemplate` test API with AWS SDK objects_
 -   Converse with Guardrails (Header Configuration): Apply guardrails configured per-message via headers.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:converse_dynamic_guardrails")
     .to("aws-bedrock://test?useDefaultCredentialsProvider=true&region=us-east-1&operation=converse&modelId=anthropic.claude-3-sonnet-20240229-v1:0")
     .to("log:response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -755,6 +743,8 @@ from("direct:converse_dynamic_guardrails")
   <to uri="log:response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -805,18 +795,15 @@ _Java-only: uses `ProducerTemplate` test API with AWS SDK `GuardrailConfiguratio
 -   Converse Stream with Guardrails: Apply guardrails to streaming conversations.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:stream_with_guardrails")
     .to("aws-bedrock://test?useDefaultCredentialsProvider=true&region=us-east-1&operation=converseStream&modelId=anthropic.claude-3-sonnet-20240229-v1:0&guardrailIdentifier=abc123xyz&guardrailVersion=DRAFT")
     .to("log:response");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -825,6 +812,8 @@ from("direct:stream_with_guardrails")
   <to uri="log:response"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -868,18 +857,15 @@ _Java-only: uses `ProducerTemplate` test API with AWS SDK objects_
 -   Apply Guardrail: Validate content against a guardrail without invoking a model.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:validate_content")
     .to("aws-bedrock://test?useDefaultCredentialsProvider=true&region=us-east-1&operation=applyGuardrail&guardrailIdentifier=abc123xyz&guardrailVersion=DRAFT")
     .to("log:validation_result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -888,6 +874,8 @@ from("direct:validate_content")
   <to uri="log:validation_result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -946,18 +934,15 @@ _Java-only: uses `ProducerTemplate` test API with AWS SDK `GuardrailContentBlock
 -   Apply Guardrail with POJO Request: Use the SDK request object directly for maximum control.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:validate_pojo")
     .to("aws-bedrock://test?useDefaultCredentialsProvider=true&region=us-east-1&operation=applyGuardrail&pojoRequest=true")
     .to("log:validation_result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -966,6 +951,8 @@ from("direct:validate_pojo")
   <to uri="log:validation_result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1017,12 +1004,7 @@ _Java-only: uses `ProducerTemplate` test API with AWS SDK `ApplyGuardrailRequest
 -   Content Moderation Pipeline: Combine guardrails with model invocation in a pipeline.
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:moderated_conversation")
@@ -1037,6 +1019,8 @@ from("direct:moderated_conversation")
     .end()
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1056,6 +1040,8 @@ from("direct:moderated_conversation")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -86,11 +86,13 @@ The agent persona is one of `integration-architect`, `implementation-engineer`, 
 
 A task depends on another when it consumes its data (a lookup result used for enrichment), when it is invoked by it (a route consuming from a queue the first route feeds), or when the plan declares it explicitly. Independent flows, such as a REST endpoint and a scheduled synchronization, share a wave.
 
+```
 Wave 1: Task 1 (runtime configuration and dependencies)
 Wave 2: Task 2 (order intake route)
 Wave 3: Task 3 (credit lookup route), Task 7 (invalid-order publisher)
 Wave 4: Task 4 (routing decision)
 Wave 5: Task 5 (warehouse publisher), Task 6 (pending-order publisher)
+```
 
 ## Two-stage review specification
 

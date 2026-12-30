@@ -22,7 +22,9 @@ Where `${camel-version`} must be replaced by the actual version of Camel.
 
 ## URI format
 
-exec://executable\[?options\]
+```
+exec://executable[?options]
+```
 
 Where `executable` is the name, or file path, of the system command that will be executed. If executable name is used (e.g. `exec:java`), the executable must in the system path.
 
@@ -90,7 +92,9 @@ The Exec component supports the following options which are listed below.
 
 The Exec endpoint is configured using URI syntax:
 
+```
 exec:executable
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -164,16 +168,15 @@ The Exec component supports the following message header(s), which is/are listed
 
 Since Camel 4.20, the exec in-headers that override URI options (`CamelExecCommand*`, `CamelExecExitValues`, and `CamelExecUseStderrOnEmptyStdout`) are disabled by default. This prevents untrusted message sources from redirecting command execution. To use dynamic executable, arguments, working directory, or other command settings from headers, enable the opt-in flag on the endpoint or component:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:run")
     .setHeader("CamelExecCommandArgs", constant("ARGS-WORK"))
     .to("exec:echo?allowControlHeaders=true");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -213,12 +216,7 @@ If an _out file_ is specified (in the endpoint via `outFile` or the message head
 
 The example below executes `wc` (word count, Linux) to count the words in file `/usr/share/dict/words`. The word count (_output_) is written to the standard output stream of `wc`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // The body is an ExecResult instance, which can be auto-converted to String (stdout output)
@@ -226,6 +224,8 @@ from("direct:exec")
     .to("exec:wc?args=--words /usr/share/dict/words")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <!-- The body is an ExecResult instance, which can be auto-converted to String (stdout output) -->
@@ -235,6 +235,8 @@ from("direct:exec")
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 # The body is an ExecResult instance, which can be auto-converted to String (stdout output)
@@ -254,17 +256,14 @@ from("direct:exec")
 
 The example below executes `java` with two arguments: `-server` and `-version`, if `java` is in the system path.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:exec")
     .to("exec:java?args=-server -version");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -272,6 +271,8 @@ from("direct:exec")
   <to uri="exec:java?args=-server -version"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -286,17 +287,14 @@ from("direct:exec")
 
 The example below executes `java` in `c:\temp` with three arguments: `-server`, `-version` and the system property `user.name`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:exec")
     .to("exec:c:/program files/jdk/bin/java?args=-server -version -Duser.name=Camel&workingDir=c:/temp");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -304,6 +302,8 @@ from("direct:exec")
   <to uri="exec:c:/program files/jdk/bin/java?args=-server -version -Duser.name=Camel&amp;workingDir=c:/temp"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -321,17 +321,14 @@ from("direct:exec")
 
 The following example executes [Apache Ant](http://ant.apache.org/) (Windows only) with the build file `CamelExecBuildFile.xml`, provided that `ant.bat` is in the system path, and that `CamelExecBuildFile.xml` is in the current directory.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:exec")
     .to("exec:ant.bat?args=-f CamelExecBuildFile.xml");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -339,6 +336,8 @@ from("direct:exec")
   <to uri="exec:ant.bat?args=-f CamelExecBuildFile.xml"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -353,12 +352,7 @@ from("direct:exec")
 
 In the next example, the `ant.bat` command redirects its output to `CamelExecOutFile.txt` with `-l`. The file `CamelExecOutFile.txt` is used as the _out file_ with `outFile=CamelExecOutFile.txt`. The example assumes that `ant.bat` is in the system path, and that `CamelExecBuildFile.xml` is in the current directory.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // When outFile is specified, the body is the content of that file (as InputStream)
@@ -366,6 +360,8 @@ from("direct:exec")
     .to("exec:ant.bat?args=-f CamelExecBuildFile.xml -l CamelExecOutFile.txt&outFile=CamelExecOutFile.txt")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <!-- When outFile is specified, the body is the content of that file (as InputStream) -->
@@ -375,6 +371,8 @@ from("direct:exec")
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 # When outFile is specified, the body is the content of that file (as InputStream)
@@ -395,17 +393,14 @@ from("direct:exec")
 
 Commands such as `echo` and `dir` can be executed only with the command interpreter of the operating system. This example shows how to execute such a command - `echo` - in Windows.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:exec")
     .to("exec:cmd?args=/C echo echoString");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -413,6 +408,8 @@ from("direct:exec")
   <to uri="exec:cmd?args=/C echo echoString"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

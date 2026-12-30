@@ -24,7 +24,9 @@ where `${camel-version`} must be replaced by the actual version of Camel.
 
 ## URI Format
 
-openstack-nova://hosturl\[?options\]
+```
+openstack-nova://hosturl[?options]
+```
 
 ## Configuring Options
 
@@ -85,7 +87,9 @@ The OpenStack Nova component supports 2 options, which are listed below.
 
 The OpenStack Nova endpoint is configured using URI syntax:
 
+```
 openstack-nova:host
+```
 
 With the following _path_ and _query_ parameters:
 

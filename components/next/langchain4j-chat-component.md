@@ -22,7 +22,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-langchain4j-chat:chatId\[?options\]
+```
+langchain4j-chat:chatId[?options]
+```
 
 Where **chatId** can be any string to uniquely identify the endpoint
 
@@ -63,12 +65,7 @@ Endpoints with the same provider options share one model instance. The provider 
 
 The component sends the body of the message to the model as the user message, and the answer of the model, a `String`, replaces the body. To keep the data the route works on, such as a review that it logs or sends on, build the prompt in a variable and receive the answer in another variable, with `variableSend` and `variableReceive` of the `to`. The body stays as it was:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:review")
@@ -76,6 +73,8 @@ from("direct:review")
     .toV("langchain4j-chat:sentiment", "prompt", "sentiment")
     .log("Review ${body[id]} is ${variable.sentiment}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -87,6 +86,8 @@ from("direct:review")
   <log message="Review ${body[id]} is ${variable.sentiment}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -158,17 +159,14 @@ langchain4j:
 
 The `ChatModel` bean will be automatically configured and available in the Spring context. Use it in your Camel routes:
 
--   Java
-    
--   YAML
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-chat:test?chatModel=#chatLanguageModel");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -180,6 +178,8 @@ from("direct:chat")
             parameters:
               chatModel: "#chatLanguageModel"
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -241,15 +241,14 @@ context.getRegistry().bind("myChatModel", model);
 
 Use the model in the Camel LangChain4j Chat Producer:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:chat")
     .to("langchain4j-chat:test?chatModel=#myChatModel");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -523,7 +522,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The LangChain4j Chat endpoint is configured using URI syntax:
 
+```
 langchain4j-chat:chatId
+```
 
 With the following _path_ and _query_ parameters:
 

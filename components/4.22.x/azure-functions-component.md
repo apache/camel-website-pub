@@ -166,7 +166,9 @@ Enum values:
 
 The Azure Functions endpoint is configured using URI syntax:
 
+```
 azure-functions:functionApp/functionName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -372,17 +374,14 @@ See the documentation [here about Azure AD authentication](https://docs.microsof
 
 For invoking HTTP-triggered functions, you can use function keys or host keys:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:invoke")
     .to("azure-functions:myFunctionApp/myFunction?credentialType=FUNCTION_KEY&functionKey=your-function-key");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -390,6 +389,8 @@ from("direct:invoke")
   <to uri="azure-functions:myFunctionApp/myFunction?credentialType=FUNCTION_KEY&amp;functionKey=your-function-key"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -407,17 +408,14 @@ from("direct:invoke")
 
 Provide an implementation of `com.azure.core.credential.TokenCredential` into the Camel Registry:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:invoke")
     .to("azure-functions:myFunctionApp/myFunction?credentialType=TOKEN_CREDENTIAL&tokenCredential=#myCredential");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -425,6 +423,8 @@ from("direct:invoke")
   <to uri="azure-functions:myFunctionApp/myFunction?credentialType=TOKEN_CREDENTIAL&amp;tokenCredential=#myCredential"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -442,17 +442,14 @@ from("direct:invoke")
 
 For service principal authentication, provide the client credentials:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:manage")
     .to("azure-functions:myFunctionApp?operation=listFunctionApps&subscriptionId=your-subscription-id&resourceGroup=your-resource-group&clientId=your-client-id&clientSecret=your-client-secret&tenantId=your-tenant-id");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -460,6 +457,8 @@ from("direct:manage")
   <to uri="azure-functions:myFunctionApp?operation=listFunctionApps&amp;subscriptionId=your-subscription-id&amp;resourceGroup=your-resource-group&amp;clientId=your-client-id&amp;clientSecret=your-client-secret&amp;tenantId=your-tenant-id"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -531,12 +530,7 @@ The component supports the following operations:
 
 ### Invoke a Function
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:invoke")
@@ -544,6 +538,8 @@ from("direct:invoke")
     .to("azure-functions:myFunctionApp/HelloFunction?functionKey=your-key")
     .log("Response: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -555,6 +551,8 @@ from("direct:invoke")
   <log message="Response: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -573,18 +571,15 @@ from("direct:invoke")
 
 ### List Function Apps
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("azure-functions:myFunctionApp?operation=listFunctionApps&subscriptionId=xxx&resourceGroup=myResourceGroup")
     .log("Function Apps: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -593,6 +588,8 @@ from("direct:list")
   <log message="Function Apps: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -611,18 +608,15 @@ from("direct:list")
 
 ### Stop a Function App
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:stop")
     .to("azure-functions:myFunctionApp?operation=stopFunctionApp&subscriptionId=xxx&resourceGroup=myResourceGroup")
     .log("Function App stopped");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -631,6 +625,8 @@ from("direct:stop")
   <log message="Function App stopped"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -660,18 +656,15 @@ from("direct:updateConfig")
 
 ### Create a Function App
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:create")
     .to("azure-functions:newFunctionApp?operation=createFunctionApp&subscriptionId=xxx&resourceGroup=myResourceGroup&location=eastus&runtime=java&storageAccountConnectionString=RAW(DefaultEndpointsProtocol=https;...)")
     .log("Created function app: ${header.CamelAzureFunctionsResourceId}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -680,6 +673,8 @@ from("direct:create")
   <log message="Created function app: ${header.CamelAzureFunctionsResourceId}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

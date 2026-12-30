@@ -174,18 +174,15 @@ _Java-only: DSL protobuf() with class name and default instance_
 
 The following example shows how to use Protobuf to unmarshal:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .unmarshal().protobuf("org.apache.camel.dataformat.protobuf.generated.AddressBookProtos$Person")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -196,6 +193,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

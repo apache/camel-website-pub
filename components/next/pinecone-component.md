@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-pinecone:collection\[?options\]
+```
+pinecone:collection[?options]
+```
 
 Where **collection** is the name of the Pinecone collection, a static copy of an index, that CREATE\_COLLECTION creates and DELETE\_COLLECTION deletes. The other actions work on the index of the `indexName` option or the `CamelPineconeIndexName` header, and do not use it.
 
@@ -83,7 +85,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Pinecone endpoint is configured using URI syntax:
 
+```
 pinecone:collection
+```
 
 With the following _path_ and _query_ parameters:
 

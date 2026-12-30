@@ -22,18 +22,15 @@ The Remove Property eip has no exchange properties.
 
 We want to remove an exchange property with key "myProperty" from the exchange:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:b")
   .removeProperty("myProperty")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -42,6 +39,8 @@ from("seda:b")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -78,7 +78,9 @@ The Tika component supports 2 options, which are listed below.
 
 The Tika endpoint is configured using URI syntax:
 
+```
 tika:operation
+```
 
 With the following _path_ and _query_ parameters:
 

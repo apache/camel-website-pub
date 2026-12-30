@@ -570,14 +570,13 @@ This results in a schema that is approximately 25% smaller and significantly eas
 
 #### Example: log shorthand
 
--   Classic
-    
--   Canonical
-    
+**Classic**
 
 ```yaml
 - log: "${body}"
 ```
+
+**Canonical**
 
 ```yaml
 - log:
@@ -586,15 +585,14 @@ This results in a schema that is approximately 25% smaller and significantly eas
 
 #### Example: setBody with expression
 
--   Classic
-    
--   Canonical
-    
+**Classic**
 
 ```yaml
 - setBody:
     simple: "Hello Camel from ${routeId}"
 ```
+
+**Canonical**
 
 ```yaml
 - setBody:
@@ -605,16 +603,15 @@ This results in a schema that is approximately 25% smaller and significantly eas
 
 #### Example: setHeader with constant
 
--   Classic
-    
--   Canonical
-    
+**Classic**
 
 ```yaml
 - setHeader:
     name: Content-Type
     constant: "application/json"
 ```
+
+**Canonical**
 
 ```yaml
 - setHeader:
@@ -626,10 +623,7 @@ This results in a schema that is approximately 25% smaller and significantly eas
 
 #### Example: choice with when
 
--   Classic
-    
--   Canonical
-    
+**Classic**
 
 ```yaml
 - choice:
@@ -645,6 +639,8 @@ This results in a schema that is approximately 25% smaller and significantly eas
             name: myProp
             constant: "default"
 ```
+
+**Canonical**
 
 ```yaml
 - choice:
@@ -669,10 +665,7 @@ This results in a schema that is approximately 25% smaller and significantly eas
 
 #### Example: complete route
 
--   Classic
-    
--   Canonical
-    
+**Classic**
 
 ```yaml
 - route:
@@ -683,6 +676,8 @@ This results in a schema that is approximately 25% smaller and significantly eas
             simple: "Hello Camel from ${routeId}"
         - log: "${body}"
 ```
+
+**Canonical**
 
 ```yaml
 - route:
@@ -707,7 +702,9 @@ The classic schema is registered in the [JSON Schema Store](https://www.schemast
 
 To use the canonical schema instead, configure your IDE to point to the canonical schema URL:
 
+```
 https://raw.githubusercontent.com/apache/camel/main/dsl/camel-yaml-dsl/camel-yaml-dsl/src/generated/resources/schema/camelYamlDsl-canonical.json
+```
 
 Or reference the schema locally from the `camel-yaml-dsl` JAR at `/schema/camelYamlDsl-canonical.json`.
 
@@ -731,9 +728,11 @@ Camel logs a WARN message when YAML routes use compact (shorthand) notation inst
 
 The warning is logged once per resource file and looks like:
 
+```
 YAML DSL compact notation detected in: myroute.yaml.
 It is recommended to use canonical/normalized YAML DSL notation which is more tooling and AI friendly.
 Use Camel CLI to normalize: camel validate normalize <file>
+```
 
 To disable this warning, set the following property in `application.properties`:
 

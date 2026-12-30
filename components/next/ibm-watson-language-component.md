@@ -15,7 +15,9 @@ You must have a valid IBM Cloud account and have provisioned a Watson Natural La
 
 ## URI Format
 
-ibm-watson-language:label\[?options\]
+```
+ibm-watson-language:label[?options]
+```
 
 Where `label` is a logical name for the endpoint.
 
@@ -74,10 +76,7 @@ You can enable/disable various analysis features:
 
 Analyze sentiment of text:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:sentiment")
@@ -92,6 +91,8 @@ from("direct:sentiment")
         Double sentimentScore = exchange.getIn().getHeader("CamelIBMWatsonLanguageSentimentScore", Double.class);
     });
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -116,10 +117,7 @@ The full `AnalysisResults` object is returned in the body, containing all reques
 
 Analyze text to extract entities and keywords:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:analyze")
@@ -135,6 +133,8 @@ from("direct:analyze")
         );
     });
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -157,10 +157,7 @@ from("direct:analyze")
 
 Analyze text with multiple features enabled:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:comprehensive")
@@ -176,6 +173,8 @@ from("direct:comprehensive")
         }
     });
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -198,10 +197,7 @@ from("direct:comprehensive")
 
 Analyze content from a webpage:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:url")
@@ -213,6 +209,8 @@ from("direct:url")
         System.out.println("Page sentiment: " + results.getSentiment().getDocument().getLabel());
     });
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -235,10 +233,7 @@ from("direct:url")
 
 Use headers to dynamically enable/disable analysis features:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:dynamic")
@@ -248,6 +243,8 @@ from("direct:dynamic")
     .setHeader(WatsonLanguageConstants.ANALYZE_KEYWORDS, constant(false))
     .to("ibm-watson-language:default?apiKey=RAW(yourApiKey)&operation=analyzeText");
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -275,15 +272,14 @@ from("direct:dynamic")
 
 If your Watson service is in a specific region, specify the service URL:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:regional")
     .to("ibm-watson-language:default?apiKey=RAW(yourApiKey)&serviceUrl=https://api.us-south.natural-language-understanding.watson.cloud.ibm.com&operation=analyzeText");
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -324,7 +320,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The IBM Watson Language endpoint is configured using URI syntax:
 
+```
 ibm-watson-language:label
+```
 
 With the following _path_ and _query_ parameters:
 

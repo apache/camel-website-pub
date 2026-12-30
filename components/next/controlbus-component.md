@@ -25,7 +25,9 @@ In Camel, you can manage and monitor the application:
 
 The ControlBus component provides easy management of Camel applications based on the [Control Bus](#) EIP pattern. For example, by sending a message to an endpoint, you can control the lifecycle of routes, or gather performance statistics.
 
-controlbus:command\[?options\]
+```
+controlbus:command[?options]
+```
 
 Where `command` can be any string to identify which type of command to use.
 
@@ -220,7 +222,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Control Bus endpoint is configured using URI syntax:
 
+```
 controlbus:command:language
+```
 
 With the following _path_ and _query_ parameters:
 

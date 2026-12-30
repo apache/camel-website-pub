@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-asterisk:name\[?options\]
+```
+asterisk:name[?options]
+```
 
 ## Configuring Options
 
@@ -83,7 +85,9 @@ The Asterisk component supports 3 options, which are listed below.
 
 The Asterisk endpoint is configured using URI syntax:
 
+```
 asterisk:name
+```
 
 With the following _path_ and _query_ parameters:
 

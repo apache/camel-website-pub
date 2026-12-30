@@ -67,7 +67,9 @@ The Kubernetes Services component supports the following options which are liste
 
 The Kubernetes Services endpoint is configured using URI syntax:
 
+```
 kubernetes-services:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -188,18 +190,15 @@ Enum values:
 -   `listServices`: this operation lists the services on a kubernetes cluster
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:list")
     .to("kubernetes-services:///?kubernetesClient=#kubernetesClient&operation=listServices")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -208,6 +207,8 @@ from("direct:list")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -244,17 +245,14 @@ This operation returns a list of services from your cluster using a label select
 
 ### Kubernetes Services Consumer Example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("kubernetes-services://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
     .to("log:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -262,6 +260,8 @@ from("kubernetes-services://{{kubernetes-host}}?oauthToken={{kubernetes-token}}"
   <to uri="log:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

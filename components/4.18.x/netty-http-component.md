@@ -28,7 +28,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The URI scheme for a netty component is as follows
 
-netty-http:http://0.0.0.0:8080\[?options\]
+```
+netty-http:http://0.0.0.0:8080[?options]
+```
 
 > **Note**
 > **Query parameters vs. endpoint options**
@@ -261,7 +263,9 @@ Enum values:
 
 The Netty HTTP endpoint is configured using URI syntax:
 
+```
 netty-http:protocol://host:port/path
+```
 
 With the following _path_ and _query_ parameters:
 

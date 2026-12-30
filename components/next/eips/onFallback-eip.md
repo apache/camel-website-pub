@@ -6,12 +6,7 @@ The On Fallback EIP is the second half of the [Circuit Breaker](circuitBreaker-e
 
 The route asks a supplier for a price. When that fails, it answers with a default price:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:price")
@@ -22,6 +17,8 @@ from("direct:price")
     .end()
     .log("Price: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -37,6 +34,8 @@ from("direct:price")
   <log message="Price: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -72,12 +71,7 @@ A fallback should be something that cannot fail, such as a default or the last k
 
 To try another service first, put a second circuit breaker in the fallback. The backup service then has its own timeout and its own state, and there is still a value when both are down:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:price")
@@ -92,6 +86,8 @@ from("direct:price")
     .end()
     .log("Price: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -112,6 +108,8 @@ from("direct:price")
   <log message="Price: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

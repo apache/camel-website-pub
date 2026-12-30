@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-servlet://relative\_path\[?options\]
+```
+servlet://relative_path[?options]
+```
 
 ## Configuring Options
 
@@ -94,7 +96,9 @@ The Servlet component supports 11 options, which are listed below.
 
 The Servlet endpoint is configured using URI syntax:
 
+```
 servlet:contextPath
+```
 
 With the following _path_ and _query_ parameters:
 

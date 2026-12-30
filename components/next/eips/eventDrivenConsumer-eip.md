@@ -15,17 +15,14 @@ The Event Driven Consumer is implemented by consumers implementing the [Processo
 
 The following demonstrates a [Bean](bean-eip.md) being invoked when an event occurs from a [JMS](../jms-component.md) queue.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:foo")
     .bean(MyBean.class);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -33,6 +30,8 @@ from("jms:queue:foo")
     <bean beanType="com.foo.MyBean"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

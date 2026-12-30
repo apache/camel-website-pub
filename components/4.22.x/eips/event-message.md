@@ -30,17 +30,14 @@ foo:bar?exchangePattern=InOnly
 
 In the example below the message will be forced as an event message as the consumer is in `InOnly` mode.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mq:someQueue?exchangePattern=InOnly")
   .to("activemq:queue:one-way");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -48,6 +45,8 @@ from("mq:someQueue?exchangePattern=InOnly")
     <to uri="activemq:queue:one-way"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -72,18 +71,15 @@ Whether a component acts on the pattern depends on the component. Components tha
 
 You can specify the [Exchange Pattern](../../../manual/exchange-pattern.md) using `setExchangePattern` in the DSL.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mq:someQueue")
   .setExchangePattern(ExchangePattern.InOnly)
   .to("activemq:queue:one-way");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -92,6 +88,8 @@ from("mq:someQueue")
     <to uri="activemq:queue:one-way"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -108,12 +106,7 @@ When using `setExchangePattern` then the [Exchange Pattern](../../../manual/exch
 
 This means you can change the pattern back again at a later point:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mq:someQueue")
@@ -123,6 +116,8 @@ from("mq:someQueue")
   .to("activemq:queue:in-and-out")
   .log("InOut MEP received ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -134,6 +129,8 @@ from("mq:someQueue")
     <log message="InOut MEP received ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

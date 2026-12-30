@@ -36,18 +36,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 The route below will read the file contents and validate the message body against a regular expression.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
   .validate(bodyAs(String.class).regex("^\\w{10}\\,\\d{2}\\,\\w{24}$"))
   .to("bean:myServiceBean.processLine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -58,6 +55,8 @@ from("file:inbox")
   <to uri="bean:myServiceBean?method=processLine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -76,12 +75,7 @@ from("file:inbox")
 
 Validate EIP is not limited to the message body. You can also validate the message header.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file:inbox")
@@ -97,6 +91,8 @@ from("file:inbox")
   .to("bean:myServiceBean.processLine");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="file:inbox"/>
@@ -106,6 +102,8 @@ from("file:inbox")
   <to uri="bean:myServiceBean?method=processLine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

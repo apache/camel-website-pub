@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-telegram:type\[?options\]
+```
+telegram:type[?options]
+```
 
 ## Usage
 
@@ -34,17 +36,14 @@ The Telegram component supports both consumer and producer endpoints. It can als
 
 The following is a basic example of how to send a message to a Telegram chat through the Telegram Bot API.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHere");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -52,6 +51,8 @@ from("direct:start")
   <to uri="telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHere"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -109,17 +110,14 @@ An answer of Telegram with `"ok": false` fails the exchange with the error code 
 
 The following is a basic example of how to receive all messages that telegram users are sending to the configured Bot.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHere")
     .bean(ProcessorBean.class);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -127,6 +125,8 @@ from("telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHer
   <bean ref="myBean"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -200,18 +200,15 @@ The reactive chatbot mode is a simple way of using the Camel component to build 
 
 The following is a basic configuration of the chatbot:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHere")
     .bean(ChatBotLogic.class)
     .to("telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHere");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -220,6 +217,8 @@ from("telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHer
   <to uri="telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHere"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -262,17 +261,14 @@ If you want to push messages to a specific Telegram chat when an event occurs, y
 
 First, add the bot to the chat where you want to push messages, then run a route like the following one.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHere")
     .to("log:INFO?showHeaders=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -280,6 +276,8 @@ from("telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHer
   <to uri="log:INFO?showHeaders=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -298,18 +296,15 @@ Any message received by the bot will be dumped to your log together with informa
 
 Once you get the chat ID, you can use the following sample route to push a message to it.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer:tick")
     .setBody().constant("Hello")
     .to("telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHere&chatId=123456");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -320,6 +315,8 @@ from("timer:tick")
     <to uri="telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHere&amp;chatId=123456"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -415,17 +412,14 @@ Once done, you need to prepend the webhook URI to the telegram URI you want to u
 
 In the route below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("webhook:telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHere")
     .to("log:info");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -433,6 +427,8 @@ from("webhook:telegram:bots?authorizationToken=123456789:insertYourAuthorization
     <to uri="log:info"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -465,7 +461,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Telegram endpoint is configured using URI syntax:
 
+```
 telegram:type
+```
 
 With the following _path_ and _query_ parameters:
 

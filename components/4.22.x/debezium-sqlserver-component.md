@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-sqlserver:name\[?options\]
+```
+debezium-sqlserver:name[?options]
+```
 
 ## Configuring Options
 
@@ -189,7 +191,9 @@ The Debezium SQL Server Connector component supports the following options which
 
 The Debezium SQL Server Connector endpoint is configured using URI syntax:
 
+```
 debezium-sqlserver:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -362,12 +366,7 @@ See below for more details.
 
 Here is a very simple route that you can use in order to listen to Debezium events from SQL Server connector.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("debezium-sqlserver:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat&databaseHostname=localhost&databaseUser=debezium&databasePassword=dbz&databaseServerName=my-app-connector&databaseHistoryFileFilename=/usr/history-file-1.dat")
@@ -379,6 +378,8 @@ from("debezium-sqlserver:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat
     .log("    with the key ${headers.CamelDebeziumKey}")
     .log("    the previous value is ${headers.CamelDebeziumBefore}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -392,6 +393,8 @@ from("debezium-sqlserver:dbz-test-1?offsetStorageFileName=/usr/offset-file-1.dat
   <log message="    the previous value is ${headers.CamelDebeziumBefore}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

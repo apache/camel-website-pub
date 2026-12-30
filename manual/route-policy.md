@@ -102,12 +102,7 @@ The throttling exception route policy has the following options:
 
 For example, to stop consuming from a JMS queue when 5 exchanges fail with a `java.net.ConnectException` within a minute, and to try again after 10 seconds:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 ThrottlingExceptionRoutePolicy policy = new ThrottlingExceptionRoutePolicy();
@@ -120,6 +115,8 @@ from("jms:queue:orders")
     .routePolicy(policy)
     .to("http://orders-service/orders");
 ```
+
+**XML**
 
 ```xml
 <bean name="ordersPolicy" type="org.apache.camel.throttling.ThrottlingExceptionRoutePolicy">
@@ -136,6 +133,8 @@ from("jms:queue:orders")
     <to uri="http://orders-service/orders"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - beans:
@@ -179,12 +178,7 @@ Camel provides two such policies:
 
 On the route(s) that should use one or more route policies, you configure this as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 You configure the route policy as follows from Java DSL, using the `routePolicy` method:
 
@@ -196,6 +190,8 @@ from("seda:foo")
     .to("mock:result");
 ```
 
+**XML**
+
 In XML you configure using the `routePolicyRef` attribute on `<route>` as shown:
 
 ```xml
@@ -206,6 +202,8 @@ In XML you configure using the `routePolicyRef` attribute on `<route>` as shown:
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 In YAML you configure using the `routePolicyRef` attribute on `route` node as shown:
 
@@ -221,18 +219,15 @@ In YAML you configure using the `routePolicyRef` attribute on `route` node as sh
 
 You can configure one or more route policies (separated by comma), such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:foo")
     .routePolicy(myPolicy, myOtherPolicy)
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <bean name="myPolicy" type="com.mycompany.MyRoutePolicy"/>
@@ -243,6 +238,8 @@ from("seda:foo")
     <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -280,21 +277,14 @@ The route definition also has the properties of the route (`getRouteProperties()
 
 There is API on `CamelContext` to add a factory, as shown below
 
--   Java
-    
--   Spring Boot
-    
--   Quarkus
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 CamelContext context = ...
 context.addRoutePolicyFactory(new MyRoutePolicyFactory());
 ```
+
+**Spring Boot**
 
 You can also mark your class with Spring Boot `@Component` for automatic dependency injection
 
@@ -305,6 +295,8 @@ public class MyRoutePolicyFactory implements RoutePolicyFactory {
 }
 ```
 
+**Quarkus**
+
 You can also mark your class with Quarkus `@ApplicationScoped` for automatic dependency injection
 
 ```java
@@ -314,9 +306,13 @@ public class MyRoutePolicyFactory implements RoutePolicyFactory {
 }
 ```
 
+**XML**
+
 ```xml
 <bean name="myRoutePolicyFactory" type="com.foo.MyRoutePolicyFactory"/>
 ```
+
+**YAML**
 
 ```yaml
 - beans:

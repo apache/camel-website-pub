@@ -54,18 +54,15 @@ You can use a [Transform](#) which uses an [Expression](../../../manual/expressi
 
 In the example below, we prepend Hello to the message body using the [Simple](../../4.22.x/languages/simple-language.md) language:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:cheese")
     .transform(simple("Hello ${body}"))
     .to("log:hello");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -76,6 +73,8 @@ from("direct:cheese")
     <to uri="log:hello"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -14,7 +14,9 @@ So you can use, for example, an expected set of message bodies as files. This wi
 
 ## URI format
 
+```
 dataset-test:expectedMessagesEndpointUri
+```
 
 Where **expectedMessagesEndpointUri** refers to some other Component URI that the expected message bodies are pulled from before starting the test.
 
@@ -79,7 +81,9 @@ The DataSet Test component supports the following options which are listed below
 
 The DataSet Test endpoint is configured using URI syntax:
 
+```
 dataset-test:name
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -117,17 +121,14 @@ With the following _path_ and _query_ parameters:
 
 For example, you could write a test case as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:someEndpoint")
     .to("dataset-test:file://data/expectedOutput?noop=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -135,6 +136,8 @@ from("seda:someEndpoint")
   <to uri="dataset-test:file://data/expectedOutput?noop=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

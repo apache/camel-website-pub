@@ -149,7 +149,9 @@ The CsvRecord annotation is used to identify the root class of the model. It rep
 
 The separator used to segregate the fields in the CSV record is `,` :
 
+```
 10, J, Pauline, M, XD12345678, Fortis Dynamic 15/15, 2500, USD, 08-01-2009
+```
 
 _Java-only: Java annotation model class_
 
@@ -164,7 +166,9 @@ public Class Order {
 
 Compare to the previous case, the separator here is `;` instead of `,` :
 
+```
 10; J; Pauline; M; XD12345678; Fortis Dynamic 15/15; 2500; USD; 08-01-2009
+```
 
 _Java-only: Java annotation model class_
 
@@ -179,7 +183,9 @@ public Class Order {
 
 Compare to the previous case, the separator here is `|` instead of `;` :
 
+```
 10| J| Pauline| M| XD12345678| Fortis Dynamic 15/15| 2500| USD| 08-01-2009
+```
 
 _Java-only: Java annotation model class_
 
@@ -199,7 +205,9 @@ When the field to be parsed of the CSV record contains `,` or `;` which is also 
 > **Note**
 > In this case, bindy will remove the first and last character of the line which is a single or double quotes.
 
+```
 "10","J","Pauline"," M","XD12345678","Fortis Dynamic 15,15","2500","USD","08-01-2009"
+```
 
 _Java-only: Java annotation model class_
 
@@ -212,7 +220,9 @@ public Class Order {
 
 Bindy automatically detects if the record is enclosed with either single or double quotes and automatically removes those quotes when unmarshalling from CSV to Object. Therefore, do **not** include the quotes in the separator, but do as below:
 
+```
 "10","J","Pauline"," M","XD12345678","Fortis Dynamic 15,15","2500","USD","08-01-2009"
+```
 
 _Java-only: Java annotation model class_
 
@@ -238,7 +248,9 @@ public Class Order {
 
 The feature is interesting when the client wants to have in the first line of the file, the name of the data fields :
 
+```
 order id, client id, first name, last name, isin code, instrument name, quantity, currency, date
+```
 
 To inform bindy that this first line must be skipped during the parsing process, then we use the attribute :
 
@@ -266,19 +278,16 @@ public Class Order {
 
 As a result, Bindy during the marshalling process will generate CSV like this:
 
+```
 order id, client id, first name, last name, isin code, instrument name, quantity, currency, date
 10, J, Pauline, M, XD12345678, Fortis Dynamic 15/15, 2500, USD, 08-01-2009
+```
 
 Bindy writes the header line on every marshal. So when each exchange, such as each message of a Split, is marshalled and appended to one file with `fileExist=Append`, every exchange adds its own header line. As `generateHeaderColumns` is set in the annotation, a route cannot turn it off for one marshal. Write the header line to the file once, before the Split, and marshal the records with a model class without `generateHeaderColumns`.
 
 `@CsvRecord` has no header or footer records, as `@FixedLengthRecord` has (its `header` and `footer` classes): `generateHeaderColumns` only writes the names of the columns. For a header or trailer line of your own, add it in the route after `marshal`, for example with a `simple` expression:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 BindyCsvDataFormat bindy = new BindyCsvDataFormat(Order.class);
@@ -288,6 +297,8 @@ from("direct:handleOrders")
     .transform(simple("HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\r\n"))
     .to("file://outbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -301,6 +312,8 @@ from("direct:handleOrders")
   <to uri="file://outbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -631,7 +644,9 @@ public class Order {
 
 If this field is not present in the record, then an error will be raised by the parser with the following information :
 
+```
 Some fields are missing (optional or mandatory), line :
+```
 
 **case 6: trim**
 
@@ -746,7 +761,9 @@ A record may not be both a header/footer and a primary fixed-length record.
 
 This example shows how to design the model to parse/format a fixed message:
 
+```
 10A9PaulineMISINXD12345678BUYShare2500.45USD01-08-2009
+```
 
 **Fixed-simple**
 
@@ -795,7 +812,9 @@ public static class Order {
 
 This more elaborated example show how to define the alignment for a field and how to assign a padding character which is `' '` here:
 
+```
 10A9 PaulineM ISINXD12345678BUYShare2500.45USD01-08-2009
+```
 
 **Fixed-padding-align**
 
@@ -844,7 +863,9 @@ public static class Order {
 
 Sometimes, the default padding defined for record cannot be applied to the field as we have a number format where we would like to pad with '0' instead of `' '`. In this case, you can use in the model the attribute `paddingChar` on `@DataField` to set this value. With `trim = true`, unmarshal removes this padding, and a number made only of '0' (for example `000`) is read as 0.
 
+```
 10A9 PaulineM ISINXD12345678BUYShare000002500.45USD01-08-2009
+```
 
 **Fixed-padding-field**
 
@@ -893,7 +914,9 @@ public static class Order {
 
 Fixed-length records sometimes have delimited content within the record. The firstName and lastName fields are delimited with the `^` character in the following example:
 
+```
 10A9Pauline^M^ISINXD12345678BUYShare000002500.45USD01-08-2009
+```
 
 **Fixed-delimited**
 
@@ -944,7 +967,9 @@ The `pos` value(s) in a fixed-length record may optionally be defined using ordi
 
 Occasionally, a fixed-length record may contain a field that defines the expected length of another field within the same record. In the following example the length of the `instrumentNumber` field value is defined by the value of `instrumentNumberLen` field in the record.
 
+```
 10A9Pauline^M^ISIN10XD12345678BUYShare000002500.45USD01-08-2009
+```
 
 **Fixed-delimited**
 
@@ -996,10 +1021,12 @@ public static class Order {
 
 Bindy will discover fixed-length header and footer records that are configured as part of the model – provided that the annotated classes exist either in the same package as the primary `@FixedLengthRecord` class, or within one of the configured scan packages. The following text illustrates two fixed-length records that are bracketed by a header record and footer record.
 
+```
 101-08-2009
 10A9 PaulineM ISINXD12345678BUYShare000002500.45USD01-08-2009
 10A9 RichN ISINXD12345678BUYShare000002700.45USD01-08-2009
 9000000002
+```
 
 **Fixed-header-and-footer-main-class**
 
@@ -1139,7 +1166,9 @@ The Message annotation is used to identify the class of your model who will cont
 
 The separator used to segregate the key value pair fields in a FIX message is the ASCII `01` character or in unicode format `\u0001`. This character must be escaped a second time to avoid a java runtime error. Here is an example :
 
+```
 8=FIX.4.1 9=20 34=1 35=0 49=INVMGR 56=BRKR 1=BE.CHM.001 11=CHM0001-01 22=4 ...
+```
 
 and how to use the annotation:
 
@@ -1345,10 +1374,12 @@ The purpose of the annotation `@OneToMany` is to allow working with a `List<?>` 
 
 Here is the CSV output that we want :
 
+```
 Claus,Ibsen,Camel in Action 1,2010,35
 Claus,Ibsen,Camel in Action 2,2012,35
 Claus,Ibsen,Camel in Action 3,2013,35
 Claus,Ibsen,Camel in Action 4,2014,35
+```
 
 > **Note**
 > The repetitive data concern the title of the book and its publication date while first, last name and age are common.
@@ -1392,12 +1423,14 @@ Very simple isn’t it !!!
 
 Here is the message that we would like to process in our model :
 
+```
 8=FIX 4.19=2034=135=049=INVMGR56=BRKR
 1=BE.CHM.00111=CHM0001-0158=this is a camel - bindy test
 22=448=BE000124567854=1
 22=548=BE000987654354=2
 22=648=BE000999999954=3
 10=220
+```
 
 Tags 22, 48 and 54 are repeated.
 
@@ -1703,12 +1736,7 @@ from("file://inbox?charset=Cp922")
 
 Unmarshal reads the lines of the file one at a time, but it keeps the objects of all the records in one `List` until the end of the file. For a large CSV file, split the file into lines first, in streaming mode, and unmarshal each line on its own. Each split message then has one object of the `classType` class as its body.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 BindyCsvDataFormat bindy = new BindyCsvDataFormat(Order.class);
@@ -1719,6 +1747,8 @@ from("file://inbox")
         .to("direct:handleSingleOrder")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1732,6 +1762,8 @@ from("file://inbox")
   </split>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

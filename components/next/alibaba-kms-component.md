@@ -46,16 +46,15 @@ In the header or the exchange property, the producer reads the value as text, so
 
 ### Producer example
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .setBody(constant("secret-value"))
     .to("alibaba-kms:encrypt?keyId=alias/my-key&region=cn-hangzhou&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -89,7 +88,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Alibaba Key Management Service (KMS) endpoint is configured using URI syntax:
 
+```
 alibaba-kms:operation
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -23,7 +23,9 @@ To use the PDF component, Maven users will need to add the following dependency 
 
 The PDF component only supports producer endpoints.
 
-pdf:operation\[?options\]
+```
+pdf:operation[?options]
+```
 
 ## Configuring Options
 
@@ -84,7 +86,9 @@ The PDF component supports the following options which are listed below.
 
 The PDF endpoint is configured using URI syntax:
 
+```
 pdf:operation
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -228,18 +232,15 @@ The PDF component supports the following message header(s), which is/are listed 
 
 Since Camel 4.8, the component is capable of doing simple document conversions. For instance, suppose you are receiving a PDF byte as a byte array:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("pdf:extractText")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -248,6 +249,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -34,18 +34,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 In the example below, we sample one message per second (default time period):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:sample")
     .sample()
     .to("direct:sampled");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -54,6 +51,8 @@ from("direct:sample")
     <to uri="direct:sampled"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -69,18 +68,15 @@ from("direct:sample")
 
 The default time period is 1 second, but this can easily be configured. For example, to sample one message per 5 seconds, you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:sample")
     .sample(Duration.ofSeconds(5))
     .to("direct:sampled");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -89,6 +85,8 @@ from("direct:sample")
     <to uri="direct:sampled"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -107,18 +105,15 @@ The Sample EIP can also be configured to sample based on frequency instead of a 
 
 For example, to sample every 10th message you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:sample")
     .sample(10)
     .to("direct:sampled");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -127,6 +122,8 @@ from("direct:sample")
     <to uri="direct:sampled"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -145,12 +142,7 @@ The sampling throttler will stop all exchanges not included in the sample. This 
 
 For this use case, you can combine the sample EIP with wiretap EIP. In the example below, we sample every 10th message and send it to direct:sampleProcessing, while all 10 messages are still sent to direct:regularProcessing.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -161,6 +153,8 @@ from("direct:sample")
   .sample(10)
   .to("direct:sampleProcessing");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -175,6 +169,8 @@ from("direct:sample")
     <to uri="direct:sampleProcessing"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

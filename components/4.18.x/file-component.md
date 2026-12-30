@@ -8,7 +8,9 @@ The File component provides access to file systems, allowing files to be process
 
 ## URI format
 
-file:directoryName\[?options\]
+```
+file:directoryName[?options]
+```
 
 Where `directoryName` represents the underlying file directory.
 
@@ -83,7 +85,9 @@ The File component supports 5 options, which are listed below.
 
 The File endpoint is configured using URI syntax:
 
+```
 file:directoryName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -430,7 +434,9 @@ When a file is dropped in the `inbox` folder, the file consumer notices this and
 
 The `move` and the `preMove` options are considered as a directory name. Though, if you use an expression such as [File Language](languages/file-language.md), or [Simple](languages/simple-language.md), then the result of the expression evaluation is the file name to be used. E.g., if you set:
 
+```
 move=../backup/copy-of-${file:name}
+```
 
 Then that’s using the [File Language](languages/file-language.md) which we use to return the file name to be used. This can be either relative or absolute. If relative, the directory is created as a subfolder from within the folder where the file was consumed.
 
@@ -458,7 +464,9 @@ This is only done if Camel detects that you have not provided a `${ }` in the op
 
 So if we want to move the file into a backup folder with today’s date, as the pattern, we can do:
 
+```
 move=backup/${date:now:yyyyMMdd}/${file:name}
+```
 
 #### About moveFailed
 
@@ -532,8 +540,10 @@ from("file:inbox?charset=utf-8")
 
 And the logs:
 
+```
 DEBUG GenericFileConverter           - Read file /Users/davsclaus/workspace/camel/camel-core/target/charset/input/input.txt with charset utf-8
 DEBUG FileOperations                 - Using Reader to write file: target/charset/output.txt with charset: iso-8859-1
+```
 
 ### Common gotchas with folder and filenames
 
@@ -601,10 +611,7 @@ It will only consume files from the _bar_ folder if a _done file_ exists in the 
 
 However, it is more common to have one _done file_ per target file. This means there is a 1:1 correlation. To do this, you must use dynamic placeholders in the `doneFileName` option. Currently, Camel supports the following two dynamic tokens: `file:name` and `file:name.noext` which must be enclosed in `${ }`. The consumer only supports the static part of the _done file_ name as either prefix or suffix (not both).
 
--   Suffix
-    
--   Prefix
-    
+**Suffix**
 
 ```java
 from("file:bar?doneFileName=${file:name}.done");
@@ -616,6 +623,8 @@ In this example, the files will only be polled if there exists a _done file_ wit
     
 -   `hello.txt.done`: is the associated `done` file
     
+
+**Prefix**
 
 ```java
 from("file:bar?doneFileName=ready-${file:name}");
@@ -640,12 +649,7 @@ This will create a file named `done` in the same directory as the target file.
 
 However, it is more common to have one _done file_ per target file. This means there is a 1:1 correlation. To do this, you must use dynamic placeholders in the `doneFileName` option. Currently, Camel supports the following two dynamic tokens: `file:name` and `file:name.noext`. They must be enclosed in `${ }`:
 
--   Prefix and file name
-    
--   Suffix and file name
-    
--   File name without the extension
-    
+**Prefix and file name**
 
 ```java
 .to("file:bar?doneFileName=done-${file:name}");
@@ -653,11 +657,15 @@ However, it is more common to have one _done file_ per target file. This means t
 
 This will, for example, create a file named `done-foo.txt` if the target file was `foo.txt` in the same directory as the target file.
 
+**Suffix and file name**
+
 ```java
 .to("file:bar?doneFileName=${file:name}.done");
 ```
 
 This will, for example, create a file named `foo.txt.done` if the target file was `foo.txt` in the same directory as the target file.
+
+**File name without the extension**
 
 ```java
 .to("file:bar?doneFileName=${file:name.noext}.done");
@@ -675,8 +683,10 @@ from("file://inputdir/?recursive=true&delete=true").to("file://outputdir?flatten
 
 It will result in the following output layout:
 
+```
 outputdir/foo.txt
 outputdir/bar.txt
+```
 
 ### Writing to files
 
@@ -695,8 +705,10 @@ Using a single route, it is possible to write a file to any number of subdirecto
 
 You can have `myBean` set the header `Exchange.FILE_NAME` to values such as:
 
-Exchange.FILE\_NAME = hello.txt => /rootDirectory/hello.txt
-Exchange.FILE\_NAME = foo/bye.txt => /rootDirectory/foo/bye.txt
+```
+Exchange.FILE_NAME = hello.txt => /rootDirectory/hello.txt
+Exchange.FILE_NAME = foo/bye.txt => /rootDirectory/foo/bye.txt
+```
 
 This allows you to have a single route to write files to multiple destinations.
 
@@ -740,7 +752,9 @@ By default, Camel uses an in-memory store for keeping track of consumed files. I
 
 Camel will log at `DEBUG` level if it skips a file because it has been consumed before:
 
-DEBUG FileConsumer is idempotent and the file has been consumed before. Will skip this file: target\\idempotent\\report.txt
+```
+DEBUG FileConsumer is idempotent and the file has been consumed before. Will skip this file: target\idempotent\report.txt
+```
 
 ### Idempotent Repository
 
@@ -881,43 +895,63 @@ And then we can configure our route using the **sorter** option to reference to 
 
 Camel supports pluggable sorting strategies. This strategy uses the [File Language](languages/file-language.md) to configure the sorting. The `sortBy` option is configured as follows:
 
+```
 sortBy=group 1;group 2;group 3;...
+```
 
 Where each group is separated with semicolon. In the simple situations you just use one group, so a simple example could be:
 
+```
 sortBy=file:name
+```
 
 This will sort by file name, you can reverse the order by prefixing `reverse:` to the group, so the sorting is now Z to A:
 
+```
 sortBy=reverse:file:name
+```
 
 As we have the full power of [File Language](languages/file-language.md), we can use some of the other parameters, so if we want to sort by file size, we do:
 
+```
 sortBy=file:length
+```
 
 You can configure to ignore the case, using `ignoreCase:` for string comparison, so if you want to use file name sorting but to ignore the case, then we do:
 
+```
 sortBy=ignoreCase:file:name
+```
 
 You can combine ignore case and reverse. However, `reverse` must be specified first:
 
+```
 sortBy=reverse:ignoreCase:file:name
+```
 
 In the sample below we want to sort by the last modified file, so we do:
 
+```
 sortBy=file:modified
+```
 
 And then we want to group by name as a second option, so files with the same modification time are sorted by name:
 
+```
 sortBy=file:modified;file:name
+```
 
 Now there is an issue here, can you spot it? Well, the modified timestamp of the file is too fine as it will be in milliseconds, but what if we want to sort by date only and then subgroup by name? Well, as we have the true power of [File Language](languages/file-language.md), we can use its date command that supports patterns. So this can be solved as:
 
+```
 sortBy=date:file:yyyyMMdd;file:name
+```
 
 Yeah, that is pretty powerful, oh by the way, you can also use reverse per group, so we could reverse the file names:
 
+```
 sortBy=date:file:yyyyMMdd;reverse:file:name
+```
 
 ### Using GenericFileProcessStrategy
 
@@ -973,15 +1007,19 @@ from("file://inputdir/?recursive=true&delete=true").to("file://outputdir")
 Affects the layout as follows:  
 **before**
 
+```
 inputdir/foo.txt
 inputdir/sub/bar.txt
+```
 
 **after**
 
+```
 inputdir/.camel/foo.txt
 inputdir/sub/.camel/bar.txt
 outputdir/foo.txt
 outputdir/sub/bar.txt
+```
 
 ### Read from a directory and write to another directory
 
@@ -1005,13 +1043,17 @@ from("file://inputdir/?recursive=true&delete=true").to("file://outputdir")
 
 Listen to a directory and create a message for each file dropped there. Copy the contents to the `outputdir` and delete the file in the `inputdir`. Will scan recursively into subdirectories. Will lay out the files in the same directory structure in the `outputdir` as the `inputdir`, including any subdirectories.
 
+```
 inputdir/foo.txt
 inputdir/sub/bar.txt
+```
 
 It will result in the following output layout:
 
+```
 outputdir/foo.txt
 outputdir/sub/bar.txt
+```
 
 ### Read from a directory and process the message in java
 

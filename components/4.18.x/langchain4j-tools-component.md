@@ -21,11 +21,15 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 Producer
 
-langchain4j-tools:toolSet\[?options\]
+```
+langchain4j-tools:toolSet[?options]
+```
 
 Consumer
 
-langchain4j-tools:toolSet\[?options\]
+```
+langchain4j-tools:toolSet[?options]
+```
 
 Where **toolSet** can be any string to uniquely identify the endpoint
 
@@ -91,7 +95,9 @@ The LangChain4j Tools component supports 5 options, which are listed below.
 
 The LangChain4j Tools endpoint is configured using URI syntax:
 
+```
 langchain4j-tools:toolId
+```
 
 With the following _path_ and _query_ parameters:
 

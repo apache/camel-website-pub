@@ -24,6 +24,8 @@ Some components evaluate an endpoint option as an expression for each message, f
     
 -   With `pollEnrich` from a file component, the consumer evaluates `move`, `moveFailed`, `preMove` and `sortBy` against the polled file, as with a static uri, so a `${header.name}` in them refers to the headers of the polled file and not to the message being enriched. The `fileName`, `filterFile`, `filterDirectory` and `idempotentKey` options still see the headers of the message being enriched.
     
+-   With `pollEnrich` from `camel-jpa`, the `parameters.` options are not changed: only the producer evaluates them, so the consumer still gets the value that is computed from the message.
+    
 -   On this release line, the options are a fixed list of the components above, kept in `camel-core`. Other components, and `recipientList`, `routingSlip` and `dynamicRouter`, are not changed.
     
 

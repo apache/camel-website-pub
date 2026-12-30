@@ -37,6 +37,7 @@ The implementer reports `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, `NEEDS_US
 3.  **Code quality review.** The eight constitution rules, the security checklist and the anti-pattern catalog. Critical findings go back to the implementer; important findings and suggestions are recorded in the report and do not block the task. Bean definitions are also checked against the declarative construction preference described in [Forage configuration catalog](forage.md).
     
 
+```
 Task 2: Order validation route
   Stage 1: Spec compliance
     - Consumes from seda:orders-processing          OK
@@ -47,6 +48,7 @@ Task 2: Order validation route
   Stage 1: Spec compliance: PASS
   Stage 2: Code quality: PASS (1 non-blocking finding recorded)
 Task 2 complete. Starting Task 3...
+```
 
 The loop is automatic: one line per completed task, no mid-plan summaries, no "shall I continue" questions. Design approval and invocation authorize every validated task; the only pause is an action-specific confirmation required by the context-authority rules.
 

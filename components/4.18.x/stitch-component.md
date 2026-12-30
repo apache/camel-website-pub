@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-stitch:\[tableName\]//\[?options\]
+```
+stitch:[tableName]//[?options]
+```
 
 ## Configuring Options
 
@@ -104,7 +106,9 @@ Enum values:
 
 The Stitch endpoint is configured using URI syntax:
 
+```
 stitch:tableName
+```
 
 With the following _path_ and _query_ parameters:
 

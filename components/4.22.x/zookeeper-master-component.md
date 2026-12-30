@@ -12,17 +12,14 @@ This can be beneficial if you need to consume from some legacy back end that eit
 
 Prefix any camel endpoint with **zookeeper-master:someName:** where _someName_ is a logical name and is used to acquire the master lock. e.g.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("zookeeper-master:cheese:jms:foo")
     .to("activemq:wine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -30,6 +27,8 @@ from("zookeeper-master:cheese:jms:foo")
   <to uri="activemq:wine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -44,7 +43,9 @@ The above simulates the \[Exclusive Consumers\]([http://activemq.apache.org/excl
 
 ## URI format
 
-zookeeper-master:name:endpoint\[?options\]
+```
+zookeeper-master:name:endpoint[?options]
+```
 
 Where endpoint is any Camel endpoint, you want to run in master/slave mode.
 
@@ -113,7 +114,9 @@ The ZooKeeper Master component supports the following options which are listed b
 
 The ZooKeeper Master endpoint is configured using URI syntax:
 
+```
 zookeeper-master:groupName:consumerEndpointUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -152,12 +155,7 @@ Enum values:
 
 You can protect a clustered Camel application to only consume files from one active node.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("zookeeper-master:myGroup:file:target/inbox?delete=true")
@@ -167,6 +165,8 @@ from("zookeeper-master:myGroup:file:target/inbox?delete=true")
     .to("file:target/outbox");
 ```
 
+**XML**
+
 ```xml
 <route>
   <from uri="zookeeper-master:myGroup:file:target/inbox?delete=true"/>
@@ -174,6 +174,8 @@ from("zookeeper-master:myGroup:file:target/inbox?delete=true")
   <to uri="file:target/outbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

@@ -8,11 +8,15 @@
 
 Host Application endpoints, where `hostId` is the Sparkplug Host Application ID
 
+```
 tahu-host://hostId?options
+```
 
 Example: Host Application Consumer for Host App 'BasicHostApp' using MQTT Client ID 'HostClient1'
 
+```
 tahu-host:BasicHostApp?clientId=HostClient1
+```
 
 ## Usage
 
@@ -55,7 +59,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Tahu Host Application endpoint is configured using URI syntax:
 
+```
 tahu-host:hostId
+```
 
 With the following _path_ and _query_ parameters:
 

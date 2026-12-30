@@ -25,8 +25,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The camel component consists of two endpoints which have the following URI format:
 
-xmlsecurity-sign:name\[?options\]
-xmlsecurity-verify:name\[?options\]
+```
+xmlsecurity-sign:name[?options]
+xmlsecurity-verify:name[?options]
+```
 
 -   With the signer endpoint, you can generate a XML signature for the body of the in-message, which can be either a XML document or a plain text. The enveloped, enveloping, or detached (as of 12.14) XML signature(s) will be set to the body of the out-message.
     
@@ -151,12 +153,7 @@ Leaving all three unset means the verified body may contain content no `Referenc
 
 The following example shows the basic usage of the component.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:enveloping")
@@ -164,6 +161,8 @@ from("direct:enveloping")
     .to("xmlsecurity-verify://enveloping?keySelector=#selector")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -173,6 +172,8 @@ from("direct:enveloping")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -251,12 +252,7 @@ The example shows that you can sign several elements and that for each element a
 
 **Java DSL Example**
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:detached")
@@ -264,6 +260,8 @@ from("direct:detached")
   .to("xmlsecurity-verify://detached?keySelector=#keySelectorBean&schemaResourceUri=org/apache/camel/component/xmlsecurity/Test.xsd")
   .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -273,6 +271,8 @@ from("direct:detached")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -505,7 +505,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The XML Security Verify endpoint is configured using URI syntax:
 
+```
 xmlsecurity-verify:name
+```
 
 With the following _path_ and _query_ parameters:
 

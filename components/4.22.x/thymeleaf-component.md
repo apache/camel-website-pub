@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-thymeleaf:templateName\[?options\]
+```
+thymeleaf:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (e.g.: `file://folder/myfile.html`).
 
@@ -84,7 +86,9 @@ The Thymeleaf component supports the following options which are listed below.
 
 The Thymeleaf endpoint is configured using URI syntax:
 
+```
 thymeleaf:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -174,7 +178,9 @@ Headers set during the Thymeleaf evaluation are returned to the message and adde
 
 For example, to set the header value of `fruit` in the Thymeleaf template `fruit-template.html`:
 
+```
 $in.setHeader("fruit", "Apple")
+```
 
 The `fruit` header is now accessible from the `message.out.headers`.
 
@@ -224,17 +230,14 @@ Camel provides two headers by which you can define a different resource location
 
 For a simple use case, you could use something like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("thymeleaf:com/acme/MyResponse.html");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -242,6 +245,8 @@ from("activemq:My.Queue")
   <to uri="thymeleaf:com/acme/MyResponse.html"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -256,18 +261,15 @@ To use a Thymeleaf template to formulate a response to a message for InOut messa
 
 If you want to use InOnly and consume the message and send it to another destination, you could use the following route:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("thymeleaf:com/acme/MyResponse.html")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -276,6 +278,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -290,18 +294,15 @@ from("activemq:My.Queue")
 
 And to use the content cache, e.g., for use in production, where the `.html` template never changes:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("thymeleaf:com/acme/MyResponse.html?contentCache=true")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -310,6 +311,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -326,18 +329,15 @@ from("activemq:My.Queue")
 
 And a file-based resource:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("thymeleaf:file://myfolder/MyResponse.html?contentCache=true")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -346,6 +346,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -362,18 +364,15 @@ from("activemq:My.Queue")
 
 It’s possible to specify what template the component should use dynamically via a header, so for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("CamelThymeleafResourceUri").constant("path/to/my/template.html")
     .to("thymeleaf:dummy?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -384,6 +383,8 @@ from("direct:in")
   <to uri="thymeleaf:dummy?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -403,18 +404,15 @@ from("direct:in")
 
 It’s possible to specify a template directly as a header. The component should use it dynamically via a header, so, for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("CamelThymeleafTemplate").constant("Hi this is a thymeleaf template that can do templating ${body}")
     .to("thymeleaf:dummy?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -425,6 +423,8 @@ from("direct:in")
   <to uri="thymeleaf:dummy?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

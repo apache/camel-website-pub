@@ -14,7 +14,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-kinesis://stream-name\[?options\]
+```
+aws2-kinesis://stream-name[?options]
+```
 
 The stream needs to be created prior to it being used.
 
@@ -264,7 +266,9 @@ Enum values:
 
 The AWS Kinesis endpoint is configured using URI syntax:
 
+```
 aws2-kinesis:streamName
+```
 
 With the following _path_ and _query_ parameters:
 

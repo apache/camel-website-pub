@@ -31,7 +31,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 ## URI format
 
-github2://endpoint\[?options\]
+```
+github2://endpoint[?options]
+```
 
 ## Configuring Options
 
@@ -97,7 +99,9 @@ The GitHub2 component supports 7 options, which are listed below.
 
 The GitHub2 endpoint is configured using URI syntax:
 
+```
 github2:type/branchName
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -23,10 +23,7 @@ The Failover Load Balancer eip has no exchange properties.
 
 In the example below, calling the three http services is done with the load balancer:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -36,6 +33,8 @@ from("direct:start")
         .to("http:service3")
     .end();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -94,10 +93,7 @@ For example, support that http:service1 is down, and that service2 is up. With s
 
 If sticky mode is not enabled (it’s disabled by default), then Camel will always start from the beginning, which means calling service1.
 
--   Java
-    
--   XML
-    
+**Java**
 
 Setting sticky mode in Java DSL is not _pretty_ as there are four parameters.
 
@@ -112,6 +108,8 @@ from("direct:start")
 
 > **Note**
 > The last `true` argument is to enable sticky mode.
+
+**XML**
 
 ```xml
 <route>

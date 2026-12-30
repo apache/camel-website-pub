@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jsonata:specName\[?options\]
+```
+jsonata:specName[?options]
+```
 
 Where **specName** is the classpath-local URI of the specification to invoke; or the complete URL of the remote specification (e.g.: `file://folder/myfile.vm`).
 
@@ -85,7 +87,9 @@ The JSONata component supports the following options which are listed below.
 
 The JSONata endpoint is configured using URI syntax:
 
+```
 jsonata:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -145,17 +149,14 @@ Enum values:
 
 For example, you could use something like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("jsonata:com/acme/MyResponse.json");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -163,6 +164,8 @@ from("activemq:My.Queue")
   <to uri="jsonata:com/acme/MyResponse.json"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -175,18 +178,15 @@ from("activemq:My.Queue")
 
 And a file-based resource:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("jsonata:file://myfolder/MyResponse.json?contentCache=true")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -195,6 +195,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -213,18 +215,15 @@ from("activemq:My.Queue")
 
 It is possible to configure custom functions that can be called from Jsonata. For example you might want to be able to inject environment variables:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("jsonata:file://myfolder/MyResponse.json?contentCache=true&frameBinding=#customBindings")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -233,6 +232,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

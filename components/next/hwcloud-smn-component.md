@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 To send a notification.
 
-hwcloud-smn:service\[?options\]
+```
+hwcloud-smn:service[?options]
+```
 
 ## Usage
 
@@ -62,12 +64,7 @@ The body of the message is not changed by the producer.
 
 #### publishAsTextMessage
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:triggerRoute")
@@ -76,6 +73,8 @@ from("direct:triggerRoute")
     .setProperty(SmnProperties.NOTIFICATION_TTL, constant(60))
     .to("hwcloud-smn:publishMessageService?operation=publishAsTextMessage&accessKey=*********&secretKey=********&projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&region=cn-north-4");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -92,6 +91,8 @@ from("direct:triggerRoute")
   <to uri="hwcloud-smn:publishMessageService?operation=publishAsTextMessage&amp;accessKey=*********&amp;secretKey=********&amp;projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&amp;region=cn-north-4"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -168,7 +169,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Huawei Simple Message Notification (SMN) endpoint is configured using URI syntax:
 
+```
 hwcloud-smn:smnService
+```
 
 With the following _path_ and _query_ parameters:
 

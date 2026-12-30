@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-rekognition://label\[?options\]
+```
+aws2-rekognition://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -137,18 +139,15 @@ The `CamelAwsRekognitionFacialAttributes` header of detectFaces and the `CamelAw
 -   createCollection: this operation will create a collection with the id of the `CamelAwsRekognitionCollectionId` header
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createCollection")
     .setHeader(Rekognition2Constants.COLLECTION_ID, constant("my-collection"))
     .to("aws2-rekognition://test?awsRekognitionClient=#awsRekognitionClient&operation=createCollection");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -159,6 +158,8 @@ from("direct:createCollection")
   <to uri="aws2-rekognition://test?awsRekognitionClient=#awsRekognitionClient&amp;operation=createCollection"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -217,7 +218,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Rekognition endpoint is configured using URI syntax:
 
+```
 aws2-rekognition:label
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-polly://label\[?options\]
+```
+aws2-polly://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -89,10 +91,7 @@ The describeVoices, listLexicons and listSpeechSynthesisTasks operations return 
 
 A route can therefore call the operation again while the header is set. Because the header stays on the message, remove it before calling a different list operation, or that call starts from a token that is not its own.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -105,6 +104,8 @@ from("direct:start")
   .removeHeader(Polly2Constants.NEXT_TOKEN)
   .to("aws2-polly://test?operation=describeVoices");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -169,18 +170,15 @@ from("direct:start")
 
 ### Describe Voices example
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .to("aws2-polly://test?operation=describeVoices")
   .log("Available voices: ${body}");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -189,6 +187,8 @@ from("direct:start")
   <log message="Available voices: ${body}"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -262,7 +262,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Polly endpoint is configured using URI syntax:
 
+```
 aws2-polly:label
+```
 
 With the following _path_ and _query_ parameters:
 

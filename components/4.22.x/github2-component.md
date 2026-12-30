@@ -31,7 +31,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 ## URI format
 
-github2://endpoint\[?options\]
+```
+github2://endpoint[?options]
+```
 
 ## Configuring Options
 
@@ -97,7 +99,9 @@ The GitHub2 component supports the following options which are listed below.
 
 The GitHub2 endpoint is configured using URI syntax:
 
+```
 github2:type/branchName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -293,17 +297,14 @@ ghc.setOauthToken("mytoken");
 
 To use with GitHub Enterprise, set the `apiUrl` parameter to your GitHub Enterprise API endpoint:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("github2:commit/main?repoOwner=myorg&repoName=myrepo&apiUrl=https://github.mycompany.com/api/v3")
     .to("log:commits");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -311,6 +312,8 @@ from("github2:commit/main?repoOwner=myorg&repoName=myrepo&apiUrl=https://github.
   <to uri="log:commits"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -350,18 +353,15 @@ from("github2:commit/main?repoOwner=myorg&repoName=myrepo&apiUrl=https://github.
 
 ### Example: Consuming commits
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("github2:commit/main?repoOwner=apache&repoName=camel&oauthToken=mytoken")
     .log("New commit: ${header.CamelGitHubCommitSha} by ${header.CamelGitHubCommitAuthor}")
     .to("direct:processCommit");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -370,6 +370,8 @@ from("github2:commit/main?repoOwner=apache&repoName=camel&oauthToken=mytoken")
   <to uri="direct:processCommit"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -388,12 +390,7 @@ from("github2:commit/main?repoOwner=apache&repoName=camel&oauthToken=mytoken")
 
 ### Example: Creating an issue
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createIssue")
@@ -401,6 +398,8 @@ from("direct:createIssue")
     .setBody(constant("This is the issue description"))
     .to("github2:createIssue?repoOwner=apache&repoName=camel&oauthToken=mytoken");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -414,6 +413,8 @@ from("direct:createIssue")
   <to uri="github2:createIssue?repoOwner=apache&amp;repoName=camel&amp;oauthToken=mytoken"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

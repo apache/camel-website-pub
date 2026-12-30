@@ -133,12 +133,7 @@ The default behavior of **camel-spring-security** is to look for a `Subject` in 
 
 If authentication or authorization fails in the `SpringSecurityAuthorizationPolicy`, a `CamelAuthorizationException` will be thrown. This can be handled using Camel’s standard exception handling methods, like the Exception Clause. The `CamelAuthorizationException` will have a reference to the ID of the policy which threw the exception, so you can handle errors based on the policy as well as the type of exception:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(AccessDeniedException.class)
@@ -148,6 +143,8 @@ onException(AccessDeniedException.class)
         .when(simple("${exception.policyId} == 'admin'"))
             .transform(constant("You do not have ROLE_ADMIN access!"));
 ```
+
+**XML**
 
 ```xml
 <onException>
@@ -168,6 +165,8 @@ onException(AccessDeniedException.class)
   </choice>
 </onException>
 ```
+
+**YAML**
 
 ```yaml
 - onException:

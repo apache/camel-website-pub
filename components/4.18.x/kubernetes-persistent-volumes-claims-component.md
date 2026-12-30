@@ -66,7 +66,9 @@ The Kubernetes Persistent Volume Claim component supports 3 options, which are l
 
 The Kubernetes Persistent Volume Claim endpoint is configured using URI syntax:
 
+```
 kubernetes-persistent-volumes-claims:masterUrl
+```
 
 With the following _path_ and _query_ parameters:
 

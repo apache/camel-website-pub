@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-elasticsearch-rest-client://clusterName\[?options\]
+```
+elasticsearch-rest-client://clusterName[?options]
+```
 
 ## Configuring Options
 
@@ -90,7 +92,9 @@ The Elasticsearch Low level Rest Client component supports 12 options, which are
 
 The Elasticsearch Low level Rest Client endpoint is configured using URI syntax:
 
+```
 elasticsearch-rest-client:clusterName
+```
 
 With the following _path_ and _query_ parameters:
 

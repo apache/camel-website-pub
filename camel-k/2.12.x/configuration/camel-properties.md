@@ -19,7 +19,9 @@ property-route.yaml
 
 The simplest way to replace that variable with a real value is to use the `--property` flag (also shortcut by `-p`):
 
+```
 kamel run -p my.message=test-property property-route.yaml
+```
 
 At runtime, that variable will be substituted by the value you’ve provided. You can provide more than one single `property` at once by just adding the flag repeatedly (ie, `--property prop1=val1 --property prop2=val2 …​`)
 
@@ -40,7 +42,9 @@ config-property-route.yaml
 
 The simplest way to replace that variable with a real value is to use the `--property` flag (also shortcut by `-p`):
 
+```
 kamel run -p my.message=test-property -p triggerPeriod=3000 config-property-route.yaml
+```
 
 ## Property File
 
@@ -66,7 +70,9 @@ config-property-file-route.yaml
 
 You’ll need to provide a `property` _file_ flag when launching the application:
 
+```
 kamel run --property file:config.properties config-property-file-route.yaml
+```
 
 The property file is parsed and its properties configured on the `Integration`. As soon as the application starts, you will see the log with the expected configuration.
 

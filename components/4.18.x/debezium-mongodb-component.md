@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-debezium-mongodb:name\[?options\]
+```
+debezium-mongodb:name[?options]
+```
 
 ## Configuring Options
 
@@ -171,7 +173,9 @@ The Debezium MongoDB Connector component supports 87 options, which are listed b
 
 The Debezium MongoDB Connector endpoint is configured using URI syntax:
 
+```
 debezium-mongodb:name
+```
 
 With the following _path_ and _query_ parameters:
 

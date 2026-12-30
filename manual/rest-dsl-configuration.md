@@ -47,22 +47,21 @@ The Rest DSL supports the following options:
 
 For example, to configure the request buffer on the jetty component on port 9091, then we can do as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 restConfiguration().component("jetty").port(9091).componentProperty("requestBufferSize", "50000");
 ```
+
+**XML**
 
 ```xml
 <restConfiguration component="jetty" port="9091">
   <componentProperty key="requestBufferSize" value="50000"/>
 </restConfiguration>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:
@@ -96,12 +95,7 @@ You can set multiple options of the same level, so you can, for example, configu
 
 For HTTP consumer components that support OAuth Bearer token validation, such as `platform-http`, `servlet`, `jetty`, `netty-http`, and `undertow`, set the `oauthProfile` endpoint option with `endpointProperty`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 restConfiguration()
@@ -109,11 +103,15 @@ restConfiguration()
     .endpointProperty("oauthProfile", "myprofile");
 ```
 
+**XML**
+
 ```xml
 <restConfiguration component="netty-http">
   <endpointProperty key="oauthProfile" value="myprofile"/>
 </restConfiguration>
 ```
+
+**YAML**
 
 ```yaml
 - restConfiguration:

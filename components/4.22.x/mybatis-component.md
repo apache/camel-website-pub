@@ -19,7 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-mybatis:statementName\[?options\]
+```
+mybatis:statementName[?options]
+```
 
 Where **statementName** is the statement name in the MyBatis XML mapping file which maps to the query, insert, update or delete operation you wish to evaluate.
 
@@ -92,7 +94,9 @@ The MyBatis component supports the following options which are listed below.
 
 The MyBatis endpoint is configured using URI syntax:
 
+```
 mybatis:statement
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -263,17 +267,14 @@ The response from MyBatis will only be set as the body if it’s a `SELECT` stat
 
 For example, if you wish to consume beans from a JMS queue and insert them into a database, you could do the following:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:newAccount")
     .to("mybatis:insertAccount?statementType=Insert");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -281,6 +282,8 @@ from("activemq:queue:newAccount")
   <to uri="mybatis:insertAccount?statementType=Insert"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -316,18 +319,15 @@ Where **insertAccount** is the MyBatis ID in the SQL mapping file:
 
 When routing to an MyBatis endpoint, you will want more fine-grained control so you can control whether the SQL statement to be executed is a `SELECT`, `UPDATE`, `DELETE` or `INSERT` etc. So for instance if we want to route to an MyBatis endpoint in which the IN body contains parameters to a `SELECT` statement we can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("mybatis:selectAccountById?statementType=SelectOne")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -336,6 +336,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -354,18 +356,15 @@ In the code above we can invoke the MyBatis statement `selectAccountById` and th
 
 We can do the same for some of the other operations, such as `SelectList`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("mybatis:selectAllAccounts?statementType=SelectList")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -374,6 +373,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -390,18 +391,15 @@ from("direct:start")
 
 And the same for `UPDATE`, where we can send an `Account` object as the IN body to MyBatis:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("mybatis:updateAccount?statementType=Update")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -410,6 +408,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -447,18 +447,15 @@ MyBatis allows you to insert multiple rows using its for-each batch driver. To u
 
 Then you can insert multiple rows, by sending a Camel message to the `mybatis` endpoint which uses the `InsertList` statement type, as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("mybatis:batchInsertAccount?statementType=InsertList")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -467,6 +464,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -499,18 +498,15 @@ MyBatis allows you to update multiple rows using its for-each batch driver. To u
 
 Then you can update multiple rows, by sending a Camel message to the mybatis endpoint which uses the UpdateList statement type, as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("mybatis:batchUpdateAccount?statementType=UpdateList")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -519,6 +515,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -550,18 +548,15 @@ MyBatis allows you to delete multiple rows using its for-each batch driver. To u
 
 Then you can delete multiple rows, by sending a Camel message to the mybatis endpoint which uses the DeleteList statement type, as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("mybatis:batchDeleteAccount?statementType=DeleteList")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -570,6 +565,8 @@ from("direct:start")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -592,17 +589,14 @@ Parameter of any type (List, Map, etc.) can be passed to mybatis, and an end use
 
 This component supports scheduled polling and can therefore be used as a Polling Consumer. For example, to poll the database every minute:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mybatis:selectAllAccounts?delay=60000")
     .to("activemq:queue:allAccounts");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -610,6 +604,8 @@ from("mybatis:selectAllAccounts?delay=60000")
   <to uri="activemq:queue:allAccounts"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -624,18 +620,15 @@ from("mybatis:selectAllAccounts?delay=60000")
 
 Alternatively you can use another mechanism for triggering the scheduled polls, such as the [Timer](timer-component.md) or [Quartz](timer-component.md) components. In the sample below we poll the database, every 30 seconds using the [Timer](timer-component.md) component and send the data to the JMS queue:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("timer://pollTheDatabase?delay=30000")
     .to("mybatis:selectAllAccounts")
     .to("activemq:queue:allAccounts");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -644,6 +637,8 @@ from("timer://pollTheDatabase?delay=30000")
   <to uri="activemq:queue:allAccounts"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -673,17 +668,14 @@ This component supports executing statements **after** data have been consumed a
 
 The route below illustrates we execute the **consumeAccount** statement data is processed. This allows us to change the status of the row in the database to process, so we avoid consuming it twice or more.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("mybatis:selectUnprocessedAccounts?onConsume=consumeAccount")
     .to("mock:results");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -691,6 +683,8 @@ from("mybatis:selectUnprocessedAccounts?onConsume=consumeAccount")
   <to uri="mock:results"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -770,18 +764,15 @@ _XML-only: Spring bean declaration for `MyBatisComponent` with \`SqlSessionFacto
 
 Finally, a transaction policy is defined over the top of the transaction manager, which can then be used as usual:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:insert")
     .policy("PROPAGATION_REQUIRED")
     .to("mybatis:myModel.insert?statementType=Insert");
 ```
+
+**XML**
 
 ```xml
 <bean id="PROPAGATION_REQUIRED" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
@@ -797,6 +788,8 @@ from("direct:insert")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:

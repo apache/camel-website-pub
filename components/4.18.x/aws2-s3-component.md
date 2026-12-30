@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-s3://bucketNameOrArn\[?options\]
+```
+aws2-s3://bucketNameOrArn[?options]
+```
 
 The bucket will be created if it doesn’t already exist.
 
@@ -347,7 +349,9 @@ Enum values:
 
 The AWS S3 Storage Service endpoint is configured using URI syntax:
 
+```
 aws2-s3://bucketNameOrArn
+```
 
 With the following _path_ and _query_ parameters:
 

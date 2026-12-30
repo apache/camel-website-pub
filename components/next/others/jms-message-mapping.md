@@ -47,17 +47,14 @@ You can use the `mapJmsMessage` option to disable the auto-mapping above. If dis
 
 To forward a message from one queue to another as it was received, set `mapJmsMessage=false` on the consumer and `forceSendOriginalMessage=true` on the producer:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:in?mapJmsMessage=false")
     .to("jms:queue:out?forceSendOriginalMessage=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -65,6 +62,8 @@ from("jms:queue:in?mapJmsMessage=false")
   <to uri="jms:queue:out?forceSendOriginalMessage=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -87,16 +86,13 @@ You can use the `messageConverter` option to do the mapping yourself in a Spring
 
 For example, in the route below, we use a custom message converter when sending a message to the JMS order queue:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox/order").to("jms:queue:order?messageConverter=#myMessageConverter");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -104,6 +100,8 @@ from("file://inbox/order").to("jms:queue:order?messageConverter=#myMessageConver
   <to uri="jms:queue:order?messageConverter=#myMessageConverter"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -124,16 +122,13 @@ You can use the `jmsMessageType` option on the endpoint URL to force a specific 
 
 In the route below, we poll files from a folder and send them as `jakarta.jms.TextMessage` as we have forced the JMS producer endpoint to use text messages:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox/order").to("jms:queue:order?jmsMessageType=Text");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -141,6 +136,8 @@ from("file://inbox/order").to("jms:queue:order?jmsMessageType=Text");
   <to uri="jms:queue:order?jmsMessageType=Text"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -191,8 +188,10 @@ For the `exchange.in.header`, the following rules apply for the header **values*
 
 Camel will log with category `org.apache.camel.component.jms.JmsBinding` at **DEBUG** level if it drops a given header value. For example:
 
-2008-07-09 06:43:04,046 \[main           \] DEBUG JmsBinding
+```
+2008-07-09 06:43:04,046 [main           ] DEBUG JmsBinding
   - Ignoring non primitive header: order of class: org.apache.camel.component.jms.issues.DummyOrder with value: DummyOrder{orderId=333, itemId=4444, quantity=2}
+```
 
 ### Vendor-specific properties
 

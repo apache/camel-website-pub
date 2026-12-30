@@ -24,7 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## Endpoint URI Format
 
-azure-files://account\[.file.core.windows.net\]\[:port\]/share\[/directory\]
+```
+azure-files://account[.file.core.windows.net][:port]/share[/directory]
+```
 
 Where **directory** represents the underlying directory. The directory is a relative path and does not include the share name. The relative path can contain nested folders, such as `inbox/spam`. It defaults to the share root directory.
 
@@ -105,7 +107,9 @@ The Azure Files component supports the following options which are listed below.
 
 The Azure Files endpoint is configured using URI syntax:
 
+```
 azure-files:account/share
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -470,9 +474,13 @@ The Azure Files component supports the following message header(s), which is/are
 
 ### Endpoint URI Examples
 
+```
 azure-files://camelazurefiles.file.core.windows.net/samples?sv=2022-11-02&ss=f&srt=sco&sp=rwdlc&se=2023-06-18T22:29:13Z&st=2023-06-05T14:29:13Z&spr=https&sig=MPsMh8zci0v3To7IT9SKdaFGZV8ezno63m9C8s9bdVQ%3D
+```
 
+```
 azure-files://camelazurefiles/samples/inbox/spam?sharedKey=FAKE502UyuBD...3Z%2BASt9dCmJg%3D%3D&delete=true
+```
 
 ## Usage
 
@@ -571,16 +579,13 @@ Camel will store to a local file with the same name as the remote file, though w
 
 So if you want to download files from a remote files server and store it as local files, then you need to route to a file endpoint such as:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-files://...&localWorkDirectory=/tmp").to("file://inbox");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -588,6 +593,8 @@ from("azure-files://...&localWorkDirectory=/tmp").to("file://inbox");
   <to uri="file://inbox"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -638,16 +645,13 @@ The file paths are matched with the following rules:
 
 The sample below demonstrates how to use it:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("azure-files://...&antInclude=**/*.txt").to("...");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -655,6 +659,8 @@ from("azure-files://...&antInclude=**/*.txt").to("...");
   <to uri="..."/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

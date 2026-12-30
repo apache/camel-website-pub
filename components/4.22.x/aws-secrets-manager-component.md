@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws-secrets-manager://label\[?options\]
+```
+aws-secrets-manager://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -240,7 +242,9 @@ Enum values:
 
 The AWS Secrets Manager endpoint is configured using URI syntax:
 
+```
 aws-secrets-manager:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -518,17 +522,14 @@ camel.vault.aws.region = region
 
 At this point, you’ll be able to reference a property in the following way:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{aws:route}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -538,6 +539,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -552,17 +555,14 @@ Where route will be the name of the secret stored in the AWS Secrets Manager Ser
 
 You could specify a default value in case the secret is not present on AWS Secret Manager:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{aws:route:default}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -572,6 +572,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -599,17 +601,14 @@ Also, you are able to get a particular field of the secret, if you have, for exa
 
 You’re able to do get single secret value in your route, like for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{aws:database#username}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -619,6 +618,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -633,17 +634,14 @@ Or re-use the property as part of an endpoint.
 
 You could specify a default value in case the particular field of secret is not present on AWS Secret Manager:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{aws:database#username:admin}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -653,6 +651,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -667,17 +667,14 @@ In this case, if the secret doesn’t exist or the secret exists, but the userna
 
 There is also the syntax to get a particular version of the secret for both the approach, with field/default value specified or only with secret:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{aws:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -687,6 +684,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -699,17 +698,14 @@ from("direct:start")
 
 This approach will return the RAW route secret with the version 'bf9b4f4b-8e63-43fd-a73c-3e2d3748b451'.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .to("{{aws:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -719,6 +715,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -731,17 +729,14 @@ from("direct:start")
 
 This approach will return the route secret value with version 'bf9b4f4b-8e63-43fd-a73c-3e2d3748b451' or default value in case the secret doesn’t exist or the version doesn’t exist.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
     .log("Username is {{aws:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -751,6 +746,8 @@ from("direct:start")
     </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:

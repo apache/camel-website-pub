@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The GoogleDrive Component uses the following URI format:
 
-google-drive://endpoint-prefix/endpoint?\[options\]
+```
+google-drive://endpoint-prefix/endpoint?[options]
+```
 
 ## Configuring Options
 
@@ -99,7 +101,9 @@ The Google Drive component supports 15 options, which are listed below.
 
 The Google Drive endpoint is configured using URI syntax:
 
+```
 google-drive:apiName/methodName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -280,7 +284,9 @@ Enum values:
 
 The Google Drive endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
+```
 google-drive:apiName/methodName
+```
 
 There are 9 API names as listed in the table below:
 

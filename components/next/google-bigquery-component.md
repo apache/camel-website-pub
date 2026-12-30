@@ -47,11 +47,15 @@ String endpoint = "google-bigquery://project-id:datasetId[:tableId]?serviceAccou
 
 Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 
-export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
+export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
+```
 
 ## URI Format
 
-google-bigquery://project-id:datasetId\[:tableId\]?\[options\]
+```
+google-bigquery://project-id:datasetId[:tableId]?[options]
+```
 
 The `projectId` and `datasetId` options of the component are the defaults of the endpoints that leave them empty in the URI: with both set on the component, `google-bigquery:::mytable` inserts into `mytable` of that project and dataset, and `google-bigquery::mydataset:mytable` uses only the project of the component.
 
@@ -75,16 +79,15 @@ Templated tables can be specified using the `GoogleBigQueryConstants.TABLE_SUFFI
 
 I.e. the following route will create tables and insert records sharded on a per-day basis:
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:start")
   .setHeader(GoogleBigQueryConstants.TABLE_SUFFIX, simple("_${date:now:yyyyMMdd}"))
   .to("google-bigquery:my-project:sampleDataset:sampleTable")
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -124,7 +127,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Google BigQuery endpoint is configured using URI syntax:
 
+```
 google-bigquery:projectId:datasetId:tableId
+```
 
 With the following _path_ and _query_ parameters:
 

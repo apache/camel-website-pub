@@ -10,7 +10,9 @@ This can be handy if you need to consume from some legacy back end that either d
 
 ## URI format
 
-master:namespace:endpoint\[?options\]
+```
+master:namespace:endpoint[?options]
+```
 
 Where endpoint is any Camel endpoint, you want to run in master/slave mode.
 
@@ -77,7 +79,9 @@ The Master component supports 6 options, which are listed below.
 
 The Master endpoint is configured using URI syntax:
 
+```
 master:namespace:delegateUri
+```
 
 With the following _path_ and _query_ parameters:
 

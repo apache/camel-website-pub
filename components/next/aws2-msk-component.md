@@ -12,7 +12,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-msk://label\[?options\]
+```
+aws2-msk://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -63,17 +65,14 @@ Camel-AWS MSK component provides the following operation on the producer side:
 -   listClusters: this operation will list the MSK Clusters in AWS
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:listClusters")
     .to("aws2-msk://test?mskClient=#amazonMskClient&operation=listClusters");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -81,6 +80,8 @@ from("direct:listClusters")
   <to uri="aws2-msk://test?mskClient=#amazonMskClient&amp;operation=listClusters"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -114,18 +115,15 @@ from("direct:createCluster")
 -   deleteCluster: this operation will delete an MSK Cluster in AWS
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:deleteCluster")
     .setHeader("CamelAwsMSKClusterArn", constant("arn:aws:kafka:us-east-1:123456789012:cluster/test-kafka/abcd1234-ab12-cd34-ef56-abcdef123456-1"))
     .to("aws2-msk://test?mskClient=#amazonMskClient&operation=deleteCluster");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -136,6 +134,8 @@ from("direct:deleteCluster")
     <to uri="aws2-msk://test?mskClient=#amazonMskClient&amp;operation=deleteCluster"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -192,7 +192,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS Managed Streaming for Apache Kafka (MSK) endpoint is configured using URI syntax:
 
+```
 aws2-msk:label
+```
 
 With the following _path_ and _query_ parameters:
 

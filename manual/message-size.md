@@ -27,15 +27,14 @@ A pluggable `MessageSizeStrategy` computes the actual sizes.
 
 Message size tracking requires both the `messageSizeEnabled` option and `Extended` statistics level:
 
--   Application Properties
-    
--   Java
-    
+**Application Properties**
 
 ```properties
 camel.main.messageSizeEnabled = true
 camel.main.jmxManagementStatisticsLevel = Extended
 ```
+
+**Java**
 
 ```java
 CamelContext context = ...
@@ -108,12 +107,7 @@ The statistics are reset when the endpoint registry statistics are reset.
 
 For the IN direction, the computed sizes are available as exchange properties during routing. You can use them for logging, content-based routing, or custom processing:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("seda:start")
@@ -124,6 +118,8 @@ from("seda:start")
         .otherwise()
             .to("direct:normalMessage");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -140,6 +136,8 @@ from("seda:start")
     </choice>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

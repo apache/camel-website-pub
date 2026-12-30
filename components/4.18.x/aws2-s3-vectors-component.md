@@ -12,7 +12,9 @@ You need an AWS account with access to S3 Vectors. See [Amazon S3 Vectors](https
 
 ## URI Format
 
-aws2-s3-vectors://vectorBucketName\[?options\]
+```
+aws2-s3-vectors://vectorBucketName[?options]
+```
 
 You can append query options to the URI:
 
@@ -284,7 +286,9 @@ Enum values:
 
 The AWS S3 Vectors endpoint is configured using URI syntax:
 
+```
 aws2-s3-vectors://vectorBucketName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -648,10 +652,7 @@ The consumer polls for vectors using similarity search. It tracks processed vect
 
 ### Insert Vectors
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:insert")
@@ -659,6 +660,8 @@ from("direct:insert")
     .setBody(constant(Arrays.asList(0.1f, 0.2f, 0.3f)))
     .to("aws2-s3-vectors://my-bucket?operation=putVectors&vectorIndexName=my-index");
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -681,10 +684,7 @@ from("direct:insert")
 
 ### Query Similar Vectors
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:search")
@@ -693,6 +693,8 @@ from("direct:search")
     .to("aws2-s3-vectors://my-bucket?operation=queryVectors&vectorIndexName=my-index")
     .log("Found ${body.size} similar vectors");
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -716,10 +718,7 @@ from("direct:search")
 
 ### Consumer Polling
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("aws2-s3-vectors://my-bucket?"
@@ -730,6 +729,8 @@ from("aws2-s3-vectors://my-bucket?"
     .log("Vector ID: ${header.CamelAwsS3VectorsVectorId}")
     .to("direct:process");
 ```
+
+**YAML**
 
 ```yaml
 - from:
@@ -746,10 +747,7 @@ from("aws2-s3-vectors://my-bucket?"
 
 ### Create Index
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createIndex")
@@ -758,6 +756,8 @@ from("direct:createIndex")
     .setHeader(AWS2S3VectorsConstants.DISTANCE_METRIC, constant("cosine"))
     .to("aws2-s3-vectors://my-bucket?operation=createVectorIndex&vectorIndexName=my-index");
 ```
+
+**YAML**
 
 ```yaml
 - from:

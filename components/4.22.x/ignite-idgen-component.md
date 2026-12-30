@@ -68,7 +68,9 @@ The Ignite ID Generator component supports the following options which are liste
 
 The Ignite ID Generator endpoint is configured using URI syntax:
 
+```
 ignite-idgen:name
+```
 
 With the following _path_ and _query_ parameters:
 

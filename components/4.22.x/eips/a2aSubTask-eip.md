@@ -26,10 +26,7 @@ The A2A Sub Task eip supports the following options which are listed below.
 
 In this example, the route groups two stages of work and emits progress events for each:
 
--   YAML
-    
--   Java
-    
+**YAML**
 
 ```yaml
 - route:
@@ -56,6 +53,8 @@ In this example, the route groups two stages of work and emits progress events f
         - setBody:
             simple: "Final answer: ${body}"
 ```
+
+**Java**
 
 ```java
 from("a2a:classpath:agent-card.json")

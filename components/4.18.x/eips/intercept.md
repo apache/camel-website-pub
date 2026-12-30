@@ -55,10 +55,7 @@ The `Intercept` is intercepting the [Exchange](../../../manual/exchange.md) on e
 
 Given the following example:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 // global interceptor for all routes
@@ -68,6 +65,8 @@ from("jms:queue:order")
   .to("bean:validateOrder")
   .to("bean:processOrder");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -101,10 +100,7 @@ If you only want to intercept "sometimes", then you can use a [predicate](../../
 
 For instance, in the sample below, we only intercept if the message body contains the string word Hello:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 intercept().onWhen(body().contains("Hello")).to("mock:intercepted");
@@ -113,6 +109,8 @@ from("jms:queue:order")
   .to("bean:validateOrder")
   .to("bean:processOrder");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -135,12 +133,7 @@ from("jms:queue:order")
 
 ### Controlling when to intercept using contextual informations
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 intercept().choice()
@@ -149,6 +142,8 @@ intercept().choice()
     .otherwise()
         .to("direct:standardHandling");
 ```
+
+**XML**
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -167,6 +162,8 @@ intercept().choice()
 </routes>
 ```
 
+**YAML**
+
 ```xml
 - intercept:
     steps:
@@ -184,10 +181,7 @@ intercept().choice()
 
 It is also possible to stop routing after being intercepted. Now suppose that if the message body contains the word Hello we want to log and stop, then we can do:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 intercept().onWhen(body().contains("Hello"))
@@ -198,6 +192,8 @@ from("jms:queue:order")
   .to("bean:validateOrder")
   .to("bean:processOrder");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -227,10 +223,7 @@ This allows you to do some custom behavior for received Exchanges. You can provi
 
 So let’s start with the logging example. We want to log all the incoming messages, so we use `interceptFrom` to route to the [Log](../log-component.md) component.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 interceptFrom()
@@ -240,6 +233,8 @@ from("jms:queue:order")
   .to("bean:validateOrder")
   .to("bean:processOrder");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -259,10 +254,7 @@ from("jms:queue:order")
 
 If you want to only apply a specific endpoint, such as all jms endpoints, you can do:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 interceptFrom("jms*")
@@ -275,6 +267,8 @@ from("jms:queue:order")
 from("file:inbox")
   .to("ftp:someserver/backup")
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -314,10 +308,7 @@ The `afterUri` option, is used when you need to process the response message fro
 
 Let’s start with a basic example, where we want to intercept when a message is being sent to [kafka](../kafka-component.md):
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 interceptSendToEndpoint("kafka*")
@@ -328,6 +319,8 @@ from("jms:queue:order")
   .to("bean:processOrder")
   .to("kafka:order");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -348,10 +341,7 @@ from("jms:queue:order")
 
 When you also want to process the message after it has been sent to the intended destination, then the example is slightly _odd_ because you have to use the `afterUri` as shown:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 interceptSendToEndpoint("kafka*")
@@ -363,6 +353,8 @@ from("jms:queue:order")
   .to("bean:processOrder")
   .to("kafka:order");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -387,10 +379,7 @@ Sometimes you want to **intercept and skip** sending messages to a specific endp
 
 For example, to avoid sending any message to kafka, but detour them to a [mock](../mock-component.md) endpoint, it can be done as follows:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 interceptSendToEndpoint("kafka*").skipSendToOriginalEndpoint()
@@ -401,6 +390,8 @@ from("jms:queue:order")
   .to("bean:processOrder")
   .to("kafka:order");
 ```
+
+**XML**
 
 ```xml
 <camelContext>
@@ -423,10 +414,7 @@ from("jms:queue:order")
 
 You can combine both a [predicate](../../../manual/predicate.md) and skip sending to the original endpoint. For example, suppose you have some "test" messages that sometimes occur, and that you want to avoid sending these messages to a downstream kafka system, then this can be done as shown:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 interceptSendToEndpoint("kafka*").skipSendToOriginalEndpoint()
@@ -438,6 +426,8 @@ from("jms:queue:order")
   .to("bean:processOrder")
   .to("kafka:order");
 ```
+
+**XML**
 
 ```xml
 <camelContext>

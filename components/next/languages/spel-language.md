@@ -66,18 +66,15 @@ The following Camel related variables are made available:
 
 You can use SpEL as an expression for [Recipient List](../eips/recipientList-eip.md) or as a predicate inside a [Message Filter](../eips/filter-eip.md):
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:foo")
     .filter().spel("#{request.headers.foo == 'bar'}")
     .to("direct:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -88,6 +85,8 @@ from("direct:foo")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -119,18 +118,15 @@ from("direct:example")
 
 In the route above, notice `spel` is a static method which we need to import from `org.apache.camel.language.spel.SpelExpression.spel`, as we use `spel` as an Expression passed in as a parameter to the `setBody` method. Though if we use the fluent API, we can do this instead:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:example")
     .setBody().spel("Hello #{request.body}! What a beautiful #{request.headers['dayOrNight']}")
     .to("mock:result");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -141,6 +137,8 @@ from("direct:example")
   <to uri="mock:result"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

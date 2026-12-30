@@ -8,18 +8,15 @@ Camel supports [XQuery](http://www.w3.org/TR/xquery/) component for message tran
 
 ## Examples
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("queue:foo")
   .filter().xquery("//foo")
     .to("queue:bar");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -30,6 +27,8 @@ from("queue:foo")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -73,18 +72,15 @@ The IN message body will be set as the `contextItem`. Besides this, these Variab
 
 If you prefer to configure your routes in your Spring XML file, then you can use XPath expressions as follows
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:MyQueue")
     .filter().xquery("/foo:person[@name='James']")
         .to("mqseries:SomeOtherQueue");
 ```
+
+**XML**
 
 ```xml
 <beans xmlns="http://www.springframework.org/schema/beans"
@@ -105,6 +101,8 @@ from("activemq:MyQueue")
   </camelContext>
 </beans>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -133,18 +131,15 @@ Sometimes an XQuery expression can be quite large; it can essentially be used fo
 
 The following example shows how to take a message of an ActiveMQ queue (MyQueue) and transform it using XQuery and send it to MQSeries.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:MyQueue")
     .to("xquery:com/acme/someTransform.xquery")
     .to("mqseries:SomeOtherQueue");
 ```
+
+**XML**
 
 ```xml
 <camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
@@ -155,6 +150,8 @@ from("activemq:MyQueue")
   </route>
 </camelContext>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -210,7 +207,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The XQuery endpoint is configured using URI syntax:
 
+```
 xquery:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 

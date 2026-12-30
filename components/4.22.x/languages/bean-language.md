@@ -41,12 +41,7 @@ Enum values:
 
 In the given route below, we call a Java Bean Method with `method`, where "myBean" is the id of the bean to use (lookup from [Registry](../../../manual/registry.md)), and "isGoldCustomer" is the name of the method to call.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:topic:OrdersTopic")
@@ -57,6 +52,8 @@ from("activemq:topic:OrdersTopic")
 > **Tip**
 > It is also possible to omit the method name. In this case, then Camel would choose the best suitable method to use. This process is complex, so it is good practice to specify the method name.
 
+**XML**
+
 ```xml
 <route>
   <from uri="activemq:topic:OrdersTopic"/>
@@ -66,6 +63,8 @@ from("activemq:topic:OrdersTopic")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

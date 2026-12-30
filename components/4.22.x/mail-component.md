@@ -31,15 +31,19 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 Mail endpoints can have one of the following URI formats (for the protocols, SMTP, POP3, or IMAP, respectively):
 
-smtp://\[username@\]host\[:port\]\[?options\]
-pop3://\[username@\]host\[:port\]\[?options\]
-imap://\[username@\]host\[:port\]\[?options\]
+```
+smtp://[username@]host[:port][?options]
+pop3://[username@]host[:port][?options]
+imap://[username@]host[:port][?options]
+```
 
 The mail component also supports secure variants of these protocols (layered over SSL). You can enable the secure protocols by adding `s` to the scheme:
 
-smtps://\[username@\]host\[:port\]\[?options\]
-pop3s://\[username@\]host\[:port\]\[?options\]
-imaps://\[username@\]host\[:port\]\[?options\]
+```
+smtps://[username@]host[:port][?options]
+pop3s://[username@]host[:port][?options]
+imaps://[username@]host[:port][?options]
+```
 
 ## Configuring Options
 
@@ -152,7 +156,9 @@ The Mail component supports the following options which are listed below.
 
 The Mail endpoint is configured using URI syntax:
 
+```
 imap:host:port
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -332,15 +338,21 @@ Typically, you specify a URI with login credentials as follows:
 
 SMTP endpoint example
 
-smtp://\[username@\]host\[:port\]\[?password=somepwd\]
+```
+smtp://[username@]host[:port][?password=somepwd]
+```
 
 Alternatively, it is possible to specify both the username and the password as query options:
 
-smtp://host\[:port\]?password=somepwd&username=someuser
+```
+smtp://host[:port]?password=somepwd&username=someuser
+```
 
 For example:
 
+```
 smtp://mycompany.mailserver:30?password=tiger&username=scott
+```
 
 ### Component alias names
 
@@ -423,16 +435,13 @@ Camel copies all of the exchange’s IN headers to the [MimeMessage](http://java
 
 The subject of the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.html) can be configured using a header property on the IN message. The `Subject` header is only used when the `useHeaderSubject=true` option is enabled on the endpoint (default `false`); otherwise the header is ignored and the `subject` endpoint option is used. The code below demonstrates this:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:a").setHeader("subject", constant(subject)).to("smtp://james2@localhost?useHeaderSubject=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -443,6 +452,8 @@ from("direct:a").setHeader("subject", constant(subject)).to("smtp://james2@local
   <to uri="smtp://james2@localhost?useHeaderSubject=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -514,20 +525,19 @@ Only enable the options a route needs, and only when the headers come from a tru
 
 In the example below the route computes the recipients and the subject itself, so it enables `useHeaderRecipients` and `useHeaderSubject`, while the sender and reply-to address stay fixed to the endpoint configuration:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 .to("smtp://relay@mailhost?to=safe@mycompany.com&from=noreply@mycompany.com&useHeaderRecipients=true&useHeaderSubject=true");
 ```
 
+**XML**
+
 ```xml
 <to uri="smtp://relay@mailhost?to=safe@mycompany.com&amp;from=noreply@mycompany.com&amp;useHeaderRecipients=true&amp;useHeaderSubject=true"/>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -596,16 +606,13 @@ The parameter maxMessagePerPoll and fetchSize allow you to restrict the number o
 
 We start with a simple route that sends the messages received from a JMS queue as emails. The email account is the `admin` account on `mymailserver.com`.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms://queue:subscription").to("smtp://admin@mymailserver.com?password=secret");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -613,6 +620,8 @@ from("jms://queue:subscription").to("smtp://admin@mymailserver.com?password=secr
   <to uri="smtp://admin@mymailserver.com?password=secret"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -627,17 +636,14 @@ from("jms://queue:subscription").to("smtp://admin@mymailserver.com?password=secr
 
 In the next sample, we poll a mailbox for new emails once every minute.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("imap://admin@mymailserver.com?password=secret&unseen=true&delay=60000")
     .to("seda://mails");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -645,6 +651,8 @@ from("imap://admin@mymailserver.com?password=secret&unseen=true&delay=60000")
   <to uri="seda://mails"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -694,17 +702,14 @@ producer.process(exchange);
 
 In this sample, we want to poll our Google Mail inbox for mails. To download mail onto a local mail client, Google Mail requires you to enable and configure SSL. This is done by logging into your Google Mail account and changing your settings to allow IMAP access. Google has extensive documentation on how to do this.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("imaps://imap.gmail.com?username=YOUR_USERNAME@gmail.com&password=YOUR_PASSWORD&delete=false&unseen=true&delay=60000")
     .to("log:newmail");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -712,6 +717,8 @@ from("imaps://imap.gmail.com?username=YOUR_USERNAME@gmail.com&password=YOUR_PASS
   <to uri="log:newmail"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -815,17 +822,14 @@ You can configure a `searchTerm` on the `MailEndpoint` which allows you to filte
 
 For example, to filter mails to contain Camel in either Subject or Text, you can do as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("imaps://mymailseerver?username=foo&password=secret&searchTerm.subjectOrBody=Camel")
     .to("bean:myBean");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -833,6 +837,8 @@ from("imaps://mymailseerver?username=foo&password=secret&searchTerm.subjectOrBod
   <to uri="bean:myBean"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -852,17 +858,14 @@ The class `org.apache.camel.component.mail.SimpleSearchTerm` has a number of opt
 
 Or to get the new unseen emails going 24 hours back in time, you can do. Notice the "now-24h" syntax. See the table below for more details.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("imaps://mymailseerver?username=foo&password=secret&searchTerm.fromSentDate=now-24h")
     .to("bean:myBean");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -870,6 +873,8 @@ from("imaps://mymailseerver?username=foo&password=secret&searchTerm.fromSentDate
   <to uri="bean:myBean"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -886,17 +891,14 @@ from("imaps://mymailseerver?username=foo&password=secret&searchTerm.fromSentDate
 
 You can have multiple searchTerm in the endpoint uri configuration. They would then be combined using the `AND` operator, e.g., so both conditions must match. For example, to get the last unseen emails going back 24 hours which has Camel in the mail subject you can do:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("imaps://mymailseerver?username=foo&password=secret&searchTerm.subject=Camel&searchTerm.fromSentDate=now-24h")
     .to("bean:myBean");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -904,6 +906,8 @@ from("imaps://mymailseerver?username=foo&password=secret&searchTerm.subject=Came
   <to uri="bean:myBean"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -933,17 +937,14 @@ _XML-only: Spring `<bean>` configuration for \`SimpleSearchTerm\`_
 
 You can then refer to this bean, using #beanId in your Camel route as shown:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("imaps://mymailseerver?username=foo&password=secret&searchTerm=#mySearchTerm")
     .to("bean:myBean");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -951,6 +952,8 @@ from("imaps://mymailseerver?username=foo&password=secret&searchTerm=#mySearchTer
   <to uri="bean:myBean"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

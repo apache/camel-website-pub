@@ -30,7 +30,9 @@ where `${camel-version`} must be replaced by the actual version of Camel.
 
 ## URI Format
 
-openstack-keystone://hosturl\[?options\]
+```
+openstack-keystone://hosturl[?options]
+```
 
 ## Usage
 
@@ -145,7 +147,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The OpenStack Keystone endpoint is configured using URI syntax:
 
+```
 openstack-keystone:host
+```
 
 With the following _path_ and _query_ parameters:
 

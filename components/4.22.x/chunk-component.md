@@ -8,7 +8,9 @@ The Chunk component allows for processing a message using a [Chunk](https://gith
 
 ## URI format
 
-chunk:templateName\[?options\]
+```
+chunk:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke.
 
@@ -76,7 +78,9 @@ The Chunk component supports the following options which are listed below.
 
 The Chunk endpoint is configured using URI syntax:
 
+```
 chunk:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -140,17 +144,14 @@ Camel provides two headers by which you can define a different resource location
 
 For example, you could use something like:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("chunk:template");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -158,6 +159,8 @@ from("activemq:My.Queue")
   <to uri="chunk:template"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -172,18 +175,15 @@ To use a Chunk template to formulate a response for a message for InOut message 
 
 If you want to use InOnly and consume the message and send it to another destination, you could use:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:My.Queue")
     .to("chunk:template")
     .to("activemq:Another.Queue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -192,6 +192,8 @@ from("activemq:My.Queue")
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -206,18 +208,15 @@ from("activemq:My.Queue")
 
 It’s possible to specify what template the component should use dynamically via a header, so for example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .setHeader("CamelChunkResourceUri").constant("template")
     .to("chunk:dummy?allowTemplateFromHeader=true");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -228,6 +227,8 @@ from("direct:in")
   <to uri="chunk:dummy?allowTemplateFromHeader=true"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -247,17 +248,14 @@ from("direct:in")
 
 An example of Chunk component options use:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:in")
     .to("chunk:file_example?themeFolder=template&themeSubfolder=subfolder&extension=chunk");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -265,6 +263,8 @@ from("direct:in")
   <to uri="chunk:file_example?themeFolder=template&amp;themeSubfolder=subfolder&amp;extension=chunk"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:

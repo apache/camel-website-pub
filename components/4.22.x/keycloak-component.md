@@ -19,7 +19,9 @@ The Keycloak component provides three main functionalities:
 
 ## URI Format
 
-keycloak://label\[?options\]
+```
+keycloak://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -334,7 +336,9 @@ Enum values:
 
 The Keycloak endpoint is configured using URI syntax:
 
+```
 keycloak:label
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -1022,10 +1026,7 @@ template.sendBodyAndHeader("direct:protected", "message",
 
 ### Route Examples
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:admin-only")
@@ -1042,6 +1043,8 @@ from("rest:get:/api/documents")
     .policy(documentsPolicy)
     .to("direct:list-documents");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1095,10 +1098,7 @@ All three require `CamelKeycloakRealmName` and `CamelKeycloakUserId`. In additio
 
 `getFederatedIdentities` sets the out-message body to the `List<FederatedIdentityRepresentation>` of links.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:linkAccount")
@@ -1114,6 +1114,8 @@ from("direct:listLinks")
     .setHeader(KeycloakConstants.USER_ID, constant("user-uuid"))
     .to("keycloak:admin?operation=getFederatedIdentities");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1181,10 +1183,7 @@ The component throws `CamelAuthorizationException` when:
 -   Token verification fails
     
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 onException(CamelAuthorizationException.class)
@@ -1192,6 +1191,8 @@ onException(CamelAuthorizationException.class)
     .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(403))
     .transform().constant("Access denied");
 ```
+
+**YAML**
 
 ```yaml
 - onException:

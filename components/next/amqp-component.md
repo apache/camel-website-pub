@@ -32,10 +32,7 @@ As AMQP component is inherited from JMS component, the usage of the former is al
 
 **Using AMQP component**
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // Consuming from AMQP queue
@@ -46,6 +43,8 @@ from("amqp:queue:incoming").
 from(...).
   to("amqp:topic:notify");
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -238,7 +237,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AMQP endpoint is configured using URI syntax:
 
+```
 amqp:destinationType:destinationName
+```
 
 With the following _path_ and _query_ parameters:
 

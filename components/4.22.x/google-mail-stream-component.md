@@ -25,7 +25,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The GoogleMail Component uses the following URI format:
 
-google-mail-stream://index?\[options\]
+```
+google-mail-stream://index?[options]
+```
 
 ## Configuring Options
 
@@ -103,7 +105,9 @@ The Google Mail Stream component supports the following options which are listed
 
 The Google Mail Stream endpoint is configured using URI syntax:
 
+```
 google-mail-stream:index
+```
 
 With the following _path_ and _query_ parameters:
 

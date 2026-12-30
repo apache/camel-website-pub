@@ -29,7 +29,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 ## URI format
 
-olingo4://<method-name>/<resource-path>?\[options\]
+```
+olingo4://<method-name>/<resource-path>?[options]
+```
 
 > **Note**
 > This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
@@ -80,17 +82,14 @@ from("direct:...")
 
 The following route creates People entity using the **ClientEntity** in body message.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:...")
     .to("olingo4://create/People");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -98,6 +97,8 @@ from("direct:...")
     <to uri="olingo4://create/People"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -110,17 +111,14 @@ from("direct:...")
 
 The following route calls an odata action using the **ClientEntity** in the body message. The body message may be null for actions that don’t expect an input.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:...")
     .to("olingo4://action/People");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -128,6 +126,8 @@ from("direct:...")
     <to uri="olingo4://action/People"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -148,7 +148,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The Olingo4 endpoint is configured using URI syntax:
 
+```
 olingo4:apiName/methodName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -303,7 +305,9 @@ All 16 component options
 
 The Olingo4 endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
+```
 olingo4:apiName/methodName
+```
 
 There are 1 API names as listed in the table below:
 

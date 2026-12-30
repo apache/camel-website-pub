@@ -27,7 +27,9 @@ where `${camel-version`} must be replaced by the actual version of Camel.
 
 ## URI Format
 
-openstack-cinder://hosturl\[?options\]
+```
+openstack-cinder://hosturl[?options]
+```
 
 ## Usage
 
@@ -105,7 +107,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The OpenStack Cinder endpoint is configured using URI syntax:
 
+```
 openstack-cinder:host
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -12,7 +12,9 @@ You must have a valid account. More information is available at [CM Telecom](htt
 
 ## Example
 
+```
 cm-sms://sgw01.cm.nl/gateway.ashx?defaultFrom=DefaultSender&defaultMaxNumberOfParts=8&productToken=xxxxx
+```
 
 The message body is an `org.apache.camel.component.cm.client.SMSMessage`, with the text and the phone number. The following route sends the message body as an SMS to the number in the `phoneNumber` header:
 
@@ -45,7 +47,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The CM SMS Gateway endpoint is configured using URI syntax:
 
+```
 cm-sms:host
+```
 
 With the following _path_ and _query_ parameters:
 

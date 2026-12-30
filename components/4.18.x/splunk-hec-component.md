@@ -18,7 +18,9 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 ## URI format
 
-splunk-hec:\[splunkURL\]?\[options\]
+```
+splunk-hec:[splunkURL]?[options]
+```
 
 ## Configuring Options
 
@@ -81,7 +83,9 @@ The Splunk HEC component supports 4 options, which are listed below.
 
 The Splunk HEC endpoint is configured using URI syntax:
 
+```
 splunk-hec:splunkURL
+```
 
 With the following _path_ and _query_ parameters:
 

@@ -18,7 +18,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-freemarker:templateName\[?options\]
+```
+freemarker:templateName[?options]
+```
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (e.g.: `file://folder/myfile.ftl`).
 
@@ -86,7 +88,9 @@ The Freemarker component supports 7 options, which are listed below.
 
 The Freemarker endpoint is configured using URI syntax:
 
+```
 freemarker:resourceUri
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -127,7 +131,9 @@ Headers set during the FreeMarker evaluation are returned to the message and add
 
 For example, set the header value of `fruit` in the FreeMarker template:
 
+```
 ${request.setHeader('fruit', 'Apple')}
+```
 
 The header, `fruit`, is now accessible from the `message.out.headers`.
 
@@ -223,12 +229,14 @@ from("direct:in").
 
 In this sample, we want to use FreeMarker templating for an order confirmation email. The email template is laid out in FreeMarker as:
 
+```
 Dear ${headers.lastName}, ${headers.firstName}
 
 Thanks for the order of ${headers.item}.
 
 Regards Camel Riders Bookstore
 ${body}
+```
 
 ## Spring Boot Auto-Configuration
 

@@ -8,10 +8,7 @@ The producer calls a remote A2A agent. It automatically discovers the agent card
 
 ### Basic Call
 
--   YAML
-    
--   Java
-    
+**YAML**
 
 ```yaml
 - route:
@@ -27,6 +24,8 @@ The producer calls a remote A2A agent. It automatically discovers the agent card
         - log:
             message: "Agent replied: ${a2a:text}"
 ```
+
+**Java**
 
 ```java
 from("direct:call-agent")
@@ -115,10 +114,7 @@ The producer supports two streaming modes, controlled by the `dataFormat` parame
 
 The exchange body is a `SseEventIterator` (implements `Iterator<StreamResponse>` + `Closeable`) that parses SSE events lazily from the remote agent’s response stream. Each call to `next()` blocks until the next event arrives. Use with the Split EIP for event-by-event processing:
 
--   YAML
-    
--   Java
-    
+**YAML**
 
 ```yaml
 steps:
@@ -151,6 +147,8 @@ steps:
                       message: "Final message received"
 ```
 
+**Java**
+
 ```java
 from("direct:stream")
     .setHeader("CamelA2AOperation", constant("MESSAGE_STREAM"))
@@ -176,10 +174,7 @@ steps:
 
 With `dataFormat=RAW`, the exchange body is the raw `InputStream` from the remote agent’s SSE response. No parsing or buffering — bytes flow through untouched. Ideal for proxying SSE streams to a browser:
 
--   YAML
-    
--   Java
-    
+**YAML**
 
 ```yaml
 steps:
@@ -193,6 +188,8 @@ steps:
         constant:
           expression: text/event-stream
 ```
+
+**Java**
 
 ```java
 from("platform-http:/stream")

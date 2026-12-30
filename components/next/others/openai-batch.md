@@ -28,10 +28,7 @@ For a map, the component writes the envelope of every line (`method` and the `ur
 
 The `CamelOpenAIBatchEndpoint` header overrides `batchEndpoint` for one message. A file body is uploaded under its own name with `.jsonl` appended when it has another extension, the only one the Files API accepts for a batch input.
 
--   Java
-    
--   YAML
-    
+**Java**
 
 ```java
 // prompts: the request of every line comes from the options
@@ -51,6 +48,8 @@ from("direct:mixed")
 from("file:batches/inbox?include=.*\\.jsonl")
     .to("openai:batch?batchEndpoint=/v1/chat/completions");
 ```
+
+**YAML**
 
 ```yaml
 - route:

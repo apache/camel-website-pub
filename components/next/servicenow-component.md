@@ -20,7 +20,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-servicenow://instanceName?\[options\]
+```
+servicenow://instanceName?[options]
+```
 
 Table 1. API Mapping    
 | CamelServiceNowResource | CamelServiceNowAction | Method | API URI |
@@ -173,7 +175,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The ServiceNow endpoint is configured using URI syntax:
 
+```
 servicenow:instanceName
+```
 
 With the following _path_ and _query_ parameters:
 

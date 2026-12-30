@@ -34,20 +34,28 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jms:\[queue:|topic:\]destinationName\[?options\]
+```
+jms:[queue:|topic:]destinationName[?options]
+```
 
 Where `destinationName` is a JMS queue or topic name. By default, the `destinationName` is interpreted as a queue name. For example, to connect to the queue, `FOO.BAR` use:
 
+```
 jms:FOO.BAR
+```
 
 You can include the optional `queue:` prefix, if you prefer:
 
+```
 jms:queue:FOO.BAR
+```
 
 To connect to a topic, you _must_ include the `topic:` prefix. For example, to  
 connect to the topic, `Stocks.Prices`, use:
 
+```
 jms:topic:Stocks.Prices
+```
 
 You append query options to the URI by using the following format, `?option=value&option=value&…​`
 
@@ -529,7 +537,9 @@ Enum values:
 
 The JMS endpoint is configured using URI syntax:
 
+```
 jms:destinationType:destinationName
+```
 
 With the following _path_ and _query_ parameters:
 
@@ -969,17 +979,14 @@ JMS is used in many examples for other components as well. But we provide a few 
 
 In the following sample, we configure a route that receives JMS messages and routes the message to a POJO:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:foo")
   .to("bean:myBusinessLogic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -987,6 +994,8 @@ from("jms:queue:foo")
   <to uri="bean:myBusinessLogic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -999,18 +1008,15 @@ from("jms:queue:foo")
 
 You can use any of the EIP patterns so the route can be context based. For example, here’s how to filter an order topic for the big spenders:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:topic:OrdersTopic")
   .filter().method("myBean", "isGoldCustomer")
   .to("jms:queue:BigSpendersQueue");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1021,6 +1027,8 @@ from("jms:topic:OrdersTopic")
   </filter>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1040,18 +1048,15 @@ from("jms:topic:OrdersTopic")
 
 In the sample below, we poll a file folder and send the file content to a JMS topic. As we want the content of the file as a `TextMessage` instead of a `BytesMessage`, we need to convert the body to a `String`:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://orders")
   .convertBodyTo(String.class)
   .to("jms:topic:OrdersTopic");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1060,6 +1065,8 @@ from("file://orders")
   <to uri="jms:topic:OrdersTopic"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1093,16 +1100,13 @@ errorHandler(deadLetterChannel("jms:queue:dead?transferExchange=true"));
 
 Then you can consume from the JMS queue and analyze the problem:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:queue:dead").to("bean:myErrorAnalyzer");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1110,6 +1114,8 @@ from("jms:queue:dead").to("bean:myErrorAnalyzer");
   <to uri="bean:myErrorAnalyzer"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1193,16 +1199,13 @@ You can use the `messageConverter` option to do the mapping yourself in a Spring
 
 For example, in the route below, we use a custom message converter when sending a message to the JMS order queue:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox/order").to("jms:queue:order?messageConverter=#myMessageConverter");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1210,6 +1213,8 @@ from("file://inbox/order").to("jms:queue:order?messageConverter=#myMessageConver
   <to uri="jms:queue:order?messageConverter=#myMessageConverter"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1230,16 +1235,13 @@ You can use the `jmsMessageType` option on the endpoint URL to force a specific 
 
 In the route below, we poll files from a folder and send them as `jakarta.jms.TextMessage` as we have forced the JMS producer endpoint to use text messages:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox/order").to("jms:queue:order?jmsMessageType=Text");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1247,6 +1249,8 @@ from("file://inbox/order").to("jms:queue:order?jmsMessageType=Text");
   <to uri="jms:queue:order?jmsMessageType=Text"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1293,8 +1297,10 @@ For the `exchange.in.header`, the following rules apply for the header **values*
 
 Camel will log with category `org.apache.camel.component.jms.JmsBinding` at **DEBUG** level if it drops a given header value. For example:
 
-2008-07-09 06:43:04,046 \[main           \] DEBUG JmsBinding
+```
+2008-07-09 06:43:04,046 [main           ] DEBUG JmsBinding
   - Ignoring non primitive header: order of class: org.apache.camel.component.jms.issues.DummyOrder with value: DummyOrder{orderId=333, itemId=4444, quantity=2}
+```
 
 ### Message format when receiving
 
@@ -1367,12 +1373,7 @@ So pay attention to the message exchange pattern set on your exchanges.
 If you send a message to a JMS destination in the middle of your route, you can specify the exchange pattern to use, see more at Request Reply.  
 This is useful if you want to send an `InOnly` message to a JMS topic:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("activemq:queue:in")
@@ -1380,6 +1381,8 @@ from("activemq:queue:in")
    .to(ExchangePattern.InOnly, "activemq:topic:order")
    .to("bean:handleOrder");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1389,6 +1392,8 @@ from("activemq:queue:in")
   <to uri="bean:handleOrder"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1417,18 +1422,15 @@ You can specify the destination in the following headers:
 
 For example, the following route shows how you can compute a destination at run time and use it to override the destination appearing in the JMS URL:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("file://inbox")
   .to("bean:computeDestination")
   .to("activemq:queue:dummy");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1437,6 +1439,8 @@ from("file://inbox")
   <to uri="activemq:queue:dummy"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1494,17 +1498,14 @@ See [The jee schema](http://static.springsource.org/spring/docs/3.0.x/spring-fra
 
 A common requirement with JMS is to consume messages concurrently in multiple threads to make an application more responsive. You can set the `concurrentConsumers` option to specify the number of threads servicing the JMS endpoint, as follows:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:SomeQueue?concurrentConsumers=20")
   .bean(MyClass.class);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1512,6 +1513,8 @@ from("jms:SomeQueue?concurrentConsumers=20")
   <to uri="bean:MyClass"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1537,17 +1540,14 @@ You can configure this option in one of the following ways:
 
 Notice that each concurrent consumer will only pick up the next available message from the JMS broker, when the current message has been fully processed. You can set the option `asyncConsumer=true` to let the consumer pick up the next message from the JMS queue, while the previous message is being processed asynchronously (by the Asynchronous Routing Engine). See more details in the table on top of the page about the `asyncConsumer` option.
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("jms:SomeQueue?concurrentConsumers=20&asyncConsumer=true")
   .bean(MyClass.class);
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1555,6 +1555,8 @@ from("jms:SomeQueue?concurrentConsumers=20&asyncConsumer=true")
   <to uri="bean:MyClass"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1669,18 +1671,15 @@ When you do request/reply (InOut) over [JMS](#) with Camel, then Camel uses a ti
 
 You can provide a header in the message to override and use as the request timeout value instead of the endpoint configured value. For example:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:someWhere")
   .to("jms:queue:foo?replyTo=bar&requestTimeout=30s")
   .to("bean:processReply");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1689,6 +1688,8 @@ from("direct:someWhere")
   <to uri="bean:processReply"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1713,12 +1714,7 @@ If you want to use a per message timeout value, you can set the header `CamelJms
 
 For example, we can use a bean to compute the timeout value per individual message, such as calling the `"whatIsTheTimeout"` method on the service bean as shown below:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:someWhere")
@@ -1726,6 +1722,8 @@ from("direct:someWhere")
   .to("jms:queue:foo?replyTo=bar&requestTimeout=30s")
   .to("bean:processReply");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -1737,6 +1735,8 @@ from("direct:someWhere")
   <to uri="bean:processReply"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -1846,18 +1846,15 @@ Notice we use `preserveMessageQos=true` to instruct Camel to keep the `JMSReplyT
 
 Some JMS providers, like IBM’s WebSphere MQ, need options to be set on the JMS destination. For example, you may need to specify the `targetClient` option. Since `targetClient` is a WebSphere MQ option and not a Camel URI option, you need to set that on the JMS destination name like so:
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 // ...
 .setHeader("CamelJmsDestinationName", constant("queue:///MY_QUEUE?targetClient=1"))
 .to("wmq:queue:MY_QUEUE?useMessageIDAsCorrelationID=true");
 ```
+
+**XML**
 
 ```xml
 <!-- ... -->
@@ -1866,6 +1863,8 @@ Some JMS providers, like IBM’s WebSphere MQ, need options to be set on the JMS
 </setHeader>
 <to uri="wmq:queue:MY_QUEUE?useMessageIDAsCorrelationID=true"/>
 ```
+
+**YAML**
 
 ```yaml
 # ...
@@ -1880,9 +1879,11 @@ Some JMS providers, like IBM’s WebSphere MQ, need options to be set on the JMS
 
 Some versions of WMQ won’t accept this option on the destination name, and you will get an exception like:
 
+```
 com.ibm.msg.client.jms.DetailedJMSException: JMSCC0005: The specified
-value 'MY\_QUEUE?targetClient=1' is not allowed for
-'XMSC\_DESTINATION\_NAME'
+value 'MY_QUEUE?targetClient=1' is not allowed for
+'XMSC_DESTINATION_NAME'
+```
 
 A workaround is to use a custom DestinationResolver:
 

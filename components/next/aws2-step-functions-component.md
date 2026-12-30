@@ -23,7 +23,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 ## URI Format
 
-aws2-step-functions://label\[?options\]
+```
+aws2-step-functions://label[?options]
+```
 
 You can append query options to the URI in the following format:
 
@@ -110,17 +112,14 @@ The listStateMachines, listActivities, listExecutions and getExecutionHistory op
 -   createStateMachine: this operation will create a state machine
     
 
--   Java
-    
--   XML
-    
--   YAML
-    
+**Java**
 
 ```java
 from("direct:createStateMachine")
     .to("aws2-step-functions://test?awsSfnClient=#awsSfnClient&operation=createStateMachine");
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -128,6 +127,8 @@ from("direct:createStateMachine")
   <to uri="aws2-step-functions://test?awsSfnClient=#awsSfnClient&amp;operation=createStateMachine"/>
 </route>
 ```
+
+**YAML**
 
 ```yaml
 - route:
@@ -181,7 +182,9 @@ In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.
 
 The AWS StepFunctions endpoint is configured using URI syntax:
 
+```
 aws2-step-functions:label
+```
 
 With the following _path_ and _query_ parameters:
 

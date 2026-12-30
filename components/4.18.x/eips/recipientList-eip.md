@@ -61,15 +61,14 @@ The Recipient List EIP has many features and is based on the [Multicast](multica
 
 The following example shows how to route a request from an input `queue:a` endpoint to a static list of destinations, using `constant`:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("jms:queue:a")
     .recipientList(constant("seda:x,seda:y,seda:z"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -86,15 +85,14 @@ Usually one of the main reasons for using the Recipient List pattern is that the
 
 The following example demonstrates how to create a dynamic recipient list using an [Expression](../../../manual/expression.md) (which in this case extracts a named header value dynamically) to calculate the list of endpoints; which are either of type `Endpoint` or are converted to a `String` and then resolved using the endpoint URIs (separated by comma).
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("jms:queue:a")
     .recipientList(header("foo"));
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -151,15 +149,14 @@ The Recipient List supports `parallelProcessing` similar to what [Multicast](mul
 
 You can enable parallel mode using `parallelProcessing` as shown:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:a")
     .recipientList(header("myHeader")).parallelProcessing();
 ```
+
+**XML**
 
 ```xml
 <route>
@@ -183,10 +180,7 @@ For example, if you want to route to three destinations and the second destinati
 
 But sometimes you want the Camel to stop and let the exception be propagated back, and let the Camel [Error Handler](../../../manual/error-handler.md) handle it. You can do this by specifying that it should stop in case of an exception occurred. This is done by the `stopOnException` option as shown below:
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:start")
@@ -199,6 +193,8 @@ from("direct:start")
 
     from("direct:baz").to("mock:baz");
 ```
+
+**XML**
 
 ```xml
 <routes>
@@ -236,15 +232,14 @@ Now suppose that the `MyProcessor` is causing a failure and throws an exception.
 
 The Recipient List supports `ignoreInvalidEndpoints` (like [Routing Slip](routingSlip-eip.md) EIP). You can use it to skip endpoints which are invalid.
 
--   Java
-    
--   XML
-    
+**Java**
 
 ```java
 from("direct:a")
     .recipientList(header("myHeader")).ignoreInvalidEndpoints();
 ```
+
+**XML**
 
 ```xml
 <route>

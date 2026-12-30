@@ -20,7 +20,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-servicenow://instanceName?\[options\]
+```
+servicenow://instanceName?[options]
+```
 
 ## Configuring Options
 
@@ -237,7 +239,9 @@ Enum values:
 
 The ServiceNow endpoint is configured using URI syntax:
 
+```
 servicenow:instanceName
+```
 
 With the following _path_ and _query_ parameters:
 
