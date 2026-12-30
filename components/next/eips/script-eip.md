@@ -2,7 +2,7 @@
 
 The Script EIP is used for executing a coding script.
 
-![image](_images/eip/MessagingGatewayIcon.gif)
+![Messaging gateway icon](_images/eip/MessagingGatewayIcon.gif)
 
 This is useful when you need to invoke some logic not in Java code such as JavaScript, Groovy or any of the other Languages.
 
@@ -31,10 +31,6 @@ The message body at each side of the Script EIP: _EIP input_ is the body it need
 | **EIP output** | `unknown` | The EIP does not use the result of the script, but the script can set the body. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Script eip has no exchange properties.
 
 ## Using Script EIP
 

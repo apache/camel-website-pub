@@ -28,10 +28,6 @@ The message body at each side of the Stop EIP: _EIP input_ is the body it needs,
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
 
-## Exchange properties
-
-The Stop eip has no exchange properties.
-
 ## Using Stop
 
 We want to stop routing a message if the message body contains the word Bye. In the [Content-Based Router](choice-eip.md) below we use `stop` in such a case.

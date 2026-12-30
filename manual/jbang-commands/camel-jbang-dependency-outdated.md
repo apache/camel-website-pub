@@ -2,10 +2,33 @@
 
 Lists the dependencies with newer versions, or a version other than the one Camel brings
 
+Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+
 ## Usage
 
 ```bash
-camel dependency outdated [options]
+camel dependency outdated [options] [<files>...]
+```
+
+STATUS: override = the project declares another version than the one the Camel dependencies bring, conflict = loaded twice or in another version than declared, mixed = a Camel JAR of another Camel version. NEWER is the latest release of the same major.minor line, LATEST the latest release.
+
+Exits 1 when a dependency is outdated (see --fail-on), so a CI job fails.
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<files>` | The Camel file(s) to export. If no files is specified then what was last run will be exported. |
+
+## Examples
+
+```bash
+camel dependency outdated
+camel dependency outdated --transitive
+camel dependency outdated --integration=my-app
+camel dependency outdated --offline --fail-on=status
+camel dependency outdated --json
 ```
 
 ## Options
@@ -73,3 +96,11 @@ camel dependency outdated [options]
 | `--verbose` | Verbose output of startup activity (dependency resolution and downloading | false | boolean |
 | `--yes,-y` | Automatically answer yes to confirmation prompts (e.g. when using --clean-dir) | false | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel dependency](camel-jbang-dependency.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

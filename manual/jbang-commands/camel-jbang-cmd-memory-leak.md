@@ -2,10 +2,34 @@
 
 Diagnose memory leaks in a running Camel integration
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel cmd memory-leak [options]
+camel cmd memory-leak [options] [<name>]
+```
+
+Note: Sizes are sampled during the recording window, not total heap usage. A longer recording captures more samples and shows larger totals for the same leak. Use values to compare classes relative to each other, not as absolute heap numbers.
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of running Camel integration |
+
+## Examples
+
+```bash
+camel cmd memory-leak --start
+camel cmd memory-leak --start --duration 60
+camel cmd memory-leak --stop
+camel cmd memory-leak --status
+camel cmd memory-leak --query
+camel cmd memory-leak --query --min-size 1MB
+camel cmd memory-leak --query --stacktrace
+camel cmd memory-leak --start --mode dual
 ```
 
 ## Options
@@ -23,3 +47,11 @@ camel cmd memory-leak [options]
 | `--stop` | Stop the active recording and display results |  | boolean |
 | `--top` | Show only the top N samples | 50 | int |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel cmd](camel-jbang-cmd.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

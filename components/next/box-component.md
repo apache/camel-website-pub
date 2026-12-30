@@ -18,93 +18,122 @@ Maven users will need to add the following dependency to their pom.xml for this 
 </dependency>
 ```
 
+> **Note**
+> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
+
+## Usage
+
+### Connection Authentication Types
+
+The Box component supports three different types of authenticated connections.
+
+#### Standard Authentication
+
+**Standard Authentication** uses the **OAuth 2.0 three-legged authentication process** to authenticate its connections with Box.com. This type of authentication enables Box **managed users** and **external users** to access, edit, and save their Box content through the Box component.
+
+#### App Enterprise Authentication
+
+**App Enterprise Authentication** uses the **OAuth 2.0 with JSON Web Tokens (JWT)** to authenticate its connections as a **Service Account** for a **Box Application**. This type of authentication enables a service account to access, edit, and save the Box content of its **Box Application** through the Box component.
+
+#### App User Authentication
+
+**App User Authentication** uses the **OAuth 2.0 with JSON Web Tokens (JWT)** to authenticate its connections as an **App User** for a **Box Application**. This type of authentication enables app users to access, edit, and save their Box content in its **Box Application** through the Box component.
+
+## Examples
+
+The following route uploads new files to the user’s root folder:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("file:...")
+    .setHeader("CamelBox.fileName", header("CamelFileName"))
+    .to("box://files/upload?inBody=content&parentFolderId=0");
+```
+
+```xml
+<route>
+    <from uri="file:..."/>
+    <setHeader name="CamelBox.fileName">
+        <header>CamelFileName</header>
+    </setHeader>
+    <to uri="box://files/upload?inBody=content&amp;parentFolderId=0"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: file:...
+      steps:
+        - setHeader:
+            name: CamelBox.fileName
+            header: CamelFileName
+        - to:
+            uri: box://files/upload
+            parameters:
+              inBody: content
+              parentFolderId: "0"
+```
+
+The following route polls user’s account for updates:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("box://events/listen?startingPosition=-1")
+    .to("bean:blah");
+```
+
+```xml
+<route>
+    <from uri="box://events/listen?startingPosition=-1"/>
+    <to uri="bean:blah"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: box://events/listen
+      parameters:
+        startingPosition: -1
+      steps:
+        - to:
+            uri: bean:blah
+```
+
+The following route uses a producer with dynamic header options. The **fileId** property has the Box file id and the **output** property has the output stream of the file contents, so they are assigned to the **CamelBox.fileId** header and **CamelBox.output** header respectively as follows:
+
+_Java-only: uses header() expression to set dynamic headers_
+
+```java
+from("direct:foo")
+    .setHeader("CamelBox.fileId", header("fileId"))
+    .setHeader("CamelBox.output", header("output"))
+    .to("box://files/download")
+    .to("file://...");
+```
+
+### More information
+
+See more details at the Box API reference: [https://developer.box.com/reference](https://developer.box.com/reference)
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Box component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **clientId** (common) | The client ID of the Box application. |  | String |
-| **configuration** (common) | To use the shared configuration. |  | BoxConfiguration |
-| **enterpriseId** (common) | The ID of the Box enterprise whose service account the component connects as, for APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
-| **userId** (common) | The ID of the app user that the component connects as, for APP\_USER\_AUTHENTICATION. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **httpParams** (advanced) | The proxy for Box connections: the entry http.route.default-proxy (an HttpHost of Apache HttpComponents 5 or a host:port String) is the proxy of the Box API connections and of the requests to the Box login page of STANDARD\_AUTHENTICATION, and the entry http.route.socks-proxy set to true makes it a SOCKS proxy. |  | Map |
-| **authenticationType** (authentication) | How the component authenticates to Box: APP\_USER\_AUTHENTICATION (OAuth 2.0 with a JWT assertion, as the app user of userId), APP\_ENTERPRISE\_AUTHENTICATION (OAuth 2.0 with a JWT assertion, as the service account of the enterprise of enterpriseId) or STANDARD\_AUTHENTICATION (OAuth 2.0 with an authorization code, which the component gets by logging in to Box with userName and userPassword; it fails when the account uses 2-step verification). | APP\_USER\_AUTHENTICATION | String |
-| **accessTokenCache** (security) | The cache of the access tokens of APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. When not set, an in-memory LRU cache with maxCacheEntries entries is used. |  | IAccessTokenCache |
-| **clientSecret** (security) | The client secret of the Box application. |  | String |
-| **encryptionAlgorithm** (security) | 
-The algorithm that signs the JWT assertion of APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION.
-
-Enum values:
-
--   RSA\_SHA\_256
-    
--   RSA\_SHA\_384
-    
--   RSA\_SHA\_512
-    
-
-
-
-
-
- | RSA\_SHA\_256 | EncryptionAlgorithm |
-| **maxCacheEntries** (security) | The maximum number of access tokens in the in-memory cache that is used when accessTokenCache is not set. | 100 | int |
-| **privateKeyFile** (security) | The path of the file with the PEM encoded private key that signs the JWT assertion, for APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
-| **privateKeyPassword** (security) | The password that decrypts the private key of privateKeyFile. |  | String |
-| **publicKeyId** (security) | The ID of the public key that Box uses to verify the signature of the JWT assertion, for APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
-| **sslContextParameters** (security) | To configure TLS using SSLContextParameters, for example a trust store with the certificate authority of a proxy in between. The Box API connections use its trust managers, and the login page requests of STANDARD\_AUTHENTICATION use the whole SSLContext. |  | SSLContextParameters |
-| **userName** (security) | The login (email address) of the Box user, which the component enters in the Box login form for STANDARD\_AUTHENTICATION. |  | String |
-| **userPassword** (security) | The password of the Box user, which the component enters in the Box login form for STANDARD\_AUTHENTICATION. |  | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -184,6 +213,51 @@ Enum values:
 | **clientSecret** (security) | The client secret of the Box application. |  | String |
 | **encryptionAlgorithm** (security) | 
 
+The algorithm that signs the JWT assertion of APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION.
+
+Enum values:
+
+-   RSA\_SHA\_256
+    
+-   RSA\_SHA\_384
+    
+-   RSA\_SHA\_512
+    
+
+
+
+
+
+ | RSA\_SHA\_256 | EncryptionAlgorithm |
+| **maxCacheEntries** (security) | The maximum number of access tokens in the in-memory cache that is used when accessTokenCache is not set. | 100 | int |
+| **privateKeyFile** (security) | The path of the file with the PEM encoded private key that signs the JWT assertion, for APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
+| **privateKeyPassword** (security) | The password that decrypts the private key of privateKeyFile. |  | String |
+| **publicKeyId** (security) | The ID of the public key that Box uses to verify the signature of the JWT assertion, for APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
+| **sslContextParameters** (security) | To configure TLS using SSLContextParameters, for example a trust store with the certificate authority of a proxy in between. The Box API connections use its trust managers, and the login page requests of STANDARD\_AUTHENTICATION use the whole SSLContext. |  | SSLContextParameters |
+| **userName** (security) | The login (email address) of the Box user, which the component enters in the Box login form for STANDARD\_AUTHENTICATION. |  | String |
+| **userPassword** (security) | The password of the Box user, which the component enters in the Box login form for STANDARD\_AUTHENTICATION. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.box.`
+
+All 19 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **clientId** (common) | The client ID of the Box application. |  | String |
+| **configuration** (common) | To use the shared configuration. |  | BoxConfiguration |
+| **enterpriseId** (common) | The ID of the Box enterprise whose service account the component connects as, for APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
+| **userId** (common) | The ID of the app user that the component connects as, for APP\_USER\_AUTHENTICATION. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **httpParams** (advanced) | The proxy for Box connections: the entry http.route.default-proxy (an HttpHost of Apache HttpComponents 5 or a host:port String) is the proxy of the Box API connections and of the requests to the Box login page of STANDARD\_AUTHENTICATION, and the entry http.route.socks-proxy set to true makes it a SOCKS proxy. |  | Map |
+| **authenticationType** (authentication) | How the component authenticates to Box: APP\_USER\_AUTHENTICATION (OAuth 2.0 with a JWT assertion, as the app user of userId), APP\_ENTERPRISE\_AUTHENTICATION (OAuth 2.0 with a JWT assertion, as the service account of the enterprise of enterpriseId) or STANDARD\_AUTHENTICATION (OAuth 2.0 with an authorization code, which the component gets by logging in to Box with userName and userPassword; it fails when the account uses 2-step verification). | APP\_USER\_AUTHENTICATION | String |
+| **accessTokenCache** (security) | The cache of the access tokens of APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. When not set, an in-memory LRU cache with maxCacheEntries entries is used. |  | IAccessTokenCache |
+| **clientSecret** (security) | The client secret of the Box application. |  | String |
+| **encryptionAlgorithm** (security) | 
 The algorithm that signs the JWT assertion of APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION.
 
 Enum values:
@@ -1711,114 +1785,3 @@ Not known when `inBody` is set.
 | **Producer output** | `pojo`, `list` or `null` | The return value of the method: a Box SDK object, such as the BoxFile of files/uploadFile, the BoxFolder of folders/createFolder or the Info of files/getFileInfo; a Collection or a List for the methods that list, such as folders/getFolderItems; null for the deletes and the other methods without a result. files/downloadFile writes the content to the OutputStream of the output option or the CamelBox.output header and gives that OutputStream, not the content. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-> **Note**
-> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
-
-## Usage
-
-### Connection Authentication Types
-
-The Box component supports three different types of authenticated connections.
-
-#### Standard Authentication
-
-**Standard Authentication** uses the **OAuth 2.0 three-legged authentication process** to authenticate its connections with Box.com. This type of authentication enables Box **managed users** and **external users** to access, edit, and save their Box content through the Box component.
-
-#### App Enterprise Authentication
-
-**App Enterprise Authentication** uses the **OAuth 2.0 with JSON Web Tokens (JWT)** to authenticate its connections as a **Service Account** for a **Box Application**. This type of authentication enables a service account to access, edit, and save the Box content of its **Box Application** through the Box component.
-
-#### App User Authentication
-
-**App User Authentication** uses the **OAuth 2.0 with JSON Web Tokens (JWT)** to authenticate its connections as an **App User** for a **Box Application**. This type of authentication enables app users to access, edit, and save their Box content in its **Box Application** through the Box component.
-
-## Examples
-
-The following route uploads new files to the user’s root folder:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("file:...")
-    .setHeader("CamelBox.fileName", header("CamelFileName"))
-    .to("box://files/upload?inBody=content&parentFolderId=0");
-```
-
-```xml
-<route>
-    <from uri="file:..."/>
-    <setHeader name="CamelBox.fileName">
-        <header>CamelFileName</header>
-    </setHeader>
-    <to uri="box://files/upload?inBody=content&amp;parentFolderId=0"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: file:...
-      steps:
-        - setHeader:
-            name: CamelBox.fileName
-            header: CamelFileName
-        - to:
-            uri: box://files/upload
-            parameters:
-              inBody: content
-              parentFolderId: "0"
-```
-
-The following route polls user’s account for updates:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("box://events/listen?startingPosition=-1")
-    .to("bean:blah");
-```
-
-```xml
-<route>
-    <from uri="box://events/listen?startingPosition=-1"/>
-    <to uri="bean:blah"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: box://events/listen
-      parameters:
-        startingPosition: -1
-      steps:
-        - to:
-            uri: bean:blah
-```
-
-The following route uses a producer with dynamic header options. The **fileId** property has the Box file id and the **output** property has the output stream of the file contents, so they are assigned to the **CamelBox.fileId** header and **CamelBox.output** header respectively as follows:
-
-_Java-only: uses header() expression to set dynamic headers_
-
-```java
-from("direct:foo")
-    .setHeader("CamelBox.fileId", header("fileId"))
-    .setHeader("CamelBox.output", header("output"))
-    .to("box://files/download")
-    .to("file://...");
-```
-
-### More information
-
-See more details at the Box API reference: [https://developer.box.com/reference](https://developer.box.com/reference)

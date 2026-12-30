@@ -4,7 +4,7 @@ Camel supports the [Request Reply](http://www.enterpriseintegrationpatterns.com/
 
 When an application sends a message, how can it get a response from the receiver?
 
-![image](_images/eip/RequestReply.gif)
+![A requestor sends a request message over a request channel to a replier, which sends a reply message back over a reply channel](_images/eip/RequestReply.gif)
 
 Send a pair of Request-Reply messages, each on its own channel.
 

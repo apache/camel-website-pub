@@ -68,21 +68,23 @@ from("direct:users-lives")
     .handled(true)
     .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(400))
     .setHeader(Exchange.CONTENT_TYPE, constant("text/plain"))
-    .setBody().constant("Invalid json data");</code></pre> </div> </div> </div> <div id="_tabs_2_xml--panel" class="tabpanel" aria-labelledby="_tabs_2_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;onException&gt;
-    &lt;exception&gt;com.fasterxml.jackson.core.JsonParseException&lt;/exception&gt;
-    &lt;handled&gt;
-        &lt;constant&gt;true&lt;/constant&gt;
-    &lt;/handled&gt;
-    &lt;setHeader name="CamelHttpResponseCode"&gt;
-        &lt;constant&gt;400&lt;/constant&gt;
-    &lt;/setHeader&gt;
-    &lt;setHeader name="Content-Type"&gt;
-        &lt;constant&gt;text/plain&lt;/constant&gt;
-    &lt;/setHeader&gt;
-    &lt;setBody&gt;
-        &lt;constant&gt;Invalid json data&lt;/constant&gt;
-    &lt;/setBody&gt;
-&lt;/onException&gt;</code></pre> </div> </div> </div> <div id="_tabs_2_yaml--panel" class="tabpanel" aria-labelledby="_tabs_2_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
+    .setBody().constant("Invalid json data");</code></pre> </div> </div> </div> <div id="_tabs_2_xml--panel" class="tabpanel" aria-labelledby="_tabs_2_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;routeConfiguration&gt;
+    &lt;onException&gt;
+        &lt;exception&gt;com.fasterxml.jackson.core.JsonParseException&lt;/exception&gt;
+        &lt;handled&gt;
+            &lt;constant&gt;true&lt;/constant&gt;
+        &lt;/handled&gt;
+        &lt;setHeader name="CamelHttpResponseCode"&gt;
+            &lt;constant&gt;400&lt;/constant&gt;
+        &lt;/setHeader&gt;
+        &lt;setHeader name="Content-Type"&gt;
+            &lt;constant&gt;text/plain&lt;/constant&gt;
+        &lt;/setHeader&gt;
+        &lt;setBody&gt;
+            &lt;constant&gt;Invalid json data&lt;/constant&gt;
+        &lt;/setBody&gt;
+    &lt;/onException&gt;
+&lt;/routeConfiguration&gt;</code></pre> </div> </div> </div> <div id="_tabs_2_yaml--panel" class="tabpanel" aria-labelledby="_tabs_2_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
     exception:
       - com.fasterxml.jackson.core.JsonParseException
     handled:

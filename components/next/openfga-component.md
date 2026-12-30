@@ -29,481 +29,6 @@ openfga:operation\[?options\]
 
 Where `operation` is one of `check`, `batchCheck`, `listObjects`, `streamedListObjects`, `listRelations`, `listUsers`, `readTuples`, `readChanges`, `expand`, `writeTuples`, `deleteTuples` or `write`.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The OpenFGA component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **apiUrl** (common) | The base URL of the OpenFGA HTTP API, without a trailing slash, for example [http://openfga:8080](http://openfga:8080). The default is OpenFGA on its standard HTTP port on the local host. | [http://localhost:8080](http://localhost:8080) | String |
-| **authorizationModelId** (common) | The identifier of the authorization model revision to evaluate against. Leave it empty to use whichever model the store considers latest. Pin it in production. A store keeps every model it was ever given and latest moves the moment somebody writes a new one, so an unpinned endpoint can start answering a different question than the one it was reviewed with - without any change to the route. Pinning also makes a model rollout a deliberate, reviewable configuration change. |  | String |
-| **batchCheckMode** (common) | 
-Whether batchCheck fans out individual checks (client, the compatible default) or uses the native server BatchCheck API (server, requires OpenFGA 1.8.0 or later). Server mode chunks checks by maxBatchSize and correlates responses back to the original objects. Failures never fall back to an unfiltered result or another mode.
-
-Enum values:
-
--   client
-    
--   server
-    
-
-
-
-
-
- | client | OpenFgaBatchCheckMode |
-| **conditionContext** (common) | The context for the conditions (CEL expressions) of conditional relationship tuples, as a Map looked up from the registry, for example #myContext. Used by check, batchCheck, listObjects, streamedListObjects, listRelations and listUsers. Give each value the Java type of its condition parameter: OpenFGA rejects a value of the wrong type with HTTP 400, which fails the exchange also when failOpen is enabled. |  | Map |
-| **configuration** (common) | The component configuration. |  | OpenFgaConfiguration |
-| **consistency** (common) | 
-
-The consistency the query is answered with. OpenFGA’s default, MINIMIZE\_LATENCY, may answer from a replica that has not caught up yet, which right after a revoke means a tuple that was deleted can still grant access for a moment. Set HIGHER\_CONSISTENCY on the paths where that window matters, at the cost of latency. Left unset, OpenFGA’s own default applies.
-
-Enum values:
-
--   UNSPECIFIED
-    
--   MINIMIZE\_LATENCY
-    
--   HIGHER\_CONSISTENCY
-    
-
-
-
-
-
- |  | String |
-| **contextualTuples** (common) | Relationship tuples that apply to one query only and are never stored, as semicolon-separated user,relation,object triples, each part a Simple expression, for example user:$\\{exchangeProperty.authenticatedSubject},member,team:eng. Used by check, batchCheck, listObjects, streamedListObjects, listRelations and listUsers. A contextual tuple grants access exactly like a stored tuple, so derive it from what the route established, never from a header the caller sent. When a part resolves to blank or to an invalid value, the exchange is denied with the reason invalid-contextual-tuple. |  | String |
-| **continuationToken** (common) | The page to read from, for readTuples and readChanges. Evaluated as a Simple expression against the exchange, so a route can feed back the token the previous page returned - $\\{header.CamelOpenFgaContinuationToken} - and page through without the token being configured statically. |  | String |
-| **object** (common) | The object as an OpenFGA identifier such as document:budget, evaluated as a Simple expression against each exchange, so document:$\\{header.documentId} names the resource the message is about. It is the object to check for check, listRelations, listUsers and expand, the object of the tuple for writeTuples, deleteTuples and write, and a filter for readTuples, where a type alone such as document: is also accepted. Taking it from a header is safe: the check decides whether the caller may access it. |  | String |
-| **onDuplicate** (common) | 
-
-How writeTuples and write handle an existing relationship: error (the default) fails the operation, while ignore leaves that relationship unchanged and continues. The ignore mode requires OpenFGA 1.10.0 or later.
-
-Enum values:
-
--   error
-    
--   ignore
-    
-
-
-
-
-
- | error | OpenFgaWriteConflictMode |
-| **onMissing** (common) | 
-
-How deleteTuples and write handle an absent relationship: error (the default) fails the operation, while ignore skips that deletion and continues. The ignore mode requires OpenFGA 1.10.0 or later.
-
-Enum values:
-
--   error
-    
--   ignore
-    
-
-
-
-
-
- | error | OpenFgaWriteConflictMode |
-| **pageSize** (common) | How many entries a readTuples or readChanges page returns. Left unset, OpenFGA’s own default applies. A page is one request: this bounds the answer, not the number of requests a route makes. |  | Integer |
-| **relation** (common) | The relation, such as reader or owner, evaluated as a Simple expression against each exchange. It is the permission demanded by check, batchCheck, listObjects, streamedListObjects, listUsers and expand, the relation of the tuple for writeTuples, deleteTuples and write, and a filter for readTuples. Keep it literal: resolving it from an inbound header lets the caller pick the weakest relation the authorization model defines. |  | String |
-| **relations** (common) | Comma-separated list of relations the listRelations operation asks about, for example reader,writer,owner. Only the ones the subject actually holds come back. |  | String |
-| **startTime** (common) | The earliest change readChanges returns, as an ISO-8601 timestamp such as 2026-10-01T00:00:00Z. Without it, reading starts at the beginning of the change log of the store. The consumer uses it only while the checkpointRepository holds no position yet. A malformed value fails the endpoint when it starts. |  | String |
-| **storeId** (common) | **Required** The identifier of the OpenFGA store holding the relationship tuples and the authorization model, as returned by fga store create. The store is the relationship graph that judges the exchange, so it comes from the endpoint only and is never taken from a message header. |  | String |
-| **type** (common) | The object type from the authorization model, for example document, taken literally. Required for listObjects and streamedListObjects, which list the objects of this type. Optional for readChanges, where it limits the changes to objects of this type. |  | String |
-| **user** (common) | The user (subject) as an OpenFGA identifier such as user:anne, evaluated as a Simple expression against each exchange. It is the subject to authorize for check, batchCheck, listObjects, streamedListObjects and listRelations, the user of the tuple for writeTuples, deleteTuples and write, and a filter for readTuples. Take it from an exchange property set by the step that verified the caller, for example user:$\\{exchangeProperty.CamelKeycloakTokenSubject}, and not from a header the caller sent, which would let the caller choose who to be. When it resolves to blank or to a bare type prefix such as user:, the check and list operations deny the exchange (an empty list for the list operations), also when failOpen is enabled. |  | String |
-| **userFilters** (common) | Comma-separated list of user filters for the listUsers operation, naming which kinds of subject to return. An entry is either a type, user, or a type and a relation, team#member, to return the usersets holding the relation rather than the individual subjects. Defaults to user. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **checkpointKey** (consumer) | The key under which the readChanges consumer stores its continuation token in the checkpointRepository. Required for the consumer. Use a key of its own for each consumer: consumers that share a key overwrite each other’s position. |  | String |
-| **checkpointRepository** (consumer) | The StateRepository that stores the continuation token of the change log, so the readChanges consumer resumes where it stopped after a restart. Required for the consumer. The token is saved only after the whole page was routed successfully, so a page that failed is read again. A repository that is not started yet is started and stopped with the consumer. |  | StateRepository |
-| **changePollTimeout** (consumer (advanced)) | How long the readChanges consumer waits for the change log request of one poll before the poll fails. Must be positive. | 30000 | long |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **asyncProcessing** (producer (advanced)) | Complete OpenFGA operations from SDK futures rather than blocking a routing thread while waiting for the server. The exchange still waits for the result. | false | boolean |
-| **streamingClient** (producer (advanced)) | **Autowired** The OpenFgaStreamingClient that opens the HTTP request of streamedListObjects. Required when openFgaClient is set; otherwise the component builds one from apiUrl, the credentials and sslContextParameters. The application owns the lifecycle of a client set here. |  | OpenFgaStreamingClient |
-| **streamMaxLineLength** (producer (advanced)) | The maximum length, in characters, of one line (one JSON record) of the streamedListObjects response. A longer line fails the iteration. Must be positive. | 65536 | int |
-| **streamMaxResults** (producer (advanced)) | The maximum number of objects streamedListObjects returns. When the server streams more, the iteration fails instead of returning a truncated result. Must be positive. | 10000 | int |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **connectTimeout** (advanced) | How long to wait for the connection to OpenFGA to be established. The component sets it on the Java HttpClient it builds for the SDK. Must be positive. | 10000 | long |
-| **maxBatchSize** (advanced) | Maximum number of checks per native server BatchCheck request, from 1 to 50. Applies only when batchCheckMode=server; the SDK splits larger input lists into requests of at most this size. 50 is the default per-request limit of an OpenFGA server (max-checks-per-batch-check). | 50 | int |
-| **maxParallelRequests** (advanced) | How many HTTP requests a batchCheck may have in flight at once, at least 1. In client mode each request checks one object; in server mode each request checks up to maxBatchSize objects. | 10 | int |
-| **maxRetries** (advanced) | How many times the SDK retries a request that failed with a network error, HTTP 429 or a 5xx response other than 501. From 0 (no retries) to 15. More retries also make one exchange wait longer. | 3 | int |
-| **openFgaClient** (advanced) | **Autowired** An existing OpenFgaClient to use instead of one built by the component. The client then sets the server, store, credentials, TLS and HTTP timeouts, so apiUrl, storeId, the credentials, sslContextParameters, connectTimeout, readTimeout and maxRetries do not configure it; the timeouts and maxRetries still bound how long the component waits for an answer. No producer health check is registered. streamedListObjects also needs streamingClient, storeId and a positive readTimeout. |  | OpenFgaClient |
-| **readTimeout** (advanced) | How long to wait for one HTTP request to OpenFGA to complete, set as the timeout of each request the SDK sends. Must be positive. A check that times out has no verdict, so the exchange fails, unless failOpen is enabled. | 10000 | long |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **apiAudience** (security) | The audience to request the access token for in the client-credentials flow. |  | String |
-| **apiToken** (security) | Pre-shared key sent to OpenFGA as a Bearer token in the Authorization header, for a server started with --authn-method preshared. Takes precedence over clientId. |  | String |
-| **apiTokenIssuer** (security) | The token endpoint of the OAuth 2.0 client-credentials flow, for example [https://issuer.example.com/oauth/token](https://issuer.example.com/oauth/token). The SDK adds https:// when no scheme is given, and the path /oauth/token when the URL has no path. |  | String |
-| **clientId** (security) | Client identifier for the OAuth 2.0 client-credentials flow, for a server that authenticates through an OIDC provider. Setting it (without apiToken) selects that flow, which then requires clientSecret and apiTokenIssuer; apiAudience and scopes are optional. |  | String |
-| **clientSecret** (security) | Client secret for the OAuth 2.0 client-credentials flow. |  | String |
-| **failOpen** (security) | Whether to let the exchange proceed when OpenFGA could not answer: the server is unreachable, the request timed out, or it answered HTTP 429 or 5xx. Such an exchange gets CamelOpenFgaAllowed=true and CamelOpenFgaFailedOpen=true. Applies only to the check operation and to OpenFgaSecurityPolicy; a deny, a subject or object that could not be used, and any other error are never turned into an allow, and the other operations always fail. Do not enable this in production. | false | boolean |
-| **scopes** (security) | Space-separated scopes to request in the client-credentials flow. |  | String |
-| **sslContextParameters** (security) | TLS configuration for the connection to OpenFGA. Needed to trust a server whose certificate comes from a private CA, and to present a client certificate to a server that requires mutual TLS - a SPIFFE X.509-SVID obtained with camel-spiffe, for instance, so the workload authenticates to the decision point as itself. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
-
-## Endpoint Options
-
-The OpenFGA endpoint is configured using URI syntax:
-
-openfga:operation
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **operation** (common) | 
-**Required** The operation to perform. The operation is taken from the endpoint only: it is deliberately not overridable by a message header, so that an inbound message cannot turn a check into a tuple write, nor a check for one relation into a check for a weaker one.
-
-Enum values:
-
--   check
-    
--   batchCheck
-    
--   listObjects
-    
--   streamedListObjects
-    
--   listRelations
-    
--   listUsers
-    
--   readTuples
-    
--   readChanges
-    
--   expand
-    
--   writeTuples
-    
--   deleteTuples
-    
--   write
-    
-
-
-
-
-
- |  | OpenFgaOperation |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **apiUrl** (common) | The base URL of the OpenFGA HTTP API, without a trailing slash, for example [http://openfga:8080](http://openfga:8080). The default is OpenFGA on its standard HTTP port on the local host. | [http://localhost:8080](http://localhost:8080) | String |
-| **authorizationModelId** (common) | The identifier of the authorization model revision to evaluate against. Leave it empty to use whichever model the store considers latest. Pin it in production. A store keeps every model it was ever given and latest moves the moment somebody writes a new one, so an unpinned endpoint can start answering a different question than the one it was reviewed with - without any change to the route. Pinning also makes a model rollout a deliberate, reviewable configuration change. |  | String |
-| **batchCheckMode** (common) | 
-Whether batchCheck fans out individual checks (client, the compatible default) or uses the native server BatchCheck API (server, requires OpenFGA 1.8.0 or later). Server mode chunks checks by maxBatchSize and correlates responses back to the original objects. Failures never fall back to an unfiltered result or another mode.
-
-Enum values:
-
--   client
-    
--   server
-    
-
-
-
-
-
- | client | OpenFgaBatchCheckMode |
-| **conditionContext** (common) | The context for the conditions (CEL expressions) of conditional relationship tuples, as a Map looked up from the registry, for example #myContext. Used by check, batchCheck, listObjects, streamedListObjects, listRelations and listUsers. Give each value the Java type of its condition parameter: OpenFGA rejects a value of the wrong type with HTTP 400, which fails the exchange also when failOpen is enabled. |  | Map |
-| **consistency** (common) | 
-
-The consistency the query is answered with. OpenFGA’s default, MINIMIZE\_LATENCY, may answer from a replica that has not caught up yet, which right after a revoke means a tuple that was deleted can still grant access for a moment. Set HIGHER\_CONSISTENCY on the paths where that window matters, at the cost of latency. Left unset, OpenFGA’s own default applies.
-
-Enum values:
-
--   UNSPECIFIED
-    
--   MINIMIZE\_LATENCY
-    
--   HIGHER\_CONSISTENCY
-    
-
-
-
-
-
- |  | String |
-| **contextualTuples** (common) | Relationship tuples that apply to one query only and are never stored, as semicolon-separated user,relation,object triples, each part a Simple expression, for example user:$\\{exchangeProperty.authenticatedSubject},member,team:eng. Used by check, batchCheck, listObjects, streamedListObjects, listRelations and listUsers. A contextual tuple grants access exactly like a stored tuple, so derive it from what the route established, never from a header the caller sent. When a part resolves to blank or to an invalid value, the exchange is denied with the reason invalid-contextual-tuple. |  | String |
-| **continuationToken** (common) | The page to read from, for readTuples and readChanges. Evaluated as a Simple expression against the exchange, so a route can feed back the token the previous page returned - $\\{header.CamelOpenFgaContinuationToken} - and page through without the token being configured statically. |  | String |
-| **object** (common) | The object as an OpenFGA identifier such as document:budget, evaluated as a Simple expression against each exchange, so document:$\\{header.documentId} names the resource the message is about. It is the object to check for check, listRelations, listUsers and expand, the object of the tuple for writeTuples, deleteTuples and write, and a filter for readTuples, where a type alone such as document: is also accepted. Taking it from a header is safe: the check decides whether the caller may access it. |  | String |
-| **onDuplicate** (common) | 
-
-How writeTuples and write handle an existing relationship: error (the default) fails the operation, while ignore leaves that relationship unchanged and continues. The ignore mode requires OpenFGA 1.10.0 or later.
-
-Enum values:
-
--   error
-    
--   ignore
-    
-
-
-
-
-
- | error | OpenFgaWriteConflictMode |
-| **onMissing** (common) | 
-
-How deleteTuples and write handle an absent relationship: error (the default) fails the operation, while ignore skips that deletion and continues. The ignore mode requires OpenFGA 1.10.0 or later.
-
-Enum values:
-
--   error
-    
--   ignore
-    
-
-
-
-
-
- | error | OpenFgaWriteConflictMode |
-| **pageSize** (common) | How many entries a readTuples or readChanges page returns. Left unset, OpenFGA’s own default applies. A page is one request: this bounds the answer, not the number of requests a route makes. |  | Integer |
-| **relation** (common) | The relation, such as reader or owner, evaluated as a Simple expression against each exchange. It is the permission demanded by check, batchCheck, listObjects, streamedListObjects, listUsers and expand, the relation of the tuple for writeTuples, deleteTuples and write, and a filter for readTuples. Keep it literal: resolving it from an inbound header lets the caller pick the weakest relation the authorization model defines. |  | String |
-| **relations** (common) | Comma-separated list of relations the listRelations operation asks about, for example reader,writer,owner. Only the ones the subject actually holds come back. |  | String |
-| **startTime** (common) | The earliest change readChanges returns, as an ISO-8601 timestamp such as 2026-10-01T00:00:00Z. Without it, reading starts at the beginning of the change log of the store. The consumer uses it only while the checkpointRepository holds no position yet. A malformed value fails the endpoint when it starts. |  | String |
-| **storeId** (common) | **Required** The identifier of the OpenFGA store holding the relationship tuples and the authorization model, as returned by fga store create. The store is the relationship graph that judges the exchange, so it comes from the endpoint only and is never taken from a message header. |  | String |
-| **type** (common) | The object type from the authorization model, for example document, taken literally. Required for listObjects and streamedListObjects, which list the objects of this type. Optional for readChanges, where it limits the changes to objects of this type. |  | String |
-| **user** (common) | The user (subject) as an OpenFGA identifier such as user:anne, evaluated as a Simple expression against each exchange. It is the subject to authorize for check, batchCheck, listObjects, streamedListObjects and listRelations, the user of the tuple for writeTuples, deleteTuples and write, and a filter for readTuples. Take it from an exchange property set by the step that verified the caller, for example user:$\\{exchangeProperty.CamelKeycloakTokenSubject}, and not from a header the caller sent, which would let the caller choose who to be. When it resolves to blank or to a bare type prefix such as user:, the check and list operations deny the exchange (an empty list for the list operations), also when failOpen is enabled. |  | String |
-| **userFilters** (common) | Comma-separated list of user filters for the listUsers operation, naming which kinds of subject to return. An entry is either a type, user, or a type and a relation, team#member, to return the usersets holding the relation rather than the individual subjects. Defaults to user. |  | String |
-| **checkpointKey** (consumer) | The key under which the readChanges consumer stores its continuation token in the checkpointRepository. Required for the consumer. Use a key of its own for each consumer: consumers that share a key overwrite each other’s position. |  | String |
-| **checkpointRepository** (consumer) | The StateRepository that stores the continuation token of the change log, so the readChanges consumer resumes where it stopped after a restart. Required for the consumer. The token is saved only after the whole page was routed successfully, so a page that failed is read again. A repository that is not started yet is started and stopped with the consumer. |  | StateRepository |
-| **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **changePollTimeout** (consumer (advanced)) | How long the readChanges consumer waits for the change log request of one poll before the poll fails. Must be positive. | 30000 | long |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. In other words the error occurred while the polling was gathering information, for instance access to a file network failed so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it. |  | PollingConsumerPollStrategy |
-| **asyncProcessing** (producer (advanced)) | Complete OpenFGA operations from SDK futures rather than blocking a routing thread while waiting for the server. The exchange still waits for the result. | false | boolean |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **streamingClient** (producer (advanced)) | **Autowired** The OpenFgaStreamingClient that opens the HTTP request of streamedListObjects. Required when openFgaClient is set; otherwise the component builds one from apiUrl, the credentials and sslContextParameters. The application owns the lifecycle of a client set here. |  | OpenFgaStreamingClient |
-| **streamMaxLineLength** (producer (advanced)) | The maximum length, in characters, of one line (one JSON record) of the streamedListObjects response. A longer line fails the iteration. Must be positive. | 65536 | int |
-| **streamMaxResults** (producer (advanced)) | The maximum number of objects streamedListObjects returns. When the server streams more, the iteration fails instead of returning a truncated result. Must be positive. | 10000 | int |
-| **connectTimeout** (advanced) | How long to wait for the connection to OpenFGA to be established. The component sets it on the Java HttpClient it builds for the SDK. Must be positive. | 10000 | long |
-| **maxBatchSize** (advanced) | Maximum number of checks per native server BatchCheck request, from 1 to 50. Applies only when batchCheckMode=server; the SDK splits larger input lists into requests of at most this size. 50 is the default per-request limit of an OpenFGA server (max-checks-per-batch-check). | 50 | int |
-| **maxParallelRequests** (advanced) | How many HTTP requests a batchCheck may have in flight at once, at least 1. In client mode each request checks one object; in server mode each request checks up to maxBatchSize objects. | 10 | int |
-| **maxRetries** (advanced) | How many times the SDK retries a request that failed with a network error, HTTP 429 or a 5xx response other than 501. From 0 (no retries) to 15. More retries also make one exchange wait longer. | 3 | int |
-| **openFgaClient** (advanced) | **Autowired** An existing OpenFgaClient to use instead of one built by the component. The client then sets the server, store, credentials, TLS and HTTP timeouts, so apiUrl, storeId, the credentials, sslContextParameters, connectTimeout, readTimeout and maxRetries do not configure it; the timeouts and maxRetries still bound how long the component waits for an answer. No producer health check is registered. streamedListObjects also needs streamingClient, storeId and a positive readTimeout. |  | OpenFgaClient |
-| **readTimeout** (advanced) | How long to wait for one HTTP request to OpenFGA to complete, set as the timeout of each request the SDK sends. Must be positive. A check that times out has no verdict, so the exchange fails, unless failOpen is enabled. | 10000 | long |
-| **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
-| **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
-| **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
-| **delay** (scheduler) | Milliseconds before the next poll. | 500 | long |
-| **greedy** (scheduler) | If greedy is enabled, then the ScheduledPollConsumer will run immediately again, if the previous run polled 1 or more messages. | false | boolean |
-| **healthCheckMaxPollDuration** (scheduler) | How long a poll may run before the health check of the consumer reports DOWN. The health check is otherwise based on the polls that are done, so it stays UP while a poll hangs, for example on a read without timeout from a connection that went silent. A poll includes routing the messages it polled, so set this above the longest poll you expect. The poll is not interrupted. The value is in millis (not affected by timeUnit). The default 0 turns this off. | 0 | long |
-| **initialDelay** (scheduler) | Milliseconds before the first poll starts. | 1000 | long |
-| **repeatCount** (scheduler) | Specifies a maximum limit of number of fires. So if you set it to 1, the scheduler will only fire once. If you set it to 5, it will only fire five times. A value of zero or negative means fire forever. | 0 | long |
-| **runLoggingLevel** (scheduler) | 
-
-The consumer logs a start/complete log line when it polls. This option allows you to configure the logging level for that.
-
-Enum values:
-
--   TRACE
-    
--   DEBUG
-    
--   INFO
-    
--   WARN
-    
--   ERROR
-    
--   OFF
-    
-
-
-
-
-
- | TRACE | LoggingLevel |
-| **scheduledExecutorService** (scheduler) | Allows for configuring a custom/shared thread pool to use for the consumer. By default each consumer has its own single threaded thread pool. This option allows you to share a thread pool among multiple consumers. |  | ScheduledExecutorService |
-| **scheduler** (scheduler) | The scheduler that fires the polls of the consumer: none (the default) uses the built-in scheduler of the consumer, spring or quartz uses the scheduler of camel-spring or camel-quartz, and a reference such as #myScheduler uses a custom org.apache.camel.spi.ScheduledPollConsumerScheduler from the registry. With a scheduler other than none, the options initialDelay, useFixedDelay, timeUnit and scheduledExecutorService may not be in use. | none | Object |
-| **schedulerProperties** (scheduler) | To configure additional properties when using a custom scheduler or any of the Quartz, Spring based scheduler. This is a multi-value option with prefix: scheduler. |  | Map |
-| **startScheduler** (scheduler) | Whether the scheduler should be auto started. | true | boolean |
-| **timeUnit** (scheduler) | 
-
-Time unit for initialDelay and delay options.
-
-Enum values:
-
--   NANOSECONDS
-    
--   MICROSECONDS
-    
--   MILLISECONDS
-    
--   SECONDS
-    
--   MINUTES
-    
--   HOURS
-    
--   DAYS
-    
-
-
-
-
-
- | MILLISECONDS | TimeUnit |
-| **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **apiAudience** (security) | The audience to request the access token for in the client-credentials flow. |  | String |
-| **apiToken** (security) | Pre-shared key sent to OpenFGA as a Bearer token in the Authorization header, for a server started with --authn-method preshared. Takes precedence over clientId. |  | String |
-| **apiTokenIssuer** (security) | The token endpoint of the OAuth 2.0 client-credentials flow, for example [https://issuer.example.com/oauth/token](https://issuer.example.com/oauth/token). The SDK adds https:// when no scheme is given, and the path /oauth/token when the URL has no path. |  | String |
-| **clientId** (security) | Client identifier for the OAuth 2.0 client-credentials flow, for a server that authenticates through an OIDC provider. Setting it (without apiToken) selects that flow, which then requires clientSecret and apiTokenIssuer; apiAudience and scopes are optional. |  | String |
-| **clientSecret** (security) | Client secret for the OAuth 2.0 client-credentials flow. |  | String |
-| **failOpen** (security) | Whether to let the exchange proceed when OpenFGA could not answer: the server is unreachable, the request timed out, or it answered HTTP 429 or 5xx. Such an exchange gets CamelOpenFgaAllowed=true and CamelOpenFgaFailedOpen=true. Applies only to the check operation and to OpenFgaSecurityPolicy; a deny, a subject or object that could not be used, and any other error are never turned into an allow, and the other operations always fail. Do not enable this in production. | false | boolean |
-| **scopes** (security) | Space-separated scopes to request in the client-credentials flow. |  | String |
-| **sslContextParameters** (security) | TLS configuration for the connection to OpenFGA. Needed to trust a server whose certificate comes from a private CA, and to present a client certificate to a server that requires mutual TLS - a SPIFFE X.509-SVID obtained with camel-spiffe, for instance, so the workload authenticates to the decision point as itself. |  | SSLContextParameters |
-
-## Message Headers
-
-The OpenFGA component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelOpenFgaAllowed** (producer) Constant: [`ALLOWED`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#ALLOWED) | Whether access is allowed: the verdict of check, and for batchCheck true when at least one object is allowed. Also set to false when the exchange is denied because the user, object, relation or a contextual tuple could not be used. Any inbound value is removed before the check. |  | Boolean |
-| **CamelOpenFgaDenyReason** (producer) Constant: [`DENY_REASON`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#DENY_REASON) | Why the exchange was denied, set only on a deny. denied when OpenFGA evaluated the relationship and answered no; missing-user, missing-object, missing-relation, wildcard-subject or invalid-identifier when the exchange never reached OpenFGA because what it carried could not be used as a subject or an object; invalid-contextual-tuple when a configured contextual tuple did not resolve, so the check would have asked a different question than the endpoint was configured to ask. |  | String |
-| **CamelOpenFgaFailedOpen** (producer) Constant: [`FAILED_OPEN`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#FAILED_OPEN) | Set to true only when the exchange proceeded because failOpen is enabled and OpenFGA could not be asked - nothing authorized it. Absent on every verdict OpenFGA actually gave, so a route or an audit trail can tell the two apart rather than seeing the same CamelOpenFgaAllowed=true for both. |  | Boolean |
-| **CamelOpenFgaUser** (producer) Constant: [`USER`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#USER) | The user the operation resolved from the user option, set by check, batchCheck, listObjects, streamedListObjects and listRelations for auditing. Never read as an input. |  | String |
-| **CamelOpenFgaObject** (producer) Constant: [`OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#OBJECT) | The object the operation resolved from the object option, set by check, listRelations, listUsers and expand for auditing. Never read as an input. |  | String |
-| **CamelOpenFgaRelation** (producer) Constant: [`RELATION`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#RELATION) | The relation the operation resolved from the relation option, set by check, batchCheck, listObjects, streamedListObjects, listUsers and expand for auditing. Never read as an input, so it cannot demand a weaker permission than the endpoint configured. |  | String |
-| **CamelOpenFgaStoreId** (producer) Constant: [`STORE_ID`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#STORE_ID) | The storeId of the endpoint, set with the verdict of the check and batchCheck operations and whenever an operation denies the exchange, so an audit trail records which store decided. |  | String |
-| **CamelOpenFgaContinuationToken** (producer) Constant: [`CONTINUATION_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#CONTINUATION_TOKEN) | The continuation token the page came back with. Feed it back through the continuationToken option to read on. The two operations end differently: readTuples returns no token on its last page, so the header is absent once the read is done, whereas readChanges always returns a token - an empty body is what says the log has been read up to date, and that last token is what lets the next poll resume instead of replaying the whole log. |  | String |
-| **CamelOpenFgaWrittenTuples** (producer) Constant: [`WRITTEN_TUPLES`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#WRITTEN_TUPLES) | How many relationship tuples a successful writeTuples or write operation submitted. Ignored duplicate writes are included in this count. |  | Integer |
-| **CamelOpenFgaDeletedTuples** (producer) Constant: [`DELETED_TUPLES`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#DELETED_TUPLES) | How many relationship tuples a successful deleteTuples or write operation submitted for deletion. Ignored missing deletes are included in this count. |  | Integer |
-
-## Message Body
-
-The message body at each side of the OpenFGA component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `list` (`java.util.List<java.util.Map<java.lang.String, java.lang.Object>>`) | readChanges: one ordered page of change Maps, acknowledged after successful page processing. |
-| **Producer input** | `any` | batchCheck: the objects to check, as a List or comma-separated text. writeTuples and deleteTuples: a Map with user, relation and object, a ClientTupleKey, or a List of them, used only when none of user, relation and object is configured; text fails, unmarshal JSON first. write: a Map containing writes/deletes collections of Maps with exactly user, relation and object entries. Other operations do not read the body.
--   With `operation=batchCheck`: `list`, `text`, `bytes`, `stream` or `file`
-    
--   With `operation=writeTuples`: `map`, `list` or `pojo`
-    
--   With `operation=deleteTuples`: `map`, `list` or `pojo`
-    
--   With `operation=write`: `map`
-    
-
-Not known when `object` is set.
-
- |
-| **Producer output** | `unknown` | 
-
-check, writeTuples, deleteTuples and write keep the body: the verdict is in the CamelOpenFgaAllowed header, the count in CamelOpenFgaWrittenTuples or CamelOpenFgaDeletedTuples. batchCheck: the allowed objects of the body; listObjects, listRelations and listUsers: a List of String identifiers; streamedListObjects: a closeable OpenFgaObjectIterator; readTuples and readChanges: a List of Maps with user, relation, object and timestamp (and operation for a change); expand: the UsersetTree, or null when the object or relation does not resolve.
-
--   With `operation=check`: `unchanged`
-    
--   With `operation=batchCheck`: `list` (`java.util.List<java.lang.String>`)
-    
--   With `operation=listObjects`: `list` (`java.util.List<java.lang.String>`)
-    
--   With `operation=streamedListObjects`: `pojo` (`org.apache.camel.component.openfga.OpenFgaObjectIterator`)
-    
--   With `operation=listRelations`: `list` (`java.util.List<java.lang.String>`)
-    
--   With `operation=listUsers`: `list` (`java.util.List<java.lang.String>`)
-    
--   With `operation=readTuples`: `list` (`java.util.List<java.util.Map<java.lang.String, java.lang.Object>>`)
-    
--   With `operation=readChanges`: `list` (`java.util.List<java.util.Map<java.lang.String, java.lang.Object>>`)
-    
--   With `operation=expand`: `pojo` or `null`
-    
--   With `operation=writeTuples`: `unchanged`
-    
--   With `operation=deleteTuples`: `unchanged`
-    
--   With `operation=write`: `unchanged`
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Resolving the subject and the object
 
 `user`, `object` and `relation` are evaluated as [Simple](languages/simple-language.md) expressions against each Exchange, so a literal is used as written and an expression resolves per message:
@@ -1208,3 +733,441 @@ The existing `connectTimeout`, `readTimeout` and `maxRetries` determine the requ
 The producer captures resolved request fields before returning. It preserves the input body for operations whose synchronous contract preserves it. A synchronous `ProducerTemplate` call still waits for the same result and exception contract. Cancelling the producer’s `processAsync` future cancels its pending SDK request; Camel’s own template future and wait lifecycle may stop waiting independently.
 
 `OpenFgaSecurityPolicy` supports the same flag through `setAsyncProcessing(true)`. The guarded processor is resumed only after authorization succeeds. `streamedListObjects` keeps its lazy, closeable iterator handoff in either mode: iteration and early closure remain the caller’s responsibility.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The OpenFGA endpoint is configured using URI syntax:
+
+openfga:operation
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **operation** (common) | 
+**Required** The operation to perform. The operation is taken from the endpoint only: it is deliberately not overridable by a message header, so that an inbound message cannot turn a check into a tuple write, nor a check for one relation into a check for a weaker one.
+
+Enum values:
+
+-   check
+    
+-   batchCheck
+    
+-   listObjects
+    
+-   streamedListObjects
+    
+-   listRelations
+    
+-   listUsers
+    
+-   readTuples
+    
+-   readChanges
+    
+-   expand
+    
+-   writeTuples
+    
+-   deleteTuples
+    
+-   write
+    
+
+
+
+
+
+ |  | OpenFgaOperation |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **apiUrl** (common) | The base URL of the OpenFGA HTTP API, without a trailing slash, for example [http://openfga:8080](http://openfga:8080). The default is OpenFGA on its standard HTTP port on the local host. | [http://localhost:8080](http://localhost:8080) | String |
+| **authorizationModelId** (common) | The identifier of the authorization model revision to evaluate against. Leave it empty to use whichever model the store considers latest. Pin it in production. A store keeps every model it was ever given and latest moves the moment somebody writes a new one, so an unpinned endpoint can start answering a different question than the one it was reviewed with - without any change to the route. Pinning also makes a model rollout a deliberate, reviewable configuration change. |  | String |
+| **batchCheckMode** (common) | 
+Whether batchCheck fans out individual checks (client, the compatible default) or uses the native server BatchCheck API (server, requires OpenFGA 1.8.0 or later). Server mode chunks checks by maxBatchSize and correlates responses back to the original objects. Failures never fall back to an unfiltered result or another mode.
+
+Enum values:
+
+-   client
+    
+-   server
+    
+
+
+
+
+
+ | client | OpenFgaBatchCheckMode |
+| **conditionContext** (common) | The context for the conditions (CEL expressions) of conditional relationship tuples, as a Map looked up from the registry, for example #myContext. Used by check, batchCheck, listObjects, streamedListObjects, listRelations and listUsers. Give each value the Java type of its condition parameter: OpenFGA rejects a value of the wrong type with HTTP 400, which fails the exchange also when failOpen is enabled. |  | Map |
+| **consistency** (common) | 
+
+The consistency the query is answered with. OpenFGA’s default, MINIMIZE\_LATENCY, may answer from a replica that has not caught up yet, which right after a revoke means a tuple that was deleted can still grant access for a moment. Set HIGHER\_CONSISTENCY on the paths where that window matters, at the cost of latency. Left unset, OpenFGA’s own default applies.
+
+Enum values:
+
+-   UNSPECIFIED
+    
+-   MINIMIZE\_LATENCY
+    
+-   HIGHER\_CONSISTENCY
+    
+
+
+
+
+
+ |  | String |
+| **contextualTuples** (common) | Relationship tuples that apply to one query only and are never stored, as semicolon-separated user,relation,object triples, each part a Simple expression, for example user:$\\{exchangeProperty.authenticatedSubject},member,team:eng. Used by check, batchCheck, listObjects, streamedListObjects, listRelations and listUsers. A contextual tuple grants access exactly like a stored tuple, so derive it from what the route established, never from a header the caller sent. When a part resolves to blank or to an invalid value, the exchange is denied with the reason invalid-contextual-tuple. |  | String |
+| **continuationToken** (common) | The page to read from, for readTuples and readChanges. Evaluated as a Simple expression against the exchange, so a route can feed back the token the previous page returned - $\\{header.CamelOpenFgaContinuationToken} - and page through without the token being configured statically. |  | String |
+| **object** (common) | The object as an OpenFGA identifier such as document:budget, evaluated as a Simple expression against each exchange, so document:$\\{header.documentId} names the resource the message is about. It is the object to check for check, listRelations, listUsers and expand, the object of the tuple for writeTuples, deleteTuples and write, and a filter for readTuples, where a type alone such as document: is also accepted. Taking it from a header is safe: the check decides whether the caller may access it. |  | String |
+| **onDuplicate** (common) | 
+
+How writeTuples and write handle an existing relationship: error (the default) fails the operation, while ignore leaves that relationship unchanged and continues. The ignore mode requires OpenFGA 1.10.0 or later.
+
+Enum values:
+
+-   error
+    
+-   ignore
+    
+
+
+
+
+
+ | error | OpenFgaWriteConflictMode |
+| **onMissing** (common) | 
+
+How deleteTuples and write handle an absent relationship: error (the default) fails the operation, while ignore skips that deletion and continues. The ignore mode requires OpenFGA 1.10.0 or later.
+
+Enum values:
+
+-   error
+    
+-   ignore
+    
+
+
+
+
+
+ | error | OpenFgaWriteConflictMode |
+| **pageSize** (common) | How many entries a readTuples or readChanges page returns. Left unset, OpenFGA’s own default applies. A page is one request: this bounds the answer, not the number of requests a route makes. |  | Integer |
+| **relation** (common) | The relation, such as reader or owner, evaluated as a Simple expression against each exchange. It is the permission demanded by check, batchCheck, listObjects, streamedListObjects, listUsers and expand, the relation of the tuple for writeTuples, deleteTuples and write, and a filter for readTuples. Keep it literal: resolving it from an inbound header lets the caller pick the weakest relation the authorization model defines. |  | String |
+| **relations** (common) | Comma-separated list of relations the listRelations operation asks about, for example reader,writer,owner. Only the ones the subject actually holds come back. |  | String |
+| **startTime** (common) | The earliest change readChanges returns, as an ISO-8601 timestamp such as 2026-10-01T00:00:00Z. Without it, reading starts at the beginning of the change log of the store. The consumer uses it only while the checkpointRepository holds no position yet. A malformed value fails the endpoint when it starts. |  | String |
+| **storeId** (common) | **Required** The identifier of the OpenFGA store holding the relationship tuples and the authorization model, as returned by fga store create. The store is the relationship graph that judges the exchange, so it comes from the endpoint only and is never taken from a message header. |  | String |
+| **type** (common) | The object type from the authorization model, for example document, taken literally. Required for listObjects and streamedListObjects, which list the objects of this type. Optional for readChanges, where it limits the changes to objects of this type. |  | String |
+| **user** (common) | The user (subject) as an OpenFGA identifier such as user:anne, evaluated as a Simple expression against each exchange. It is the subject to authorize for check, batchCheck, listObjects, streamedListObjects and listRelations, the user of the tuple for writeTuples, deleteTuples and write, and a filter for readTuples. Take it from an exchange property set by the step that verified the caller, for example user:$\\{exchangeProperty.CamelKeycloakTokenSubject}, and not from a header the caller sent, which would let the caller choose who to be. When it resolves to blank or to a bare type prefix such as user:, the check and list operations deny the exchange (an empty list for the list operations), also when failOpen is enabled. |  | String |
+| **userFilters** (common) | Comma-separated list of user filters for the listUsers operation, naming which kinds of subject to return. An entry is either a type, user, or a type and a relation, team#member, to return the usersets holding the relation rather than the individual subjects. Defaults to user. |  | String |
+| **checkpointKey** (consumer) | The key under which the readChanges consumer stores its continuation token in the checkpointRepository. Required for the consumer. Use a key of its own for each consumer: consumers that share a key overwrite each other’s position. |  | String |
+| **checkpointRepository** (consumer) | The StateRepository that stores the continuation token of the change log, so the readChanges consumer resumes where it stopped after a restart. Required for the consumer. The token is saved only after the whole page was routed successfully, so a page that failed is read again. A repository that is not started yet is started and stopped with the consumer. |  | StateRepository |
+| **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **changePollTimeout** (consumer (advanced)) | How long the readChanges consumer waits for the change log request of one poll before the poll fails. Must be positive. | 30000 | long |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. In other words the error occurred while the polling was gathering information, for instance access to a file network failed so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it. |  | PollingConsumerPollStrategy |
+| **asyncProcessing** (producer (advanced)) | Complete OpenFGA operations from SDK futures rather than blocking a routing thread while waiting for the server. The exchange still waits for the result. | false | boolean |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **streamingClient** (producer (advanced)) | **Autowired** The OpenFgaStreamingClient that opens the HTTP request of streamedListObjects. Required when openFgaClient is set; otherwise the component builds one from apiUrl, the credentials and sslContextParameters. The application owns the lifecycle of a client set here. |  | OpenFgaStreamingClient |
+| **streamMaxLineLength** (producer (advanced)) | The maximum length, in characters, of one line (one JSON record) of the streamedListObjects response. A longer line fails the iteration. Must be positive. | 65536 | int |
+| **streamMaxResults** (producer (advanced)) | The maximum number of objects streamedListObjects returns. When the server streams more, the iteration fails instead of returning a truncated result. Must be positive. | 10000 | int |
+| **connectTimeout** (advanced) | How long to wait for the connection to OpenFGA to be established. The component sets it on the Java HttpClient it builds for the SDK. Must be positive. | 10000 | long |
+| **maxBatchSize** (advanced) | Maximum number of checks per native server BatchCheck request, from 1 to 50. Applies only when batchCheckMode=server; the SDK splits larger input lists into requests of at most this size. 50 is the default per-request limit of an OpenFGA server (max-checks-per-batch-check). | 50 | int |
+| **maxParallelRequests** (advanced) | How many HTTP requests a batchCheck may have in flight at once, at least 1. In client mode each request checks one object; in server mode each request checks up to maxBatchSize objects. | 10 | int |
+| **maxRetries** (advanced) | How many times the SDK retries a request that failed with a network error, HTTP 429 or a 5xx response other than 501. From 0 (no retries) to 15. More retries also make one exchange wait longer. | 3 | int |
+| **openFgaClient** (advanced) | **Autowired** An existing OpenFgaClient to use instead of one built by the component. The client then sets the server, store, credentials, TLS and HTTP timeouts, so apiUrl, storeId, the credentials, sslContextParameters, connectTimeout, readTimeout and maxRetries do not configure it; the timeouts and maxRetries still bound how long the component waits for an answer. No producer health check is registered. streamedListObjects also needs streamingClient, storeId and a positive readTimeout. |  | OpenFgaClient |
+| **readTimeout** (advanced) | How long to wait for one HTTP request to OpenFGA to complete, set as the timeout of each request the SDK sends. Must be positive. A check that times out has no verdict, so the exchange fails, unless failOpen is enabled. | 10000 | long |
+| **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
+| **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
+| **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
+| **delay** (scheduler) | Milliseconds before the next poll. | 500 | long |
+| **greedy** (scheduler) | If greedy is enabled, then the ScheduledPollConsumer will run immediately again, if the previous run polled 1 or more messages. | false | boolean |
+| **healthCheckMaxPollDuration** (scheduler) | How long a poll may run before the health check of the consumer reports DOWN. The health check is otherwise based on the polls that are done, so it stays UP while a poll hangs, for example on a read without timeout from a connection that went silent. A poll includes routing the messages it polled, so set this above the longest poll you expect. The poll is not interrupted. The value is in millis (not affected by timeUnit). The default 0 turns this off. | 0 | long |
+| **initialDelay** (scheduler) | Milliseconds before the first poll starts. | 1000 | long |
+| **repeatCount** (scheduler) | Specifies a maximum limit of number of fires. So if you set it to 1, the scheduler will only fire once. If you set it to 5, it will only fire five times. A value of zero or negative means fire forever. | 0 | long |
+| **runLoggingLevel** (scheduler) | 
+
+The consumer logs a start/complete log line when it polls. This option allows you to configure the logging level for that.
+
+Enum values:
+
+-   TRACE
+    
+-   DEBUG
+    
+-   INFO
+    
+-   WARN
+    
+-   ERROR
+    
+-   OFF
+    
+
+
+
+
+
+ | TRACE | LoggingLevel |
+| **scheduledExecutorService** (scheduler) | Allows for configuring a custom/shared thread pool to use for the consumer. By default each consumer has its own single threaded thread pool. This option allows you to share a thread pool among multiple consumers. |  | ScheduledExecutorService |
+| **scheduler** (scheduler) | The scheduler that fires the polls of the consumer: none (the default) uses the built-in scheduler of the consumer, spring or quartz uses the scheduler of camel-spring or camel-quartz, and a reference such as #myScheduler uses a custom org.apache.camel.spi.ScheduledPollConsumerScheduler from the registry. With a scheduler other than none, the options initialDelay, useFixedDelay, timeUnit and scheduledExecutorService may not be in use. | none | Object |
+| **schedulerProperties** (scheduler) | To configure additional properties when using a custom scheduler or any of the Quartz, Spring based scheduler. This is a multi-value option with prefix: scheduler. |  | Map |
+| **startScheduler** (scheduler) | Whether the scheduler should be auto started. | true | boolean |
+| **timeUnit** (scheduler) | 
+
+Time unit for initialDelay and delay options.
+
+Enum values:
+
+-   NANOSECONDS
+    
+-   MICROSECONDS
+    
+-   MILLISECONDS
+    
+-   SECONDS
+    
+-   MINUTES
+    
+-   HOURS
+    
+-   DAYS
+    
+
+
+
+
+
+ | MILLISECONDS | TimeUnit |
+| **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
+| **apiAudience** (security) | The audience to request the access token for in the client-credentials flow. |  | String |
+| **apiToken** (security) | Pre-shared key sent to OpenFGA as a Bearer token in the Authorization header, for a server started with --authn-method preshared. Takes precedence over clientId. |  | String |
+| **apiTokenIssuer** (security) | The token endpoint of the OAuth 2.0 client-credentials flow, for example [https://issuer.example.com/oauth/token](https://issuer.example.com/oauth/token). The SDK adds https:// when no scheme is given, and the path /oauth/token when the URL has no path. |  | String |
+| **clientId** (security) | Client identifier for the OAuth 2.0 client-credentials flow, for a server that authenticates through an OIDC provider. Setting it (without apiToken) selects that flow, which then requires clientSecret and apiTokenIssuer; apiAudience and scopes are optional. |  | String |
+| **clientSecret** (security) | Client secret for the OAuth 2.0 client-credentials flow. |  | String |
+| **failOpen** (security) | Whether to let the exchange proceed when OpenFGA could not answer: the server is unreachable, the request timed out, or it answered HTTP 429 or 5xx. Such an exchange gets CamelOpenFgaAllowed=true and CamelOpenFgaFailedOpen=true. Applies only to the check operation and to OpenFgaSecurityPolicy; a deny, a subject or object that could not be used, and any other error are never turned into an allow, and the other operations always fail. Do not enable this in production. | false | boolean |
+| **scopes** (security) | Space-separated scopes to request in the client-credentials flow. |  | String |
+| **sslContextParameters** (security) | TLS configuration for the connection to OpenFGA. Needed to trust a server whose certificate comes from a private CA, and to present a client certificate to a server that requires mutual TLS - a SPIFFE X.509-SVID obtained with camel-spiffe, for instance, so the workload authenticates to the decision point as itself. |  | SSLContextParameters |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.openfga.`
+
+All 46 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **apiUrl** (common) | The base URL of the OpenFGA HTTP API, without a trailing slash, for example [http://openfga:8080](http://openfga:8080). The default is OpenFGA on its standard HTTP port on the local host. | [http://localhost:8080](http://localhost:8080) | String |
+| **authorizationModelId** (common) | The identifier of the authorization model revision to evaluate against. Leave it empty to use whichever model the store considers latest. Pin it in production. A store keeps every model it was ever given and latest moves the moment somebody writes a new one, so an unpinned endpoint can start answering a different question than the one it was reviewed with - without any change to the route. Pinning also makes a model rollout a deliberate, reviewable configuration change. |  | String |
+| **batchCheckMode** (common) | 
+Whether batchCheck fans out individual checks (client, the compatible default) or uses the native server BatchCheck API (server, requires OpenFGA 1.8.0 or later). Server mode chunks checks by maxBatchSize and correlates responses back to the original objects. Failures never fall back to an unfiltered result or another mode.
+
+Enum values:
+
+-   client
+    
+-   server
+    
+
+
+
+
+
+ | client | OpenFgaBatchCheckMode |
+| **conditionContext** (common) | The context for the conditions (CEL expressions) of conditional relationship tuples, as a Map looked up from the registry, for example #myContext. Used by check, batchCheck, listObjects, streamedListObjects, listRelations and listUsers. Give each value the Java type of its condition parameter: OpenFGA rejects a value of the wrong type with HTTP 400, which fails the exchange also when failOpen is enabled. |  | Map |
+| **configuration** (common) | The component configuration. |  | OpenFgaConfiguration |
+| **consistency** (common) | 
+
+The consistency the query is answered with. OpenFGA’s default, MINIMIZE\_LATENCY, may answer from a replica that has not caught up yet, which right after a revoke means a tuple that was deleted can still grant access for a moment. Set HIGHER\_CONSISTENCY on the paths where that window matters, at the cost of latency. Left unset, OpenFGA’s own default applies.
+
+Enum values:
+
+-   UNSPECIFIED
+    
+-   MINIMIZE\_LATENCY
+    
+-   HIGHER\_CONSISTENCY
+    
+
+
+
+
+
+ |  | String |
+| **contextualTuples** (common) | Relationship tuples that apply to one query only and are never stored, as semicolon-separated user,relation,object triples, each part a Simple expression, for example user:$\\{exchangeProperty.authenticatedSubject},member,team:eng. Used by check, batchCheck, listObjects, streamedListObjects, listRelations and listUsers. A contextual tuple grants access exactly like a stored tuple, so derive it from what the route established, never from a header the caller sent. When a part resolves to blank or to an invalid value, the exchange is denied with the reason invalid-contextual-tuple. |  | String |
+| **continuationToken** (common) | The page to read from, for readTuples and readChanges. Evaluated as a Simple expression against the exchange, so a route can feed back the token the previous page returned - $\\{header.CamelOpenFgaContinuationToken} - and page through without the token being configured statically. |  | String |
+| **object** (common) | The object as an OpenFGA identifier such as document:budget, evaluated as a Simple expression against each exchange, so document:$\\{header.documentId} names the resource the message is about. It is the object to check for check, listRelations, listUsers and expand, the object of the tuple for writeTuples, deleteTuples and write, and a filter for readTuples, where a type alone such as document: is also accepted. Taking it from a header is safe: the check decides whether the caller may access it. |  | String |
+| **onDuplicate** (common) | 
+
+How writeTuples and write handle an existing relationship: error (the default) fails the operation, while ignore leaves that relationship unchanged and continues. The ignore mode requires OpenFGA 1.10.0 or later.
+
+Enum values:
+
+-   error
+    
+-   ignore
+    
+
+
+
+
+
+ | error | OpenFgaWriteConflictMode |
+| **onMissing** (common) | 
+
+How deleteTuples and write handle an absent relationship: error (the default) fails the operation, while ignore skips that deletion and continues. The ignore mode requires OpenFGA 1.10.0 or later.
+
+Enum values:
+
+-   error
+    
+-   ignore
+    
+
+
+
+
+
+ | error | OpenFgaWriteConflictMode |
+| **pageSize** (common) | How many entries a readTuples or readChanges page returns. Left unset, OpenFGA’s own default applies. A page is one request: this bounds the answer, not the number of requests a route makes. |  | Integer |
+| **relation** (common) | The relation, such as reader or owner, evaluated as a Simple expression against each exchange. It is the permission demanded by check, batchCheck, listObjects, streamedListObjects, listUsers and expand, the relation of the tuple for writeTuples, deleteTuples and write, and a filter for readTuples. Keep it literal: resolving it from an inbound header lets the caller pick the weakest relation the authorization model defines. |  | String |
+| **relations** (common) | Comma-separated list of relations the listRelations operation asks about, for example reader,writer,owner. Only the ones the subject actually holds come back. |  | String |
+| **startTime** (common) | The earliest change readChanges returns, as an ISO-8601 timestamp such as 2026-10-01T00:00:00Z. Without it, reading starts at the beginning of the change log of the store. The consumer uses it only while the checkpointRepository holds no position yet. A malformed value fails the endpoint when it starts. |  | String |
+| **storeId** (common) | **Required** The identifier of the OpenFGA store holding the relationship tuples and the authorization model, as returned by fga store create. The store is the relationship graph that judges the exchange, so it comes from the endpoint only and is never taken from a message header. |  | String |
+| **type** (common) | The object type from the authorization model, for example document, taken literally. Required for listObjects and streamedListObjects, which list the objects of this type. Optional for readChanges, where it limits the changes to objects of this type. |  | String |
+| **user** (common) | The user (subject) as an OpenFGA identifier such as user:anne, evaluated as a Simple expression against each exchange. It is the subject to authorize for check, batchCheck, listObjects, streamedListObjects and listRelations, the user of the tuple for writeTuples, deleteTuples and write, and a filter for readTuples. Take it from an exchange property set by the step that verified the caller, for example user:$\\{exchangeProperty.CamelKeycloakTokenSubject}, and not from a header the caller sent, which would let the caller choose who to be. When it resolves to blank or to a bare type prefix such as user:, the check and list operations deny the exchange (an empty list for the list operations), also when failOpen is enabled. |  | String |
+| **userFilters** (common) | Comma-separated list of user filters for the listUsers operation, naming which kinds of subject to return. An entry is either a type, user, or a type and a relation, team#member, to return the usersets holding the relation rather than the individual subjects. Defaults to user. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **checkpointKey** (consumer) | The key under which the readChanges consumer stores its continuation token in the checkpointRepository. Required for the consumer. Use a key of its own for each consumer: consumers that share a key overwrite each other’s position. |  | String |
+| **checkpointRepository** (consumer) | The StateRepository that stores the continuation token of the change log, so the readChanges consumer resumes where it stopped after a restart. Required for the consumer. The token is saved only after the whole page was routed successfully, so a page that failed is read again. A repository that is not started yet is started and stopped with the consumer. |  | StateRepository |
+| **changePollTimeout** (consumer (advanced)) | How long the readChanges consumer waits for the change log request of one poll before the poll fails. Must be positive. | 30000 | long |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **asyncProcessing** (producer (advanced)) | Complete OpenFGA operations from SDK futures rather than blocking a routing thread while waiting for the server. The exchange still waits for the result. | false | boolean |
+| **streamingClient** (producer (advanced)) | **Autowired** The OpenFgaStreamingClient that opens the HTTP request of streamedListObjects. Required when openFgaClient is set; otherwise the component builds one from apiUrl, the credentials and sslContextParameters. The application owns the lifecycle of a client set here. |  | OpenFgaStreamingClient |
+| **streamMaxLineLength** (producer (advanced)) | The maximum length, in characters, of one line (one JSON record) of the streamedListObjects response. A longer line fails the iteration. Must be positive. | 65536 | int |
+| **streamMaxResults** (producer (advanced)) | The maximum number of objects streamedListObjects returns. When the server streams more, the iteration fails instead of returning a truncated result. Must be positive. | 10000 | int |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **connectTimeout** (advanced) | How long to wait for the connection to OpenFGA to be established. The component sets it on the Java HttpClient it builds for the SDK. Must be positive. | 10000 | long |
+| **maxBatchSize** (advanced) | Maximum number of checks per native server BatchCheck request, from 1 to 50. Applies only when batchCheckMode=server; the SDK splits larger input lists into requests of at most this size. 50 is the default per-request limit of an OpenFGA server (max-checks-per-batch-check). | 50 | int |
+| **maxParallelRequests** (advanced) | How many HTTP requests a batchCheck may have in flight at once, at least 1. In client mode each request checks one object; in server mode each request checks up to maxBatchSize objects. | 10 | int |
+| **maxRetries** (advanced) | How many times the SDK retries a request that failed with a network error, HTTP 429 or a 5xx response other than 501. From 0 (no retries) to 15. More retries also make one exchange wait longer. | 3 | int |
+| **openFgaClient** (advanced) | **Autowired** An existing OpenFgaClient to use instead of one built by the component. The client then sets the server, store, credentials, TLS and HTTP timeouts, so apiUrl, storeId, the credentials, sslContextParameters, connectTimeout, readTimeout and maxRetries do not configure it; the timeouts and maxRetries still bound how long the component waits for an answer. No producer health check is registered. streamedListObjects also needs streamingClient, storeId and a positive readTimeout. |  | OpenFgaClient |
+| **readTimeout** (advanced) | How long to wait for one HTTP request to OpenFGA to complete, set as the timeout of each request the SDK sends. Must be positive. A check that times out has no verdict, so the exchange fails, unless failOpen is enabled. | 10000 | long |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **apiAudience** (security) | The audience to request the access token for in the client-credentials flow. |  | String |
+| **apiToken** (security) | Pre-shared key sent to OpenFGA as a Bearer token in the Authorization header, for a server started with --authn-method preshared. Takes precedence over clientId. |  | String |
+| **apiTokenIssuer** (security) | The token endpoint of the OAuth 2.0 client-credentials flow, for example [https://issuer.example.com/oauth/token](https://issuer.example.com/oauth/token). The SDK adds https:// when no scheme is given, and the path /oauth/token when the URL has no path. |  | String |
+| **clientId** (security) | Client identifier for the OAuth 2.0 client-credentials flow, for a server that authenticates through an OIDC provider. Setting it (without apiToken) selects that flow, which then requires clientSecret and apiTokenIssuer; apiAudience and scopes are optional. |  | String |
+| **clientSecret** (security) | Client secret for the OAuth 2.0 client-credentials flow. |  | String |
+| **failOpen** (security) | Whether to let the exchange proceed when OpenFGA could not answer: the server is unreachable, the request timed out, or it answered HTTP 429 or 5xx. Such an exchange gets CamelOpenFgaAllowed=true and CamelOpenFgaFailedOpen=true. Applies only to the check operation and to OpenFgaSecurityPolicy; a deny, a subject or object that could not be used, and any other error are never turned into an allow, and the other operations always fail. Do not enable this in production. | false | boolean |
+| **scopes** (security) | Space-separated scopes to request in the client-credentials flow. |  | String |
+| **sslContextParameters** (security) | TLS configuration for the connection to OpenFGA. Needed to trust a server whose certificate comes from a private CA, and to present a client certificate to a server that requires mutual TLS - a SPIFFE X.509-SVID obtained with camel-spiffe, for instance, so the workload authenticates to the decision point as itself. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+
+## Message Headers
+
+The OpenFGA component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelOpenFgaAllowed** (producer) Constant: [`ALLOWED`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#ALLOWED) | Whether access is allowed: the verdict of check, and for batchCheck true when at least one object is allowed. Also set to false when the exchange is denied because the user, object, relation or a contextual tuple could not be used. Any inbound value is removed before the check. |  | Boolean |
+| **CamelOpenFgaDenyReason** (producer) Constant: [`DENY_REASON`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#DENY_REASON) | Why the exchange was denied, set only on a deny. denied when OpenFGA evaluated the relationship and answered no; missing-user, missing-object, missing-relation, wildcard-subject or invalid-identifier when the exchange never reached OpenFGA because what it carried could not be used as a subject or an object; invalid-contextual-tuple when a configured contextual tuple did not resolve, so the check would have asked a different question than the endpoint was configured to ask. |  | String |
+| **CamelOpenFgaFailedOpen** (producer) Constant: [`FAILED_OPEN`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#FAILED_OPEN) | Set to true only when the exchange proceeded because failOpen is enabled and OpenFGA could not be asked - nothing authorized it. Absent on every verdict OpenFGA actually gave, so a route or an audit trail can tell the two apart rather than seeing the same CamelOpenFgaAllowed=true for both. |  | Boolean |
+| **CamelOpenFgaUser** (producer) Constant: [`USER`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#USER) | The user the operation resolved from the user option, set by check, batchCheck, listObjects, streamedListObjects and listRelations for auditing. Never read as an input. |  | String |
+| **CamelOpenFgaObject** (producer) Constant: [`OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#OBJECT) | The object the operation resolved from the object option, set by check, listRelations, listUsers and expand for auditing. Never read as an input. |  | String |
+| **CamelOpenFgaRelation** (producer) Constant: [`RELATION`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#RELATION) | The relation the operation resolved from the relation option, set by check, batchCheck, listObjects, streamedListObjects, listUsers and expand for auditing. Never read as an input, so it cannot demand a weaker permission than the endpoint configured. |  | String |
+| **CamelOpenFgaStoreId** (producer) Constant: [`STORE_ID`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#STORE_ID) | The storeId of the endpoint, set with the verdict of the check and batchCheck operations and whenever an operation denies the exchange, so an audit trail records which store decided. |  | String |
+| **CamelOpenFgaContinuationToken** (producer) Constant: [`CONTINUATION_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#CONTINUATION_TOKEN) | The continuation token the page came back with. Feed it back through the continuationToken option to read on. The two operations end differently: readTuples returns no token on its last page, so the header is absent once the read is done, whereas readChanges always returns a token - an empty body is what says the log has been read up to date, and that last token is what lets the next poll resume instead of replaying the whole log. |  | String |
+| **CamelOpenFgaWrittenTuples** (producer) Constant: [`WRITTEN_TUPLES`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#WRITTEN_TUPLES) | How many relationship tuples a successful writeTuples or write operation submitted. Ignored duplicate writes are included in this count. |  | Integer |
+| **CamelOpenFgaDeletedTuples** (producer) Constant: [`DELETED_TUPLES`](https://javadoc.io/doc/org.apache.camel/camel-openfga/latest/org/apache/camel/component/openfga/OpenFgaConstants.html#DELETED_TUPLES) | How many relationship tuples a successful deleteTuples or write operation submitted for deletion. Ignored missing deletes are included in this count. |  | Integer |
+
+## Message Body
+
+The message body at each side of the OpenFGA component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `list` (`java.util.List<java.util.Map<java.lang.String, java.lang.Object>>`) | readChanges: one ordered page of change Maps, acknowledged after successful page processing. |
+| **Producer input** | `any` | batchCheck: the objects to check, as a List or comma-separated text. writeTuples and deleteTuples: a Map with user, relation and object, a ClientTupleKey, or a List of them, used only when none of user, relation and object is configured; text fails, unmarshal JSON first. write: a Map containing writes/deletes collections of Maps with exactly user, relation and object entries. Other operations do not read the body.
+-   With `operation=batchCheck`: `list`, `text`, `bytes`, `stream` or `file`
+    
+-   With `operation=writeTuples`: `map`, `list` or `pojo`
+    
+-   With `operation=deleteTuples`: `map`, `list` or `pojo`
+    
+-   With `operation=write`: `map`
+    
+
+Not known when `object` is set.
+
+ |
+| **Producer output** | `unknown` | 
+
+check, writeTuples, deleteTuples and write keep the body: the verdict is in the CamelOpenFgaAllowed header, the count in CamelOpenFgaWrittenTuples or CamelOpenFgaDeletedTuples. batchCheck: the allowed objects of the body; listObjects, listRelations and listUsers: a List of String identifiers; streamedListObjects: a closeable OpenFgaObjectIterator; readTuples and readChanges: a List of Maps with user, relation, object and timestamp (and operation for a change); expand: the UsersetTree, or null when the object or relation does not resolve.
+
+-   With `operation=check`: `unchanged`
+    
+-   With `operation=batchCheck`: `list` (`java.util.List<java.lang.String>`)
+    
+-   With `operation=listObjects`: `list` (`java.util.List<java.lang.String>`)
+    
+-   With `operation=streamedListObjects`: `pojo` (`org.apache.camel.component.openfga.OpenFgaObjectIterator`)
+    
+-   With `operation=listRelations`: `list` (`java.util.List<java.lang.String>`)
+    
+-   With `operation=listUsers`: `list` (`java.util.List<java.lang.String>`)
+    
+-   With `operation=readTuples`: `list` (`java.util.List<java.util.Map<java.lang.String, java.lang.Object>>`)
+    
+-   With `operation=readChanges`: `list` (`java.util.List<java.util.Map<java.lang.String, java.lang.Object>>`)
+    
+-   With `operation=expand`: `pojo` or `null`
+    
+-   With `operation=writeTuples`: `unchanged`
+    
+-   With `operation=deleteTuples`: `unchanged`
+    
+-   With `operation=write`: `unchanged`
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

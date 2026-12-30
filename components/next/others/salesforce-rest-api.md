@@ -22,7 +22,7 @@ The following operations are supported:
     
 -   [getSObjectWithId](#getSObjectWithId) - Gets an SObject using an External Id (user defined) field.
     
--   [getBlobField](#getSObjectWithId) - Retrieves the specified blob field from an individual record.
+-   [getBlobField](#getBlobField) - Retrieves the specified blob field from an individual record.
     
 -   [createSObject](#createSObject) - Creates an SObject.
     
@@ -105,7 +105,7 @@ Type: `Limits`
 
 With `salesforce:limits` operation you can fetch of API limits from Salesforce and then act upon that data received. The result of `salesforce:limits` operation is mapped to `org.apache.camel.component.salesforce.api.dto.Limits` class and can be used in a custom processors or expressions.
 
-For instance, consider that you need to limit the API usage of Salesforce so that 10% of daily API requests is left for other routes. The body of output message contains an instance of `org.apache.camel.component.salesforce.api.dto.Limits` object that can be used in conjunction with Content Based Router and Content Based Router and [Spring Expression Language (SpEL)](../languages/spel-language.md) to choose when to perform queries.
+For instance, consider that you need to limit the API usage of Salesforce so that 10% of daily API requests is left for other routes. The body of output message contains an instance of `org.apache.camel.component.salesforce.api.dto.Limits` object that can be used in conjunction with the [Content Based Router](../eips/choice-eip.md) and the [Spring Expression Language (SpEL)](../languages/spel-language.md) to choose when to perform queries: here, only while more than 10% of the requests remain.
 
 Notice how multiplying `1.0` with the integer value held in `body.dailyApiRequests.remaining` makes the expression evaluate as with floating point arithmetic, without it - it would end up making integral division which would result with either `0` (some API limits consumed) or `1` (no API limits consumed).
 
@@ -117,10 +117,12 @@ Notice how multiplying `1.0` with the integer value held in `body.dailyApiReques
     
 
 ```java
+import static org.apache.camel.language.spel.SpelExpression.spel;
+
 from("direct:querySalesforce")
     .to("salesforce:limits")
     .choice()
-        .when(spel("#{1.0 * body.dailyApiRequests.remaining / body.dailyApiRequests.max < 0.1}"))
+        .when(spel("#{1.0 * body.dailyApiRequests.remaining / body.dailyApiRequests.max > 0.1}"))
             .to("salesforce:query?sObjectQuery=SELECT Id, Name FROM Account")
         .otherwise()
             .setBody(constant("Used up Salesforce API limits, leaving 10% for critical routes"))
@@ -133,7 +135,7 @@ from("direct:querySalesforce")
   <to uri="salesforce:limits"/>
   <choice>
     <when>
-      <spel>#{1.0 * body.dailyApiRequests.remaining / body.dailyApiRequests.max &lt; 0.1}</spel>
+      <spel>#{1.0 * body.dailyApiRequests.remaining / body.dailyApiRequests.max > 0.1}</spel>
       <to uri="salesforce:query?sObjectQuery=SELECT Id, Name FROM Account"/>
     </when>
     <otherwise>
@@ -154,7 +156,9 @@ from("direct:querySalesforce")
             uri: salesforce:limits
         - choice:
             when:
-              - spel: "#{1.0 * body.dailyApiRequests.remaining / body.dailyApiRequests.max < 0.1}"
+              - expression:
+                  spel:
+                    expression: "#{1.0 * body.dailyApiRequests.remaining / body.dailyApiRequests.max > 0.1}"
                 steps:
                   - to:
                       uri: salesforce:query
@@ -163,7 +167,9 @@ from("direct:querySalesforce")
             otherwise:
               steps:
                 - setBody:
-                    constant: "Used up Salesforce API limits, leaving 10% for critical routes"
+                    expression:
+                      constant:
+                        expression: "Used up Salesforce API limits, leaving 10% for critical routes"
 ```
 
 ## Recently Viewed Items
@@ -308,7 +314,7 @@ Retrieves the specified blob field from an individual record.
     
 | Parameter | Type | Description | Default | Required |
 | --- | --- | --- | --- | --- |
-| `sObjectBlobFieldName` | `String` | SOSL query |  | x |
+| `sObjectBlobFieldName` | `String` | Name of the blob field to retrieve |  | x |
 | `sObjectName` | `String` | Name of SObject, e.g., Account |  | Required if SObject not supplied in body |
 | `sObjectId` | `String` | Id of SObject |  | Required if SObject not supplied in body |
 | Body | `AbstractSObjectBase` | SObject to determine type and Id from. If not supplied, `sObjectId` and `sObjectName` parameters will be used. |  | Required if `sObjectId` and `sObjectName` are not supplied |
@@ -463,7 +469,7 @@ Runs a Salesforce SOSL search
     
 | Parameter | Type | Description | Default | Required |
 | --- | --- | --- | --- | --- |
-| Body or `sObjectSearch` | `String` | Name of field to retrieve |  | x |
+| Body or `sObjectSearch` | `String` | SOSL query |  | x |
 
 **Output**
 
@@ -585,7 +591,7 @@ Executes up to 25 REST API requests in a single call. You can use the output of 
 | Parameter | Type | Description | Default | Required |
 | --- | --- | --- | --- | --- |
 | Body | `SObjectComposite` | Contains REST API sub-requests to be executed. |  | x |
-| `rawPayload` | `Boolean` | Any (un)marshaling of requests and responses are assumed to be handled by the route | false | x |
+| `rawPayload` | `Boolean` | Any (un)marshaling of requests and responses are assumed to be handled by the route | false |  |
 | `compositeMethod` | `String` | HTTP method to use for rawPayload requests. | `POST` |  |
 
 **Output**
@@ -627,11 +633,11 @@ composite.addCreate(junction, "JunctionRecord");
 final SObjectCompositeResponse response = template.requestBody("salesforce:composite", composite, SObjectCompositeResponse.class);
 final List<SObjectCompositeResult> results = response.getCompositeResponse();
 
-final SObjectCompositeResult accountUpdateResult = results.stream().filter(r -> "UpdatedAccount".equals(r.getReferenceId())).findFirst().get()
+final SObjectCompositeResult accountUpdateResult = results.stream().filter(r -> "UpdatedAccount".equals(r.getReferenceId())).findFirst().get();
 final int statusCode = accountUpdateResult.getHttpStatusCode(); // should be 200
-final Map<String, ?> accountUpdateBody = accountUpdateResult.getBody();
+final Object accountUpdateBody = accountUpdateResult.getBody(); // a Map, or null when Salesforce sends no body
 
-final SObjectCompositeResult contactCreationResult = results.stream().filter(r -> "JunctionRecord".equals(r.getReferenceId())).findFirst().get()
+final SObjectCompositeResult junctionCreationResult = results.stream().filter(r -> "JunctionRecord".equals(r.getReferenceId())).findFirst().get();
 ```
 
 **Using the `rawPayload` option**
@@ -640,18 +646,22 @@ It’s possible to directly call Salesforce composite by preparing the Salesforc
 
 For instance, you can have the following route:
 
-from("timer:fire?period=2000").setBody(constant("{\\n" +
-     " \\"allOrNone\\" : true,\\n" +
-     " \\"records\\" : \[ { \\n" +
-     "   \\"attributes\\" : {\\"type\\" : \\"FOO\\"},\\n" +
-     "   \\"Name\\" : \\"123456789\\",\\n" +
-     "   \\"FOO\\" : \\"XXXX\\",\\n" +
-     "   \\"ACCOUNT\\" : 2100.0\\n" +
-     "   \\"ExternalID\\" : \\"EXTERNAL\\"\\n"
-     " }\]\\n" +
-     "}")
-   .to("salesforce:composite?rawPayload=true")
-   .log("${body}");
+```java
+from("timer:fire?period=2000")
+    .setBody(constant("""
+        {
+          "allOrNone": true,
+          "compositeRequest": [ {
+            "method": "POST",
+            "url": "/services/data/v56.0/sobjects/Account",
+            "referenceId": "NewAccount",
+            "body": { "Name": "Acme" }
+          } ]
+        }
+        """))
+    .to("salesforce:composite?rawPayload=true")
+    .log("${body}");
+```
 
 The route directly creates the body as JSON and directly submit to salesforce endpoint using `rawPayload=true` option.
 
@@ -708,14 +718,14 @@ SObjectTree request = new SObjectTree();
 request.addObject(account).addChildren(president, marketing);
 request.addObject(anotherAccount).addChild(sales).addChild(someAsset);
 
-final SObjectTree response = template.requestBody("salesforce:composite-tree", tree, SObjectTree.class);
+final SObjectTree response = template.requestBody("salesforce:composite-tree", request, SObjectTree.class);
 final Map<Boolean, List<SObjectNode>> result = response.allNodes()
                                                    .collect(Collectors.groupingBy(SObjectNode::hasErrors));
 
 final List<SObjectNode> withErrors = result.get(true);
 final List<SObjectNode> succeeded = result.get(false);
 
-final String firstId = succeeded.get(0).getId();
+final String firstId = succeeded.get(0).getObject().getId();
 ```
 
 ## Composite Batch

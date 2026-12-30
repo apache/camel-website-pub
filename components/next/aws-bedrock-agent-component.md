@@ -18,158 +18,99 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&…​`
 
+Required Bedrock Agent component options
+
+You have to provide the bedrockAgentClient in the Registry or your accessKey and secretKey to access the [Amazon Bedrock](https://aws.amazon.com/bedrock/) service.
+
+## Usage
+
+### Static credentials, Default Credential Provider and Profile Credentials Provider
+
+You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
+
+The order of evaluation for Default Credentials Provider is the following:
+
+-   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
+    
+-   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+    
+-   Web Identity Token from AWS STS.
+    
+-   The shared credentials and config files.
+    
+-   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
+    
+-   Amazon EC2 Instance profile credentials.
+    
+
+You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
+
+Only one of static, default and profile credentials could be used at the same time.
+
+For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
+
+### Bedrock Agent Producer operations
+
+The producer supports the following operations, set with the `operation` option or the `CamelAwsBedrockAgentOperation` header:
+
+-   startIngestionJob: starts an ingestion job of the data source `dataSourceId` into the knowledge base `knowledgeBaseId`. The body is set to the id of the new ingestion job.
+    
+-   listIngestionJobs: lists the ingestion jobs of the data source `dataSourceId` of the knowledge base `knowledgeBaseId`. The body is set to the list of `IngestionJobSummary` of the AWS SDK. The list is one page: the `CamelAwsBedrockAgentMaxResults` header sets its size, and when there are more ingestion jobs, the `CamelAwsBedrockAgentNextToken` header is set to the token of the next page. Send it back in the same header to get that page; the header is removed on the last page.
+    
+-   getIngestionJob: gets the ingestion job `ingestionJobId` of the data source `dataSourceId` of the knowledge base `knowledgeBaseId`. The body is set to the `IngestionJob` of the AWS SDK, the `CamelAwsBedrockAgentIngestionJobStatus` header to its status, and the `CamelAwsBedrockAgentIngestionJobFailureReasons` header to its failure reasons, if it has any.
+    
+
+The knowledge base, data source and ingestion job ids are taken from the `CamelAwsBedrockAgentKnowledgeBaseId`, `CamelAwsBedrockAgentDataSourceId` and `CamelAwsBedrockAgentIngestionJobId` headers, and else from the `knowledgeBaseId`, `dataSourceId` and `ingestionJobId` options. So the options are the defaults of the endpoint, and a header overrides them for one message, for example to get the ingestion job that startIngestionJob returned in the body.
+
+With `pojoRequest=true`, the body is the request of the AWS SDK instead (`StartIngestionJobRequest`, `ListIngestionJobsRequest` or `GetIngestionJobRequest`), and the ids are taken from it.
+
+### Bedrock Agent Consumer
+
+The consumer polls the ingestion job `ingestionJobId` of the data source `dataSourceId` of the knowledge base `knowledgeBaseId`; the three options must be set. On every poll it sends an exchange with the `IngestionJob` of the AWS SDK as the body and the `CamelAwsBedrockAgentIngestionJobStatus` and `CamelAwsBedrockAgentIngestionJobFailureReasons` headers, as the getIngestionJob operation does. It does so on every poll, also when the job did not change since the previous poll, so filter on the status to act once the job is done, and set the poll `delay` to how often the job should be checked.
+
+### Example
+
+The following route starts an ingestion job, which syncs a data source into a knowledge base:
+
+```yaml
+- route:
+    from:
+      uri: direct:ingest
+      steps:
+        - to:
+            uri: aws-bedrock-agent:agent
+            parameters:
+              operation: startIngestionJob
+              knowledgeBaseId: KB12345678
+              dataSourceId: DS12345678
+              region: us-east-1
+              accessKey: "{{aws.access-key}}"
+              secretKey: "{{aws.secret-key}}"
+        - log:
+            message: "${body}"
+```
+
+## Dependencies
+
+Maven users will need to add the following dependency to their pom.xml.
+
+**pom.xml**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws-bedrock</artifactId>
+    <version>${camel-version}</version>
+</dependency>
+```
+
+where `${camel-version}` must be replaced by the actual version of Camel.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The AWS Bedrock Agent component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (common) | The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its own URI options replace the values. |  | BedrockAgentConfiguration |
-| **dataSourceId** (common) | The ID of the data source of the knowledge base, which the ingestion jobs sync. The consumer and all the operations need it; the CamelAwsBedrockAgentDataSourceId header replaces it for the producer. Not used with pojoRequest. |  | String |
-| **ingestionJobId** (common) | The ID of the ingestion job that the consumer polls and that getIngestionJob gets. The CamelAwsBedrockAgentIngestionJobId header replaces it for getIngestionJob. startIngestionJob and listIngestionJobs do not use it. |  | String |
-| **knowledgeBaseId** (common) | The ID of the knowledge base of the ingestion jobs. The consumer and all the operations need it; the CamelAwsBedrockAgentKnowledgeBaseId header replaces it for the producer. Not used with pojoRequest. |  | String |
-| **operation** (common) | 
-The operation that the producer performs. The CamelAwsBedrockAgentOperation header replaces this option, and the producer fails when neither is set. The consumer does not use it: it gets the ingestion job of the ingestionJobId option in each poll.
-
-Enum values:
-
--   startIngestionJob
-    
--   listIngestionJobs
-    
--   getIngestionJob
-    
-
-
-
-
-
- |  | BedrockAgentOperations |
-| **overrideEndpoint** (common) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
-| **pojoRequest** (common) | Whether the body is the request object of the AWS SDK for the operation, a StartIngestionJobRequest, ListIngestionJobsRequest or GetIngestionJobRequest, which the producer sends as it is. The ID options and headers are then not used, and a body of another type fails the exchange. The consumer does not use it. | false | boolean |
-| **profileCredentialsName** (common) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
-| **region** (common) | 
-
-The AWS region of Amazon Bedrock, as a region ID such as us-east-1, which is the value of Region.US\_EAST\_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS\_REGION environment variable.
-
-Enum values:
-
--   us-east-1
-    
--   us-east-2
-    
--   us-west-2
-    
--   us-gov-west-1
-    
--   ap-northeast-1
-    
--   ap-northeast-2
-    
--   ap-south-1
-    
--   ap-southeast-1
-    
--   ap-southeast-2
-    
--   ca-central-1
-    
--   eu-central-1
-    
--   eu-central-2
-    
--   eu-west-1
-    
--   eu-west-2
-    
--   eu-west-3
-    
--   sa-east-1
-    
-
-
-
-
-
- |  | String |
-| **uriEndpointOverride** (common) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
-| **useDefaultCredentialsProvider** (common) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
-| **useProfileCredentialsProvider** (common) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **bedrockAgentClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.bedrockagent.BedrockAgentClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The Camel endpoint does not close a client that is set or autowired. |  | BedrockAgentClient |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Bedrock Agent connects through. The proxy is used only when the proxyPort option is set too. |  | String |
-| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Bedrock Agent connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
-| **proxyProtocol** (proxy) | 
-
-The protocol that the HTTP client of Bedrock Agent uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
-
-Enum values:
-
--   HTTP
-    
--   HTTPS
-    
-
-
-
-
-
- | HTTPS | Protocol |
-| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless bedrockAgentClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
-| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless bedrockAgentClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
-| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
-| **trustAllCertificates** (security) | Whether the HTTP client of Bedrock Agent trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
-| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -370,6 +311,116 @@ Enum values:
 | **trustAllCertificates** (security) | Whether the HTTP client of Bedrock Agent trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
 | **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.aws-bedrock-agent.`
+
+All 26 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (common) | The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its own URI options replace the values. |  | BedrockAgentConfiguration |
+| **dataSourceId** (common) | The ID of the data source of the knowledge base, which the ingestion jobs sync. The consumer and all the operations need it; the CamelAwsBedrockAgentDataSourceId header replaces it for the producer. Not used with pojoRequest. |  | String |
+| **ingestionJobId** (common) | The ID of the ingestion job that the consumer polls and that getIngestionJob gets. The CamelAwsBedrockAgentIngestionJobId header replaces it for getIngestionJob. startIngestionJob and listIngestionJobs do not use it. |  | String |
+| **knowledgeBaseId** (common) | The ID of the knowledge base of the ingestion jobs. The consumer and all the operations need it; the CamelAwsBedrockAgentKnowledgeBaseId header replaces it for the producer. Not used with pojoRequest. |  | String |
+| **operation** (common) | 
+The operation that the producer performs. The CamelAwsBedrockAgentOperation header replaces this option, and the producer fails when neither is set. The consumer does not use it: it gets the ingestion job of the ingestionJobId option in each poll.
+
+Enum values:
+
+-   startIngestionJob
+    
+-   listIngestionJobs
+    
+-   getIngestionJob
+    
+
+
+
+
+
+ |  | BedrockAgentOperations |
+| **overrideEndpoint** (common) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (common) | Whether the body is the request object of the AWS SDK for the operation, a StartIngestionJobRequest, ListIngestionJobsRequest or GetIngestionJobRequest, which the producer sends as it is. The ID options and headers are then not used, and a body of another type fails the exchange. The consumer does not use it. | false | boolean |
+| **profileCredentialsName** (common) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **region** (common) | 
+
+The AWS region of Amazon Bedrock, as a region ID such as us-east-1, which is the value of Region.US\_EAST\_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS\_REGION environment variable.
+
+Enum values:
+
+-   us-east-1
+    
+-   us-east-2
+    
+-   us-west-2
+    
+-   us-gov-west-1
+    
+-   ap-northeast-1
+    
+-   ap-northeast-2
+    
+-   ap-south-1
+    
+-   ap-southeast-1
+    
+-   ap-southeast-2
+    
+-   ca-central-1
+    
+-   eu-central-1
+    
+-   eu-central-2
+    
+-   eu-west-1
+    
+-   eu-west-2
+    
+-   eu-west-3
+    
+-   sa-east-1
+    
+
+
+
+
+
+ |  | String |
+| **uriEndpointOverride** (common) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **useDefaultCredentialsProvider** (common) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (common) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **bedrockAgentClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.bedrockagent.BedrockAgentClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The Camel endpoint does not close a client that is set or autowired. |  | BedrockAgentClient |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Bedrock Agent connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Bedrock Agent connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
+| **proxyProtocol** (proxy) | 
+
+The protocol that the HTTP client of Bedrock Agent uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
+
+Enum values:
+
+-   HTTP
+    
+-   HTTPS
+    
+
+
+
+
+
+ | HTTPS | Protocol |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless bedrockAgentClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless bedrockAgentClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Bedrock Agent trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+
 ## Message Headers
 
 The AWS Bedrock Agent component supports the following message header(s), which is/are listed below:
@@ -462,91 +513,3 @@ The id of the ingestion job as text for startIngestionJob, a List of IngestionJo
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-Required Bedrock Agent component options
-
-You have to provide the bedrockAgentClient in the Registry or your accessKey and secretKey to access the [Amazon Bedrock](https://aws.amazon.com/bedrock/) service.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Bedrock Agent Producer operations
-
-The producer supports the following operations, set with the `operation` option or the `CamelAwsBedrockAgentOperation` header:
-
--   startIngestionJob: starts an ingestion job of the data source `dataSourceId` into the knowledge base `knowledgeBaseId`. The body is set to the id of the new ingestion job.
-    
--   listIngestionJobs: lists the ingestion jobs of the data source `dataSourceId` of the knowledge base `knowledgeBaseId`. The body is set to the list of `IngestionJobSummary` of the AWS SDK. The list is one page: the `CamelAwsBedrockAgentMaxResults` header sets its size, and when there are more ingestion jobs, the `CamelAwsBedrockAgentNextToken` header is set to the token of the next page. Send it back in the same header to get that page; the header is removed on the last page.
-    
--   getIngestionJob: gets the ingestion job `ingestionJobId` of the data source `dataSourceId` of the knowledge base `knowledgeBaseId`. The body is set to the `IngestionJob` of the AWS SDK, the `CamelAwsBedrockAgentIngestionJobStatus` header to its status, and the `CamelAwsBedrockAgentIngestionJobFailureReasons` header to its failure reasons, if it has any.
-    
-
-The knowledge base, data source and ingestion job ids are taken from the `CamelAwsBedrockAgentKnowledgeBaseId`, `CamelAwsBedrockAgentDataSourceId` and `CamelAwsBedrockAgentIngestionJobId` headers, and else from the `knowledgeBaseId`, `dataSourceId` and `ingestionJobId` options. So the options are the defaults of the endpoint, and a header overrides them for one message, for example to get the ingestion job that startIngestionJob returned in the body.
-
-With `pojoRequest=true`, the body is the request of the AWS SDK instead (`StartIngestionJobRequest`, `ListIngestionJobsRequest` or `GetIngestionJobRequest`), and the ids are taken from it.
-
-### Bedrock Agent Consumer
-
-The consumer polls the ingestion job `ingestionJobId` of the data source `dataSourceId` of the knowledge base `knowledgeBaseId`; the three options must be set. On every poll it sends an exchange with the `IngestionJob` of the AWS SDK as the body and the `CamelAwsBedrockAgentIngestionJobStatus` and `CamelAwsBedrockAgentIngestionJobFailureReasons` headers, as the getIngestionJob operation does. It does so on every poll, also when the job did not change since the previous poll, so filter on the status to act once the job is done, and set the poll `delay` to how often the job should be checked.
-
-### Example
-
-The following route starts an ingestion job, which syncs a data source into a knowledge base:
-
-```yaml
-- route:
-    from:
-      uri: direct:ingest
-      steps:
-        - to:
-            uri: aws-bedrock-agent:agent
-            parameters:
-              operation: startIngestionJob
-              knowledgeBaseId: KB12345678
-              dataSourceId: DS12345678
-              region: us-east-1
-              accessKey: "{{aws.access-key}}"
-              secretKey: "{{aws.secret-key}}"
-        - log:
-            message: "${body}"
-```
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws-bedrock</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version}` must be replaced by the actual version of Camel.

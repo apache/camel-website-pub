@@ -34,72 +34,50 @@ Endpoint prefix can be one of:
 -   data
     
 
+> **Note**
+> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details. The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` of the Google API are never set on the request from options or headers: the client always calls the API with the credential of the endpoint.
+
+## Usage
+
+The endpoint is the API name and the method name, such as `data/get`. The parameters of the method are endpoint options or headers with the `CamelGoogleSheets.` prefix. The following route reads a range of a spreadsheet; the result is a `ValueRange` with the rows in `values`:
+
+```yaml
+- route:
+    from:
+      uri: direct:readOrders
+      steps:
+        - to:
+            uri: google-sheets:data/get
+            parameters:
+              spreadsheetId: "{{google.spreadsheetId}}"
+              range: "Orders!A1:C10"
+              clientId: "{{google.clientId}}"
+              clientSecret: "{{google.clientSecret}}"
+              refreshToken: "{{google.refreshToken}}"
+              applicationName: camel-example
+        - log:
+            message: "Rows: ${body.values}"
+```
+
+The values of a spreadsheet are read and written with the `data` API, such as `data/get`, `data/update` and `data/append`; the `spreadsheets` API works on the spreadsheet itself, such as `spreadsheets/create` and `spreadsheets/get`.
+
+The consumer calls the method on every poll and sends one message with the result, such as the `ValueRange` of `data/get` with all the rows of the range. No method returns a list, so the `splitResult` option has no effect on this component: it does not give one message per row. For one message per row, use the [Google Sheets Stream](google-sheets-stream-component.md) component with `splitResults=true`.
+
+## ValueInputOption
+
+The `data/append` and `data/update` APIs require the value input option, set as the following header (or the `valueInputOption` endpoint option), with one of the enum values. The `data/batchUpdate` API carries it in the request body (`BatchUpdateValuesRequest`) instead:
+
+<table class="tableblock frame-all grid-all stretch"><colgroup><col> <col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top"><strong>Header</strong></td><td class="tableblock halign-left valign-top"><strong>Enum</strong></td><td class="tableblock halign-left valign-top"><strong>Description</strong></td></tr><tr><td class="tableblock halign-left valign-top"><code>CamelGoogleSheets.valueInputOption</code></td><td class="tableblock halign-left valign-top"><code>RAW</code></td><td class="tableblock halign-left valign-top">The values the user has entered will not be parsed and will be stored as-is.</td></tr><tr><td class="tableblock halign-left valign-top"><code>CamelGoogleSheets.valueInputOption</code></td><td class="tableblock halign-left valign-top"><code>USER_ENTERED</code></td><td class="tableblock halign-left valign-top">The values will be parsed as if the user typed them into the UI. Numbers will stay as numbers, but strings may be converted to numbers, dates, etc. following the same rules that are applied when entering text into a cell via the Google Sheets UI.</td></tr></tbody></table>
+
+## More information
+
+For more information on the endpoints and options see API documentation at: [https://developers.google.com/sheets/api/reference/rest/](https://developers.google.com/sheets/api/reference/rest/)
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Google Sheets component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **applicationName** (common) | The application name that the client sends in the User-Agent header of each request, such as camel-google-sheets/1.0. |  | String |
-| **clientId** (common) | The OAuth 2.0 client ID of the application. When clientId and clientSecret are both set, the client uses OAuth 2.0 with accessToken and refreshToken; otherwise it uses serviceAccountKey, or the Application Default Credentials when that is not set either. |  | String |
-| **configuration** (common) | The shared configuration, whose options the endpoints use as defaults. |  | GoogleSheetsConfiguration |
-| **delegate** (common) | The email address of the user that the service account impersonates, with domain-wide delegation. Used only with serviceAccountKey. |  | String |
-| **scopes** (common) | The OAuth 2.0 scopes to request, separated by commas, such as [https://www.googleapis.com/auth/spreadsheets](https://www.googleapis.com/auth/spreadsheets) (see SheetsScopes). They apply to serviceAccountKey and to the Application Default Credentials; with clientId and clientSecret the scopes are those granted with the refresh token, and this option is not used. No scopes are requested by default. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **splitResult** (consumer) | When consumer return an array or collection this will generate one exchange per element, and their routes will be executed once for each exchange. Set this value to false to use a single exchange for the entire list or array. | true | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **clientFactory** (advanced) | The factory that creates the Google Sheets client of each endpoint. By default, BatchGoogleSheetsClientFactory. |  | GoogleSheetsClientFactory |
-| **accessToken** (security) | The OAuth 2.0 access token, used with clientId and clientSecret. An access token typically expires after an hour, so set refreshToken for long-running use. |  | String |
-| **clientSecret** (security) | The OAuth 2.0 client secret of the application, used together with clientId. |  | String |
-| **refreshToken** (security) | The OAuth 2.0 refresh token, used with clientId and clientSecret to obtain a new access token whenever the current one expires. Needed when the application runs for a long time. |  | String |
-| **serviceAccountKey** (security) | The JSON key file of a service account, used when clientId and clientSecret are not set. It is loaded from the classpath by default; use a prefix such as file: for another location. |  | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -260,6 +238,30 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
+| **accessToken** (security) | The OAuth 2.0 access token, used with clientId and clientSecret. An access token typically expires after an hour, so set refreshToken for long-running use. |  | String |
+| **clientSecret** (security) | The OAuth 2.0 client secret of the application, used together with clientId. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token, used with clientId and clientSecret to obtain a new access token whenever the current one expires. Needed when the application runs for a long time. |  | String |
+| **serviceAccountKey** (security) | The JSON key file of a service account, used when clientId and clientSecret are not set. It is loaded from the classpath by default; use a prefix such as file: for another location. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.google-sheets.`
+
+All 14 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **applicationName** (common) | The application name that the client sends in the User-Agent header of each request, such as camel-google-sheets/1.0. |  | String |
+| **clientId** (common) | The OAuth 2.0 client ID of the application. When clientId and clientSecret are both set, the client uses OAuth 2.0 with accessToken and refreshToken; otherwise it uses serviceAccountKey, or the Application Default Credentials when that is not set either. |  | String |
+| **configuration** (common) | The shared configuration, whose options the endpoints use as defaults. |  | GoogleSheetsConfiguration |
+| **delegate** (common) | The email address of the user that the service account impersonates, with domain-wide delegation. Used only with serviceAccountKey. |  | String |
+| **scopes** (common) | The OAuth 2.0 scopes to request, separated by commas, such as [https://www.googleapis.com/auth/spreadsheets](https://www.googleapis.com/auth/spreadsheets) (see SheetsScopes). They apply to serviceAccountKey and to the Application Default Credentials; with clientId and clientSecret the scopes are those granted with the refresh token, and this option is not used. No scopes are requested by default. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **splitResult** (consumer) | When consumer return an array or collection this will generate one exchange per element, and their routes will be executed once for each exchange. Set this value to false to use a single exchange for the entire list or array. | true | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **clientFactory** (advanced) | The factory that creates the Google Sheets client of each endpoint. By default, BatchGoogleSheetsClientFactory. |  | GoogleSheetsClientFactory |
 | **accessToken** (security) | The OAuth 2.0 access token, used with clientId and clientSecret. An access token typically expires after an hour, so set refreshToken for long-running use. |  | String |
 | **clientSecret** (security) | The OAuth 2.0 client secret of the application, used together with clientId. |  | String |
 | **refreshToken** (security) | The OAuth 2.0 refresh token, used with clientId and clientSecret to obtain a new access token whenever the current one expires. Needed when the application runs for a long time. |  | String |
@@ -588,42 +590,3 @@ Not known when `inBody` is set.
 | **Producer output** | `pojo` | The return value of the method: a Google Sheets model object, such as the ValueRange of data/get, the AppendValuesResponse of data/append or the Spreadsheet of spreadsheets/get. The model classes are GenericJson, which is also a Map of the JSON fields. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-> **Note**
-> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details. The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` of the Google API are never set on the request from options or headers: the client always calls the API with the credential of the endpoint.
-
-## Usage
-
-The endpoint is the API name and the method name, such as `data/get`. The parameters of the method are endpoint options or headers with the `CamelGoogleSheets.` prefix. The following route reads a range of a spreadsheet; the result is a `ValueRange` with the rows in `values`:
-
-```yaml
-- route:
-    from:
-      uri: direct:readOrders
-      steps:
-        - to:
-            uri: google-sheets:data/get
-            parameters:
-              spreadsheetId: "{{google.spreadsheetId}}"
-              range: "Orders!A1:C10"
-              clientId: "{{google.clientId}}"
-              clientSecret: "{{google.clientSecret}}"
-              refreshToken: "{{google.refreshToken}}"
-              applicationName: camel-example
-        - log:
-            message: "Rows: ${body.values}"
-```
-
-The values of a spreadsheet are read and written with the `data` API, such as `data/get`, `data/update` and `data/append`; the `spreadsheets` API works on the spreadsheet itself, such as `spreadsheets/create` and `spreadsheets/get`.
-
-The consumer calls the method on every poll and sends one message with the result, such as the `ValueRange` of `data/get` with all the rows of the range. No method returns a list, so the `splitResult` option has no effect on this component: it does not give one message per row. For one message per row, use the [Google Sheets Stream](google-sheets-stream-component.md) component with `splitResults=true`.
-
-## ValueInputOption
-
-The `data/append` and `data/update` APIs require the value input option, set as the following header (or the `valueInputOption` endpoint option), with one of the enum values. The `data/batchUpdate` API carries it in the request body (`BatchUpdateValuesRequest`) instead:
-
-<table class="tableblock frame-all grid-all stretch"><colgroup><col> <col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top"><strong>Header</strong></td><td class="tableblock halign-left valign-top"><strong>Enum</strong></td><td class="tableblock halign-left valign-top"><strong>Description</strong></td></tr><tr><td class="tableblock halign-left valign-top"><code>CamelGoogleSheets.valueInputOption</code></td><td class="tableblock halign-left valign-top"><code>RAW</code></td><td class="tableblock halign-left valign-top">The values the user has entered will not be parsed and will be stored as-is.</td></tr><tr><td class="tableblock halign-left valign-top"><code>CamelGoogleSheets.valueInputOption</code></td><td class="tableblock halign-left valign-top"><code>USER_ENTERED</code></td><td class="tableblock halign-left valign-top">The values will be parsed as if the user typed them into the UI. Numbers will stay as numbers, but strings may be converted to numbers, dates, etc. following the same rules that are applied when entering text into a cell via the Google Sheets UI.</td></tr></tbody></table>
-
-## More information
-
-For more information on the endpoints and options see API documentation at: [https://developers.google.com/sheets/api/reference/rest/](https://developers.google.com/sheets/api/reference/rest/)

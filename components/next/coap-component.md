@@ -17,193 +17,6 @@ Maven users will need to add the following dependency to their pom.xml for this 
 </dependency>
 ```
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The CoAP component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configurationFile** (common) | The Californium configuration file, in Java properties format such as Californium3.properties, with the CoAP, UDP, TCP and DTLS settings of the servers and clients, such as COAP.ACK\_TIMEOUT and COAP.MAX\_RETRANSMIT, which decide when a request without response times out. Loaded from the classpath by default; use the file: prefix to load it from the file system. When not set, the Californium defaults are used. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **client** (producer (advanced)) | A Californium CoapClient that the producers of every endpoint use instead of creating their own. A producer sends every request to the URI of this client, through its own CoAP endpoint, so the URI and the security options of the endpoint are not used, and the producer does not shut it down. Not used by an observe consumer or a notify producer. |  | CoapClient |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **headerFilterStrategy** (filter) | To use a custom HeaderFilterStrategy, for every endpoint, that decides which URI query parameters of an incoming request the consumer maps to message headers. The default filters out the Camel headers (Camel\*, in any case). |  | HeaderFilterStrategy |
-
-## Endpoint Options
-
-The CoAP endpoint is configured using URI syntax:
-
-coap:uri
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **uri** (common) | The CoAP URI, such as coap://localhost:5683/sensors/temperature. A consumer listens on the port of the URI on all network interfaces (when the URI has no port, the default port of the scheme: 5683 for coap and coap+tcp, 5684 for coaps and coaps+tcp) and serves the resource at its path, where a path segment in braces, such as {id}, matches any segment and sets a header of that name. A producer and an observe consumer send their requests to this URI, without its query: the options of the endpoint are not sent to the server. |  | URI |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **coapMethodRestrict** (consumer) | 
-Comma-separated list of the request methods that the consumer answers; a request with another method gets 4.05 Method Not Allowed. By default the consumer answers DELETE, GET, POST and PUT.
-
-Enum values:
-
--   DELETE
-    
--   GET
-    
--   POST
-    
--   PUT
-    
-
-
-
-
-
- |  | String |
-| **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side, the 5.00 (Internal Server Error) response sent to the client won’t contain the exception’s message. | true | boolean |
-| **observable** (consumer) | Whether the resource that the consumer serves can be observed (RFC 7641): a CoAP client registers with a GET request with the Observe option, and gets a notification each time a producer with notify=true sends a message to the same URI. | false | boolean |
-| **observe** (consumer) | Whether the consumer observes a remote resource (RFC 7641) instead of serving one: it sends a GET request with the Observe option to the URI, as a client, and routes each notification of the resource as a message. When the observation fails or times out, the error goes to the exception handler and the consumer observes the resource again. | false | boolean |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **notify** (producer) | Whether the producer notifies the observers (RFC 7641) of a resource that an observable consumer of this Camel context serves, instead of sending a request; the URI must have the port and path of that consumer. Californium then runs the consumer route again for each observer and sends its reply as the notification: the message body is not sent. A path with the {placeholders} of the consumer notifies all its observers, a path with the segments filled in only the observers of that path. | false | boolean |
-| **client** (producer (advanced)) | A Californium CoapClient that the producer uses instead of creating its own. The producer sends every request to the URI of this client, through its own CoAP endpoint, so the URI and the security options of this endpoint are not used, and the producer does not shut it down. Not used by an observe consumer or a notify producer. |  | CoapClient |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy that decides which URI query parameters of an incoming request the consumer maps to message headers. The default filters out the Camel headers (Camel\*, in any case). |  | HeaderFilterStrategy |
-| **advancedCertificateVerifier** (security) | The Scandium certificate verifier (NewAdvancedCertificateVerifier) that decides whether the raw public key or the certificate chain of the peer is trusted, for coaps (DTLS), such as a StaticNewAdvancedCertificateVerifier with the trusted raw public keys. It replaces the verifier built from the trust store of sslContextParameters. A producer needs this, sslContextParameters or advancedPskStore. Not used with coaps+tcp. |  | NewAdvancedCertificateVerifier |
-| **advancedPskStore** (security) | The Scandium pre-shared key store (AdvancedPskStore) with the PSK identities and secrets for coaps (DTLS), such as an AdvancedSinglePskStore for a producer or an AdvancedMultiPskStore for a consumer. It enables the PSK cipher suites. Not used with coaps+tcp. |  | AdvancedPskStore |
-| **alias** (security) | The alias of the key entry in the key store of sslContextParameters that holds the private key and certificate chain for coaps (DTLS): the identity of a consumer, or of a producer for client authentication. When not set, the first key entry of the key store is used. Not used with coaps+tcp, raw public keys or pre-shared keys. |  | String |
-| **cipherSuites** (security) | Comma-separated list, without spaces, of the DTLS cipher suites for coaps, by their Scandium CipherSuite names, such as TLS\_ECDHE\_ECDSA\_WITH\_AES\_128\_CCM\_8; an unknown name fails with an IllegalArgumentException. When not set, the cipher suites of sslContextParameters are used, and else Scandium selects them from the configured keys and PSK store. Not used with coaps+tcp, where the cipher suites come from sslContextParameters. |  | String |
-| **clientAuthentication** (security) | 
-
-Whether a consumer with coaps (DTLS) or coaps+tcp (TLS) asks the client to authenticate with a certificate or raw public key: NONE (not asked), WANTED (asked, but optional) or NEEDED (the handshake fails without a trusted one, which requires a trust store or certificate verifier). When not set, the clientAuthentication of the server parameters of sslContextParameters is used, and else NONE.
-
-Enum values:
-
--   NONE
-    
--   WANTED
-    
--   NEEDED
-    
-
-
-
-
-
- |  | CertificateAuthenticationMode |
-| **privateKey** (security) | The private key of a raw public key (RPK, RFC 7250) identity for coaps (DTLS): the identity of a consumer, or of a producer for client authentication. publicKey must be set too. Not used when sslContextParameters has key managers, nor with coaps+tcp. |  | PrivateKey |
-| **publicKey** (security) | The public key that goes with privateKey in a raw public key (RPK, RFC 7250) identity for coaps (DTLS). |  | PublicKey |
-| **recommendedCipherSuitesOnly** (security) | Whether only the DTLS cipher suites that Scandium recommends can be used with coaps. When true, a configured cipher suite that is not recommended, such as an AES-CBC one, fails the creation of the DTLS connector, and the cipher suites that Scandium selects are only recommended ones. Set to false to use the CBC cipher suites. Not used with coaps+tcp. | true | boolean |
-| **sslContextParameters** (security) | The SSLContextParameters for coaps (DTLS) and coaps+tcp (TLS). With coaps, the key store of its key managers gives the certificate identity (a KeyManager object is not supported), its trust store the trusted certificates, and its cipher suites and the client authentication of its server parameters apply when cipherSuites and clientAuthentication are not set; a consumer needs this, privateKey or advancedPskStore. A coaps+tcp consumer needs it; a coaps+tcp producer without it uses the default trust store of the JVM. |  | SSLContextParameters |
-
-## Message Headers
-
-The CoAP component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelCoapETag** (common) Constant: [`COAP_ETAG`](https://javadoc.io/doc/org.apache.camel/camel-coap/latest/org/apache/camel/coap/CoAPConstants.html#COAP_ETAG) | The ETag option of the response that the consumer sends, as a byte array (1 to 8 bytes in RFC 7252). |  | byte\[\] |
-| **CamelCoapMaxAge** (common) Constant: [`COAP_MAX_AGE`](https://javadoc.io/doc/org.apache.camel/camel-coap/latest/org/apache/camel/coap/CoAPConstants.html#COAP_MAX_AGE) | The Max-Age option of the response that the consumer sends: for how many seconds a client may cache the response (60 when not set). |  | Long |
-| **CamelCoapMethod** (common) Constant: [`COAP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-coap/latest/org/apache/camel/coap/CoAPConstants.html#COAP_METHOD) | The request method that the producer sends: DELETE, GET, PING, POST or PUT, in any case. PING sends a CoAP ping (an empty confirmable message) and sets the body to a Boolean that tells whether the server answered. Without this header, the producer sends a GET when the body is null or the endpoint URI has a query string (endpoint options included), and else a POST. |  | String |
-| **CamelCoapResponseCode** (common) Constant: [`COAP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-coap/latest/org/apache/camel/coap/CoAPConstants.html#COAP_RESPONSE_CODE) | The code of the CoAP response that the producer or an observe consumer received, in the c.dd format of RFC 7252, such as 2.05 (Content) or 4.04 (Not Found). |  | String |
-| **Content-Type** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-coap/latest/org/apache/camel/coap/CoAPConstants.html#CONTENT_TYPE) | The media type of the payload, mapped to the Content-Format option: the content format of a request that the consumer receives and of the response it sends, and of a POST or PUT payload that the producer sends (application/octet-stream when not set) and of the response it receives (undefined when the response has none). |  | String |
-
-## Message Body
-
-The message body at each side of the CoAP component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `bytes` (`byte[]`) | The request payload as a byte array, empty for a request without a payload, such as a GET; with observe, the payload of each notification of the observed resource. |
-| **Consumer reply** | `null`, `text`, `bytes`, `stream` or `file` | The response payload: text, bytes, a stream, a file or no body. A Map, a POJO or a number is answered with 5.00 Internal Server Error: convert or marshal it first. |
-| **Producer input** | `null`, `text`, `bytes`, `stream` or `file` | The payload of a POST or a PUT: text, bytes, a stream or a file. A Map, a POJO or a number fails the exchange: marshal it first. Without CamelCoapMethod, no body sends a GET and a body a POST. |
-| **Producer output** | `bytes` or `value` | 
-The response payload as a byte array, empty for a response without a payload; a Boolean for a PING (CamelCoapMethod=PING). The response code is in the CamelCoapResponseCode header.
-
--   With `notify=true`: `unchanged`
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 Camel supports the DTLS, TCP and TLS protocols via the following URI schemes:
@@ -737,3 +550,153 @@ UDP.SENDER_THREAD_COUNT=2
 # UDP send-buffer size. Empty or 0 to use the OS default.
 UDP.SEND_BUFFER_SIZE=
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The CoAP endpoint is configured using URI syntax:
+
+coap:uri
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **uri** (common) | The CoAP URI, such as coap://localhost:5683/sensors/temperature. A consumer listens on the port of the URI on all network interfaces (when the URI has no port, the default port of the scheme: 5683 for coap and coap+tcp, 5684 for coaps and coaps+tcp) and serves the resource at its path, where a path segment in braces, such as {id}, matches any segment and sets a header of that name. A producer and an observe consumer send their requests to this URI, without its query: the options of the endpoint are not sent to the server. |  | URI |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **coapMethodRestrict** (consumer) | 
+Comma-separated list of the request methods that the consumer answers; a request with another method gets 4.05 Method Not Allowed. By default the consumer answers DELETE, GET, POST and PUT.
+
+Enum values:
+
+-   DELETE
+    
+-   GET
+    
+-   POST
+    
+-   PUT
+    
+
+
+
+
+
+ |  | String |
+| **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side, the 5.00 (Internal Server Error) response sent to the client won’t contain the exception’s message. | true | boolean |
+| **observable** (consumer) | Whether the resource that the consumer serves can be observed (RFC 7641): a CoAP client registers with a GET request with the Observe option, and gets a notification each time a producer with notify=true sends a message to the same URI. | false | boolean |
+| **observe** (consumer) | Whether the consumer observes a remote resource (RFC 7641) instead of serving one: it sends a GET request with the Observe option to the URI, as a client, and routes each notification of the resource as a message. When the observation fails or times out, the error goes to the exception handler and the consumer observes the resource again. | false | boolean |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **notify** (producer) | Whether the producer notifies the observers (RFC 7641) of a resource that an observable consumer of this Camel context serves, instead of sending a request; the URI must have the port and path of that consumer. Californium then runs the consumer route again for each observer and sends its reply as the notification: the message body is not sent. A path with the {placeholders} of the consumer notifies all its observers, a path with the segments filled in only the observers of that path. | false | boolean |
+| **client** (producer (advanced)) | A Californium CoapClient that the producer uses instead of creating its own. The producer sends every request to the URI of this client, through its own CoAP endpoint, so the URI and the security options of this endpoint are not used, and the producer does not shut it down. Not used by an observe consumer or a notify producer. |  | CoapClient |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy that decides which URI query parameters of an incoming request the consumer maps to message headers. The default filters out the Camel headers (Camel\*, in any case). |  | HeaderFilterStrategy |
+| **advancedCertificateVerifier** (security) | The Scandium certificate verifier (NewAdvancedCertificateVerifier) that decides whether the raw public key or the certificate chain of the peer is trusted, for coaps (DTLS), such as a StaticNewAdvancedCertificateVerifier with the trusted raw public keys. It replaces the verifier built from the trust store of sslContextParameters. A producer needs this, sslContextParameters or advancedPskStore. Not used with coaps+tcp. |  | NewAdvancedCertificateVerifier |
+| **advancedPskStore** (security) | The Scandium pre-shared key store (AdvancedPskStore) with the PSK identities and secrets for coaps (DTLS), such as an AdvancedSinglePskStore for a producer or an AdvancedMultiPskStore for a consumer. It enables the PSK cipher suites. Not used with coaps+tcp. |  | AdvancedPskStore |
+| **alias** (security) | The alias of the key entry in the key store of sslContextParameters that holds the private key and certificate chain for coaps (DTLS): the identity of a consumer, or of a producer for client authentication. When not set, the first key entry of the key store is used. Not used with coaps+tcp, raw public keys or pre-shared keys. |  | String |
+| **cipherSuites** (security) | Comma-separated list, without spaces, of the DTLS cipher suites for coaps, by their Scandium CipherSuite names, such as TLS\_ECDHE\_ECDSA\_WITH\_AES\_128\_CCM\_8; an unknown name fails with an IllegalArgumentException. When not set, the cipher suites of sslContextParameters are used, and else Scandium selects them from the configured keys and PSK store. Not used with coaps+tcp, where the cipher suites come from sslContextParameters. |  | String |
+| **clientAuthentication** (security) | 
+
+Whether a consumer with coaps (DTLS) or coaps+tcp (TLS) asks the client to authenticate with a certificate or raw public key: NONE (not asked), WANTED (asked, but optional) or NEEDED (the handshake fails without a trusted one, which requires a trust store or certificate verifier). When not set, the clientAuthentication of the server parameters of sslContextParameters is used, and else NONE.
+
+Enum values:
+
+-   NONE
+    
+-   WANTED
+    
+-   NEEDED
+    
+
+
+
+
+
+ |  | CertificateAuthenticationMode |
+| **privateKey** (security) | The private key of a raw public key (RPK, RFC 7250) identity for coaps (DTLS): the identity of a consumer, or of a producer for client authentication. publicKey must be set too. Not used when sslContextParameters has key managers, nor with coaps+tcp. |  | PrivateKey |
+| **publicKey** (security) | The public key that goes with privateKey in a raw public key (RPK, RFC 7250) identity for coaps (DTLS). |  | PublicKey |
+| **recommendedCipherSuitesOnly** (security) | Whether only the DTLS cipher suites that Scandium recommends can be used with coaps. When true, a configured cipher suite that is not recommended, such as an AES-CBC one, fails the creation of the DTLS connector, and the cipher suites that Scandium selects are only recommended ones. Set to false to use the CBC cipher suites. Not used with coaps+tcp. | true | boolean |
+| **sslContextParameters** (security) | The SSLContextParameters for coaps (DTLS) and coaps+tcp (TLS). With coaps, the key store of its key managers gives the certificate identity (a KeyManager object is not supported), its trust store the trusted certificates, and its cipher suites and the client authentication of its server parameters apply when cipherSuites and clientAuthentication are not set; a consumer needs this, privateKey or advancedPskStore. A coaps+tcp consumer needs it; a coaps+tcp producer without it uses the default trust store of the JVM. |  | SSLContextParameters |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.coap.`
+
+All 6 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configurationFile** (common) | The Californium configuration file, in Java properties format such as Californium3.properties, with the CoAP, UDP, TCP and DTLS settings of the servers and clients, such as COAP.ACK\_TIMEOUT and COAP.MAX\_RETRANSMIT, which decide when a request without response times out. Loaded from the classpath by default; use the file: prefix to load it from the file system. When not set, the Californium defaults are used. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **client** (producer (advanced)) | A Californium CoapClient that the producers of every endpoint use instead of creating their own. A producer sends every request to the URI of this client, through its own CoAP endpoint, so the URI and the security options of the endpoint are not used, and the producer does not shut it down. Not used by an observe consumer or a notify producer. |  | CoapClient |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **headerFilterStrategy** (filter) | To use a custom HeaderFilterStrategy, for every endpoint, that decides which URI query parameters of an incoming request the consumer maps to message headers. The default filters out the Camel headers (Camel\*, in any case). |  | HeaderFilterStrategy |
+
+## Message Headers
+
+The CoAP component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelCoapETag** (common) Constant: [`COAP_ETAG`](https://javadoc.io/doc/org.apache.camel/camel-coap/latest/org/apache/camel/coap/CoAPConstants.html#COAP_ETAG) | The ETag option of the response that the consumer sends, as a byte array (1 to 8 bytes in RFC 7252). |  | byte\[\] |
+| **CamelCoapMaxAge** (common) Constant: [`COAP_MAX_AGE`](https://javadoc.io/doc/org.apache.camel/camel-coap/latest/org/apache/camel/coap/CoAPConstants.html#COAP_MAX_AGE) | The Max-Age option of the response that the consumer sends: for how many seconds a client may cache the response (60 when not set). |  | Long |
+| **CamelCoapMethod** (common) Constant: [`COAP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-coap/latest/org/apache/camel/coap/CoAPConstants.html#COAP_METHOD) | The request method that the producer sends: DELETE, GET, PING, POST or PUT, in any case. PING sends a CoAP ping (an empty confirmable message) and sets the body to a Boolean that tells whether the server answered. Without this header, the producer sends a GET when the body is null or the endpoint URI has a query string (endpoint options included), and else a POST. |  | String |
+| **CamelCoapResponseCode** (common) Constant: [`COAP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-coap/latest/org/apache/camel/coap/CoAPConstants.html#COAP_RESPONSE_CODE) | The code of the CoAP response that the producer or an observe consumer received, in the c.dd format of RFC 7252, such as 2.05 (Content) or 4.04 (Not Found). |  | String |
+| **Content-Type** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-coap/latest/org/apache/camel/coap/CoAPConstants.html#CONTENT_TYPE) | The media type of the payload, mapped to the Content-Format option: the content format of a request that the consumer receives and of the response it sends, and of a POST or PUT payload that the producer sends (application/octet-stream when not set) and of the response it receives (undefined when the response has none). |  | String |
+
+## Message Body
+
+The message body at each side of the CoAP component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `bytes` (`byte[]`) | The request payload as a byte array, empty for a request without a payload, such as a GET; with observe, the payload of each notification of the observed resource. |
+| **Consumer reply** | `null`, `text`, `bytes`, `stream` or `file` | The response payload: text, bytes, a stream, a file or no body. A Map, a POJO or a number is answered with 5.00 Internal Server Error: convert or marshal it first. |
+| **Producer input** | `null`, `text`, `bytes`, `stream` or `file` | The payload of a POST or a PUT: text, bytes, a stream or a file. A Map, a POJO or a number fails the exchange: marshal it first. Without CamelCoapMethod, no body sends a GET and a body a POST. |
+| **Producer output** | `bytes` or `value` | 
+The response payload as a byte array, empty for a response without a payload; a Boolean for a PING (CamelCoapMethod=PING). The response code is in the CamelCoapResponseCode header.
+
+-   With `notify=true`: `unchanged`
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

@@ -188,7 +188,7 @@ The array and list functions are less commonly used as they are more advanced an
 | --- | --- | --- |
 | `collate(size)` | `Iterator<List>` | The collate function iterates the message body and groups the data into sub lists of specified size. This can be used with the Splitter EIP to split a message body and group/batch the split sub message into a group of N sub lists. This method works similar to the collate method in Groovy. |
 | `distinct(val1,val2,…​)` | `Set` | Returns a set of all the values with duplicates removed |
-| `empty(kind)` | `<T>` | **Deprecated** Use `createEmpty` instead. |
+| `empty(kind)` | `<T>` | **Deprecated** Use `newEmpty` instead. |
 | `forEach(exp,fun)` | `<List>` | Returns a List containing the values returned by the function when applied to each value from the input expression. |
 | `list(val1,val2,…​)` | `List` | The list function creates an `java.util.ArrayList` with the given set of values. |
 | `listAdd(fun)` | `List` | Adds the result of the function to the message body as a list object. |
@@ -200,7 +200,7 @@ The array and list functions are less commonly used as they are more advanced an
 | `mapAdd(source,key,fun)` | `List` | Adds the result of the function to the source expression as a map object. |
 | `mapRemove(key)` | `List` | Removes the key from the message body as a map object. |
 | `mapRemove(source,key)` | `List` | Removes the key from the source expression as a map object. |
-| `createEmpty(kind)` | `<T>` | Creates a new empty object of the given kind. The `string` kind creates an empty `String` object. The `list` creates an empty `ArrayList`, and `map` creates an empty `LinkedHashMap` object. Use `set` to create an empty `java.util.LinkedHashSet`. |
+| `newEmpty(kind)` | `<T>` | Creates a new empty object of the given kind. The `string` kind creates an empty `String` object. The `list` creates an empty `ArrayList`, and `map` creates an empty `LinkedHashMap` object. Use `set` to create an empty `java.util.LinkedHashSet`. |
 | `filter(exp,fun)` | `List` | Returns a List containing only the values from the input expression for which the function evaluates to true. |
 | `reverse(val1,val2,…​)` | `List` | Returns a list of all the values, but in reverse order. |
 | `shuffle(val1,val2,…​)` | `List` | Returns a list of all the values shuffled in random order. |
@@ -227,8 +227,6 @@ Besides adding to a `List` its also possible to add to a `java.util.Map` with th
 
 The `map` function is similar to the `list` function but for creating a `Map` instead where the values are grouped in pairs 2 by 2. For example `${map(1,a,2,b,3,c)}` will return a map with 3 elements `{1=a, 2=b, 3=c}`.
 
-The `createEmpty` function is for creating an empty object which can either be an empty `String` or a `List`, `Map` or `Set`. To create an empty `Map` use `${createEmpty(map)}`.
-
 The `reverse` function is to reverse the order of the values. For example `${reverse(1,2,3,4,5)}` will return a `List` with the values `5,4,3,2,1`.
 
 And the `shuffle` function will randomize the order of the values. The `sort` function will sort the order of the values (in natural order A…​Z).
@@ -244,7 +242,7 @@ The `split` function is as the name implies used for splitting the message body 
 
 The `sort` function sorts values in natural order. If the body is a list `[b, a, c]` then `${sort()}` returns `[a, b, c]`. To sort in reverse (descending) order use `${sort(true)}` which returns `[c, b, a]`.
 
-The `createEmpty` function creates a new empty object. `${createEmpty(list)}` returns an empty `ArrayList`, `${createEmpty(map)}` returns an empty `LinkedHashMap`, `${createEmpty(set)}` returns an empty `LinkedHashSet`, and `${createEmpty(string)}` returns an empty `String`.
+The `newEmpty` function creates a new empty object. `${newEmpty(list)}` returns an empty `ArrayList`, `${newEmpty(map)}` returns an empty `LinkedHashMap`, `${newEmpty(set)}` returns an empty `LinkedHashSet`, and `${newEmpty(string)}` returns an empty `String`.
 
 The `filter` function filters elements from a collection based on a predicate. For example if the body is `Camel,Dog,Cheese` then `${filter(${body},$\{length() > 4})}` returns a list with `[Camel, Cheese]` (only elements with more than 4 characters). You can also filter by content: `${filter(${body},$\{contains(dog)})}` returns `[Dog]`.
 

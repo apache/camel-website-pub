@@ -26,159 +26,6 @@ quartz://timerName?cron=expression
 
 The component uses either a `CronTrigger` or a `SimpleTrigger`. If no cron expression is provided, the component uses a simple trigger. If no `groupName` is provided, the quartz component uses the group name `Camel_` followed by the management name of the CamelContext.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Quartz component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **enableJmx** (consumer) | Whether to register the Quartz scheduler in JMX, so it can be managed from JMX: the component sets the Quartz property org.quartz.scheduler.jmx.export to true, unless the scheduler properties set it already. Only used for the scheduler that the component creates from the scheduler properties. | true | boolean |
-| **prefixInstanceName** (consumer) | Whether to add the management name of the CamelContext to the instance name of the Quartz scheduler (the Quartz property org.quartz.scheduler.instanceName), such as DefaultQuartzScheduler-camel-1, so each CamelContext has a scheduler of its own. Quartz returns the scheduler it already has in the JVM for an instance name, so with false, the CamelContexts that use the same scheduler properties share one scheduler. Only used for the scheduler that the component creates from the scheduler properties. | true | boolean |
-| **prefixJobNameWithEndpointId** (consumer) | Whether to prefix the trigger name, which is also the name of the job, with the id of the endpoint and an underscore, such as endpoint3\_myTimer. The endpoint id is generated in the order the endpoints are created in the JVM, so it can differ after a restart. This is the default for the endpoints, and an endpoint can set the option for itself. | false | boolean |
-| **properties** (consumer) | The Quartz scheduler properties (the org.quartz. keys, such as org.quartz.threadPool.threadCount) for the scheduler that the component creates. They replace the default file org/quartz/quartz.properties of the Quartz JAR as a whole (they are not merged with it), so they must hold every setting that Quartz needs, such as the thread count of the thread pool. Takes precedence over propertiesRef and propertiesFile. |  | Map |
-| **propertiesFile** (consumer) | The file with the Quartz scheduler properties, used when neither properties nor propertiesRef is set. Loaded from the classpath by default; use the file: prefix for a file on the file system. It replaces the default file org/quartz/quartz.properties as a whole. Without any of these options, the component loads org/quartz/quartz.properties from the Quartz JAR, and not a quartz.properties at the root of the classpath or the file of the org.quartz.properties system property, as Quartz itself does. |  | String |
-| **propertiesRef** (consumer) | The name of a java.util.Properties or Map in the registry with the Quartz scheduler properties, used when the properties option is not set. It replaces the default file org/quartz/quartz.properties as a whole, like the properties option, and takes precedence over propertiesFile. |  | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **scheduler** (advanced) | **Autowired** The Quartz scheduler to use, instead of the one that the component creates. When not set, the single Scheduler in the registry is used, such as the one of spring-boot-starter-quartz. The component does not configure this scheduler (the options properties, propertiesRef, propertiesFile, schedulerFactory, enableJmx, prefixInstanceName and interruptJobsOnShutdown are not used) and does not shut it down. It starts it once the routes have started, unless autoStartScheduler is false or the scheduler is already running. |  | Scheduler |
-| **schedulerFactory** (advanced) | The Quartz SchedulerFactory that creates the scheduler, instead of a StdSchedulerFactory configured from the scheduler properties. The options properties, propertiesRef, propertiesFile, enableJmx and prefixInstanceName are then not used. |  | SchedulerFactory |
-| **autoStartScheduler** (scheduler) | Whether the component starts the Quartz scheduler once the CamelContext has started (and when a route is added later), unless the scheduler is already running. With false, the scheduler stays in standby mode, and no trigger fires, until it is started in another way, such as with the Quartz API or JMX. | true | boolean |
-| **interruptJobsOnShutdown** (scheduler) | Whether to interrupt the running jobs when the component shuts down the scheduler that it created, instead of waiting for them to complete. The component sets the Quartz property org.quartz.scheduler.interruptJobsOnShutdown and shuts the scheduler down without waiting: an interrupted job stops the routing of its exchange and fails it with a RejectedExecutionException. Use with care, as it is often better to let the jobs complete and shut down gracefully, as the scheduler does by default. | false | boolean |
-
-## Endpoint Options
-
-The Quartz endpoint is configured using URI syntax:
-
-quartz:groupName/triggerName
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **groupName** (consumer) | The trigger group, which is also the group of the job. The group and the trigger name identify the trigger in the scheduler, and must be unique. Without a group in the URI, the group is Camel\_ followed by the management name of the CamelContext. | Camel | String |
-| **triggerName** (consumer) | **Required** The name of the trigger, which is also the name of the job. The group and the trigger name identify the trigger in the scheduler, and must be unique. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **cron** (consumer) | The cron expression of a cron trigger, such as 0 0/5 12-18 ? \* MON-FRI, with the fields second, minute, hour, day of month, month, day of week and an optional year (the syntax of the Quartz CronExpression). In the endpoint URI, a + can be used instead of a space. Without a cron expression, the endpoint uses a simple trigger (see trigger.repeatInterval and trigger.repeatCount). |  | String |
-| **deleteJob** (consumer) | Whether to remove the trigger from the scheduler (unschedule it) when the endpoint stops, such as when the route is removed or the CamelContext stops. Quartz then deletes the job too, unless it is durable (durableJob). With false, the trigger stays in the scheduler, paused, and the endpoint with the same group and trigger name resumes it when its route starts, also after a restart with a persistent job store. Cannot be true together with pauseJob. Not done with a clustered job store, or when the scheduler is already shut down. | true | boolean |
-| **durableJob** (consumer) | Whether the job is durable: Quartz keeps it stored when no trigger points to it anymore, such as after the endpoint removed its trigger (deleteJob). A job that is not durable is deleted with its last trigger. | false | boolean |
-| **pauseJob** (consumer) | Whether to pause the trigger, and keep it in the scheduler, when the endpoint stops, such as when the route is removed or the CamelContext stops. Requires deleteJob=false: the route fails to start when both are true. The consumer already pauses the trigger when the route stops, so with deleteJob=false the trigger is also kept paused without this option. Not done with a clustered job store. | false | boolean |
-| **recoverableJob** (consumer) | Whether the job requests recovery: when the scheduler stops abruptly (it crashes) while the job runs, Quartz runs the job again when the scheduler starts again, or on another node of a clustered scheduler (fail-over). This needs a persistent job store, such as the JDBC job store. | false | boolean |
-| **stateful** (consumer) | Whether to use a stateful job, which Quartz does not run concurrently (@DisallowConcurrentExecution) and whose JobDataMap it stores again after each run (@PersistJobDataAfterExecution): a fire waits until the previous run of the job has completed. By default, the job runs again in another thread of the scheduler when the trigger fires before the previous run has completed. | false | boolean |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **customCalendar** (advanced) | A Quartz Calendar that excludes times from the schedule of the trigger, such as holidays: the trigger does not fire at a time that the calendar excludes. The endpoint adds it to the scheduler under the name CamelQuartzCustomCalendar\_ followed by the group, an underscore and the trigger name, and deletes it when it removes the trigger (deleteJob). |  | Calendar |
-| **ignoreExpiredNextFireTime** (advanced) | Whether to start the route even if the trigger will never fire, such as a cron trigger whose cron expression only matches past times, or whose end time (trigger.endAt) has passed: the endpoint does not schedule the trigger then, and logs a WARN. By default, Quartz refuses to schedule such a trigger, and the route fails to start. | false | boolean |
-| **jobParameters** (advanced) | Options of the Quartz job (the JobDetail), set as its bean properties, such as description. An option that the job does not have is ignored. This is a multi-value option with prefix: job. |  | Map |
-| **prefixJobNameWithEndpointId** (advanced) | Whether to prefix the trigger name, which is also the name of the job, with the id of the endpoint and an underscore, such as endpoint3\_myTimer. The endpoint id is generated in the order the endpoints are created in the JVM, so it can differ after a restart. When not set on the endpoint, the option of the component is used. | false | boolean |
-| **triggerParameters** (advanced) | Options of the Quartz trigger. A cron trigger supports timeZone (a java.util.TimeZone ID, such as Europe/Stockholm; an ID that Java does not know means GMT), startAt and endAt (a date in the format yyyy-MM-dd’T’HH:mm:ssz, such as 2026-11-30T14:00:00UTC). A simple trigger supports repeatCount (the number of times it repeats after the first fire: 0 fires once, -1, the default, repeats without limit) and repeatInterval (the time between two fires in milliseconds, 1000 by default, which must be greater than 0 when the trigger repeats). Any other option is set as a bean property of the trigger, such as misfireInstruction: the endpoint sets the misfire instruction to 1 (MISFIRE\_INSTRUCTION\_FIRE\_NOW of a simple trigger, MISFIRE\_INSTRUCTION\_FIRE\_ONCE\_NOW of a cron trigger), instead of the smart policy (0) of Quartz. An option that the trigger does not have is ignored. When the scheduler starts after the start time of the trigger, the missed fire times fire one after the other. So with a short repeatInterval, the first fires can come faster than the interval. This is a multi-value option with prefix: trigger. |  | Map |
-| **usingFixedCamelContextName** (advanced) | Whether the JobDataMap of the job holds the name of the CamelContext, instead of its management name (the default). The job uses this name to find the CamelContext when it fires: the component registers the CamelContext in the scheduler context by its management name, and when no CamelContext is registered by the name of the job, the job uses the CamelContext with that name in the scheduler context. | false | boolean |
-| **autoStartScheduler** (scheduler) | **Deprecated** Whether the component starts the Quartz scheduler once the CamelContext has started (and when a route is added later), unless the scheduler is already running. The scheduler is shared by the quartz endpoints: setting this option on an endpoint sets the option of the component, for all its endpoints. Deprecation note: Configure autoStartScheduler on the quartz component; the scheduler is shared by all quartz endpoints. | true | boolean |
-| **triggerStartDelay** (scheduler) | The delay of the start time of the trigger (the earliest time it fires) after the endpoint schedules it, when the scheduler is already started, such as for a route added after the CamelContext has started: this lets the consumer start before the job fires. When the scheduler is not started yet, the start time is the current time, so a simple trigger fires first when the component starts the scheduler. A negative value moves the start time into the past, also when the scheduler is not started yet. With a cron trigger, trigger.startAt replaces this start time. | 500 | long |
-
-## Message Headers
-
-The Quartz component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **calendar** (consumer) Constant: [`CALENDAR`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#CALENDAR) | The Quartz Calendar that excludes times from the schedule of the trigger, or null when the trigger has none. |  | Calendar |
-| **fireTime** (consumer) Constant: [`FIRE_TIME`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#FIRE_TIME) | The time the trigger fired. |  | Date |
-| **jobDetail** (consumer) Constant: [`JOB_DETAIL`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#JOB_DETAIL) | The Quartz JobDetail of the job that runs, with its key and JobDataMap. |  | JobDetail |
-| **jobInstance** (consumer) Constant: [`JOB_INSTANCE`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#JOB_INSTANCE) | The instance of the Quartz job that runs, a CamelJob that sends the message to the route. |  | Job |
-| **jobRunTime** (consumer) Constant: [`JOB_RUN_TIME`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#JOB_RUN_TIME) | The time the job ran, in milliseconds, as Quartz reports it. Quartz sets it only once the job has completed, so the route, which runs within the job, gets -1. |  | long |
-| **mergedJobDataMap** (consumer) Constant: [`MERGED_JOB_DATA_MAP`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#MERGED_JOB_DATA_MAP) | The JobDataMap of the job merged with the JobDataMap of the trigger, whose values win. |  | JobDataMap |
-| **nextFireTime** (consumer) Constant: [`NEXT_FIRE_TIME`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#NEXT_FIRE_TIME) | The time the trigger fires next, or null when it does not fire again. |  | Date |
-| **previousFireTime** (consumer) Constant: [`PREVIOUS_FIRE_TIME`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#PREVIOUS_FIRE_TIME) | The time the trigger fired before this fire, or null when this is its first fire. |  | Date |
-| **refireCount** (consumer) Constant: [`REFIRE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#REFIRE_COUNT) | The number of times Quartz has run this fire of the job again after a failure that asked for a refire, 0 for the first run. |  | int |
-| **result** (consumer) Constant: [`RESULT`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#RESULT) | The result of the job, as Quartz holds it in the JobExecutionContext. The Camel job sets no result, so it is null. |  | Object |
-| **scheduledFireTime** (consumer) Constant: [`SCHEDULED_FIRE_TIME`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#SCHEDULED_FIRE_TIME) | The time the trigger was scheduled to fire. It is earlier than fireTime when the fire was delayed, such as by a misfire. |  | Date |
-| **scheduler** (consumer) Constant: [`SCHEDULER`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#SCHEDULER) | The Quartz Scheduler that runs the job. |  | Scheduler |
-| **trigger** (consumer) Constant: [`TRIGGER`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#TRIGGER) | The Quartz Trigger that fired. |  | Trigger |
-| **triggerName** (consumer) Constant: [`TRIGGER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#TRIGGER_NAME) | The name of the trigger that fired: the triggerName of the endpoint URI, prefixed with the endpoint id when prefixJobNameWithEndpointId is enabled. |  | String |
-| **triggerGroup** (consumer) Constant: [`TRIGGER_GROUP`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#TRIGGER_GROUP) | The group of the trigger that fired: the groupName of the endpoint URI, or Camel (Camel\_ and the name of the CamelContext, when it has one) when the URI has no group. |  | String |
-| **CamelMessageTimestamp** (consumer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#MESSAGE_TIMESTAMP) | The time the trigger fired, in milliseconds since the epoch. |  | long |
-
-## Message Body
-
-The message body at each side of the Quartz component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `null` | No body: the message only starts the route. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 Each endpoint represents a different timer (in Quartz terms, a `Trigger` and `` `JobDetail ``).
@@ -618,3 +465,119 @@ from("cron://name?schedule=0+0/5+12-18+?+*+MON-FRI")
         - to:
             uri: activemq:Totally.Rocks
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Quartz endpoint is configured using URI syntax:
+
+quartz:groupName/triggerName
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **groupName** (consumer) | The trigger group, which is also the group of the job. The group and the trigger name identify the trigger in the scheduler, and must be unique. Without a group in the URI, the group is Camel\_ followed by the management name of the CamelContext. | Camel | String |
+| **triggerName** (consumer) | **Required** The name of the trigger, which is also the name of the job. The group and the trigger name identify the trigger in the scheduler, and must be unique. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **cron** (consumer) | The cron expression of a cron trigger, such as 0 0/5 12-18 ? \* MON-FRI, with the fields second, minute, hour, day of month, month, day of week and an optional year (the syntax of the Quartz CronExpression). In the endpoint URI, a + can be used instead of a space. Without a cron expression, the endpoint uses a simple trigger (see trigger.repeatInterval and trigger.repeatCount). |  | String |
+| **deleteJob** (consumer) | Whether to remove the trigger from the scheduler (unschedule it) when the endpoint stops, such as when the route is removed or the CamelContext stops. Quartz then deletes the job too, unless it is durable (durableJob). With false, the trigger stays in the scheduler, paused, and the endpoint with the same group and trigger name resumes it when its route starts, also after a restart with a persistent job store. Cannot be true together with pauseJob. Not done with a clustered job store, or when the scheduler is already shut down. | true | boolean |
+| **durableJob** (consumer) | Whether the job is durable: Quartz keeps it stored when no trigger points to it anymore, such as after the endpoint removed its trigger (deleteJob). A job that is not durable is deleted with its last trigger. | false | boolean |
+| **pauseJob** (consumer) | Whether to pause the trigger, and keep it in the scheduler, when the endpoint stops, such as when the route is removed or the CamelContext stops. Requires deleteJob=false: the route fails to start when both are true. The consumer already pauses the trigger when the route stops, so with deleteJob=false the trigger is also kept paused without this option. Not done with a clustered job store. | false | boolean |
+| **recoverableJob** (consumer) | Whether the job requests recovery: when the scheduler stops abruptly (it crashes) while the job runs, Quartz runs the job again when the scheduler starts again, or on another node of a clustered scheduler (fail-over). This needs a persistent job store, such as the JDBC job store. | false | boolean |
+| **stateful** (consumer) | Whether to use a stateful job, which Quartz does not run concurrently (@DisallowConcurrentExecution) and whose JobDataMap it stores again after each run (@PersistJobDataAfterExecution): a fire waits until the previous run of the job has completed. By default, the job runs again in another thread of the scheduler when the trigger fires before the previous run has completed. | false | boolean |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **customCalendar** (advanced) | A Quartz Calendar that excludes times from the schedule of the trigger, such as holidays: the trigger does not fire at a time that the calendar excludes. The endpoint adds it to the scheduler under the name CamelQuartzCustomCalendar\_ followed by the group, an underscore and the trigger name, and deletes it when it removes the trigger (deleteJob). |  | Calendar |
+| **ignoreExpiredNextFireTime** (advanced) | Whether to start the route even if the trigger will never fire, such as a cron trigger whose cron expression only matches past times, or whose end time (trigger.endAt) has passed: the endpoint does not schedule the trigger then, and logs a WARN. By default, Quartz refuses to schedule such a trigger, and the route fails to start. | false | boolean |
+| **jobParameters** (advanced) | Options of the Quartz job (the JobDetail), set as its bean properties, such as description. An option that the job does not have is ignored. This is a multi-value option with prefix: job. |  | Map |
+| **prefixJobNameWithEndpointId** (advanced) | Whether to prefix the trigger name, which is also the name of the job, with the id of the endpoint and an underscore, such as endpoint3\_myTimer. The endpoint id is generated in the order the endpoints are created in the JVM, so it can differ after a restart. When not set on the endpoint, the option of the component is used. | false | boolean |
+| **triggerParameters** (advanced) | Options of the Quartz trigger. A cron trigger supports timeZone (a java.util.TimeZone ID, such as Europe/Stockholm; an ID that Java does not know means GMT), startAt and endAt (a date in the format yyyy-MM-dd’T’HH:mm:ssz, such as 2026-11-30T14:00:00UTC). A simple trigger supports repeatCount (the number of times it repeats after the first fire: 0 fires once, -1, the default, repeats without limit) and repeatInterval (the time between two fires in milliseconds, 1000 by default, which must be greater than 0 when the trigger repeats). Any other option is set as a bean property of the trigger, such as misfireInstruction: the endpoint sets the misfire instruction to 1 (MISFIRE\_INSTRUCTION\_FIRE\_NOW of a simple trigger, MISFIRE\_INSTRUCTION\_FIRE\_ONCE\_NOW of a cron trigger), instead of the smart policy (0) of Quartz. An option that the trigger does not have is ignored. When the scheduler starts after the start time of the trigger, the missed fire times fire one after the other. So with a short repeatInterval, the first fires can come faster than the interval. This is a multi-value option with prefix: trigger. |  | Map |
+| **usingFixedCamelContextName** (advanced) | Whether the JobDataMap of the job holds the name of the CamelContext, instead of its management name (the default). The job uses this name to find the CamelContext when it fires: the component registers the CamelContext in the scheduler context by its management name, and when no CamelContext is registered by the name of the job, the job uses the CamelContext with that name in the scheduler context. | false | boolean |
+| **autoStartScheduler** (scheduler) | **Deprecated** Whether the component starts the Quartz scheduler once the CamelContext has started (and when a route is added later), unless the scheduler is already running. The scheduler is shared by the quartz endpoints: setting this option on an endpoint sets the option of the component, for all its endpoints. Deprecation note: Configure autoStartScheduler on the quartz component; the scheduler is shared by all quartz endpoints. | true | boolean |
+| **triggerStartDelay** (scheduler) | The delay of the start time of the trigger (the earliest time it fires) after the endpoint schedules it, when the scheduler is already started, such as for a route added after the CamelContext has started: this lets the consumer start before the job fires. When the scheduler is not started yet, the start time is the current time, so a simple trigger fires first when the component starts the scheduler. A negative value moves the start time into the past, also when the scheduler is not started yet. With a cron trigger, trigger.startAt replaces this start time. | 500 | long |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.quartz.`
+
+All 12 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **enableJmx** (consumer) | Whether to register the Quartz scheduler in JMX, so it can be managed from JMX: the component sets the Quartz property org.quartz.scheduler.jmx.export to true, unless the scheduler properties set it already. Only used for the scheduler that the component creates from the scheduler properties. | true | boolean |
+| **prefixInstanceName** (consumer) | Whether to add the management name of the CamelContext to the instance name of the Quartz scheduler (the Quartz property org.quartz.scheduler.instanceName), such as DefaultQuartzScheduler-camel-1, so each CamelContext has a scheduler of its own. Quartz returns the scheduler it already has in the JVM for an instance name, so with false, the CamelContexts that use the same scheduler properties share one scheduler. Only used for the scheduler that the component creates from the scheduler properties. | true | boolean |
+| **prefixJobNameWithEndpointId** (consumer) | Whether to prefix the trigger name, which is also the name of the job, with the id of the endpoint and an underscore, such as endpoint3\_myTimer. The endpoint id is generated in the order the endpoints are created in the JVM, so it can differ after a restart. This is the default for the endpoints, and an endpoint can set the option for itself. | false | boolean |
+| **properties** (consumer) | The Quartz scheduler properties (the org.quartz. keys, such as org.quartz.threadPool.threadCount) for the scheduler that the component creates. They replace the default file org/quartz/quartz.properties of the Quartz JAR as a whole (they are not merged with it), so they must hold every setting that Quartz needs, such as the thread count of the thread pool. Takes precedence over propertiesRef and propertiesFile. |  | Map |
+| **propertiesFile** (consumer) | The file with the Quartz scheduler properties, used when neither properties nor propertiesRef is set. Loaded from the classpath by default; use the file: prefix for a file on the file system. It replaces the default file org/quartz/quartz.properties as a whole. Without any of these options, the component loads org/quartz/quartz.properties from the Quartz JAR, and not a quartz.properties at the root of the classpath or the file of the org.quartz.properties system property, as Quartz itself does. |  | String |
+| **propertiesRef** (consumer) | The name of a java.util.Properties or Map in the registry with the Quartz scheduler properties, used when the properties option is not set. It replaces the default file org/quartz/quartz.properties as a whole, like the properties option, and takes precedence over propertiesFile. |  | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **scheduler** (advanced) | **Autowired** The Quartz scheduler to use, instead of the one that the component creates. When not set, the single Scheduler in the registry is used, such as the one of spring-boot-starter-quartz. The component does not configure this scheduler (the options properties, propertiesRef, propertiesFile, schedulerFactory, enableJmx, prefixInstanceName and interruptJobsOnShutdown are not used) and does not shut it down. It starts it once the routes have started, unless autoStartScheduler is false or the scheduler is already running. |  | Scheduler |
+| **schedulerFactory** (advanced) | The Quartz SchedulerFactory that creates the scheduler, instead of a StdSchedulerFactory configured from the scheduler properties. The options properties, propertiesRef, propertiesFile, enableJmx and prefixInstanceName are then not used. |  | SchedulerFactory |
+| **autoStartScheduler** (scheduler) | Whether the component starts the Quartz scheduler once the CamelContext has started (and when a route is added later), unless the scheduler is already running. With false, the scheduler stays in standby mode, and no trigger fires, until it is started in another way, such as with the Quartz API or JMX. | true | boolean |
+| **interruptJobsOnShutdown** (scheduler) | Whether to interrupt the running jobs when the component shuts down the scheduler that it created, instead of waiting for them to complete. The component sets the Quartz property org.quartz.scheduler.interruptJobsOnShutdown and shuts the scheduler down without waiting: an interrupted job stops the routing of its exchange and fails it with a RejectedExecutionException. Use with care, as it is often better to let the jobs complete and shut down gracefully, as the scheduler does by default. | false | boolean |
+
+## Message Headers
+
+The Quartz component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **calendar** (consumer) Constant: [`CALENDAR`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#CALENDAR) | The Quartz Calendar that excludes times from the schedule of the trigger, or null when the trigger has none. |  | Calendar |
+| **fireTime** (consumer) Constant: [`FIRE_TIME`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#FIRE_TIME) | The time the trigger fired. |  | Date |
+| **jobDetail** (consumer) Constant: [`JOB_DETAIL`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#JOB_DETAIL) | The Quartz JobDetail of the job that runs, with its key and JobDataMap. |  | JobDetail |
+| **jobInstance** (consumer) Constant: [`JOB_INSTANCE`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#JOB_INSTANCE) | The instance of the Quartz job that runs, a CamelJob that sends the message to the route. |  | Job |
+| **jobRunTime** (consumer) Constant: [`JOB_RUN_TIME`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#JOB_RUN_TIME) | The time the job ran, in milliseconds, as Quartz reports it. Quartz sets it only once the job has completed, so the route, which runs within the job, gets -1. |  | long |
+| **mergedJobDataMap** (consumer) Constant: [`MERGED_JOB_DATA_MAP`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#MERGED_JOB_DATA_MAP) | The JobDataMap of the job merged with the JobDataMap of the trigger, whose values win. |  | JobDataMap |
+| **nextFireTime** (consumer) Constant: [`NEXT_FIRE_TIME`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#NEXT_FIRE_TIME) | The time the trigger fires next, or null when it does not fire again. |  | Date |
+| **previousFireTime** (consumer) Constant: [`PREVIOUS_FIRE_TIME`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#PREVIOUS_FIRE_TIME) | The time the trigger fired before this fire, or null when this is its first fire. |  | Date |
+| **refireCount** (consumer) Constant: [`REFIRE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#REFIRE_COUNT) | The number of times Quartz has run this fire of the job again after a failure that asked for a refire, 0 for the first run. |  | int |
+| **result** (consumer) Constant: [`RESULT`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#RESULT) | The result of the job, as Quartz holds it in the JobExecutionContext. The Camel job sets no result, so it is null. |  | Object |
+| **scheduledFireTime** (consumer) Constant: [`SCHEDULED_FIRE_TIME`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#SCHEDULED_FIRE_TIME) | The time the trigger was scheduled to fire. It is earlier than fireTime when the fire was delayed, such as by a misfire. |  | Date |
+| **scheduler** (consumer) Constant: [`SCHEDULER`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#SCHEDULER) | The Quartz Scheduler that runs the job. |  | Scheduler |
+| **trigger** (consumer) Constant: [`TRIGGER`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#TRIGGER) | The Quartz Trigger that fired. |  | Trigger |
+| **triggerName** (consumer) Constant: [`TRIGGER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#TRIGGER_NAME) | The name of the trigger that fired: the triggerName of the endpoint URI, prefixed with the endpoint id when prefixJobNameWithEndpointId is enabled. |  | String |
+| **triggerGroup** (consumer) Constant: [`TRIGGER_GROUP`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#TRIGGER_GROUP) | The group of the trigger that fired: the groupName of the endpoint URI, or Camel (Camel\_ and the name of the CamelContext, when it has one) when the URI has no group. |  | String |
+| **CamelMessageTimestamp** (consumer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-quartz/latest/org/apache/camel/component/quartz/QuartzConstants.html#MESSAGE_TIMESTAMP) | The time the trigger fired, in milliseconds since the epoch. |  | long |
+
+## Message Body
+
+The message body at each side of the Quartz component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `null` | No body: the message only starts the route. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

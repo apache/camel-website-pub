@@ -4,7 +4,7 @@ Camel supports the [Messaging Gateway](https://www.enterpriseintegrationpatterns
 
 How do you encapsulate access to the messaging system from the rest of the application?
 
-![image](_images/eip/MessagingGatewaySolution.gif)
+![Two applications that use a messaging system only through their messaging gateways, so the rest of the application does not know about messaging](_images/eip/MessagingGatewaySolution.gif)
 
 Use a Messaging Gateway, a class that wraps messaging-specific method calls and exposes domain-specific methods to the application.
 

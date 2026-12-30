@@ -10,10 +10,6 @@ The Random Load Balancer eip supports the following options which are listed bel
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 
-## Exchange properties
-
-The Random Load Balancer eip has no exchange properties.
-
 ## Example
 
 We want to load balance between three endpoints in random mode.

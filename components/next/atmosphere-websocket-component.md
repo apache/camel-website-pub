@@ -17,167 +17,6 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ```
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Atmosphere Websocket component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **muteException** (consumer) | Whether to keep the exception out of the response when an exchange fails on a consumer: the response is the 500 status code with an empty body. It is the default of the muteException option of the endpoints. | true | boolean |
-| **servletName** (consumer) | The default servletName of the endpoints: the name of the CamelHttpTransportServlet that receives the requests of the consumers, as its servlet name in the servlet container, such as the servlet-name in web.xml. | CamelServlet | String |
-| **attachmentMultipartBinding** (consumer (advanced)) | Whether to bind the parts of a multipart/form-data request as attachments on the Camel message, keyed by the part (form field) name and with the part headers as attachment headers. The parts are read with HttpServletRequest.getParts(), which the Servlet API allows only for a servlet with a multipart configuration (@MultipartConfig, or multipart-config in web.xml), so configure one for the CamelHttpTransportServlet. Enabling it turns on disableStreamCache; an explicit disableStreamCache=false fails the endpoint creation. This is the default of the endpoints, also of the Rest DSL consumers. | false | boolean |
-| **fileNameExtWhitelist** (consumer (advanced)) | The accepted extensions of uploaded file names, without the dot and separated by comma, such as txt,xml. A file part of a multipart request with another extension is not bound as an attachment (see attachmentMultipartBinding). The extension is all after the first dot of the submitted file name (tar.gz for report.tar.gz) and is compared ignoring case. When not set, or set to \*, every file is accepted. This is the default of the endpoints, also of the Rest DSL consumers. |  | String |
-| **httpRegistry** (consumer (advanced)) | A custom org.apache.camel.http.common.HttpRegistry that connects the consumers to the CamelHttpTransportServlet instances. When not set, each consumer registers in the shared registry of its servletName, where the CamelHttpTransportServlet of that name registers itself. |  | HttpRegistry |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **allowJavaSerializedObject** (advanced) | Whether to allow Java serialization of a message body with Content-Type application/x-java-serialized-object: a consumer deserializes such a request body and can write a Java object as such a response, and the HTTP producer deserializes such a response body. When not allowed, such a body that is received is dropped (null). This is turned off by default: if you enable it, be aware that Java deserializes the data that the other side sends, which can be a security risk. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **httpBinding** (advanced) | To use a custom HttpBinding for the consumers of this component, which reads the HTTP servlet request into the Camel message and writes the Camel message to the HTTP servlet response. The HTTP producer (camel-http) does not use it. |  | HttpBinding |
-| **httpConfiguration** (advanced) | A shared HttpConfiguration with default options for the endpoints that this component creates; an option set on the endpoint takes precedence. Only the HTTP producer (camel-http) uses it, and only its authentication options (authMethod, which must be set, with the credentials) configure the HTTP client. The consumer components ignore it. |  | HttpConfiguration |
-| **headerFilterStrategy** (filter) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
-| **deserializationFilter** (security) | Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing Java objects from requests or responses with Content-Type application/x-java-serialized-object (only used when allowJavaSerializedObject or transferException is enabled). When not set, the JVM-wide jdk.serialFilter is used if present; otherwise a default filter is applied that rejects java.net.**, allows java.**, javax.\* and org.apache.camel.\*, and rejects every other class. |  | String |
-
-## Endpoint Options
-
-The Atmosphere Websocket endpoint is configured using URI syntax:
-
-atmosphere-websocket:servicePath
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **servicePath** (common) | **Required** The path of the WebSocket endpoint, relative to the URL mapping of the CamelWebSocketServlet in the servlet container. A producer sends to the clients connected to the consumer with the same path. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **sendToAll** (common) | Whether the producer sends the message to all the clients connected to this path. When false, it sends the message to the connections in the CamelAtmosphereWebsocketConnectionKeyList header, or else to the connection in the CamelAtmosphereWebsocketConnectionKey header. | false | boolean |
-| **useStreaming** (common) | Whether the consumer receives messages as a stream: a text message as a java.io.Reader and a binary message as a java.io.InputStream, instead of a String or a byte array. The producer does not use this option. | false | boolean |
-| **headerFilterStrategy** (common (advanced)) | To use a custom HeaderFilterStrategy to filter the headers that are mapped between the Camel message and the HTTP request and response. |  | HeaderFilterStrategy |
-| **httpMethodRestrict** (consumer) | Comma-separated list of the HTTP methods that the consumer accepts, such as GET,POST. Each method is trimmed and compared ignoring case. A request with another method gets the 405 Method Not Allowed response. Use all, or leave the option unset, to accept all methods. A blank value fails the consumer at startup. |  | String |
-| **matchOnUriPrefix** (consumer) | Whether the consumer also serves the requests to paths below its own path (its path used as a URI prefix), when no consumer matches the request path exactly. | false | boolean |
-| **servletName** (consumer) | The name of the CamelHttpTransportServlet that receives the requests of this consumer: its servlet name in the servlet container, such as the servlet-name in web.xml. | CamelServlet | String |
-| **attachmentMultipartBinding** (consumer (advanced)) | Whether to bind the parts of a multipart/form-data request as attachments on the Camel message, keyed by the part (form field) name and with the part headers as attachment headers. The parts are read with HttpServletRequest.getParts(), which the Servlet API allows only for a servlet with a multipart configuration (@MultipartConfig, or multipart-config in web.xml), so configure one for the CamelHttpTransportServlet. Enabling it turns on disableStreamCache; an explicit disableStreamCache=false fails the endpoint creation. | false | boolean |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **fileNameExtWhitelist** (consumer (advanced)) | The accepted extensions of uploaded file names, without the dot and separated by comma, such as txt,xml. A file part of a multipart request with another extension is not bound as an attachment (see attachmentMultipartBinding). The extension is all after the first dot of the submitted file name (tar.gz for report.tar.gz) and is compared ignoring case. When not set, or set to \*, every file is accepted. |  | String |
-| **traceEnabled** (consumer (advanced)) | Whether the consumer accepts HTTP TRACE requests and routes them. When false, a TRACE request gets the 405 Method Not Allowed response. | false | boolean |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-
-## Message Headers
-
-The Atmosphere Websocket component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelAtmosphereWebsocketConnectionKey** (common) Constant: [`CONNECTION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/atmosphere/websocket/WebsocketConstants.html#CONNECTION_KEY) | The key of the WebSocket connection. The consumer sets it on every exchange; the producer sends the message to this connection when sendToAll is false and the CamelAtmosphereWebsocketConnectionKeyList header is not set. |  | String |
-| **CamelAtmosphereWebsocketConnectionKeyList** (common) Constant: [`CONNECTION_KEY_LIST`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/atmosphere/websocket/WebsocketConstants.html#CONNECTION_KEY_LIST) | The keys of the WebSocket connections that the producer sends the message to, when sendToAll is false. On the exchange that reports an undelivered message (the CamelAtmosphereWebsocketErrorType header), the consumer sets it to the keys that match no open connection. |  | List |
-| **CamelAtmosphereWebsocketEventType** (consumer) Constant: [`EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/atmosphere/websocket/WebsocketConstants.html#EVENT_TYPE) | The type of the connection event: 1 for open (ONOPEN\_EVENT\_TYPE), 0 for close (ONCLOSE\_EVENT\_TYPE) or -1 for error (ONERROR\_EVENT\_TYPE). The consumer routes these events only when the events init parameter of the CamelWebSocketServlet is true. |  | int |
-| **CamelAtmosphereWebsocketErrorType** (consumer) Constant: [`ERROR_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/atmosphere/websocket/WebsocketConstants.html#ERROR_TYPE) | Set to 1 (MESSAGE\_NOT\_SENT\_ERROR\_TYPE) on the exchange that the consumer routes when the producer has no open connection for some of the connection keys: the body is the message and the CamelAtmosphereWebsocketConnectionKeyList header has those keys. A write that fails on an open connection is only logged. |  | int |
-| **CamelHttpMethod** (consumer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_METHOD) | The HTTP method of the request, such as GET or POST. |  | String |
-| **CamelServletContextPath** (consumer) Constant: [`SERVLET_CONTEXT_PATH`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#SERVLET_CONTEXT_PATH) | The path of the endpoint that received the request (the contextPath of the endpoint URI), for example /hello for servlet:hello. |  | String |
-| **CamelHttpPath** (consumer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_PATH) | The path of the request after the web application context path, the servlet path and the path of the endpoint (CamelServletContextPath), as received (not URL-decoded). |  | String |
-| **CamelHttpQuery** (consumer) Constant: [`HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_QUERY) | The query string of the request (not URL-decoded), or null when it has none. |  | String |
-| **CamelHttpUri** (consumer) Constant: [`HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_URI) | The URI of the request without the query string (HttpServletRequest.getRequestURI()), from the web application context path on. |  | String |
-| **CamelHttpUrl** (consumer) Constant: [`HTTP_URL`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_URL) | The URL of the request without the query string, with the scheme, host and port (HttpServletRequest.getRequestURL()). |  | String |
-| **CamelHttpCharacterEncoding** (consumer) Constant: [`HTTP_CHARACTER_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_CHARACTER_ENCODING) | The charset that the request declares (HttpServletRequest.getCharacterEncoding()). Set only when the request has one. |  | String |
-| **Content-Type** (consumer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#CONTENT_TYPE) | The Content-Type of the request. In the reply, the Content-Type of the response. |  | String |
-| **CamelHttpResponseCode** (consumer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the response. When it is not set, the response is 200, 204 when the reply has no body, or 500 when the exchange failed. |  | Integer |
-| **CamelHttpChunked** (consumer) Constant: [`HTTP_CHUNKED`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_CHUNKED) | Whether the response is written in chunked mode (Transfer-Encoding: chunked), overriding the chunked option. |  | Boolean |
-| **Content-Encoding** (consumer) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#CONTENT_ENCODING) | The Content-Encoding of the request, which is copied to the reply. When the Content-Encoding of the reply contains gzip, the response body is written compressed with GZIP, unless bridgeEndpoint is enabled. |  | String |
-| **CamelAttachmentsSize** (consumer) Constant: [`ATTACHMENTS_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#ATTACHMENTS_SIZE) | The number of attachments that a multipart/form-data request is bound to. Set only when attachmentMultipartBinding is enabled. |  | Integer |
-
-## Message Body
-
-The message body at each side of the Atmosphere Websocket component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `text`, `bytes` or `null` | 
-A String for a text message, a byte array for a binary one; null for the open, close and error events (the servlet init parameter events=true). A message the producer could not deliver comes back with the CamelAtmosphereWebsocketErrorType header. The consumer does not reply.
-
--   With `useStreaming=true`: `stream` or `null`
-    
-
-
-
-
-
- |
-| **Producer input** | `null`, `text`, `bytes` or `stream` | Text or a Reader as a text message, bytes or an InputStream as a binary one; other bodies as their toString. No body sends nothing. Sent to all peers with sendToAll, otherwise to the connection key headers. |
-| **Producer output** | `unchanged` | The body is kept. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Reading and Writing Data over Websocket
 
 An atmopshere-websocket endpoint can either write data to the socket or read from the socket, depending on whether the endpoint is configured as the producer or the consumer, respectively.
@@ -253,3 +92,127 @@ from("direct:next")
         - to:
             uri: atmosphere-websocket:///servicepath
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Atmosphere Websocket endpoint is configured using URI syntax:
+
+atmosphere-websocket:servicePath
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **servicePath** (common) | **Required** The path of the WebSocket endpoint, relative to the URL mapping of the CamelWebSocketServlet in the servlet container. A producer sends to the clients connected to the consumer with the same path. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **sendToAll** (common) | Whether the producer sends the message to all the clients connected to this path. When false, it sends the message to the connections in the CamelAtmosphereWebsocketConnectionKeyList header, or else to the connection in the CamelAtmosphereWebsocketConnectionKey header. | false | boolean |
+| **useStreaming** (common) | Whether the consumer receives messages as a stream: a text message as a java.io.Reader and a binary message as a java.io.InputStream, instead of a String or a byte array. The producer does not use this option. | false | boolean |
+| **headerFilterStrategy** (common (advanced)) | To use a custom HeaderFilterStrategy to filter the headers that are mapped between the Camel message and the HTTP request and response. |  | HeaderFilterStrategy |
+| **httpMethodRestrict** (consumer) | Comma-separated list of the HTTP methods that the consumer accepts, such as GET,POST. Each method is trimmed and compared ignoring case. A request with another method gets the 405 Method Not Allowed response. Use all, or leave the option unset, to accept all methods. A blank value fails the consumer at startup. |  | String |
+| **matchOnUriPrefix** (consumer) | Whether the consumer also serves the requests to paths below its own path (its path used as a URI prefix), when no consumer matches the request path exactly. | false | boolean |
+| **servletName** (consumer) | The name of the CamelHttpTransportServlet that receives the requests of this consumer: its servlet name in the servlet container, such as the servlet-name in web.xml. | CamelServlet | String |
+| **attachmentMultipartBinding** (consumer (advanced)) | Whether to bind the parts of a multipart/form-data request as attachments on the Camel message, keyed by the part (form field) name and with the part headers as attachment headers. The parts are read with HttpServletRequest.getParts(), which the Servlet API allows only for a servlet with a multipart configuration (@MultipartConfig, or multipart-config in web.xml), so configure one for the CamelHttpTransportServlet. Enabling it turns on disableStreamCache; an explicit disableStreamCache=false fails the endpoint creation. | false | boolean |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **fileNameExtWhitelist** (consumer (advanced)) | The accepted extensions of uploaded file names, without the dot and separated by comma, such as txt,xml. A file part of a multipart request with another extension is not bound as an attachment (see attachmentMultipartBinding). The extension is all after the first dot of the submitted file name (tar.gz for report.tar.gz) and is compared ignoring case. When not set, or set to \*, every file is accepted. |  | String |
+| **traceEnabled** (consumer (advanced)) | Whether the consumer accepts HTTP TRACE requests and routes them. When false, a TRACE request gets the 405 Method Not Allowed response. | false | boolean |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.atmosphere-websocket.`
+
+All 13 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **muteException** (consumer) | Whether to keep the exception out of the response when an exchange fails on a consumer: the response is the 500 status code with an empty body. It is the default of the muteException option of the endpoints. | true | boolean |
+| **servletName** (consumer) | The default servletName of the endpoints: the name of the CamelHttpTransportServlet that receives the requests of the consumers, as its servlet name in the servlet container, such as the servlet-name in web.xml. | CamelServlet | String |
+| **attachmentMultipartBinding** (consumer (advanced)) | Whether to bind the parts of a multipart/form-data request as attachments on the Camel message, keyed by the part (form field) name and with the part headers as attachment headers. The parts are read with HttpServletRequest.getParts(), which the Servlet API allows only for a servlet with a multipart configuration (@MultipartConfig, or multipart-config in web.xml), so configure one for the CamelHttpTransportServlet. Enabling it turns on disableStreamCache; an explicit disableStreamCache=false fails the endpoint creation. This is the default of the endpoints, also of the Rest DSL consumers. | false | boolean |
+| **fileNameExtWhitelist** (consumer (advanced)) | The accepted extensions of uploaded file names, without the dot and separated by comma, such as txt,xml. A file part of a multipart request with another extension is not bound as an attachment (see attachmentMultipartBinding). The extension is all after the first dot of the submitted file name (tar.gz for report.tar.gz) and is compared ignoring case. When not set, or set to \*, every file is accepted. This is the default of the endpoints, also of the Rest DSL consumers. |  | String |
+| **httpRegistry** (consumer (advanced)) | A custom org.apache.camel.http.common.HttpRegistry that connects the consumers to the CamelHttpTransportServlet instances. When not set, each consumer registers in the shared registry of its servletName, where the CamelHttpTransportServlet of that name registers itself. |  | HttpRegistry |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **allowJavaSerializedObject** (advanced) | Whether to allow Java serialization of a message body with Content-Type application/x-java-serialized-object: a consumer deserializes such a request body and can write a Java object as such a response, and the HTTP producer deserializes such a response body. When not allowed, such a body that is received is dropped (null). This is turned off by default: if you enable it, be aware that Java deserializes the data that the other side sends, which can be a security risk. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **httpBinding** (advanced) | To use a custom HttpBinding for the consumers of this component, which reads the HTTP servlet request into the Camel message and writes the Camel message to the HTTP servlet response. The HTTP producer (camel-http) does not use it. |  | HttpBinding |
+| **httpConfiguration** (advanced) | A shared HttpConfiguration with default options for the endpoints that this component creates; an option set on the endpoint takes precedence. Only the HTTP producer (camel-http) uses it, and only its authentication options (authMethod, which must be set, with the credentials) configure the HTTP client. The consumer components ignore it. |  | HttpConfiguration |
+| **headerFilterStrategy** (filter) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
+| **deserializationFilter** (security) | Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing Java objects from requests or responses with Content-Type application/x-java-serialized-object (only used when allowJavaSerializedObject or transferException is enabled). When not set, the JVM-wide jdk.serialFilter is used if present; otherwise a default filter is applied that rejects java.net.**, allows java.**, javax.\* and org.apache.camel.\*, and rejects every other class. |  | String |
+
+## Message Headers
+
+The Atmosphere Websocket component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelAtmosphereWebsocketConnectionKey** (common) Constant: [`CONNECTION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/atmosphere/websocket/WebsocketConstants.html#CONNECTION_KEY) | The key of the WebSocket connection. The consumer sets it on every exchange; the producer sends the message to this connection when sendToAll is false and the CamelAtmosphereWebsocketConnectionKeyList header is not set. |  | String |
+| **CamelAtmosphereWebsocketConnectionKeyList** (common) Constant: [`CONNECTION_KEY_LIST`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/atmosphere/websocket/WebsocketConstants.html#CONNECTION_KEY_LIST) | The keys of the WebSocket connections that the producer sends the message to, when sendToAll is false. On the exchange that reports an undelivered message (the CamelAtmosphereWebsocketErrorType header), the consumer sets it to the keys that match no open connection. |  | List |
+| **CamelAtmosphereWebsocketEventType** (consumer) Constant: [`EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/atmosphere/websocket/WebsocketConstants.html#EVENT_TYPE) | The type of the connection event: 1 for open (ONOPEN\_EVENT\_TYPE), 0 for close (ONCLOSE\_EVENT\_TYPE) or -1 for error (ONERROR\_EVENT\_TYPE). The consumer routes these events only when the events init parameter of the CamelWebSocketServlet is true. |  | int |
+| **CamelAtmosphereWebsocketErrorType** (consumer) Constant: [`ERROR_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/atmosphere/websocket/WebsocketConstants.html#ERROR_TYPE) | Set to 1 (MESSAGE\_NOT\_SENT\_ERROR\_TYPE) on the exchange that the consumer routes when the producer has no open connection for some of the connection keys: the body is the message and the CamelAtmosphereWebsocketConnectionKeyList header has those keys. A write that fails on an open connection is only logged. |  | int |
+| **CamelHttpMethod** (consumer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_METHOD) | The HTTP method of the request, such as GET or POST. |  | String |
+| **CamelServletContextPath** (consumer) Constant: [`SERVLET_CONTEXT_PATH`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#SERVLET_CONTEXT_PATH) | The path of the endpoint that received the request (the contextPath of the endpoint URI), for example /hello for servlet:hello. |  | String |
+| **CamelHttpPath** (consumer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_PATH) | The path of the request after the web application context path, the servlet path and the path of the endpoint (CamelServletContextPath), as received (not URL-decoded). |  | String |
+| **CamelHttpQuery** (consumer) Constant: [`HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_QUERY) | The query string of the request (not URL-decoded), or null when it has none. |  | String |
+| **CamelHttpUri** (consumer) Constant: [`HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_URI) | The URI of the request without the query string (HttpServletRequest.getRequestURI()), from the web application context path on. |  | String |
+| **CamelHttpUrl** (consumer) Constant: [`HTTP_URL`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_URL) | The URL of the request without the query string, with the scheme, host and port (HttpServletRequest.getRequestURL()). |  | String |
+| **CamelHttpCharacterEncoding** (consumer) Constant: [`HTTP_CHARACTER_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_CHARACTER_ENCODING) | The charset that the request declares (HttpServletRequest.getCharacterEncoding()). Set only when the request has one. |  | String |
+| **Content-Type** (consumer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#CONTENT_TYPE) | The Content-Type of the request. In the reply, the Content-Type of the response. |  | String |
+| **CamelHttpResponseCode** (consumer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the response. When it is not set, the response is 200, 204 when the reply has no body, or 500 when the exchange failed. |  | Integer |
+| **CamelHttpChunked** (consumer) Constant: [`HTTP_CHUNKED`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_CHUNKED) | Whether the response is written in chunked mode (Transfer-Encoding: chunked), overriding the chunked option. |  | Boolean |
+| **Content-Encoding** (consumer) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#CONTENT_ENCODING) | The Content-Encoding of the request, which is copied to the reply. When the Content-Encoding of the reply contains gzip, the response body is written compressed with GZIP, unless bridgeEndpoint is enabled. |  | String |
+| **CamelAttachmentsSize** (consumer) Constant: [`ATTACHMENTS_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-atmosphere-websocket/latest/org/apache/camel/component/servlet/ServletConstants.html#ATTACHMENTS_SIZE) | The number of attachments that a multipart/form-data request is bound to. Set only when attachmentMultipartBinding is enabled. |  | Integer |
+
+## Message Body
+
+The message body at each side of the Atmosphere Websocket component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `text`, `bytes` or `null` | 
+A String for a text message, a byte array for a binary one; null for the open, close and error events (the servlet init parameter events=true). A message the producer could not deliver comes back with the CamelAtmosphereWebsocketErrorType header. The consumer does not reply.
+
+-   With `useStreaming=true`: `stream` or `null`
+    
+
+
+
+
+
+ |
+| **Producer input** | `null`, `text`, `bytes` or `stream` | Text or a Reader as a text message, bytes or an InputStream as a binary one; other bodies as their toString. No body sends nothing. Sent to all peers with sendToAll, otherwise to the connection key headers. |
+| **Producer output** | `unchanged` | The body is kept. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

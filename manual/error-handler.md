@@ -187,18 +187,22 @@ from("file:inbox?directoryMustExist=true&autoCreate=false&bridgeErrorHandler=tru
 ```
 
 ```xml
-<onException>
-    <exception>java.lang.Exception</exception>
-    <handled>
-        <constant>true</constant>
-    </handled>
-    <log message="Cannot read the inbox: ${exception.message}"/>
-</onException>
+<camel>
+    <routeConfiguration>
+        <onException>
+            <exception>java.lang.Exception</exception>
+            <handled>
+                <constant>true</constant>
+            </handled>
+            <log message="Cannot read the inbox: ${exception.message}"/>
+        </onException>
+    </routeConfiguration>
 
-<route>
-    <from uri="file:inbox?directoryMustExist=true&amp;autoCreate=false&amp;bridgeErrorHandler=true"/>
-    <to uri="direct:orders"/>
-</route>
+    <route>
+        <from uri="file:inbox?directoryMustExist=true&amp;autoCreate=false&amp;bridgeErrorHandler=true"/>
+        <to uri="direct:orders"/>
+    </route>
+</camel>
 ```
 
 ```yaml

@@ -23,63 +23,75 @@ scp://host\[:port\]/destination\[?options\]
 
 The file name can be specified either in the <path> part of the URI or as a "CamelFileName" header on the message (`Exchange.FILE_NAME` if used in code).
 
+## Usage
+
+The SCP component copies the message body to a file on the remote host. In the following route, the file consumer sets the `CamelFileName` header, and each file of a local folder is copied to the `/upload` directory of the host. The host key is checked against a known hosts file:
+
+```yaml
+- route:
+    from:
+      uri: file:outbox
+      steps:
+        - to:
+            uri: scp://myhost:22/upload
+            parameters:
+              username: "{{scp.username}}"
+              password: "{{scp.password}}"
+              knownHostsFile: /home/camel/.ssh/known_hosts
+              strictHostKeyChecking: "yes"
+```
+
+The directory of the endpoint (`/upload` above) must exist on the remote host, as scp does not create it: when it does not exist, each file is written to a file named like the directory, and the last one wins. The sub directories in the `CamelFileName` header (such as `mysub/hello.txt`) are created in that directory.
+
+scp sends the name of each sub directory and of the file on a protocol line that ends with a line feed, so a file name with a line feed or a NUL character is refused with a `GenericFileOperationFailedException` before anything is sent to the remote host. Any other character, such as a carriage return or a tab, is sent as is.
+
+Without a known hosts file (`useUserKnownHostsFile=false` and no `knownHostsFile`, or the default `useUserKnownHostsFile=true` when `.ssh/known_hosts` does not exist in the home directory), no host is known, so the option `strictHostKeyChecking` decides: with `yes` the connection fails, with `no` (the default) the host key is not checked.
+
+With the `password` option the producer can log in with the `password` and the `keyboard-interactive` authentication methods. With `keyboard-interactive`, it answers with the password when the server asks one question that is not echoed and contains `password:` (in any case), as a PAM setup does, and cancels any other question.
+
+## OpenSSH Certificate Authentication
+
+Camel supports OpenSSH certificate-based authentication for SCP connections, where a user’s public key is signed by a Certificate Authority (CA). This is configured using the `certFile` or `certBytes` parameters (or the deprecated `certUri`) alongside the private key:
+
+-   Java
+    
+-   YAML
+    
+
+```java
+to("scp://host/path?username=myuser"
+   + "&privateKeyFile=/path/to/user_key"
+   + "&certFile=/path/to/user_key-cert.pub");
+```
+
+```yaml
+- route:
+    from:
+      uri: file:outbox
+      steps:
+        - to:
+            uri: scp://host/path
+            parameters:
+              username: myuser
+              privateKeyFile: /path/to/user_key
+              certFile: /path/to/user_key-cert.pub
+```
+
+See the [SFTP component](sftp-component.md) documentation for more details on certificate authentication options.
+
+## Limitations
+
+Currently, camel-jsch only supports a [Producer](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Producer.html) (i.e., copy files to another host).
+
+The scp protocol sends the size of a file before its content. The producer takes the size from the message body when it is known without reading the body: a `java.io.File`, a file from the file consumer (unless it is read with `charset`), a `byte[]` or a stream cache. A `String` (or a `Reader`) is converted to bytes in memory first. Any other body, such as a stream of unknown length, is first copied with [stream caching](../../manual/stream-caching.md), so a large body is held in memory unless spooling to disk is enabled. See [Large payloads](../../manual/large-payloads.md).
+
+Exactly that many bytes are sent: a body with fewer or more bytes (such as a file that changed after its size was read) fails the transfer. The remote scp keeps what it has written, so a failed transfer can leave a partial file on the remote host.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The SCP component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **verboseLogging** (advanced) | Whether to log the INFO messages of JSch at INFO level. JSch logs much at INFO level, so by default the component logs these messages at DEBUG level. The component passes the JSch log messages, with the \[JSCH\] prefix, to its own logger. | false | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -184,6 +196,21 @@ Enum values:
 | **useUserKnownHostsFile** (security) | Whether to use the known hosts file of the user, the .ssh/known\_hosts file in the home directory (the user.home system property, or the HOME environment variable), when knownHostsFile is not set. If that file does not exist, or if false and knownHostsFile is not set, no host is known, and strictHostKeyChecking decides whether the producer connects. | true | boolean |
 | **ciphers** (security (advanced)) | A comma-separated list of the ciphers for the SSH connection, in order of preference, for example aes128-ctr,aes256-ctr. The cipher names are those of JSch. If not set, the JSch default list is used. |  | String |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.scp.`
+
+All 5 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **verboseLogging** (advanced) | Whether to log the INFO messages of JSch at INFO level. JSch logs much at INFO level, so by default the component logs these messages at DEBUG level. The component passes the JSch log messages, with the \[JSCH\] prefix, to its own logger. | false | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+
 ## Message Headers
 
 The SCP component supports the following message header(s), which is/are listed below:
@@ -217,67 +244,3 @@ The content of the file: text, bytes, a stream or a file. The scp protocol sends
 | **Producer output** | `unchanged` | Unchanged, with the name of the remote file in the CamelFileNameProduced header. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Usage
-
-The SCP component copies the message body to a file on the remote host. In the following route, the file consumer sets the `CamelFileName` header, and each file of a local folder is copied to the `/upload` directory of the host. The host key is checked against a known hosts file:
-
-```yaml
-- route:
-    from:
-      uri: file:outbox
-      steps:
-        - to:
-            uri: scp://myhost:22/upload
-            parameters:
-              username: "{{scp.username}}"
-              password: "{{scp.password}}"
-              knownHostsFile: /home/camel/.ssh/known_hosts
-              strictHostKeyChecking: "yes"
-```
-
-The directory of the endpoint (`/upload` above) must exist on the remote host, as scp does not create it: when it does not exist, each file is written to a file named like the directory, and the last one wins. The sub directories in the `CamelFileName` header (such as `mysub/hello.txt`) are created in that directory.
-
-scp sends the name of each sub directory and of the file on a protocol line that ends with a line feed, so a file name with a line feed or a NUL character is refused with a `GenericFileOperationFailedException` before anything is sent to the remote host. Any other character, such as a carriage return or a tab, is sent as is.
-
-Without a known hosts file (`useUserKnownHostsFile=false` and no `knownHostsFile`, or the default `useUserKnownHostsFile=true` when `.ssh/known_hosts` does not exist in the home directory), no host is known, so the option `strictHostKeyChecking` decides: with `yes` the connection fails, with `no` (the default) the host key is not checked.
-
-With the `password` option the producer can log in with the `password` and the `keyboard-interactive` authentication methods. With `keyboard-interactive`, it answers with the password when the server asks one question that is not echoed and contains `password:` (in any case), as a PAM setup does, and cancels any other question.
-
-## OpenSSH Certificate Authentication
-
-Camel supports OpenSSH certificate-based authentication for SCP connections, where a user’s public key is signed by a Certificate Authority (CA). This is configured using the `certFile` or `certBytes` parameters (or the deprecated `certUri`) alongside the private key:
-
--   Java
-    
--   YAML
-    
-
-```java
-to("scp://host/path?username=myuser"
-   + "&privateKeyFile=/path/to/user_key"
-   + "&certFile=/path/to/user_key-cert.pub");
-```
-
-```yaml
-- route:
-    from:
-      uri: file:outbox
-      steps:
-        - to:
-            uri: scp://host/path
-            parameters:
-              username: myuser
-              privateKeyFile: /path/to/user_key
-              certFile: /path/to/user_key-cert.pub
-```
-
-See the [SFTP component](sftp-component.md) documentation for more details on certificate authentication options.
-
-## Limitations
-
-Currently, camel-jsch only supports a [Producer](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Producer.html) (i.e., copy files to another host).
-
-The scp protocol sends the size of a file before its content. The producer takes the size from the message body when it is known without reading the body: a `java.io.File`, a file from the file consumer (unless it is read with `charset`), a `byte[]` or a stream cache. A `String` (or a `Reader`) is converted to bytes in memory first. Any other body, such as a stream of unknown length, is first copied with [stream caching](../../manual/stream-caching.md), so a large body is held in memory unless spooling to disk is enabled. See [Large payloads](../../manual/large-payloads.md).
-
-Exactly that many bytes are sent: a body with fewer or more bytes (such as a file that changed after its size was read) fails the transfer. The remote scp keeps what it has written, so a failed transfer can leave a partial file on the remote host.

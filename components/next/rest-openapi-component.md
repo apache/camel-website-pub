@@ -50,277 +50,6 @@ This component’s endpoint URI is lenient which means that in addition to messa
 
 The endpoint parameters that are not REST operation’s parameters are passed to the endpoint of the delegate component. With camel-http, for example, the login options of camel-http can be given on the rest-openapi endpoint, such as `authMethod=Bearer&authBearerToken=mytoken&authenticationPreemptive=true`, `authMethod=Basic&authUsername=ann&authPassword=secret&authenticationPreemptive=true`, or the `oauth2ClientId`, `oauth2ClientSecret` and `oauth2TokenEndpoint` options. Each rest-openapi endpoint uses its own options, also when other rest-openapi endpoints call the same operation.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The REST OpenApi component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **basePath** (common) | The base path of the API, for example /v3: the producer puts it before the path of the operation, and the consumer serves the operations under it. When not set: the context path of the REST configuration, then the path of the servers URL in the specification, then /. |  | String |
-| **specificationUri** (common) | The OpenAPI 3.x specification document, JSON or YAML, by default openapi.json on the classpath. Use the prefix classpath: (the default), file:, http: or https:, or another scheme of the Camel resource loader such as ref:. The consumer and the producer load and parse the document (with the swagger-parser) when they are created. A document over https is downloaded with the HttpURLConnection of the JDK, which uses the default trust store of the JVM (the javax.net.ssl system properties), not sslContextParameters. |  | String |
-| **apiContextPath** (consumer) | The path, under the base path, where the consumer serves the specification document as it is (Content-Type application/json, or text/yaml for a .yaml or .yml file), for example api-doc. The document is not served when not set. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **clientRequestValidation** (consumer) | Whether the consumer checks each request against its operation in the specification: the Content-Type header against the requestBody content types (else HTTP 415), the Accept header against the response content types (406), the required query parameters, headers and request body (400), and that a JSON body parses (400). The body is not validated against its schema. The clientRequestValidation option of the REST configuration turns it on too. | false | boolean |
-| **clientResponseValidation** (consumer) | Whether the consumer checks the response of the route: a body with a JSON Content-Type that does not parse is answered with HTTP 500. The response Content-Type and headers are not checked against the specification. The clientResponseValidation option of the REST configuration turns it on too. | false | boolean |
-| **missingOperation** (consumer) | 
-What the consumer does with the operations of the specification that have no route (with the default strategy, a route from direct: and the operationId), checked at startup: fail fails the start, ignore logs a WARN and answers their requests without a route (the response is the request message), and mock answers them with mock data (see mockIncludePattern), else with the request message for PUT, POST, DELETE and PATCH, else with the example of the 200 response in the specification, else with HTTP 204. When not set: mock with the dev profile, else fail.
-
-Enum values:
-
--   fail
-    
--   ignore
-    
--   mock
-    
-
-
-
-
-
- | fail | String |
-| **bindingPackageScan** (consumer (advanced)) | Package names, separated by comma, to scan for the POJO classes the consumer binds the request and response bodies to when the REST configuration has a binding mode: the class whose simple name is the schema name (or title) of a JSON content, or the xml name of an XML content, of the operation. When not set: the bindingPackageScan of the REST configuration, then the base package scan of the CamelContext. |  | String |
-| **consumerComponentName** (consumer (advanced)) | Name of the component that receives the HTTP requests of the consumer, which must implement RestOpenApiConsumerFactory, such as platform-http; it is looked up in the registry, then as a component. When not set: the first component in the CamelContext that implements RestOpenApiConsumerFactory, then platform-http if it is on the classpath, then the only RestOpenApiConsumerFactory in the registry. |  | String |
-| **mockIncludePattern** (consumer (advanced)) | Ant-style patterns, separated by comma, of the mock data files for missingOperation=mock, such as classpath:camel-mock/ **or file:mocks/**. For a request of an operation without a route, the first file whose path without extension ends with the request path is the response, with HTTP 200; when the request has a JSON or XML Content-Type, only a .json or .xml file matches. | classpath:camel-mock/\*\* | String |
-| **restOpenapiProcessorStrategy** (consumer (advanced)) | A custom RestOpenapiProcessorStrategy, which checks the operations of the specification against the routes at startup and processes the requests of each operation. The default strategy routes each operation to direct: and its operationId, and applies missingOperation and mockIncludePattern. Set on the component, the one strategy is used by all its endpoints. |  | RestOpenapiProcessorStrategy |
-| **unmatchedRequestHandling** (consumer (advanced)) | 
-
-Who answers requests that match no operation in the OpenAPI specification: the HTTP layer (platform) or Camel via the unmatched request handler (camel). Can be overridden in endpoint configuration.
-
-Enum values:
-
--   platform
-    
--   camel
-    
-
-
-
-
-
- | platform | String |
-| **host** (producer) | The scheme, host and optional port of the server the producer calls, in the form http\[s\]://hostname\[:port\]. When not set: an absolute URL of the servers of the operation or of the specification (with the default values of the server variables), then the scheme, host and port of the REST configuration, then the scheme, host and port of an http or https specificationUri. The producer fails to start when none of them gives a host. |  | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **requestValidationEnabled** (producer) | Whether the producer checks the message against the operation in the specification before it sends the request: the Content-Type header against the requestBody content types, that a required body is present and that a JSON body parses, that the required query and path parameters have a value (a header, an exchange variable or an endpoint parameter of that name), and that the required header parameters are headers. A failed check fails the exchange with a RestOpenApiValidationException, and no request is sent. The body is not validated against its schema. | false | boolean |
-| **componentName** (producer (advanced)) | Name of the component that sends the HTTP requests of the producer, which must implement RestProducerFactory, such as http, vertx-http, undertow or netty-http; it is looked up in the registry, then as a component. When not set: the producerComponent of the REST configuration, then the first component in the CamelContext that implements RestProducerFactory, then the only RestProducerFactory in the registry, then the first of http, vertx-http, undertow and netty-http on the classpath. |  | String |
-| **consumes** (producer (advanced)) | The media types the producer accepts in the response, which it sets as the Accept header when the message has none, such as application/json or application/json, application/xml;q=0.5 (RFC 7231). When not set: the content types of the responses of the operation in the specification. The consumer does not use it. |  | String |
-| **produces** (producer (advanced)) | The media type of the request body the producer sends, which it sets as the Content-Type header when the message has none, such as application/json. When not set: the content types of the requestBody of the operation in the specification. The consumer does not use it. |  | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **externalReferences** (security) | 
-
-Which external references ($ref) the OpenAPI specification may use: all allows any reference, local allows references to the classpath and the file system only, and none allows only references inside the document. A reference the option does not allow fails the start. Can be overridden in endpoint configuration.
-
-Enum values:
-
--   all
-    
--   local
-    
--   none
-    
-
-
-
-
-
- | all | String |
-| **sslContextParameters** (security) | The TLS configuration the producer sets on the HTTP component it delegates to (componentName). Only applied when the producer creates that component: a component already in the CamelContext is not changed (a WARN is logged), so configure TLS on that component instead. Not used to download the specification document. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Whether the producer sets useGlobalSslContextParameters on the HTTP component it delegates to (componentName), so that component uses the global SSLContextParameters of the CamelContext. Only applied when the producer creates that component: a component already in the CamelContext is not changed. | false | boolean |
-
-## Endpoint Options
-
-The REST OpenApi endpoint is configured using URI syntax:
-
-rest-openapi:specificationUri#operationId
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **specificationUri** (common) | The OpenAPI 3.x specification document, JSON or YAML, by default openapi.json on the classpath. Use the prefix classpath: (the default), file:, http: or https:, or another scheme of the Camel resource loader such as ref:. The consumer and the producer load and parse the document (with the swagger-parser) when they are created. A document over https is downloaded with the HttpURLConnection of the JDK, which uses the default trust store of the JVM (the javax.net.ssl system properties), not sslContextParameters. Default value notice: By default loads openapi.json file. | openapi.json | String |
-| **operationId** (producer) | The operationId of the operation in the specification that the producer calls. Required for the producer, which fails to start when the specification has no such operation. The consumer does not use it: it serves all operations of the specification. In the URI it follows #, or stands alone when the path does not end with .json, .yaml or .yml. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **basePath** (common) | The base path of the API, for example /v3: the producer puts it before the path of the operation, and the consumer serves the operations under it. When not set: the component option, then the context path of the REST configuration, then the path of the servers URL in the specification, then /. |  | String |
-| **apiContextPath** (consumer) | The path, under the base path, where the consumer serves the specification document as it is (Content-Type application/json, or text/yaml for a .yaml or .yml file), for example api-doc. The document is not served when not set. |  | String |
-| **clientRequestValidation** (consumer) | Whether the consumer checks each request against its operation in the specification: the Content-Type header against the requestBody content types (else HTTP 415), the Accept header against the response content types (406), the required query parameters, headers and request body (400), and that a JSON body parses (400). The body is not validated against its schema. The clientRequestValidation option of the REST configuration turns it on too. | false | boolean |
-| **clientResponseValidation** (consumer) | Whether the consumer checks the response of the route: a body with a JSON Content-Type that does not parse is answered with HTTP 500. The response Content-Type and headers are not checked against the specification. The clientResponseValidation option of the REST configuration turns it on too. | false | boolean |
-| **missingOperation** (consumer) | 
-What the consumer does with the operations of the specification that have no route (with the default strategy, a route from direct: and the operationId), checked at startup: fail fails the start, ignore logs a WARN and answers their requests without a route (the response is the request message), and mock answers them with mock data (see mockIncludePattern), else with the request message for PUT, POST, DELETE and PATCH, else with the example of the 200 response in the specification, else with HTTP 204. When not set: mock with the dev profile, else fail.
-
-Enum values:
-
--   fail
-    
--   ignore
-    
--   mock
-    
-
-
-
-
-
- | fail | String |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **consumerComponentName** (consumer (advanced)) | Name of the component that receives the HTTP requests of the consumer, which must implement RestOpenApiConsumerFactory, such as platform-http; it is looked up in the registry, then as a component. When not set: the component option, then the first component in the CamelContext that implements RestOpenApiConsumerFactory, then platform-http if it is on the classpath, then the only RestOpenApiConsumerFactory in the registry. |  | String |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **mockIncludePattern** (consumer (advanced)) | Ant-style patterns, separated by comma, of the mock data files for missingOperation=mock, such as classpath:camel-mock/ **or file:mocks/**. For a request of an operation without a route, the first file whose path without extension ends with the request path is the response, with HTTP 200; when the request has a JSON or XML Content-Type, only a .json or .xml file matches. | classpath:camel-mock/\*\* | String |
-| **restOpenapiProcessorStrategy** (consumer (advanced)) | A custom RestOpenapiProcessorStrategy, which checks the operations of the specification against the routes at startup and processes the requests of each operation. The default strategy routes each operation to direct: and its operationId, and applies missingOperation and mockIncludePattern. Overrides the component option. |  | RestOpenapiProcessorStrategy |
-| **unmatchedRequestHandling** (consumer (advanced)) | 
-
-Who answers requests that match no operation in the OpenAPI specification: the HTTP layer (platform) or Camel via the unmatched request handler (camel).
-
-Enum values:
-
--   platform
-    
--   camel
-    
-
-
-
-
-
- | platform | String |
-| **consumes** (producer) | The media types the producer accepts in the response, which it sets as the Accept header when the message has none, such as application/json or application/json, application/xml;q=0.5 (RFC 7231). When not set: the component option, then the content types of the responses of the operation in the specification. The consumer does not use it. |  | String |
-| **host** (producer) | The scheme, host and optional port of the server the producer calls, in the form http\[s\]://hostname\[:port\]. When not set: the component option, then an absolute URL of the servers of the operation or of the specification (with the default values of the server variables), then the scheme, host and port of the REST configuration, then the scheme, host and port of an http or https specificationUri. The producer fails to start when none of them gives a host. |  | String |
-| **produces** (producer) | The media type of the request body the producer sends, which it sets as the Content-Type header when the message has none, such as application/json. When not set: the component option, then the content types of the requestBody of the operation in the specification. The consumer does not use it. |  | String |
-| **requestValidationEnabled** (producer) | Whether the producer checks the message against the operation in the specification before it sends the request: the Content-Type header against the requestBody content types, that a required body is present and that a JSON body parses, that the required query and path parameters have a value (a header, an exchange variable or an endpoint parameter of that name), and that the required header parameters are headers. A failed check fails the exchange with a RestOpenApiValidationException, and no request is sent. The body is not validated against its schema. | false | boolean |
-| **componentName** (producer (advanced)) | Name of the component that sends the HTTP requests of the producer, which must implement RestProducerFactory, such as http, vertx-http, undertow or netty-http; it is looked up in the registry, then as a component. When not set: the component option, then the producerComponent of the REST configuration, then the first component in the CamelContext that implements RestProducerFactory, then the only RestProducerFactory in the registry, then the first of http, vertx-http, undertow and netty-http on the classpath. |  | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **externalReferences** (security) | 
-
-Which external references ($ref) the OpenAPI specification may use. The parser loads every external reference when the consumer or producer is created, from the classpath, the file system or over http(s). all allows any reference, local allows references to the classpath and the file system only, and none allows only references inside the document. A reference the option does not allow fails the start, before the parser loads anything. Overrides component configuration.
-
-Enum values:
-
--   all
-    
--   local
-    
--   none
-    
-
-
-
-
-
- | all | String |
-| **oauthProfile** (security) | Name of the OAuth profile the consumer passes to its HTTP consumer component, which validates the Authorization: Bearer token of each request with it. The consumer fails to start when that component does not enforce the option (RestOpenApiConsumerFactory.supportsOAuthProfile(); platform-http does). Needs an OAuthTokenValidationFactory, for example from camel-oauth. |  | String |
-
-## Message Headers
-
-The REST OpenApi component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelHttpPath** (consumer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#HTTP_PATH) | The path of the HTTP request, as the HTTP consumer sets it. The consumer matches it, without the base path, against the paths of the OpenAPI specification to pick the operation, and answers it with the specification when it is the apiContextPath. |  | String |
-| **CamelHttpMethod** (consumer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#HTTP_METHOD) | The HTTP method of the request, as the HTTP consumer sets it, such as GET or POST. The consumer matches it against the operations of the OpenAPI specification. |  | String |
-| **Content-Type** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#CONTENT_TYPE) | The media type of the body. The consumer checks the one of the request against the requestBody content types of the operation (HTTP 415 when it does not match, with request validation), and sets it on a mock answer and on the specification that it serves. The producer checks it against the requestBody content types when requestValidationEnabled is true. |  | String |
-| **Accept** (consumer) Constant: [`ACCEPT`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#ACCEPT) | The HTTP Accept header of the request, the media types that the client takes in the response. The consumer checks it against the response content types of the operation (HTTP 406 when none matches, with request validation), and picks the example of a mock answer by it. |  | String |
-| **CamelHttpResponseCode** (consumer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the answer that the consumer gives itself: 404 or 405 for a request that matches no operation, 406 or 415 for a request whose Accept or Content-Type does not match, and, for an operation without a route (missingOperation mock or ignore), the status of a failed request or response validation, or 200 or 204 for a mock answer. |  | int |
-| **Allow** (consumer) Constant: [`ALLOW`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#ALLOW) | The HTTP Allow header of a 405 answer: the comma-separated HTTP methods that the OpenAPI specification has for the path of the request. Set by the default unmatched request handler. |  | String |
-
-## Message Body
-
-The message body at each side of the REST OpenApi component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `stream`, `bytes`, `null`, `map` or `file` | The request body as the HTTP consumer gives it (platform-http by default). With the json binding mode of the rest configuration, the object of the schema (bindingPackageScan), or a Map or a List.
-Not known when `consumerComponentName` is set.
-
- |
-| **Consumer reply** | `null`, `text`, `bytes` or `stream` | The response body as the HTTP consumer writes it. With the json binding mode of the rest configuration, any object, which the binding writes as JSON.
-
-Not known when `consumerComponentName` is set.
-
- |
-| **Producer input** | `null`, `text`, `bytes`, `stream` or `file` | The request body of the operation, which the http component sends: text, bytes, a stream or a file. A Map or a List fails: marshal it first.
-
-Not known when `componentName` is set.
-
- |
-| **Producer output** | `bytes`, `stream` or `null` | The response body, as the http component gives it: a byte array or the stream cache; null for a response without a body.
-
-Not known when `componentName` is set.
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### Contract-first REST DSL
@@ -692,3 +421,237 @@ String getPetJsonById(int petId) {
     return template.requestBodyAndHeader("petstore:getPetById", null, "petId", petId);
 }
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The REST OpenApi endpoint is configured using URI syntax:
+
+rest-openapi:specificationUri#operationId
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **specificationUri** (common) | The OpenAPI 3.x specification document, JSON or YAML, by default openapi.json on the classpath. Use the prefix classpath: (the default), file:, http: or https:, or another scheme of the Camel resource loader such as ref:. The consumer and the producer load and parse the document (with the swagger-parser) when they are created. A document over https is downloaded with the HttpURLConnection of the JDK, which uses the default trust store of the JVM (the javax.net.ssl system properties), not sslContextParameters. Default value notice: By default loads openapi.json file. | openapi.json | String |
+| **operationId** (producer) | The operationId of the operation in the specification that the producer calls. Required for the producer, which fails to start when the specification has no such operation. The consumer does not use it: it serves all operations of the specification. In the URI it follows #, or stands alone when the path does not end with .json, .yaml or .yml. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **basePath** (common) | The base path of the API, for example /v3: the producer puts it before the path of the operation, and the consumer serves the operations under it. When not set: the component option, then the context path of the REST configuration, then the path of the servers URL in the specification, then /. |  | String |
+| **apiContextPath** (consumer) | The path, under the base path, where the consumer serves the specification document as it is (Content-Type application/json, or text/yaml for a .yaml or .yml file), for example api-doc. The document is not served when not set. |  | String |
+| **clientRequestValidation** (consumer) | Whether the consumer checks each request against its operation in the specification: the Content-Type header against the requestBody content types (else HTTP 415), the Accept header against the response content types (406), the required query parameters, headers and request body (400), and that a JSON body parses (400). The body is not validated against its schema. The clientRequestValidation option of the REST configuration turns it on too. | false | boolean |
+| **clientResponseValidation** (consumer) | Whether the consumer checks the response of the route: a body with a JSON Content-Type that does not parse is answered with HTTP 500. The response Content-Type and headers are not checked against the specification. The clientResponseValidation option of the REST configuration turns it on too. | false | boolean |
+| **missingOperation** (consumer) | 
+What the consumer does with the operations of the specification that have no route (with the default strategy, a route from direct: and the operationId), checked at startup: fail fails the start, ignore logs a WARN and answers their requests without a route (the response is the request message), and mock answers them with mock data (see mockIncludePattern), else with the request message for PUT, POST, DELETE and PATCH, else with the example of the 200 response in the specification, else with HTTP 204. When not set: mock with the dev profile, else fail.
+
+Enum values:
+
+-   fail
+    
+-   ignore
+    
+-   mock
+    
+
+
+
+
+
+ | fail | String |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **consumerComponentName** (consumer (advanced)) | Name of the component that receives the HTTP requests of the consumer, which must implement RestOpenApiConsumerFactory, such as platform-http; it is looked up in the registry, then as a component. When not set: the component option, then the first component in the CamelContext that implements RestOpenApiConsumerFactory, then platform-http if it is on the classpath, then the only RestOpenApiConsumerFactory in the registry. |  | String |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **mockIncludePattern** (consumer (advanced)) | Ant-style patterns, separated by comma, of the mock data files for missingOperation=mock, such as classpath:camel-mock/ **or file:mocks/**. For a request of an operation without a route, the first file whose path without extension ends with the request path is the response, with HTTP 200; when the request has a JSON or XML Content-Type, only a .json or .xml file matches. | classpath:camel-mock/\*\* | String |
+| **restOpenapiProcessorStrategy** (consumer (advanced)) | A custom RestOpenapiProcessorStrategy, which checks the operations of the specification against the routes at startup and processes the requests of each operation. The default strategy routes each operation to direct: and its operationId, and applies missingOperation and mockIncludePattern. Overrides the component option. |  | RestOpenapiProcessorStrategy |
+| **unmatchedRequestHandling** (consumer (advanced)) | 
+
+Who answers requests that match no operation in the OpenAPI specification: the HTTP layer (platform) or Camel via the unmatched request handler (camel).
+
+Enum values:
+
+-   platform
+    
+-   camel
+    
+
+
+
+
+
+ | platform | String |
+| **consumes** (producer) | The media types the producer accepts in the response, which it sets as the Accept header when the message has none, such as application/json or application/json, application/xml;q=0.5 (RFC 7231). When not set: the component option, then the content types of the responses of the operation in the specification. The consumer does not use it. |  | String |
+| **host** (producer) | The scheme, host and optional port of the server the producer calls, in the form http\[s\]://hostname\[:port\]. When not set: the component option, then an absolute URL of the servers of the operation or of the specification (with the default values of the server variables), then the scheme, host and port of the REST configuration, then the scheme, host and port of an http or https specificationUri. The producer fails to start when none of them gives a host. |  | String |
+| **produces** (producer) | The media type of the request body the producer sends, which it sets as the Content-Type header when the message has none, such as application/json. When not set: the component option, then the content types of the requestBody of the operation in the specification. The consumer does not use it. |  | String |
+| **requestValidationEnabled** (producer) | Whether the producer checks the message against the operation in the specification before it sends the request: the Content-Type header against the requestBody content types, that a required body is present and that a JSON body parses, that the required query and path parameters have a value (a header, an exchange variable or an endpoint parameter of that name), and that the required header parameters are headers. A failed check fails the exchange with a RestOpenApiValidationException, and no request is sent. The body is not validated against its schema. | false | boolean |
+| **componentName** (producer (advanced)) | Name of the component that sends the HTTP requests of the producer, which must implement RestProducerFactory, such as http, vertx-http, undertow or netty-http; it is looked up in the registry, then as a component. When not set: the component option, then the producerComponent of the REST configuration, then the first component in the CamelContext that implements RestProducerFactory, then the only RestProducerFactory in the registry, then the first of http, vertx-http, undertow and netty-http on the classpath. |  | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **externalReferences** (security) | 
+
+Which external references ($ref) the OpenAPI specification may use. The parser loads every external reference when the consumer or producer is created, from the classpath, the file system or over http(s). all allows any reference, local allows references to the classpath and the file system only, and none allows only references inside the document. A reference the option does not allow fails the start, before the parser loads anything. Overrides component configuration.
+
+Enum values:
+
+-   all
+    
+-   local
+    
+-   none
+    
+
+
+
+
+
+ | all | String |
+| **oauthProfile** (security) | Name of the OAuth profile the consumer passes to its HTTP consumer component, which validates the Authorization: Bearer token of each request with it. The consumer fails to start when that component does not enforce the option (RestOpenApiConsumerFactory.supportsOAuthProfile(); platform-http does). Needs an OAuthTokenValidationFactory, for example from camel-oauth. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.rest-openapi.`
+
+All 22 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **basePath** (common) | The base path of the API, for example /v3: the producer puts it before the path of the operation, and the consumer serves the operations under it. When not set: the context path of the REST configuration, then the path of the servers URL in the specification, then /. |  | String |
+| **specificationUri** (common) | The OpenAPI 3.x specification document, JSON or YAML, by default openapi.json on the classpath. Use the prefix classpath: (the default), file:, http: or https:, or another scheme of the Camel resource loader such as ref:. The consumer and the producer load and parse the document (with the swagger-parser) when they are created. A document over https is downloaded with the HttpURLConnection of the JDK, which uses the default trust store of the JVM (the javax.net.ssl system properties), not sslContextParameters. |  | String |
+| **apiContextPath** (consumer) | The path, under the base path, where the consumer serves the specification document as it is (Content-Type application/json, or text/yaml for a .yaml or .yml file), for example api-doc. The document is not served when not set. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **clientRequestValidation** (consumer) | Whether the consumer checks each request against its operation in the specification: the Content-Type header against the requestBody content types (else HTTP 415), the Accept header against the response content types (406), the required query parameters, headers and request body (400), and that a JSON body parses (400). The body is not validated against its schema. The clientRequestValidation option of the REST configuration turns it on too. | false | boolean |
+| **clientResponseValidation** (consumer) | Whether the consumer checks the response of the route: a body with a JSON Content-Type that does not parse is answered with HTTP 500. The response Content-Type and headers are not checked against the specification. The clientResponseValidation option of the REST configuration turns it on too. | false | boolean |
+| **missingOperation** (consumer) | 
+What the consumer does with the operations of the specification that have no route (with the default strategy, a route from direct: and the operationId), checked at startup: fail fails the start, ignore logs a WARN and answers their requests without a route (the response is the request message), and mock answers them with mock data (see mockIncludePattern), else with the request message for PUT, POST, DELETE and PATCH, else with the example of the 200 response in the specification, else with HTTP 204. When not set: mock with the dev profile, else fail.
+
+Enum values:
+
+-   fail
+    
+-   ignore
+    
+-   mock
+    
+
+
+
+
+
+ | fail | String |
+| **bindingPackageScan** (consumer (advanced)) | Package names, separated by comma, to scan for the POJO classes the consumer binds the request and response bodies to when the REST configuration has a binding mode: the class whose simple name is the schema name (or title) of a JSON content, or the xml name of an XML content, of the operation. When not set: the bindingPackageScan of the REST configuration, then the base package scan of the CamelContext. |  | String |
+| **consumerComponentName** (consumer (advanced)) | Name of the component that receives the HTTP requests of the consumer, which must implement RestOpenApiConsumerFactory, such as platform-http; it is looked up in the registry, then as a component. When not set: the first component in the CamelContext that implements RestOpenApiConsumerFactory, then platform-http if it is on the classpath, then the only RestOpenApiConsumerFactory in the registry. |  | String |
+| **mockIncludePattern** (consumer (advanced)) | Ant-style patterns, separated by comma, of the mock data files for missingOperation=mock, such as classpath:camel-mock/ **or file:mocks/**. For a request of an operation without a route, the first file whose path without extension ends with the request path is the response, with HTTP 200; when the request has a JSON or XML Content-Type, only a .json or .xml file matches. | classpath:camel-mock/\*\* | String |
+| **restOpenapiProcessorStrategy** (consumer (advanced)) | A custom RestOpenapiProcessorStrategy, which checks the operations of the specification against the routes at startup and processes the requests of each operation. The default strategy routes each operation to direct: and its operationId, and applies missingOperation and mockIncludePattern. Set on the component, the one strategy is used by all its endpoints. |  | RestOpenapiProcessorStrategy |
+| **unmatchedRequestHandling** (consumer (advanced)) | 
+
+Who answers requests that match no operation in the OpenAPI specification: the HTTP layer (platform) or Camel via the unmatched request handler (camel). Can be overridden in endpoint configuration.
+
+Enum values:
+
+-   platform
+    
+-   camel
+    
+
+
+
+
+
+ | platform | String |
+| **host** (producer) | The scheme, host and optional port of the server the producer calls, in the form http\[s\]://hostname\[:port\]. When not set: an absolute URL of the servers of the operation or of the specification (with the default values of the server variables), then the scheme, host and port of the REST configuration, then the scheme, host and port of an http or https specificationUri. The producer fails to start when none of them gives a host. |  | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **requestValidationEnabled** (producer) | Whether the producer checks the message against the operation in the specification before it sends the request: the Content-Type header against the requestBody content types, that a required body is present and that a JSON body parses, that the required query and path parameters have a value (a header, an exchange variable or an endpoint parameter of that name), and that the required header parameters are headers. A failed check fails the exchange with a RestOpenApiValidationException, and no request is sent. The body is not validated against its schema. | false | boolean |
+| **componentName** (producer (advanced)) | Name of the component that sends the HTTP requests of the producer, which must implement RestProducerFactory, such as http, vertx-http, undertow or netty-http; it is looked up in the registry, then as a component. When not set: the producerComponent of the REST configuration, then the first component in the CamelContext that implements RestProducerFactory, then the only RestProducerFactory in the registry, then the first of http, vertx-http, undertow and netty-http on the classpath. |  | String |
+| **consumes** (producer (advanced)) | The media types the producer accepts in the response, which it sets as the Accept header when the message has none, such as application/json or application/json, application/xml;q=0.5 (RFC 7231). When not set: the content types of the responses of the operation in the specification. The consumer does not use it. |  | String |
+| **produces** (producer (advanced)) | The media type of the request body the producer sends, which it sets as the Content-Type header when the message has none, such as application/json. When not set: the content types of the requestBody of the operation in the specification. The consumer does not use it. |  | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **externalReferences** (security) | 
+
+Which external references ($ref) the OpenAPI specification may use: all allows any reference, local allows references to the classpath and the file system only, and none allows only references inside the document. A reference the option does not allow fails the start. Can be overridden in endpoint configuration.
+
+Enum values:
+
+-   all
+    
+-   local
+    
+-   none
+    
+
+
+
+
+
+ | all | String |
+| **sslContextParameters** (security) | The TLS configuration the producer sets on the HTTP component it delegates to (componentName). Only applied when the producer creates that component: a component already in the CamelContext is not changed (a WARN is logged), so configure TLS on that component instead. Not used to download the specification document. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether the producer sets useGlobalSslContextParameters on the HTTP component it delegates to (componentName), so that component uses the global SSLContextParameters of the CamelContext. Only applied when the producer creates that component: a component already in the CamelContext is not changed. | false | boolean |
+
+## Message Headers
+
+The REST OpenApi component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelHttpPath** (consumer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#HTTP_PATH) | The path of the HTTP request, as the HTTP consumer sets it. The consumer matches it, without the base path, against the paths of the OpenAPI specification to pick the operation, and answers it with the specification when it is the apiContextPath. |  | String |
+| **CamelHttpMethod** (consumer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#HTTP_METHOD) | The HTTP method of the request, as the HTTP consumer sets it, such as GET or POST. The consumer matches it against the operations of the OpenAPI specification. |  | String |
+| **Content-Type** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#CONTENT_TYPE) | The media type of the body. The consumer checks the one of the request against the requestBody content types of the operation (HTTP 415 when it does not match, with request validation), and sets it on a mock answer and on the specification that it serves. The producer checks it against the requestBody content types when requestValidationEnabled is true. |  | String |
+| **Accept** (consumer) Constant: [`ACCEPT`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#ACCEPT) | The HTTP Accept header of the request, the media types that the client takes in the response. The consumer checks it against the response content types of the operation (HTTP 406 when none matches, with request validation), and picks the example of a mock answer by it. |  | String |
+| **CamelHttpResponseCode** (consumer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the answer that the consumer gives itself: 404 or 405 for a request that matches no operation, 406 or 415 for a request whose Accept or Content-Type does not match, and, for an operation without a route (missingOperation mock or ignore), the status of a failed request or response validation, or 200 or 204 for a mock answer. |  | int |
+| **Allow** (consumer) Constant: [`ALLOW`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#ALLOW) | The HTTP Allow header of a 405 answer: the comma-separated HTTP methods that the OpenAPI specification has for the path of the request. Set by the default unmatched request handler. |  | String |
+
+## Message Body
+
+The message body at each side of the REST OpenApi component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `stream`, `bytes`, `null`, `map` or `file` | The request body as the HTTP consumer gives it (platform-http by default). With the json binding mode of the rest configuration, the object of the schema (bindingPackageScan), or a Map or a List.
+Not known when `consumerComponentName` is set.
+
+ |
+| **Consumer reply** | `null`, `text`, `bytes` or `stream` | The response body as the HTTP consumer writes it. With the json binding mode of the rest configuration, any object, which the binding writes as JSON.
+
+Not known when `consumerComponentName` is set.
+
+ |
+| **Producer input** | `null`, `text`, `bytes`, `stream` or `file` | The request body of the operation, which the http component sends: text, bytes, a stream or a file. A Map or a List fails: marshal it first.
+
+Not known when `componentName` is set.
+
+ |
+| **Producer output** | `bytes`, `stream` or `null` | The response body, as the http component gives it: a byte array or the stream cache; null for a response without a body.
+
+Not known when `componentName` is set.
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

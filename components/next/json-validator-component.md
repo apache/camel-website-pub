@@ -23,113 +23,6 @@ json-validator:resourceUri\[?options\]
 
 Where **resourceUri** is some URL to a local resource on the classpath or a full URL to a remote resource or resource on the file system which contains the JSON Schema to validate against.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The JSON Schema Validator component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **contentCache** (producer) | The contentCache value that the component sets on each endpoint that it creates. If true, the endpoint loads the schema on the first message and keeps it; the JMX operation clearContentCache makes the endpoint load the schema again on the next message. If false, the endpoint loads the schema for each message, so a changed schema is used. | true | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **useDefaultObjectMapper** (producer) | Whether the endpoints use the Jackson 3 (tools.jackson) ObjectMapper of the registry to parse the JSON to validate, when the registry holds exactly one. The objectMapper option takes precedence. If no mapper is found, the endpoint creates one with the Jackson 2 defaults. | true | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **objectMapper** (advanced) | The id of a Jackson 3 (tools.jackson) ObjectMapper in the registry that the endpoints use to parse the JSON to validate. Takes precedence over useDefaultObjectMapper. Creating an endpoint fails when the registry has no ObjectMapper with this id. |  | String |
-
-## Endpoint Options
-
-The JSON Schema Validator endpoint is configured using URI syntax:
-
-json-validator:resourceUri
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **resourceUri** (producer) | **Required** Path to the resource. You can prefix with: classpath, file, http, ref, or bean. classpath, file and http load the resource using these protocols (classpath is default). ref will lookup the resource in the registry. bean will call a method on a bean to be used as the resource. For bean you can specify the method name after dot, eg bean:myBean.myMethod. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
-| **failOnNullBody** (producer) | Whether to fail with a NoJsonBodyValidationException when the message has no body. If false, a message without a body is not validated and continues unchanged. Not used with headerName, where failOnNullHeader applies instead. | true | boolean |
-| **failOnNullHeader** (producer) | Whether to fail with a NoJsonHeaderValidationException when the header of the headerName option is missing or null. If false, the message is then not validated and continues unchanged. Only used with headerName. | true | boolean |
-| **headerName** (producer) | The name of the header that holds the JSON to validate, in place of the message body. If not set, the message body is validated. |  | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **disabledDeserializationFeatures** (advanced) | Comma-separated list of Jackson 3 DeserializationFeature names to disable on a copy of the ObjectMapper that parses the JSON to validate. An unknown name fails the start of the endpoint. The schema itself is parsed with a separate mapper. |  | String |
-| **enabledDeserializationFeatures** (advanced) | Comma-separated list of Jackson 3 DeserializationFeature names, such as FAIL\_ON\_TRAILING\_TOKENS, to enable on a copy of the ObjectMapper that parses the JSON to validate. An unknown name fails the start of the endpoint. The schema itself is parsed with a separate mapper. |  | String |
-| **errorHandler** (advanced) | A custom JsonValidatorErrorHandler that receives the schema validation errors, or the exception when the JSON cannot be read or parsed. The default handler throws a JsonValidationException. A handler that does not throw lets the message continue. |  | JsonValidatorErrorHandler |
-| **objectMapper** (advanced) | The Jackson 3 (tools.jackson) ObjectMapper that parses the JSON to validate. If not set, the objectMapper and useDefaultObjectMapper options of the component decide, and otherwise the endpoint creates a mapper with the Jackson 2 defaults. |  | ObjectMapper |
-| **uriSchemaLoader** (advanced) | A custom JsonUriSchemaLoader that creates the schema from the resourceUri, for example to add custom formats or keywords. The default loader takes the JSON Schema version from the $schema property of the schema, and uses draft 2019-09 when $schema is missing or unknown. |  | JsonUriSchemaLoader |
-
-## Message Body
-
-The message body at each side of the JSON Schema Validator component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `text`, `bytes`, `stream` or `file`, as json | The JSON to validate: text, bytes, a stream or a file. A Map, a POJO or no body fails: marshal it first; with headerName the header is validated instead.
--   With `failOnNullBody=false`: `null`, `text`, `bytes`, `stream` or `file`
-    
-
-Not known when `headerName` is set.
-
- |
-| **Producer output** | `unchanged` | Unchanged: JSON that does not match the schema, or text that is not JSON, fails with a JsonValidationException. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Example
 
 Assuming we have the following JSON Schema:
@@ -299,3 +192,73 @@ from("direct:start")
 ```
 
 An entry of the header reads like `/customer: required property 'name' not found`.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The JSON Schema Validator endpoint is configured using URI syntax:
+
+json-validator:resourceUri
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **resourceUri** (producer) | **Required** Path to the resource. You can prefix with: classpath, file, http, ref, or bean. classpath, file and http load the resource using these protocols (classpath is default). ref will lookup the resource in the registry. bean will call a method on a bean to be used as the resource. For bean you can specify the method name after dot, eg bean:myBean.myMethod. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
+| **failOnNullBody** (producer) | Whether to fail with a NoJsonBodyValidationException when the message has no body. If false, a message without a body is not validated and continues unchanged. Not used with headerName, where failOnNullHeader applies instead. | true | boolean |
+| **failOnNullHeader** (producer) | Whether to fail with a NoJsonHeaderValidationException when the header of the headerName option is missing or null. If false, the message is then not validated and continues unchanged. Only used with headerName. | true | boolean |
+| **headerName** (producer) | The name of the header that holds the JSON to validate, in place of the message body. If not set, the message body is validated. |  | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **disabledDeserializationFeatures** (advanced) | Comma-separated list of Jackson 3 DeserializationFeature names to disable on a copy of the ObjectMapper that parses the JSON to validate. An unknown name fails the start of the endpoint. The schema itself is parsed with a separate mapper. |  | String |
+| **enabledDeserializationFeatures** (advanced) | Comma-separated list of Jackson 3 DeserializationFeature names, such as FAIL\_ON\_TRAILING\_TOKENS, to enable on a copy of the ObjectMapper that parses the JSON to validate. An unknown name fails the start of the endpoint. The schema itself is parsed with a separate mapper. |  | String |
+| **errorHandler** (advanced) | A custom JsonValidatorErrorHandler that receives the schema validation errors, or the exception when the JSON cannot be read or parsed. The default handler throws a JsonValidationException. A handler that does not throw lets the message continue. |  | JsonValidatorErrorHandler |
+| **objectMapper** (advanced) | The Jackson 3 (tools.jackson) ObjectMapper that parses the JSON to validate. If not set, the objectMapper and useDefaultObjectMapper options of the component decide, and otherwise the endpoint creates a mapper with the Jackson 2 defaults. |  | ObjectMapper |
+| **uriSchemaLoader** (advanced) | A custom JsonUriSchemaLoader that creates the schema from the resourceUri, for example to add custom formats or keywords. The default loader takes the JSON Schema version from the $schema property of the schema, and uses draft 2019-09 when $schema is missing or unknown. |  | JsonUriSchemaLoader |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.json-validator.`
+
+All 5 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **contentCache** (producer) | The contentCache value that the component sets on each endpoint that it creates. If true, the endpoint loads the schema on the first message and keeps it; the JMX operation clearContentCache makes the endpoint load the schema again on the next message. If false, the endpoint loads the schema for each message, so a changed schema is used. | true | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **useDefaultObjectMapper** (producer) | Whether the endpoints use the Jackson 3 (tools.jackson) ObjectMapper of the registry to parse the JSON to validate, when the registry holds exactly one. The objectMapper option takes precedence. If no mapper is found, the endpoint creates one with the Jackson 2 defaults. | true | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **objectMapper** (advanced) | The id of a Jackson 3 (tools.jackson) ObjectMapper in the registry that the endpoints use to parse the JSON to validate. Takes precedence over useDefaultObjectMapper. Creating an endpoint fails when the registry has no ObjectMapper with this id. |  | String |
+
+## Message Body
+
+The message body at each side of the JSON Schema Validator component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `text`, `bytes`, `stream` or `file`, as json | The JSON to validate: text, bytes, a stream or a file. A Map, a POJO or no body fails: marshal it first; with headerName the header is validated instead.
+-   With `failOnNullBody=false`: `null`, `text`, `bytes`, `stream` or `file`
+    
+
+Not known when `headerName` is set.
+
+ |
+| **Producer output** | `unchanged` | Unchanged: JSON that does not match the schema, or text that is not JSON, fails with a JsonValidationException. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

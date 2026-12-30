@@ -2,10 +2,20 @@
 
 List Kamelets from the Kamelet Catalog
 
+Guide: [Camel CLI - Getting Started](../camel-jbang-getting-started.md)
+
 ## Usage
 
 ```bash
 camel catalog kamelet [options]
+```
+
+## Examples
+
+```bash
+camel catalog kamelet
+camel catalog kamelet --type=source
+camel catalog kamelet --filter=kafka
 ```
 
 ## Options
@@ -22,3 +32,11 @@ camel catalog kamelet [options]
 | `--sort` | Sort by name, type, support-level, or description | name | String |
 | `--type,--filter-type` | Filter by type: source, sink, or action |  | String |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel catalog](camel-jbang-catalog.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

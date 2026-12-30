@@ -2,7 +2,7 @@
 
 Camel supports the [Message Translator](http://www.enterpriseintegrationpatterns.com/MessageTranslator.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
-![image](_images/eip/MessageTranslator.gif)
+![A translator receives an incoming message and sends on the same data in another format](_images/eip/MessageTranslator.gif)
 
 The [Message Translator](message-translator.md) can be done in different ways in Camel:
 
@@ -41,10 +41,6 @@ The message body at each side of the Set Body EIP: _EIP input_ is the body it ne
 | **EIP output** | the result of its expression | The result of the expression, in the language of the expression. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Set Body eip has no exchange properties.
 
 ## Examples
 

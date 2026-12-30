@@ -14,80 +14,160 @@ docker://\[operation\]?\[options\]
 
 Where **operation** is the specific action to perform on Docker.
 
+## Usage
+
+### Connecting to the Docker daemon
+
+By default, the component connects over TCP to `host` and `port` (`tcp://localhost:2375`). Docker does not open this TCP port by default; it has to be enabled in the configuration of the daemon.
+
+To connect to the local unix socket of the daemon instead, set `socket=true`. In socket mode `host` is the path of the socket and `port` is not used. The default host `localhost` means `/var/run/docker.sock`:
+
+```java
+from("timer:info?repeatCount=1")
+    .to("docker:info?socket=true")
+    .log("${body}");
+```
+
+For a socket in another place, set its path as the host, for example `docker:info?socket=true&host=/run/user/1000/docker.sock`.
+
+The host can also be a full Docker host URL with a `tcp://` or `unix://` scheme, in the same form as the `DOCKER_HOST` environment variable, such as `tcp://myhost:2376` or `unix:///var/run/docker.sock`. Such a host is used as is, and the `port` and `socket` options are not used. Windows named pipes (`npipe://`) are not supported by the Docker client of the component.
+
+### Connecting with TLS
+
+To connect to a Docker daemon that listens with TLS (usually on port `2376`), set `secure=true` and `certPath` to a directory with the CA certificate, and the certificate and the key of the client, in the files `ca.pem`, `cert.pem` and `key.pem`, as the `DOCKER_CERT_PATH` environment variable does for the Docker CLI:
+
+```java
+from("timer:info?repeatCount=1")
+    .to("docker:info?host=myhost&port=2376&secure=true&certPath=/etc/docker/client-certs")
+    .log("${body}");
+```
+
+`tlsVerify=true` does the same as `secure=true`, as `DOCKER_TLS_VERIFY=1` does for the Docker CLI. The daemon is verified with the CA certificate in `ca.pem`.
+
+Creating the client fails with an `IllegalArgumentException` when `certPath` is not set, is not a directory, or misses one of the three files. The default `NettyDockerCmdExecFactory` reads the files again for each new connection, and such a connection fails when one of them is no longer there.
+
+### Header Strategy
+
+All URI options can be passed as Header properties. Values found in a message header take precedence over URI parameters. A header property takes the form of a URI option prefixed with **CamelDocker** as shown below
+
+ 
+| URI Option | Header Property |
+| --- | --- |
+| containerId | CamelDockerContainerId |
+
+The headers of the connection and credential settings are the exception: `CamelDockerHost`, `CamelDockerPort`, `CamelDockerSocketEnabled`, `CamelDockerSecure`, `CamelDockerTlsVerify`, `CamelDockerCertPath`, `CamelDockerCmdExecFactory`, `CamelDockerUsername`, `CamelDockerPassword`, `CamelDockerServerAddress`, `CamelDockerEmail`, `CamelDockerRequestTimeout`, `CamelDockerMaxTotalConnections` and `CamelDockerMaxPerRouteConnections` are ignored unless the endpoint sets `allowConnectionAndCredentialsFromHeaders=true`. Without this option, the producer connects to the Docker daemon of the endpoint, in the way the endpoint configures, and gives the username and password of the endpoint to the registry of the endpoint, whatever the headers of the message say.
+
+Enable `allowConnectionAndCredentialsFromHeaders` only when the headers come from a trusted source, since with it a message chooses the Docker daemon that the client connects to and how (TLS, the client certificates and the `DockerCmdExecFactory` class), and the registry that receives the username and password of the endpoint. Set on the component, the option applies to all its endpoints.
+
+The other headers, such as `CamelDockerContainerId`, still take precedence over the options of the endpoint. When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers, remove these headers with `removeHeaders("CamelDocker*")` before the `docker` endpoint.
+
+### Registry authentication
+
+The `imagepull` and `imagepush` operations send the `username`, `password` and `email` of the endpoint only for an image in the registry of `serverAddress`: the registry host and port of the image reference must match those of `serverAddress`. An image reference without a registry host, such as `ubuntu` or `team/app`, is on Docker Hub, which matches the default `serverAddress` (`[https://index.docker.io/v1/](https://index.docker.io/v1/)`). An image in another registry is pulled or pushed without authentication, and so is every image when the endpoint has no `username`. To pull or push with authentication from several registries, use one endpoint per registry.
+
+### Streaming operations
+
+The operations `imagebuild`, `imagepull`, `imagepush`, `containerattach`, `containerlog`, `containerwait` and `execstart` wait until Docker has finished, and set the result as the message body:
+
+-   `imagebuild`: the id of the built image. The body is the build context: a tar archive as an `InputStream`, a `byte[]` or another body that converts to an `InputStream`, or a `java.io.File` of the Dockerfile or its directory.
+    
+-   `containerattach`, `containerlog` and `execstart`: the output of stdout and stderr as a `String`.
+    
+-   `containerwait`: the exit code of the container as an `Integer`.
+    
+-   `imagepull` and `imagepush`: the last `PullResponseItem` or `PushResponseItem` of the progress.
+    
+
+When the operation fails, for example a build step that fails, the exchange fails.
+
+> **Note**
+> With `followStream=true`, `containerattach` and `containerlog` wait until the container stops.
+
+## Examples
+
+The following example consumes events from Docker:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("docker://events?host=192.168.59.103&port=2375").to("log:event");
+```
+
+```xml
+<route>
+  <from uri="docker://events?host=192.168.59.103&amp;port=2375"/>
+  <to uri="log:event"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: docker://events
+      parameters:
+        host: 192.168.59.103
+        port: 2375
+      steps:
+        - to:
+            uri: log:event
+```
+
+The following example queries Docker for system-wide information
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("docker://info?host=192.168.59.103&port=2375").to("log:info");
+```
+
+```xml
+<route>
+  <from uri="docker://info?host=192.168.59.103&amp;port=2375"/>
+  <to uri="log:info"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: docker://info
+      parameters:
+        host: 192.168.59.103
+        port: 2375
+      steps:
+        - to:
+            uri: log:info
+```
+
+## Dependencies
+
+To use Docker in your Camel routes, you need to add a dependency on **camel-docker**, which implements the component.
+
+If you use Maven, you can add the following to your pom.xml, substituting the version number for the latest and greatest release (see the download page for the latest versions).
+
+```xml
+<dependency>
+  <groupId>org.apache.camel</groupId>
+  <artifactId>camel-docker</artifactId>
+  <version>x.x.x</version>
+</dependency>
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Docker component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (common) | The shared configuration of the component, which each endpoint copies and then applies its own options to. |  | DockerConfiguration |
-| **email** (common) | Email address associated with the user. |  | String |
-| **host** (common) | **Required** Docker host. In socket mode (socket=true), the path of the unix socket of the Docker daemon, where the default localhost means /var/run/docker.sock. A host with a tcp:// or unix:// scheme (such as tcp://myhost:2376 or unix:///var/run/docker.sock) is used as is, and then the port and socket options are not used. | localhost | String |
-| **port** (common) | The TCP port of the Docker daemon. Not used in socket mode, or when the host is a tcp:// or unix:// URL. | 2375 | Integer |
-| **requestTimeout** (common) | The timeout in milliseconds to connect to the Docker daemon, and also to wait for data of a response with JerseyDockerCmdExecFactory and NettyDockerCmdExecFactory. Not used with other cmdExecFactory implementations. When not set, the defaults of the transport apply. Note: with NettyDockerCmdExecFactory, the read timeout also applies to long-running streaming commands such as the events stream, waitcontainer, log follow, attach and stats; these will fail when no data arrives within the timeout. Leave requestTimeout unset for streaming endpoints. |  | Integer |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **cmdExecFactory** (advanced) | The fully qualified class name of the DockerCmdExecFactory implementation of docker-java that sends the requests to the Docker daemon, such as com.github.dockerjava.netty.NettyDockerCmdExecFactory (the default) or com.github.dockerjava.jaxrs.JerseyDockerCmdExecFactory. | com.github.dockerjava.netty.NettyDockerCmdExecFactory | String |
-| **followRedirectFilter** (advanced) | **Deprecated** Whether to follow redirect filter. Deprecation note: Not used: nothing reads this option when the Docker client is built. | false | boolean |
-| **loggingFilter** (advanced) | **Deprecated** Whether to use logging filter. Deprecation note: Not used: nothing reads this option when the Docker client is built. | false | boolean |
-| **maxPerRouteConnections** (advanced) | The maximum number of connections per route when using JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory or other factories. | 100 | Integer |
-| **maxTotalConnections** (advanced) | The maximum number of connections across all routes when using JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory or other factories. | 100 | Integer |
-| **parameters** (advanced) | The parameters of the endpoint URI that are not options, such as containerId=myContainer. The component sets them. Each one is the fallback for the CamelDocker header of the same name, such as containerId for CamelDockerContainerId. |  | Map |
-| **serverAddress** (advanced) | The server address of the Docker registry. | [https://index.docker.io/v1/](https://index.docker.io/v1/) | String |
-| **socket** (advanced) | Socket connection mode. When enabled, connects to the unix socket of the Docker daemon, whose path is given by the host option (the default localhost means /var/run/docker.sock), and the port is not used. When disabled, connects over TCP to the host and port. | false | boolean |
-| **allowConnectionAndCredentialsFromHeaders** (security) | Whether to allow overriding the connection and credential settings of the endpoint with the CamelDockerHost, CamelDockerPort, CamelDockerSocketEnabled, CamelDockerSecure, CamelDockerTlsVerify, CamelDockerCertPath, CamelDockerCmdExecFactory, CamelDockerUsername, CamelDockerPassword, CamelDockerEmail, CamelDockerServerAddress, CamelDockerRequestTimeout, CamelDockerMaxTotalConnections and CamelDockerMaxPerRouteConnections headers. Disabled by default; enable it only when the header source is trusted, since it lets a message choose the Docker daemon that the client connects to and how, and the registry that receives the username and password of the endpoint. | false | boolean |
-| **certPath** (security) | The directory with the CA certificate, and the certificate and the key of the client (ca.pem, cert.pem and key.pem), used when secure or tlsVerify is enabled. |  | String |
-| **password** (security) | Password to authenticate with. |  | String |
-| **secure** (security) | Whether to connect to the Docker daemon with TLS (HTTPS), using the certificates in certPath, which is then required. Creating the client fails when certPath is not a directory with the files ca.pem, cert.pem and key.pem. | false | boolean |
-| **tlsVerify** (security) | Whether to connect to the Docker daemon with TLS (HTTPS), as the DOCKER\_TLS\_VERIFY environment variable does for the Docker CLI. The same as secure: the certificates in certPath are then required, and the daemon is verified with the CA certificate in ca.pem. | false | boolean |
-| **username** (security) | User name to authenticate with. |  | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -215,6 +295,38 @@ Enum values:
 
  |  | ExchangePattern |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **cmdExecFactory** (advanced) | The fully qualified class name of the DockerCmdExecFactory implementation of docker-java that sends the requests to the Docker daemon, such as com.github.dockerjava.netty.NettyDockerCmdExecFactory (the default) or com.github.dockerjava.jaxrs.JerseyDockerCmdExecFactory. | com.github.dockerjava.netty.NettyDockerCmdExecFactory | String |
+| **followRedirectFilter** (advanced) | **Deprecated** Whether to follow redirect filter. Deprecation note: Not used: nothing reads this option when the Docker client is built. | false | boolean |
+| **loggingFilter** (advanced) | **Deprecated** Whether to use logging filter. Deprecation note: Not used: nothing reads this option when the Docker client is built. | false | boolean |
+| **maxPerRouteConnections** (advanced) | The maximum number of connections per route when using JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory or other factories. | 100 | Integer |
+| **maxTotalConnections** (advanced) | The maximum number of connections across all routes when using JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory or other factories. | 100 | Integer |
+| **parameters** (advanced) | The parameters of the endpoint URI that are not options, such as containerId=myContainer. The component sets them. Each one is the fallback for the CamelDocker header of the same name, such as containerId for CamelDockerContainerId. |  | Map |
+| **serverAddress** (advanced) | The server address of the Docker registry. | [https://index.docker.io/v1/](https://index.docker.io/v1/) | String |
+| **socket** (advanced) | Socket connection mode. When enabled, connects to the unix socket of the Docker daemon, whose path is given by the host option (the default localhost means /var/run/docker.sock), and the port is not used. When disabled, connects over TCP to the host and port. | false | boolean |
+| **allowConnectionAndCredentialsFromHeaders** (security) | Whether to allow overriding the connection and credential settings of the endpoint with the CamelDockerHost, CamelDockerPort, CamelDockerSocketEnabled, CamelDockerSecure, CamelDockerTlsVerify, CamelDockerCertPath, CamelDockerCmdExecFactory, CamelDockerUsername, CamelDockerPassword, CamelDockerEmail, CamelDockerServerAddress, CamelDockerRequestTimeout, CamelDockerMaxTotalConnections and CamelDockerMaxPerRouteConnections headers. Disabled by default; enable it only when the header source is trusted, since it lets a message choose the Docker daemon that the client connects to and how, and the registry that receives the username and password of the endpoint. | false | boolean |
+| **certPath** (security) | The directory with the CA certificate, and the certificate and the key of the client (ca.pem, cert.pem and key.pem), used when secure or tlsVerify is enabled. |  | String |
+| **password** (security) | Password to authenticate with. |  | String |
+| **secure** (security) | Whether to connect to the Docker daemon with TLS (HTTPS), using the certificates in certPath, which is then required. Creating the client fails when certPath is not a directory with the files ca.pem, cert.pem and key.pem. | false | boolean |
+| **tlsVerify** (security) | Whether to connect to the Docker daemon with TLS (HTTPS), as the DOCKER\_TLS\_VERIFY environment variable does for the Docker CLI. The same as secure: the certificates in certPath are then required, and the daemon is verified with the CA certificate in ca.pem. | false | boolean |
+| **username** (security) | User name to authenticate with. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.docker.`
+
+All 22 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (common) | The shared configuration of the component, which each endpoint copies and then applies its own options to. |  | DockerConfiguration |
+| **email** (common) | Email address associated with the user. |  | String |
+| **host** (common) | **Required** Docker host. In socket mode (socket=true), the path of the unix socket of the Docker daemon, where the default localhost means /var/run/docker.sock. A host with a tcp:// or unix:// scheme (such as tcp://myhost:2376 or unix:///var/run/docker.sock) is used as is, and then the port and socket options are not used. | localhost | String |
+| **port** (common) | The TCP port of the Docker daemon. Not used in socket mode, or when the host is a tcp:// or unix:// URL. | 2375 | Integer |
+| **requestTimeout** (common) | The timeout in milliseconds to connect to the Docker daemon, and also to wait for data of a response with JerseyDockerCmdExecFactory and NettyDockerCmdExecFactory. Not used with other cmdExecFactory implementations. When not set, the defaults of the transport apply. Note: with NettyDockerCmdExecFactory, the read timeout also applies to long-running streaming commands such as the events stream, waitcontainer, log follow, attach and stats; these will fail when no data arrives within the timeout. Leave requestTimeout unset for streaming endpoints. |  | Integer |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **cmdExecFactory** (advanced) | The fully qualified class name of the DockerCmdExecFactory implementation of docker-java that sends the requests to the Docker daemon, such as com.github.dockerjava.netty.NettyDockerCmdExecFactory (the default) or com.github.dockerjava.jaxrs.JerseyDockerCmdExecFactory. | com.github.dockerjava.netty.NettyDockerCmdExecFactory | String |
 | **followRedirectFilter** (advanced) | **Deprecated** Whether to follow redirect filter. Deprecation note: Not used: nothing reads this option when the Docker client is built. | false | boolean |
 | **loggingFilter** (advanced) | **Deprecated** Whether to use logging filter. Deprecation note: Not used: nothing reads this option when the Docker client is built. | false | boolean |
@@ -436,152 +548,3 @@ The response of docker-java for the operation, such as the Version of version an
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Usage
-
-### Connecting to the Docker daemon
-
-By default, the component connects over TCP to `host` and `port` (`tcp://localhost:2375`). Docker does not open this TCP port by default; it has to be enabled in the configuration of the daemon.
-
-To connect to the local unix socket of the daemon instead, set `socket=true`. In socket mode `host` is the path of the socket and `port` is not used. The default host `localhost` means `/var/run/docker.sock`:
-
-```java
-from("timer:info?repeatCount=1")
-    .to("docker:info?socket=true")
-    .log("${body}");
-```
-
-For a socket in another place, set its path as the host, for example `docker:info?socket=true&host=/run/user/1000/docker.sock`.
-
-The host can also be a full Docker host URL with a `tcp://` or `unix://` scheme, in the same form as the `DOCKER_HOST` environment variable, such as `tcp://myhost:2376` or `unix:///var/run/docker.sock`. Such a host is used as is, and the `port` and `socket` options are not used. Windows named pipes (`npipe://`) are not supported by the Docker client of the component.
-
-### Connecting with TLS
-
-To connect to a Docker daemon that listens with TLS (usually on port `2376`), set `secure=true` and `certPath` to a directory with the CA certificate, and the certificate and the key of the client, in the files `ca.pem`, `cert.pem` and `key.pem`, as the `DOCKER_CERT_PATH` environment variable does for the Docker CLI:
-
-```java
-from("timer:info?repeatCount=1")
-    .to("docker:info?host=myhost&port=2376&secure=true&certPath=/etc/docker/client-certs")
-    .log("${body}");
-```
-
-`tlsVerify=true` does the same as `secure=true`, as `DOCKER_TLS_VERIFY=1` does for the Docker CLI. The daemon is verified with the CA certificate in `ca.pem`.
-
-Creating the client fails with an `IllegalArgumentException` when `certPath` is not set, is not a directory, or misses one of the three files. The default `NettyDockerCmdExecFactory` reads the files again for each new connection, and such a connection fails when one of them is no longer there.
-
-### Header Strategy
-
-All URI options can be passed as Header properties. Values found in a message header take precedence over URI parameters. A header property takes the form of a URI option prefixed with **CamelDocker** as shown below
-
- 
-| URI Option | Header Property |
-| --- | --- |
-| containerId | CamelDockerContainerId |
-
-The headers of the connection and credential settings are the exception: `CamelDockerHost`, `CamelDockerPort`, `CamelDockerSocketEnabled`, `CamelDockerSecure`, `CamelDockerTlsVerify`, `CamelDockerCertPath`, `CamelDockerCmdExecFactory`, `CamelDockerUsername`, `CamelDockerPassword`, `CamelDockerServerAddress`, `CamelDockerEmail`, `CamelDockerRequestTimeout`, `CamelDockerMaxTotalConnections` and `CamelDockerMaxPerRouteConnections` are ignored unless the endpoint sets `allowConnectionAndCredentialsFromHeaders=true`. Without this option, the producer connects to the Docker daemon of the endpoint, in the way the endpoint configures, and gives the username and password of the endpoint to the registry of the endpoint, whatever the headers of the message say.
-
-Enable `allowConnectionAndCredentialsFromHeaders` only when the headers come from a trusted source, since with it a message chooses the Docker daemon that the client connects to and how (TLS, the client certificates and the `DockerCmdExecFactory` class), and the registry that receives the username and password of the endpoint. Set on the component, the option applies to all its endpoints.
-
-The other headers, such as `CamelDockerContainerId`, still take precedence over the options of the endpoint. When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers, remove these headers with `removeHeaders("CamelDocker*")` before the `docker` endpoint.
-
-### Registry authentication
-
-The `imagepull` and `imagepush` operations send the `username`, `password` and `email` of the endpoint only for an image in the registry of `serverAddress`: the registry host and port of the image reference must match those of `serverAddress`. An image reference without a registry host, such as `ubuntu` or `team/app`, is on Docker Hub, which matches the default `serverAddress` (`[https://index.docker.io/v1/](https://index.docker.io/v1/)`). An image in another registry is pulled or pushed without authentication, and so is every image when the endpoint has no `username`. To pull or push with authentication from several registries, use one endpoint per registry.
-
-### Streaming operations
-
-The operations `imagebuild`, `imagepull`, `imagepush`, `containerattach`, `containerlog`, `containerwait` and `execstart` wait until Docker has finished, and set the result as the message body:
-
--   `imagebuild`: the id of the built image. The body is the build context: a tar archive as an `InputStream`, a `byte[]` or another body that converts to an `InputStream`, or a `java.io.File` of the Dockerfile or its directory.
-    
--   `containerattach`, `containerlog` and `execstart`: the output of stdout and stderr as a `String`.
-    
--   `containerwait`: the exit code of the container as an `Integer`.
-    
--   `imagepull` and `imagepush`: the last `PullResponseItem` or `PushResponseItem` of the progress.
-    
-
-When the operation fails, for example a build step that fails, the exchange fails.
-
-> **Note**
-> With `followStream=true`, `containerattach` and `containerlog` wait until the container stops.
-
-## Examples
-
-The following example consumes events from Docker:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("docker://events?host=192.168.59.103&port=2375").to("log:event");
-```
-
-```xml
-<route>
-  <from uri="docker://events?host=192.168.59.103&amp;port=2375"/>
-  <to uri="log:event"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: docker://events
-      parameters:
-        host: 192.168.59.103
-        port: 2375
-      steps:
-        - to:
-            uri: log:event
-```
-
-The following example queries Docker for system-wide information
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("docker://info?host=192.168.59.103&port=2375").to("log:info");
-```
-
-```xml
-<route>
-  <from uri="docker://info?host=192.168.59.103&amp;port=2375"/>
-  <to uri="log:info"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: docker://info
-      parameters:
-        host: 192.168.59.103
-        port: 2375
-      steps:
-        - to:
-            uri: log:info
-```
-
-## Dependencies
-
-To use Docker in your Camel routes, you need to add a dependency on **camel-docker**, which implements the component.
-
-If you use Maven, you can add the following to your pom.xml, substituting the version number for the latest and greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-docker</artifactId>
-  <version>x.x.x</version>
-</dependency>
-```

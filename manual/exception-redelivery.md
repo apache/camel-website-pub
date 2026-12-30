@@ -30,10 +30,12 @@ onException(ValidationException.class)
 ```
 
 ```xml
-<onException>
-    <exception>org.apache.camel.ValidationException</exception>
-    <redeliveryPolicy maximumRedeliveries="2"/>
-</onException>
+<routeConfiguration>
+    <onException>
+        <exception>org.apache.camel.ValidationException</exception>
+        <redeliveryPolicy maximumRedeliveries="2"/>
+    </onException>
+</routeConfiguration>
 ```
 
 ```yaml
@@ -59,10 +61,12 @@ onException(ValidationException.class)
 ```
 
 ```xml
-<onException>
-    <exception>org.apache.camel.ValidationException</exception>
-    <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="5000"/>
-</onException>
+<routeConfiguration>
+    <onException>
+        <exception>org.apache.camel.ValidationException</exception>
+        <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="5000"/>
+    </onException>
+</routeConfiguration>
 ```
 
 ```yaml
@@ -120,12 +124,14 @@ onException(MyBusinessException.class, MyOtherBusinessException.class)
 And in XML DSL you just add another exception element:
 
 ```xml
-<onException>
-    <exception>com.mycompany.MyBusinessException</exception>
-    <exception>com.mycompany.MyOtherBusinessException</exception>
-    <redeliveryPolicy maximumRedeliveries="2"/>
-    <to uri="activemq:businessFailed"/>
-</onException>
+<routeConfiguration>
+    <onException>
+        <exception>com.mycompany.MyBusinessException</exception>
+        <exception>com.mycompany.MyOtherBusinessException</exception>
+        <redeliveryPolicy maximumRedeliveries="2"/>
+        <to uri="activemq:businessFailed"/>
+    </onException>
+</routeConfiguration>
 ```
 
 And in YAML DSL you just add another exception in the array:

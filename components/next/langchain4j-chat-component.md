@@ -26,262 +26,6 @@ langchain4j-chat:chatId\[?options\]
 
 Where **chatId** can be any string to uniquely identify the endpoint
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The LangChain4j Chat component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **chatOperation** (producer) | 
-**Required** What the producer sends to the chat model. CHAT\_SINGLE\_MESSAGE sends the body as one message: a ChatMessage as it is, any other body as the text of a UserMessage. CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT fills the PromptTemplate in the CamelLangChain4jChatPromptTemplate header with the variables of the Map body, and sends the result as a UserMessage. CHAT\_MULTIPLE\_MESSAGES sends the List of ChatMessage in the body in one request, such as a SystemMessage and the conversation so far.
-
-Enum values:
-
--   CHAT\_SINGLE\_MESSAGE
-    
--   CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT
-    
--   CHAT\_MULTIPLE\_MESSAGES
-    
-
-
-
-
-
- | CHAT\_SINGLE\_MESSAGE | LangChain4jChatOperations |
-| **configuration** (producer) | The configuration shared by the endpoints. Each endpoint starts from a copy of it. |  | LangChain4jChatConfiguration |
-| **jsonSchema** (producer) | A JSON schema (a JSON object) that the answer must follow (structured output), sent as a JSON response format. Inline JSON, or a resource such as resource:classpath:schema.json. Camel does not validate the answer against it. Cannot be combined with responseFormat. |  | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **responseFormat** (producer) | The LangChain4j response format to request from the model. Supply a ResponseFormat bean, for example one containing a JSON Schema, by referencing it from the endpoint (responseFormat=#myResponseFormat). |  | ResponseFormat |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **chatModel** (advanced) | **Autowired** The LangChain4j ChatModel that answers the messages, such as an OpenAiChatModel or OllamaChatModel bean. Autowired when the registry has exactly one ChatModel. When it is not set, the model is created from provider or customProvider; with neither, the producer fails to start. |  | ChatModel |
-| **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. Ollama has no default and needs it; OpenAI uses [https://api.openai.com/v1](https://api.openai.com/v1) when it is not set. |  | String |
-| **modelName** (model) | The name of the model at the provider (qwen2.5, gpt-4o-mini, …​), when the model is created from the provider. It is set under the name that the builder of the provider uses for it, such as modelId on Hugging Face. |  | String |
-| **provider** (model) | 
-
-The LangChain4j provider of the chat model, to create the model from the options here (modelName, baseUrl, apiKey, temperature, timeout, and provider-specific model.\* properties) instead of a ChatModel bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, …​) must be on the classpath; the Camel CLI downloads it. Endpoints with the same model options share one model. Ignored when chatModel is set, also when it is autowired. For a provider not listed, set customProvider instead.
-
-Enum values:
-
--   ollama
-    
--   openai
-    
--   anthropic
-    
--   azure-openai
-    
--   mistral
-    
--   gemini
-    
--   vertex-ai
-    
--   github
-    
--   hugging-face
-    
--   bedrock
-    
-
-
-
-
-
- |  | String |
-| **temperature** (model) | The sampling temperature of the model, when the model is created from the provider: lower values give more focused and repeatable answers, higher values more varied ones. The accepted range depends on the provider (0.0 to 2.0 on OpenAI). The provider’s default when not set. |  | Double |
-| **timeout** (model) | The timeout of the HTTP requests to the provider (30s, 2m), when the model is created from the provider. OpenAI and Ollama use it as both the connect and the read timeout; when it is not set, they wait 15 seconds to connect and 60 seconds for the answer. |  | Duration |
-| **customProvider** (model (advanced)) | The fully qualified class name of the LangChain4j chat model class of a provider that is not listed in provider (dev.langchain4j.model.jlama.JlamaChatModel), created from the options here through its static builder() as a listed provider is. Set either provider or customProvider; setting both fails. |  | String |
-| **modelProperties** (model (advanced)) | Provider-specific properties of the model, set on the model’s builder as they are (model.numPredict=512 for Ollama, model.maxTokens=1024 for OpenAI), when the model is created from the provider. A property that the builder does not have fails when the endpoint is created. This is a multi-value option with prefix: model. |  | Map |
-| **apiKey** (security) | The API key or access token of the provider, when the model is created from the provider (set as accessToken on Hugging Face and gitHubToken on GitHub Models). Setting it for a provider that has none, such as Ollama, fails. |  | String |
-
-## Endpoint Options
-
-The LangChain4j Chat endpoint is configured using URI syntax:
-
-langchain4j-chat:chatId
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **chatId** (producer) | **Required** The name of the endpoint, any text that tells the endpoints apart. The producer does not use it: it selects no model, chat or chat memory. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **chatOperation** (producer) | 
-**Required** What the producer sends to the chat model. CHAT\_SINGLE\_MESSAGE sends the body as one message: a ChatMessage as it is, any other body as the text of a UserMessage. CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT fills the PromptTemplate in the CamelLangChain4jChatPromptTemplate header with the variables of the Map body, and sends the result as a UserMessage. CHAT\_MULTIPLE\_MESSAGES sends the List of ChatMessage in the body in one request, such as a SystemMessage and the conversation so far.
-
-Enum values:
-
--   CHAT\_SINGLE\_MESSAGE
-    
--   CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT
-    
--   CHAT\_MULTIPLE\_MESSAGES
-    
-
-
-
-
-
- | CHAT\_SINGLE\_MESSAGE | LangChain4jChatOperations |
-| **jsonSchema** (producer) | A JSON schema (a JSON object) that the answer must follow (structured output), sent as a JSON response format. Inline JSON, or a resource such as resource:classpath:schema.json. Camel does not validate the answer against it. Cannot be combined with responseFormat. |  | String |
-| **responseFormat** (producer) | The LangChain4j response format to request from the model. Supply a ResponseFormat bean, for example one containing a JSON Schema, by referencing it from the endpoint (responseFormat=#myResponseFormat). |  | ResponseFormat |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **chatModel** (advanced) | **Autowired** The LangChain4j ChatModel that answers the messages, such as an OpenAiChatModel or OllamaChatModel bean. Autowired when the registry has exactly one ChatModel. When it is not set, the model is created from provider or customProvider; with neither, the producer fails to start. |  | ChatModel |
-| **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. Ollama has no default and needs it; OpenAI uses [https://api.openai.com/v1](https://api.openai.com/v1) when it is not set. |  | String |
-| **modelName** (model) | The name of the model at the provider (qwen2.5, gpt-4o-mini, …​), when the model is created from the provider. It is set under the name that the builder of the provider uses for it, such as modelId on Hugging Face. |  | String |
-| **provider** (model) | 
-
-The LangChain4j provider of the chat model, to create the model from the options here (modelName, baseUrl, apiKey, temperature, timeout, and provider-specific model.\* properties) instead of a ChatModel bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, …​) must be on the classpath; the Camel CLI downloads it. Endpoints with the same model options share one model. Ignored when chatModel is set, also when it is autowired. For a provider not listed, set customProvider instead.
-
-Enum values:
-
--   ollama
-    
--   openai
-    
--   anthropic
-    
--   azure-openai
-    
--   mistral
-    
--   gemini
-    
--   vertex-ai
-    
--   github
-    
--   hugging-face
-    
--   bedrock
-    
-
-
-
-
-
- |  | String |
-| **temperature** (model) | The sampling temperature of the model, when the model is created from the provider: lower values give more focused and repeatable answers, higher values more varied ones. The accepted range depends on the provider (0.0 to 2.0 on OpenAI). The provider’s default when not set. |  | Double |
-| **timeout** (model) | The timeout of the HTTP requests to the provider (30s, 2m), when the model is created from the provider. OpenAI and Ollama use it as both the connect and the read timeout; when it is not set, they wait 15 seconds to connect and 60 seconds for the answer. |  | Duration |
-| **customProvider** (model (advanced)) | The fully qualified class name of the LangChain4j chat model class of a provider that is not listed in provider (dev.langchain4j.model.jlama.JlamaChatModel), created from the options here through its static builder() as a listed provider is. Set either provider or customProvider; setting both fails. |  | String |
-| **modelProperties** (model (advanced)) | Provider-specific properties of the model, set on the model’s builder as they are (model.numPredict=512 for Ollama, model.maxTokens=1024 for OpenAI), when the model is created from the provider. A property that the builder does not have fails when the endpoint is created. This is a multi-value option with prefix: model. |  | Map |
-| **apiKey** (security) | The API key or access token of the provider, when the model is created from the provider (set as accessToken on Hugging Face and gitHubToken on GitHub Models). Setting it for a provider that has none, such as Ollama, fails. |  | String |
-
-## Message Headers
-
-The LangChain4j Chat component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelLangChain4jChatPromptTemplate** (producer) Constant: [`PROMPT_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#PROMPT_TEMPLATE) | The prompt template that CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT fills with the variables of the Map body, as a LangChain4j PromptTemplate: \\{{name}} is replaced with the toString() of the value of name, and \\{{current\_date}}, \\{{current\_time}} and \\{{current\_date\_time}} are always available. A missing header, or a variable without a value in the Map, fails. |  | String |
-| **CamelLangChain4jChatAugmentedData** (producer) Constant: [`AUGMENTED_DATA`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#AUGMENTED_DATA) | The contents retrieved for RAG (retrieval-augmented generation), which the DefaultContentInjector of LangChain4j appends to the user message after the line 'Answer using the following information:'. Only a UserMessage with a single text content gets them, and with CHAT\_MULTIPLE\_MESSAGES only when it is the last message; other messages are sent unchanged. LangChain4jRagAggregatorStrategy sets it, turning the retrieved Strings into Content. |  | List |
-| **CamelLangChain4jChatFinishReason** (producer) Constant: [`FINISH_REASON`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#FINISH_REASON) | 
-Why the model stopped generating the answer: STOP, LENGTH (the maximum number of output tokens was reached), TOOL\_EXECUTION, CONTENT\_FILTER or OTHER. Not set when the provider does not report it.
-
-Enum values:
-
--   STOP
-    
--   LENGTH
-    
--   TOOL\_EXECUTION
-    
--   CONTENT\_FILTER
-    
--   OTHER
-    
-
-
-
-
-
- |  | FinishReason |
-| **CamelLangChain4jChatInputTokenCount** (producer) Constant: [`INPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#INPUT_TOKEN_COUNT) | The number of input tokens of the request, as the provider reports it. Not set when the response has no token usage. |  | int |
-| **CamelLangChain4jChatOutputTokenCount** (producer) Constant: [`OUTPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#OUTPUT_TOKEN_COUNT) | The number of output tokens of the answer, as the provider reports it. Not set when the response has no token usage. |  | int |
-| **CamelLangChain4jChatTotalTokenCount** (producer) Constant: [`TOTAL_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#TOTAL_TOKEN_COUNT) | The number of input and output tokens together, as the provider reports it. Not set when the response has no token usage. |  | int |
-| **CamelLangChain4jChatRequestModel** (producer) Constant: [`REQUEST_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#REQUEST_MODEL) | The name of the model that the request went to, read from the default request parameters of the ChatModel, or unknown when Camel cannot read it. |  | String |
-| **CamelLangChain4jChatResponseModel** (producer) Constant: [`RESPONSE_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#RESPONSE_MODEL) | The name of the model that answered, from the response of the model, or the request model name when the response does not hold it. |  | String |
-
-## Message Body
-
-The message body at each side of the LangChain4j Chat component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `any` | 
-The prompt as text, or a ChatMessage; another body is sent as its toString(), and no body fails. CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT takes the variables of the template in the CamelLangChain4jChatPromptTemplate header as a Map, and CHAT\_MULTIPLE\_MESSAGES a List of ChatMessage.
-
--   With `chatOperation=CHAT_SINGLE_MESSAGE_WITH_PROMPT`: `map`
-    
--   With `chatOperation=CHAT_MULTIPLE_MESSAGES`: `list`
-    
-
-
-
-
-
- |
-| **Producer output** | `text` | The answer of the model as text, also when it is asked for JSON: unmarshal it to read its fields. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### Configuring the model by provider
@@ -768,3 +512,222 @@ ChatModel model = OpenAiChatModel.builder()
         .maxRetries(0)
         .build();
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The LangChain4j Chat endpoint is configured using URI syntax:
+
+langchain4j-chat:chatId
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **chatId** (producer) | **Required** The name of the endpoint, any text that tells the endpoints apart. The producer does not use it: it selects no model, chat or chat memory. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **chatOperation** (producer) | 
+**Required** What the producer sends to the chat model. CHAT\_SINGLE\_MESSAGE sends the body as one message: a ChatMessage as it is, any other body as the text of a UserMessage. CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT fills the PromptTemplate in the CamelLangChain4jChatPromptTemplate header with the variables of the Map body, and sends the result as a UserMessage. CHAT\_MULTIPLE\_MESSAGES sends the List of ChatMessage in the body in one request, such as a SystemMessage and the conversation so far.
+
+Enum values:
+
+-   CHAT\_SINGLE\_MESSAGE
+    
+-   CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT
+    
+-   CHAT\_MULTIPLE\_MESSAGES
+    
+
+
+
+
+
+ | CHAT\_SINGLE\_MESSAGE | LangChain4jChatOperations |
+| **jsonSchema** (producer) | A JSON schema (a JSON object) that the answer must follow (structured output), sent as a JSON response format. Inline JSON, or a resource such as resource:classpath:schema.json. Camel does not validate the answer against it. Cannot be combined with responseFormat. |  | String |
+| **responseFormat** (producer) | The LangChain4j response format to request from the model. Supply a ResponseFormat bean, for example one containing a JSON Schema, by referencing it from the endpoint (responseFormat=#myResponseFormat). |  | ResponseFormat |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **chatModel** (advanced) | **Autowired** The LangChain4j ChatModel that answers the messages, such as an OpenAiChatModel or OllamaChatModel bean. Autowired when the registry has exactly one ChatModel. When it is not set, the model is created from provider or customProvider; with neither, the producer fails to start. |  | ChatModel |
+| **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. Ollama has no default and needs it; OpenAI uses [https://api.openai.com/v1](https://api.openai.com/v1) when it is not set. |  | String |
+| **modelName** (model) | The name of the model at the provider (qwen2.5, gpt-4o-mini, …​), when the model is created from the provider. It is set under the name that the builder of the provider uses for it, such as modelId on Hugging Face. |  | String |
+| **provider** (model) | 
+
+The LangChain4j provider of the chat model, to create the model from the options here (modelName, baseUrl, apiKey, temperature, timeout, and provider-specific model.\* properties) instead of a ChatModel bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, …​) must be on the classpath; the Camel CLI downloads it. Endpoints with the same model options share one model. Ignored when chatModel is set, also when it is autowired. For a provider not listed, set customProvider instead.
+
+Enum values:
+
+-   ollama
+    
+-   openai
+    
+-   anthropic
+    
+-   azure-openai
+    
+-   mistral
+    
+-   gemini
+    
+-   vertex-ai
+    
+-   github
+    
+-   hugging-face
+    
+-   bedrock
+    
+
+
+
+
+
+ |  | String |
+| **temperature** (model) | The sampling temperature of the model, when the model is created from the provider: lower values give more focused and repeatable answers, higher values more varied ones. The accepted range depends on the provider (0.0 to 2.0 on OpenAI). The provider’s default when not set. |  | Double |
+| **timeout** (model) | The timeout of the HTTP requests to the provider (30s, 2m), when the model is created from the provider. OpenAI and Ollama use it as both the connect and the read timeout; when it is not set, they wait 15 seconds to connect and 60 seconds for the answer. |  | Duration |
+| **customProvider** (model (advanced)) | The fully qualified class name of the LangChain4j chat model class of a provider that is not listed in provider (dev.langchain4j.model.jlama.JlamaChatModel), created from the options here through its static builder() as a listed provider is. Set either provider or customProvider; setting both fails. |  | String |
+| **modelProperties** (model (advanced)) | Provider-specific properties of the model, set on the model’s builder as they are (model.numPredict=512 for Ollama, model.maxTokens=1024 for OpenAI), when the model is created from the provider. A property that the builder does not have fails when the endpoint is created. This is a multi-value option with prefix: model. |  | Map |
+| **apiKey** (security) | The API key or access token of the provider, when the model is created from the provider (set as accessToken on Hugging Face and gitHubToken on GitHub Models). Setting it for a provider that has none, such as Ollama, fails. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.langchain4j-chat.`
+
+All 15 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **chatOperation** (producer) | 
+**Required** What the producer sends to the chat model. CHAT\_SINGLE\_MESSAGE sends the body as one message: a ChatMessage as it is, any other body as the text of a UserMessage. CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT fills the PromptTemplate in the CamelLangChain4jChatPromptTemplate header with the variables of the Map body, and sends the result as a UserMessage. CHAT\_MULTIPLE\_MESSAGES sends the List of ChatMessage in the body in one request, such as a SystemMessage and the conversation so far.
+
+Enum values:
+
+-   CHAT\_SINGLE\_MESSAGE
+    
+-   CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT
+    
+-   CHAT\_MULTIPLE\_MESSAGES
+    
+
+
+
+
+
+ | CHAT\_SINGLE\_MESSAGE | LangChain4jChatOperations |
+| **configuration** (producer) | The configuration shared by the endpoints. Each endpoint starts from a copy of it. |  | LangChain4jChatConfiguration |
+| **jsonSchema** (producer) | A JSON schema (a JSON object) that the answer must follow (structured output), sent as a JSON response format. Inline JSON, or a resource such as resource:classpath:schema.json. Camel does not validate the answer against it. Cannot be combined with responseFormat. |  | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **responseFormat** (producer) | The LangChain4j response format to request from the model. Supply a ResponseFormat bean, for example one containing a JSON Schema, by referencing it from the endpoint (responseFormat=#myResponseFormat). |  | ResponseFormat |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **chatModel** (advanced) | **Autowired** The LangChain4j ChatModel that answers the messages, such as an OpenAiChatModel or OllamaChatModel bean. Autowired when the registry has exactly one ChatModel. When it is not set, the model is created from provider or customProvider; with neither, the producer fails to start. |  | ChatModel |
+| **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. Ollama has no default and needs it; OpenAI uses [https://api.openai.com/v1](https://api.openai.com/v1) when it is not set. |  | String |
+| **modelName** (model) | The name of the model at the provider (qwen2.5, gpt-4o-mini, …​), when the model is created from the provider. It is set under the name that the builder of the provider uses for it, such as modelId on Hugging Face. |  | String |
+| **provider** (model) | 
+
+The LangChain4j provider of the chat model, to create the model from the options here (modelName, baseUrl, apiKey, temperature, timeout, and provider-specific model.\* properties) instead of a ChatModel bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, …​) must be on the classpath; the Camel CLI downloads it. Endpoints with the same model options share one model. Ignored when chatModel is set, also when it is autowired. For a provider not listed, set customProvider instead.
+
+Enum values:
+
+-   ollama
+    
+-   openai
+    
+-   anthropic
+    
+-   azure-openai
+    
+-   mistral
+    
+-   gemini
+    
+-   vertex-ai
+    
+-   github
+    
+-   hugging-face
+    
+-   bedrock
+    
+
+
+
+
+
+ |  | String |
+| **temperature** (model) | The sampling temperature of the model, when the model is created from the provider: lower values give more focused and repeatable answers, higher values more varied ones. The accepted range depends on the provider (0.0 to 2.0 on OpenAI). The provider’s default when not set. |  | Double |
+| **timeout** (model) | The timeout of the HTTP requests to the provider (30s, 2m), when the model is created from the provider. OpenAI and Ollama use it as both the connect and the read timeout; when it is not set, they wait 15 seconds to connect and 60 seconds for the answer. |  | Duration |
+| **customProvider** (model (advanced)) | The fully qualified class name of the LangChain4j chat model class of a provider that is not listed in provider (dev.langchain4j.model.jlama.JlamaChatModel), created from the options here through its static builder() as a listed provider is. Set either provider or customProvider; setting both fails. |  | String |
+| **modelProperties** (model (advanced)) | Provider-specific properties of the model, set on the model’s builder as they are (model.numPredict=512 for Ollama, model.maxTokens=1024 for OpenAI), when the model is created from the provider. A property that the builder does not have fails when the endpoint is created. This is a multi-value option with prefix: model. |  | Map |
+| **apiKey** (security) | The API key or access token of the provider, when the model is created from the provider (set as accessToken on Hugging Face and gitHubToken on GitHub Models). Setting it for a provider that has none, such as Ollama, fails. |  | String |
+
+## Message Headers
+
+The LangChain4j Chat component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelLangChain4jChatPromptTemplate** (producer) Constant: [`PROMPT_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#PROMPT_TEMPLATE) | The prompt template that CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT fills with the variables of the Map body, as a LangChain4j PromptTemplate: \\{{name}} is replaced with the toString() of the value of name, and \\{{current\_date}}, \\{{current\_time}} and \\{{current\_date\_time}} are always available. A missing header, or a variable without a value in the Map, fails. |  | String |
+| **CamelLangChain4jChatAugmentedData** (producer) Constant: [`AUGMENTED_DATA`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#AUGMENTED_DATA) | The contents retrieved for RAG (retrieval-augmented generation), which the DefaultContentInjector of LangChain4j appends to the user message after the line 'Answer using the following information:'. Only a UserMessage with a single text content gets them, and with CHAT\_MULTIPLE\_MESSAGES only when it is the last message; other messages are sent unchanged. LangChain4jRagAggregatorStrategy sets it, turning the retrieved Strings into Content. |  | List |
+| **CamelLangChain4jChatFinishReason** (producer) Constant: [`FINISH_REASON`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#FINISH_REASON) | 
+Why the model stopped generating the answer: STOP, LENGTH (the maximum number of output tokens was reached), TOOL\_EXECUTION, CONTENT\_FILTER or OTHER. Not set when the provider does not report it.
+
+Enum values:
+
+-   STOP
+    
+-   LENGTH
+    
+-   TOOL\_EXECUTION
+    
+-   CONTENT\_FILTER
+    
+-   OTHER
+    
+
+
+
+
+
+ |  | FinishReason |
+| **CamelLangChain4jChatInputTokenCount** (producer) Constant: [`INPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#INPUT_TOKEN_COUNT) | The number of input tokens of the request, as the provider reports it. Not set when the response has no token usage. |  | int |
+| **CamelLangChain4jChatOutputTokenCount** (producer) Constant: [`OUTPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#OUTPUT_TOKEN_COUNT) | The number of output tokens of the answer, as the provider reports it. Not set when the response has no token usage. |  | int |
+| **CamelLangChain4jChatTotalTokenCount** (producer) Constant: [`TOTAL_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#TOTAL_TOKEN_COUNT) | The number of input and output tokens together, as the provider reports it. Not set when the response has no token usage. |  | int |
+| **CamelLangChain4jChatRequestModel** (producer) Constant: [`REQUEST_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#REQUEST_MODEL) | The name of the model that the request went to, read from the default request parameters of the ChatModel, or unknown when Camel cannot read it. |  | String |
+| **CamelLangChain4jChatResponseModel** (producer) Constant: [`RESPONSE_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-chat/latest/org/apache/camel/component/langchain4j/chat/LangChain4jChatHeaders.html#RESPONSE_MODEL) | The name of the model that answered, from the response of the model, or the request model name when the response does not hold it. |  | String |
+
+## Message Body
+
+The message body at each side of the LangChain4j Chat component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `any` | 
+The prompt as text, or a ChatMessage; another body is sent as its toString(), and no body fails. CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT takes the variables of the template in the CamelLangChain4jChatPromptTemplate header as a Map, and CHAT\_MULTIPLE\_MESSAGES a List of ChatMessage.
+
+-   With `chatOperation=CHAT_SINGLE_MESSAGE_WITH_PROMPT`: `map`
+    
+-   With `chatOperation=CHAT_MULTIPLE_MESSAGES`: `list`
+    
+
+
+
+
+
+ |
+| **Producer output** | `text` | The answer of the model as text, also when it is asked for JSON: unmarshal it to read its fields. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

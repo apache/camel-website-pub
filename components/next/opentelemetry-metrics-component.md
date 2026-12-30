@@ -21,188 +21,6 @@ To get started, Maven users need to add the following dependency to their `pom.x
 
 opentelemetry-metrics:\[ counter | summary | timer \]:metricname\[?options\]
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The OpenTelemetry Metrics component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **meter** (advanced) | The OpenTelemetry Meter that creates the instruments. If not set, the Meter in the registry is used when there is exactly one, otherwise the Meter named camel of GlobalOpenTelemetry, which is a no-op Meter when OpenTelemetry is not set up. |  | Meter |
-
-## Endpoint Options
-
-The OpenTelemetry Metrics endpoint is configured using URI syntax:
-
-opentelemetry-metrics:metricType:metricName
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **metricType** (producer) | 
-**Required** The type of metric: counter (an OpenTelemetry LongUpDownCounter), summary (a LongHistogram of the given values) or timer (a LongHistogram of durations).
-
-Enum values:
-
--   counter
-    
--   summary
-    
--   timer
-    
-
-
-
-
-
- |  | InstrumentType |
-| **metricName** (producer) | **Required** The name of the metric (the OpenTelemetry instrument name). Can be a Simple expression. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **action** (producer) | 
-The timer action: start stores the start time on the exchange, stop records the time since start. Only used with the timer type. Can be a Simple expression. If not set, the timer is not updated.
-
-Enum values:
-
--   start
-    
--   stop
-    
-
-
-
-
-
- |  | String |
-| **attributes** (producer) | The attributes to record with each measurement, as attributes.key=value. Both keys and values can be Simple expressions. The attribute camelContext, with the name of the CamelContext, is always added. This is a multi-value option with prefix: attributes. |  | Map |
-| **decrement** (producer) | The amount to subtract from the counter. Only used with the counter type. Can be a Simple expression, which must give a whole number. Ignored when an increment is set. |  | String |
-| **increment** (producer) | The amount to add to the counter. Only used with the counter type. Can be a Simple expression, which must give a whole number. If neither increment nor decrement is set, the counter is incremented by 1. If both are set, only the increment is applied. |  | String |
-| **metricsDescription** (producer) | The description of the instrument. Can be a Simple expression. It is set when the instrument of a metric name is created, on the first message for that name. |  | String |
-| **unit** (producer) | 
-
-The time unit of the durations that the timer records, also set in lower case (such as milliseconds) as the unit of the instrument. Only used with the timer type, by the stop action. Durations are truncated to whole units.
-
-Enum values:
-
--   NANOSECONDS
-    
--   MICROSECONDS
-    
--   MILLISECONDS
-    
--   SECONDS
-    
--   MINUTES
-    
--   HOURS
-    
--   DAYS
-    
-
-
-
-
-
- | MILLISECONDS | TimeUnit |
-| **value** (producer) | The value to record in the distribution summary. Only used with the summary type. Can be a Simple expression, which must give a whole number. If not set, nothing is recorded. If set but it does not give a number, the exchange fails. |  | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-
-## Message Headers
-
-The OpenTelemetry Metrics component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelMetricsTimerAction** (producer) Constant: [`HEADER_TIMER_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_TIMER_ACTION) | 
-The timer action, start or stop. Overrides the action option.
-
-Enum values:
-
--   START
-    
--   STOP
-    
-
-
-
-
-
- |  | OpenTelemetryTimerAction |
-| **CamelMetricsHistogramValue** (producer) Constant: [`HEADER_HISTOGRAM_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_HISTOGRAM_VALUE) | The value to record in a distribution summary. Overrides the value option. |  | long |
-| **CamelMetricsCounterDecrement** (producer) Constant: [`HEADER_COUNTER_DECREMENT`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_COUNTER_DECREMENT) | The amount to subtract from a counter. Overrides the decrement option. |  | long |
-| **CamelMetricsCounterIncrement** (producer) Constant: [`HEADER_COUNTER_INCREMENT`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_COUNTER_INCREMENT) | The amount to add to a counter. Overrides the increment option. |  | long |
-| **CamelMetricsName** (producer) Constant: [`HEADER_METRIC_NAME`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_METRIC_NAME) | The name of the metric. Overrides the name in the URI. |  | String |
-| **CamelMetricsDescription** (producer) Constant: [`HEADER_METRIC_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_METRIC_DESCRIPTION) | The description of the metric. Overrides the metricsDescription option. |  | String |
-| **CamelMetricsAttributes** (producer) Constant: [`HEADER_METRIC_ATTRIBUTES`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_METRIC_ATTRIBUTES) | Attributes to add to those of the attributes option. The attributes from the header are used as given; use the attributes option for Simple expressions. |  | Attributes |
-
-## Message Body
-
-The message body at each side of the OpenTelemetry Metrics component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `any` | Not used, unless an option such as increment, decrement or value is a simple expression that reads it, which must then give a number. The CamelMetrics headers override the options. |
-| **Producer output** | `unchanged` | Unchanged; the CamelMetrics headers are removed. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### OpenTelemetry Meter
@@ -861,3 +679,148 @@ java -javaagent:path/to/opentelemetry-javaagent.jar \
 When you use `camel-opentelemetry-metrics-starter` with Spring Boot, then Spring Boot autoconfiguration will automatically enable metrics capture if a `io.opentelemetry.api.metrics.Meter` is available.
 
 See the following table for options to specify what metrics to capture, or to turn it off.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The OpenTelemetry Metrics endpoint is configured using URI syntax:
+
+opentelemetry-metrics:metricType:metricName
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **metricType** (producer) | 
+**Required** The type of metric: counter (an OpenTelemetry LongUpDownCounter), summary (a LongHistogram of the given values) or timer (a LongHistogram of durations).
+
+Enum values:
+
+-   counter
+    
+-   summary
+    
+-   timer
+    
+
+
+
+
+
+ |  | InstrumentType |
+| **metricName** (producer) | **Required** The name of the metric (the OpenTelemetry instrument name). Can be a Simple expression. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **action** (producer) | 
+The timer action: start stores the start time on the exchange, stop records the time since start. Only used with the timer type. Can be a Simple expression. If not set, the timer is not updated.
+
+Enum values:
+
+-   start
+    
+-   stop
+    
+
+
+
+
+
+ |  | String |
+| **attributes** (producer) | The attributes to record with each measurement, as attributes.key=value. Both keys and values can be Simple expressions. The attribute camelContext, with the name of the CamelContext, is always added. This is a multi-value option with prefix: attributes. |  | Map |
+| **decrement** (producer) | The amount to subtract from the counter. Only used with the counter type. Can be a Simple expression, which must give a whole number. Ignored when an increment is set. |  | String |
+| **increment** (producer) | The amount to add to the counter. Only used with the counter type. Can be a Simple expression, which must give a whole number. If neither increment nor decrement is set, the counter is incremented by 1. If both are set, only the increment is applied. |  | String |
+| **metricsDescription** (producer) | The description of the instrument. Can be a Simple expression. It is set when the instrument of a metric name is created, on the first message for that name. |  | String |
+| **unit** (producer) | 
+
+The time unit of the durations that the timer records, also set in lower case (such as milliseconds) as the unit of the instrument. Only used with the timer type, by the stop action. Durations are truncated to whole units.
+
+Enum values:
+
+-   NANOSECONDS
+    
+-   MICROSECONDS
+    
+-   MILLISECONDS
+    
+-   SECONDS
+    
+-   MINUTES
+    
+-   HOURS
+    
+-   DAYS
+    
+
+
+
+
+
+ | MILLISECONDS | TimeUnit |
+| **value** (producer) | The value to record in the distribution summary. Only used with the summary type. Can be a Simple expression, which must give a whole number. If not set, nothing is recorded. If set but it does not give a number, the exchange fails. |  | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.opentelemetry-metrics.`
+
+All 3 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **meter** (advanced) | The OpenTelemetry Meter that creates the instruments. If not set, the Meter in the registry is used when there is exactly one, otherwise the Meter named camel of GlobalOpenTelemetry, which is a no-op Meter when OpenTelemetry is not set up. |  | Meter |
+
+## Message Headers
+
+The OpenTelemetry Metrics component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelMetricsTimerAction** (producer) Constant: [`HEADER_TIMER_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_TIMER_ACTION) | 
+The timer action, start or stop. Overrides the action option.
+
+Enum values:
+
+-   START
+    
+-   STOP
+    
+
+
+
+
+
+ |  | OpenTelemetryTimerAction |
+| **CamelMetricsHistogramValue** (producer) Constant: [`HEADER_HISTOGRAM_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_HISTOGRAM_VALUE) | The value to record in a distribution summary. Overrides the value option. |  | long |
+| **CamelMetricsCounterDecrement** (producer) Constant: [`HEADER_COUNTER_DECREMENT`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_COUNTER_DECREMENT) | The amount to subtract from a counter. Overrides the decrement option. |  | long |
+| **CamelMetricsCounterIncrement** (producer) Constant: [`HEADER_COUNTER_INCREMENT`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_COUNTER_INCREMENT) | The amount to add to a counter. Overrides the increment option. |  | long |
+| **CamelMetricsName** (producer) Constant: [`HEADER_METRIC_NAME`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_METRIC_NAME) | The name of the metric. Overrides the name in the URI. |  | String |
+| **CamelMetricsDescription** (producer) Constant: [`HEADER_METRIC_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_METRIC_DESCRIPTION) | The description of the metric. Overrides the metricsDescription option. |  | String |
+| **CamelMetricsAttributes** (producer) Constant: [`HEADER_METRIC_ATTRIBUTES`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_METRIC_ATTRIBUTES) | Attributes to add to those of the attributes option. The attributes from the header are used as given; use the attributes option for Simple expressions. |  | Attributes |
+
+## Message Body
+
+The message body at each side of the OpenTelemetry Metrics component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `any` | Not used, unless an option such as increment, decrement or value is a simple expression that reads it, which must then give a number. The CamelMetrics headers override the options. |
+| **Producer output** | `unchanged` | Unchanged; the CamelMetrics headers are removed. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

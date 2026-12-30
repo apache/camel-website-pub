@@ -2,13 +2,15 @@
 
 Generate source code
 
+Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+
 > **Note**
 > This command is provided by the `generate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add generate` adds it ahead of time.
 
 ## Usage
 
 ```bash
-camel generate [options]
+camel generate <subcommand>
 ```
 
 ## Subcommands
@@ -26,3 +28,9 @@ camel generate [options]
 | Option | Description | Default | Type |
 | --- | --- | --- | --- |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

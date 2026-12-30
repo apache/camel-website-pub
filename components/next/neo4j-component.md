@@ -23,317 +23,6 @@ Where **name** is the database name.
 
 The `operation` option of the endpoint, or the `CamelNeo4jOperation` header, selects the operation, such as `neo4j:test?operation=RETRIEVE_NODES`. The header, when set, wins over the option, so one endpoint can also run several operations. Without either, the producer fails.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Neo4j component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **alias** (producer) | The Cypher variable that the generated queries bind the node to, such as u in MATCH (u:User). It is not stored in the database. Required by CREATE\_NODE, RETRIEVE\_NODES, DELETE\_NODE and CREATE\_VECTOR\_INDEX. CREATE\_VECTOR uses e when not set. |  | String |
-| **configuration** (producer) | The shared configuration of the component. Each endpoint starts from a copy of it. |  | Neo4jConfiguration |
-| **databaseUrl** (producer) | The URI of the Neo4j server that the driver connects to, such as neo4j://localhost:7687 or bolt://localhost:7687 (the neo4j+s and bolt+s schemes use TLS). The credentials are kerberosAuthTicket, token, or username and password; without any of them the driver connects without authentication, for a server that has authentication disabled. The endpoint closes the driver it creates when it stops. Required unless the driver option is set, which wins over this option and the credentials. |  | String |
-| **detachRelationship** (producer) | Whether DELETE\_NODE deletes the nodes with DETACH DELETE, which also deletes their relationships. When false, deleting a node that still has relationships fails. | false | boolean |
-| **dimension** (producer) | The number of dimensions of the vectors in the vector index, set as vector.dimensions by CREATE\_VECTOR\_INDEX. It must be the length of the embedding vectors. Required by CREATE\_VECTOR\_INDEX. |  | Integer |
-| **label** (producer) | The label of the nodes. CREATE\_NODE gives it to the new node, RETRIEVE\_NODES and DELETE\_NODE match the nodes that have it, and CREATE\_VECTOR\_INDEX indexes the nodes that have it. Required by these operations. CREATE\_VECTOR gives it to the node it creates, and uses Embedding when not set. |  | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxResults** (producer) | The number of nearest neighbours that VECTOR\_SIMILARITY\_SEARCH asks the vector index for. The nodes that score below minScore are then left out, so the result can have fewer. | 3 | int |
-| **minScore** (producer) | The lowest similarity score that a node needs to be in the result of VECTOR\_SIMILARITY\_SEARCH. Neo4j gives scores from 0 to 1, where 1 is the most similar, so 0 keeps all the nodes that the vector index returns. | 0 | double |
-| **operation** (producer) | 
-The operation to perform. The CamelNeo4jOperation header, when set, wins over this option.
-
-Enum values:
-
--   CREATE\_NODE
-    
--   DELETE\_NODE
-    
--   RETRIEVE\_NODES
-    
--   RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY
-    
--   ADD\_OR\_DELETE\_NODE\_WITH\_CYPHER\_QUERY
-    
--   CREATE\_VECTOR\_INDEX
-    
--   DROP\_VECTOR\_INDEX
-    
--   CREATE\_VECTOR
-    
--   VECTOR\_SIMILARITY\_SEARCH
-    
-
-
-
-
-
- |  | Neo4Operation |
-| **query** (producer) | **Deprecated** Cypher Query. Deprecation note: Not used: RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY and ADD\_OR\_DELETE\_NODE\_WITH\_CYPHER\_QUERY take the Cypher query from the message body. |  | String |
-| **similarityFunction** (producer) | 
-
-The similarity function of the vector index that CREATE\_VECTOR\_INDEX creates, set as vector.similarity\_function. It decides how VECTOR\_SIMILARITY\_SEARCH scores the nodes.
-
-Enum values:
-
--   cosine
-    
--   euclidean
-    
-
-
-
-
-
- | cosine | Neo4jSimilarityFunction |
-| **vectorIndexName** (producer) | The name of the vector index that CREATE\_VECTOR\_INDEX creates (unless an index with this name already exists), DROP\_VECTOR\_INDEX drops and VECTOR\_SIMILARITY\_SEARCH queries. Required by these operations. |  | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **driver** (advanced) | **Autowired** The Neo4j Driver to use. When set, databaseUrl and the credentials are not used. Autowired when the registry has a single Driver. |  | Driver |
-| **kerberosAuthTicket** (security) | The Kerberos ticket, encoded in Base64, for Kerberos authentication. It wins over token, username and password. |  | String |
-| **password** (security) | The password for basic authentication, used together with username. |  | String |
-| **realm** (security) | The realm for basic authentication, used only together with username and password. When not set, the driver sends no realm. |  | String |
-| **token** (security) | The token for bearer authentication, such as a token of a single sign-on provider. It wins over username and password. |  | String |
-| **username** (security) | The user name for basic authentication, used together with password when neither kerberosAuthTicket nor token is set. |  | String |
-
-## Endpoint Options
-
-The Neo4j endpoint is configured using URI syntax:
-
-neo4j:name
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **name** (producer) | **Required** The name of the Neo4j database that the queries run in, such as neo4j. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **alias** (producer) | The Cypher variable that the generated queries bind the node to, such as u in MATCH (u:User). It is not stored in the database. Required by CREATE\_NODE, RETRIEVE\_NODES, DELETE\_NODE and CREATE\_VECTOR\_INDEX. CREATE\_VECTOR uses e when not set. |  | String |
-| **databaseUrl** (producer) | The URI of the Neo4j server that the driver connects to, such as neo4j://localhost:7687 or bolt://localhost:7687 (the neo4j+s and bolt+s schemes use TLS). The credentials are kerberosAuthTicket, token, or username and password; without any of them the driver connects without authentication, for a server that has authentication disabled. The endpoint closes the driver it creates when it stops. Required unless the driver option is set, which wins over this option and the credentials. |  | String |
-| **detachRelationship** (producer) | Whether DELETE\_NODE deletes the nodes with DETACH DELETE, which also deletes their relationships. When false, deleting a node that still has relationships fails. | false | boolean |
-| **dimension** (producer) | The number of dimensions of the vectors in the vector index, set as vector.dimensions by CREATE\_VECTOR\_INDEX. It must be the length of the embedding vectors. Required by CREATE\_VECTOR\_INDEX. |  | Integer |
-| **label** (producer) | The label of the nodes. CREATE\_NODE gives it to the new node, RETRIEVE\_NODES and DELETE\_NODE match the nodes that have it, and CREATE\_VECTOR\_INDEX indexes the nodes that have it. Required by these operations. CREATE\_VECTOR gives it to the node it creates, and uses Embedding when not set. |  | String |
-| **maxResults** (producer) | The number of nearest neighbours that VECTOR\_SIMILARITY\_SEARCH asks the vector index for. The nodes that score below minScore are then left out, so the result can have fewer. | 3 | int |
-| **minScore** (producer) | The lowest similarity score that a node needs to be in the result of VECTOR\_SIMILARITY\_SEARCH. Neo4j gives scores from 0 to 1, where 1 is the most similar, so 0 keeps all the nodes that the vector index returns. | 0 | double |
-| **operation** (producer) | 
-The operation to perform. The CamelNeo4jOperation header, when set, wins over this option.
-
-Enum values:
-
--   CREATE\_NODE
-    
--   DELETE\_NODE
-    
--   RETRIEVE\_NODES
-    
--   RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY
-    
--   ADD\_OR\_DELETE\_NODE\_WITH\_CYPHER\_QUERY
-    
--   CREATE\_VECTOR\_INDEX
-    
--   DROP\_VECTOR\_INDEX
-    
--   CREATE\_VECTOR
-    
--   VECTOR\_SIMILARITY\_SEARCH
-    
-
-
-
-
-
- |  | Neo4Operation |
-| **query** (producer) | **Deprecated** Cypher Query. Deprecation note: Not used: RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY and ADD\_OR\_DELETE\_NODE\_WITH\_CYPHER\_QUERY take the Cypher query from the message body. |  | String |
-| **similarityFunction** (producer) | 
-
-The similarity function of the vector index that CREATE\_VECTOR\_INDEX creates, set as vector.similarity\_function. It decides how VECTOR\_SIMILARITY\_SEARCH scores the nodes.
-
-Enum values:
-
--   cosine
-    
--   euclidean
-    
-
-
-
-
-
- | cosine | Neo4jSimilarityFunction |
-| **vectorIndexName** (producer) | The name of the vector index that CREATE\_VECTOR\_INDEX creates (unless an index with this name already exists), DROP\_VECTOR\_INDEX drops and VECTOR\_SIMILARITY\_SEARCH queries. Required by these operations. |  | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **driver** (advanced) | **Autowired** The Neo4j Driver to use. When set, databaseUrl and the credentials are not used. Autowired when the registry has a single Driver. |  | Driver |
-| **kerberosAuthTicket** (security) | The Kerberos ticket, encoded in Base64, for Kerberos authentication. It wins over token, username and password. |  | String |
-| **password** (security) | The password for basic authentication, used together with username. |  | String |
-| **realm** (security) | The realm for basic authentication, used only together with username and password. When not set, the driver sends no realm. |  | String |
-| **token** (security) | The token for bearer authentication, such as a token of a single sign-on provider. It wins over username and password. |  | String |
-| **username** (security) | The user name for basic authentication, used together with password when neither kerberosAuthTicket nor token is set. |  | String |
-
-## Message Headers
-
-The Neo4j component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelNeo4jOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#OPERATION) | 
-The operation to perform. It wins over the operation option.
-
-Enum values:
-
--   CREATE\_NODE
-    
--   DELETE\_NODE
-    
--   RETRIEVE\_NODES
-    
--   RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY
-    
--   ADD\_OR\_DELETE\_NODE\_WITH\_CYPHER\_QUERY
-    
--   CREATE\_VECTOR\_INDEX
-    
--   DROP\_VECTOR\_INDEX
-    
--   CREATE\_VECTOR
-    
--   VECTOR\_SIMILARITY\_SEARCH
-    
-
-
-
-
-
- |  | String |
-| **CamelNeo4jMatchProperties** (producer) Constant: [`MATCH_PROPERTIES`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#MATCH_PROPERTIES) | The properties that RETRIEVE\_NODES and DELETE\_NODE match the nodes on, as a JSON object of property names and values. A node matches when all the properties are equal. A property name has letters, digits and underscores, and does not start with a digit. Without this header, or with an empty object, all the nodes with the label match, so DELETE\_NODE deletes them all. |  | String |
-| **CamelNeo4jQueryResult** (producer) Constant: [`QUERY_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RESULT) | The text of the Cypher query that the operation ran, set by CREATE\_NODE, DELETE\_NODE, ADD\_OR\_DELETE\_NODE\_WITH\_CYPHER\_QUERY, CREATE\_VECTOR\_INDEX, DROP\_VECTOR\_INDEX and CREATE\_VECTOR. |  | String |
-| **CamelNeo4jQueryResultNodesCreated** (producer) Constant: [`QUERY_RESULT_NODES_CREATED`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RESULT_NODES_CREATED) | The number of nodes that the query created. Set by the operations that set CamelNeo4jQueryResult. |  | Integer |
-| **CamelNeo4jQueryResultNodesDeleted** (producer) Constant: [`QUERY_RESULT_NODES_DELETED`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RESULT_NODES_DELETED) | The number of nodes that the query deleted. Set by the operations that set CamelNeo4jQueryResult. |  | Integer |
-| **CamelNeo4jQueryResultContainsUpdates** (producer) Constant: [`QUERY_RESULT_CONTAINS_UPDATES`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RESULT_CONTAINS_UPDATES) | Whether the query changed the database: created or deleted nodes, relationships, indexes or constraints, set properties, or added or removed labels. Set by the operations that set CamelNeo4jQueryResult. |  | Boolean |
-| **CamelNeo4jQueryResultRelationshipsCreated** (producer) Constant: [`QUERY_RESULT_RELATIONSHIPS_CREATED`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RESULT_RELATIONSHIPS_CREATED) | The number of relationships that the query created. Set by the operations that set CamelNeo4jQueryResult. |  | Integer |
-| **CamelNeo4jQueryResultRelationshipsDeleted** (producer) Constant: [`QUERY_RESULT_RELATIONSHIPS_DELETED`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RESULT_RELATIONSHIPS_DELETED) | The number of relationships that the query deleted. Set by the operations that set CamelNeo4jQueryResult. |  | Integer |
-| **CamelNeo4jQueryResultRetrieveSize** (producer) Constant: [`QUERY_RETRIEVE_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RETRIEVE_SIZE) | The number of records that RETRIEVE\_NODES, RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY or VECTOR\_SIMILARITY\_SEARCH retrieved. |  | Integer |
-| **CamelNeo4jQueryResultListNeo4jNodes** (producer) Constant: [`QUERY_RETRIEVE_LIST_NEO4J_NODES`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RETRIEVE_LIST_NEO4J_NODES) | The records that RETRIEVE\_NODES, RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY or VECTOR\_SIMILARITY\_SEARCH retrieved, as the Records of the Neo4j driver, with all their columns. |  | List |
-| **CamelNeo4jVectorEmbeddingId** (producer) Constant: [`VECTOR_ID`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#VECTOR_ID) | The id of the node that CREATE\_VECTOR creates when the body is not a Neo4jEmbedding. A random UUID when not set. |  | String |
-| **CamelNeo4jLabel** (producer) Constant: [`LABEL`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#LABEL) | **Deprecated** Label for the Node - used when inserting from Embeddings. Deprecation note: Not used: the producer does not read this header. CREATE\_VECTOR takes the label of the node from the label option, and Embedding when the option is not set. |  | String |
-
-## Message Body
-
-The message body at each side of the Neo4j component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `any` | 
-What the operation of the operation option or the CamelNeo4jOperation header needs: CREATE\_NODE the properties of the node as a Map or as JSON text (bytes, a stream, a POJO or no body fail); the two Cypher operations the query as text (bytes or a stream are read as text); CREATE\_VECTOR a Neo4jEmbedding, or the text with the float\[\] vector in the CamelLangChain4jEmbeddingsVector header; VECTOR\_SIMILARITY\_SEARCH a Neo4jEmbedding, a float\[\], or a List or an array of numbers (text or no body fail). The other operations do not use the body.
-
--   With `operation=CREATE_NODE`: `map` or `text`
-    
--   With `operation=RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY`: `text`
-    
--   With `operation=ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY`: `text`
-    
--   With `operation=CREATE_VECTOR`: `pojo` or `text`
-    
--   With `operation=VECTOR_SIMILARITY_SEARCH`: `pojo` or `list`
-    
--   With `operation=DELETE_NODE`: `any`
-    
--   With `operation=RETRIEVE_NODES`: `any`
-    
--   With `operation=CREATE_VECTOR_INDEX`: `any`
-    
--   With `operation=DROP_VECTOR_INDEX`: `any`
-    
-
-
-
-
-
- |
-| **Producer output** | `list` or `unchanged` | 
-
-RETRIEVE\_NODES, RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY and VECTOR\_SIMILARITY\_SEARCH give a List of Maps (empty when none), the properties of each node found, with the Records of the driver in the CamelNeo4jQueryResultListNeo4jNodes header. A record of a Cypher query whose first column is not a node is a Map of its columns, and VECTOR\_SIMILARITY\_SEARCH adds the score of each node under the score key. The other operations leave the body unchanged, with the counts in the CamelNeo4jQueryResult headers.
-
--   With `operation=RETRIEVE_NODES`: `list` (`java.util.List<java.util.Map<java.lang.String, java.lang.Object>>`)
-    
--   With `operation=RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY`: `list` (`java.util.List<java.util.Map<java.lang.String, java.lang.Object>>`)
-    
--   With `operation=VECTOR_SIMILARITY_SEARCH`: `list` (`java.util.List<java.util.Map<java.lang.String, java.lang.Object>>`)
-    
--   With `operation=CREATE_NODE`: `unchanged`
-    
--   With `operation=DELETE_NODE`: `unchanged`
-    
--   With `operation=ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY`: `unchanged`
-    
--   With `operation=CREATE_VECTOR_INDEX`: `unchanged`
-    
--   With `operation=DROP_VECTOR_INDEX`: `unchanged`
-    
--   With `operation=CREATE_VECTOR`: `unchanged`
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Graph database usage - simple operations
 
 ### Create a Node
@@ -661,3 +350,277 @@ from("direct:search")
         - transformDataType:
             toType: neo4j:rag
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Neo4j endpoint is configured using URI syntax:
+
+neo4j:name
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **name** (producer) | **Required** The name of the Neo4j database that the queries run in, such as neo4j. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **alias** (producer) | The Cypher variable that the generated queries bind the node to, such as u in MATCH (u:User). It is not stored in the database. Required by CREATE\_NODE, RETRIEVE\_NODES, DELETE\_NODE and CREATE\_VECTOR\_INDEX. CREATE\_VECTOR uses e when not set. |  | String |
+| **databaseUrl** (producer) | The URI of the Neo4j server that the driver connects to, such as neo4j://localhost:7687 or bolt://localhost:7687 (the neo4j+s and bolt+s schemes use TLS). The credentials are kerberosAuthTicket, token, or username and password; without any of them the driver connects without authentication, for a server that has authentication disabled. The endpoint closes the driver it creates when it stops. Required unless the driver option is set, which wins over this option and the credentials. |  | String |
+| **detachRelationship** (producer) | Whether DELETE\_NODE deletes the nodes with DETACH DELETE, which also deletes their relationships. When false, deleting a node that still has relationships fails. | false | boolean |
+| **dimension** (producer) | The number of dimensions of the vectors in the vector index, set as vector.dimensions by CREATE\_VECTOR\_INDEX. It must be the length of the embedding vectors. Required by CREATE\_VECTOR\_INDEX. |  | Integer |
+| **label** (producer) | The label of the nodes. CREATE\_NODE gives it to the new node, RETRIEVE\_NODES and DELETE\_NODE match the nodes that have it, and CREATE\_VECTOR\_INDEX indexes the nodes that have it. Required by these operations. CREATE\_VECTOR gives it to the node it creates, and uses Embedding when not set. |  | String |
+| **maxResults** (producer) | The number of nearest neighbours that VECTOR\_SIMILARITY\_SEARCH asks the vector index for. The nodes that score below minScore are then left out, so the result can have fewer. | 3 | int |
+| **minScore** (producer) | The lowest similarity score that a node needs to be in the result of VECTOR\_SIMILARITY\_SEARCH. Neo4j gives scores from 0 to 1, where 1 is the most similar, so 0 keeps all the nodes that the vector index returns. | 0 | double |
+| **operation** (producer) | 
+The operation to perform. The CamelNeo4jOperation header, when set, wins over this option.
+
+Enum values:
+
+-   CREATE\_NODE
+    
+-   DELETE\_NODE
+    
+-   RETRIEVE\_NODES
+    
+-   RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY
+    
+-   ADD\_OR\_DELETE\_NODE\_WITH\_CYPHER\_QUERY
+    
+-   CREATE\_VECTOR\_INDEX
+    
+-   DROP\_VECTOR\_INDEX
+    
+-   CREATE\_VECTOR
+    
+-   VECTOR\_SIMILARITY\_SEARCH
+    
+
+
+
+
+
+ |  | Neo4Operation |
+| **query** (producer) | **Deprecated** Cypher Query. Deprecation note: Not used: RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY and ADD\_OR\_DELETE\_NODE\_WITH\_CYPHER\_QUERY take the Cypher query from the message body. |  | String |
+| **similarityFunction** (producer) | 
+
+The similarity function of the vector index that CREATE\_VECTOR\_INDEX creates, set as vector.similarity\_function. It decides how VECTOR\_SIMILARITY\_SEARCH scores the nodes.
+
+Enum values:
+
+-   cosine
+    
+-   euclidean
+    
+
+
+
+
+
+ | cosine | Neo4jSimilarityFunction |
+| **vectorIndexName** (producer) | The name of the vector index that CREATE\_VECTOR\_INDEX creates (unless an index with this name already exists), DROP\_VECTOR\_INDEX drops and VECTOR\_SIMILARITY\_SEARCH queries. Required by these operations. |  | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **driver** (advanced) | **Autowired** The Neo4j Driver to use. When set, databaseUrl and the credentials are not used. Autowired when the registry has a single Driver. |  | Driver |
+| **kerberosAuthTicket** (security) | The Kerberos ticket, encoded in Base64, for Kerberos authentication. It wins over token, username and password. |  | String |
+| **password** (security) | The password for basic authentication, used together with username. |  | String |
+| **realm** (security) | The realm for basic authentication, used only together with username and password. When not set, the driver sends no realm. |  | String |
+| **token** (security) | The token for bearer authentication, such as a token of a single sign-on provider. It wins over username and password. |  | String |
+| **username** (security) | The user name for basic authentication, used together with password when neither kerberosAuthTicket nor token is set. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.neo4j.`
+
+All 20 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **alias** (producer) | The Cypher variable that the generated queries bind the node to, such as u in MATCH (u:User). It is not stored in the database. Required by CREATE\_NODE, RETRIEVE\_NODES, DELETE\_NODE and CREATE\_VECTOR\_INDEX. CREATE\_VECTOR uses e when not set. |  | String |
+| **configuration** (producer) | The shared configuration of the component. Each endpoint starts from a copy of it. |  | Neo4jConfiguration |
+| **databaseUrl** (producer) | The URI of the Neo4j server that the driver connects to, such as neo4j://localhost:7687 or bolt://localhost:7687 (the neo4j+s and bolt+s schemes use TLS). The credentials are kerberosAuthTicket, token, or username and password; without any of them the driver connects without authentication, for a server that has authentication disabled. The endpoint closes the driver it creates when it stops. Required unless the driver option is set, which wins over this option and the credentials. |  | String |
+| **detachRelationship** (producer) | Whether DELETE\_NODE deletes the nodes with DETACH DELETE, which also deletes their relationships. When false, deleting a node that still has relationships fails. | false | boolean |
+| **dimension** (producer) | The number of dimensions of the vectors in the vector index, set as vector.dimensions by CREATE\_VECTOR\_INDEX. It must be the length of the embedding vectors. Required by CREATE\_VECTOR\_INDEX. |  | Integer |
+| **label** (producer) | The label of the nodes. CREATE\_NODE gives it to the new node, RETRIEVE\_NODES and DELETE\_NODE match the nodes that have it, and CREATE\_VECTOR\_INDEX indexes the nodes that have it. Required by these operations. CREATE\_VECTOR gives it to the node it creates, and uses Embedding when not set. |  | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **maxResults** (producer) | The number of nearest neighbours that VECTOR\_SIMILARITY\_SEARCH asks the vector index for. The nodes that score below minScore are then left out, so the result can have fewer. | 3 | int |
+| **minScore** (producer) | The lowest similarity score that a node needs to be in the result of VECTOR\_SIMILARITY\_SEARCH. Neo4j gives scores from 0 to 1, where 1 is the most similar, so 0 keeps all the nodes that the vector index returns. | 0 | double |
+| **operation** (producer) | 
+The operation to perform. The CamelNeo4jOperation header, when set, wins over this option.
+
+Enum values:
+
+-   CREATE\_NODE
+    
+-   DELETE\_NODE
+    
+-   RETRIEVE\_NODES
+    
+-   RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY
+    
+-   ADD\_OR\_DELETE\_NODE\_WITH\_CYPHER\_QUERY
+    
+-   CREATE\_VECTOR\_INDEX
+    
+-   DROP\_VECTOR\_INDEX
+    
+-   CREATE\_VECTOR
+    
+-   VECTOR\_SIMILARITY\_SEARCH
+    
+
+
+
+
+
+ |  | Neo4Operation |
+| **query** (producer) | **Deprecated** Cypher Query. Deprecation note: Not used: RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY and ADD\_OR\_DELETE\_NODE\_WITH\_CYPHER\_QUERY take the Cypher query from the message body. |  | String |
+| **similarityFunction** (producer) | 
+
+The similarity function of the vector index that CREATE\_VECTOR\_INDEX creates, set as vector.similarity\_function. It decides how VECTOR\_SIMILARITY\_SEARCH scores the nodes.
+
+Enum values:
+
+-   cosine
+    
+-   euclidean
+    
+
+
+
+
+
+ | cosine | Neo4jSimilarityFunction |
+| **vectorIndexName** (producer) | The name of the vector index that CREATE\_VECTOR\_INDEX creates (unless an index with this name already exists), DROP\_VECTOR\_INDEX drops and VECTOR\_SIMILARITY\_SEARCH queries. Required by these operations. |  | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **driver** (advanced) | **Autowired** The Neo4j Driver to use. When set, databaseUrl and the credentials are not used. Autowired when the registry has a single Driver. |  | Driver |
+| **kerberosAuthTicket** (security) | The Kerberos ticket, encoded in Base64, for Kerberos authentication. It wins over token, username and password. |  | String |
+| **password** (security) | The password for basic authentication, used together with username. |  | String |
+| **realm** (security) | The realm for basic authentication, used only together with username and password. When not set, the driver sends no realm. |  | String |
+| **token** (security) | The token for bearer authentication, such as a token of a single sign-on provider. It wins over username and password. |  | String |
+| **username** (security) | The user name for basic authentication, used together with password when neither kerberosAuthTicket nor token is set. |  | String |
+
+## Message Headers
+
+The Neo4j component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelNeo4jOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#OPERATION) | 
+The operation to perform. It wins over the operation option.
+
+Enum values:
+
+-   CREATE\_NODE
+    
+-   DELETE\_NODE
+    
+-   RETRIEVE\_NODES
+    
+-   RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY
+    
+-   ADD\_OR\_DELETE\_NODE\_WITH\_CYPHER\_QUERY
+    
+-   CREATE\_VECTOR\_INDEX
+    
+-   DROP\_VECTOR\_INDEX
+    
+-   CREATE\_VECTOR
+    
+-   VECTOR\_SIMILARITY\_SEARCH
+    
+
+
+
+
+
+ |  | String |
+| **CamelNeo4jMatchProperties** (producer) Constant: [`MATCH_PROPERTIES`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#MATCH_PROPERTIES) | The properties that RETRIEVE\_NODES and DELETE\_NODE match the nodes on, as a JSON object of property names and values. A node matches when all the properties are equal. A property name has letters, digits and underscores, and does not start with a digit. Without this header, or with an empty object, all the nodes with the label match, so DELETE\_NODE deletes them all. |  | String |
+| **CamelNeo4jQueryResult** (producer) Constant: [`QUERY_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RESULT) | The text of the Cypher query that the operation ran, set by CREATE\_NODE, DELETE\_NODE, ADD\_OR\_DELETE\_NODE\_WITH\_CYPHER\_QUERY, CREATE\_VECTOR\_INDEX, DROP\_VECTOR\_INDEX and CREATE\_VECTOR. |  | String |
+| **CamelNeo4jQueryResultNodesCreated** (producer) Constant: [`QUERY_RESULT_NODES_CREATED`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RESULT_NODES_CREATED) | The number of nodes that the query created. Set by the operations that set CamelNeo4jQueryResult. |  | Integer |
+| **CamelNeo4jQueryResultNodesDeleted** (producer) Constant: [`QUERY_RESULT_NODES_DELETED`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RESULT_NODES_DELETED) | The number of nodes that the query deleted. Set by the operations that set CamelNeo4jQueryResult. |  | Integer |
+| **CamelNeo4jQueryResultContainsUpdates** (producer) Constant: [`QUERY_RESULT_CONTAINS_UPDATES`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RESULT_CONTAINS_UPDATES) | Whether the query changed the database: created or deleted nodes, relationships, indexes or constraints, set properties, or added or removed labels. Set by the operations that set CamelNeo4jQueryResult. |  | Boolean |
+| **CamelNeo4jQueryResultRelationshipsCreated** (producer) Constant: [`QUERY_RESULT_RELATIONSHIPS_CREATED`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RESULT_RELATIONSHIPS_CREATED) | The number of relationships that the query created. Set by the operations that set CamelNeo4jQueryResult. |  | Integer |
+| **CamelNeo4jQueryResultRelationshipsDeleted** (producer) Constant: [`QUERY_RESULT_RELATIONSHIPS_DELETED`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RESULT_RELATIONSHIPS_DELETED) | The number of relationships that the query deleted. Set by the operations that set CamelNeo4jQueryResult. |  | Integer |
+| **CamelNeo4jQueryResultRetrieveSize** (producer) Constant: [`QUERY_RETRIEVE_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RETRIEVE_SIZE) | The number of records that RETRIEVE\_NODES, RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY or VECTOR\_SIMILARITY\_SEARCH retrieved. |  | Integer |
+| **CamelNeo4jQueryResultListNeo4jNodes** (producer) Constant: [`QUERY_RETRIEVE_LIST_NEO4J_NODES`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#QUERY_RETRIEVE_LIST_NEO4J_NODES) | The records that RETRIEVE\_NODES, RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY or VECTOR\_SIMILARITY\_SEARCH retrieved, as the Records of the Neo4j driver, with all their columns. |  | List |
+| **CamelNeo4jVectorEmbeddingId** (producer) Constant: [`VECTOR_ID`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#VECTOR_ID) | The id of the node that CREATE\_VECTOR creates when the body is not a Neo4jEmbedding. A random UUID when not set. |  | String |
+| **CamelNeo4jLabel** (producer) Constant: [`LABEL`](https://javadoc.io/doc/org.apache.camel/camel-neo4j/latest/org/apache/camel/component/neo4j/Neo4jHeaders.html#LABEL) | **Deprecated** Label for the Node - used when inserting from Embeddings. Deprecation note: Not used: the producer does not read this header. CREATE\_VECTOR takes the label of the node from the label option, and Embedding when the option is not set. |  | String |
+
+## Message Body
+
+The message body at each side of the Neo4j component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `any` | 
+What the operation of the operation option or the CamelNeo4jOperation header needs: CREATE\_NODE the properties of the node as a Map or as JSON text (bytes, a stream, a POJO or no body fail); the two Cypher operations the query as text (bytes or a stream are read as text); CREATE\_VECTOR a Neo4jEmbedding, or the text with the float\[\] vector in the CamelLangChain4jEmbeddingsVector header; VECTOR\_SIMILARITY\_SEARCH a Neo4jEmbedding, a float\[\], or a List or an array of numbers (text or no body fail). The other operations do not use the body.
+
+-   With `operation=CREATE_NODE`: `map` or `text`
+    
+-   With `operation=RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY`: `text`
+    
+-   With `operation=ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY`: `text`
+    
+-   With `operation=CREATE_VECTOR`: `pojo` or `text`
+    
+-   With `operation=VECTOR_SIMILARITY_SEARCH`: `pojo` or `list`
+    
+-   With `operation=DELETE_NODE`: `any`
+    
+-   With `operation=RETRIEVE_NODES`: `any`
+    
+-   With `operation=CREATE_VECTOR_INDEX`: `any`
+    
+-   With `operation=DROP_VECTOR_INDEX`: `any`
+    
+
+
+
+
+
+ |
+| **Producer output** | `list` or `unchanged` | 
+
+RETRIEVE\_NODES, RETRIEVE\_NODES\_AND\_UPDATE\_WITH\_CYPHER\_QUERY and VECTOR\_SIMILARITY\_SEARCH give a List of Maps (empty when none), the properties of each node found, with the Records of the driver in the CamelNeo4jQueryResultListNeo4jNodes header. A record of a Cypher query whose first column is not a node is a Map of its columns, and VECTOR\_SIMILARITY\_SEARCH adds the score of each node under the score key. The other operations leave the body unchanged, with the counts in the CamelNeo4jQueryResult headers.
+
+-   With `operation=RETRIEVE_NODES`: `list` (`java.util.List<java.util.Map<java.lang.String, java.lang.Object>>`)
+    
+-   With `operation=RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY`: `list` (`java.util.List<java.util.Map<java.lang.String, java.lang.Object>>`)
+    
+-   With `operation=VECTOR_SIMILARITY_SEARCH`: `list` (`java.util.List<java.util.Map<java.lang.String, java.lang.Object>>`)
+    
+-   With `operation=CREATE_NODE`: `unchanged`
+    
+-   With `operation=DELETE_NODE`: `unchanged`
+    
+-   With `operation=ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY`: `unchanged`
+    
+-   With `operation=CREATE_VECTOR_INDEX`: `unchanged`
+    
+-   With `operation=DROP_VECTOR_INDEX`: `unchanged`
+    
+-   With `operation=CREATE_VECTOR`: `unchanged`
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

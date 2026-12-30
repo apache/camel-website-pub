@@ -2,7 +2,7 @@
 
 How can I throw an exception
 
-![image](_images/eip/MessageExpirationIcon.gif)
+![Message expiration icon: a clock](_images/eip/MessageExpirationIcon.gif)
 
 Use a special processor to throw an exception.
 
@@ -30,10 +30,6 @@ The message body at each side of the Throw Exception EIP: _EIP input_ is the bod
 | **EIP output** | `unchanged` | Fails the exchange with the exception: the body stays as it was. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Throw Exception eip has no exchange properties.
 
 ## Using Throw Exception
 

@@ -4,7 +4,7 @@ Camel supports the [Message Broker](https://www.enterpriseintegrationpatterns.co
 
 How can you decouple the destination of a message from the sender and maintain central control over the flow of messages?
 
-![image](_images/eip/MessageBroker.gif)
+![A message broker in the middle, with six applications that are connected to the broker and not to each other](_images/eip/MessageBroker.gif)
 
 Use a central Message Broker that can receive messages from multiple destinations, determine the correct destination and route the message to the correct channel.
 

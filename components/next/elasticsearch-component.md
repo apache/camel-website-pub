@@ -21,275 +21,6 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 elasticsearch://clusterName\[?options\]
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Elasticsearch component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **connectionTimeout** (producer) | The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a node. Not used when the client option is set. | 30000 | int |
-| **enableDocumentOnlyMode** (producer) | Whether the body of Update is only the partial document to merge into the document. If false, the body is the request body of the Update API, such as \\{"doc": \\{…​}} or a script. Only JSON text, bytes, a stream, a file or a Map is read this way. The CamelElasticsearchEnableDocumentOnlyMode header replaces this option. | false | boolean |
-| **hostAddresses** (producer) | The comma-separated list of the nodes to connect to, each as host:port, for example es1:9200,es2:9200. The port is 9200 if not set, and the scheme is https when enableSSL is set. Required unless the client option is set. |  | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxRetryTimeout** (producer) | **Deprecated** Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current client. | 30000 | int |
-| **socketTimeout** (producer) | The socket timeout in milliseconds: the longest time that the client waits for data from a node before the request fails. Not used when the client option is set. | 30000 | int |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **client** (advanced) | **Autowired** To use an existing org.elasticsearch.client.RestClient, shared by all the endpoints of the component, instead of a client that each producer creates. The hostAddresses, timeout, authentication, SSL, sniffer and disconnect options are then not used, and the producers do not close the client. |  | RestClient |
-| **enableSniffer** (advanced) | Whether to start the Sniffer of the Elasticsearch REST client, which reads the nodes of the cluster from its Nodes Info API at an interval and updates the nodes that the client uses. The nodes it finds get the scheme of the configured hosts: https when enableSSL is set. Not used when the client option is set or autowired, as Spring Boot does. | false | boolean |
-| **sniffAfterFailureDelay** (advanced) | The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed request, when enableSniffer is set. | 60000 | int |
-| **snifferInterval** (advanced) | The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer is set. | 300000 | int |
-| **apiKey** (security) | API key to authenticate with, sent in the Authorization header instead of a user and password. Either the encoded key as Elasticsearch shows it when the key is created, or the id and the key separated by a colon (id:key). The key is only sent to the configured hosts and the nodes found by the sniffer. |  | String |
-| **certificatePath** (security) | The CA certificate, in X.509 format, that the client trusts for HTTPS instead of the default trust store of the JVM. It is loaded from the classpath by default, or with the prefix classpath:, file: or http:. It needs enableSSL, and sslContextParameters takes precedence. |  | String |
-| **enableSSL** (security) | Whether to connect to the nodes of hostAddresses with HTTPS instead of HTTP. The default SSLContext of the JVM is used unless sslContextParameters or certificatePath is set. | false | boolean |
-| **password** (security) | The password for HTTP basic authentication to the nodes, used only together with user. Not used when the client option is set. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters, which sets the protocols, cipher suites, named groups and signature schemes of the HTTPS connection. It takes precedence over certificatePath, and it needs enableSSL. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Whether to use the global SSLContextParameters of the CamelContext for an endpoint that has no sslContextParameters. | false | boolean |
-| **user** (security) | The user name for HTTP basic authentication to the nodes, used only together with password. It cannot be combined with apiKey. Not used when the client option is set. |  | String |
-
-## Endpoint Options
-
-The Elasticsearch endpoint is configured using URI syntax:
-
-elasticsearch:clusterName
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **clusterName** (producer) | **Required** The name of the Elasticsearch cluster. The producer uses it only in its log messages: the hostAddresses option or the client option of the component sets the nodes to connect to. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **connectionTimeout** (producer) | The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a node. Not used when the client option of the component is set. | 30000 | int |
-| **disconnect** (producer) | Whether the producer creates the client for each exchange and closes it when the exchange is done, or with useScroll when the scroll iterator is closed, instead of keeping one client from its start to its stop. Not used when the client option of the component is set. | false | boolean |
-| **enableDocumentOnlyMode** (producer) | Whether the body of Update is only the partial document to merge into the document. If false, the body is the request body of the Update API, such as \\{"doc": \\{…​}} or a script. Only JSON text, bytes, a stream, a file or a Map is read this way. The CamelElasticsearchEnableDocumentOnlyMode header replaces this option. | false | boolean |
-| **from** (producer) | The offset of the first hit that Search returns when the body is JSON text or a Map. It replaces the from of the body, and the CamelElasticsearchFrom header replaces this option. |  | Integer |
-| **hostAddresses** (producer) | The comma-separated list of the nodes to connect to, each as host:port, for example es1:9200,es2:9200. The port is 9200 if not set, and the scheme is https when enableSSL is set. Required unless the client option of the component is set. |  | String |
-| **indexName** (producer) | The name of the index that the operation acts on. Bulk uses it as the default index of its operations, and DeleteIndex deletes this index instead of the one named by the body. The CamelElasticsearchIndexName header replaces this option, and a request of the Elasticsearch Java API Client in the body keeps its own index. |  | String |
-| **maxRetryTimeout** (producer) | **Deprecated** Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current client. Deprecation note: This option has no effect and is ignored by the current client. | 30000 | int |
-| **operation** (producer) | 
-The operation that the producer performs. The CamelElasticsearchOperation header replaces this option. A request of the Elasticsearch Java API Client in the body, such as an IndexRequest or a SearchRequest, sets the operation by its type and replaces both.
-
-Enum values:
-
--   Index
-    
--   Update
-    
--   Bulk
-    
--   GetById
-    
--   MultiGet
-    
--   MultiSearch
-    
--   Delete
-    
--   DeleteIndex
-    
--   Search
-    
--   Exists
-    
--   Ping
-    
-
-
-
-
-
- |  | ElasticsearchOperation |
-| **scrollKeepAliveMs** (producer) | The time in milliseconds that Elasticsearch keeps the search context of a scroll alive between two scroll requests, when useScroll is set. The CamelElasticsearchScrollKeepAliveMs header replaces this option. | 60000 | int |
-| **size** (producer) | The maximum number of hits that Search returns when the body is JSON text or a Map. It replaces the size of the body, and the CamelElasticsearchSize header replaces this option. |  | Integer |
-| **socketTimeout** (producer) | The socket timeout in milliseconds: the longest time that the client waits for data from a node before the request fails. Not used when the client option of the component is set. | 30000 | int |
-| **useScroll** (producer) | Whether Search reads all the hits with the scroll API. The body is then an ElasticsearchScrollRequestIterator of the hits, which sends the scroll requests while it is read and is to be closed after use. The CamelElasticsearchUseScroll header replaces this option. | false | boolean |
-| **waitForActiveShards** (producer) | The number of active shard copies that Index and Update wait for before they write. The default of 1 waits only for the primary shard. The CamelElasticsearchWaitForActiveShards header replaces this option. | 1 | int |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **allowDocumentClassFromHeader** (advanced) | Whether the CamelElasticsearchDocumentClass header, when set, is used instead of the documentClass option as the class to which the documents in the responses are deserialized. The header is ignored by default. Enable it only when the routes control the value of the header. | false | boolean |
-| **documentClass** (advanced) | The class to which the documents in the responses of GetById, MultiGet, Search and MultiSearch are deserialized. The default is the Jackson ObjectNode. The CamelElasticsearchDocumentClass header replaces this option when allowDocumentClassFromHeader is enabled. | ObjectNode | Class |
-| **enableSniffer** (advanced) | Whether to start the Sniffer of the Elasticsearch REST client, which reads the nodes of the cluster from its Nodes Info API at an interval and updates the nodes that the client uses. The nodes it finds get the scheme of the configured hosts: https when enableSSL is set. Not used when the client option of the component is set or autowired, as Spring Boot does. | false | boolean |
-| **sniffAfterFailureDelay** (advanced) | The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed request, when enableSniffer is set. | 60000 | int |
-| **snifferInterval** (advanced) | The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer is set. | 300000 | int |
-| **certificatePath** (security) | The CA certificate, in X.509 format, that the client trusts for HTTPS instead of the default trust store of the JVM. It is loaded from the classpath by default, or with the prefix classpath:, file: or http:. It needs enableSSL, and sslContextParameters takes precedence. |  | String |
-| **enableSSL** (security) | Whether to connect to the nodes of hostAddresses with HTTPS instead of HTTP. The default SSLContext of the JVM is used unless sslContextParameters or certificatePath is set. | false | boolean |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters, which sets the protocols, cipher suites, named groups and signature schemes of the HTTPS connection. It takes precedence over certificatePath, and it needs enableSSL. |  | SSLContextParameters |
-
-## Message Headers
-
-The Elasticsearch component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelElasticsearchOperation** (producer) Constant: [`PARAM_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_OPERATION) | 
-The operation that the producer performs. It replaces the operation option. A request of the Elasticsearch Java API Client in the body sets the operation by its type and replaces both.
-
-Enum values:
-
--   Index
-    
--   Update
-    
--   Bulk
-    
--   GetById
-    
--   MultiGet
-    
--   MultiSearch
-    
--   Delete
-    
--   DeleteIndex
-    
--   Search
-    
--   Exists
-    
--   Ping
-    
-
-
-
-
-
- |  | ElasticsearchOperation |
-| **CamelElasticsearchIndexId** (producer) Constant: [`PARAM_INDEX_ID`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_INDEX_ID) | The id of the document for Index and Update. If it is not set for Index, Elasticsearch generates the id. |  | String |
-| **CamelElasticsearchIndexName** (producer) Constant: [`PARAM_INDEX_NAME`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_INDEX_NAME) | The name of the index that the operation acts on. It replaces the indexName option. |  | String |
-| **CamelElasticsearchDocumentClass** (producer) Constant: [`PARAM_DOCUMENT_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_DOCUMENT_CLASS) | The class to which the documents in the responses of GetById, Update, MultiGet, Search and MultiSearch are deserialized. It replaces the documentClass option. It is used only when the allowDocumentClassFromHeader option is enabled, otherwise it is ignored. | ObjectNode | Class |
-| **CamelElasticsearchWaitForActiveShards** (producer) Constant: [`PARAM_WAIT_FOR_ACTIVE_SHARDS`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_WAIT_FOR_ACTIVE_SHARDS) | The number of active shard copies that Index and Update wait for before they write. It replaces the waitForActiveShards option. |  | Integer |
-| **CamelElasticsearchScrollKeepAliveMs** (producer) Constant: [`PARAM_SCROLL_KEEP_ALIVE_MS`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_SCROLL_KEEP_ALIVE_MS) | The time in milliseconds that Elasticsearch keeps the search context of a scroll alive between two scroll requests. It replaces the scrollKeepAliveMs option. |  | Integer |
-| **CamelElasticsearchUseScroll** (producer) Constant: [`PARAM_SCROLL`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_SCROLL) | Whether Search reads all the hits with the scroll API. It replaces the useScroll option. |  | Boolean |
-| **CamelElasticsearchSize** (producer) Constant: [`PARAM_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_SIZE) | The maximum number of hits that Search returns when the body is JSON text or a Map. It replaces the size option. |  | Integer |
-| **CamelElasticsearchFrom** (producer) Constant: [`PARAM_FROM`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_FROM) | The offset of the first hit that Search returns when the body is JSON text or a Map. It replaces the from option. |  | Integer |
-| **CamelElasticsearchEnableDocumentOnlyMode** (producer) Constant: [`PARAM_DOCUMENT_MODE`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_DOCUMENT_MODE) | Whether the body of Update is only the partial document to merge into the document. It replaces the enableDocumentOnlyMode option. | false | Boolean |
-
-## Message Body
-
-The message body at each side of the Elasticsearch component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `text`, `bytes`, `stream`, `file`, `map`, `list` or `pojo` | 
-By the operation, set by the operation option or the CamelElasticsearchOperation header, or by the request of the Elasticsearch client in the body. Index and Update take the document as JSON text, bytes, a stream or a file of it, or a Map or a POJO (written as JSON); text that is not JSON, a List or no body fail. Update expects the Update API form, {"doc": {…​}}, unless enableDocumentOnlyMode is set. GetById and Delete take the id as text, Bulk and MultiGet a List of documents or ids, Search the search request as JSON text or a Map, with its query, size, sort, aggregations and the rest (an object with a single member other than query is the query alone), and DeleteIndex the name of the index as text, used when neither the CamelElasticsearchIndexName header nor indexName is set. Each also takes its request of the Elasticsearch client, or the builder of it, which is sent as it is; MultiSearch takes only those. Exists and Ping do not use the body.
-
--   With `operation=Index`: `text`, `bytes`, `stream`, `file`, `map` or `pojo`
-    
--   With `operation=Update`: `text`, `bytes`, `stream`, `file`, `map` or `pojo`
-    
--   With `operation=Bulk`: `list` or `pojo`
-    
--   With `operation=GetById`: `text` or `pojo`
-    
--   With `operation=MultiGet`: `list` or `pojo`
-    
--   With `operation=MultiSearch`: `pojo`
-    
--   With `operation=Delete`: `text` or `pojo`
-    
--   With `operation=DeleteIndex`: `text` or `pojo`
-    
--   With `operation=Search`: `text`, `map` or `pojo`
-    
--   With `operation=Exists`: `any`
-    
--   With `operation=Ping`: `any`
-    
-
-
-
-
-
- |
-| **Producer output** | `text`, `value`, `pojo`, `list` or `iterator` | 
-
-The id of the document as text for Index and Update. GetById gives the GetResponse of the Elasticsearch client (found() is false for no document), Search the HitsMetadata of the hits, or with useScroll an ElasticsearchScrollRequestIterator of the hits to close after use; the source of a hit is a Jackson ObjectNode unless documentClass is set. MultiGet, MultiSearch and Bulk give a List of the response item of each document or search, Delete the Result enum (Deleted or NotFound), and DeleteIndex, Exists and Ping a Boolean.
-
--   With `operation=Index`: `text` (`java.lang.String`)
-    
--   With `operation=Update`: `text` (`java.lang.String`)
-    
--   With `operation=Bulk`: `list`
-    
--   With `operation=GetById`: `pojo` (`co.elastic.clients.elasticsearch.core.GetResponse`)
-    
--   With `operation=MultiGet`: `list`
-    
--   With `operation=MultiSearch`: `list`
-    
--   With `operation=Delete`: `value` (`co.elastic.clients.elasticsearch._types.Result`)
-    
--   With `operation=DeleteIndex`: `value` (`java.lang.Boolean`)
-    
--   With `operation=Search`: `pojo` or `iterator`
-    
--   With `operation=Exists`: `value` (`java.lang.Boolean`)
-    
--   With `operation=Ping`: `value` (`java.lang.Boolean`)
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Message Operations
 
 The following Elasticsearch operations are currently supported. Set the `operation` endpoint URI option or the `CamelElasticsearchOperation` header to one of the following. Some operations also require other parameters or the message body to be set.
@@ -666,3 +397,235 @@ The transformer sets the `Content-Type` header to `application/json` when it con
         - log:
             message: "JSON result: ${body}"
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Elasticsearch endpoint is configured using URI syntax:
+
+elasticsearch:clusterName
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **clusterName** (producer) | **Required** The name of the Elasticsearch cluster. The producer uses it only in its log messages: the hostAddresses option or the client option of the component sets the nodes to connect to. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **connectionTimeout** (producer) | The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a node. Not used when the client option of the component is set. | 30000 | int |
+| **disconnect** (producer) | Whether the producer creates the client for each exchange and closes it when the exchange is done, or with useScroll when the scroll iterator is closed, instead of keeping one client from its start to its stop. Not used when the client option of the component is set. | false | boolean |
+| **enableDocumentOnlyMode** (producer) | Whether the body of Update is only the partial document to merge into the document. If false, the body is the request body of the Update API, such as \\{"doc": \\{…​}} or a script. Only JSON text, bytes, a stream, a file or a Map is read this way. The CamelElasticsearchEnableDocumentOnlyMode header replaces this option. | false | boolean |
+| **from** (producer) | The offset of the first hit that Search returns when the body is JSON text or a Map. It replaces the from of the body, and the CamelElasticsearchFrom header replaces this option. |  | Integer |
+| **hostAddresses** (producer) | The comma-separated list of the nodes to connect to, each as host:port, for example es1:9200,es2:9200. The port is 9200 if not set, and the scheme is https when enableSSL is set. Required unless the client option of the component is set. |  | String |
+| **indexName** (producer) | The name of the index that the operation acts on. Bulk uses it as the default index of its operations, and DeleteIndex deletes this index instead of the one named by the body. The CamelElasticsearchIndexName header replaces this option, and a request of the Elasticsearch Java API Client in the body keeps its own index. |  | String |
+| **maxRetryTimeout** (producer) | **Deprecated** Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current client. Deprecation note: This option has no effect and is ignored by the current client. | 30000 | int |
+| **operation** (producer) | 
+The operation that the producer performs. The CamelElasticsearchOperation header replaces this option. A request of the Elasticsearch Java API Client in the body, such as an IndexRequest or a SearchRequest, sets the operation by its type and replaces both.
+
+Enum values:
+
+-   Index
+    
+-   Update
+    
+-   Bulk
+    
+-   GetById
+    
+-   MultiGet
+    
+-   MultiSearch
+    
+-   Delete
+    
+-   DeleteIndex
+    
+-   Search
+    
+-   Exists
+    
+-   Ping
+    
+
+
+
+
+
+ |  | ElasticsearchOperation |
+| **scrollKeepAliveMs** (producer) | The time in milliseconds that Elasticsearch keeps the search context of a scroll alive between two scroll requests, when useScroll is set. The CamelElasticsearchScrollKeepAliveMs header replaces this option. | 60000 | int |
+| **size** (producer) | The maximum number of hits that Search returns when the body is JSON text or a Map. It replaces the size of the body, and the CamelElasticsearchSize header replaces this option. |  | Integer |
+| **socketTimeout** (producer) | The socket timeout in milliseconds: the longest time that the client waits for data from a node before the request fails. Not used when the client option of the component is set. | 30000 | int |
+| **useScroll** (producer) | Whether Search reads all the hits with the scroll API. The body is then an ElasticsearchScrollRequestIterator of the hits, which sends the scroll requests while it is read and is to be closed after use. The CamelElasticsearchUseScroll header replaces this option. | false | boolean |
+| **waitForActiveShards** (producer) | The number of active shard copies that Index and Update wait for before they write. The default of 1 waits only for the primary shard. The CamelElasticsearchWaitForActiveShards header replaces this option. | 1 | int |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **allowDocumentClassFromHeader** (advanced) | Whether the CamelElasticsearchDocumentClass header, when set, is used instead of the documentClass option as the class to which the documents in the responses are deserialized. The header is ignored by default. Enable it only when the routes control the value of the header. | false | boolean |
+| **documentClass** (advanced) | The class to which the documents in the responses of GetById, MultiGet, Search and MultiSearch are deserialized. The default is the Jackson ObjectNode. The CamelElasticsearchDocumentClass header replaces this option when allowDocumentClassFromHeader is enabled. | ObjectNode | Class |
+| **enableSniffer** (advanced) | Whether to start the Sniffer of the Elasticsearch REST client, which reads the nodes of the cluster from its Nodes Info API at an interval and updates the nodes that the client uses. The nodes it finds get the scheme of the configured hosts: https when enableSSL is set. Not used when the client option of the component is set or autowired, as Spring Boot does. | false | boolean |
+| **sniffAfterFailureDelay** (advanced) | The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed request, when enableSniffer is set. | 60000 | int |
+| **snifferInterval** (advanced) | The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer is set. | 300000 | int |
+| **certificatePath** (security) | The CA certificate, in X.509 format, that the client trusts for HTTPS instead of the default trust store of the JVM. It is loaded from the classpath by default, or with the prefix classpath:, file: or http:. It needs enableSSL, and sslContextParameters takes precedence. |  | String |
+| **enableSSL** (security) | Whether to connect to the nodes of hostAddresses with HTTPS instead of HTTP. The default SSLContext of the JVM is used unless sslContextParameters or certificatePath is set. | false | boolean |
+| **sslContextParameters** (security) | To configure security using SSLContextParameters, which sets the protocols, cipher suites, named groups and signature schemes of the HTTPS connection. It takes precedence over certificatePath, and it needs enableSSL. |  | SSLContextParameters |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.elasticsearch.`
+
+All 18 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **connectionTimeout** (producer) | The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a node. Not used when the client option is set. | 30000 | int |
+| **enableDocumentOnlyMode** (producer) | Whether the body of Update is only the partial document to merge into the document. If false, the body is the request body of the Update API, such as \\{"doc": \\{…​}} or a script. Only JSON text, bytes, a stream, a file or a Map is read this way. The CamelElasticsearchEnableDocumentOnlyMode header replaces this option. | false | boolean |
+| **hostAddresses** (producer) | The comma-separated list of the nodes to connect to, each as host:port, for example es1:9200,es2:9200. The port is 9200 if not set, and the scheme is https when enableSSL is set. Required unless the client option is set. |  | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **maxRetryTimeout** (producer) | **Deprecated** Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current client. | 30000 | int |
+| **socketTimeout** (producer) | The socket timeout in milliseconds: the longest time that the client waits for data from a node before the request fails. Not used when the client option is set. | 30000 | int |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **client** (advanced) | **Autowired** To use an existing org.elasticsearch.client.RestClient, shared by all the endpoints of the component, instead of a client that each producer creates. The hostAddresses, timeout, authentication, SSL, sniffer and disconnect options are then not used, and the producers do not close the client. |  | RestClient |
+| **enableSniffer** (advanced) | Whether to start the Sniffer of the Elasticsearch REST client, which reads the nodes of the cluster from its Nodes Info API at an interval and updates the nodes that the client uses. The nodes it finds get the scheme of the configured hosts: https when enableSSL is set. Not used when the client option is set or autowired, as Spring Boot does. | false | boolean |
+| **sniffAfterFailureDelay** (advanced) | The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed request, when enableSniffer is set. | 60000 | int |
+| **snifferInterval** (advanced) | The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer is set. | 300000 | int |
+| **apiKey** (security) | API key to authenticate with, sent in the Authorization header instead of a user and password. Either the encoded key as Elasticsearch shows it when the key is created, or the id and the key separated by a colon (id:key). The key is only sent to the configured hosts and the nodes found by the sniffer. |  | String |
+| **certificatePath** (security) | The CA certificate, in X.509 format, that the client trusts for HTTPS instead of the default trust store of the JVM. It is loaded from the classpath by default, or with the prefix classpath:, file: or http:. It needs enableSSL, and sslContextParameters takes precedence. |  | String |
+| **enableSSL** (security) | Whether to connect to the nodes of hostAddresses with HTTPS instead of HTTP. The default SSLContext of the JVM is used unless sslContextParameters or certificatePath is set. | false | boolean |
+| **password** (security) | The password for HTTP basic authentication to the nodes, used only together with user. Not used when the client option is set. |  | String |
+| **sslContextParameters** (security) | To configure security using SSLContextParameters, which sets the protocols, cipher suites, named groups and signature schemes of the HTTPS connection. It takes precedence over certificatePath, and it needs enableSSL. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSLContextParameters of the CamelContext for an endpoint that has no sslContextParameters. | false | boolean |
+| **user** (security) | The user name for HTTP basic authentication to the nodes, used only together with password. It cannot be combined with apiKey. Not used when the client option is set. |  | String |
+
+## Message Headers
+
+The Elasticsearch component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelElasticsearchOperation** (producer) Constant: [`PARAM_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_OPERATION) | 
+The operation that the producer performs. It replaces the operation option. A request of the Elasticsearch Java API Client in the body sets the operation by its type and replaces both.
+
+Enum values:
+
+-   Index
+    
+-   Update
+    
+-   Bulk
+    
+-   GetById
+    
+-   MultiGet
+    
+-   MultiSearch
+    
+-   Delete
+    
+-   DeleteIndex
+    
+-   Search
+    
+-   Exists
+    
+-   Ping
+    
+
+
+
+
+
+ |  | ElasticsearchOperation |
+| **CamelElasticsearchIndexId** (producer) Constant: [`PARAM_INDEX_ID`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_INDEX_ID) | The id of the document for Index and Update. If it is not set for Index, Elasticsearch generates the id. |  | String |
+| **CamelElasticsearchIndexName** (producer) Constant: [`PARAM_INDEX_NAME`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_INDEX_NAME) | The name of the index that the operation acts on. It replaces the indexName option. |  | String |
+| **CamelElasticsearchDocumentClass** (producer) Constant: [`PARAM_DOCUMENT_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_DOCUMENT_CLASS) | The class to which the documents in the responses of GetById, Update, MultiGet, Search and MultiSearch are deserialized. It replaces the documentClass option. It is used only when the allowDocumentClassFromHeader option is enabled, otherwise it is ignored. | ObjectNode | Class |
+| **CamelElasticsearchWaitForActiveShards** (producer) Constant: [`PARAM_WAIT_FOR_ACTIVE_SHARDS`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_WAIT_FOR_ACTIVE_SHARDS) | The number of active shard copies that Index and Update wait for before they write. It replaces the waitForActiveShards option. |  | Integer |
+| **CamelElasticsearchScrollKeepAliveMs** (producer) Constant: [`PARAM_SCROLL_KEEP_ALIVE_MS`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_SCROLL_KEEP_ALIVE_MS) | The time in milliseconds that Elasticsearch keeps the search context of a scroll alive between two scroll requests. It replaces the scrollKeepAliveMs option. |  | Integer |
+| **CamelElasticsearchUseScroll** (producer) Constant: [`PARAM_SCROLL`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_SCROLL) | Whether Search reads all the hits with the scroll API. It replaces the useScroll option. |  | Boolean |
+| **CamelElasticsearchSize** (producer) Constant: [`PARAM_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_SIZE) | The maximum number of hits that Search returns when the body is JSON text or a Map. It replaces the size option. |  | Integer |
+| **CamelElasticsearchFrom** (producer) Constant: [`PARAM_FROM`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_FROM) | The offset of the first hit that Search returns when the body is JSON text or a Map. It replaces the from option. |  | Integer |
+| **CamelElasticsearchEnableDocumentOnlyMode** (producer) Constant: [`PARAM_DOCUMENT_MODE`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch/latest/org/apache/camel/component/es/ElasticsearchConstants.html#PARAM_DOCUMENT_MODE) | Whether the body of Update is only the partial document to merge into the document. It replaces the enableDocumentOnlyMode option. | false | Boolean |
+
+## Message Body
+
+The message body at each side of the Elasticsearch component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `text`, `bytes`, `stream`, `file`, `map`, `list` or `pojo` | 
+By the operation, set by the operation option or the CamelElasticsearchOperation header, or by the request of the Elasticsearch client in the body. Index and Update take the document as JSON text, bytes, a stream or a file of it, or a Map or a POJO (written as JSON); text that is not JSON, a List or no body fail. Update expects the Update API form, {"doc": {…​}}, unless enableDocumentOnlyMode is set. GetById and Delete take the id as text, Bulk and MultiGet a List of documents or ids, Search the search request as JSON text or a Map, with its query, size, sort, aggregations and the rest (an object with a single member other than query is the query alone), and DeleteIndex the name of the index as text, used when neither the CamelElasticsearchIndexName header nor indexName is set. Each also takes its request of the Elasticsearch client, or the builder of it, which is sent as it is; MultiSearch takes only those. Exists and Ping do not use the body.
+
+-   With `operation=Index`: `text`, `bytes`, `stream`, `file`, `map` or `pojo`
+    
+-   With `operation=Update`: `text`, `bytes`, `stream`, `file`, `map` or `pojo`
+    
+-   With `operation=Bulk`: `list` or `pojo`
+    
+-   With `operation=GetById`: `text` or `pojo`
+    
+-   With `operation=MultiGet`: `list` or `pojo`
+    
+-   With `operation=MultiSearch`: `pojo`
+    
+-   With `operation=Delete`: `text` or `pojo`
+    
+-   With `operation=DeleteIndex`: `text` or `pojo`
+    
+-   With `operation=Search`: `text`, `map` or `pojo`
+    
+-   With `operation=Exists`: `any`
+    
+-   With `operation=Ping`: `any`
+    
+
+
+
+
+
+ |
+| **Producer output** | `text`, `value`, `pojo`, `list` or `iterator` | 
+
+The id of the document as text for Index and Update. GetById gives the GetResponse of the Elasticsearch client (found() is false for no document), Search the HitsMetadata of the hits, or with useScroll an ElasticsearchScrollRequestIterator of the hits to close after use; the source of a hit is a Jackson ObjectNode unless documentClass is set. MultiGet, MultiSearch and Bulk give a List of the response item of each document or search, Delete the Result enum (Deleted or NotFound), and DeleteIndex, Exists and Ping a Boolean.
+
+-   With `operation=Index`: `text` (`java.lang.String`)
+    
+-   With `operation=Update`: `text` (`java.lang.String`)
+    
+-   With `operation=Bulk`: `list`
+    
+-   With `operation=GetById`: `pojo` (`co.elastic.clients.elasticsearch.core.GetResponse`)
+    
+-   With `operation=MultiGet`: `list`
+    
+-   With `operation=MultiSearch`: `list`
+    
+-   With `operation=Delete`: `value` (`co.elastic.clients.elasticsearch._types.Result`)
+    
+-   With `operation=DeleteIndex`: `value` (`java.lang.Boolean`)
+    
+-   With `operation=Search`: `pojo` or `iterator`
+    
+-   With `operation=Exists`: `value` (`java.lang.Boolean`)
+    
+-   With `operation=Ping`: `value` (`java.lang.Boolean`)
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

@@ -27,81 +27,33 @@ The Google Calendar Component uses the following URI format:
 
 google-calendar-stream://index?\[options\]
 
+## Usage
+
+The consumer polls a calendar and sends each event as a message, with its id in the `CamelGoogleCalendarEventId` header. With `syncFlow=false`, each poll reads all result pages, deduplicated by an in-memory cursor. `maxResults` controls the API page size rather than the total number of events delivered by a poll.
+
+With `considerLastUpdate`, each poll starts from the last update of the events it has already seen: when set to `true`, the `updatedMin` filter is applied and results are ordered by update time, so only events modified since the previous poll (including deletions) are returned. With the default `considerLastUpdate=false`, the consumer scans all events matching the other filters on every poll and relies on the in-memory cursor to filter out already-delivered events.
+
+```yaml
+- route:
+    from:
+      uri: google-calendar-stream:events
+      parameters:
+        calendarId: primary
+        considerLastUpdate: true
+        clientId: "{{google.clientId}}"
+        clientSecret: "{{google.clientSecret}}"
+        refreshToken: "{{google.refreshToken}}"
+        applicationName: camel-example
+      steps:
+        - log:
+            message: "Event ${header.CamelGoogleCalendarEventId}: ${body.summary}"
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Google Calendar Stream component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **applicationName** (consumer) | The name of the application, sent in the User-Agent header of the requests, for example camel-google-calendar/1.0. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **calendarId** (consumer) | The id of the calendar to read the events from. The keyword primary selects the primary calendar of the user. | primary | String |
-| **clientId** (consumer) | The client ID of the OAuth 2.0 application. |  | String |
-| **configuration** (consumer) | Shared configuration, whose options are the defaults of every endpoint of this component. |  | GoogleCalendarStreamConfiguration |
-| **considerLastUpdate** (consumer) | Whether each poll applies the updatedMin filter to only return events modified since the newest last-modification time of the events delivered so far, and also returns events deleted since then. With the default considerLastUpdate=false, every poll scans all events matching the other filters and relies on the in-memory cursor to deduplicate already-delivered events. Cannot be used with syncFlow. | false | boolean |
-| **consumeFromNow** (consumer) | Whether to only read the events that end after the current time: each poll sets the timeMin filter to the time of the poll. With syncFlow it is set only on the full sync. | true | boolean |
-| **delegate** (consumer) | The email address of the user to impersonate with the domain-wide delegation of the service account. |  | String |
-| **maxResults** (consumer) | Maximum number of events returned per Google Calendar API page. With syncFlow=false, all pages are read per poll; otherwise each poll reads one page. | 10 | int |
-| **query** (consumer) | Free text search terms: only the events that match them are read (the q parameter of events.list). Cannot be used with syncFlow. |  | String |
-| **scopes** (consumer) | The OAuth 2.0 scopes, which set the permissions of the application on the user account, separated by comma. See [https://developers.google.com/identity/protocols/googlescopes](https://developers.google.com/identity/protocols/googlescopes). | [https://www.googleapis.com/auth/calendar](https://www.googleapis.com/auth/calendar) | String |
-| **syncFlow** (consumer) | Whether to use the incremental synchronization of the Calendar API with sync tokens: the first poll starts a full sync, and later polls read only the events changed since the previous sync, one page per poll. Cannot be used with query or considerLastUpdate. See [https://developers.google.com/calendar/v3/sync](https://developers.google.com/calendar/v3/sync). | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **clientFactory** (advanced) | The factory that creates the Google Calendar client of each endpoint. The default is BatchGoogleCalendarClientFactory. |  | GoogleCalendarClientFactory |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **accessToken** (security) | The OAuth 2.0 access token. It typically expires after an hour, so set refreshToken for long-term use. |  | String |
-| **clientSecret** (security) | The client secret of the OAuth 2.0 application. |  | String |
-| **emailAddress** (security) | The email address of the Google service account. |  | String |
-| **p12FileName** (security) | The path of the P12 file with the private key of the Google service account. |  | String |
-| **refreshToken** (security) | The OAuth 2.0 refresh token, with which the component obtains a new access token whenever the current one expires. A long-lived application needs it. |  | String |
-| **serviceAccountKey** (security) | The service account key in JSON format, to authenticate the application as a service account. Accepts base64 with the prefix base64:. |  | String |
-| **user** (security) | The email address of the user to impersonate in the service account flow. |  | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -223,6 +175,39 @@ Enum values:
 | **serviceAccountKey** (security) | The service account key in JSON format, to authenticate the application as a service account. Accepts base64 with the prefix base64:. |  | String |
 | **user** (security) | The email address of the user to impersonate in the service account flow. |  | String |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.google-calendar-stream.`
+
+All 23 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **applicationName** (consumer) | The name of the application, sent in the User-Agent header of the requests, for example camel-google-calendar/1.0. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **calendarId** (consumer) | The id of the calendar to read the events from. The keyword primary selects the primary calendar of the user. | primary | String |
+| **clientId** (consumer) | The client ID of the OAuth 2.0 application. |  | String |
+| **configuration** (consumer) | Shared configuration, whose options are the defaults of every endpoint of this component. |  | GoogleCalendarStreamConfiguration |
+| **considerLastUpdate** (consumer) | Whether each poll applies the updatedMin filter to only return events modified since the newest last-modification time of the events delivered so far, and also returns events deleted since then. With the default considerLastUpdate=false, every poll scans all events matching the other filters and relies on the in-memory cursor to deduplicate already-delivered events. Cannot be used with syncFlow. | false | boolean |
+| **consumeFromNow** (consumer) | Whether to only read the events that end after the current time: each poll sets the timeMin filter to the time of the poll. With syncFlow it is set only on the full sync. | true | boolean |
+| **delegate** (consumer) | The email address of the user to impersonate with the domain-wide delegation of the service account. |  | String |
+| **maxResults** (consumer) | Maximum number of events returned per Google Calendar API page. With syncFlow=false, all pages are read per poll; otherwise each poll reads one page. | 10 | int |
+| **query** (consumer) | Free text search terms: only the events that match them are read (the q parameter of events.list). Cannot be used with syncFlow. |  | String |
+| **scopes** (consumer) | The OAuth 2.0 scopes, which set the permissions of the application on the user account, separated by comma. See [https://developers.google.com/identity/protocols/googlescopes](https://developers.google.com/identity/protocols/googlescopes). | [https://www.googleapis.com/auth/calendar](https://www.googleapis.com/auth/calendar) | String |
+| **syncFlow** (consumer) | Whether to use the incremental synchronization of the Calendar API with sync tokens: the first poll starts a full sync, and later polls read only the events changed since the previous sync, one page per poll. Cannot be used with query or considerLastUpdate. See [https://developers.google.com/calendar/v3/sync](https://developers.google.com/calendar/v3/sync). | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **clientFactory** (advanced) | The factory that creates the Google Calendar client of each endpoint. The default is BatchGoogleCalendarClientFactory. |  | GoogleCalendarClientFactory |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **accessToken** (security) | The OAuth 2.0 access token. It typically expires after an hour, so set refreshToken for long-term use. |  | String |
+| **clientSecret** (security) | The client secret of the OAuth 2.0 application. |  | String |
+| **emailAddress** (security) | The email address of the Google service account. |  | String |
+| **p12FileName** (security) | The path of the P12 file with the private key of the Google service account. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token, with which the component obtains a new access token whenever the current one expires. A long-lived application needs it. |  | String |
+| **serviceAccountKey** (security) | The service account key in JSON format, to authenticate the application as a service account. Accepts base64 with the prefix base64:. |  | String |
+| **user** (security) | The email address of the user to impersonate in the service account flow. |  | String |
+
 ## Message Headers
 
 The Google Calendar Stream component supports the following message header(s), which is/are listed below:
@@ -243,25 +228,3 @@ The message body at each side of the Google Calendar Stream component: _Consumer
 | **Consumer** | `pojo` (`com.google.api.services.calendar.model.Event`) | One message per event of the calendar that is new or changed since the last poll, with its id in the CamelGoogleCalendarEventId header. The Event is a GenericJson, which is also a Map of the JSON fields. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Usage
-
-The consumer polls a calendar and sends each event as a message, with its id in the `CamelGoogleCalendarEventId` header. With `syncFlow=false`, each poll reads all result pages, deduplicated by an in-memory cursor. `maxResults` controls the API page size rather than the total number of events delivered by a poll.
-
-With `considerLastUpdate`, each poll starts from the last update of the events it has already seen: when set to `true`, the `updatedMin` filter is applied and results are ordered by update time, so only events modified since the previous poll (including deletions) are returned. With the default `considerLastUpdate=false`, the consumer scans all events matching the other filters on every poll and relies on the in-memory cursor to filter out already-delivered events.
-
-```yaml
-- route:
-    from:
-      uri: google-calendar-stream:events
-      parameters:
-        calendarId: primary
-        considerLastUpdate: true
-        clientId: "{{google.clientId}}"
-        clientSecret: "{{google.clientSecret}}"
-        refreshToken: "{{google.refreshToken}}"
-        applicationName: camel-example
-      steps:
-        - log:
-            message: "Event ${header.CamelGoogleCalendarEventId}: ${body.summary}"
-```

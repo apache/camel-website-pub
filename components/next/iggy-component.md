@@ -39,135 +39,106 @@ The Iggy client library requires Netty 4.2.x or later. If your application uses 
 
 iggy:topic\[?options\]
 
+## Message body
+
+The producer sends a `byte[]`, an `InputStream`, a `ByteBuffer` or a file body as its bytes, unchanged. Any other body is converted to text and sent as UTF-8, so marshal a `Map` or a POJO first, or it is sent as its `toString()`. A `List` of `String` or of Iggy `Message` is sent as one message per element, and an Iggy `Message` as it is. An empty `List` sends nothing. No body, or a `List` with a `null` element, fails the exchange.
+
+The consumer sets the payload of the Iggy message as a `byte[]` body. Convert it to a `String` (for example with `convertBodyTo(String.class)`) or unmarshal it.
+
+## Examples
+
+### Consuming messages from Iggy
+
+Here is a minimal route to read messages from an Iggy topic:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("iggy:my_topic?streamName=my_stream&consumerGroupName=my_consumer_group&host=localhost&port=8090")
+    .log("Message received from Iggy : ${body}")
+    .log("    with id ${headers[CamelIggyMessageId]}")
+    .log("    and offset ${headers[CamelIggyMessageOffset]}");
+```
+
+```xml
+<route>
+  <from uri="iggy:my_topic?streamName=my_stream&amp;consumerGroupName=my_consumer_group&amp;host=localhost&amp;port=8090"/>
+  <log message="Message received from Iggy : ${body}"/>
+  <log message="    with id ${headers[CamelIggyMessageId]}"/>
+  <log message="    and offset ${headers[CamelIggyMessageOffset]}"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: iggy:my_topic
+      parameters:
+        streamName: my_stream
+        consumerGroupName: my_consumer_group
+        host: localhost
+        port: 8090
+      steps:
+        - log:
+            message: "Message received from Iggy : ${body}"
+        - log:
+            message: "    with id ${headers[CamelIggyMessageId]}"
+        - log:
+            message: "    and offset ${headers[CamelIggyMessageOffset]}"
+```
+
+### Producing messages to Iggy
+
+Here is a minimal route to produce messages to an Iggy topic:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .setBody(constant("Message from Camel"))
+    .to("iggy:my_topic?streamName=my_stream&host=localhost&port=8090");
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <setBody>
+    <constant>Message from Camel</constant>
+  </setBody>
+  <to uri="iggy:my_topic?streamName=my_stream&amp;host=localhost&amp;port=8090"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setBody:
+            constant: "Message from Camel"
+        - to:
+            uri: iggy:my_topic
+            parameters:
+              streamName: my_stream
+              host: localhost
+              port: 8090
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Iggy component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **autoCreateStream** (common) | Whether to create the stream if it does not exist. The producer and the consumer check it when they start, and the producer again for each message that has an override header. | true | boolean |
-| **autoCreateTopic** (common) | Whether to create the topic if it does not exist, with the partitionsCount, compressionAlgorithm, messageExpiry, maxTopicSize and iggyHeaderOptions options. The producer and the consumer check it when they start, and the producer again for each message that has an override header. | true | boolean |
-| **clientTransport** (common) | 
-The transport that the client uses to connect to the Iggy server.
-
-Enum values:
-
--   TCP
-    
--   HTTP
-    
-
-
-
-
-
- | TCP | String |
-| **compressionAlgorithm** (common) | 
-
-The compression algorithm of a topic that autoCreateTopic creates.
-
-Enum values:
-
--   None
-    
--   Gzip
-    
-
-
-
-
-
- | None | CompressionAlgorithm |
-| **configuration** (common) | Allows to pre-configure the Iggy component with common options that the endpoints will reuse. |  | IggyConfiguration |
-| **host** (common) | The hostname or IP address of the Iggy server. | localhost | String |
-| **iggyHeaderOptions** (common) | Additional options of a topic that autoCreateTopic creates, as key-value pairs that are sent to the server as strings, for example durability. |  | Map |
-| **maxTopicSize** (common) | The maximum size in bytes of a topic that autoCreateTopic creates. With 0 no maximum size is set on the topic. | 0 | Long |
-| **messageExpiry** (common) | The time in seconds after which the server deletes the messages of a topic that autoCreateTopic creates. With 0 no expiry is set on the topic. | 0 | Long |
-| **partitionsCount** (common) | The number of partitions of a topic that autoCreateTopic creates. | 1 | Long |
-| **port** (common) | The port of the Iggy server. The default 8090 is the default port of the TCP transport of the server, so set the HTTP port of the server when clientTransport is HTTP. | 8090 | int |
-| **streamId** (common) | The ID of a stream that autoCreateStream looks up for the stream of the endpoint: if no stream has this ID, a stream named streamName is created. The stream of a CamelIggyStreamOverride header is looked up and created by its name. The producer and the consumer always address the stream by its name. |  | Long |
-| **streamName** (common) | The name of the stream that holds the topic. Required. The CamelIggyStreamOverride header replaces it for the producer. |  | String |
-| **autoCommit** (consumer) | Whether the server stores the offset of the consumer group when it returns the polled messages, before the route processes them. If false, the consumer polls from startingOffset and keeps the offset in memory only, so it starts again from startingOffset after a restart. | true | boolean |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **consumerGroupName** (consumer) | The name of the consumer group that the consumer joins, and creates if it does not exist. Required for the consumer. |  | String |
-| **consumersCount** (consumer) | **Deprecated** The number of threads of the thread pool of the consumer. The consumer runs one polling task, so one thread polls the topic. Deprecation note: The consumer polls the topic with one task, so a value above 1 only adds idle threads. | 1 | int |
-| **partitionId** (consumer) | The ID of the partition that the consumer polls. If not set, the server chooses the partition for the member of the consumer group. |  | Long |
-| **pollBatchSize** (consumer) | The maximum number of messages that the consumer polls in one request. | 10 | Long |
-| **pollingStrategy** (consumer) | 
-
-Where the consumer polls from when autoCommit is true: next polls the messages after the offset stored for the consumer group, first the first messages of the partition, and last the last messages of the partition.
-
-Enum values:
-
--   next
-    
--   first
-    
--   last
-    
-
-
-
-
-
- | next | String |
-| **shutdownTimeout** (consumer) | The time in milliseconds that the consumer waits for its polling thread to finish when it stops, before it interrupts the thread. | 30000 | int |
-| **startingOffset** (consumer) | The offset of the first message that the consumer polls when autoCommit is false. 0 is the first message of the partition. | 0 | Long |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **partitioning** (producer) | How the producer chooses the partition of the messages it sends, as an org.apache.iggy.message.Partitioning or as text: balanced() (the text balanced) spreads them over the partitions, partitionId(Long) (for example the text partitionId:2) sends to one partition and messagesKey(String) (for example the text messagesKey:order-1) to the partition of a key. | balanced | Partitioning |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **password** (security) | The password that the client logs in with to the Iggy server. Required, together with the username option: the client fails to connect without them. |  | String |
-| **sslContextParameters** (security) | Not supported: the Iggy Java client has no option for the TLS settings of an SSLContextParameters (trust store, key store, protocols and cipher suites), so the endpoint fails to start when this option is set. Use tlsEnabled and tlsCertificatePath instead. |  | SSLContextParameters |
-| **tlsCertificatePath** (security) | The path to a certificate file in PEM format that the client trusts for the TLS connection to the Iggy server. If not set, the client uses the default trust store of the JVM. |  | String |
-| **tlsEnabled** (security) | Whether the client connects to the Iggy server over TLS. | false | boolean |
-| **useGlobalSslContextParameters** (security) | Not supported: when true and a global SSLContextParameters is configured, the endpoints fail to start, as the Iggy Java client has no option for these TLS settings. Use tlsEnabled and tlsCertificatePath instead. | false | boolean |
-| **username** (security) | The username that the client logs in with to the Iggy server. Required, together with the password option: the client fails to connect without them. |  | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -282,6 +253,93 @@ Enum values:
 | **tlsEnabled** (security) | Whether the client connects to the Iggy server over TLS. | false | boolean |
 | **username** (security) | The username that the client logs in with to the Iggy server. Required, together with the password option: the client fails to connect without them. |  | String |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.iggy.`
+
+All 31 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **autoCreateStream** (common) | Whether to create the stream if it does not exist. The producer and the consumer check it when they start, and the producer again for each message that has an override header. | true | boolean |
+| **autoCreateTopic** (common) | Whether to create the topic if it does not exist, with the partitionsCount, compressionAlgorithm, messageExpiry, maxTopicSize and iggyHeaderOptions options. The producer and the consumer check it when they start, and the producer again for each message that has an override header. | true | boolean |
+| **clientTransport** (common) | 
+The transport that the client uses to connect to the Iggy server.
+
+Enum values:
+
+-   TCP
+    
+-   HTTP
+    
+
+
+
+
+
+ | TCP | String |
+| **compressionAlgorithm** (common) | 
+
+The compression algorithm of a topic that autoCreateTopic creates.
+
+Enum values:
+
+-   None
+    
+-   Gzip
+    
+
+
+
+
+
+ | None | CompressionAlgorithm |
+| **configuration** (common) | Allows to pre-configure the Iggy component with common options that the endpoints will reuse. |  | IggyConfiguration |
+| **host** (common) | The hostname or IP address of the Iggy server. | localhost | String |
+| **iggyHeaderOptions** (common) | Additional options of a topic that autoCreateTopic creates, as key-value pairs that are sent to the server as strings, for example durability. |  | Map |
+| **maxTopicSize** (common) | The maximum size in bytes of a topic that autoCreateTopic creates. With 0 no maximum size is set on the topic. | 0 | Long |
+| **messageExpiry** (common) | The time in seconds after which the server deletes the messages of a topic that autoCreateTopic creates. With 0 no expiry is set on the topic. | 0 | Long |
+| **partitionsCount** (common) | The number of partitions of a topic that autoCreateTopic creates. | 1 | Long |
+| **port** (common) | The port of the Iggy server. The default 8090 is the default port of the TCP transport of the server, so set the HTTP port of the server when clientTransport is HTTP. | 8090 | int |
+| **streamId** (common) | The ID of a stream that autoCreateStream looks up for the stream of the endpoint: if no stream has this ID, a stream named streamName is created. The stream of a CamelIggyStreamOverride header is looked up and created by its name. The producer and the consumer always address the stream by its name. |  | Long |
+| **streamName** (common) | The name of the stream that holds the topic. Required. The CamelIggyStreamOverride header replaces it for the producer. |  | String |
+| **autoCommit** (consumer) | Whether the server stores the offset of the consumer group when it returns the polled messages, before the route processes them. If false, the consumer polls from startingOffset and keeps the offset in memory only, so it starts again from startingOffset after a restart. | true | boolean |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **consumerGroupName** (consumer) | The name of the consumer group that the consumer joins, and creates if it does not exist. Required for the consumer. |  | String |
+| **consumersCount** (consumer) | **Deprecated** The number of threads of the thread pool of the consumer. The consumer runs one polling task, so one thread polls the topic. Deprecation note: The consumer polls the topic with one task, so a value above 1 only adds idle threads. | 1 | int |
+| **partitionId** (consumer) | The ID of the partition that the consumer polls. If not set, the server chooses the partition for the member of the consumer group. |  | Long |
+| **pollBatchSize** (consumer) | The maximum number of messages that the consumer polls in one request. | 10 | Long |
+| **pollingStrategy** (consumer) | 
+
+Where the consumer polls from when autoCommit is true: next polls the messages after the offset stored for the consumer group, first the first messages of the partition, and last the last messages of the partition.
+
+Enum values:
+
+-   next
+    
+-   first
+    
+-   last
+    
+
+
+
+
+
+ | next | String |
+| **shutdownTimeout** (consumer) | The time in milliseconds that the consumer waits for its polling thread to finish when it stops, before it interrupts the thread. | 30000 | int |
+| **startingOffset** (consumer) | The offset of the first message that the consumer polls when autoCommit is false. 0 is the first message of the partition. | 0 | Long |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **partitioning** (producer) | How the producer chooses the partition of the messages it sends, as an org.apache.iggy.message.Partitioning or as text: balanced() (the text balanced) spreads them over the partitions, partitionId(Long) (for example the text partitionId:2) sends to one partition and messagesKey(String) (for example the text messagesKey:order-1) to the partition of a key. | balanced | Partitioning |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **password** (security) | The password that the client logs in with to the Iggy server. Required, together with the username option: the client fails to connect without them. |  | String |
+| **sslContextParameters** (security) | Not supported: the Iggy Java client has no option for the TLS settings of an SSLContextParameters (trust store, key store, protocols and cipher suites), so the endpoint fails to start when this option is set. Use tlsEnabled and tlsCertificatePath instead. |  | SSLContextParameters |
+| **tlsCertificatePath** (security) | The path to a certificate file in PEM format that the client trusts for the TLS connection to the Iggy server. If not set, the client uses the default trust store of the JVM. |  | String |
+| **tlsEnabled** (security) | Whether the client connects to the Iggy server over TLS. | false | boolean |
+| **useGlobalSslContextParameters** (security) | Not supported: when true and a global SSLContextParameters is configured, the endpoints fail to start, as the Iggy Java client has no option for these TLS settings. Use tlsEnabled and tlsCertificatePath instead. | false | boolean |
+| **username** (security) | The username that the client logs in with to the Iggy server. Required, together with the password option: the client fails to connect without them. |  | String |
+
 ## Message Headers
 
 The Iggy component supports the following message header(s), which is/are listed below:
@@ -312,98 +370,3 @@ The message body at each side of the Iggy component: _Consumer_ is the body of t
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Message body
-
-The producer sends a `byte[]`, an `InputStream`, a `ByteBuffer` or a file body as its bytes, unchanged. Any other body is converted to text and sent as UTF-8, so marshal a `Map` or a POJO first, or it is sent as its `toString()`. A `List` of `String` or of Iggy `Message` is sent as one message per element, and an Iggy `Message` as it is. An empty `List` sends nothing. No body, or a `List` with a `null` element, fails the exchange.
-
-The consumer sets the payload of the Iggy message as a `byte[]` body. Convert it to a `String` (for example with `convertBodyTo(String.class)`) or unmarshal it.
-
-## Examples
-
-### Consuming messages from Iggy
-
-Here is a minimal route to read messages from an Iggy topic:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("iggy:my_topic?streamName=my_stream&consumerGroupName=my_consumer_group&host=localhost&port=8090")
-    .log("Message received from Iggy : ${body}")
-    .log("    with id ${headers[CamelIggyMessageId]}")
-    .log("    and offset ${headers[CamelIggyMessageOffset]}");
-```
-
-```xml
-<route>
-  <from uri="iggy:my_topic?streamName=my_stream&amp;consumerGroupName=my_consumer_group&amp;host=localhost&amp;port=8090"/>
-  <log message="Message received from Iggy : ${body}"/>
-  <log message="    with id ${headers[CamelIggyMessageId]}"/>
-  <log message="    and offset ${headers[CamelIggyMessageOffset]}"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: iggy:my_topic
-      parameters:
-        streamName: my_stream
-        consumerGroupName: my_consumer_group
-        host: localhost
-        port: 8090
-      steps:
-        - log:
-            message: "Message received from Iggy : ${body}"
-        - log:
-            message: "    with id ${headers[CamelIggyMessageId]}"
-        - log:
-            message: "    and offset ${headers[CamelIggyMessageOffset]}"
-```
-
-### Producing messages to Iggy
-
-Here is a minimal route to produce messages to an Iggy topic:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:start")
-    .setBody(constant("Message from Camel"))
-    .to("iggy:my_topic?streamName=my_stream&host=localhost&port=8090");
-```
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>Message from Camel</constant>
-  </setBody>
-  <to uri="iggy:my_topic?streamName=my_stream&amp;host=localhost&amp;port=8090"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            constant: "Message from Camel"
-        - to:
-            uri: iggy:my_topic
-            parameters:
-              streamName: my_stream
-              host: localhost
-              port: 8090
-```

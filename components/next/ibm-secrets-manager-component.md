@@ -17,201 +17,6 @@ The ibm-secrets-manager component that integrates [IBM Cloud Secrets Manager](ht
 </dependency>
 ```
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The IBM Secrets Manager component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-
-## Endpoint Options
-
-The IBM Secrets Manager endpoint is configured using URI syntax:
-
-ibm-secrets-manager:label
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **label** (producer) | **Required** A free-form name of the endpoint, which only identifies it in the endpoint URI. The producer does not use it: it is neither the name nor a label of a secret. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **operation** (producer) | 
-The operation to perform, createArbitrarySecret by default. createArbitrarySecret and createKVSecret create a secret with the name of the CamelIbmSecretsManagerSecretName header; getSecret, updateSecret (which creates a new version of an arbitrary or kv secret), deleteSecret and listSecretVersions act on the secret of the CamelIbmSecretsManagerSecretId header; listSecrets lists the secrets of the instance. The CamelIbmSecretsManagerProducerOperation header overrides it.
-
-Enum values:
-
--   createArbitrarySecret
-    
--   createKVSecret
-    
--   getSecret
-    
--   deleteSecret
-    
--   listSecrets
-    
--   updateSecret
-    
--   listSecretVersions
-    
-
-
-
-
-
- |  | IBMSecretsManagerOperation |
-| **serviceUrl** (producer) | The URL of the IBM Cloud Secrets Manager instance, such as [https://{instance-id}.{region}.secrets-manager.appdomain.cloud](https://{instance-id}.{region}.secrets-manager.appdomain.cloud). Creating the endpoint fails without it. |  | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **token** (security) | The IBM Cloud API key to authenticate with. The IamAuthenticator of the IBM Cloud SDK exchanges it for an IAM access token. Creating the endpoint fails without it. |  | String |
-
-## Message Headers
-
-The IBM Secrets Manager component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelIbmSecretsManagerProducerOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#OPERATION) | 
-The operation to perform, which overrides the operation option for this message.
-
-Enum values:
-
--   createArbitrarySecret
-    
--   createKVSecret
-    
--   getSecret
-    
--   deleteSecret
-    
--   listSecrets
-    
--   updateSecret
-    
--   listSecretVersions
-    
-
-
-
-
-
- |  | IBMSecretsManagerOperation |
-| **CamelIbmSecretsManagerSecretName** (producer) Constant: [`SECRET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_NAME) | The name of the secret to create, required by createArbitrarySecret and createKVSecret. The secret is created in the default secret group. |  | String |
-| **CamelIbmSecretsManagerSecretVersion** (producer) Constant: [`SECRET_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_VERSION) | The ID of the version of the secret for getSecret, or the alias current or previous. When it is not set, getSecret returns the current version of the secret. |  | String |
-| **CamelIbmSecretsManagerSecretId** (producer) Constant: [`SECRET_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_ID) | The ID of the secret, required by getSecret, updateSecret, deleteSecret and listSecretVersions. |  | String |
-| **CamelIbmSecretsManagerSecretPayload** (producer) Constant: [`SECRET_PAYLOAD`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_PAYLOAD) | The new payload of an arbitrary secret for updateSecret. When it is not set, the message body is the payload. |  | String |
-| **CamelIbmSecretsManagerSecretData** (producer) Constant: [`SECRET_DATA`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_DATA) | The new keys and values of a kv secret for updateSecret, as a Map. When it is not set, the keys and values are taken from the message body. |  | Map |
-| **CamelIbmSecretsManagerOffset** (producer) Constant: [`OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#OFFSET) | The number of secrets to skip for listSecrets, to read a page after the first. To read the next page, add the limit to the offset; the total\_count of the response (getTotalCount() of the SecretMetadataPaginatedCollection) tells when there are no more secrets. |  | Long |
-| **CamelIbmSecretsManagerLimit** (producer) Constant: [`LIMIT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#LIMIT) | The number of secrets in the page listSecrets returns. When it is not set, the IBM Cloud Secrets Manager API returns 200 secrets. Use it with the offset header to read the next pages. |  | Long |
-
-## Message Body
-
-The message body at each side of the IBM Secrets Manager component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `text`, `bytes`, `stream`, `file`, `map`, `list` or `pojo` | 
-The payload of the secret for createArbitrarySecret, the default operation, as text: bytes, a stream, a file or XML are read as text, a Map, a List or a POJO is stored as JSON, and no body fails. createKVSecret needs the keys and values as a Map or as a JSON object, which can be text, bytes, a stream or a file. updateSecret takes the same bodies for an arbitrary and a kv secret, unless the CamelIbmSecretsManagerSecretPayload or CamelIbmSecretsManagerSecretData header is set, and fails for the other secret types. The other operations take the secret id from a header.
-
--   With `operation=createKVSecret`: `map`, `text`, `bytes`, `stream` or `file`
-    
--   With `operation=updateSecret`: `text`, `bytes`, `stream`, `file`, `map`, `list` or `pojo`
-    
--   With `operation=getSecret`: `any`
-    
--   With `operation=deleteSecret`: `any`
-    
--   With `operation=listSecrets`: `any`
-    
--   With `operation=listSecretVersions`: `any`
-    
-
-
-
-
-
- |
-| **Producer output** | `text` (`java.lang.String`) | 
-
-The id of the new secret for createArbitrarySecret and createKVSecret. getSecret gives the payload text of an arbitrary secret, the Map of a kv secret, and the Secret of the IBM SDK for the other secret types, such as service credentials, username and password, IAM credentials or certificates. updateSecret gives the SecretVersion of the IBM SDK, the list operations the collection of the IBM SDK, and deleteSecret leaves the body unchanged.
-
--   With `operation=getSecret`: `text`, `map` or `pojo`
-    
--   With `operation=deleteSecret`: `unchanged`
-    
--   With `operation=listSecrets`: `pojo` (`com.ibm.cloud.secrets_manager_sdk.secrets_manager.v2.model.SecretMetadataPaginatedCollection`)
-    
--   With `operation=updateSecret`: `pojo`
-    
--   With `operation=listSecretVersions`: `pojo` (`com.ibm.cloud.secrets_manager_sdk.secrets_manager.v2.model.SecretVersionMetadataCollection`)
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Functionalities
 
 The component supports operations at the producer level. Specifically, it provides the following functionalities:
@@ -871,3 +676,161 @@ where `camel.vault.ibm.refreshEnabled` will enable the automatic context reload 
 where `camel.vault.ibm.eventStreamBootstrapServers` is the comma-separated list of Bootstrap Servers for IBM Event Stream, `camel.vault.ibm.eventStreamTopic`, `camel.vault.ibm.eventStreamUsername`, `camel.vault.ibm.eventStreamPassword`, `camel.vault.ibm.eventStreamGroupId` and `camel.vault.ibm.eventStreamConsumerPollTimeout` are the IBM Event Stream parameters for connecting and consuming events related to Secrets.
 
 Note that `camel.vault.ibm.secrets` is not mandatory: if not specified the task responsible for checking updates events will take into accounts or the properties with an `ibm:` prefix.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The IBM Secrets Manager endpoint is configured using URI syntax:
+
+ibm-secrets-manager:label
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **label** (producer) | **Required** A free-form name of the endpoint, which only identifies it in the endpoint URI. The producer does not use it: it is neither the name nor a label of a secret. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **operation** (producer) | 
+The operation to perform, createArbitrarySecret by default. createArbitrarySecret and createKVSecret create a secret with the name of the CamelIbmSecretsManagerSecretName header; getSecret, updateSecret (which creates a new version of an arbitrary or kv secret), deleteSecret and listSecretVersions act on the secret of the CamelIbmSecretsManagerSecretId header; listSecrets lists the secrets of the instance. The CamelIbmSecretsManagerProducerOperation header overrides it.
+
+Enum values:
+
+-   createArbitrarySecret
+    
+-   createKVSecret
+    
+-   getSecret
+    
+-   deleteSecret
+    
+-   listSecrets
+    
+-   updateSecret
+    
+-   listSecretVersions
+    
+
+
+
+
+
+ |  | IBMSecretsManagerOperation |
+| **serviceUrl** (producer) | The URL of the IBM Cloud Secrets Manager instance, such as [https://{instance-id}.{region}.secrets-manager.appdomain.cloud](https://{instance-id}.{region}.secrets-manager.appdomain.cloud). Creating the endpoint fails without it. |  | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **token** (security) | The IBM Cloud API key to authenticate with. The IamAuthenticator of the IBM Cloud SDK exchanges it for an IAM access token. Creating the endpoint fails without it. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.ibm-secrets-manager.`
+
+All 2 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+
+## Message Headers
+
+The IBM Secrets Manager component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelIbmSecretsManagerProducerOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#OPERATION) | 
+The operation to perform, which overrides the operation option for this message.
+
+Enum values:
+
+-   createArbitrarySecret
+    
+-   createKVSecret
+    
+-   getSecret
+    
+-   deleteSecret
+    
+-   listSecrets
+    
+-   updateSecret
+    
+-   listSecretVersions
+    
+
+
+
+
+
+ |  | IBMSecretsManagerOperation |
+| **CamelIbmSecretsManagerSecretName** (producer) Constant: [`SECRET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_NAME) | The name of the secret to create, required by createArbitrarySecret and createKVSecret. The secret is created in the default secret group. |  | String |
+| **CamelIbmSecretsManagerSecretVersion** (producer) Constant: [`SECRET_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_VERSION) | The ID of the version of the secret for getSecret, or the alias current or previous. When it is not set, getSecret returns the current version of the secret. |  | String |
+| **CamelIbmSecretsManagerSecretId** (producer) Constant: [`SECRET_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_ID) | The ID of the secret, required by getSecret, updateSecret, deleteSecret and listSecretVersions. |  | String |
+| **CamelIbmSecretsManagerSecretPayload** (producer) Constant: [`SECRET_PAYLOAD`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_PAYLOAD) | The new payload of an arbitrary secret for updateSecret. When it is not set, the message body is the payload. |  | String |
+| **CamelIbmSecretsManagerSecretData** (producer) Constant: [`SECRET_DATA`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_DATA) | The new keys and values of a kv secret for updateSecret, as a Map. When it is not set, the keys and values are taken from the message body. |  | Map |
+| **CamelIbmSecretsManagerOffset** (producer) Constant: [`OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#OFFSET) | The number of secrets to skip for listSecrets, to read a page after the first. To read the next page, add the limit to the offset; the total\_count of the response (getTotalCount() of the SecretMetadataPaginatedCollection) tells when there are no more secrets. |  | Long |
+| **CamelIbmSecretsManagerLimit** (producer) Constant: [`LIMIT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#LIMIT) | The number of secrets in the page listSecrets returns. When it is not set, the IBM Cloud Secrets Manager API returns 200 secrets. Use it with the offset header to read the next pages. |  | Long |
+
+## Message Body
+
+The message body at each side of the IBM Secrets Manager component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `text`, `bytes`, `stream`, `file`, `map`, `list` or `pojo` | 
+The payload of the secret for createArbitrarySecret, the default operation, as text: bytes, a stream, a file or XML are read as text, a Map, a List or a POJO is stored as JSON, and no body fails. createKVSecret needs the keys and values as a Map or as a JSON object, which can be text, bytes, a stream or a file. updateSecret takes the same bodies for an arbitrary and a kv secret, unless the CamelIbmSecretsManagerSecretPayload or CamelIbmSecretsManagerSecretData header is set, and fails for the other secret types. The other operations take the secret id from a header.
+
+-   With `operation=createKVSecret`: `map`, `text`, `bytes`, `stream` or `file`
+    
+-   With `operation=updateSecret`: `text`, `bytes`, `stream`, `file`, `map`, `list` or `pojo`
+    
+-   With `operation=getSecret`: `any`
+    
+-   With `operation=deleteSecret`: `any`
+    
+-   With `operation=listSecrets`: `any`
+    
+-   With `operation=listSecretVersions`: `any`
+    
+
+
+
+
+
+ |
+| **Producer output** | `text` (`java.lang.String`) | 
+
+The id of the new secret for createArbitrarySecret and createKVSecret. getSecret gives the payload text of an arbitrary secret, the Map of a kv secret, and the Secret of the IBM SDK for the other secret types, such as service credentials, username and password, IAM credentials or certificates. updateSecret gives the SecretVersion of the IBM SDK, the list operations the collection of the IBM SDK, and deleteSecret leaves the body unchanged.
+
+-   With `operation=getSecret`: `text`, `map` or `pojo`
+    
+-   With `operation=deleteSecret`: `unchanged`
+    
+-   With `operation=listSecrets`: `pojo` (`com.ibm.cloud.secrets_manager_sdk.secrets_manager.v2.model.SecretMetadataPaginatedCollection`)
+    
+-   With `operation=updateSecret`: `pojo`
+    
+-   With `operation=listSecretVersions`: `pojo` (`com.ibm.cloud.secrets_manager_sdk.secrets_manager.v2.model.SecretVersionMetadataCollection`)
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

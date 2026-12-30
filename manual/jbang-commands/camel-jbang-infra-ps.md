@@ -2,10 +2,26 @@
 
 Displays running services
 
+Guide: [Camel CLI - Dev Services](../camel-jbang-dev-services.md)
+
 ## Usage
 
 ```bash
-camel infra ps [options]
+camel infra ps [options] [<serviceName>...]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<serviceName>` | Service name |
+
+## Examples
+
+```bash
+camel infra ps
+camel infra ps kafka
 ```
 
 ## Options
@@ -15,3 +31,11 @@ camel infra ps [options]
 | --- | --- | --- | --- |
 | `--json` | Output in JSON Format |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel infra](camel-jbang-infra.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

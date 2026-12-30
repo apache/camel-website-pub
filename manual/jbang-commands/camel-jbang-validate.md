@@ -2,13 +2,15 @@
 
 Validate Camel source code
 
+Guide: [Camel CLI - Validation](../camel-jbang-validation.md)
+
 > **Note**
 > This command is provided by the `validate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add validate` adds it ahead of time.
 
 ## Usage
 
 ```bash
-camel validate [options]
+camel validate <subcommand>
 ```
 
 ## Subcommands
@@ -27,3 +29,9 @@ camel validate [options]
 | Option | Description | Default | Type |
 | --- | --- | --- | --- |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

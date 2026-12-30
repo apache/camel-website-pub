@@ -2,10 +2,12 @@
 
 Displays all Camel dependencies required to run
 
+Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+
 ## Usage
 
 ```bash
-camel dependency [options]
+camel dependency <subcommand>
 ```
 
 ## Subcommands
@@ -26,3 +28,9 @@ camel dependency [options]
 | Option | Description | Default | Type |
 | --- | --- | --- | --- |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

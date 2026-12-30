@@ -27,62 +27,195 @@ mtconnect:agentUrl\[?options\]
 
 The `agentUrl` is the agent address: `http` or `https`, host, port and an optional base path, such as `[http://agent:5000](http://agent:5000)`. The `device` option selects one device by name or uuid; without it the consumer receives every device the agent serves.
 
+## Usage
+
+### Consumer
+
+The consumer runs the MTConnect HTTP binding against the agent, by default on one thread per endpoint with the streaming sample request:
+
+1.  **Probe** (`/<device>/probe`) keeps per data item its name, category, type, subtype, units, native units, representation and owning component, the device uuid and name, the agent’s instance id and its buffer size. The `count` option is lowered to the buffer size.
+    
+2.  **Current** (`/<device>/current`) delivers one message per observation with document `Current`; the header’s `nextSequence` becomes the cursor.
+    
+3.  **Stream** (`/<device>/sample?from&count&interval&heartbeat`): the response stays open and each multipart part is a complete streams document. Observations are delivered in sequence order, the part’s `nextSequence` becomes the cursor, and a part without observations is a heartbeat.
+    
+
+Documents are parsed by local element name, so the 1.x and 2.x schema namespaces and vendor namespaces read the same way. External entities and DTDs are disabled. The stream is `multipart/mixed` on 2.x agents and `multipart/x-mixed-replace` on 1.x agents.
+
+ 
+| Event | What the consumer does |
+| --- | --- |
+| A document carries another instance id than the stored one (the agent restarted) | probe again, then current with resync `INSTANCE_CHANGED`, then stream |
+| An `MTConnectError` with `OUT_OF_RANGE`, whatever the HTTP status (1.x agents send 200) | current with resync `OUT_OF_RANGE`, then stream from its `nextSequence` |
+| Any other `MTConnectError`, such as `NO_DEVICE` | an outage with reason `ERROR` and the agent’s error code and text, the exception handler once per outage, then probe again after `reconnectDelay` |
+| The agent ends the stream without an error | stream again from the cursor after `reconnectDelay`; nothing is delivered |
+| Connection refused or not established within `connectTimeout`, no response headers within `readTimeout`, no part within two heartbeats, a broken transfer | an outage with reason `UNREACHABLE`, then the same step again after `reconnectDelay` |
+| An HTTP error status without an MTConnect error document, or a body that is not an MTConnect document | an outage with reason `ERROR` naming the status or the parser message, then the same step again after `reconnectDelay` |
+
+#### Polling instead of streaming
+
+With `streaming=false` the consumer is a scheduled poll consumer around the same protocol, for agents behind a proxy or firewall that cuts long-lived responses. Each poll performs the next step: the probe, the current, or one `/<device>/sample?from=<cursor>&count` request without `interval`, which the agent answers with one document. Cursor, outages, `Bad` messages, the `OUT_OF_RANGE` resynchronisation and the re-probe on a new instance id are those of streaming. Silence is detected by `readTimeout`; the scheduler’s `delay` is also the wait after a failure; `interval`, `heartbeat` and `reconnectDelay` apply to streaming only. A poll returns the number of messages it delivered, so `greedy=true` polls again at once while a backlog drains. There is no automatic fallback: an agent that answers the streaming request with one document instead of a stream is reported as an outage with reason `ERROR` and the text `The agent answered the sample request without streaming; read it with streaming=false`.
+
+#### Outages
+
+The first failure after a healthy period sends one message per known data item with a null body, quality `Bad`, reason `UNREACHABLE` or `ERROR` and the failure text in `CamelMTConnectError`. Retries during the same outage send nothing more. Known items are every probe item, or with `path` the items the agent has returned since the probe.
+
+On recovery the stream resumes from the cursor, so the observations the agent still buffers arrive first, in order. Once the stream has caught up, the consumer reads current once and sends a `Current` message for every item that was reported `Bad` and that the catch-up did not touch. Every item turns `Good` again and no observation is delivered twice. An agent that reports `UNAVAILABLE` sends an observation, not a failure: it arrives with quality `Bad`, reason `UNAVAILABLE` and a null body.
+
+A route that wants good values only filters on the quality header:
+
+```java
+from("mtconnect:http://agent:5000?device=Mill-1")
+    .filter(simple("${header.CamelMTConnectQuality} == 'Good'"))
+    .to("kafka:observations");
+```
+
+Stopping the route does not wait for an agent that sends nothing: the request in flight is cancelled and the stream closed, so a stop during an outage returns at once.
+
+#### Message body
+
+ 
+| Observation | Body |
+| --- | --- |
+| Sample | `BigDecimal`; a time series as `List<BigDecimal>`; the text when the value is not a number |
+| Event | the text as the agent sent it |
+| Data set, table | `Map` of entry key to value (a table entry is a `Map` of cell key to value); a removed entry maps to null |
+| Condition | the condition text, or null; the level, native code, native severity and qualifier are headers |
+| `UNAVAILABLE`, outage | null |
+
+The metadata of the observation and of its data item from the probe are the `CamelMTConnect*` headers listed above. The data set and table `count` and the time series `sampleCount` attributes have no header: they equal the size of the body.
+
+#### Assets
+
+With `assets=true` the consumer also sends asset messages; `AssetChanged` and `AssetRemoved` arrive as observations either way.
+
+-   After each current (the first one, and after every resynchronisation or agent restart) it reads `/assets?device=<device>&type=<assetType>&count=<assetBufferSize>&removed=true` and sends one message per asset, removed assets with `CamelMTConnectAssetRemoved=true`. A removal whose `AssetRemoved` event an overrun or an agent restart lost therefore still reaches the route.
+    
+-   For each `AssetChanged` observation it reads `/asset/<id>` after the observations of that document and sends the asset; for each `AssetRemoved` observation it sends the asset with `CamelMTConnectAssetRemoved=true`, or, when the agent answers `ASSET_NOT_FOUND`, a message with a null body, the removed flag and the observation’s asset id, type, device and time.
+    
+-   An asset is not sent again when its timestamp and removed flag equal those last sent for its id.
+    
+-   Asset reads fail like any other request. Asset messages never carry a quality.
+    
+
+The body is the asset element as a standalone XML document (`String`) with the namespace declarations of the agent’s document root, so vendor extensions survive. Routes read it with `xpath`, `xslt` or a data format; there is no typed asset model.
+
+### Producer
+
+A `to` endpoint sends one request per exchange and sets the answer as the body. The request is the `operation` option or the `CamelMTConnectOperation` header; with neither, the exchange fails.
+
+  
+| Operation | Request | Body |
+| --- | --- | --- |
+| `probe` | `/<device>/probe` | the agent’s `MTConnectDevices` document as received, as a `String` |
+| `current` | `/<device>/current?at&path` | `List<Map<String, Object>>`, one map per observation |
+| `sample` | `/<device>/sample?from&to&count&path`, answered with one document | `List<Map<String, Object>>` |
+| `assets` | `/assets?device&type&count&removed`, or `/asset/<id>[;<id>…​]` with `CamelMTConnectAssetId` | the agent’s `MTConnectAssets` document as received, as a `String` |
+
+An observation map holds the consumer’s headers without the `CamelMTConnect` prefix (`DataItemId`, `Category`, `Units`, `Sequence`, `Quality`, `Document`, …​) and the value under `value`; one mapping fills both. The maps carry the probe’s metadata, so the producer reads the probe on first use and again when a reply carries another instance id. `count` is lowered to the agent’s buffer size, because agents reject a larger one. The reply headers are `CamelMTConnectInstanceId` and, for `current` and `sample`, `CamelMTConnectFirstSequence`, `CamelMTConnectLastSequence` and `CamelMTConnectNextSequence`; a route pages through a range by sending the next `sample` from `CamelMTConnectNextSequence`. Start a range at a sequence the route has received, such as that header: on a busy agent the `firstSequence` of one reply can already have left the buffer by the next request, which the agent answers with `OUT_OF_RANGE`.
+
+ 
+| Answer | Exchange |
+| --- | --- |
+| An `MTConnectError` document, whatever the HTTP status, `OUT_OF_RANGE` included | fails with `MTConnectErrorException`, whose `getErrorCodes()` and `getErrorTexts()` hold the agent’s codes and texts |
+| An HTTP error status without one, a body that is not an MTConnect document, another document than expected | fails with `CamelExchangeException` naming the status, the parser message or the document the agent answered with |
+| Connection refused, no response headers within `readTimeout`, nothing for `readTimeout` while the body arrives | fails with `CamelExchangeException` whose cause is the transport exception |
+
+The producer has no outage state and sends no `Bad` messages; the route’s error handling applies.
+
+### TLS and compression
+
+An `https` agent is read with the SSL context of the endpoint’s `sslContextParameters` or, when the component’s `useGlobalSslContextParameters` is set, with the global SSL context parameters of the CamelContext. Without either, the runtime’s default trust applies. An untrusted certificate is an outage with reason `UNREACHABLE` for the consumer and fails the producer’s exchange with the handshake exception as the cause.
+
+Requests whose answer is one document send `Accept-Encoding: gzip` and decode a compressed answer. The streaming sample request asks for no encoding, because the stream is read part by part.
+
+## Examples
+
+Receive every observation of one device and keep the good values:
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("mtconnect:http://agent:5000?device=Mill-1&heartbeat=5000")
+    .filter(simple("${header.CamelMTConnectQuality} == 'Good'"))
+    .log("${header.CamelMTConnectDataItemId} = ${body} ${header.CamelMTConnectUnits}");
+```
+
+```yaml
+- route:
+    from:
+      uri: "mtconnect:http://agent:5000"
+      parameters:
+        device: Mill-1
+        heartbeat: 5000
+      steps:
+        - filter:
+            expression:
+              simple:
+                expression: "${header.CamelMTConnectQuality} == 'Good'"
+            steps:
+              - log:
+                  message: "${header.CamelMTConnectDataItemId} = ${body} ${header.CamelMTConnectUnits}"
+```
+
+Poll an agent behind a proxy that cuts long-lived responses, and receive its cutting tools as well:
+
+```java
+from("mtconnect:http://agent:5000?device=Mill-1&streaming=false&delay=1000&assets=true&assetType=CuttingTool")
+    .choice()
+        .when(header("CamelMTConnectDocument").isEqualTo("Asset"))
+            .to("file:tools?fileName=${header.CamelMTConnectAssetId}.xml")
+        .otherwise()
+            .to("seda:observations");
+```
+
+Read the device model on demand, and the observations of a sequence range:
+
+```java
+from("direct:probe")
+    .to("mtconnect:http://agent:5000?device=Mill-1&operation=probe");
+
+from("direct:range")
+    .setHeader("CamelMTConnectFrom", constant(4017657L))
+    .setHeader("CamelMTConnectCount", constant(500))
+    .to("mtconnect:http://agent:5000?device=Mill-1&operation=sample")
+    .split(body())
+        .log("${body[DataItemId]} at ${body[Sequence]} = ${body[value]}");
+```
+
+Read an `https` agent whose certificate a private authority signed:
+
+```java
+KeyStoreParameters trust = new KeyStoreParameters();
+trust.setResource("file:/etc/mtconnect/truststore.p12");
+trust.setPassword("changeit");
+TrustManagersParameters trustManagers = new TrustManagersParameters();
+trustManagers.setKeyStore(trust);
+SSLContextParameters ssl = new SSLContextParameters();
+ssl.setTrustManagers(trustManagers);
+context.getRegistry().bind("agentTls", ssl);
+
+from("mtconnect:https://agent:5443?device=Mill-1&sslContextParameters=#agentTls")
+    .to("log:observations");
+```
+
+## Notes
+
+-   The producer holds the whole answer in memory; `count`, at most the agent’s buffer size, bounds the sample and assets answers.
+    
+-   The polling consumer reports failures itself, as an outage with `Bad` messages, and the poll returns 0 instead of throwing, so the scheduler’s `pollStrategy` never sees a failure.
+    
+-   The component requests and reads XML. The JSON documents and the MQTT binding of MTConnect 2.x are not supported.
+    
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The MTConnect component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -223,6 +356,20 @@ Enum values:
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
 | **sslContextParameters** (security) | The TLS configuration for an https agent, such as a trust store with a private certificate authority. Without it, and without the global SSL context parameters (useGlobalSslContextParameters on the component), the default trust store of the JVM applies. |  | SSLContextParameters |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.mtconnect.`
+
+All 4 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
 
 ## Message Headers
 
@@ -412,186 +559,3 @@ Enum values:
 | **CamelMTConnectFirstSequence** (producer) Constant: [`FIRST_SEQUENCE`](https://javadoc.io/doc/org.apache.camel/camel-mtconnect/latest/org/apache/camel/component/mtconnect/MTConnectConstants.html#FIRST_SEQUENCE) | The oldest sequence the agent still buffers, from the reply’s header. |  | Long |
 | **CamelMTConnectLastSequence** (producer) Constant: [`LAST_SEQUENCE`](https://javadoc.io/doc/org.apache.camel/camel-mtconnect/latest/org/apache/camel/component/mtconnect/MTConnectConstants.html#LAST_SEQUENCE) | The newest sequence the agent holds, from the reply’s header. |  | Long |
 | **CamelMTConnectNextSequence** (producer) Constant: [`NEXT_SEQUENCE`](https://javadoc.io/doc/org.apache.camel/camel-mtconnect/latest/org/apache/camel/component/mtconnect/MTConnectConstants.html#NEXT_SEQUENCE) | The sequence that follows the reply: the from of the next sample request that continues it. |  | Long |
-
-## Usage
-
-### Consumer
-
-The consumer runs the MTConnect HTTP binding against the agent, by default on one thread per endpoint with the streaming sample request:
-
-1.  **Probe** (`/<device>/probe`) keeps per data item its name, category, type, subtype, units, native units, representation and owning component, the device uuid and name, the agent’s instance id and its buffer size. The `count` option is lowered to the buffer size.
-    
-2.  **Current** (`/<device>/current`) delivers one message per observation with document `Current`; the header’s `nextSequence` becomes the cursor.
-    
-3.  **Stream** (`/<device>/sample?from&count&interval&heartbeat`): the response stays open and each multipart part is a complete streams document. Observations are delivered in sequence order, the part’s `nextSequence` becomes the cursor, and a part without observations is a heartbeat.
-    
-
-Documents are parsed by local element name, so the 1.x and 2.x schema namespaces and vendor namespaces read the same way. External entities and DTDs are disabled. The stream is `multipart/mixed` on 2.x agents and `multipart/x-mixed-replace` on 1.x agents.
-
- 
-| Event | What the consumer does |
-| --- | --- |
-| A document carries another instance id than the stored one (the agent restarted) | probe again, then current with resync `INSTANCE_CHANGED`, then stream |
-| An `MTConnectError` with `OUT_OF_RANGE`, whatever the HTTP status (1.x agents send 200) | current with resync `OUT_OF_RANGE`, then stream from its `nextSequence` |
-| Any other `MTConnectError`, such as `NO_DEVICE` | an outage with reason `ERROR` and the agent’s error code and text, the exception handler once per outage, then probe again after `reconnectDelay` |
-| The agent ends the stream without an error | stream again from the cursor after `reconnectDelay`; nothing is delivered |
-| Connection refused or not established within `connectTimeout`, no response headers within `readTimeout`, no part within two heartbeats, a broken transfer | an outage with reason `UNREACHABLE`, then the same step again after `reconnectDelay` |
-| An HTTP error status without an MTConnect error document, or a body that is not an MTConnect document | an outage with reason `ERROR` naming the status or the parser message, then the same step again after `reconnectDelay` |
-
-#### Polling instead of streaming
-
-With `streaming=false` the consumer is a scheduled poll consumer around the same protocol, for agents behind a proxy or firewall that cuts long-lived responses. Each poll performs the next step: the probe, the current, or one `/<device>/sample?from=<cursor>&count` request without `interval`, which the agent answers with one document. Cursor, outages, `Bad` messages, the `OUT_OF_RANGE` resynchronisation and the re-probe on a new instance id are those of streaming. Silence is detected by `readTimeout`; the scheduler’s `delay` is also the wait after a failure; `interval`, `heartbeat` and `reconnectDelay` apply to streaming only. A poll returns the number of messages it delivered, so `greedy=true` polls again at once while a backlog drains. There is no automatic fallback: an agent that answers the streaming request with one document instead of a stream is reported as an outage with reason `ERROR` and the text `The agent answered the sample request without streaming; read it with streaming=false`.
-
-#### Outages
-
-The first failure after a healthy period sends one message per known data item with a null body, quality `Bad`, reason `UNREACHABLE` or `ERROR` and the failure text in `CamelMTConnectError`. Retries during the same outage send nothing more. Known items are every probe item, or with `path` the items the agent has returned since the probe.
-
-On recovery the stream resumes from the cursor, so the observations the agent still buffers arrive first, in order. Once the stream has caught up, the consumer reads current once and sends a `Current` message for every item that was reported `Bad` and that the catch-up did not touch. Every item turns `Good` again and no observation is delivered twice. An agent that reports `UNAVAILABLE` sends an observation, not a failure: it arrives with quality `Bad`, reason `UNAVAILABLE` and a null body.
-
-A route that wants good values only filters on the quality header:
-
-```java
-from("mtconnect:http://agent:5000?device=Mill-1")
-    .filter(simple("${header.CamelMTConnectQuality} == 'Good'"))
-    .to("kafka:observations");
-```
-
-Stopping the route does not wait for an agent that sends nothing: the request in flight is cancelled and the stream closed, so a stop during an outage returns at once.
-
-#### Message body
-
- 
-| Observation | Body |
-| --- | --- |
-| Sample | `BigDecimal`; a time series as `List<BigDecimal>`; the text when the value is not a number |
-| Event | the text as the agent sent it |
-| Data set, table | `Map` of entry key to value (a table entry is a `Map` of cell key to value); a removed entry maps to null |
-| Condition | the condition text, or null; the level, native code, native severity and qualifier are headers |
-| `UNAVAILABLE`, outage | null |
-
-The metadata of the observation and of its data item from the probe are the `CamelMTConnect*` headers listed above. The data set and table `count` and the time series `sampleCount` attributes have no header: they equal the size of the body.
-
-#### Assets
-
-With `assets=true` the consumer also sends asset messages; `AssetChanged` and `AssetRemoved` arrive as observations either way.
-
--   After each current (the first one, and after every resynchronisation or agent restart) it reads `/assets?device=<device>&type=<assetType>&count=<assetBufferSize>&removed=true` and sends one message per asset, removed assets with `CamelMTConnectAssetRemoved=true`. A removal whose `AssetRemoved` event an overrun or an agent restart lost therefore still reaches the route.
-    
--   For each `AssetChanged` observation it reads `/asset/<id>` after the observations of that document and sends the asset; for each `AssetRemoved` observation it sends the asset with `CamelMTConnectAssetRemoved=true`, or, when the agent answers `ASSET_NOT_FOUND`, a message with a null body, the removed flag and the observation’s asset id, type, device and time.
-    
--   An asset is not sent again when its timestamp and removed flag equal those last sent for its id.
-    
--   Asset reads fail like any other request. Asset messages never carry a quality.
-    
-
-The body is the asset element as a standalone XML document (`String`) with the namespace declarations of the agent’s document root, so vendor extensions survive. Routes read it with `xpath`, `xslt` or a data format; there is no typed asset model.
-
-### Producer
-
-A `to` endpoint sends one request per exchange and sets the answer as the body. The request is the `operation` option or the `CamelMTConnectOperation` header; with neither, the exchange fails.
-
-  
-| Operation | Request | Body |
-| --- | --- | --- |
-| `probe` | `/<device>/probe` | the agent’s `MTConnectDevices` document as received, as a `String` |
-| `current` | `/<device>/current?at&path` | `List<Map<String, Object>>`, one map per observation |
-| `sample` | `/<device>/sample?from&to&count&path`, answered with one document | `List<Map<String, Object>>` |
-| `assets` | `/assets?device&type&count&removed`, or `/asset/<id>[;<id>…​]` with `CamelMTConnectAssetId` | the agent’s `MTConnectAssets` document as received, as a `String` |
-
-An observation map holds the consumer’s headers without the `CamelMTConnect` prefix (`DataItemId`, `Category`, `Units`, `Sequence`, `Quality`, `Document`, …​) and the value under `value`; one mapping fills both. The maps carry the probe’s metadata, so the producer reads the probe on first use and again when a reply carries another instance id. `count` is lowered to the agent’s buffer size, because agents reject a larger one. The reply headers are `CamelMTConnectInstanceId` and, for `current` and `sample`, `CamelMTConnectFirstSequence`, `CamelMTConnectLastSequence` and `CamelMTConnectNextSequence`; a route pages through a range by sending the next `sample` from `CamelMTConnectNextSequence`. Start a range at a sequence the route has received, such as that header: on a busy agent the `firstSequence` of one reply can already have left the buffer by the next request, which the agent answers with `OUT_OF_RANGE`.
-
- 
-| Answer | Exchange |
-| --- | --- |
-| An `MTConnectError` document, whatever the HTTP status, `OUT_OF_RANGE` included | fails with `MTConnectErrorException`, whose `getErrorCodes()` and `getErrorTexts()` hold the agent’s codes and texts |
-| An HTTP error status without one, a body that is not an MTConnect document, another document than expected | fails with `CamelExchangeException` naming the status, the parser message or the document the agent answered with |
-| Connection refused, no response headers within `readTimeout`, nothing for `readTimeout` while the body arrives | fails with `CamelExchangeException` whose cause is the transport exception |
-
-The producer has no outage state and sends no `Bad` messages; the route’s error handling applies.
-
-### TLS and compression
-
-An `https` agent is read with the SSL context of the endpoint’s `sslContextParameters` or, when the component’s `useGlobalSslContextParameters` is set, with the global SSL context parameters of the CamelContext. Without either, the runtime’s default trust applies. An untrusted certificate is an outage with reason `UNREACHABLE` for the consumer and fails the producer’s exchange with the handshake exception as the cause.
-
-Requests whose answer is one document send `Accept-Encoding: gzip` and decode a compressed answer. The streaming sample request asks for no encoding, because the stream is read part by part.
-
-## Examples
-
-Receive every observation of one device and keep the good values:
-
--   Java
-    
--   YAML
-    
-
-```java
-from("mtconnect:http://agent:5000?device=Mill-1&heartbeat=5000")
-    .filter(simple("${header.CamelMTConnectQuality} == 'Good'"))
-    .log("${header.CamelMTConnectDataItemId} = ${body} ${header.CamelMTConnectUnits}");
-```
-
-```yaml
-- route:
-    from:
-      uri: "mtconnect:http://agent:5000"
-      parameters:
-        device: Mill-1
-        heartbeat: 5000
-      steps:
-        - filter:
-            expression:
-              simple:
-                expression: "${header.CamelMTConnectQuality} == 'Good'"
-            steps:
-              - log:
-                  message: "${header.CamelMTConnectDataItemId} = ${body} ${header.CamelMTConnectUnits}"
-```
-
-Poll an agent behind a proxy that cuts long-lived responses, and receive its cutting tools as well:
-
-```java
-from("mtconnect:http://agent:5000?device=Mill-1&streaming=false&delay=1000&assets=true&assetType=CuttingTool")
-    .choice()
-        .when(header("CamelMTConnectDocument").isEqualTo("Asset"))
-            .to("file:tools?fileName=${header.CamelMTConnectAssetId}.xml")
-        .otherwise()
-            .to("seda:observations");
-```
-
-Read the device model on demand, and the observations of a sequence range:
-
-```java
-from("direct:probe")
-    .to("mtconnect:http://agent:5000?device=Mill-1&operation=probe");
-
-from("direct:range")
-    .setHeader("CamelMTConnectFrom", constant(4017657L))
-    .setHeader("CamelMTConnectCount", constant(500))
-    .to("mtconnect:http://agent:5000?device=Mill-1&operation=sample")
-    .split(body())
-        .log("${body[DataItemId]} at ${body[Sequence]} = ${body[value]}");
-```
-
-Read an `https` agent whose certificate a private authority signed:
-
-```java
-KeyStoreParameters trust = new KeyStoreParameters();
-trust.setResource("file:/etc/mtconnect/truststore.p12");
-trust.setPassword("changeit");
-TrustManagersParameters trustManagers = new TrustManagersParameters();
-trustManagers.setKeyStore(trust);
-SSLContextParameters ssl = new SSLContextParameters();
-ssl.setTrustManagers(trustManagers);
-context.getRegistry().bind("agentTls", ssl);
-
-from("mtconnect:https://agent:5443?device=Mill-1&sslContextParameters=#agentTls")
-    .to("log:observations");
-```
-
-## Notes
-
--   The producer holds the whole answer in memory; `count`, at most the agent’s buffer size, bounds the sample and assets answers.
-    
--   The polling consumer reports failures itself, as an outage with `Bad` messages, and the poll returns 0 instead of throwing, so the scheduler’s `pollStrategy` never sees a failure.
-    
--   The component requests and reads XML. The JSON documents and the MQTT binding of MTConnect 2.x are not supported.

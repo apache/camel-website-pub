@@ -2,10 +2,31 @@
 
 Display inter-route topology connections
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel cmd route-topology [options]
+camel cmd route-topology [options] [<files>...]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<files>` | Source file name(s) (shell-expanded wildcards), or name/pid of a running Camel integration |
+
+## Examples
+
+```bash
+camel cmd route-topology
+camel cmd route-topology --json
+camel cmd route-topology --theme=unicode
+camel cmd route-topology --theme=unicode --zoom=fit
+camel cmd route-topology --theme=dark
+camel cmd route-topology --theme=dark --output=topology.png
+camel cmd route-topology hello.yaml bye.yaml
 ```
 
 ## Options
@@ -29,3 +50,11 @@ camel cmd route-topology [options]
 | `--timeout` | How long to wait for the integration to answer, in millis or as a duration such as 30s | 10000 | long |
 | `--zoom` | How much room a route of a text topology (ascii or unicode theme) takes, as in the topology of camel tui: detailed (a box per route), compact (a box with one line of text), bare (no boxes, a route is a mark and its name; overview is drawn as bare) or fit (the most detailed level in which the topology fits the rows of --rows) | detailed | String |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel cmd](camel-jbang-cmd.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

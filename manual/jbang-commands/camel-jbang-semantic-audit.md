@@ -2,10 +2,27 @@
 
 Retrieve retained expert evaluations and related lifecycle records
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel semantic audit [options]
+camel semantic audit [options] [<name>]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of a running Camel integration |
+
+## Examples
+
+```bash
+camel semantic audit my-app --category=evaluation --route-id=support
+camel semantic audit my-app --expert=guard --limit=20 --json
+camel semantic audit my-app --event-id=<event-id> --json
 ```
 
 ## Options
@@ -39,3 +56,11 @@ camel semantic audit [options]
 | `--timeout` | Timeout waiting for the integration, in millis or as a duration such as 30s | 60000 | long |
 | `--until` | Latest timestamp, exclusive, in ISO-8601 format with a UTC offset |  | String |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel semantic](camel-jbang-semantic.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

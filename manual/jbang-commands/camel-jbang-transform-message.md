@@ -2,10 +2,20 @@
 
 Transform message from one format to another, in an empty Camel that it starts in the background
 
+Guide: [Camel CLI - Data Transformation](../camel-jbang-transforming.md)
+
 ## Usage
 
 ```bash
 camel transform message [options]
+```
+
+## Examples
+
+```bash
+camel transform message --body='Hello World' --language=simple --template='Bye ${body}'
+camel transform message --body=file:orders.csv --dataformat=csv --option=useMaps=true --compare
+camel transform message --body='[{"sku": "MUG"}]' --dataformat=jacksonXml --direction=marshal --compare
 ```
 
 ## Options
@@ -13,7 +23,7 @@ camel transform message [options]
    
 | Option | Description | Default | Type |
 | --- | --- | --- | --- |
-| `--body` | Message body to send (prefix with file: to refer to loading message body from file) |  | String |
+| `--body` _(required)_ | Message body to send (prefix with file: to refer to loading message body from file) |  | String |
 | `--camel-version` | To run using a different Camel version than the default version. |  | String |
 | `--compare` | Show the input and the output message body side by side (one under the other in a narrow terminal), with the Java class of each |  | boolean |
 | `--component` | The component to use for message transformation |  | String |
@@ -39,3 +49,11 @@ camel transform message [options]
 | `--timeout` | Timeout waiting for message to be transformed, in millis or as a duration such as 30s | 20000 | long |
 | `--watch` | Execute periodically and showing output fullscreen |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel transform](camel-jbang-transform.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

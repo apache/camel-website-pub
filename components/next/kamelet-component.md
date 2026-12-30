@@ -10,139 +10,6 @@ The Kamelet Component provides support for interacting with the [Camel Route Tem
 
 kamelet:templateId/routeId\[?options\]
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Kamelet component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **location** (common) | Where to load a Kamelet from when the CamelContext has no route template with its name yet. A location with a file extension is loaded as that file; other locations are directories with a file named after the Kamelet, such as timer-source.kamelet.yaml. Uses the resource syntax (classpath:, file:, http: and so on, classpath when there is no scheme), without wildcards. Several locations can be separated by comma, and the first that exists is used. The location option of an endpoint replaces it. | classpath:kamelets | String |
-| **routeProperties** (common) | Properties of the Kamelets for one use of a Kamelet, by the route id of the endpoint (kamelet:name/routeId), such as camel.component.kamelet.route-properties\[fast\].period=1000. They win over templateProperties. Once a templateProperties or routeProperties value applies to a Kamelet, no camel.kamelet.\* property is read for it. Environment variables and endpoint parameters win over these. |  | Map |
-| **templateProperties** (common) | Properties of the Kamelets for every use of a Kamelet, by the name of the Kamelet, such as camel.component.kamelet.template-properties\[timer-source\].period=1000. Once a templateProperties or routeProperties value applies to a Kamelet, no camel.kamelet.\* property is read for it. Environment variables and endpoint parameters win over these. |  | Map |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **block** (producer) | Whether the producers of the Kamelet endpoints wait, up to the timeout, for the consumer of the endpoint when it has none, such as while the route that consumes from it is not started yet, or is suspended or stopped. When false, or when the timeout passes, the failIfNoConsumers option of the endpoint decides what happens to the message. | true | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **timeout** (producer) | The time in milliseconds the producers of the Kamelet endpoints wait for a consumer when block is enabled. A value of 0 or less does not wait. | 30000 | long |
-| **advancedOptions** (advanced) | Whether the URI parameters that are neither properties of the Kamelet nor options of the endpoint are also appended to the endpoint the Kamelet wraps, overriding the same option in its URI: the endpoint the route of a source Kamelet consumes from, or the one top-level to() endpoint of a sink or action Kamelet. Creating the route fails when a sink or action Kamelet has no such endpoint or several, or uses toD, enrich or pollEnrich. The advancedOptions option of an endpoint overrides it. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **noErrorHandler** (advanced) | Whether the routes of the Kamelets run without an error handler. By default the route of a Kamelet uses a copy of the error handler (and the route configuration) of the route that uses the Kamelet, so its redeliveries and dead letter channel apply inside the Kamelet as well; it has no error handler when the step that uses the Kamelet is not wrapped in an error handler, or when that route is itself the route of a Kamelet. When true, an exception in a source Kamelet is handled by the consumer of the Kamelet route (most consumers log it), and an exception in a sink or action Kamelet fails the exchange, which returns to the calling route. | false | boolean |
-| **routeTemplateLoaderListener** (advanced) | **Autowired** A listener that is called with each resource the component loads a Kamelet from (by the location option), before the resource is loaded. An exception it throws is logged and ignored. |  | RouteTemplateLoaderListener |
-
-## Endpoint Options
-
-The Kamelet endpoint is configured using URI syntax:
-
-kamelet:templateId/routeId
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **templateId** (common) | **Required** The name of the Kamelet, which is the id of its route template, such as timer-source. Inside the template of a Kamelet, kamelet:source is the endpoint its route consumes from (the message sent to the Kamelet), and kamelet:sink the endpoint it hands its result to. |  | String |
-| **routeId** (advanced) | The id of the route that is created from the Kamelet for this endpoint. It also selects the properties for this use of the Kamelet only: for kamelet:timer-source/fast, the property camel.kamelet.timer-source.fast.period, the environment variable CAMEL\_KAMELET\_TIMER\_SOURCE\_FAST\_PERIOD and the routeProperties of the component with the key fast. Endpoints with the same route id use one route. Default value notice: The ID will be auto-generated if not provided. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **block** (producer (advanced)) | Whether the producer waits, up to the timeout, for the consumer of the Kamelet endpoint when it has none, such as while the route that consumes from it is not started yet, or is suspended or stopped. When false, or when the timeout passes, failIfNoConsumers decides what happens to the message. | true | boolean |
-| **failIfNoConsumers** (producer (advanced)) | Whether the producer fails the exchange with a KameletConsumerNotAvailableException when the Kamelet endpoint has no active consumer (after waiting, when block is enabled). When false, the message is not sent, and the exchange continues unchanged. | true | boolean |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **timeout** (producer (advanced)) | The time in milliseconds the producer waits for a consumer when block is enabled. A value of 0 or less does not wait. | 30000 | long |
-| **advancedOptions** (advanced) | Whether the URI parameters that are neither properties of the Kamelet nor options of this endpoint are also appended to the endpoint the Kamelet wraps, overriding the same option in its URI: the endpoint the route of a source Kamelet consumes from, or the one top-level to() endpoint of a sink or action Kamelet. Creating the route fails when a sink or action Kamelet has no such endpoint or several, or uses toD, enrich or pollEnrich. | false | boolean |
-| **location** (advanced) | Where to load this Kamelet from, instead of the location of the component. It is read only when the CamelContext has no route template with the name of the Kamelet yet. A location with a file extension is loaded as that file, for example file:/etc/camel/my-source.kamelet.yaml; other locations are directories with a file named after the Kamelet, such as timer-source.kamelet.yaml. Uses the resource syntax (classpath:, file:, http: and so on, classpath when there is no scheme), without wildcards. Several locations can be separated by comma, and the first that exists is used. |  | String |
-| **noErrorHandler** (advanced) | Whether the route of the Kamelet runs without an error handler. By default the route of the Kamelet uses a copy of the error handler (and the route configuration) of the route that uses the Kamelet, so its redeliveries and dead letter channel apply inside the Kamelet as well; it has no error handler when the step that uses the Kamelet is not wrapped in an error handler, or when that route is itself the route of a Kamelet. When true, an exception in a source Kamelet is handled by the consumer of the Kamelet route (most consumers log it), and an exception in a sink or action Kamelet fails the exchange, which returns to the calling route. | false | boolean |
-
-## Message Headers
-
-The Kamelet component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **Content-Type** (consumer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-kamelet/latest/org/apache/camel/component/kamelet/KameletConstants.html#CONTENT_TYPE) | The content type of the message that a Kamelet source with an output data type hands to the route that consumes it. With the binary output data type and a stream body, the component keeps the stream and sets this header to application/octet-stream; otherwise the transformer of the data type may set it when it converts the body. |  | String |
-
-## Message Body
-
-The message body at each side of the Kamelet component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `unknown` | The body the Kamelet sends, as its data types or its template say. In the template of a Kamelet, kamelet:source gives the body the caller sent. |
-| **Producer input** | `any` | 
- |
-| **Producer output** | `unknown` | The body the template of the Kamelet ends with. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 > **Note**
 > The **kamelet** endpoint is **lenient**, which means that the endpoint accepts additional parameters that are passed to the [Route Template](../../manual/route-template.md) engine and consumed upon route materialization.
 
@@ -431,3 +298,99 @@ TemplatedRouteBuilder.builder(context, "setMyBody")
 from("direct:template")
     .to("direct:bar");
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Kamelet endpoint is configured using URI syntax:
+
+kamelet:templateId/routeId
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **templateId** (common) | **Required** The name of the Kamelet, which is the id of its route template, such as timer-source. Inside the template of a Kamelet, kamelet:source is the endpoint its route consumes from (the message sent to the Kamelet), and kamelet:sink the endpoint it hands its result to. |  | String |
+| **routeId** (advanced) | The id of the route that is created from the Kamelet for this endpoint. It also selects the properties for this use of the Kamelet only: for kamelet:timer-source/fast, the property camel.kamelet.timer-source.fast.period, the environment variable CAMEL\_KAMELET\_TIMER\_SOURCE\_FAST\_PERIOD and the routeProperties of the component with the key fast. Endpoints with the same route id use one route. Default value notice: The ID will be auto-generated if not provided. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **block** (producer (advanced)) | Whether the producer waits, up to the timeout, for the consumer of the Kamelet endpoint when it has none, such as while the route that consumes from it is not started yet, or is suspended or stopped. When false, or when the timeout passes, failIfNoConsumers decides what happens to the message. | true | boolean |
+| **failIfNoConsumers** (producer (advanced)) | Whether the producer fails the exchange with a KameletConsumerNotAvailableException when the Kamelet endpoint has no active consumer (after waiting, when block is enabled). When false, the message is not sent, and the exchange continues unchanged. | true | boolean |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **timeout** (producer (advanced)) | The time in milliseconds the producer waits for a consumer when block is enabled. A value of 0 or less does not wait. | 30000 | long |
+| **advancedOptions** (advanced) | Whether the URI parameters that are neither properties of the Kamelet nor options of this endpoint are also appended to the endpoint the Kamelet wraps, overriding the same option in its URI: the endpoint the route of a source Kamelet consumes from, or the one top-level to() endpoint of a sink or action Kamelet. Creating the route fails when a sink or action Kamelet has no such endpoint or several, or uses toD, enrich or pollEnrich. | false | boolean |
+| **location** (advanced) | Where to load this Kamelet from, instead of the location of the component. It is read only when the CamelContext has no route template with the name of the Kamelet yet. A location with a file extension is loaded as that file, for example file:/etc/camel/my-source.kamelet.yaml; other locations are directories with a file named after the Kamelet, such as timer-source.kamelet.yaml. Uses the resource syntax (classpath:, file:, http: and so on, classpath when there is no scheme), without wildcards. Several locations can be separated by comma, and the first that exists is used. |  | String |
+| **noErrorHandler** (advanced) | Whether the route of the Kamelet runs without an error handler. By default the route of the Kamelet uses a copy of the error handler (and the route configuration) of the route that uses the Kamelet, so its redeliveries and dead letter channel apply inside the Kamelet as well; it has no error handler when the step that uses the Kamelet is not wrapped in an error handler, or when that route is itself the route of a Kamelet. When true, an exception in a source Kamelet is handled by the consumer of the Kamelet route (most consumers log it), and an exception in a sink or action Kamelet fails the exchange, which returns to the calling route. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.kamelet.`
+
+All 11 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **location** (common) | Where to load a Kamelet from when the CamelContext has no route template with its name yet. A location with a file extension is loaded as that file; other locations are directories with a file named after the Kamelet, such as timer-source.kamelet.yaml. Uses the resource syntax (classpath:, file:, http: and so on, classpath when there is no scheme), without wildcards. Several locations can be separated by comma, and the first that exists is used. The location option of an endpoint replaces it. | classpath:kamelets | String |
+| **routeProperties** (common) | Properties of the Kamelets for one use of a Kamelet, by the route id of the endpoint (kamelet:name/routeId), such as camel.component.kamelet.route-properties\[fast\].period=1000. They win over templateProperties. Once a templateProperties or routeProperties value applies to a Kamelet, no camel.kamelet.\* property is read for it. Environment variables and endpoint parameters win over these. |  | Map |
+| **templateProperties** (common) | Properties of the Kamelets for every use of a Kamelet, by the name of the Kamelet, such as camel.component.kamelet.template-properties\[timer-source\].period=1000. Once a templateProperties or routeProperties value applies to a Kamelet, no camel.kamelet.\* property is read for it. Environment variables and endpoint parameters win over these. |  | Map |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **block** (producer) | Whether the producers of the Kamelet endpoints wait, up to the timeout, for the consumer of the endpoint when it has none, such as while the route that consumes from it is not started yet, or is suspended or stopped. When false, or when the timeout passes, the failIfNoConsumers option of the endpoint decides what happens to the message. | true | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **timeout** (producer) | The time in milliseconds the producers of the Kamelet endpoints wait for a consumer when block is enabled. A value of 0 or less does not wait. | 30000 | long |
+| **advancedOptions** (advanced) | Whether the URI parameters that are neither properties of the Kamelet nor options of the endpoint are also appended to the endpoint the Kamelet wraps, overriding the same option in its URI: the endpoint the route of a source Kamelet consumes from, or the one top-level to() endpoint of a sink or action Kamelet. Creating the route fails when a sink or action Kamelet has no such endpoint or several, or uses toD, enrich or pollEnrich. The advancedOptions option of an endpoint overrides it. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **noErrorHandler** (advanced) | Whether the routes of the Kamelets run without an error handler. By default the route of a Kamelet uses a copy of the error handler (and the route configuration) of the route that uses the Kamelet, so its redeliveries and dead letter channel apply inside the Kamelet as well; it has no error handler when the step that uses the Kamelet is not wrapped in an error handler, or when that route is itself the route of a Kamelet. When true, an exception in a source Kamelet is handled by the consumer of the Kamelet route (most consumers log it), and an exception in a sink or action Kamelet fails the exchange, which returns to the calling route. | false | boolean |
+| **routeTemplateLoaderListener** (advanced) | **Autowired** A listener that is called with each resource the component loads a Kamelet from (by the location option), before the resource is loaded. An exception it throws is logged and ignored. |  | RouteTemplateLoaderListener |
+
+## Message Headers
+
+The Kamelet component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **Content-Type** (consumer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-kamelet/latest/org/apache/camel/component/kamelet/KameletConstants.html#CONTENT_TYPE) | The content type of the message that a Kamelet source with an output data type hands to the route that consumes it. With the binary output data type and a stream body, the component keeps the stream and sets this header to application/octet-stream; otherwise the transformer of the data type may set it when it converts the body. |  | String |
+
+## Message Body
+
+The message body at each side of the Kamelet component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `unknown` | The body the Kamelet sends, as its data types or its template say. In the template of a Kamelet, kamelet:source gives the body the caller sent. |
+| **Producer input** | `any` | 
+ |
+| **Producer output** | `unknown` | The body the template of the Kamelet ends with. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

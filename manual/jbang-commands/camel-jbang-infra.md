@@ -2,10 +2,13 @@
 
 List and Run external services for testing and prototyping
 
+Guide: [Camel CLI - Dev Services](../camel-jbang-dev-services.md)
+
 ## Usage
 
 ```bash
 camel infra [options]
+camel infra <subcommand>
 ```
 
 ## Subcommands
@@ -28,3 +31,9 @@ camel infra [options]
 | --- | --- | --- | --- |
 | `--json` | Output in JSON Format |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

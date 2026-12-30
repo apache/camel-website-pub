@@ -4,7 +4,7 @@ Camel supports the [Transactional Client](http://www.enterpriseintegrationpatter
 
 How can a client control its transactions with the messaging system?
 
-![image](_images/eip/TransactionalClientSolution.gif)
+![The producer of the sender sends the message in a transaction, and the consumer of the receiver receives it in a transaction of its own](_images/eip/TransactionalClientSolution.gif)
 
 Use a Transactional Client—make the client’s session with the messaging system transactional so that the client can specify transaction boundaries.
 

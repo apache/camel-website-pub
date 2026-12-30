@@ -30,64 +30,173 @@ apiName can be one of:
 -   receipt: `receipt/receive` receives the asynchronous MDNs (receipts) that a `client/send` asked for with `receiptDeliveryOption`
     
 
+> **Note**
+> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
+
+## Usage
+
+An `as2://server/listen` consumer receives AS2 messages on `serverPortNumber`, for the request URIs that match `requestUriPattern`. When its route fails, the partner gets an HTTP 500 that only says the message could not be processed; set `muteException=false` to send the message of the exception too. An `as2://client/send` producer sends the message body (`inBody: ediMessage`) to `targetHostname` and `targetPortNumber`. The following routes send a plain EDIFACT message from one to the other:
+
+```yaml
+- route:
+    from:
+      uri: as2://server/listen
+      parameters:
+        serverPortNumber: 8888
+        requestUriPattern: /receiver
+      steps:
+        - log:
+            message: "Received EDI message: ${body}"
+- route:
+    from:
+      uri: timer:send
+      parameters:
+        repeatCount: 1
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "UNB+UNOA:1+SENDER+RECEIVER+260101:1200+1'UNZ+1+1'"
+        - to:
+            uri: as2://client/send
+            parameters:
+              inBody: ediMessage
+              targetHostname: localhost
+              targetPortNumber: 8888
+              requestUri: /receiver
+              as2From: sender
+              as2To: receiver
+              from: sender@example.com
+              subject: Order
+              as2MessageStructure: PLAIN
+              ediMessageContentType: application/edifact
+```
+
+A `SIGNED`, `ENCRYPTED` or `SIGNED_ENCRYPTED` message structure also needs keys and certificates, see the next section.
+
+### Keys and certificates
+
+An AS2 party signs with its own private key, and the partner decrypts with its own private key. Each party also needs the certificates of the partner: to encrypt to it, and to validate its signatures. These can be configured with text options, so that they work in YAML, XML and properties, and in tooling:
+
+ 
+| Option | Sets |
+| --- | --- |
+| `keyStore`, `keyStoreType` (`PKCS12` by default), `keyStorePassword` and `keyPassword` | The keystore with the own keys. `keyPassword` is the password of the key entries; when it is not set, `keyStorePassword` is used. |
+| `signingKeyAlias` | `signingPrivateKey` and `signingCertificateChain` from the key entry with this alias in the `keyStore`. |
+| `decryptingKeyAlias` | `decryptingPrivateKey` from the key entry with this alias in the `keyStore`. When it is not set, the entry of `signingKeyAlias` is used, as the same key usually signs and decrypts. |
+| `trustStore`, `trustStoreType` (`PKCS12` by default) and `trustStorePassword` | The keystore with the certificates of the partner. |
+| `encryptingCertificateAlias` or `encryptingCertificateResource` | `encryptingCertificateChain`: the certificate with this alias in the `trustStore`, or the certificates of a PEM or DER file, the partner’s certificate first. |
+| `validateSigningCertificateAlias` or `validateSigningCertificateResource` | `validateSigningCertificateChain`: the certificate with this alias in the `trustStore`, or the certificates of a PEM or DER file. |
+
+The keystores and certificate files are resources, loaded from the classpath by default; use the `file:` prefix for a file. They are read once, when the endpoint is created: a wrong password, a missing alias or file fails the endpoint with a message that names the option, and lists the entries of the keystore for a missing alias. A message header cannot change them. The Java options (`signingPrivateKey`, `signingCertificateChain`, `decryptingPrivateKey`, `encryptingCertificateChain` and `validateSigningCertificateChain`) can still be set with a bean reference, and they take precedence.
+
+The following routes exchange a signed and encrypted message, and the server returns a signed receipt (MDN). The client has its key in `client.p12` and the certificate of the server in `server.pem`; the server has its key in `server.p12` and the certificate of the client in `client.pem`:
+
+```yaml
+- route:
+    from:
+      uri: as2://server/listen
+      parameters:
+        serverPortNumber: 8888
+        requestUriPattern: /receiver
+        keyStore: file:server.p12
+        keyStorePassword: "{{server.keystore.password}}"
+        signingKeyAlias: server
+        signingAlgorithm: SHA256WITHRSA
+        validateSigningCertificateResource: file:client.pem
+        signatureVerificationRequired: true
+      steps:
+        - log:
+            message: "Received EDI message: ${body}"
+- route:
+    from:
+      uri: direct:sendToPartner
+      steps:
+        - to:
+            uri: as2://client/send
+            parameters:
+              inBody: ediMessage
+              targetHostname: localhost
+              targetPortNumber: 8888
+              requestUri: /receiver
+              as2From: sender
+              as2To: receiver
+              from: sender@example.com
+              subject: Order
+              ediMessageContentType: application/edifact
+              as2MessageStructure: SIGNED_ENCRYPTED
+              signingAlgorithm: SHA256WITHRSA
+              encryptingAlgorithm: AES128_CBC
+              keyStore: file:client.p12
+              keyStorePassword: "{{client.keystore.password}}"
+              signingKeyAlias: client
+              encryptingCertificateResource: file:server.pem
+              dispositionNotificationTo: sender@example.com
+              signedReceiptMicAlgorithms: sha-256
+```
+
+For TLS, set `sslContextParameters` on the endpoint, or on the component (`camel.component.as2.ssl-context-parameters`), or use the global SSL configuration with `useGlobalSslContextParameters`. The `sslContextParameters` of the endpoint take precedence over those of the component, and an `sslContext` set on the endpoint takes precedence over both.
+
+### Sending with client/send
+
+The EDI message (`inBody: ediMessage`) can be text, a stream, a `byte[]` or a file, such as the `java.io.File` or the file of a `file` consumer, so a route can send the files of a folder without converting them first. Text is encoded with `ediMessageCharset` (US-ASCII when it is not set); the other types are sent as their bytes. Any other body that the type converters can turn into bytes is sent as those bytes, and a body that cannot be converted fails the exchange with a message that names its type.
+
+`requestUri` defaults to `/`. The content type of the message is set with `ediMessageContentType`; the older `ediMessageType` option is deprecated, and it is used only when `ediMessageContentType` is not set.
+
+`ediMessageTransferEncoding` can be `7bit`, `8bit`, `binary`, `base64` or `quoted-printable`.
+
+When the trading partner answers with an HTTP status outside 2xx, such as a 500 when the route of an AS2 server fails, the exchange fails with an exception that names the status code and reason. The exchange property `CamelAs2.interchange` still holds the `HttpCoreContext` with the request and the response. A 2xx answer sets the body to the receipt (MDN) when the partner returned one, and to `null` when there is none, such as a send without `dispositionNotificationTo` or with an asynchronous receipt.
+
+Several `as2://server/listen` consumers can share a `serverPortNumber`, each with its own `requestUriPattern`. Each consumer applies its own keys and certificates and its own asynchronous MDN settings (`mdnUserName`, `mdnPassword`, `mdnAccessToken` and `asyncMdnAllowedHosts`) to the messages received on its own pattern.
+
+The settings of the shared server connection still come from the first endpoint created on the port: `sslContextParameters` and `sslContext` (used for the TLS listener and for the https delivery of asynchronous MDNs), `mdnMessageTemplate`, `server`, `serverFqdn` and `as2Version`. They are per port, not per consumer.
+
+### Sending through an HTTP proxy
+
+When outbound traffic must go through an HTTP forward proxy, set `proxyHost` and `proxyPort` on the `as2://client/send` endpoint. The client connects to the proxy over plain http:
+
+-   without an `sslContext`, the AS2 message is sent to the proxy with an absolute request URI;
+    
+-   with an `sslContext`, the client asks the proxy to open a `CONNECT` tunnel to `targetHostname` and `targetPortNumber`, and the TLS handshake and hostname verification are made with the target through the tunnel.
+    
+
+If the proxy requires authentication, set `proxyAuthUsername` and `proxyAuthPassword`. They are sent to the proxy as a preemptive Basic `Proxy-Authorization` header, on the `CONNECT` request when tunnelling, and are not sent to the AS2 partner. Setting only one of them is a configuration error: the endpoint fails to start. If the proxy refuses the request, for example with `407 Proxy Authentication Required`, the send fails with an exception, as the message has not reached the partner. The proxy options apply to the AS2 client only: asynchronous MDNs are delivered directly.
+
+```yaml
+- route:
+    from:
+      uri: direct:sendToPartner
+      steps:
+        - to:
+            uri: as2://client/send
+            parameters:
+              inBody: ediMessage
+              targetHostname: partner.example.com
+              targetPortNumber: 443
+              sslContext: "#partnerSslContext"
+              proxyHost: proxy.internal
+              proxyPort: 3128
+              proxyAuthUsername: "{{proxy.user}}"
+              proxyAuthPassword: "{{proxy.password}}"
+              # ... the AS2 message options
+```
+
+### Delivering asynchronous MDNs
+
+When a received message asks for an asynchronous MDN, the `as2://server/listen` consumer delivers the MDN to the address that the sender gave in the `Receipt-Delivery-Option` header. When `asyncMdnAllowedHosts` is set, the MDN is delivered only to an address on the list, and the `mdnUserName`, `mdnPassword` and `mdnAccessToken` credentials are attached only for such an address. Each entry of the list is a host with an optional port:
+
+-   a bare host, such as `partner.example`, matches only the default port for the scheme (80 for `http`, 443 for `https`);
+    
+-   a host and a port, such as `partner.example:8443`, match that port only;
+    
+-   an IPv6 literal is written in square brackets, as in a URL: `[::1]` matches the default port, and `[::1]:8443` matches port 8443. Without the brackets, `::1:8443` is read as another IPv6 address, not as `::1` with a port.
+    
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The AS2 component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **configuration** (advanced) | Component configuration. |  | AS2Configuration |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -445,6 +554,22 @@ Enum values:
 | **validateSigningCertificateChain** (security) | The certificates of the partner that server/listen validates the signature of the received messages with. When not set, the signature is not validated, and signatureVerificationRequired decides whether a signed message is delivered. |  | Certificate\[\] |
 | **validateSigningCertificateResource** (security) | The certificate of the partner that server/listen validates the signature of the received messages with: a resource with one or more X.509 certificates in PEM or DER format. It sets validateSigningCertificateChain. Loaded from the classpath by default; use the file: prefix for a file. |  | String |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.as2.`
+
+All 6 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **configuration** (advanced) | Component configuration. |  | AS2Configuration |
+| **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+
 ## API Parameters (3 APIs)
 
 The AS2 endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
@@ -624,164 +749,3 @@ Not known when `inBody` is set.
 | **Producer output** | `pojo` or `null` | The receipt (MDN) in the response when dispositionNotificationTo asks for one: a DispositionNotificationMultipartReportEntity, or a MultipartSignedEntity when it is signed. null without a receipt, when receiptDeliveryOption sends it to a receipt/receive consumer, or when the response has none. An HTTP status outside 2xx fails the exchange. The CamelAs2.interchange exchange property holds the HttpCoreContext with the response. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-> **Note**
-> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
-
-## Usage
-
-An `as2://server/listen` consumer receives AS2 messages on `serverPortNumber`, for the request URIs that match `requestUriPattern`. When its route fails, the partner gets an HTTP 500 that only says the message could not be processed; set `muteException=false` to send the message of the exception too. An `as2://client/send` producer sends the message body (`inBody: ediMessage`) to `targetHostname` and `targetPortNumber`. The following routes send a plain EDIFACT message from one to the other:
-
-```yaml
-- route:
-    from:
-      uri: as2://server/listen
-      parameters:
-        serverPortNumber: 8888
-        requestUriPattern: /receiver
-      steps:
-        - log:
-            message: "Received EDI message: ${body}"
-- route:
-    from:
-      uri: timer:send
-      parameters:
-        repeatCount: 1
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "UNB+UNOA:1+SENDER+RECEIVER+260101:1200+1'UNZ+1+1'"
-        - to:
-            uri: as2://client/send
-            parameters:
-              inBody: ediMessage
-              targetHostname: localhost
-              targetPortNumber: 8888
-              requestUri: /receiver
-              as2From: sender
-              as2To: receiver
-              from: sender@example.com
-              subject: Order
-              as2MessageStructure: PLAIN
-              ediMessageContentType: application/edifact
-```
-
-A `SIGNED`, `ENCRYPTED` or `SIGNED_ENCRYPTED` message structure also needs keys and certificates, see the next section.
-
-### Keys and certificates
-
-An AS2 party signs with its own private key, and the partner decrypts with its own private key. Each party also needs the certificates of the partner: to encrypt to it, and to validate its signatures. These can be configured with text options, so that they work in YAML, XML and properties, and in tooling:
-
- 
-| Option | Sets |
-| --- | --- |
-| `keyStore`, `keyStoreType` (`PKCS12` by default), `keyStorePassword` and `keyPassword` | The keystore with the own keys. `keyPassword` is the password of the key entries; when it is not set, `keyStorePassword` is used. |
-| `signingKeyAlias` | `signingPrivateKey` and `signingCertificateChain` from the key entry with this alias in the `keyStore`. |
-| `decryptingKeyAlias` | `decryptingPrivateKey` from the key entry with this alias in the `keyStore`. When it is not set, the entry of `signingKeyAlias` is used, as the same key usually signs and decrypts. |
-| `trustStore`, `trustStoreType` (`PKCS12` by default) and `trustStorePassword` | The keystore with the certificates of the partner. |
-| `encryptingCertificateAlias` or `encryptingCertificateResource` | `encryptingCertificateChain`: the certificate with this alias in the `trustStore`, or the certificates of a PEM or DER file, the partner’s certificate first. |
-| `validateSigningCertificateAlias` or `validateSigningCertificateResource` | `validateSigningCertificateChain`: the certificate with this alias in the `trustStore`, or the certificates of a PEM or DER file. |
-
-The keystores and certificate files are resources, loaded from the classpath by default; use the `file:` prefix for a file. They are read once, when the endpoint is created: a wrong password, a missing alias or file fails the endpoint with a message that names the option, and lists the entries of the keystore for a missing alias. A message header cannot change them. The Java options (`signingPrivateKey`, `signingCertificateChain`, `decryptingPrivateKey`, `encryptingCertificateChain` and `validateSigningCertificateChain`) can still be set with a bean reference, and they take precedence.
-
-The following routes exchange a signed and encrypted message, and the server returns a signed receipt (MDN). The client has its key in `client.p12` and the certificate of the server in `server.pem`; the server has its key in `server.p12` and the certificate of the client in `client.pem`:
-
-```yaml
-- route:
-    from:
-      uri: as2://server/listen
-      parameters:
-        serverPortNumber: 8888
-        requestUriPattern: /receiver
-        keyStore: file:server.p12
-        keyStorePassword: "{{server.keystore.password}}"
-        signingKeyAlias: server
-        signingAlgorithm: SHA256WITHRSA
-        validateSigningCertificateResource: file:client.pem
-        signatureVerificationRequired: true
-      steps:
-        - log:
-            message: "Received EDI message: ${body}"
-- route:
-    from:
-      uri: direct:sendToPartner
-      steps:
-        - to:
-            uri: as2://client/send
-            parameters:
-              inBody: ediMessage
-              targetHostname: localhost
-              targetPortNumber: 8888
-              requestUri: /receiver
-              as2From: sender
-              as2To: receiver
-              from: sender@example.com
-              subject: Order
-              ediMessageContentType: application/edifact
-              as2MessageStructure: SIGNED_ENCRYPTED
-              signingAlgorithm: SHA256WITHRSA
-              encryptingAlgorithm: AES128_CBC
-              keyStore: file:client.p12
-              keyStorePassword: "{{client.keystore.password}}"
-              signingKeyAlias: client
-              encryptingCertificateResource: file:server.pem
-              dispositionNotificationTo: sender@example.com
-              signedReceiptMicAlgorithms: sha-256
-```
-
-For TLS, set `sslContextParameters` on the endpoint, or on the component (`camel.component.as2.ssl-context-parameters`), or use the global SSL configuration with `useGlobalSslContextParameters`. The `sslContextParameters` of the endpoint take precedence over those of the component, and an `sslContext` set on the endpoint takes precedence over both.
-
-### Sending with client/send
-
-The EDI message (`inBody: ediMessage`) can be text, a stream, a `byte[]` or a file, such as the `java.io.File` or the file of a `file` consumer, so a route can send the files of a folder without converting them first. Text is encoded with `ediMessageCharset` (US-ASCII when it is not set); the other types are sent as their bytes. Any other body that the type converters can turn into bytes is sent as those bytes, and a body that cannot be converted fails the exchange with a message that names its type.
-
-`requestUri` defaults to `/`. The content type of the message is set with `ediMessageContentType`; the older `ediMessageType` option is deprecated, and it is used only when `ediMessageContentType` is not set.
-
-`ediMessageTransferEncoding` can be `7bit`, `8bit`, `binary`, `base64` or `quoted-printable`.
-
-When the trading partner answers with an HTTP status outside 2xx, such as a 500 when the route of an AS2 server fails, the exchange fails with an exception that names the status code and reason. The exchange property `CamelAs2.interchange` still holds the `HttpCoreContext` with the request and the response. A 2xx answer sets the body to the receipt (MDN) when the partner returned one, and to `null` when there is none, such as a send without `dispositionNotificationTo` or with an asynchronous receipt.
-
-Several `as2://server/listen` consumers can share a `serverPortNumber`, each with its own `requestUriPattern`. Each consumer applies its own keys and certificates and its own asynchronous MDN settings (`mdnUserName`, `mdnPassword`, `mdnAccessToken` and `asyncMdnAllowedHosts`) to the messages received on its own pattern.
-
-The settings of the shared server connection still come from the first endpoint created on the port: `sslContextParameters` and `sslContext` (used for the TLS listener and for the https delivery of asynchronous MDNs), `mdnMessageTemplate`, `server`, `serverFqdn` and `as2Version`. They are per port, not per consumer.
-
-### Sending through an HTTP proxy
-
-When outbound traffic must go through an HTTP forward proxy, set `proxyHost` and `proxyPort` on the `as2://client/send` endpoint. The client connects to the proxy over plain http:
-
--   without an `sslContext`, the AS2 message is sent to the proxy with an absolute request URI;
-    
--   with an `sslContext`, the client asks the proxy to open a `CONNECT` tunnel to `targetHostname` and `targetPortNumber`, and the TLS handshake and hostname verification are made with the target through the tunnel.
-    
-
-If the proxy requires authentication, set `proxyAuthUsername` and `proxyAuthPassword`. They are sent to the proxy as a preemptive Basic `Proxy-Authorization` header, on the `CONNECT` request when tunnelling, and are not sent to the AS2 partner. Setting only one of them is a configuration error: the endpoint fails to start. If the proxy refuses the request, for example with `407 Proxy Authentication Required`, the send fails with an exception, as the message has not reached the partner. The proxy options apply to the AS2 client only: asynchronous MDNs are delivered directly.
-
-```yaml
-- route:
-    from:
-      uri: direct:sendToPartner
-      steps:
-        - to:
-            uri: as2://client/send
-            parameters:
-              inBody: ediMessage
-              targetHostname: partner.example.com
-              targetPortNumber: 443
-              sslContext: "#partnerSslContext"
-              proxyHost: proxy.internal
-              proxyPort: 3128
-              proxyAuthUsername: "{{proxy.user}}"
-              proxyAuthPassword: "{{proxy.password}}"
-              # ... the AS2 message options
-```
-
-### Delivering asynchronous MDNs
-
-When a received message asks for an asynchronous MDN, the `as2://server/listen` consumer delivers the MDN to the address that the sender gave in the `Receipt-Delivery-Option` header. When `asyncMdnAllowedHosts` is set, the MDN is delivered only to an address on the list, and the `mdnUserName`, `mdnPassword` and `mdnAccessToken` credentials are attached only for such an address. Each entry of the list is a host with an optional port:
-
--   a bare host, such as `partner.example`, matches only the default port for the scheme (80 for `http`, 443 for `https`);
-    
--   a host and a port, such as `partner.example:8443`, match that port only;
-    
--   an IPv6 literal is written in square brackets, as in a URL: `[::1]` matches the default port, and `[::1]:8443` matches port 8443. Without the brackets, `::1:8443` is read as another IPv6 address, not as `::1` with a port.

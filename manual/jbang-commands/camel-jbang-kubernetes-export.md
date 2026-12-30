@@ -2,14 +2,23 @@
 
 Export as Maven project that contains a Kubernetes deployment manifest
 
+Guide: [Camel CLI - Kubernetes Plugin](../camel-jbang-kubernetes.md)
+
 > **Note**
 > This command is provided by the `kubernetes` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add kubernetes` adds it ahead of time.
 
 ## Usage
 
 ```bash
-camel kubernetes export [options]
+camel kubernetes export [options] [<files>...]
 ```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<files>` | The Camel file(s) to export. If no files is specified then what was last run will be exported. |
 
 ## Options
 
@@ -87,3 +96,11 @@ camel kubernetes export [options]
 | `--volume` | Mount a volume into the integration container, for instance "--volume pvcname:/container/path". |  | String\[\] |
 | `--yes,-y` | Automatically answer yes to confirmation prompts (e.g. when using --clean-dir) | false | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel kubernetes](camel-jbang-kubernetes.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

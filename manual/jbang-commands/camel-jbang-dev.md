@@ -2,10 +2,27 @@
 
 Run in dev mode with live reload
 
+Guide: [Camel CLI - Running Camel](../camel-jbang-running.md)
+
 ## Usage
 
 ```bash
-camel dev [options]
+camel dev [options] [<files>...]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<files>` | The Camel file(s) to run. If no files specified then application.properties is used as source for which files to run. A Citrus test is run with camel test run. |
+
+## Examples
+
+```bash
+camel dev
+camel dev hello.yaml
+camel dev --port=8080
 ```
 
 ## Options
@@ -88,3 +105,9 @@ camel dev [options]
 | `--trace` | Enables trace logging of the routed messages | false | boolean |
 | `--verbose` | Verbose output of startup activity (dependency resolution and downloading | false | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

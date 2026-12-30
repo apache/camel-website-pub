@@ -6,7 +6,7 @@ An application is using Messaging to make remote procedure calls (RPC) or transf
 
 How can the caller be sure that exactly one receiver will receive the document or perform the call?
 
-![image](_images/eip/PointToPointSolution.gif)
+![A sender sends orders 1, 2 and 3 to a point-to-point channel, and one receiver gets each of them once](_images/eip/PointToPointSolution.gif)
 
 Send the message on a Point-to-Point Channel, which ensures that only one receiver will receive a particular message.
 

@@ -2,10 +2,18 @@
 
 List dev-consoles from the Camel Catalog
 
+Guide: [Camel CLI - Getting Started](../camel-jbang-getting-started.md)
+
 ## Usage
 
 ```bash
 camel catalog dev-console [options]
+```
+
+## Examples
+
+```bash
+camel catalog dev-console
 ```
 
 ## Options
@@ -29,3 +37,11 @@ camel catalog dev-console [options]
 | `--since-before` | Filter by version older (inclusive) |  | String |
 | `--sort` | Sort by name, support-level, or description | name | String |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel catalog](camel-jbang-catalog.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

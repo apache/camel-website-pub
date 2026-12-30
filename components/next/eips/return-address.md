@@ -4,7 +4,7 @@ Camel supports the [Return Address](http://www.enterpriseintegrationpatterns.com
 
 How does a replier know where to send the reply?
 
-![image](_images/eip/ReturnAddressSolution.gif)
+![Two requestors send requests to the same replier; each request has the channel for its reply, so each requestor gets its replies on its own channel](_images/eip/ReturnAddressSolution.gif)
 
 The request message should contain a Return Address that indicates where to send the reply message.
 

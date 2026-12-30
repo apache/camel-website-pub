@@ -30,96 +30,150 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 web3j://<local/remote host:port or local IPC path>\[?options\]
 
+All URI options can also be set as exchange headers.
+
+## Examples
+
+Listen for new mined blocks and send the block hash to a jms queue:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("web3j://http://127.0.0.1:7545?operation=ETH_BLOCK_HASH_OBSERVABLE")
+    .to("jms:queue:blocks");
+```
+
+```xml
+<route>
+  <from uri="web3j://http://127.0.0.1:7545?operation=ETH_BLOCK_HASH_OBSERVABLE"/>
+  <to uri="jms:queue:blocks"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: "web3j://http://127.0.0.1:7545"
+      parameters:
+        operation: ETH_BLOCK_HASH_OBSERVABLE
+      steps:
+        - to:
+            uri: jms:queue:blocks
+```
+
+Use the block hash code to retrieve the block and full transaction details:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("jms:queue:blocks")
+    .setHeader(BLOCK_HASH, body())
+    .to("web3j://http://127.0.0.1:7545?operation=ETH_GET_BLOCK_BY_HASH&fullTransactionObjects=true");
+```
+
+```xml
+<route>
+  <from uri="jms:queue:blocks"/>
+  <setHeader name="BLOCK_HASH">
+    <simple>${body}</simple>
+  </setHeader>
+  <to uri="web3j://http://127.0.0.1:7545?operation=ETH_GET_BLOCK_BY_HASH&amp;fullTransactionObjects=true"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: jms:queue:blocks
+      steps:
+        - setHeader:
+            name: BLOCK_HASH
+            simple: "${body}"
+        - to:
+            uri: "web3j://http://127.0.0.1:7545"
+            parameters:
+              operation: ETH_GET_BLOCK_BY_HASH
+              fullTransactionObjects: true
+```
+
+Read the balance of an address at a specific block number:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .to("web3j://http://127.0.0.1:7545?operation=ETH_GET_BALANCE&address=0xc8CDceCE5d006dAB638029EBCf6Dd666efF5A952&atBlock=10");
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <to uri="web3j://http://127.0.0.1:7545?operation=ETH_GET_BALANCE&amp;address=0xc8CDceCE5d006dAB638029EBCf6Dd666efF5A952&amp;atBlock=10"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: "web3j://http://127.0.0.1:7545"
+            parameters:
+              operation: ETH_GET_BALANCE
+              address: "0xc8CDceCE5d006dAB638029EBCf6Dd666efF5A952"
+              atBlock: 10
+```
+
+## UndeliverableException when a filter is removed
+
+The consumer operations `ETH_LOG_OBSERVABLE`, `ETH_BLOCK_HASH_OBSERVABLE`, `ETH_PENDING_TRANSACTION_HASH_OBSERVABLE`, `BLOCK_OBSERVABLE`, `TRANSACTION_OBSERVABLE` and `PENDING_TRANSACTION_OBSERVABLE` install a filter on the node and poll it. web3j removes the filter with `eth_uninstallFilter` when the consumer stops. For `BLOCK_OBSERVABLE`, `TRANSACTION_OBSERVABLE` and `PENDING_TRANSACTION_OBSERVABLE`, web3j also removes it when fetching a block or a transaction fails, before the consumer subscribes again.
+
+If `eth_uninstallFilter` fails, for example because the node is down or has already dropped the filter, RxJava reports an `io.reactivex.exceptions.UndeliverableException` caused by web3j’s `org.web3j.protocol.core.filters.FilterException`. By default RxJava prints the stack trace and passes it to the uncaught exception handler of the thread. This is only noise: the consumer keeps working. The cause is in web3j, see [web3j issue 1937](https://github.com/LFDT-web3j/web3j/issues/1937).
+
+To log these errors at a lower level, an application can set a JVM-wide RxJava 2 error handler once at startup, before the routes start. The handler below logs the web3j filter errors at DEBUG and handles all other errors as RxJava does by default:
+
+```java
+import io.reactivex.exceptions.UndeliverableException;
+import io.reactivex.plugins.RxJavaPlugins;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.web3j.protocol.core.filters.FilterException;
+
+Logger LOG = LoggerFactory.getLogger("web3j-filters");
+
+RxJavaPlugins.setErrorHandler(e -> {
+    if (e instanceof UndeliverableException && e.getCause() instanceof FilterException) {
+        LOG.debug("web3j could not uninstall a filter: {}", e.getCause().getMessage());
+        return;
+    }
+    // what RxJava does when no error handler is set
+    e.printStackTrace();
+    Thread thread = Thread.currentThread();
+    thread.getUncaughtExceptionHandler().uncaughtException(thread, e);
+});
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Web3j Ethereum Blockchain component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **addresses** (common) | A comma separated list of the contract addresses whose logs the ETH\_LOG\_OBSERVABLE consumer receives, and that the ETH\_NEW\_FILTER and ETH\_GET\_LOGS operations of the producer filter on. |  | String |
-| **configuration** (common) | The configuration that the endpoints of this component start from. Each endpoint uses a copy, and the options set on the endpoint override it. |  | Web3jConfiguration |
-| **fromAddress** (common) | The address that the transaction is sent from, for ETH\_SEND\_TRANSACTION, ETH\_CALL, ETH\_ESTIMATE\_GAS and QUORUM\_ETH\_SEND\_TRANSACTION, or the Whisper identity of the sender for SHH\_POST. |  | String |
-| **fromBlock** (common) | The first block of the range: a block number in decimal or in hex with the 0x prefix, or a block tag: earliest, latest, pending, safe, finalized or accepted. Used by the ETH\_NEW\_FILTER and ETH\_GET\_LOGS operations of the producer, and the ETH\_LOG\_OBSERVABLE, REPLAY\_BLOCKS\_OBSERVABLE and REPLAY\_TRANSACTIONS\_OBSERVABLE operations of the consumer. | latest | String |
-| **fullTransactionObjects** (common) | Whether a block holds the full transaction objects (true) or only the hashes of its transactions (false). For ETH\_GET\_BLOCK\_BY\_HASH and ETH\_GET\_BLOCK\_BY\_NUMBER, and the BLOCK\_OBSERVABLE and REPLAY\_BLOCKS\_OBSERVABLE operations of the consumer. | false | boolean |
-| **gasLimit** (common) | The maximum amount of gas that the transaction can use, for ETH\_SEND\_TRANSACTION, ETH\_CALL and QUORUM\_ETH\_SEND\_TRANSACTION. When not set, the node chooses it. |  | BigInteger |
-| **operation** (common) | Operation to use. The producer needs an operation, set with this option or the CamelWeb3jOperation header. The consumer needs one of the observable operations: ETH\_LOG\_OBSERVABLE, ETH\_BLOCK\_HASH\_OBSERVABLE, ETH\_PENDING\_TRANSACTION\_HASH\_OBSERVABLE, TRANSACTION\_OBSERVABLE, PENDING\_TRANSACTION\_OBSERVABLE, BLOCK\_OBSERVABLE, REPLAY\_BLOCKS\_OBSERVABLE or REPLAY\_TRANSACTIONS\_OBSERVABLE. | transaction | String |
-| **privateFor** (common) | A comma separated list of the public keys of the Quorum nodes that receive the private transaction that QUORUM\_ETH\_SEND\_TRANSACTION sends. |  | String |
-| **quorumAPI** (common) | Whether the endpoint builds a Quorum client instead of a Web3j client. The QUORUM\_ETH\_SEND\_TRANSACTION, QUORUM\_NODE\_INFO and QUORUM\_GET\_PRIVATE\_PAYLOAD operations need it. Not used when the web3j option is set. | false | boolean |
-| **toAddress** (common) | The address that the transaction is sent to, for ETH\_SEND\_TRANSACTION, ETH\_CALL, ETH\_ESTIMATE\_GAS and QUORUM\_ETH\_SEND\_TRANSACTION (not set for a contract creation), or the Whisper identity of the receiver for SHH\_POST and SHH\_NEW\_FILTER. |  | String |
-| **toBlock** (common) | The last block of the range: a block number in decimal or in hex with the 0x prefix, or a block tag: earliest, latest, pending, safe, finalized or accepted. Used by the ETH\_NEW\_FILTER and ETH\_GET\_LOGS operations of the producer, and the ETH\_LOG\_OBSERVABLE, REPLAY\_BLOCKS\_OBSERVABLE and REPLAY\_TRANSACTIONS\_OBSERVABLE operations of the consumer. | latest | String |
-| **topics** (common) | A comma separated list of the log topics that the ETH\_LOG\_OBSERVABLE consumer filters on, matched by position: the first entry matches the first topic of a log, and so on, and an empty entry matches any topic at its position. Also the topics of the ETH\_NEW\_FILTER, ETH\_GET\_LOGS and SHH\_NEW\_FILTER operations of the producer, and the topics of the Whisper message that SHH\_POST sends. |  | String |
-| **web3j** (common) | The Web3j client to use, instead of the one that the endpoint builds from the node address. When set, the node address and the quorumAPI option are not used: set a Quorum client for the QUORUM\_ETH\_SEND\_TRANSACTION, QUORUM\_NODE\_INFO and QUORUM\_GET\_PRIVATE\_PAYLOAD operations. |  | Web3j |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **address** (producer) | The address of the account or contract, for ETH\_GET\_BALANCE, ETH\_GET\_STORAGE\_AT, ETH\_GET\_TRANSACTION\_COUNT, ETH\_GET\_CODE and ETH\_SIGN, or the Whisper identity for SHH\_HAS\_IDENTITY and SHH\_ADD\_TO\_GROUP. |  | String |
-| **atBlock** (producer) | The block that the operation reads the state at: a block number in decimal or in hex with the 0x prefix, or a block tag: earliest, latest, pending, safe, finalized or accepted. Used by ETH\_GET\_BALANCE, ETH\_GET\_STORAGE\_AT, ETH\_GET\_TRANSACTION\_COUNT, ETH\_GET\_CODE, ETH\_CALL, ETH\_GET\_BLOCK\_BY\_NUMBER, ETH\_GET\_BLOCK\_TRANSACTION\_COUNT\_BY\_NUMBER, ETH\_GET\_UNCLE\_COUNT\_BY\_BLOCK\_NUMBER, ETH\_GET\_TRANSACTION\_BY\_BLOCK\_NUMBER\_AND\_INDEX and ETH\_GET\_UNCLE\_BY\_BLOCK\_NUMBER\_AND\_INDEX. | latest | String |
-| **blockHash** (producer) | The hash of the block, for ETH\_GET\_BLOCK\_BY\_HASH, ETH\_GET\_BLOCK\_TRANSACTION\_COUNT\_BY\_HASH, ETH\_GET\_UNCLE\_COUNT\_BY\_BLOCK\_HASH, ETH\_GET\_TRANSACTION\_BY\_BLOCK\_HASH\_AND\_INDEX and ETH\_GET\_UNCLE\_BY\_BLOCK\_HASH\_AND\_INDEX. |  | String |
-| **clientId** (producer) | A random id of 32 bytes, as a hex string, that identifies the client in ETH\_SUBMIT\_HASHRATE. |  | String |
-| **data** (producer) | The data, as a hex string. For ETH\_SEND\_TRANSACTION, ETH\_CALL, ETH\_ESTIMATE\_GAS and QUORUM\_ETH\_SEND\_TRANSACTION, the data of the transaction: the compiled code of a contract to create, or the hash of the method signature and the encoded parameters of a contract call. For SHH\_POST, the payload of the Whisper message. SHH\_NEW\_FILTER reads it as the Whisper identity when toAddress is not set, for compatibility. |  | String |
-| **databaseName** (producer) | The name of the local database of the node, for the DB\_PUT\_STRING, DB\_GET\_STRING, DB\_PUT\_HEX and DB\_GET\_HEX operations. |  | String |
-| **filterId** (producer) | The id of the filter, as a decimal number, for ETH\_UNINSTALL\_FILTER, ETH\_GET\_FILTER\_CHANGES, ETH\_GET\_FILTER\_LOGS, SHH\_UNINSTALL\_FILTER, SHH\_GET\_FILTER\_CHANGES and SHH\_GET\_MESSAGES. |  | BigInteger |
-| **gasPrice** (producer) | The price in wei of each unit of gas, for ETH\_SEND\_TRANSACTION and ETH\_CALL. When not set, the node chooses it. |  | BigInteger |
-| **hashrate** (producer) | The hash rate that ETH\_SUBMIT\_HASHRATE reports, as a hex string of 32 bytes. |  | String |
-| **headerPowHash** (producer) | The proof-of-work hash of the block header (256 bits), as a hex string, for ETH\_SUBMIT\_WORK. |  | String |
-| **index** (producer) | The index of the transaction or the uncle in the block, as a decimal number, for ETH\_GET\_TRANSACTION\_BY\_BLOCK\_HASH\_AND\_INDEX, ETH\_GET\_TRANSACTION\_BY\_BLOCK\_NUMBER\_AND\_INDEX, ETH\_GET\_UNCLE\_BY\_BLOCK\_HASH\_AND\_INDEX and ETH\_GET\_UNCLE\_BY\_BLOCK\_NUMBER\_AND\_INDEX. |  | BigInteger |
-| **keyName** (producer) | The key in the local database of the node, for the DB\_PUT\_STRING, DB\_GET\_STRING, DB\_PUT\_HEX and DB\_GET\_HEX operations. |  | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **mixDigest** (producer) | The mix digest (256 bits), as a hex string, for ETH\_SUBMIT\_WORK. |  | String |
-| **nonce** (producer) | The nonce. For ETH\_SEND\_TRANSACTION, ETH\_CALL and QUORUM\_ETH\_SEND\_TRANSACTION, the nonce of the transaction in decimal or in hex with the 0x prefix; when not set, the node chooses it. For ETH\_SUBMIT\_WORK, the proof-of-work nonce found (64 bits), as a hex string. |  | String |
-| **position** (producer) | The position (slot) in the storage of the contract that ETH\_GET\_STORAGE\_AT reads, as a decimal number. |  | BigInteger |
-| **priority** (producer) | The priority of the Whisper message that SHH\_POST sends. |  | BigInteger |
-| **sha3HashOfDataToSign** (producer) | The data that ETH\_SIGN signs, as a hex string. The node signs it, with the Ethereum signed message prefix, with the key of the account in the address option. |  | String |
-| **signedTransactionData** (producer) | The signed transaction that ETH\_SEND\_RAW\_TRANSACTION sends, RLP encoded as a hex string: a message call or a contract creation. |  | String |
-| **sourceCode** (producer) | The source code that ETH\_COMPILE\_LLL, ETH\_COMPILE\_SOLIDITY or ETH\_COMPILE\_SERPENT compiles. |  | String |
-| **transactionHash** (producer) | The hash of the transaction, for ETH\_GET\_TRANSACTION\_BY\_HASH and ETH\_GET\_TRANSACTION\_RECEIPT. |  | String |
-| **ttl** (producer) | The time to live in seconds of the Whisper message that SHH\_POST sends. |  | BigInteger |
-| **value** (producer) | The amount of wei that the transaction transfers, for ETH\_SEND\_TRANSACTION, ETH\_CALL and QUORUM\_ETH\_SEND\_TRANSACTION. |  | BigInteger |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -193,6 +247,54 @@ Enum values:
 | **ttl** (producer) | The time to live in seconds of the Whisper message that SHH\_POST sends. |  | BigInteger |
 | **value** (producer) | The amount of wei that the transaction transfers, for ETH\_SEND\_TRANSACTION, ETH\_CALL and QUORUM\_ETH\_SEND\_TRANSACTION. |  | BigInteger |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.web3j.`
+
+All 38 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **addresses** (common) | A comma separated list of the contract addresses whose logs the ETH\_LOG\_OBSERVABLE consumer receives, and that the ETH\_NEW\_FILTER and ETH\_GET\_LOGS operations of the producer filter on. |  | String |
+| **configuration** (common) | The configuration that the endpoints of this component start from. Each endpoint uses a copy, and the options set on the endpoint override it. |  | Web3jConfiguration |
+| **fromAddress** (common) | The address that the transaction is sent from, for ETH\_SEND\_TRANSACTION, ETH\_CALL, ETH\_ESTIMATE\_GAS and QUORUM\_ETH\_SEND\_TRANSACTION, or the Whisper identity of the sender for SHH\_POST. |  | String |
+| **fromBlock** (common) | The first block of the range: a block number in decimal or in hex with the 0x prefix, or a block tag: earliest, latest, pending, safe, finalized or accepted. Used by the ETH\_NEW\_FILTER and ETH\_GET\_LOGS operations of the producer, and the ETH\_LOG\_OBSERVABLE, REPLAY\_BLOCKS\_OBSERVABLE and REPLAY\_TRANSACTIONS\_OBSERVABLE operations of the consumer. | latest | String |
+| **fullTransactionObjects** (common) | Whether a block holds the full transaction objects (true) or only the hashes of its transactions (false). For ETH\_GET\_BLOCK\_BY\_HASH and ETH\_GET\_BLOCK\_BY\_NUMBER, and the BLOCK\_OBSERVABLE and REPLAY\_BLOCKS\_OBSERVABLE operations of the consumer. | false | boolean |
+| **gasLimit** (common) | The maximum amount of gas that the transaction can use, for ETH\_SEND\_TRANSACTION, ETH\_CALL and QUORUM\_ETH\_SEND\_TRANSACTION. When not set, the node chooses it. |  | BigInteger |
+| **operation** (common) | Operation to use. The producer needs an operation, set with this option or the CamelWeb3jOperation header. The consumer needs one of the observable operations: ETH\_LOG\_OBSERVABLE, ETH\_BLOCK\_HASH\_OBSERVABLE, ETH\_PENDING\_TRANSACTION\_HASH\_OBSERVABLE, TRANSACTION\_OBSERVABLE, PENDING\_TRANSACTION\_OBSERVABLE, BLOCK\_OBSERVABLE, REPLAY\_BLOCKS\_OBSERVABLE or REPLAY\_TRANSACTIONS\_OBSERVABLE. | transaction | String |
+| **privateFor** (common) | A comma separated list of the public keys of the Quorum nodes that receive the private transaction that QUORUM\_ETH\_SEND\_TRANSACTION sends. |  | String |
+| **quorumAPI** (common) | Whether the endpoint builds a Quorum client instead of a Web3j client. The QUORUM\_ETH\_SEND\_TRANSACTION, QUORUM\_NODE\_INFO and QUORUM\_GET\_PRIVATE\_PAYLOAD operations need it. Not used when the web3j option is set. | false | boolean |
+| **toAddress** (common) | The address that the transaction is sent to, for ETH\_SEND\_TRANSACTION, ETH\_CALL, ETH\_ESTIMATE\_GAS and QUORUM\_ETH\_SEND\_TRANSACTION (not set for a contract creation), or the Whisper identity of the receiver for SHH\_POST and SHH\_NEW\_FILTER. |  | String |
+| **toBlock** (common) | The last block of the range: a block number in decimal or in hex with the 0x prefix, or a block tag: earliest, latest, pending, safe, finalized or accepted. Used by the ETH\_NEW\_FILTER and ETH\_GET\_LOGS operations of the producer, and the ETH\_LOG\_OBSERVABLE, REPLAY\_BLOCKS\_OBSERVABLE and REPLAY\_TRANSACTIONS\_OBSERVABLE operations of the consumer. | latest | String |
+| **topics** (common) | A comma separated list of the log topics that the ETH\_LOG\_OBSERVABLE consumer filters on, matched by position: the first entry matches the first topic of a log, and so on, and an empty entry matches any topic at its position. Also the topics of the ETH\_NEW\_FILTER, ETH\_GET\_LOGS and SHH\_NEW\_FILTER operations of the producer, and the topics of the Whisper message that SHH\_POST sends. |  | String |
+| **web3j** (common) | The Web3j client to use, instead of the one that the endpoint builds from the node address. When set, the node address and the quorumAPI option are not used: set a Quorum client for the QUORUM\_ETH\_SEND\_TRANSACTION, QUORUM\_NODE\_INFO and QUORUM\_GET\_PRIVATE\_PAYLOAD operations. |  | Web3j |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **address** (producer) | The address of the account or contract, for ETH\_GET\_BALANCE, ETH\_GET\_STORAGE\_AT, ETH\_GET\_TRANSACTION\_COUNT, ETH\_GET\_CODE and ETH\_SIGN, or the Whisper identity for SHH\_HAS\_IDENTITY and SHH\_ADD\_TO\_GROUP. |  | String |
+| **atBlock** (producer) | The block that the operation reads the state at: a block number in decimal or in hex with the 0x prefix, or a block tag: earliest, latest, pending, safe, finalized or accepted. Used by ETH\_GET\_BALANCE, ETH\_GET\_STORAGE\_AT, ETH\_GET\_TRANSACTION\_COUNT, ETH\_GET\_CODE, ETH\_CALL, ETH\_GET\_BLOCK\_BY\_NUMBER, ETH\_GET\_BLOCK\_TRANSACTION\_COUNT\_BY\_NUMBER, ETH\_GET\_UNCLE\_COUNT\_BY\_BLOCK\_NUMBER, ETH\_GET\_TRANSACTION\_BY\_BLOCK\_NUMBER\_AND\_INDEX and ETH\_GET\_UNCLE\_BY\_BLOCK\_NUMBER\_AND\_INDEX. | latest | String |
+| **blockHash** (producer) | The hash of the block, for ETH\_GET\_BLOCK\_BY\_HASH, ETH\_GET\_BLOCK\_TRANSACTION\_COUNT\_BY\_HASH, ETH\_GET\_UNCLE\_COUNT\_BY\_BLOCK\_HASH, ETH\_GET\_TRANSACTION\_BY\_BLOCK\_HASH\_AND\_INDEX and ETH\_GET\_UNCLE\_BY\_BLOCK\_HASH\_AND\_INDEX. |  | String |
+| **clientId** (producer) | A random id of 32 bytes, as a hex string, that identifies the client in ETH\_SUBMIT\_HASHRATE. |  | String |
+| **data** (producer) | The data, as a hex string. For ETH\_SEND\_TRANSACTION, ETH\_CALL, ETH\_ESTIMATE\_GAS and QUORUM\_ETH\_SEND\_TRANSACTION, the data of the transaction: the compiled code of a contract to create, or the hash of the method signature and the encoded parameters of a contract call. For SHH\_POST, the payload of the Whisper message. SHH\_NEW\_FILTER reads it as the Whisper identity when toAddress is not set, for compatibility. |  | String |
+| **databaseName** (producer) | The name of the local database of the node, for the DB\_PUT\_STRING, DB\_GET\_STRING, DB\_PUT\_HEX and DB\_GET\_HEX operations. |  | String |
+| **filterId** (producer) | The id of the filter, as a decimal number, for ETH\_UNINSTALL\_FILTER, ETH\_GET\_FILTER\_CHANGES, ETH\_GET\_FILTER\_LOGS, SHH\_UNINSTALL\_FILTER, SHH\_GET\_FILTER\_CHANGES and SHH\_GET\_MESSAGES. |  | BigInteger |
+| **gasPrice** (producer) | The price in wei of each unit of gas, for ETH\_SEND\_TRANSACTION and ETH\_CALL. When not set, the node chooses it. |  | BigInteger |
+| **hashrate** (producer) | The hash rate that ETH\_SUBMIT\_HASHRATE reports, as a hex string of 32 bytes. |  | String |
+| **headerPowHash** (producer) | The proof-of-work hash of the block header (256 bits), as a hex string, for ETH\_SUBMIT\_WORK. |  | String |
+| **index** (producer) | The index of the transaction or the uncle in the block, as a decimal number, for ETH\_GET\_TRANSACTION\_BY\_BLOCK\_HASH\_AND\_INDEX, ETH\_GET\_TRANSACTION\_BY\_BLOCK\_NUMBER\_AND\_INDEX, ETH\_GET\_UNCLE\_BY\_BLOCK\_HASH\_AND\_INDEX and ETH\_GET\_UNCLE\_BY\_BLOCK\_NUMBER\_AND\_INDEX. |  | BigInteger |
+| **keyName** (producer) | The key in the local database of the node, for the DB\_PUT\_STRING, DB\_GET\_STRING, DB\_PUT\_HEX and DB\_GET\_HEX operations. |  | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **mixDigest** (producer) | The mix digest (256 bits), as a hex string, for ETH\_SUBMIT\_WORK. |  | String |
+| **nonce** (producer) | The nonce. For ETH\_SEND\_TRANSACTION, ETH\_CALL and QUORUM\_ETH\_SEND\_TRANSACTION, the nonce of the transaction in decimal or in hex with the 0x prefix; when not set, the node chooses it. For ETH\_SUBMIT\_WORK, the proof-of-work nonce found (64 bits), as a hex string. |  | String |
+| **position** (producer) | The position (slot) in the storage of the contract that ETH\_GET\_STORAGE\_AT reads, as a decimal number. |  | BigInteger |
+| **priority** (producer) | The priority of the Whisper message that SHH\_POST sends. |  | BigInteger |
+| **sha3HashOfDataToSign** (producer) | The data that ETH\_SIGN signs, as a hex string. The node signs it, with the Ethereum signed message prefix, with the key of the account in the address option. |  | String |
+| **signedTransactionData** (producer) | The signed transaction that ETH\_SEND\_RAW\_TRANSACTION sends, RLP encoded as a hex string: a message call or a contract creation. |  | String |
+| **sourceCode** (producer) | The source code that ETH\_COMPILE\_LLL, ETH\_COMPILE\_SOLIDITY or ETH\_COMPILE\_SERPENT compiles. |  | String |
+| **transactionHash** (producer) | The hash of the transaction, for ETH\_GET\_TRANSACTION\_BY\_HASH and ETH\_GET\_TRANSACTION\_RECEIPT. |  | String |
+| **ttl** (producer) | The time to live in seconds of the Whisper message that SHH\_POST sends. |  | BigInteger |
+| **value** (producer) | The amount of wei that the transaction transfers, for ETH\_SEND\_TRANSACTION, ETH\_CALL and QUORUM\_ETH\_SEND\_TRANSACTION. |  | BigInteger |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
 ## Message Headers
 
@@ -412,142 +514,3 @@ The result of the JSON-RPC call of the operation, selected by the CamelWeb3jOper
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-All URI options can also be set as exchange headers.
-
-## Examples
-
-Listen for new mined blocks and send the block hash to a jms queue:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("web3j://http://127.0.0.1:7545?operation=ETH_BLOCK_HASH_OBSERVABLE")
-    .to("jms:queue:blocks");
-```
-
-```xml
-<route>
-  <from uri="web3j://http://127.0.0.1:7545?operation=ETH_BLOCK_HASH_OBSERVABLE"/>
-  <to uri="jms:queue:blocks"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: "web3j://http://127.0.0.1:7545"
-      parameters:
-        operation: ETH_BLOCK_HASH_OBSERVABLE
-      steps:
-        - to:
-            uri: jms:queue:blocks
-```
-
-Use the block hash code to retrieve the block and full transaction details:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("jms:queue:blocks")
-    .setHeader(BLOCK_HASH, body())
-    .to("web3j://http://127.0.0.1:7545?operation=ETH_GET_BLOCK_BY_HASH&fullTransactionObjects=true");
-```
-
-```xml
-<route>
-  <from uri="jms:queue:blocks"/>
-  <setHeader name="BLOCK_HASH">
-    <simple>${body}</simple>
-  </setHeader>
-  <to uri="web3j://http://127.0.0.1:7545?operation=ETH_GET_BLOCK_BY_HASH&amp;fullTransactionObjects=true"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: jms:queue:blocks
-      steps:
-        - setHeader:
-            name: BLOCK_HASH
-            simple: "${body}"
-        - to:
-            uri: "web3j://http://127.0.0.1:7545"
-            parameters:
-              operation: ETH_GET_BLOCK_BY_HASH
-              fullTransactionObjects: true
-```
-
-Read the balance of an address at a specific block number:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:start")
-    .to("web3j://http://127.0.0.1:7545?operation=ETH_GET_BALANCE&address=0xc8CDceCE5d006dAB638029EBCf6Dd666efF5A952&atBlock=10");
-```
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="web3j://http://127.0.0.1:7545?operation=ETH_GET_BALANCE&amp;address=0xc8CDceCE5d006dAB638029EBCf6Dd666efF5A952&amp;atBlock=10"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "web3j://http://127.0.0.1:7545"
-            parameters:
-              operation: ETH_GET_BALANCE
-              address: "0xc8CDceCE5d006dAB638029EBCf6Dd666efF5A952"
-              atBlock: 10
-```
-
-## UndeliverableException when a filter is removed
-
-The consumer operations `ETH_LOG_OBSERVABLE`, `ETH_BLOCK_HASH_OBSERVABLE`, `ETH_PENDING_TRANSACTION_HASH_OBSERVABLE`, `BLOCK_OBSERVABLE`, `TRANSACTION_OBSERVABLE` and `PENDING_TRANSACTION_OBSERVABLE` install a filter on the node and poll it. web3j removes the filter with `eth_uninstallFilter` when the consumer stops. For `BLOCK_OBSERVABLE`, `TRANSACTION_OBSERVABLE` and `PENDING_TRANSACTION_OBSERVABLE`, web3j also removes it when fetching a block or a transaction fails, before the consumer subscribes again.
-
-If `eth_uninstallFilter` fails, for example because the node is down or has already dropped the filter, RxJava reports an `io.reactivex.exceptions.UndeliverableException` caused by web3j’s `org.web3j.protocol.core.filters.FilterException`. By default RxJava prints the stack trace and passes it to the uncaught exception handler of the thread. This is only noise: the consumer keeps working. The cause is in web3j, see [web3j issue 1937](https://github.com/LFDT-web3j/web3j/issues/1937).
-
-To log these errors at a lower level, an application can set a JVM-wide RxJava 2 error handler once at startup, before the routes start. The handler below logs the web3j filter errors at DEBUG and handles all other errors as RxJava does by default:
-
-```java
-import io.reactivex.exceptions.UndeliverableException;
-import io.reactivex.plugins.RxJavaPlugins;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.web3j.protocol.core.filters.FilterException;
-
-Logger LOG = LoggerFactory.getLogger("web3j-filters");
-
-RxJavaPlugins.setErrorHandler(e -> {
-    if (e instanceof UndeliverableException && e.getCause() instanceof FilterException) {
-        LOG.debug("web3j could not uninstall a filter: {}", e.getCause().getMessage());
-        return;
-    }
-    // what RxJava does when no error handler is set
-    e.printStackTrace();
-    Thread thread = Thread.currentThread();
-    thread.getUncaughtExceptionHandler().uncaughtException(thread, e);
-});
-```

@@ -9,10 +9,6 @@ The Custom Load Balancer eip supports the following options which are listed bel
 | --- | --- | --- | --- |
 | **ref** | **Required** Refers to the custom load balancer to lookup from the registry. |  | String |
 
-## Exchange properties
-
-The Custom Load Balancer eip has no exchange properties.
-
 ## Example
 
 An example using Java DSL:

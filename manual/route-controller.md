@@ -192,7 +192,7 @@ from("file:foo/cake")
 from("salesforce:cheese")
   .to("log:cheese");
 
-from("aws-s3:foo")
+from("aws2-s3:foo")
   .to("log:foo");
 ```
 
@@ -208,7 +208,7 @@ from("aws-s3:foo")
 </route>
 
 <route>
-    <from uri="aws-s3:foo"/>
+    <from uri="aws2-s3:foo"/>
     <to uri="log:foo"/>
 </route>
 ```
@@ -228,7 +228,7 @@ from("aws-s3:foo")
             uri: log:cheese
 - route:
     from:
-      uri: aws-s3:foo
+      uri: aws2-s3:foo
       steps:
         - to:
             uri: log:foo

@@ -19,10 +19,6 @@ The Fault Tolerance Configuration eip supports the following options which are l
 | **bulkheadWaitingTaskQueue** | Configures the task queue size for holding waiting tasks to be processed by the bulkhead. | 10 | Integer |
 | **threadOffloadExecutorService** | References a custom thread pool to use when offloading a guarded action to another thread. |  | ExecutorService |
 
-## Exchange properties
-
-The Fault Tolerance Configuration eip has no exchange properties.
-
 ## Example
 
 See [Fault Tolerance](fault-tolerance-eip.md) EIP for details how to use this EIP.

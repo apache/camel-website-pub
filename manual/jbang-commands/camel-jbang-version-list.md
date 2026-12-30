@@ -2,10 +2,20 @@
 
 Displays available Camel versions
 
+Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+
 ## Usage
 
 ```bash
 camel version list [options]
+```
+
+## Examples
+
+```bash
+camel version list
+camel version list --runtime=spring-boot
+camel version list --lts
 ```
 
 ## Options
@@ -33,3 +43,11 @@ camel version list [options]
 | `--to-version` | Filter by Camel version (exclusive) |  | String |
 | `--vendor` | Vendor of Apache Camel distribution to use when filtering versions |  | String |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel version](camel-jbang-version.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

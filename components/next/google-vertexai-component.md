@@ -28,310 +28,6 @@ google-vertexai:projectId:location:modelId\[?options\]
 
 ## Configuring Options
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Google Vertex AI component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **serviceAccountKey** (common) | The location of the JSON key file of the service account that the Vertex AI clients use as credentials. It is loaded as a resource: the classpath:, file:, http: or https: prefix says where from, and a value without a prefix is looked up on the classpath first and then in the file system. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used for a client set with the client or predictionServiceClient option. |  | String |
-| **anthropicVersion** (producer) | The Anthropic API version, for rawPredict and streamRawPredict with publisher anthropic: it is added as anthropic\_version to a request that has none. The CamelGoogleVertexAIAnthropicVersion header overrides it. | vertex-2023-10-16 | String |
-| **candidateCount** (producer) | The number of response variations (candidates) the model generates, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. The CamelGoogleVertexAIcandidateCount header overrides it. The body has the text of the first candidate only, while the CamelGoogleVertexAICandidatesTokenCount header counts the tokens of all of them. | 1 | Integer |
-| **configuration** (producer) | The component configuration. |  | GoogleVertexAIConfiguration |
-| **jsonMode** (producer) | Whether to ask the model for a JSON response: the response MIME type of the GenerateContentConfig is set to application/json, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. The prompt should ask for JSON as well, otherwise the behavior of the model is undefined. Not used by generateImage, generateEmbeddings, rawPredict and streamRawPredict. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxOutputTokens** (producer) | The maximum number of tokens that can be generated in the response. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAIMaxOutputTokens header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt. | 1024 | Integer |
-| **operation** (producer) | 
-The operation to perform, generateText when not set. The CamelGoogleVertexAIOperation header overrides it. generateChat and generateCode send the same request as generateText. rawPredict and streamRawPredict call a partner model, such as Claude, or a custom model through the Prediction Service; the other operations use the Google GenAI client.
-
-Enum values:
-
--   generateText
-    
--   generateChat
-    
--   generateChatStreaming
-    
--   generateImage
-    
--   generateEmbeddings
-    
--   generateCode
-    
--   generateMultimodal
-    
--   rawPredict
-    
--   streamRawPredict
-    
-
-
-
-
-
- |  | GoogleVertexAIOperations |
-| **publisher** (producer) | The publisher of the partner model, such as anthropic, meta or mistralai, for rawPredict and streamRawPredict, which fail without it. The request goes to the endpoint projects/{projectId}/locations/{location}/publishers/{publisher}/models/{modelId}. A plain text prompt is turned into a request in the format of the API of anthropic, meta or mistralai, and into a request with instances and parameters for any other publisher. |  | String |
-| **streamOutputMode** (producer) | 
-
-How generateChatStreaming returns the streamed response: complete gives the text of all the chunks joined, chunks gives a List with the text of each chunk. The CamelGoogleVertexAIStreamOutputMode header overrides it. streamRawPredict always joins the chunks.
-
-Enum values:
-
--   complete
-    
--   chunks
-    
-
-
-
-
-
- | complete | String |
-| **temperature** (producer) | The temperature, which controls the degree of randomness in token selection: lower values give less open-ended responses, higher values more diverse or creative ones. The range depends on the model, such as 0.0 to 2.0 for Gemini and 0.0 to 1.0 for Claude. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITemperature header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt. | 0.7 | Float |
-| **topK** (producer) | The top-K value: for each token selection step, the K tokens with the highest probabilities are sampled, then filtered by top-P, and the final token is selected with temperature sampling. Lower values give less random responses. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITopK header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt for publisher anthropic or meta. | 40 | Integer |
-| **topP** (producer) | The top-P value of nucleus sampling: tokens are selected from the most to the least probable until the sum of their probabilities equals this value. Lower values give less random responses. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITopP header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt for publisher anthropic or meta. Not set by default, so the model uses its own default (the newer Claude models do not accept both temperature and top-P). |  | Float |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **client** (advanced) | **Autowired** The Google GenAI Client for the generate operations, used in place of the one the endpoint creates from projectId, location and serviceAccountKey. The endpoint does not close a client set here. |  | Client |
-| **predictionServiceClient** (advanced) | **Autowired** The PredictionServiceClient of the Vertex AI SDK (google-cloud-aiplatform) for rawPredict and streamRawPredict, used in place of the one the endpoint creates from location and serviceAccountKey. The endpoint does not close a client set here. |  | PredictionServiceClient |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-
-## Endpoint Options
-
-The Google Vertex AI endpoint is configured using URI syntax:
-
-google-vertexai:projectId:location:modelId
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **projectId** (common) | **Required** The ID of the Google Cloud project to call Vertex AI in. It is the project of the GenAI client of the generate operations, and of the endpoint name of rawPredict and streamRawPredict. |  | String |
-| **location** (common) | **Required** The Google Cloud location of the Vertex AI endpoint, a region such as us-central1, or global. For rawPredict and streamRawPredict, global is replaced by us-east5, as the Prediction Service client needs a regional endpoint. |  | String |
-| **modelId** (common) | **Required** The ID of the model to call, such as gemini-2.5-flash for the generate operations, or the ID of the partner model with its version, as the Vertex AI Model Garden lists it, for rawPredict and streamRawPredict. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **serviceAccountKey** (common) | The location of the JSON key file of the service account that the Vertex AI clients use as credentials. It is loaded as a resource: the classpath:, file:, http: or https: prefix says where from, and a value without a prefix is looked up on the classpath first and then in the file system. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used for a client set with the client or predictionServiceClient option. |  | String |
-| **anthropicVersion** (producer) | The Anthropic API version, for rawPredict and streamRawPredict with publisher anthropic: it is added as anthropic\_version to a request that has none. The CamelGoogleVertexAIAnthropicVersion header overrides it. | vertex-2023-10-16 | String |
-| **candidateCount** (producer) | The number of response variations (candidates) the model generates, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. The CamelGoogleVertexAIcandidateCount header overrides it. The body has the text of the first candidate only, while the CamelGoogleVertexAICandidatesTokenCount header counts the tokens of all of them. | 1 | Integer |
-| **jsonMode** (producer) | Whether to ask the model for a JSON response: the response MIME type of the GenerateContentConfig is set to application/json, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. The prompt should ask for JSON as well, otherwise the behavior of the model is undefined. Not used by generateImage, generateEmbeddings, rawPredict and streamRawPredict. | false | boolean |
-| **maxOutputTokens** (producer) | The maximum number of tokens that can be generated in the response. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAIMaxOutputTokens header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt. | 1024 | Integer |
-| **operation** (producer) | 
-The operation to perform, generateText when not set. The CamelGoogleVertexAIOperation header overrides it. generateChat and generateCode send the same request as generateText. rawPredict and streamRawPredict call a partner model, such as Claude, or a custom model through the Prediction Service; the other operations use the Google GenAI client.
-
-Enum values:
-
--   generateText
-    
--   generateChat
-    
--   generateChatStreaming
-    
--   generateImage
-    
--   generateEmbeddings
-    
--   generateCode
-    
--   generateMultimodal
-    
--   rawPredict
-    
--   streamRawPredict
-    
-
-
-
-
-
- |  | GoogleVertexAIOperations |
-| **publisher** (producer) | The publisher of the partner model, such as anthropic, meta or mistralai, for rawPredict and streamRawPredict, which fail without it. The request goes to the endpoint projects/{projectId}/locations/{location}/publishers/{publisher}/models/{modelId}. A plain text prompt is turned into a request in the format of the API of anthropic, meta or mistralai, and into a request with instances and parameters for any other publisher. |  | String |
-| **streamOutputMode** (producer) | 
-
-How generateChatStreaming returns the streamed response: complete gives the text of all the chunks joined, chunks gives a List with the text of each chunk. The CamelGoogleVertexAIStreamOutputMode header overrides it. streamRawPredict always joins the chunks.
-
-Enum values:
-
--   complete
-    
--   chunks
-    
-
-
-
-
-
- | complete | String |
-| **temperature** (producer) | The temperature, which controls the degree of randomness in token selection: lower values give less open-ended responses, higher values more diverse or creative ones. The range depends on the model, such as 0.0 to 2.0 for Gemini and 0.0 to 1.0 for Claude. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITemperature header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt. | 0.7 | Float |
-| **topK** (producer) | The top-K value: for each token selection step, the K tokens with the highest probabilities are sampled, then filtered by top-P, and the final token is selected with temperature sampling. Lower values give less random responses. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITopK header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt for publisher anthropic or meta. | 40 | Integer |
-| **topP** (producer) | The top-P value of nucleus sampling: tokens are selected from the most to the least probable until the sum of their probabilities equals this value. Lower values give less random responses. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITopP header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt for publisher anthropic or meta. Not set by default, so the model uses its own default (the newer Claude models do not accept both temperature and top-P). |  | Float |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **client** (advanced) | **Autowired** The Google GenAI Client for the generate operations, used in place of the one the endpoint creates from projectId, location and serviceAccountKey. The endpoint does not close a client set here. |  | Client |
-| **predictionServiceClient** (advanced) | **Autowired** The PredictionServiceClient of the Vertex AI SDK (google-cloud-aiplatform) for rawPredict and streamRawPredict, used in place of the one the endpoint creates from location and serviceAccountKey. The endpoint does not close a client set here. |  | PredictionServiceClient |
-
-## Message Headers
-
-The Google Vertex AI component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelGoogleVertexAIOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#OPERATION) | 
-The operation to perform, in place of the operation option.
-
-Enum values:
-
--   generateText
-    
--   generateChat
-    
--   generateChatStreaming
-    
--   generateImage
-    
--   generateEmbeddings
-    
--   generateCode
-    
--   generateMultimodal
-    
--   rawPredict
-    
--   streamRawPredict
-    
-
-
-
-
-
- |  | GoogleVertexAIOperations |
-| **CamelGoogleVertexAIModelId** (producer) Constant: [`MODEL_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#MODEL_ID) | Set on the response by generateImage, generateEmbeddings, rawPredict and streamRawPredict: the ID of the model that was called. The producer does not read it: the model is the modelId of the endpoint. |  | String |
-| **CamelGoogleVertexAIProjectId** (producer) Constant: [`PROJECT_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#PROJECT_ID) | Not used: the producer does not read or set this header, the project is the projectId of the endpoint. |  | String |
-| **CamelGoogleVertexAILocation** (producer) Constant: [`LOCATION`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#LOCATION) | Not used: the producer does not read or set this header, the location is the location of the endpoint. |  | String |
-| **CamelGoogleVertexAITemperature** (producer) Constant: [`TEMPERATURE`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#TEMPERATURE) | The temperature, in place of the temperature option, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. |  | Float |
-| **CamelGoogleVertexAITopP** (producer) Constant: [`TOP_P`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#TOP_P) | The top-P value, in place of the topP option, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. |  | Float |
-| **CamelGoogleVertexAITopK** (producer) Constant: [`TOP_K`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#TOP_K) | The top-K value, in place of the topK option, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. |  | Integer |
-| **CamelGoogleVertexAIMaxOutputTokens** (producer) Constant: [`MAX_OUTPUT_TOKENS`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#MAX_OUTPUT_TOKENS) | The maximum number of output tokens, in place of the maxOutputTokens option, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. |  | Integer |
-| **CamelGoogleVertexAIcandidateCount** (producer) Constant: [`CANDIDATE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#CANDIDATE_COUNT) | The number of candidates to generate, in place of the candidateCount option, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. |  | Integer |
-| **CamelGoogleVertexAIStreamOutputMode** (producer) Constant: [`STREAM_OUTPUT_MODE`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#STREAM_OUTPUT_MODE) | How generateChatStreaming returns the response, complete or chunks, in place of the streamOutputMode option. |  | String |
-| **CamelGoogleVertexAIPrompt** (producer) Constant: [`PROMPT`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#PROMPT) | The prompt, in place of the body, for generateText, generateChat, generateChatStreaming, generateCode and generateImage, and the text part next to the media for generateMultimodal. |  | String |
-| **CamelGoogleVertexAIChatMessages** (producer) Constant: [`CHAT_MESSAGES`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#CHAT_MESSAGES) | **Deprecated** The chat messages for chat generation. Deprecation note: Not used: the producer does not read this header, and generateChat sends the prompt only, without a conversation history. |  | List |
-| **CamelGoogleVertexAISystemInstruction** (producer) Constant: [`SYSTEM_INSTRUCTION`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#SYSTEM_INSTRUCTION) | The system instruction for the model, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. |  | String |
-| **CamelGoogleVertexAISafetySettings** (producer) Constant: [`SAFETY_SETTINGS`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#SAFETY_SETTINGS) | The safety settings for content filtering, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. |  | List |
-| **CamelGoogleVertexAIFinishReason** (producer) Constant: [`FINISH_REASON`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#FINISH_REASON) | Why the model stopped generating tokens in the first candidate, such as STOP or MAX\_TOKENS, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal (of the last chunk for generateChatStreaming). |  | String |
-| **CamelGoogleVertexAIPromptTokenCount** (producer) Constant: [`PROMPT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#PROMPT_TOKEN_COUNT) | The number of tokens in the prompt. |  | Integer |
-| **CamelGoogleVertexAICandidatesTokenCount** (producer) Constant: [`CANDIDATES_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#CANDIDATES_TOKEN_COUNT) | The number of tokens in all the generated candidates. |  | Integer |
-| **CamelGoogleVertexAITotalTokenCount** (producer) Constant: [`TOTAL_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#TOTAL_TOKEN_COUNT) | The total number of tokens of the request: of the prompt, of the candidates, and of the tool use prompts and the thoughts of the model. |  | Integer |
-| **CamelGoogleVertexAISafetyRatings** (producer) Constant: [`SAFETY_RATINGS`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#SAFETY_RATINGS) | The safety ratings of the first candidate of the response, or of the prompt when it was blocked. |  | List |
-| **CamelGoogleVertexAIContentBlocked** (producer) Constant: [`CONTENT_BLOCKED`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#CONTENT_BLOCKED) | Whether the prompt was blocked by the safety filters: the response then has no text, and the body is null. A response that a safety filter stops fails the exchange. |  | Boolean |
-| **CamelGoogleVertexAIChunkCount** (producer generateChatStreaming streamRawPredict) Constant: [`CHUNK_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#CHUNK_COUNT) | The number of streamed chunks: the chunks with text for generateChatStreaming, all the chunks for streamRawPredict. |  | Integer |
-| **CamelGoogleVertexAIImageNumberOfImages** (producer generateImage) Constant: [`IMAGE_NUMBER_OF_IMAGES`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#IMAGE_NUMBER_OF_IMAGES) | The number of images to generate. |  | Integer |
-| **CamelGoogleVertexAIImageAspectRatio** (producer generateImage) Constant: [`IMAGE_ASPECT_RATIO`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#IMAGE_ASPECT_RATIO) | The aspect ratio for generated images (e.g., 1:1, 16:9, 9:16, 3:4, 4:3). |  | String |
-| **CamelGoogleVertexAIGeneratedImages** (producer generateImage) Constant: [`GENERATED_IMAGES`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#GENERATED_IMAGES) | The generated images from an image generation operation. |  | List |
-| **CamelGoogleVertexAIEmbeddingTaskType** (producer generateEmbeddings) Constant: [`EMBEDDING_TASK_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#EMBEDDING_TASK_TYPE) | The task type for embeddings (e.g., RETRIEVAL\_QUERY, RETRIEVAL\_DOCUMENT, SEMANTIC\_SIMILARITY, CLASSIFICATION, CLUSTERING, QUESTION\_ANSWERING, FACT\_VERIFICATION). |  | String |
-| **CamelGoogleVertexAIEmbeddingOutputDimensionality** (producer generateEmbeddings) Constant: [`EMBEDDING_OUTPUT_DIMENSIONALITY`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#EMBEDDING_OUTPUT_DIMENSIONALITY) | The reduced dimension of the output embeddings: the values beyond it are truncated from the end. Not supported by older embedding models. |  | Integer |
-| **CamelGoogleVertexAIMediaData** (producer generateMultimodal) Constant: [`MEDIA_DATA`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#MEDIA_DATA) | The media bytes, such as an image, to send inline for generateMultimodal. The CamelGoogleVertexAIMediaMimeType header must give its MIME type. |  | byte\[\] |
-| **CamelGoogleVertexAIMediaMimeType** (producer generateMultimodal) Constant: [`MEDIA_MIME_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#MEDIA_MIME_TYPE) | The MIME type of the media of the CamelGoogleVertexAIMediaData or CamelGoogleVertexAIMediaGcsUri header, or of the body, such as image/png, image/jpeg, video/mp4 or audio/mp3. Without it, a file body gets the MIME type of its file name, and a Cloud Storage URI is sent as application/octet-stream. |  | String |
-| **CamelGoogleVertexAIMediaGcsUri** (producer generateMultimodal) Constant: [`MEDIA_GCS_URI`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#MEDIA_GCS_URI) | The Cloud Storage URI of the media for generateMultimodal, such as gs://bucket/image.png. |  | String |
-| **CamelFileName** (producer generateMultimodal) Constant: [`FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#FILE_NAME) | The name of the file of a file body, such as the body of a file or FTP consumer: when CamelGoogleVertexAIMediaMimeType is not set, generateMultimodal takes the MIME type of the media from the extension of this name. |  | String |
-| **CamelGoogleVertexAIPublisher** (producer) Constant: [`PUBLISHER`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#PUBLISHER) | Set on the response by rawPredict and streamRawPredict: the publisher of the partner model. The producer does not read it: the publisher is the publisher option. |  | String |
-| **CamelGoogleVertexAIRawResponse** (producer) Constant: [`RAW_RESPONSE`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#RAW_RESPONSE) | The raw response for publisher anthropic, whose body is the text of Claude: the JSON of rawPredict, or the server-sent events of streamRawPredict. |  | String |
-| **CamelGoogleVertexAIAnthropicVersion** (producer) Constant: [`ANTHROPIC_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#ANTHROPIC_VERSION) | Anthropic API version for Claude models, for rawPredict and streamRawPredict with publisher anthropic: added to a request that has no anthropic\_version, in place of the anthropicVersion option. |  | String |
-
-## Message Body
-
-The message body at each side of the Google Vertex AI component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `text`, `bytes`, `stream` or `file` | 
-The prompt for generateText, the default, and the other generate operations, unless the CamelGoogleVertexAIPrompt header has it: bytes, a stream or a file are read as text, a Map or a POJO is sent as its toString(), and no body fails. generateEmbeddings also takes a List of texts. generateMultimodal uses the body only when the CamelGoogleVertexAIMediaData and CamelGoogleVertexAIMediaGcsUri headers are not set: a text body without the CamelGoogleVertexAIPrompt header is the prompt, and any other body, such as bytes, a stream or a file, is sent as media with the MIME type of the CamelGoogleVertexAIMediaMimeType header, or of the file name for a file; it fails without one, and an empty text or byte array is not sent. rawPredict and streamRawPredict take the JSON request as a Map, or as text, bytes, a stream or a file, which are read as text: text that is not JSON is a plain text prompt, and a POJO, a List or no body fails.
-
--   With `operation=generateEmbeddings`: `text`, `bytes`, `stream`, `file` or `list`
-    
--   With `operation=rawPredict`: `text`, `bytes`, `stream`, `file` or `map`
-    
--   With `operation=streamRawPredict`: `text`, `bytes`, `stream`, `file` or `map`
-    
-
-
-
-
-
- |
-| **Producer output** | `text` or `null` | 
-
-The text the model answers for generateText, the default, and the other generate operations, JSON with jsonMode=true, with the token counts, the finish reason and the safety ratings in headers. When the prompt was blocked, the CamelGoogleVertexAIContentBlocked header is true and there is no text: no body, or an empty one for generateChatStreaming. generateChatStreaming joins the chunks, or gives the List of them with streamOutputMode=chunks. The List of the generated images for generateImage, and one vector of Floats per input text for generateEmbeddings. rawPredict and streamRawPredict give the JSON the model answers, or for publisher anthropic the text of Claude with the JSON in the CamelGoogleVertexAIRawResponse header.
-
--   With `streamOutputMode=chunks`: `list` (`java.util.List<String>`)
-    
--   With `operation=generateImage`: `list` (`java.util.List<com.google.genai.types.Image>`)
-    
--   With `operation=generateEmbeddings`: `list` (`java.util.List<java.util.List<Float>>`)
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Authentication
 
 The component supports two authentication methods:
@@ -856,3 +552,270 @@ Add the following dependency:
     <version>x.x.x</version>
 </dependency>
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Google Vertex AI endpoint is configured using URI syntax:
+
+google-vertexai:projectId:location:modelId
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **projectId** (common) | **Required** The ID of the Google Cloud project to call Vertex AI in. It is the project of the GenAI client of the generate operations, and of the endpoint name of rawPredict and streamRawPredict. |  | String |
+| **location** (common) | **Required** The Google Cloud location of the Vertex AI endpoint, a region such as us-central1, or global. For rawPredict and streamRawPredict, global is replaced by us-east5, as the Prediction Service client needs a regional endpoint. |  | String |
+| **modelId** (common) | **Required** The ID of the model to call, such as gemini-2.5-flash for the generate operations, or the ID of the partner model with its version, as the Vertex AI Model Garden lists it, for rawPredict and streamRawPredict. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **serviceAccountKey** (common) | The location of the JSON key file of the service account that the Vertex AI clients use as credentials. It is loaded as a resource: the classpath:, file:, http: or https: prefix says where from, and a value without a prefix is looked up on the classpath first and then in the file system. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used for a client set with the client or predictionServiceClient option. |  | String |
+| **anthropicVersion** (producer) | The Anthropic API version, for rawPredict and streamRawPredict with publisher anthropic: it is added as anthropic\_version to a request that has none. The CamelGoogleVertexAIAnthropicVersion header overrides it. | vertex-2023-10-16 | String |
+| **candidateCount** (producer) | The number of response variations (candidates) the model generates, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. The CamelGoogleVertexAIcandidateCount header overrides it. The body has the text of the first candidate only, while the CamelGoogleVertexAICandidatesTokenCount header counts the tokens of all of them. | 1 | Integer |
+| **jsonMode** (producer) | Whether to ask the model for a JSON response: the response MIME type of the GenerateContentConfig is set to application/json, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. The prompt should ask for JSON as well, otherwise the behavior of the model is undefined. Not used by generateImage, generateEmbeddings, rawPredict and streamRawPredict. | false | boolean |
+| **maxOutputTokens** (producer) | The maximum number of tokens that can be generated in the response. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAIMaxOutputTokens header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt. | 1024 | Integer |
+| **operation** (producer) | 
+The operation to perform, generateText when not set. The CamelGoogleVertexAIOperation header overrides it. generateChat and generateCode send the same request as generateText. rawPredict and streamRawPredict call a partner model, such as Claude, or a custom model through the Prediction Service; the other operations use the Google GenAI client.
+
+Enum values:
+
+-   generateText
+    
+-   generateChat
+    
+-   generateChatStreaming
+    
+-   generateImage
+    
+-   generateEmbeddings
+    
+-   generateCode
+    
+-   generateMultimodal
+    
+-   rawPredict
+    
+-   streamRawPredict
+    
+
+
+
+
+
+ |  | GoogleVertexAIOperations |
+| **publisher** (producer) | The publisher of the partner model, such as anthropic, meta or mistralai, for rawPredict and streamRawPredict, which fail without it. The request goes to the endpoint projects/{projectId}/locations/{location}/publishers/{publisher}/models/{modelId}. A plain text prompt is turned into a request in the format of the API of anthropic, meta or mistralai, and into a request with instances and parameters for any other publisher. |  | String |
+| **streamOutputMode** (producer) | 
+
+How generateChatStreaming returns the streamed response: complete gives the text of all the chunks joined, chunks gives a List with the text of each chunk. The CamelGoogleVertexAIStreamOutputMode header overrides it. streamRawPredict always joins the chunks.
+
+Enum values:
+
+-   complete
+    
+-   chunks
+    
+
+
+
+
+
+ | complete | String |
+| **temperature** (producer) | The temperature, which controls the degree of randomness in token selection: lower values give less open-ended responses, higher values more diverse or creative ones. The range depends on the model, such as 0.0 to 2.0 for Gemini and 0.0 to 1.0 for Claude. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITemperature header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt. | 0.7 | Float |
+| **topK** (producer) | The top-K value: for each token selection step, the K tokens with the highest probabilities are sampled, then filtered by top-P, and the final token is selected with temperature sampling. Lower values give less random responses. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITopK header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt for publisher anthropic or meta. | 40 | Integer |
+| **topP** (producer) | The top-P value of nucleus sampling: tokens are selected from the most to the least probable until the sum of their probabilities equals this value. Lower values give less random responses. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITopP header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt for publisher anthropic or meta. Not set by default, so the model uses its own default (the newer Claude models do not accept both temperature and top-P). |  | Float |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **client** (advanced) | **Autowired** The Google GenAI Client for the generate operations, used in place of the one the endpoint creates from projectId, location and serviceAccountKey. The endpoint does not close a client set here. |  | Client |
+| **predictionServiceClient** (advanced) | **Autowired** The PredictionServiceClient of the Vertex AI SDK (google-cloud-aiplatform) for rawPredict and streamRawPredict, used in place of the one the endpoint creates from location and serviceAccountKey. The endpoint does not close a client set here. |  | PredictionServiceClient |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.google-vertexai.`
+
+All 18 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **serviceAccountKey** (common) | The location of the JSON key file of the service account that the Vertex AI clients use as credentials. It is loaded as a resource: the classpath:, file:, http: or https: prefix says where from, and a value without a prefix is looked up on the classpath first and then in the file system. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used for a client set with the client or predictionServiceClient option. |  | String |
+| **anthropicVersion** (producer) | The Anthropic API version, for rawPredict and streamRawPredict with publisher anthropic: it is added as anthropic\_version to a request that has none. The CamelGoogleVertexAIAnthropicVersion header overrides it. | vertex-2023-10-16 | String |
+| **candidateCount** (producer) | The number of response variations (candidates) the model generates, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. The CamelGoogleVertexAIcandidateCount header overrides it. The body has the text of the first candidate only, while the CamelGoogleVertexAICandidatesTokenCount header counts the tokens of all of them. | 1 | Integer |
+| **configuration** (producer) | The component configuration. |  | GoogleVertexAIConfiguration |
+| **jsonMode** (producer) | Whether to ask the model for a JSON response: the response MIME type of the GenerateContentConfig is set to application/json, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. The prompt should ask for JSON as well, otherwise the behavior of the model is undefined. Not used by generateImage, generateEmbeddings, rawPredict and streamRawPredict. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **maxOutputTokens** (producer) | The maximum number of tokens that can be generated in the response. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAIMaxOutputTokens header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt. | 1024 | Integer |
+| **operation** (producer) | 
+The operation to perform, generateText when not set. The CamelGoogleVertexAIOperation header overrides it. generateChat and generateCode send the same request as generateText. rawPredict and streamRawPredict call a partner model, such as Claude, or a custom model through the Prediction Service; the other operations use the Google GenAI client.
+
+Enum values:
+
+-   generateText
+    
+-   generateChat
+    
+-   generateChatStreaming
+    
+-   generateImage
+    
+-   generateEmbeddings
+    
+-   generateCode
+    
+-   generateMultimodal
+    
+-   rawPredict
+    
+-   streamRawPredict
+    
+
+
+
+
+
+ |  | GoogleVertexAIOperations |
+| **publisher** (producer) | The publisher of the partner model, such as anthropic, meta or mistralai, for rawPredict and streamRawPredict, which fail without it. The request goes to the endpoint projects/{projectId}/locations/{location}/publishers/{publisher}/models/{modelId}. A plain text prompt is turned into a request in the format of the API of anthropic, meta or mistralai, and into a request with instances and parameters for any other publisher. |  | String |
+| **streamOutputMode** (producer) | 
+
+How generateChatStreaming returns the streamed response: complete gives the text of all the chunks joined, chunks gives a List with the text of each chunk. The CamelGoogleVertexAIStreamOutputMode header overrides it. streamRawPredict always joins the chunks.
+
+Enum values:
+
+-   complete
+    
+-   chunks
+    
+
+
+
+
+
+ | complete | String |
+| **temperature** (producer) | The temperature, which controls the degree of randomness in token selection: lower values give less open-ended responses, higher values more diverse or creative ones. The range depends on the model, such as 0.0 to 2.0 for Gemini and 0.0 to 1.0 for Claude. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITemperature header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt. | 0.7 | Float |
+| **topK** (producer) | The top-K value: for each token selection step, the K tokens with the highest probabilities are sampled, then filtered by top-P, and the final token is selected with temperature sampling. Lower values give less random responses. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITopK header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt for publisher anthropic or meta. | 40 | Integer |
+| **topP** (producer) | The top-P value of nucleus sampling: tokens are selected from the most to the least probable until the sum of their probabilities equals this value. Lower values give less random responses. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITopP header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt for publisher anthropic or meta. Not set by default, so the model uses its own default (the newer Claude models do not accept both temperature and top-P). |  | Float |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **client** (advanced) | **Autowired** The Google GenAI Client for the generate operations, used in place of the one the endpoint creates from projectId, location and serviceAccountKey. The endpoint does not close a client set here. |  | Client |
+| **predictionServiceClient** (advanced) | **Autowired** The PredictionServiceClient of the Vertex AI SDK (google-cloud-aiplatform) for rawPredict and streamRawPredict, used in place of the one the endpoint creates from location and serviceAccountKey. The endpoint does not close a client set here. |  | PredictionServiceClient |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+
+## Message Headers
+
+The Google Vertex AI component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelGoogleVertexAIOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#OPERATION) | 
+The operation to perform, in place of the operation option.
+
+Enum values:
+
+-   generateText
+    
+-   generateChat
+    
+-   generateChatStreaming
+    
+-   generateImage
+    
+-   generateEmbeddings
+    
+-   generateCode
+    
+-   generateMultimodal
+    
+-   rawPredict
+    
+-   streamRawPredict
+    
+
+
+
+
+
+ |  | GoogleVertexAIOperations |
+| **CamelGoogleVertexAIModelId** (producer) Constant: [`MODEL_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#MODEL_ID) | Set on the response by generateImage, generateEmbeddings, rawPredict and streamRawPredict: the ID of the model that was called. The producer does not read it: the model is the modelId of the endpoint. |  | String |
+| **CamelGoogleVertexAIProjectId** (producer) Constant: [`PROJECT_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#PROJECT_ID) | Not used: the producer does not read or set this header, the project is the projectId of the endpoint. |  | String |
+| **CamelGoogleVertexAILocation** (producer) Constant: [`LOCATION`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#LOCATION) | Not used: the producer does not read or set this header, the location is the location of the endpoint. |  | String |
+| **CamelGoogleVertexAITemperature** (producer) Constant: [`TEMPERATURE`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#TEMPERATURE) | The temperature, in place of the temperature option, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. |  | Float |
+| **CamelGoogleVertexAITopP** (producer) Constant: [`TOP_P`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#TOP_P) | The top-P value, in place of the topP option, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. |  | Float |
+| **CamelGoogleVertexAITopK** (producer) Constant: [`TOP_K`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#TOP_K) | The top-K value, in place of the topK option, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. |  | Integer |
+| **CamelGoogleVertexAIMaxOutputTokens** (producer) Constant: [`MAX_OUTPUT_TOKENS`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#MAX_OUTPUT_TOKENS) | The maximum number of output tokens, in place of the maxOutputTokens option, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. |  | Integer |
+| **CamelGoogleVertexAIcandidateCount** (producer) Constant: [`CANDIDATE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#CANDIDATE_COUNT) | The number of candidates to generate, in place of the candidateCount option, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. |  | Integer |
+| **CamelGoogleVertexAIStreamOutputMode** (producer) Constant: [`STREAM_OUTPUT_MODE`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#STREAM_OUTPUT_MODE) | How generateChatStreaming returns the response, complete or chunks, in place of the streamOutputMode option. |  | String |
+| **CamelGoogleVertexAIPrompt** (producer) Constant: [`PROMPT`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#PROMPT) | The prompt, in place of the body, for generateText, generateChat, generateChatStreaming, generateCode and generateImage, and the text part next to the media for generateMultimodal. |  | String |
+| **CamelGoogleVertexAIChatMessages** (producer) Constant: [`CHAT_MESSAGES`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#CHAT_MESSAGES) | **Deprecated** The chat messages for chat generation. Deprecation note: Not used: the producer does not read this header, and generateChat sends the prompt only, without a conversation history. |  | List |
+| **CamelGoogleVertexAISystemInstruction** (producer) Constant: [`SYSTEM_INSTRUCTION`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#SYSTEM_INSTRUCTION) | The system instruction for the model, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. |  | String |
+| **CamelGoogleVertexAISafetySettings** (producer) Constant: [`SAFETY_SETTINGS`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#SAFETY_SETTINGS) | The safety settings for content filtering, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. |  | List |
+| **CamelGoogleVertexAIFinishReason** (producer) Constant: [`FINISH_REASON`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#FINISH_REASON) | Why the model stopped generating tokens in the first candidate, such as STOP or MAX\_TOKENS, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal (of the last chunk for generateChatStreaming). |  | String |
+| **CamelGoogleVertexAIPromptTokenCount** (producer) Constant: [`PROMPT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#PROMPT_TOKEN_COUNT) | The number of tokens in the prompt. |  | Integer |
+| **CamelGoogleVertexAICandidatesTokenCount** (producer) Constant: [`CANDIDATES_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#CANDIDATES_TOKEN_COUNT) | The number of tokens in all the generated candidates. |  | Integer |
+| **CamelGoogleVertexAITotalTokenCount** (producer) Constant: [`TOTAL_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#TOTAL_TOKEN_COUNT) | The total number of tokens of the request: of the prompt, of the candidates, and of the tool use prompts and the thoughts of the model. |  | Integer |
+| **CamelGoogleVertexAISafetyRatings** (producer) Constant: [`SAFETY_RATINGS`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#SAFETY_RATINGS) | The safety ratings of the first candidate of the response, or of the prompt when it was blocked. |  | List |
+| **CamelGoogleVertexAIContentBlocked** (producer) Constant: [`CONTENT_BLOCKED`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#CONTENT_BLOCKED) | Whether the prompt was blocked by the safety filters: the response then has no text, and the body is null. A response that a safety filter stops fails the exchange. |  | Boolean |
+| **CamelGoogleVertexAIChunkCount** (producer generateChatStreaming streamRawPredict) Constant: [`CHUNK_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#CHUNK_COUNT) | The number of streamed chunks: the chunks with text for generateChatStreaming, all the chunks for streamRawPredict. |  | Integer |
+| **CamelGoogleVertexAIImageNumberOfImages** (producer generateImage) Constant: [`IMAGE_NUMBER_OF_IMAGES`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#IMAGE_NUMBER_OF_IMAGES) | The number of images to generate. |  | Integer |
+| **CamelGoogleVertexAIImageAspectRatio** (producer generateImage) Constant: [`IMAGE_ASPECT_RATIO`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#IMAGE_ASPECT_RATIO) | The aspect ratio for generated images (e.g., 1:1, 16:9, 9:16, 3:4, 4:3). |  | String |
+| **CamelGoogleVertexAIGeneratedImages** (producer generateImage) Constant: [`GENERATED_IMAGES`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#GENERATED_IMAGES) | The generated images from an image generation operation. |  | List |
+| **CamelGoogleVertexAIEmbeddingTaskType** (producer generateEmbeddings) Constant: [`EMBEDDING_TASK_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#EMBEDDING_TASK_TYPE) | The task type for embeddings (e.g., RETRIEVAL\_QUERY, RETRIEVAL\_DOCUMENT, SEMANTIC\_SIMILARITY, CLASSIFICATION, CLUSTERING, QUESTION\_ANSWERING, FACT\_VERIFICATION). |  | String |
+| **CamelGoogleVertexAIEmbeddingOutputDimensionality** (producer generateEmbeddings) Constant: [`EMBEDDING_OUTPUT_DIMENSIONALITY`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#EMBEDDING_OUTPUT_DIMENSIONALITY) | The reduced dimension of the output embeddings: the values beyond it are truncated from the end. Not supported by older embedding models. |  | Integer |
+| **CamelGoogleVertexAIMediaData** (producer generateMultimodal) Constant: [`MEDIA_DATA`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#MEDIA_DATA) | The media bytes, such as an image, to send inline for generateMultimodal. The CamelGoogleVertexAIMediaMimeType header must give its MIME type. |  | byte\[\] |
+| **CamelGoogleVertexAIMediaMimeType** (producer generateMultimodal) Constant: [`MEDIA_MIME_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#MEDIA_MIME_TYPE) | The MIME type of the media of the CamelGoogleVertexAIMediaData or CamelGoogleVertexAIMediaGcsUri header, or of the body, such as image/png, image/jpeg, video/mp4 or audio/mp3. Without it, a file body gets the MIME type of its file name, and a Cloud Storage URI is sent as application/octet-stream. |  | String |
+| **CamelGoogleVertexAIMediaGcsUri** (producer generateMultimodal) Constant: [`MEDIA_GCS_URI`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#MEDIA_GCS_URI) | The Cloud Storage URI of the media for generateMultimodal, such as gs://bucket/image.png. |  | String |
+| **CamelFileName** (producer generateMultimodal) Constant: [`FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#FILE_NAME) | The name of the file of a file body, such as the body of a file or FTP consumer: when CamelGoogleVertexAIMediaMimeType is not set, generateMultimodal takes the MIME type of the media from the extension of this name. |  | String |
+| **CamelGoogleVertexAIPublisher** (producer) Constant: [`PUBLISHER`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#PUBLISHER) | Set on the response by rawPredict and streamRawPredict: the publisher of the partner model. The producer does not read it: the publisher is the publisher option. |  | String |
+| **CamelGoogleVertexAIRawResponse** (producer) Constant: [`RAW_RESPONSE`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#RAW_RESPONSE) | The raw response for publisher anthropic, whose body is the text of Claude: the JSON of rawPredict, or the server-sent events of streamRawPredict. |  | String |
+| **CamelGoogleVertexAIAnthropicVersion** (producer) Constant: [`ANTHROPIC_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-google-vertexai/latest/org/apache/camel/component/google/vertexai/GoogleVertexAIConstants.html#ANTHROPIC_VERSION) | Anthropic API version for Claude models, for rawPredict and streamRawPredict with publisher anthropic: added to a request that has no anthropic\_version, in place of the anthropicVersion option. |  | String |
+
+## Message Body
+
+The message body at each side of the Google Vertex AI component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `text`, `bytes`, `stream` or `file` | 
+The prompt for generateText, the default, and the other generate operations, unless the CamelGoogleVertexAIPrompt header has it: bytes, a stream or a file are read as text, a Map or a POJO is sent as its toString(), and no body fails. generateEmbeddings also takes a List of texts. generateMultimodal uses the body only when the CamelGoogleVertexAIMediaData and CamelGoogleVertexAIMediaGcsUri headers are not set: a text body without the CamelGoogleVertexAIPrompt header is the prompt, and any other body, such as bytes, a stream or a file, is sent as media with the MIME type of the CamelGoogleVertexAIMediaMimeType header, or of the file name for a file; it fails without one, and an empty text or byte array is not sent. rawPredict and streamRawPredict take the JSON request as a Map, or as text, bytes, a stream or a file, which are read as text: text that is not JSON is a plain text prompt, and a POJO, a List or no body fails.
+
+-   With `operation=generateEmbeddings`: `text`, `bytes`, `stream`, `file` or `list`
+    
+-   With `operation=rawPredict`: `text`, `bytes`, `stream`, `file` or `map`
+    
+-   With `operation=streamRawPredict`: `text`, `bytes`, `stream`, `file` or `map`
+    
+
+
+
+
+
+ |
+| **Producer output** | `text` or `null` | 
+
+The text the model answers for generateText, the default, and the other generate operations, JSON with jsonMode=true, with the token counts, the finish reason and the safety ratings in headers. When the prompt was blocked, the CamelGoogleVertexAIContentBlocked header is true and there is no text: no body, or an empty one for generateChatStreaming. generateChatStreaming joins the chunks, or gives the List of them with streamOutputMode=chunks. The List of the generated images for generateImage, and one vector of Floats per input text for generateEmbeddings. rawPredict and streamRawPredict give the JSON the model answers, or for publisher anthropic the text of Claude with the JSON in the CamelGoogleVertexAIRawResponse header.
+
+-   With `streamOutputMode=chunks`: `list` (`java.util.List<String>`)
+    
+-   With `operation=generateImage`: `list` (`java.util.List<com.google.genai.types.Image>`)
+    
+-   With `operation=generateEmbeddings`: `list` (`java.util.List<java.util.List<Float>>`)
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

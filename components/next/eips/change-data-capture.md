@@ -4,7 +4,7 @@ Camel supports the [Change Data Capture](https://en.wikipedia.org/wiki/Change_da
 
 This pattern allows tracking changes in databases, and then let applications listen to change events, and react accordingly. For example, this can be used as a [Messaging Bridge](messaging-bridge.md) to bridge two systems.
 
-![image](_images/eip/CDC-Debezium.png)
+![Debezium connectors in Kafka Connect read the changes of a MySQL and a Postgres database into Apache Kafka, from where another connector writes them to Elasticsearch](_images/eip/CDC-Debezium.png)
 
 Camel integrates with [Debezium](https://debezium.io/), which is a CDC system. There are a number of Camel Debezium components that work with different databases such as MySQL, Postgres, and MongoDB.
 

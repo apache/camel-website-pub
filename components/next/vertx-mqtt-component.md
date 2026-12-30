@@ -25,136 +25,9 @@ The topic of a producer names one topic, the topic filter of a consumer may hold
 
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Vert.x MQTT component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **automaticReconnect** (common) | Whether the client connects again when the connection is lost, and keeps trying in the background when the first connection fails. If false, a failed first connection fails the start of the consumer or producer, and a lost connection is not connected again. | true | boolean |
-| **brokerUrl** (common) | The URL of the broker: tcp://host:port or mqtt://host:port for a plain connection, ssl://host:port or mqtts://host:port for TLS. Without a port, 1883 is used for a plain connection and 8883 for TLS. The URL must not hold user information, a path or a query: the username and password options carry the credentials. | tcp://localhost:1883 | String |
-| **cleanStart** (common) | Whether the broker discards the session of the client when it connects: the Clean Start flag of MQTT 5, the Clean Session flag of MQTT 3.1.1. If false, the broker keeps the subscriptions and the queued messages of the client, and the consumer does not unsubscribe when it stops. With MQTT 5 the session also needs a sessionExpiryInterval above 0 to outlive the connection. | true | boolean |
-| **clientId** (common) | The client identifier of the connection. If not set, a random UUID is used, and a new one every time the connection starts again, so a session that the broker keeps (cleanStart false) needs a clientId. The broker allows one connection per client identifier, so two endpoints must not share one. |  | String |
-| **configuration** (common) | The configuration that every endpoint of the component starts from. An endpoint works on its own copy, so its options do not change the component. |  | VertxMqttConfiguration |
-| **keepAliveInterval** (common) | The keep alive interval in seconds. 0 switches keep alive off. | 30 | int |
-| **mqttVersion** (common) | 
-The version of the MQTT protocol that the client speaks with the broker. With MQTT\_3\_1\_1, the sessionExpiryInterval and receiveMaximum options and the MQTT 5 headers are not used.
-
-Enum values:
-
--   MQTT\_3\_1\_1
-    
--   MQTT\_5\_0
-    
-
-
-
-
-
- | MQTT\_5\_0 | VertxMqttVersion |
-| **qos** (common) | 
-
-The quality of service: 0 (at most once), 1 (at least once) or 2 (exactly once). The producer publishes with it, and the CamelVertxMqttOverrideQos header replaces it. The consumer subscribes with it, as the highest quality of service that the broker delivers messages with.
-
-Enum values:
-
--   0
-    
--   1
-    
--   2
-    
-
-
-
-
-
- | 1 | int |
-| **retained** (common) | Whether the producer publishes messages as retained, so that the broker keeps the last one of the topic for subscribers that arrive later. The CamelVertxMqttOverrideRetained header replaces this option. | false | boolean |
-| **sessionExpiryInterval** (common) | MQTT 5 only. How long the broker keeps the session after the connection closed, in seconds. 0 ends it with the connection. | 0 | long |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **manualAcksEnabled** (consumer) | Whether the consumer acknowledges a message of quality of service 1 or 2 only once its exchange completed successfully, instead of as soon as it arrives. When the exchange of a message of quality of service 1 fails, the consumer reconnects so that the broker delivers it again, which needs automaticReconnect and a session that outlives the connection (cleanStart false, and with MQTT 5 a sessionExpiryInterval above 0). Otherwise the failed message is acknowledged and not delivered again. | false | boolean |
-| **receiveMaximum** (consumer) | MQTT 5 only. The most messages of quality of service 1 and 2 that the broker sends to the client without an acknowledgement. 0 does not send the Receive Maximum property, and MQTT 5 then allows 65535. | 0 | int |
-| **maxPendingMessages** (consumer (advanced)) | The most received messages whose exchanges have not completed. When it is reached, the consumer stops reading from the connection until half of them completed, which holds back the broker for every quality of service. | 1000 | int |
-| **ackTimeout** (producer) | How long a message of quality of service 1 or 2 waits for its acknowledgement, in seconds. The exchange fails when the time is up. 0 or less waits without a limit. | 30 | int |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxInflightQueue** (producer) | The most messages of quality of service 1 and 2 that the producer has sent without an acknowledgement from the broker. The exchange of a message beyond it fails at once. | 10 | int |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **connectTimeout** (advanced) | How long to wait for a connection to the broker, in milliseconds. It bounds every connection attempt, and how long the producer waits for the connection before the exchange fails. | 30000 | long |
-| **maxMessageSize** (advanced) | The largest message in bytes the client receives, the protocol maximum by default. Every message is read into memory as a whole, so lower it for a broker whose publishers are not trusted. | 268435455 | int |
-| **maxReconnectDelay** (advanced) | The longest delay between two attempts to reconnect, in milliseconds, before the random part of up to a fifth is added. | 60000 | long |
-| **reconnectDelay** (advanced) | The delay before the first attempt to reconnect, in milliseconds. Every further attempt doubles the delay, up to maxReconnectDelay, and adds up to a fifth of it at random. A successful connection starts again from this delay. | 1000 | long |
-| **vertx** (advanced) | **Autowired** The Vert.x instance that the connections run on. If not set, the single Vert.x instance in the registry is used, or else the component creates a Vert.x instance of its own and closes it when the component stops. |  | Vertx |
-| **vertxOptions** (advanced) | The options of the Vert.x instance that the component creates when the vertx option is not set and the registry does not hold exactly one Vert.x instance. |  | VertxOptions |
-| **willPayload** (advanced) | The payload of the will message, sent as UTF-8 bytes. Only used when willTopic is set. |  | String |
-| **willQos** (advanced) | 
-
-The quality of service of the will message: 0, 1 or 2. Only used when willTopic is set.
-
-Enum values:
-
--   0
-    
--   1
-    
--   2
-    
-
-
-
-
-
- | 0 | int |
-| **willRetained** (advanced) | Whether the broker publishes the will message as retained. Only used when willTopic is set. | false | boolean |
-| **willTopic** (advanced) | The topic of the will message the broker publishes when the client goes away without disconnecting. |  | String |
-| **password** (security) | The password to authenticate with. |  | String |
-| **sslContextParameters** (security) | The TLS configuration of a connection to an ssl:// or mqtts:// broker: key managers for a client certificate, trust managers, protocols and cipher suites. Without it the trust store of the JVM is used. The host name of the broker is always verified against its certificate: there is intentionally no option to switch the check off. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the Camel context for an endpoint that sets none. | false | boolean |
-| **username** (security) | The user name to authenticate with. |  | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -267,6 +140,96 @@ Enum values:
 | **willTopic** (advanced) | The topic of the will message the broker publishes when the client goes away without disconnecting. |  | String |
 | **password** (security) | The password to authenticate with. |  | String |
 | **sslContextParameters** (security) | The TLS configuration of a connection to an ssl:// or mqtts:// broker: key managers for a client certificate, trust managers, protocols and cipher suites. Without it the trust store of the JVM is used. The host name of the broker is always verified against its certificate: there is intentionally no option to switch the check off. |  | SSLContextParameters |
+| **username** (security) | The user name to authenticate with. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.vertx-mqtt.`
+
+All 32 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **automaticReconnect** (common) | Whether the client connects again when the connection is lost, and keeps trying in the background when the first connection fails. If false, a failed first connection fails the start of the consumer or producer, and a lost connection is not connected again. | true | boolean |
+| **brokerUrl** (common) | The URL of the broker: tcp://host:port or mqtt://host:port for a plain connection, ssl://host:port or mqtts://host:port for TLS. Without a port, 1883 is used for a plain connection and 8883 for TLS. The URL must not hold user information, a path or a query: the username and password options carry the credentials. | tcp://localhost:1883 | String |
+| **cleanStart** (common) | Whether the broker discards the session of the client when it connects: the Clean Start flag of MQTT 5, the Clean Session flag of MQTT 3.1.1. If false, the broker keeps the subscriptions and the queued messages of the client, and the consumer does not unsubscribe when it stops. With MQTT 5 the session also needs a sessionExpiryInterval above 0 to outlive the connection. | true | boolean |
+| **clientId** (common) | The client identifier of the connection. If not set, a random UUID is used, and a new one every time the connection starts again, so a session that the broker keeps (cleanStart false) needs a clientId. The broker allows one connection per client identifier, so two endpoints must not share one. |  | String |
+| **configuration** (common) | The configuration that every endpoint of the component starts from. An endpoint works on its own copy, so its options do not change the component. |  | VertxMqttConfiguration |
+| **keepAliveInterval** (common) | The keep alive interval in seconds. 0 switches keep alive off. | 30 | int |
+| **mqttVersion** (common) | 
+The version of the MQTT protocol that the client speaks with the broker. With MQTT\_3\_1\_1, the sessionExpiryInterval and receiveMaximum options and the MQTT 5 headers are not used.
+
+Enum values:
+
+-   MQTT\_3\_1\_1
+    
+-   MQTT\_5\_0
+    
+
+
+
+
+
+ | MQTT\_5\_0 | VertxMqttVersion |
+| **qos** (common) | 
+
+The quality of service: 0 (at most once), 1 (at least once) or 2 (exactly once). The producer publishes with it, and the CamelVertxMqttOverrideQos header replaces it. The consumer subscribes with it, as the highest quality of service that the broker delivers messages with.
+
+Enum values:
+
+-   0
+    
+-   1
+    
+-   2
+    
+
+
+
+
+
+ | 1 | int |
+| **retained** (common) | Whether the producer publishes messages as retained, so that the broker keeps the last one of the topic for subscribers that arrive later. The CamelVertxMqttOverrideRetained header replaces this option. | false | boolean |
+| **sessionExpiryInterval** (common) | MQTT 5 only. How long the broker keeps the session after the connection closed, in seconds. 0 ends it with the connection. | 0 | long |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **manualAcksEnabled** (consumer) | Whether the consumer acknowledges a message of quality of service 1 or 2 only once its exchange completed successfully, instead of as soon as it arrives. When the exchange of a message of quality of service 1 fails, the consumer reconnects so that the broker delivers it again, which needs automaticReconnect and a session that outlives the connection (cleanStart false, and with MQTT 5 a sessionExpiryInterval above 0). Otherwise the failed message is acknowledged and not delivered again. | false | boolean |
+| **receiveMaximum** (consumer) | MQTT 5 only. The most messages of quality of service 1 and 2 that the broker sends to the client without an acknowledgement. 0 does not send the Receive Maximum property, and MQTT 5 then allows 65535. | 0 | int |
+| **maxPendingMessages** (consumer (advanced)) | The most received messages whose exchanges have not completed. When it is reached, the consumer stops reading from the connection until half of them completed, which holds back the broker for every quality of service. | 1000 | int |
+| **ackTimeout** (producer) | How long a message of quality of service 1 or 2 waits for its acknowledgement, in seconds. The exchange fails when the time is up. 0 or less waits without a limit. | 30 | int |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **maxInflightQueue** (producer) | The most messages of quality of service 1 and 2 that the producer has sent without an acknowledgement from the broker. The exchange of a message beyond it fails at once. | 10 | int |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **connectTimeout** (advanced) | How long to wait for a connection to the broker, in milliseconds. It bounds every connection attempt, and how long the producer waits for the connection before the exchange fails. | 30000 | long |
+| **maxMessageSize** (advanced) | The largest message in bytes the client receives, the protocol maximum by default. Every message is read into memory as a whole, so lower it for a broker whose publishers are not trusted. | 268435455 | int |
+| **maxReconnectDelay** (advanced) | The longest delay between two attempts to reconnect, in milliseconds, before the random part of up to a fifth is added. | 60000 | long |
+| **reconnectDelay** (advanced) | The delay before the first attempt to reconnect, in milliseconds. Every further attempt doubles the delay, up to maxReconnectDelay, and adds up to a fifth of it at random. A successful connection starts again from this delay. | 1000 | long |
+| **vertx** (advanced) | **Autowired** The Vert.x instance that the connections run on. If not set, the single Vert.x instance in the registry is used, or else the component creates a Vert.x instance of its own and closes it when the component stops. |  | Vertx |
+| **vertxOptions** (advanced) | The options of the Vert.x instance that the component creates when the vertx option is not set and the registry does not hold exactly one Vert.x instance. |  | VertxOptions |
+| **willPayload** (advanced) | The payload of the will message, sent as UTF-8 bytes. Only used when willTopic is set. |  | String |
+| **willQos** (advanced) | 
+
+The quality of service of the will message: 0, 1 or 2. Only used when willTopic is set.
+
+Enum values:
+
+-   0
+    
+-   1
+    
+-   2
+    
+
+
+
+
+
+ | 0 | int |
+| **willRetained** (advanced) | Whether the broker publishes the will message as retained. Only used when willTopic is set. | false | boolean |
+| **willTopic** (advanced) | The topic of the will message the broker publishes when the client goes away without disconnecting. |  | String |
+| **password** (security) | The password to authenticate with. |  | String |
+| **sslContextParameters** (security) | The TLS configuration of a connection to an ssl:// or mqtts:// broker: key managers for a client certificate, trust managers, protocols and cipher suites. Without it the trust store of the JVM is used. The host name of the broker is always verified against its certificate: there is intentionally no option to switch the check off. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the Camel context for an endpoint that sets none. | false | boolean |
 | **username** (security) | The user name to authenticate with. |  | String |
 
 ## Message Headers

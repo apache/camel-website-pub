@@ -22,259 +22,6 @@ spring-ai-chat:chatId\[?options\]
 
 Where **chatId** can be any string to uniquely identify the endpoint.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Spring AI Chat component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **chatModel** (advanced) | The Spring AI ChatModel for every endpoint of this component that does not set the chatModel option. |  | ChatModel |
-
-## Endpoint Options
-
-The Spring AI Chat endpoint is configured using URI syntax:
-
-spring-ai-chat:chatId
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **chatId** (producer) | A name for the endpoint, which can be any text. It does not change what the endpoint does. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **chatClient** (producer) | **Autowired** The Spring AI ChatClient that sends the requests, used as it is. The systemMessage, advisors, vectorStore, safeguardSensitiveWords, structuredOutputValidation and toolSearch options only apply when the component builds the ChatClient from chatModel, so they are not used with this option. |  | ChatClient |
-| **chatModel** (producer) | **Autowired** The Spring AI ChatModel that the component builds the ChatClient from, when chatClient is not set. With chatClient, it only names the model and its provider for GenAI observability. |  | ChatModel |
-| **chatOperation** (producer) | 
-**Required** The chat operation. CHAT\_SINGLE\_MESSAGE sends the body as the user message (text, a Spring AI Message or media). CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT renders the Spring AI PromptTemplate of the CamelSpringAiChatPromptTemplate header with the variables of the Map in the body, and sends all its messages. CHAT\_MULTIPLE\_MESSAGES sends the List of Spring AI Messages in the body (a String is a UserMessage), such as a conversation history.
-
-Enum values:
-
--   CHAT\_SINGLE\_MESSAGE
-    
--   CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT
-    
--   CHAT\_MULTIPLE\_MESSAGES
-    
-
-
-
-
-
- | CHAT\_SINGLE\_MESSAGE | SpringAiChatOperations |
-| **systemMessage** (producer) | The system message of every request, set as the default system text of the ChatClient that the component builds from chatModel, so it is not used with chatClient. The CamelSpringAiChatSystemMessage header replaces it for one request. |  | String |
-| **tags** (producer) | Comma-separated tags of the ai-tool routes to offer to the model as tools: every request has the tools of the routes with one of these tags. |  | String |
-| **toolNames** (producer) | Comma-separated tool names for selecting tools by name. Names are resolved against a ToolCallbackResolver bound in the registry (Spring Boot applications get Spring AI’s auto-configured one), then against the tools discovered via tags and configured via toolCallbacks, and finally against a ToolCallback bound in the registry under that name. An unresolvable name fails the exchange. |  | String |
-| **toolSearch** (producer) | When true, route tools marked searchable and remote MCP tools are omitted from the initial model request and exposed through one synthetic search tool. Directly visible route tools and toolCallbacks stay in the request. Search is a visibility policy, not authorization. Enabling it does not skip MCP tools/list. Camel must build the ChatClient from chatModel. | false | boolean |
-| **toolSearchEmbeddingModel** (producer) | **Autowired** Spring AI embedding model used when toolSearchStrategy=VECTOR. Required for vector search. |  | EmbeddingModel |
-| **toolSearchMaxResults** (producer) | Maximum number of tools returned by one tool search. Route and MCP tools are ranked together. | 5 | int |
-| **toolSearchStrategy** (producer) | 
-
-How tool search ranks route and MCP tools. 'KEYWORD' matches the tool name and description. 'VECTOR' uses cosine similarity and requires toolSearchEmbeddingModel. Vector search does not fall back to keyword search.
-
-Enum values:
-
--   KEYWORD
-    
--   VECTOR
-    
-
-
-
-
-
- | KEYWORD | AiToolSearchStrategy |
-| **userMessage** (producer) | The text of the user message that goes with a media body (byte\[\], File, Path, InputStream or WrappedFile). A media body without this text or the CamelSpringAiChatUserMessage header, which overrides it, fails. Not used with a text body. |  | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **advisors** (advanced) | Spring AI Advisors to add to the ChatClient that the component builds from chatModel, after its own advisors (SimpleLoggerAdvisor, SafeGuardAdvisor, QuestionAnswerAdvisor and StructuredOutputValidationAdvisor); Spring AI runs them by their order. Not used with chatClient. When the list has a memory advisor, such as the session advisors, the component adds no memory advisor of its own (sessionService, chatMemory or chatMemoryVectorStore). |  | List |
-| **chatMemory** (advanced) | **Autowired** **Deprecated** Spring AI ChatMemory for keeping the conversation history across requests. The component adds a MessageChatMemoryAdvisor to each request that has the CamelSpringAiChatConversationId header, which selects the conversation; the ChatMemory decides how many messages it keeps. Not used when sessionService is set or when the advisors option has a memory advisor. Deprecation note: Spring AI 2.1 deprecates ChatMemory for removal in Spring AI 3.0. Use sessionService. |  | ChatMemory |
-| **chatMemoryVectorStore** (advanced) | Spring AI VectorStore for keeping the conversation history, with semantic search. The component adds a VectorStoreChatMemoryAdvisor to each request that has the CamelSpringAiChatConversationId header: it stores the user and assistant messages of the conversation in the vector store and adds the topK of them most similar to the user message to the system message. Not used when sessionService or chatMemory is set, or when the advisors option has a memory advisor. |  | VectorStore |
-| **entityClass** (advanced) | The Java class to convert the answer of the model to, with ChatClient responseEntity: the model is asked for JSON of this class (BeanOutputConverter), and the body is the object. It takes precedence over outputFormat and structuredOutputConverter. When outputClass is not set, structuredOutputValidation validates against the JSON Schema of this class. The CamelSpringAiChatEntityClass header overrides it. |  | Class |
-| **maxFileSize** (advanced) | The maximum size in bytes of a File, Path, WrappedFile or InputStream body that is sent as media; a larger one fails the exchange. 0 or less means no limit. A byte\[\] body is not checked. The CamelSpringAiChatMaxFileSize header overrides it. | 1048576 | long |
-| **maxTokens** (advanced) | The maximum number of tokens that the model generates in its answer. Not set, the default of the model applies. The CamelSpringAiChatMaxTokens header overrides it. |  | Integer |
-| **mcpServer** (advanced) | MCP server configurations. Define servers using prefix notation, where myServer stands for the name of the server: mcpServer.myServer.transportType=streamableHttp|stdio|sse (sse is deprecated), mcpServer.myServer.command=npx (stdio), mcpServer.myServer.args=arg1,arg2 (stdio, comma-separated), mcpServer.myServer.url=http://localhost:8080/mcp (streamableHttp/sse, the URL of the endpoint of the server, path included, such as [http://localhost:8080/sse](http://localhost:8080/sse) for sse), mcpServer.myServer.oauthProfile=myProfile (OAuth profile for HTTP auth, requires camel-oauth). Avoid using MCP with this component and with camel-openai in the same application: the MCP SDK version of this component comes from Spring AI, and that of camel-openai from Camel, which can conflict. This is a multi-value option with prefix: mcpServer. |  | Map |
-| **mcpTimeout** (advanced) | Timeout in seconds for MCP operations including tool execution and initialization. | 20 | int |
-| **outputClass** (advanced) | The Java class that outputFormat BEAN converts the answer to; required for BEAN. structuredOutputValidation validates the answer against the JSON Schema of this class. The CamelSpringAiChatOutputClass header overrides it for the conversion. |  | Class |
-| **outputFormat** (advanced) | Converts the answer of the model to structured output: BEAN to an object of outputClass (BeanOutputConverter), MAP to a Map (MapOutputConverter, from JSON) and LIST to a List of String (ListOutputConverter, from comma-separated values). The body is the converted object and the CamelSpringAiChatResponse header the text of the answer. Not case-sensitive. The CamelSpringAiChatOutputFormat header overrides it; structuredOutputConverter and entityClass take precedence. |  | String |
-| **sessionMessageWindow** (advanced) | The number of the newest messages of the session that sessionService sends to the model, extended back to the start of their turn, so that a tool call is never sent without its result. The session keeps every message. 0 sends the whole session. | 20 | int |
-| **sessionService** (advanced) | **Autowired** Spring AI SessionService for keeping the conversation history across requests, in a session. The CamelSpringAiChatConversationId header selects the session, which is created on first use. Without the header, no memory is used. When it is set, sessionService is used instead of chatMemory and chatMemoryVectorStore. |  | SessionService |
-| **structuredOutputConverter** (advanced) | **Autowired** A Spring AI StructuredOutputConverter, such as BeanOutputConverter, MapOutputConverter or ListOutputConverter, that converts the answer of the model. Its format instructions are added to the user message, and the body is the converted object. It takes precedence over outputFormat; entityClass takes precedence over it. |  | StructuredOutputConverter |
-| **structuredOutputValidation** (advanced) | Whether to validate the answer of the model against the JSON Schema of outputClass, or else entityClass, with a Spring AI StructuredOutputValidationAdvisor. While the answer is not valid, the advisor sends the request again with the validation errors added to the user message, up to structuredOutputValidationMaxAttempts times; after the last attempt, the last answer is used as it is. Needs the outputClass or entityClass option, and only applies when the component builds the ChatClient from chatModel. | false | boolean |
-| **structuredOutputValidationMaxAttempts** (advanced) | The number of times that the StructuredOutputValidationAdvisor of structuredOutputValidation sends the request again, after the first one, when the answer is not valid. 0 means no retry; a negative value fails. | 3 | int |
-| **systemMetadata** (advanced) | Metadata (Spring AI Message metadata) to set on the system message of the systemMessage option and of the CamelSpringAiChatSystemMessage header. The CamelSpringAiChatSystemMetadata header replaces it for the system message of the CamelSpringAiChatSystemMessage header. |  | Map |
-| **temperature** (advanced) | The sampling temperature of the model: a higher value gives more random answers, a lower one more focused answers. The range depends on the model. Not set, the default of the model applies. The CamelSpringAiChatTemperature header overrides it. |  | Double |
-| **toolCallbacks** (advanced) | **Autowired** Spring AI ToolCallbacks to offer to the model as tools, next to the ai-tool routes of tags; a route tool with the same name takes precedence. For the @Tool methods of a bean, use List.of(MethodToolCallbackProvider.builder().toolObjects(bean).build().getToolCallbacks()). |  | List |
-| **toolContext** (advanced) | Values for the Spring AI ToolContext that a tool receives when the model calls it, such as a @Tool method with a ToolContext parameter. The entries of the CamelSpringAiChatToolContext header are added to them and take precedence. |  | Map |
-| **topKSampling** (advanced) | The number of most likely tokens that the model picks the next token from (top-k sampling). Not every model supports it. Not set, the default of the model applies. The CamelSpringAiChatTopK header overrides it. Not to be confused with topK, which is for retrieval. |  | Integer |
-| **topP** (advanced) | The probability mass, from 0 to 1, of nucleus sampling (top-p): the model picks the next token only from the most likely tokens whose probabilities add up to this value. Not set, the default of the model applies. The CamelSpringAiChatTopP header overrides it. |  | Double |
-| **userMetadata** (advanced) | Metadata (Spring AI Message metadata) to set on the user message that CHAT\_SINGLE\_MESSAGE builds from a text or media body. The CamelSpringAiChatUserMetadata header replaces it. |  | Map |
-| **ragTemplate** (rag) | The template that adds the documents of the CamelSpringAiChatAugmentedData header to the user message: {context} stands for the texts of the documents, separated by a blank line, and {question} for the text of the user message. Only for CHAT\_SINGLE\_MESSAGE with a text body. vectorStore does not use it. | Context:\\n{context}\\n\\nQuestion: {question} | String |
-| **similarityThreshold** (rag) | The minimum similarity score, from 0 to 1, of the documents that the QuestionAnswerAdvisor of vectorStore retrieves. 0 accepts every document. | 0.7 | double |
-| **topK** (rag) | The number of documents that the QuestionAnswerAdvisor of vectorStore retrieves, and the number of past messages that the VectorStoreChatMemoryAdvisor of chatMemoryVectorStore retrieves. It must be 0 or more, and more than 0 with chatMemoryVectorStore. | 5 | int |
-| **vectorStore** (rag) | **Autowired** Spring AI VectorStore for retrieval augmented generation (RAG). The component adds a QuestionAnswerAdvisor, which searches the vector store with the text of the user message (topK, similarityThreshold) and adds the documents it finds to the user message. Only applies when the component builds the ChatClient from chatModel. |  | VectorStore |
-| **safeguardFailureResponse** (security) | The answer that the SafeGuardAdvisor gives when the prompt contains one of safeguardSensitiveWords. Not set, Spring AI’s default answer applies: I’m unable to respond to that due to sensitive content. Could we rephrase or discuss something else?. |  | String |
-| **safeguardSensitiveWords** (security) | Comma-separated words that block a request. The component adds a Spring AI SafeGuardAdvisor, which looks for each word in the text of all messages of the prompt (not case-sensitive, also inside other words) and, on a match, answers with safeguardFailureResponse without calling the model. It does not check the answer of the model. Only applies when the component builds the ChatClient from chatModel. |  | String |
-| **safeguardOrder** (security (advanced)) | The order of the SafeGuardAdvisor among the advisors: an advisor with a lower order runs first. Not set, Spring AI’s default 0 applies. |  | Integer |
-
-## Message Headers
-
-The Spring AI Chat component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelSpringAiChatResponse** (producer) Constant: [`CHAT_RESPONSE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#CHAT_RESPONSE) | The answer of the model as text. With outputFormat or structuredOutputConverter, the body is the converted object and this header the text; with entityClass, it is not set. |  | String |
-| **CamelSpringAiInputTokenCount** (producer) Constant: [`INPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#INPUT_TOKEN_COUNT) | The number of input tokens used. |  | Integer |
-| **CamelSpringAiOutputTokenCount** (producer) Constant: [`OUTPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#OUTPUT_TOKEN_COUNT) | The number of output tokens used. |  | Integer |
-| **CamelSpringAiTotalTokenCount** (producer) Constant: [`TOTAL_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#TOTAL_TOKEN_COUNT) | The total number of tokens used. |  | Integer |
-| **CamelSpringAiChatPromptTemplate** (producer) Constant: [`PROMPT_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#PROMPT_TEMPLATE) | The Spring AI PromptTemplate of CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT, with {name} placeholders that the Map in the body fills in. Required for that operation. |  | String |
-| **CamelSpringAiChatAugmentedData** (producer) Constant: [`AUGMENTED_DATA`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#AUGMENTED_DATA) | Documents to add to the user message as context (RAG), with ragTemplate. Only for CHAT\_SINGLE\_MESSAGE with a text body. |  | List |
-| **CamelSpringAiChatSystemMessage** (producer) Constant: [`SYSTEM_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#SYSTEM_MESSAGE) | The system message of this request. It replaces the systemMessage option. |  | String |
-| **CamelSpringAiChatTemperature** (producer) Constant: [`TEMPERATURE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#TEMPERATURE) | The sampling temperature of the model for this request. It overrides the temperature option. |  | Double |
-| **CamelSpringAiChatMaxTokens** (producer) Constant: [`MAX_TOKENS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#MAX_TOKENS) | The maximum number of tokens that the model generates in its answer to this request. It overrides the maxTokens option. |  | Integer |
-| **CamelSpringAiChatTopP** (producer) Constant: [`TOP_P`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#TOP_P) | The probability mass, from 0 to 1, of nucleus sampling (top-p) for this request. It overrides the topP option. |  | Double |
-| **CamelSpringAiChatTopK** (producer) Constant: [`TOP_K`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#TOP_K) | The number of most likely tokens that the model picks the next token from (top-k sampling) for this request. It overrides the topKSampling option. |  | Integer |
-| **CamelSpringAiChatUserMessage** (producer) Constant: [`USER_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#USER_MESSAGE) | The text of the user message that goes with a media body. It overrides the userMessage option. |  | String |
-| **CamelSpringAiChatMediaData** (producer) Constant: [`MEDIA_DATA`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#MEDIA_DATA) | Not used: the component reads the media from the message body. |  | byte\[\] |
-| **CamelSpringAiChatMediaType** (producer) Constant: [`MEDIA_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#MEDIA_TYPE) | The media type (MIME type) of a media body, such as image/png or audio/wav. Without it, a byte\[\] body is image/png, and a file gets the media type of the CamelFileContentType header or of its file name extension. |  | String |
-| **CamelSpringAiChatOutputFormat** (producer) Constant: [`OUTPUT_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#OUTPUT_FORMAT) | The output format for this request: BEAN, MAP or LIST, or a Spring AI StructuredOutputConverter. A converter takes precedence over the structuredOutputConverter option, and a format name over the outputFormat option. |  | String |
-| **CamelSpringAiChatOutputClass** (producer) Constant: [`OUTPUT_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#OUTPUT_CLASS) | The Java class that the BEAN output format converts the answer to. It overrides the outputClass option. |  | Class |
-| **CamelSpringAiChatStructuredOutput** (producer) Constant: [`STRUCTURED_OUTPUT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#STRUCTURED_OUTPUT) | The answer of the model converted by outputFormat or structuredOutputConverter, which is also the body. |  | Object |
-| **CamelSpringAiChatSafeguardSensitiveWords** (producer) Constant: [`SAFEGUARD_SENSITIVE_WORDS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#SAFEGUARD_SENSITIVE_WORDS) | Comma-separated words that block this request, in addition to the words of the safeguardSensitiveWords option: a SafeGuardAdvisor for this request answers with the failure response, without calling the model, when the prompt contains one of them. The header cannot remove the words of the option. |  | String |
-| **CamelSpringAiChatSafeguardFailureResponse** (producer) Constant: [`SAFEGUARD_FAILURE_RESPONSE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#SAFEGUARD_FAILURE_RESPONSE) | The answer of the SafeGuardAdvisor of this request when the prompt contains a sensitive word. It overrides the safeguardFailureResponse option. |  | String |
-| **CamelSpringAiChatSafeguardOrder** (producer) Constant: [`SAFEGUARD_ORDER`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#SAFEGUARD_ORDER) | The order of the SafeGuardAdvisor of this request among the advisors. It overrides the safeguardOrder option. |  | Integer |
-| **CamelSpringAiChatAdvisors** (producer) Constant: [`ADVISORS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#ADVISORS) | Spring AI Advisors to add to this request, also with a chatClient. |  | List |
-| **CamelSpringAiChatEntityClass** (producer) Constant: [`ENTITY_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#ENTITY_CLASS) | The Java class to convert the answer of the model to, with ChatClient responseEntity. It overrides the entityClass option. |  | Class |
-| **CamelSpringAiChatUserMetadata** (producer) Constant: [`USER_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#USER_METADATA) | Metadata to set on the user message that CHAT\_SINGLE\_MESSAGE builds from the body. It replaces the userMetadata option. |  | Map |
-| **CamelSpringAiChatSystemMetadata** (producer) Constant: [`SYSTEM_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#SYSTEM_METADATA) | Metadata to set on the system message of the CamelSpringAiChatSystemMessage header. It replaces the systemMetadata option. |  | Map |
-| **CamelSpringAiChatConversationId** (producer) Constant: [`CONVERSATION_ID`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#CONVERSATION_ID) | The conversation ID. It selects the session (sessionService) or the conversation (chatMemory, chatMemoryVectorStore), and is passed to every memory advisor, also to those of the advisors option or of a configured chatClient. Session advisors require it. |  | String |
-| **CamelSpringAiChatMaxFileSize** (producer) Constant: [`MAX_FILE_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#MAX_FILE_SIZE) | The maximum size in bytes of a File, Path, WrappedFile or InputStream body that is sent as media; 0 or less means no limit. It overrides the maxFileSize option. |  | Long |
-| **CamelSpringAiChatFinishReason** (producer) Constant: [`FINISH_REASON`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#FINISH_REASON) | The reason why the chat response generation stopped (e.g., STOP, LENGTH, TOOL\_CALLS). |  | String |
-| **CamelSpringAiChatFinishReasonCategory** (producer) Constant: [`FINISH_REASON_CATEGORY`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#FINISH_REASON_CATEGORY) | 
-The category of the finish reason, the same for every provider: COMPLETED, TRUNCATED (a token or length limit), TOOL\_CALL, FILTERED (a content filter, or a refusal of the SafeGuard advisor), OTHER or UNSPECIFIED.
-
-Enum values:
-
--   COMPLETED
-    
--   TRUNCATED
-    
--   TOOL\_CALL
-    
--   FILTERED
-    
--   OTHER
-    
--   UNSPECIFIED
-    
-
-
-
-
-
- |  | String |
-| **CamelSpringAiChatReasoning** (producer) Constant: [`REASONING`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#REASONING) | The reasoning of the model for its reply (thinking, thoughts or reasoning content), when the model returns it as text. |  | String |
-| **CamelSpringAiChatModelName** (producer) Constant: [`MODEL_NAME`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#MODEL_NAME) | The name of the AI model used to generate the response. |  | String |
-| **CamelSpringAiChatResponseId** (producer) Constant: [`RESPONSE_ID`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#RESPONSE_ID) | The unique ID of the chat response. |  | String |
-| **CamelSpringAiChatResponseMetadata** (producer) Constant: [`RESPONSE_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#RESPONSE_METADATA) | The metadata of the answer as a Map, with the keys that are available: id, model, finishReason, finishReasonCategory, reasoning, usage, rateLimit and promptMetadata. |  | Map |
-| **CamelSpringAiChatToolNames** (producer) Constant: [`TOOL_NAMES`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#TOOL_NAMES) | Comma-separated names of the tools to offer to the model in this request. It overrides the toolNames option. |  | String |
-| **CamelSpringAiChatToolContext** (producer) Constant: [`TOOL_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#TOOL_CONTEXT) | Values for the Spring AI ToolContext that the tools receive in this request. They are added to the toolContext option and take precedence. |  | Map |
-| **CamelFileContentType** (producer) Constant: [`FILE_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#FILE_CONTENT_TYPE) | The media type of a File, Path, InputStream or WrappedFile body that CHAT\_SINGLE\_MESSAGE sends as media, when the CamelSpringAiChatMediaType header is not set, as camel-file and the other file components set it. |  | String |
-| **Content-Type** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#CONTENT_TYPE) | The media type of an InputStream body that CHAT\_SINGLE\_MESSAGE sends as media, when neither the CamelSpringAiChatMediaType nor the CamelFileContentType header is set. |  | String |
-| **CamelFileName** (producer) Constant: [`FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#FILE_NAME) | The file name of an InputStream body: when no media type header is set, CHAT\_SINGLE\_MESSAGE takes the media type from its extension, and sends the stream as media when it is an image, audio, video or document. |  | String |
-
-## Message Body
-
-The message body at each side of the Spring AI Chat component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `any` | 
-The prompt as text, or a UserMessage or another Spring AI Message. A byte\[\] is sent as media (image/png unless the CamelSpringAiChatMediaType header says otherwise), and a WrappedFile of a local file, or a List of them, as media files. A java.io.File, a Path or a stream is sent as media when its media type (from the headers or the file name) is an image, audio, video or document, and as its text otherwise. Media needs userMessage or the CamelSpringAiChatUserMessage header for the text, else it fails. Another body is sent as its text, and no body fails. CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT takes the variables of the template in the CamelSpringAiChatPromptTemplate header as a Map, and CHAT\_MULTIPLE\_MESSAGES a List of Message or String (a String is a UserMessage).
-
--   With `chatOperation=CHAT_SINGLE_MESSAGE_WITH_PROMPT`: `map`
-    
--   With `chatOperation=CHAT_MULTIPLE_MESSAGES`: `list`
-    
-
-
-
-
-
- |
-| **Producer output** | `text` | The answer of the model as text, also in the CamelSpringAiChatResponse header. entityClass makes it an object of that class, and outputFormat an object of outputClass, a Map or a List of texts; the CamelSpringAiChatEntityClass and CamelSpringAiChatOutputFormat headers do the same per message.
-
-With `entityClass` set: an object of the class it names, or null.
-
--   With `outputFormat=BEAN`: `pojo`, or an object of the class `outputClass` names when it is set
-    
--   With `outputFormat=MAP`: `map`
-    
--   With `outputFormat=LIST`: `list`
-    
-
-Not known when `structuredOutputConverter` is set.
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### Configuring the ChatModel
@@ -1817,3 +1564,220 @@ See [AI LLM integration guide](ai-llm-integration-guide.md#_structured_error_exc
 -   [Spring AI VectorStore Component](spring-ai-vector-store-component.md)
     
 -   [Spring AI Image Component](spring-ai-image-component.md)
+    
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Spring AI Chat endpoint is configured using URI syntax:
+
+spring-ai-chat:chatId
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **chatId** (producer) | A name for the endpoint, which can be any text. It does not change what the endpoint does. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **chatClient** (producer) | **Autowired** The Spring AI ChatClient that sends the requests, used as it is. The systemMessage, advisors, vectorStore, safeguardSensitiveWords, structuredOutputValidation and toolSearch options only apply when the component builds the ChatClient from chatModel, so they are not used with this option. |  | ChatClient |
+| **chatModel** (producer) | **Autowired** The Spring AI ChatModel that the component builds the ChatClient from, when chatClient is not set. With chatClient, it only names the model and its provider for GenAI observability. |  | ChatModel |
+| **chatOperation** (producer) | 
+**Required** The chat operation. CHAT\_SINGLE\_MESSAGE sends the body as the user message (text, a Spring AI Message or media). CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT renders the Spring AI PromptTemplate of the CamelSpringAiChatPromptTemplate header with the variables of the Map in the body, and sends all its messages. CHAT\_MULTIPLE\_MESSAGES sends the List of Spring AI Messages in the body (a String is a UserMessage), such as a conversation history.
+
+Enum values:
+
+-   CHAT\_SINGLE\_MESSAGE
+    
+-   CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT
+    
+-   CHAT\_MULTIPLE\_MESSAGES
+    
+
+
+
+
+
+ | CHAT\_SINGLE\_MESSAGE | SpringAiChatOperations |
+| **systemMessage** (producer) | The system message of every request, set as the default system text of the ChatClient that the component builds from chatModel, so it is not used with chatClient. The CamelSpringAiChatSystemMessage header replaces it for one request. |  | String |
+| **tags** (producer) | Comma-separated tags of the ai-tool routes to offer to the model as tools: every request has the tools of the routes with one of these tags. |  | String |
+| **toolNames** (producer) | Comma-separated tool names for selecting tools by name. Names are resolved against a ToolCallbackResolver bound in the registry (Spring Boot applications get Spring AI’s auto-configured one), then against the tools discovered via tags and configured via toolCallbacks, and finally against a ToolCallback bound in the registry under that name. An unresolvable name fails the exchange. |  | String |
+| **toolSearch** (producer) | When true, route tools marked searchable and remote MCP tools are omitted from the initial model request and exposed through one synthetic search tool. Directly visible route tools and toolCallbacks stay in the request. Search is a visibility policy, not authorization. Enabling it does not skip MCP tools/list. Camel must build the ChatClient from chatModel. | false | boolean |
+| **toolSearchEmbeddingModel** (producer) | **Autowired** Spring AI embedding model used when toolSearchStrategy=VECTOR. Required for vector search. |  | EmbeddingModel |
+| **toolSearchMaxResults** (producer) | Maximum number of tools returned by one tool search. Route and MCP tools are ranked together. | 5 | int |
+| **toolSearchStrategy** (producer) | 
+
+How tool search ranks route and MCP tools. 'KEYWORD' matches the tool name and description. 'VECTOR' uses cosine similarity and requires toolSearchEmbeddingModel. Vector search does not fall back to keyword search.
+
+Enum values:
+
+-   KEYWORD
+    
+-   VECTOR
+    
+
+
+
+
+
+ | KEYWORD | AiToolSearchStrategy |
+| **userMessage** (producer) | The text of the user message that goes with a media body (byte\[\], File, Path, InputStream or WrappedFile). A media body without this text or the CamelSpringAiChatUserMessage header, which overrides it, fails. Not used with a text body. |  | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **advisors** (advanced) | Spring AI Advisors to add to the ChatClient that the component builds from chatModel, after its own advisors (SimpleLoggerAdvisor, SafeGuardAdvisor, QuestionAnswerAdvisor and StructuredOutputValidationAdvisor); Spring AI runs them by their order. Not used with chatClient. When the list has a memory advisor, such as the session advisors, the component adds no memory advisor of its own (sessionService, chatMemory or chatMemoryVectorStore). |  | List |
+| **chatMemory** (advanced) | **Autowired** **Deprecated** Spring AI ChatMemory for keeping the conversation history across requests. The component adds a MessageChatMemoryAdvisor to each request that has the CamelSpringAiChatConversationId header, which selects the conversation; the ChatMemory decides how many messages it keeps. Not used when sessionService is set or when the advisors option has a memory advisor. Deprecation note: Spring AI 2.1 deprecates ChatMemory for removal in Spring AI 3.0. Use sessionService. |  | ChatMemory |
+| **chatMemoryVectorStore** (advanced) | Spring AI VectorStore for keeping the conversation history, with semantic search. The component adds a VectorStoreChatMemoryAdvisor to each request that has the CamelSpringAiChatConversationId header: it stores the user and assistant messages of the conversation in the vector store and adds the topK of them most similar to the user message to the system message. Not used when sessionService or chatMemory is set, or when the advisors option has a memory advisor. |  | VectorStore |
+| **entityClass** (advanced) | The Java class to convert the answer of the model to, with ChatClient responseEntity: the model is asked for JSON of this class (BeanOutputConverter), and the body is the object. It takes precedence over outputFormat and structuredOutputConverter. When outputClass is not set, structuredOutputValidation validates against the JSON Schema of this class. The CamelSpringAiChatEntityClass header overrides it. |  | Class |
+| **maxFileSize** (advanced) | The maximum size in bytes of a File, Path, WrappedFile or InputStream body that is sent as media; a larger one fails the exchange. 0 or less means no limit. A byte\[\] body is not checked. The CamelSpringAiChatMaxFileSize header overrides it. | 1048576 | long |
+| **maxTokens** (advanced) | The maximum number of tokens that the model generates in its answer. Not set, the default of the model applies. The CamelSpringAiChatMaxTokens header overrides it. |  | Integer |
+| **mcpServer** (advanced) | MCP server configurations. Define servers using prefix notation, where myServer stands for the name of the server: mcpServer.myServer.transportType=streamableHttp|stdio|sse (sse is deprecated), mcpServer.myServer.command=npx (stdio), mcpServer.myServer.args=arg1,arg2 (stdio, comma-separated), mcpServer.myServer.url=http://localhost:8080/mcp (streamableHttp/sse, the URL of the endpoint of the server, path included, such as [http://localhost:8080/sse](http://localhost:8080/sse) for sse), mcpServer.myServer.oauthProfile=myProfile (OAuth profile for HTTP auth, requires camel-oauth). Avoid using MCP with this component and with camel-openai in the same application: the MCP SDK version of this component comes from Spring AI, and that of camel-openai from Camel, which can conflict. This is a multi-value option with prefix: mcpServer. |  | Map |
+| **mcpTimeout** (advanced) | Timeout in seconds for MCP operations including tool execution and initialization. | 20 | int |
+| **outputClass** (advanced) | The Java class that outputFormat BEAN converts the answer to; required for BEAN. structuredOutputValidation validates the answer against the JSON Schema of this class. The CamelSpringAiChatOutputClass header overrides it for the conversion. |  | Class |
+| **outputFormat** (advanced) | Converts the answer of the model to structured output: BEAN to an object of outputClass (BeanOutputConverter), MAP to a Map (MapOutputConverter, from JSON) and LIST to a List of String (ListOutputConverter, from comma-separated values). The body is the converted object and the CamelSpringAiChatResponse header the text of the answer. Not case-sensitive. The CamelSpringAiChatOutputFormat header overrides it; structuredOutputConverter and entityClass take precedence. |  | String |
+| **sessionMessageWindow** (advanced) | The number of the newest messages of the session that sessionService sends to the model, extended back to the start of their turn, so that a tool call is never sent without its result. The session keeps every message. 0 sends the whole session. | 20 | int |
+| **sessionService** (advanced) | **Autowired** Spring AI SessionService for keeping the conversation history across requests, in a session. The CamelSpringAiChatConversationId header selects the session, which is created on first use. Without the header, no memory is used. When it is set, sessionService is used instead of chatMemory and chatMemoryVectorStore. |  | SessionService |
+| **structuredOutputConverter** (advanced) | **Autowired** A Spring AI StructuredOutputConverter, such as BeanOutputConverter, MapOutputConverter or ListOutputConverter, that converts the answer of the model. Its format instructions are added to the user message, and the body is the converted object. It takes precedence over outputFormat; entityClass takes precedence over it. |  | StructuredOutputConverter |
+| **structuredOutputValidation** (advanced) | Whether to validate the answer of the model against the JSON Schema of outputClass, or else entityClass, with a Spring AI StructuredOutputValidationAdvisor. While the answer is not valid, the advisor sends the request again with the validation errors added to the user message, up to structuredOutputValidationMaxAttempts times; after the last attempt, the last answer is used as it is. Needs the outputClass or entityClass option, and only applies when the component builds the ChatClient from chatModel. | false | boolean |
+| **structuredOutputValidationMaxAttempts** (advanced) | The number of times that the StructuredOutputValidationAdvisor of structuredOutputValidation sends the request again, after the first one, when the answer is not valid. 0 means no retry; a negative value fails. | 3 | int |
+| **systemMetadata** (advanced) | Metadata (Spring AI Message metadata) to set on the system message of the systemMessage option and of the CamelSpringAiChatSystemMessage header. The CamelSpringAiChatSystemMetadata header replaces it for the system message of the CamelSpringAiChatSystemMessage header. |  | Map |
+| **temperature** (advanced) | The sampling temperature of the model: a higher value gives more random answers, a lower one more focused answers. The range depends on the model. Not set, the default of the model applies. The CamelSpringAiChatTemperature header overrides it. |  | Double |
+| **toolCallbacks** (advanced) | **Autowired** Spring AI ToolCallbacks to offer to the model as tools, next to the ai-tool routes of tags; a route tool with the same name takes precedence. For the @Tool methods of a bean, use List.of(MethodToolCallbackProvider.builder().toolObjects(bean).build().getToolCallbacks()). |  | List |
+| **toolContext** (advanced) | Values for the Spring AI ToolContext that a tool receives when the model calls it, such as a @Tool method with a ToolContext parameter. The entries of the CamelSpringAiChatToolContext header are added to them and take precedence. |  | Map |
+| **topKSampling** (advanced) | The number of most likely tokens that the model picks the next token from (top-k sampling). Not every model supports it. Not set, the default of the model applies. The CamelSpringAiChatTopK header overrides it. Not to be confused with topK, which is for retrieval. |  | Integer |
+| **topP** (advanced) | The probability mass, from 0 to 1, of nucleus sampling (top-p): the model picks the next token only from the most likely tokens whose probabilities add up to this value. Not set, the default of the model applies. The CamelSpringAiChatTopP header overrides it. |  | Double |
+| **userMetadata** (advanced) | Metadata (Spring AI Message metadata) to set on the user message that CHAT\_SINGLE\_MESSAGE builds from a text or media body. The CamelSpringAiChatUserMetadata header replaces it. |  | Map |
+| **ragTemplate** (rag) | The template that adds the documents of the CamelSpringAiChatAugmentedData header to the user message: {context} stands for the texts of the documents, separated by a blank line, and {question} for the text of the user message. Only for CHAT\_SINGLE\_MESSAGE with a text body. vectorStore does not use it. | Context:\\n{context}\\n\\nQuestion: {question} | String |
+| **similarityThreshold** (rag) | The minimum similarity score, from 0 to 1, of the documents that the QuestionAnswerAdvisor of vectorStore retrieves. 0 accepts every document. | 0.7 | double |
+| **topK** (rag) | The number of documents that the QuestionAnswerAdvisor of vectorStore retrieves, and the number of past messages that the VectorStoreChatMemoryAdvisor of chatMemoryVectorStore retrieves. It must be 0 or more, and more than 0 with chatMemoryVectorStore. | 5 | int |
+| **vectorStore** (rag) | **Autowired** Spring AI VectorStore for retrieval augmented generation (RAG). The component adds a QuestionAnswerAdvisor, which searches the vector store with the text of the user message (topK, similarityThreshold) and adds the documents it finds to the user message. Only applies when the component builds the ChatClient from chatModel. |  | VectorStore |
+| **safeguardFailureResponse** (security) | The answer that the SafeGuardAdvisor gives when the prompt contains one of safeguardSensitiveWords. Not set, Spring AI’s default answer applies: I’m unable to respond to that due to sensitive content. Could we rephrase or discuss something else?. |  | String |
+| **safeguardSensitiveWords** (security) | Comma-separated words that block a request. The component adds a Spring AI SafeGuardAdvisor, which looks for each word in the text of all messages of the prompt (not case-sensitive, also inside other words) and, on a match, answers with safeguardFailureResponse without calling the model. It does not check the answer of the model. Only applies when the component builds the ChatClient from chatModel. |  | String |
+| **safeguardOrder** (security (advanced)) | The order of the SafeGuardAdvisor among the advisors: an advisor with a lower order runs first. Not set, Spring AI’s default 0 applies. |  | Integer |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.spring-ai-chat.`
+
+All 3 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **chatModel** (advanced) | The Spring AI ChatModel for every endpoint of this component that does not set the chatModel option. |  | ChatModel |
+
+## Message Headers
+
+The Spring AI Chat component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelSpringAiChatResponse** (producer) Constant: [`CHAT_RESPONSE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#CHAT_RESPONSE) | The answer of the model as text. With outputFormat or structuredOutputConverter, the body is the converted object and this header the text; with entityClass, it is not set. |  | String |
+| **CamelSpringAiInputTokenCount** (producer) Constant: [`INPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#INPUT_TOKEN_COUNT) | The number of input tokens used. |  | Integer |
+| **CamelSpringAiOutputTokenCount** (producer) Constant: [`OUTPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#OUTPUT_TOKEN_COUNT) | The number of output tokens used. |  | Integer |
+| **CamelSpringAiTotalTokenCount** (producer) Constant: [`TOTAL_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#TOTAL_TOKEN_COUNT) | The total number of tokens used. |  | Integer |
+| **CamelSpringAiChatPromptTemplate** (producer) Constant: [`PROMPT_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#PROMPT_TEMPLATE) | The Spring AI PromptTemplate of CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT, with {name} placeholders that the Map in the body fills in. Required for that operation. |  | String |
+| **CamelSpringAiChatAugmentedData** (producer) Constant: [`AUGMENTED_DATA`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#AUGMENTED_DATA) | Documents to add to the user message as context (RAG), with ragTemplate. Only for CHAT\_SINGLE\_MESSAGE with a text body. |  | List |
+| **CamelSpringAiChatSystemMessage** (producer) Constant: [`SYSTEM_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#SYSTEM_MESSAGE) | The system message of this request. It replaces the systemMessage option. |  | String |
+| **CamelSpringAiChatTemperature** (producer) Constant: [`TEMPERATURE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#TEMPERATURE) | The sampling temperature of the model for this request. It overrides the temperature option. |  | Double |
+| **CamelSpringAiChatMaxTokens** (producer) Constant: [`MAX_TOKENS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#MAX_TOKENS) | The maximum number of tokens that the model generates in its answer to this request. It overrides the maxTokens option. |  | Integer |
+| **CamelSpringAiChatTopP** (producer) Constant: [`TOP_P`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#TOP_P) | The probability mass, from 0 to 1, of nucleus sampling (top-p) for this request. It overrides the topP option. |  | Double |
+| **CamelSpringAiChatTopK** (producer) Constant: [`TOP_K`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#TOP_K) | The number of most likely tokens that the model picks the next token from (top-k sampling) for this request. It overrides the topKSampling option. |  | Integer |
+| **CamelSpringAiChatUserMessage** (producer) Constant: [`USER_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#USER_MESSAGE) | The text of the user message that goes with a media body. It overrides the userMessage option. |  | String |
+| **CamelSpringAiChatMediaData** (producer) Constant: [`MEDIA_DATA`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#MEDIA_DATA) | Not used: the component reads the media from the message body. |  | byte\[\] |
+| **CamelSpringAiChatMediaType** (producer) Constant: [`MEDIA_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#MEDIA_TYPE) | The media type (MIME type) of a media body, such as image/png or audio/wav. Without it, a byte\[\] body is image/png, and a file gets the media type of the CamelFileContentType header or of its file name extension. |  | String |
+| **CamelSpringAiChatOutputFormat** (producer) Constant: [`OUTPUT_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#OUTPUT_FORMAT) | The output format for this request: BEAN, MAP or LIST, or a Spring AI StructuredOutputConverter. A converter takes precedence over the structuredOutputConverter option, and a format name over the outputFormat option. |  | String |
+| **CamelSpringAiChatOutputClass** (producer) Constant: [`OUTPUT_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#OUTPUT_CLASS) | The Java class that the BEAN output format converts the answer to. It overrides the outputClass option. |  | Class |
+| **CamelSpringAiChatStructuredOutput** (producer) Constant: [`STRUCTURED_OUTPUT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#STRUCTURED_OUTPUT) | The answer of the model converted by outputFormat or structuredOutputConverter, which is also the body. |  | Object |
+| **CamelSpringAiChatSafeguardSensitiveWords** (producer) Constant: [`SAFEGUARD_SENSITIVE_WORDS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#SAFEGUARD_SENSITIVE_WORDS) | Comma-separated words that block this request, in addition to the words of the safeguardSensitiveWords option: a SafeGuardAdvisor for this request answers with the failure response, without calling the model, when the prompt contains one of them. The header cannot remove the words of the option. |  | String |
+| **CamelSpringAiChatSafeguardFailureResponse** (producer) Constant: [`SAFEGUARD_FAILURE_RESPONSE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#SAFEGUARD_FAILURE_RESPONSE) | The answer of the SafeGuardAdvisor of this request when the prompt contains a sensitive word. It overrides the safeguardFailureResponse option. |  | String |
+| **CamelSpringAiChatSafeguardOrder** (producer) Constant: [`SAFEGUARD_ORDER`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#SAFEGUARD_ORDER) | The order of the SafeGuardAdvisor of this request among the advisors. It overrides the safeguardOrder option. |  | Integer |
+| **CamelSpringAiChatAdvisors** (producer) Constant: [`ADVISORS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#ADVISORS) | Spring AI Advisors to add to this request, also with a chatClient. |  | List |
+| **CamelSpringAiChatEntityClass** (producer) Constant: [`ENTITY_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#ENTITY_CLASS) | The Java class to convert the answer of the model to, with ChatClient responseEntity. It overrides the entityClass option. |  | Class |
+| **CamelSpringAiChatUserMetadata** (producer) Constant: [`USER_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#USER_METADATA) | Metadata to set on the user message that CHAT\_SINGLE\_MESSAGE builds from the body. It replaces the userMetadata option. |  | Map |
+| **CamelSpringAiChatSystemMetadata** (producer) Constant: [`SYSTEM_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#SYSTEM_METADATA) | Metadata to set on the system message of the CamelSpringAiChatSystemMessage header. It replaces the systemMetadata option. |  | Map |
+| **CamelSpringAiChatConversationId** (producer) Constant: [`CONVERSATION_ID`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#CONVERSATION_ID) | The conversation ID. It selects the session (sessionService) or the conversation (chatMemory, chatMemoryVectorStore), and is passed to every memory advisor, also to those of the advisors option or of a configured chatClient. Session advisors require it. |  | String |
+| **CamelSpringAiChatMaxFileSize** (producer) Constant: [`MAX_FILE_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#MAX_FILE_SIZE) | The maximum size in bytes of a File, Path, WrappedFile or InputStream body that is sent as media; 0 or less means no limit. It overrides the maxFileSize option. |  | Long |
+| **CamelSpringAiChatFinishReason** (producer) Constant: [`FINISH_REASON`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#FINISH_REASON) | The reason why the chat response generation stopped (e.g., STOP, LENGTH, TOOL\_CALLS). |  | String |
+| **CamelSpringAiChatFinishReasonCategory** (producer) Constant: [`FINISH_REASON_CATEGORY`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#FINISH_REASON_CATEGORY) | 
+The category of the finish reason, the same for every provider: COMPLETED, TRUNCATED (a token or length limit), TOOL\_CALL, FILTERED (a content filter, or a refusal of the SafeGuard advisor), OTHER or UNSPECIFIED.
+
+Enum values:
+
+-   COMPLETED
+    
+-   TRUNCATED
+    
+-   TOOL\_CALL
+    
+-   FILTERED
+    
+-   OTHER
+    
+-   UNSPECIFIED
+    
+
+
+
+
+
+ |  | String |
+| **CamelSpringAiChatReasoning** (producer) Constant: [`REASONING`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#REASONING) | The reasoning of the model for its reply (thinking, thoughts or reasoning content), when the model returns it as text. |  | String |
+| **CamelSpringAiChatModelName** (producer) Constant: [`MODEL_NAME`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#MODEL_NAME) | The name of the AI model used to generate the response. |  | String |
+| **CamelSpringAiChatResponseId** (producer) Constant: [`RESPONSE_ID`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#RESPONSE_ID) | The unique ID of the chat response. |  | String |
+| **CamelSpringAiChatResponseMetadata** (producer) Constant: [`RESPONSE_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#RESPONSE_METADATA) | The metadata of the answer as a Map, with the keys that are available: id, model, finishReason, finishReasonCategory, reasoning, usage, rateLimit and promptMetadata. |  | Map |
+| **CamelSpringAiChatToolNames** (producer) Constant: [`TOOL_NAMES`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#TOOL_NAMES) | Comma-separated names of the tools to offer to the model in this request. It overrides the toolNames option. |  | String |
+| **CamelSpringAiChatToolContext** (producer) Constant: [`TOOL_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#TOOL_CONTEXT) | Values for the Spring AI ToolContext that the tools receive in this request. They are added to the toolContext option and take precedence. |  | Map |
+| **CamelFileContentType** (producer) Constant: [`FILE_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#FILE_CONTENT_TYPE) | The media type of a File, Path, InputStream or WrappedFile body that CHAT\_SINGLE\_MESSAGE sends as media, when the CamelSpringAiChatMediaType header is not set, as camel-file and the other file components set it. |  | String |
+| **Content-Type** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#CONTENT_TYPE) | The media type of an InputStream body that CHAT\_SINGLE\_MESSAGE sends as media, when neither the CamelSpringAiChatMediaType nor the CamelFileContentType header is set. |  | String |
+| **CamelFileName** (producer) Constant: [`FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-chat/latest/org/apache/camel/component/springai/chat/SpringAiChatConstants.html#FILE_NAME) | The file name of an InputStream body: when no media type header is set, CHAT\_SINGLE\_MESSAGE takes the media type from its extension, and sends the stream as media when it is an image, audio, video or document. |  | String |
+
+## Message Body
+
+The message body at each side of the Spring AI Chat component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `any` | 
+The prompt as text, or a UserMessage or another Spring AI Message. A byte\[\] is sent as media (image/png unless the CamelSpringAiChatMediaType header says otherwise), and a WrappedFile of a local file, or a List of them, as media files. A java.io.File, a Path or a stream is sent as media when its media type (from the headers or the file name) is an image, audio, video or document, and as its text otherwise. Media needs userMessage or the CamelSpringAiChatUserMessage header for the text, else it fails. Another body is sent as its text, and no body fails. CHAT\_SINGLE\_MESSAGE\_WITH\_PROMPT takes the variables of the template in the CamelSpringAiChatPromptTemplate header as a Map, and CHAT\_MULTIPLE\_MESSAGES a List of Message or String (a String is a UserMessage).
+
+-   With `chatOperation=CHAT_SINGLE_MESSAGE_WITH_PROMPT`: `map`
+    
+-   With `chatOperation=CHAT_MULTIPLE_MESSAGES`: `list`
+    
+
+
+
+
+
+ |
+| **Producer output** | `text` | The answer of the model as text, also in the CamelSpringAiChatResponse header. entityClass makes it an object of that class, and outputFormat an object of outputClass, a Map or a List of texts; the CamelSpringAiChatEntityClass and CamelSpringAiChatOutputFormat headers do the same per message.
+
+With `entityClass` set: an object of the class it names, or null.
+
+-   With `outputFormat=BEAN`: `pojo`, or an object of the class `outputClass` names when it is set
+    
+-   With `outputFormat=MAP`: `map`
+    
+-   With `outputFormat=LIST`: `list`
+    
+
+Not known when `structuredOutputConverter` is set.
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

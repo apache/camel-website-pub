@@ -6,63 +6,98 @@
 
 The [Hazelcast](http://www.hazelcast.com/) SEDA component is one of Camel Hazelcast Components which allows you to access Hazelcast BlockingQueue. SEDA component differs from the rest components provided. It implements a work-queue in order to support asynchronous SEDA architectures, similar to the core "SEDA" component.
 
+## SEDA producer – to(“hazelcast-seda:foo”)
+
+The SEDA producer provides no operations. You only send data to the specified queue.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:foo")
+    .to("hazelcast-seda:foo");
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <to uri="hazelcast-seda:foo"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:foo
+      steps:
+        - to:
+            uri: hazelcast-seda:foo
+```
+
+## SEDA consumer – from(“hazelcast-seda:foo”)
+
+The SEDA consumer provides no operations. You only retrieve data from the specified queue.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("hazelcast-seda:foo")
+    .to("mock:result");
+```
+
+```xml
+<route>
+  <from uri="hazelcast-seda:foo"/>
+  <to uri="mock:result"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: hazelcast-seda:foo
+      steps:
+        - to:
+            uri: mock:result
+```
+
+## Transferring the whole exchange
+
+By default only the message body goes on the queue. With `transferExchange=true` the producer puts the whole exchange on the queue: the body, and the headers and exchange properties whose values are text, numbers, booleans or dates. A consumer with `transferExchange=true` restores them. A consumer without the option takes only the body of such an exchange: set `transferExchange=true` on both endpoints to keep the headers and exchange properties.
+
+```yaml
+- route:
+    from:
+      uri: direct:foo
+      steps:
+        - to:
+            uri: hazelcast-seda:foo
+            parameters:
+              transferExchange: true
+- route:
+    from:
+      uri: hazelcast-seda:foo
+      parameters:
+        transferExchange: true
+      steps:
+        - to:
+            uri: mock:result
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Hazelcast SEDA component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **hazelcastInstance** (advanced) | The Hazelcast instance that the endpoints of this component use when they set none of hazelcastInstance, hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri. Without it, Camel starts a Hazelcast instance for each such endpoint, with the configuration that Hazelcast finds itself (a hazelcast.xml file, or hazelcast-client.xml in client mode, or else the Hazelcast defaults), and shuts it down when the component stops. |  | HazelcastInstance |
-| **hazelcastMode** (advanced) | Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client (client): in client mode hazelcastInstanceName names a client, and hazelcastConfigUri and hazelcastConfig give a client configuration. Any value other than node means client. | node | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -195,6 +230,21 @@ Enum values:
 | **transacted** (seda) | If set to true then the consumer runs in transaction mode, where the messages in the seda queue will only be removed if the transaction commits, which happens when the processing is complete. A Hazelcast transaction belongs to the thread that began it, so each consumer thread waits for its exchange to complete, also when the route continues on another thread, before it takes the next message. The exchange must complete within the Hazelcast transaction timeout (2 minutes by default): when it takes longer, the commit fails, the transaction is rolled back and the message is consumed again. | false | boolean |
 | **transferExchange** (seda) | If set to true, the whole Exchange is transferred. Headers or a body that are not serializable are skipped. Set it on both the producer and the consumer: the producer puts the whole Exchange on the queue, and the consumer restores its headers and exchange properties. A consumer without it takes only the body. | false | boolean |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.hazelcast-seda.`
+
+All 5 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **hazelcastInstance** (advanced) | The Hazelcast instance that the endpoints of this component use when they set none of hazelcastInstance, hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri. Without it, Camel starts a Hazelcast instance for each such endpoint, with the configuration that Hazelcast finds itself (a hazelcast.xml file, or hazelcast-client.xml in client mode, or else the Hazelcast defaults), and shuts it down when the component stops. |  | HazelcastInstance |
+| **hazelcastMode** (advanced) | Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client (client): in client mode hazelcastInstanceName names a client, and hazelcastConfigUri and hazelcastConfig give a client configuration. Any value other than node means client. | node | String |
+
 ## Message Body
 
 The message body at each side of the Hazelcast SEDA component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
@@ -207,90 +257,3 @@ The message body at each side of the Hazelcast SEDA component: _Consumer_ is the
 | **Producer output** | `unchanged` | The producer puts the message on the queue and does not wait for the consumer, also for a message that expects a reply (InOut). |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## SEDA producer – to(“hazelcast-seda:foo”)
-
-The SEDA producer provides no operations. You only send data to the specified queue.
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:foo")
-    .to("hazelcast-seda:foo");
-```
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="hazelcast-seda:foo"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:foo
-      steps:
-        - to:
-            uri: hazelcast-seda:foo
-```
-
-## SEDA consumer – from(“hazelcast-seda:foo”)
-
-The SEDA consumer provides no operations. You only retrieve data from the specified queue.
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("hazelcast-seda:foo")
-    .to("mock:result");
-```
-
-```xml
-<route>
-  <from uri="hazelcast-seda:foo"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: hazelcast-seda:foo
-      steps:
-        - to:
-            uri: mock:result
-```
-
-## Transferring the whole exchange
-
-By default only the message body goes on the queue. With `transferExchange=true` the producer puts the whole exchange on the queue: the body, and the headers and exchange properties whose values are text, numbers, booleans or dates. A consumer with `transferExchange=true` restores them. A consumer without the option takes only the body of such an exchange: set `transferExchange=true` on both endpoints to keep the headers and exchange properties.
-
-```yaml
-- route:
-    from:
-      uri: direct:foo
-      steps:
-        - to:
-            uri: hazelcast-seda:foo
-            parameters:
-              transferExchange: true
-- route:
-    from:
-      uri: hazelcast-seda:foo
-      parameters:
-        transferExchange: true
-      steps:
-        - to:
-            uri: mock:result
-```

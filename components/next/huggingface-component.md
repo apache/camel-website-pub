@@ -80,227 +80,6 @@ A task fails with a `RuntimeCamelException` when its Python handler reports an e
 
 The text-to-speech task gives the waveform as a DJL `Audio`, not as encoded audio bytes, so it removes the `Content-Type` header from the message.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Hugging Face component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **autoSelect** (producer) | Whether the zero-shot-classification task returns only the label with the highest score, as a String. If false, it returns a DJL Classifications with all the labels and their scores. | true | boolean |
-| **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint uses a copy, in which its own options replace the values. |  | HuggingFaceConfiguration |
-| **device** (producer) | The device to run the model on, such as auto, cpu, cuda or mps. Most tasks give it to the Transformers pipeline as device\_map, where auto spreads the model over the available devices. sentence-embeddings and text-to-image use cuda for auto when it is available, else cpu. | auto | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxChatHistories** (producer) | The maximum number of chat histories, one per memory ID, that the chat task keeps in memory. When there are more, the history that was updated least recently is evicted first. Zero or a negative value keeps them all. | 1000 | int |
-| **maxHistoryMessages** (producer) | The maximum number of messages that the chat task keeps in a chat history, besides the system prompt. The oldest messages are dropped first, and the kept messages start with a user message, so an odd value keeps one message less. 0 keeps every message. 1 and negative values are rejected, as they would keep no reply. | 50 | int |
-| **maxTokens** (producer) | The maximum number of new tokens that the model generates, as max\_new\_tokens, for the text-generation, summarization and chat tasks. | 512 | int |
-| **memoryIdHeader** (producer) | The name of the header that holds the memory ID for the chat task. Each memory ID has its own chat history, so that several users can chat at the same time. A message without this header uses the memory ID default. | CamelChatMemoryId | String |
-| **minLength** (producer) | The minimum length, in tokens, of the summary that the summarization task generates. | 30 | int |
-| **modelId** (producer) | **Required** The ID of the model on the Hugging Face Hub, for example distilbert-base-uncased-finetuned-sst-2-english or Qwen/Qwen2.5-3B-Instruct. The model must support the task. |  | String |
-| **modelLoadingTimeout** (producer) | The time in seconds that DJL waits for the Python process to start and load the model. With 0 or a negative value, DJL uses the MODEL\_LOADING\_TIMEOUT environment variable, or else 240 seconds. | \-1 | int |
-| **multiLabel** (producer) | Whether the zero-shot-classification task scores each candidate label on its own, so that several labels can be true. If false, the scores of all the labels add up to 1. | false | boolean |
-| **pooling** (producer) | Whether all requests share one Python process, which loads the model once and runs one request at a time. If false, each request starts a new Python process, which loads the model again, and stops it afterwards. | true | boolean |
-| **predictorBean** (producer) | The name of a bean of type org.apache.camel.component.huggingface.tasks.TaskPredictor that runs the task instead of a built-in predictor. It is required for a task that is not built in. The producer fails to start if the registry has no such bean. A predictor bean belongs to one endpoint: to use one bean definition for several endpoints, register it with prototype scope, so each endpoint gets its own instance. |  | String |
-| **predictTimeout** (producer) | The time in seconds that DJL waits for the Python process to answer one request. With 0 or a negative value, DJL uses the PREDICT\_TIMEOUT environment variable, or else 120 seconds. | \-1 | int |
-| **revision** (producer) | The revision of the model on the Hugging Face Hub: a branch name, a tag name or a commit ID. | main | String |
-| **systemPrompt** (producer) | The system message that the chat task puts first in a new chat history, for example You are a helpful assistant named Alan. |  | String |
-| **temperature** (producer) | The sampling temperature for the text-generation, summarization and chat tasks. A higher value gives more random text. A value of 0 or less turns sampling off, so the model picks the most likely token each time. | 1 | float |
-| **topK** (producer) | The number of labels with the highest scores that the text-classification task returns. | 5 | int |
-| **userRole** (producer) | The role of the message that the chat task adds to the chat history from the message body. Set it to the role that the chat template of the model expects, for example human. | user | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **authToken** (security) | The Hugging Face user access token, needed to download gated or private models. When the oauthProfile option is set, the token that it obtains replaces this option. |  | String |
-| **oauthProfile** (security) | OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. When set, the token is acquired from the configured identity provider and used as authToken. Requires camel-oauth on the classpath. |  | String |
-
-## Endpoint Options
-
-The Hugging Face endpoint is configured using URI syntax:
-
-huggingface:task
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **task** (producer) | 
-**Required** The task to run, such as text-classification or chat. The name is case insensitive, and a dash equals an underscore. CUSTOM, or any other name, needs the predictorBean option, whose bean then runs the task.
-
-Enum values:
-
--   TEXT\_CLASSIFICATION
-    
--   TEXT\_GENERATION
-    
--   QUESTION\_ANSWERING
-    
--   SUMMARIZATION
-    
--   ZERO\_SHOT\_CLASSIFICATION
-    
--   SENTENCE\_EMBEDDINGS
-    
--   TEXT\_TO\_IMAGE
-    
--   AUTOMATIC\_SPEECH\_RECOGNITION
-    
--   TEXT\_TO\_SPEECH
-    
--   CHAT
-    
--   CUSTOM
-    
-
-
-
-
-
- |  | HuggingFaceTask |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **autoSelect** (producer) | Whether the zero-shot-classification task returns only the label with the highest score, as a String. If false, it returns a DJL Classifications with all the labels and their scores. | true | boolean |
-| **device** (producer) | The device to run the model on, such as auto, cpu, cuda or mps. Most tasks give it to the Transformers pipeline as device\_map, where auto spreads the model over the available devices. sentence-embeddings and text-to-image use cuda for auto when it is available, else cpu. | auto | String |
-| **maxChatHistories** (producer) | The maximum number of chat histories, one per memory ID, that the chat task keeps in memory. When there are more, the history that was updated least recently is evicted first. Zero or a negative value keeps them all. | 1000 | int |
-| **maxHistoryMessages** (producer) | The maximum number of messages that the chat task keeps in a chat history, besides the system prompt. The oldest messages are dropped first, and the kept messages start with a user message, so an odd value keeps one message less. 0 keeps every message. 1 and negative values are rejected, as they would keep no reply. | 50 | int |
-| **maxTokens** (producer) | The maximum number of new tokens that the model generates, as max\_new\_tokens, for the text-generation, summarization and chat tasks. | 512 | int |
-| **memoryIdHeader** (producer) | The name of the header that holds the memory ID for the chat task. Each memory ID has its own chat history, so that several users can chat at the same time. A message without this header uses the memory ID default. | CamelChatMemoryId | String |
-| **minLength** (producer) | The minimum length, in tokens, of the summary that the summarization task generates. | 30 | int |
-| **modelId** (producer) | **Required** The ID of the model on the Hugging Face Hub, for example distilbert-base-uncased-finetuned-sst-2-english or Qwen/Qwen2.5-3B-Instruct. The model must support the task. |  | String |
-| **modelLoadingTimeout** (producer) | The time in seconds that DJL waits for the Python process to start and load the model. With 0 or a negative value, DJL uses the MODEL\_LOADING\_TIMEOUT environment variable, or else 240 seconds. | \-1 | int |
-| **multiLabel** (producer) | Whether the zero-shot-classification task scores each candidate label on its own, so that several labels can be true. If false, the scores of all the labels add up to 1. | false | boolean |
-| **pooling** (producer) | Whether all requests share one Python process, which loads the model once and runs one request at a time. If false, each request starts a new Python process, which loads the model again, and stops it afterwards. | true | boolean |
-| **predictorBean** (producer) | The name of a bean of type org.apache.camel.component.huggingface.tasks.TaskPredictor that runs the task instead of a built-in predictor. It is required for a task that is not built in. The producer fails to start if the registry has no such bean. A predictor bean belongs to one endpoint: to use one bean definition for several endpoints, register it with prototype scope, so each endpoint gets its own instance. |  | String |
-| **predictTimeout** (producer) | The time in seconds that DJL waits for the Python process to answer one request. With 0 or a negative value, DJL uses the PREDICT\_TIMEOUT environment variable, or else 120 seconds. | \-1 | int |
-| **revision** (producer) | The revision of the model on the Hugging Face Hub: a branch name, a tag name or a commit ID. | main | String |
-| **systemPrompt** (producer) | The system message that the chat task puts first in a new chat history, for example You are a helpful assistant named Alan. |  | String |
-| **temperature** (producer) | The sampling temperature for the text-generation, summarization and chat tasks. A higher value gives more random text. A value of 0 or less turns sampling off, so the model picks the most likely token each time. | 1 | float |
-| **topK** (producer) | The number of labels with the highest scores that the text-classification task returns. | 5 | int |
-| **userRole** (producer) | The role of the message that the chat task adds to the chat history from the message body. Set it to the role that the chat template of the model expects, for example human. | user | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **authToken** (security) | The Hugging Face user access token, needed to download gated or private models. When the oauthProfile option is set, the token that it obtains replaces this option. |  | String |
-| **oauthProfile** (security) | OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. When set, the token is acquired from the configured identity provider and used as authToken. Requires camel-oauth on the classpath. |  | String |
-
-## Message Headers
-
-The Hugging Face component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelHuggingFaceOutput** (producer) Constant: [`OUTPUT`](https://javadoc.io/doc/org.apache.camel/camel-huggingface/latest/org/apache/camel/component/huggingface/HuggingFaceConstants.html#OUTPUT) | The result of the task, which the producer sets. It is the raw JSON for text-classification, sentence-embeddings and zero-shot-classification with autoSelect=false, the PNG bytes for text-to-image, the DJL Audio for text-to-speech, and else the same text as the body. |  | Object |
-| **CamelChatClearHistory** (producer) Constant: [`CLEAR_HISTORY`](https://javadoc.io/doc/org.apache.camel/camel-huggingface/latest/org/apache/camel/component/huggingface/HuggingFaceConstants.html#CLEAR_HISTORY) | For the chat task, clears the stored conversation history of the current memory id before the request is built. The memory id is read from the header named by the memoryIdHeader option. |  | Boolean |
-| **CamelChatMemoryId** (producer) Constant: [`MEMORY_ID`](https://javadoc.io/doc/org.apache.camel/camel-huggingface/latest/org/apache/camel/component/huggingface/HuggingFaceConstants.html#MEMORY_ID) | For the chat task, the memory id of the conversation: each memory id has its own chat history. Read from the header that the memoryIdHeader option names, which is this one by default; a message without it uses the memory id default. |  | String |
-| **Content-Type** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-huggingface/latest/org/apache/camel/component/huggingface/HuggingFaceConstants.html#CONTENT_TYPE) | The content type of the result. The text-to-image task sets it to image/png, and the text-to-speech task removes it, as its body is a DJL Audio and not encoded audio bytes. |  | String |
-
-## Message Body
-
-The message body at each side of the Hugging Face component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `text` | Most tasks take the text as a String, and fail on bytes or a stream: the text to classify, the prompt, or the text to summarize or speak. question-answering takes a DJL QAInput, zero-shot-classification a List or array of Strings with the text first and then the labels, sentence-embeddings a String or a List or array of them, and automatic-speech-recognition a DJL Audio. chat converts the body to the text of the user message, and a null body sends the history alone. With predictorBean, the predictor bean reads the body.
--   With `task=QUESTION_ANSWERING`: `pojo` (`ai.djl.modality.nlp.qa.QAInput`)
-    
--   With `task=ZERO_SHOT_CLASSIFICATION`: `list`
-    
--   With `task=SENTENCE_EMBEDDINGS`: `text` or `list`
-    
--   With `task=AUTOMATIC_SPEECH_RECOGNITION`: `pojo` (`ai.djl.modality.audio.Audio`)
-    
--   With `task=CHAT`: `text`, `bytes`, `stream`, `file` or `null`
-    
--   With `task=CUSTOM`: `any`
-    
-
-Not known when `predictorBean` is set.
-
- |
-| **Producer output** | `text` | The result as text for text-generation, question-answering (the answer), summarization, automatic-speech-recognition (the transcript) and chat (the reply). text-classification gives DJL Classifications, as zero-shot-classification does with autoSelect=false (else the best label as text); sentence-embeddings a float\[\]\[\] with a vector per sentence, text-to-image the PNG image as bytes, and text-to-speech a DJL Audio. The CamelHuggingFaceOutput header has the result too, as the raw JSON for the classifications and the embeddings.
-
--   With `task=TEXT_CLASSIFICATION`: `pojo` (`ai.djl.modality.Classifications`)
-    
--   With `task=TEXT_GENERATION`: `text` (`java.lang.String`)
-    
--   With `task=QUESTION_ANSWERING`: `text` (`java.lang.String`)
-    
--   With `task=SUMMARIZATION`: `text` (`java.lang.String`)
-    
--   With `task=ZERO_SHOT_CLASSIFICATION`: `text` (`java.lang.String`)
-    
--   With `task=SENTENCE_EMBEDDINGS`: `list` (`float[][]`)
-    
--   With `task=TEXT_TO_IMAGE`: `bytes` (`byte[]`)
-    
--   With `task=AUTOMATIC_SPEECH_RECOGNITION`: `text` (`java.lang.String`)
-    
--   With `task=TEXT_TO_SPEECH`: `pojo` (`ai.djl.modality.audio.Audio`)
-    
--   With `task=CHAT`: `text` (`java.lang.String`)
-    
--   With `task=CUSTOM`: `unknown`
-    
--   With `autoSelect=false`: `pojo` (`ai.djl.modality.Classifications`)
-    
-
-Not known when `predictorBean` is set.
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Authentication
 
 To download gated or private models, set the `authToken` option to a Hugging Face user access token.
@@ -515,3 +294,187 @@ When using a large model for the first time, downloading can take some time so m
 When performing a computationally expensive task, make sure to set the _predictTimeout_ option (in seconds, default is 120).
 
 For more examples, see the tests in the source code. For questions or contributions, checkout the Apache Camel community.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Hugging Face endpoint is configured using URI syntax:
+
+huggingface:task
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **task** (producer) | 
+**Required** The task to run, such as text-classification or chat. The name is case insensitive, and a dash equals an underscore. CUSTOM, or any other name, needs the predictorBean option, whose bean then runs the task.
+
+Enum values:
+
+-   TEXT\_CLASSIFICATION
+    
+-   TEXT\_GENERATION
+    
+-   QUESTION\_ANSWERING
+    
+-   SUMMARIZATION
+    
+-   ZERO\_SHOT\_CLASSIFICATION
+    
+-   SENTENCE\_EMBEDDINGS
+    
+-   TEXT\_TO\_IMAGE
+    
+-   AUTOMATIC\_SPEECH\_RECOGNITION
+    
+-   TEXT\_TO\_SPEECH
+    
+-   CHAT
+    
+-   CUSTOM
+    
+
+
+
+
+
+ |  | HuggingFaceTask |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **autoSelect** (producer) | Whether the zero-shot-classification task returns only the label with the highest score, as a String. If false, it returns a DJL Classifications with all the labels and their scores. | true | boolean |
+| **device** (producer) | The device to run the model on, such as auto, cpu, cuda or mps. Most tasks give it to the Transformers pipeline as device\_map, where auto spreads the model over the available devices. sentence-embeddings and text-to-image use cuda for auto when it is available, else cpu. | auto | String |
+| **maxChatHistories** (producer) | The maximum number of chat histories, one per memory ID, that the chat task keeps in memory. When there are more, the history that was updated least recently is evicted first. Zero or a negative value keeps them all. | 1000 | int |
+| **maxHistoryMessages** (producer) | The maximum number of messages that the chat task keeps in a chat history, besides the system prompt. The oldest messages are dropped first, and the kept messages start with a user message, so an odd value keeps one message less. 0 keeps every message. 1 and negative values are rejected, as they would keep no reply. | 50 | int |
+| **maxTokens** (producer) | The maximum number of new tokens that the model generates, as max\_new\_tokens, for the text-generation, summarization and chat tasks. | 512 | int |
+| **memoryIdHeader** (producer) | The name of the header that holds the memory ID for the chat task. Each memory ID has its own chat history, so that several users can chat at the same time. A message without this header uses the memory ID default. | CamelChatMemoryId | String |
+| **minLength** (producer) | The minimum length, in tokens, of the summary that the summarization task generates. | 30 | int |
+| **modelId** (producer) | **Required** The ID of the model on the Hugging Face Hub, for example distilbert-base-uncased-finetuned-sst-2-english or Qwen/Qwen2.5-3B-Instruct. The model must support the task. |  | String |
+| **modelLoadingTimeout** (producer) | The time in seconds that DJL waits for the Python process to start and load the model. With 0 or a negative value, DJL uses the MODEL\_LOADING\_TIMEOUT environment variable, or else 240 seconds. | \-1 | int |
+| **multiLabel** (producer) | Whether the zero-shot-classification task scores each candidate label on its own, so that several labels can be true. If false, the scores of all the labels add up to 1. | false | boolean |
+| **pooling** (producer) | Whether all requests share one Python process, which loads the model once and runs one request at a time. If false, each request starts a new Python process, which loads the model again, and stops it afterwards. | true | boolean |
+| **predictorBean** (producer) | The name of a bean of type org.apache.camel.component.huggingface.tasks.TaskPredictor that runs the task instead of a built-in predictor. It is required for a task that is not built in. The producer fails to start if the registry has no such bean. A predictor bean belongs to one endpoint: to use one bean definition for several endpoints, register it with prototype scope, so each endpoint gets its own instance. |  | String |
+| **predictTimeout** (producer) | The time in seconds that DJL waits for the Python process to answer one request. With 0 or a negative value, DJL uses the PREDICT\_TIMEOUT environment variable, or else 120 seconds. | \-1 | int |
+| **revision** (producer) | The revision of the model on the Hugging Face Hub: a branch name, a tag name or a commit ID. | main | String |
+| **systemPrompt** (producer) | The system message that the chat task puts first in a new chat history, for example You are a helpful assistant named Alan. |  | String |
+| **temperature** (producer) | The sampling temperature for the text-generation, summarization and chat tasks. A higher value gives more random text. A value of 0 or less turns sampling off, so the model picks the most likely token each time. | 1 | float |
+| **topK** (producer) | The number of labels with the highest scores that the text-classification task returns. | 5 | int |
+| **userRole** (producer) | The role of the message that the chat task adds to the chat history from the message body. Set it to the role that the chat template of the model expects, for example human. | user | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **authToken** (security) | The Hugging Face user access token, needed to download gated or private models. When the oauthProfile option is set, the token that it obtains replaces this option. |  | String |
+| **oauthProfile** (security) | OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. When set, the token is acquired from the configured identity provider and used as authToken. Requires camel-oauth on the classpath. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.huggingface.`
+
+All 25 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **autoSelect** (producer) | Whether the zero-shot-classification task returns only the label with the highest score, as a String. If false, it returns a DJL Classifications with all the labels and their scores. | true | boolean |
+| **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint uses a copy, in which its own options replace the values. |  | HuggingFaceConfiguration |
+| **device** (producer) | The device to run the model on, such as auto, cpu, cuda or mps. Most tasks give it to the Transformers pipeline as device\_map, where auto spreads the model over the available devices. sentence-embeddings and text-to-image use cuda for auto when it is available, else cpu. | auto | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **maxChatHistories** (producer) | The maximum number of chat histories, one per memory ID, that the chat task keeps in memory. When there are more, the history that was updated least recently is evicted first. Zero or a negative value keeps them all. | 1000 | int |
+| **maxHistoryMessages** (producer) | The maximum number of messages that the chat task keeps in a chat history, besides the system prompt. The oldest messages are dropped first, and the kept messages start with a user message, so an odd value keeps one message less. 0 keeps every message. 1 and negative values are rejected, as they would keep no reply. | 50 | int |
+| **maxTokens** (producer) | The maximum number of new tokens that the model generates, as max\_new\_tokens, for the text-generation, summarization and chat tasks. | 512 | int |
+| **memoryIdHeader** (producer) | The name of the header that holds the memory ID for the chat task. Each memory ID has its own chat history, so that several users can chat at the same time. A message without this header uses the memory ID default. | CamelChatMemoryId | String |
+| **minLength** (producer) | The minimum length, in tokens, of the summary that the summarization task generates. | 30 | int |
+| **modelId** (producer) | **Required** The ID of the model on the Hugging Face Hub, for example distilbert-base-uncased-finetuned-sst-2-english or Qwen/Qwen2.5-3B-Instruct. The model must support the task. |  | String |
+| **modelLoadingTimeout** (producer) | The time in seconds that DJL waits for the Python process to start and load the model. With 0 or a negative value, DJL uses the MODEL\_LOADING\_TIMEOUT environment variable, or else 240 seconds. | \-1 | int |
+| **multiLabel** (producer) | Whether the zero-shot-classification task scores each candidate label on its own, so that several labels can be true. If false, the scores of all the labels add up to 1. | false | boolean |
+| **pooling** (producer) | Whether all requests share one Python process, which loads the model once and runs one request at a time. If false, each request starts a new Python process, which loads the model again, and stops it afterwards. | true | boolean |
+| **predictorBean** (producer) | The name of a bean of type org.apache.camel.component.huggingface.tasks.TaskPredictor that runs the task instead of a built-in predictor. It is required for a task that is not built in. The producer fails to start if the registry has no such bean. A predictor bean belongs to one endpoint: to use one bean definition for several endpoints, register it with prototype scope, so each endpoint gets its own instance. |  | String |
+| **predictTimeout** (producer) | The time in seconds that DJL waits for the Python process to answer one request. With 0 or a negative value, DJL uses the PREDICT\_TIMEOUT environment variable, or else 120 seconds. | \-1 | int |
+| **revision** (producer) | The revision of the model on the Hugging Face Hub: a branch name, a tag name or a commit ID. | main | String |
+| **systemPrompt** (producer) | The system message that the chat task puts first in a new chat history, for example You are a helpful assistant named Alan. |  | String |
+| **temperature** (producer) | The sampling temperature for the text-generation, summarization and chat tasks. A higher value gives more random text. A value of 0 or less turns sampling off, so the model picks the most likely token each time. | 1 | float |
+| **topK** (producer) | The number of labels with the highest scores that the text-classification task returns. | 5 | int |
+| **userRole** (producer) | The role of the message that the chat task adds to the chat history from the message body. Set it to the role that the chat template of the model expects, for example human. | user | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **authToken** (security) | The Hugging Face user access token, needed to download gated or private models. When the oauthProfile option is set, the token that it obtains replaces this option. |  | String |
+| **oauthProfile** (security) | OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. When set, the token is acquired from the configured identity provider and used as authToken. Requires camel-oauth on the classpath. |  | String |
+
+## Message Headers
+
+The Hugging Face component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelHuggingFaceOutput** (producer) Constant: [`OUTPUT`](https://javadoc.io/doc/org.apache.camel/camel-huggingface/latest/org/apache/camel/component/huggingface/HuggingFaceConstants.html#OUTPUT) | The result of the task, which the producer sets. It is the raw JSON for text-classification, sentence-embeddings and zero-shot-classification with autoSelect=false, the PNG bytes for text-to-image, the DJL Audio for text-to-speech, and else the same text as the body. |  | Object |
+| **CamelChatClearHistory** (producer) Constant: [`CLEAR_HISTORY`](https://javadoc.io/doc/org.apache.camel/camel-huggingface/latest/org/apache/camel/component/huggingface/HuggingFaceConstants.html#CLEAR_HISTORY) | For the chat task, clears the stored conversation history of the current memory id before the request is built. The memory id is read from the header named by the memoryIdHeader option. |  | Boolean |
+| **CamelChatMemoryId** (producer) Constant: [`MEMORY_ID`](https://javadoc.io/doc/org.apache.camel/camel-huggingface/latest/org/apache/camel/component/huggingface/HuggingFaceConstants.html#MEMORY_ID) | For the chat task, the memory id of the conversation: each memory id has its own chat history. Read from the header that the memoryIdHeader option names, which is this one by default; a message without it uses the memory id default. |  | String |
+| **Content-Type** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-huggingface/latest/org/apache/camel/component/huggingface/HuggingFaceConstants.html#CONTENT_TYPE) | The content type of the result. The text-to-image task sets it to image/png, and the text-to-speech task removes it, as its body is a DJL Audio and not encoded audio bytes. |  | String |
+
+## Message Body
+
+The message body at each side of the Hugging Face component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `text` | Most tasks take the text as a String, and fail on bytes or a stream: the text to classify, the prompt, or the text to summarize or speak. question-answering takes a DJL QAInput, zero-shot-classification a List or array of Strings with the text first and then the labels, sentence-embeddings a String or a List or array of them, and automatic-speech-recognition a DJL Audio. chat converts the body to the text of the user message, and a null body sends the history alone. With predictorBean, the predictor bean reads the body.
+-   With `task=QUESTION_ANSWERING`: `pojo` (`ai.djl.modality.nlp.qa.QAInput`)
+    
+-   With `task=ZERO_SHOT_CLASSIFICATION`: `list`
+    
+-   With `task=SENTENCE_EMBEDDINGS`: `text` or `list`
+    
+-   With `task=AUTOMATIC_SPEECH_RECOGNITION`: `pojo` (`ai.djl.modality.audio.Audio`)
+    
+-   With `task=CHAT`: `text`, `bytes`, `stream`, `file` or `null`
+    
+-   With `task=CUSTOM`: `any`
+    
+
+Not known when `predictorBean` is set.
+
+ |
+| **Producer output** | `text` | The result as text for text-generation, question-answering (the answer), summarization, automatic-speech-recognition (the transcript) and chat (the reply). text-classification gives DJL Classifications, as zero-shot-classification does with autoSelect=false (else the best label as text); sentence-embeddings a float\[\]\[\] with a vector per sentence, text-to-image the PNG image as bytes, and text-to-speech a DJL Audio. The CamelHuggingFaceOutput header has the result too, as the raw JSON for the classifications and the embeddings.
+
+-   With `task=TEXT_CLASSIFICATION`: `pojo` (`ai.djl.modality.Classifications`)
+    
+-   With `task=TEXT_GENERATION`: `text` (`java.lang.String`)
+    
+-   With `task=QUESTION_ANSWERING`: `text` (`java.lang.String`)
+    
+-   With `task=SUMMARIZATION`: `text` (`java.lang.String`)
+    
+-   With `task=ZERO_SHOT_CLASSIFICATION`: `text` (`java.lang.String`)
+    
+-   With `task=SENTENCE_EMBEDDINGS`: `list` (`float[][]`)
+    
+-   With `task=TEXT_TO_IMAGE`: `bytes` (`byte[]`)
+    
+-   With `task=AUTOMATIC_SPEECH_RECOGNITION`: `text` (`java.lang.String`)
+    
+-   With `task=TEXT_TO_SPEECH`: `pojo` (`ai.djl.modality.audio.Audio`)
+    
+-   With `task=CHAT`: `text` (`java.lang.String`)
+    
+-   With `task=CUSTOM`: `unknown`
+    
+-   With `autoSelect=false`: `pojo` (`ai.djl.modality.Classifications`)
+    
+
+Not known when `predictorBean` is set.
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

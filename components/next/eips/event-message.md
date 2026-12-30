@@ -4,7 +4,7 @@ Camel supports the [Event Message](http://www.enterpriseintegrationpatterns.com/
 
 How can messaging be used to transmit events from one application to another?
 
-![image](_images/eip/EventMessageSolution.gif)
+![A subject sends an event message, such as aPriceChangedEvent, to three observers](_images/eip/EventMessageSolution.gif)
 
 Use an Event Message for reliable, asynchronous event notification between applications.
 

@@ -29,733 +29,6 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&…​`
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The PQC Algorithms component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (producer) | Component configuration. |  | PQCConfiguration |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **operation** (producer) | 
-**Required** The operation to perform.
-
-Enum values:
-
--   sign
-    
--   verify
-    
--   hybridSign
-    
--   hybridVerify
-    
--   generateSecretKeyEncapsulation
-    
--   extractSecretKeyEncapsulation
-    
--   extractSecretKeyFromEncapsulation
-    
--   hybridGenerateSecretKeyEncapsulation
-    
--   hybridExtractSecretKeyEncapsulation
-    
--   hybridExtractSecretKeyFromEncapsulation
-    
--   getRemainingSignatures
-    
--   getKeyState
-    
--   deleteKeyState
-    
--   generateKeyPair
-    
--   exportKey
-    
--   importKey
-    
--   rotateKey
-    
--   getKeyMetadata
-    
--   listKeys
-    
--   expireKey
-    
--   revokeKey
-    
-
-
-
-
-
- |  | PQCOperations |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **classicalKEMAlgorithm** (advanced) | 
-
-The classical key agreement algorithm of the hybrid key encapsulation operations. When classicalKeyAgreement is not set, the KeyAgreement is created for it: ECDH for the ECDH values, X25519 or X448. The curve is the one of classicalKeyPair; only X25519 and ECDH\_P256 with keyEncapsulationAlgorithm MLKEM get a default key pair.
-
-Enum values:
-
--   ECDH\_P256
-    
--   ECDH\_P384
-    
--   ECDH\_P521
-    
--   X25519
-    
--   X448
-    
-
-
-
-
-
- |  | String |
-| **classicalKeyAgreement** (advanced) | **Autowired** The classical javax.crypto.KeyAgreement of the hybrid key encapsulation operations. When not set, the producer creates one for classicalKEMAlgorithm. |  | KeyAgreement |
-| **classicalKeyPair** (advanced) | The classical key pair of the hybrid operations: an EC, EdDSA or RSA key pair for hybridSign and hybridVerify, an EC or XDH key pair for the hybrid key encapsulation operations. |  | KeyPair |
-| **classicalSignatureAlgorithm** (advanced) | 
-
-The classical signature algorithm of hybridSign and hybridVerify. When classicalSigner is not set, the Signature is created for it: SHA256withECDSA, SHA384withECDSA and SHA512withECDSA for the ECDSA values, Ed25519 and Ed448, and SHA256withRSA, SHA384withRSA and SHA512withRSA for the RSA values. The curve or RSA key size is the one of classicalKeyPair; only ECDSA\_P256 and ED25519 with signatureAlgorithm MLDSA get a default key pair.
-
-Enum values:
-
--   ECDSA\_P256
-    
--   ECDSA\_P384
-    
--   ECDSA\_P521
-    
--   ED25519
-    
--   ED448
-    
--   RSA\_2048
-    
--   RSA\_3072
-    
--   RSA\_4096
-    
-
-
-
-
-
- |  | String |
-| **classicalSigner** (advanced) | The classical java.security.Signature of hybridSign and hybridVerify. When not set, the producer creates one for classicalSignatureAlgorithm. |  | Signature |
-| **hybridKdfAlgorithm** (advanced) | 
-
-The HKDF (RFC 5869) variant that combines the classical and the PQC shared secrets into the secret key of the hybrid key encapsulation operations. Both sides must use the same value.
-
-Enum values:
-
--   HKDF-SHA256
-    
--   HKDF-SHA384
-    
--   HKDF-SHA512
-    
-
-
-
-
-
- | HKDF-SHA256 | String |
-| **keyEncapsulationAlgorithm** (advanced) | 
-
-The PQC key encapsulation mechanism (KEM). When keyGenerator is not set, the KeyGenerator is created for this algorithm, and when none of keyGenerator, keyPair, or keyStore together with keyPairAlias is set, a default key pair of this algorithm is generated in memory and shared by the endpoints of the JVM that use the same algorithm. KYBER creates ML-KEM keys, as MLKEM does. CMCE is deprecated.
-
-Enum values:
-
--   MLKEM
-    
--   BIKE
-    
--   HQC
-    
--   CMCE
-    
--   SABER
-    
--   FRODO
-    
--   NTRU
-    
--   NTRULPRime
-    
--   SNTRUPrime
-    
--   KYBER
-    
-
-
-
-
-
- |  | String |
-| **keyGenerator** (advanced) | **Autowired** The javax.crypto.KeyGenerator of the key encapsulation operations, and of the PQC part of the hybrid ones. When not set, the producer creates one for keyEncapsulationAlgorithm. A configured instance is shared by the exchanges, which then use it one at a time. |  | KeyGenerator |
-| **keyLifecycleManager** (advanced) | **Autowired** The KeyLifecycleManager that stores the keys and their metadata. Required by the key lifecycle operations (generateKeyPair, exportKey, importKey, rotateKey, getKeyMetadata, listKeys, expireKey, revokeKey and deleteKeyState). The signing operations use it to record the usage of the key named in the CamelPQCKeyId header, and to store the state of a stateful key. |  | KeyLifecycleManager |
-| **keyPair** (advanced) | **Autowired** The key pair of the signature and key encapsulation operations (the PQC key pair of the hybrid ones): the private key signs and decapsulates, the public key verifies and encapsulates. The exportKey, getRemainingSignatures and getKeyState operations use it too. When none of this option, keyStore together with keyPairAlias, or signer (keyGenerator for key encapsulation) is set, the default key pair of signatureAlgorithm or keyEncapsulationAlgorithm is used. |  | KeyPair |
-| **keyPairAlias** (advanced) | The alias of the entry in keyStore that holds the key pair. When set, keyPair is not used, and keyStore and keyStorePassword are required: the producer fails to start without them, or when keyStore has no private key entry with a certificate under this alias. |  | String |
-| **keyRotationCheckInterval** (advanced) | How often the key rotation scheduler checks the keys, when keyRotationSchedulerEnabled is true. Must be positive. The first check runs one interval after the component starts. | 3600000 | long |
-| **keyRotationMaxAge** (advanced) | When the scheduler is enabled, rotate keys older than this age: a key older than this age is rotated at the next check. If not set, age is not used as a rotation signal. |  | long |
-| **keyRotationMaxUsage** (advanced) | When the scheduler is enabled, rotate keys whose recorded usage count reaches this value. The usage count of a key grows with each sign and hybridSign operation that names it in the CamelPQCKeyId header. 0 disables usage-based rotation. | 0 | long |
-| **keyRotationSchedulerEnabled** (advanced) | Whether to start a background scheduler that rotates the keys of the keyLifecycleManager set on the component. When the component has none, each keyLifecycleManager set on the endpoints gets a scheduler (created with the first endpoint that uses that manager). On each check it rotates the ACTIVE and PENDING\_ROTATION keys that reach keyRotationMaxAge or keyRotationMaxUsage, or whose metadata marks them for rotation. | false | boolean |
-| **keyStore** (advanced) | **Autowired** A loaded java.security.KeyStore to read the key pair from: the private key and the certificate (for the public key) of the keyPairAlias entry. Used only when keyPairAlias is set too, and then it takes precedence over keyPair. An autowired keyStore without keyPairAlias is ignored; set on the endpoint without keyPairAlias, it fails the endpoint. |  | KeyStore |
-| **keyStorePassword** (advanced) | The password of the private key of the keyPairAlias entry in keyStore. |  | String |
-| **parameterSpec** (advanced) | The NIST parameter set (security level) to use for the configured signature or key encapsulation algorithm, using the BouncyCastle parameter-set names: for example ML-DSA-44, ML-DSA-65 or ML-DSA-87 for MLDSA, and ML-KEM-512, ML-KEM-768 or ML-KEM-1024 for MLKEM. Names are case-insensitive and the underscore form (ml\_dsa\_87) is accepted as an alias. When set, the key material is generated with this parameter set instead of the algorithm default. Not supported for the stateful signature algorithms (XMSS, XMSSMT, LMS, HSS) nor for the hybrid operations: for those, register a KeyPair bean in the registry instead. |  | String |
-| **signatureAlgorithm** (advanced) | 
-
-The PQC signature algorithm. When signer is not set, the Signature is created for this algorithm, and when none of signer, keyPair, or keyStore together with keyPairAlias is set, a default key pair of this algorithm is generated in memory and shared by the endpoints of the JVM that use the same algorithm. DILITHIUM and SPHINCSPLUS create ML-DSA and SLH-DSA keys, as MLDSA and SLHDSA do.
-
-Enum values:
-
--   MLDSA
-    
--   SLHDSA
-    
--   LMS
-    
--   HSS
-    
--   XMSS
-    
--   XMSSMT
-    
--   DILITHIUM
-    
--   FALCON
-    
--   SNOVA
-    
--   MAYO
-    
--   SPHINCSPLUS
-    
-
-
-
-
-
- |  | String |
-| **signer** (advanced) | **Autowired** The java.security.Signature of the sign and verify operations, and of the PQC part of hybridSign and hybridVerify. When not set, the producer creates one for signatureAlgorithm. A configured instance is shared by the exchanges, which then use it one at a time. |  | Signature |
-| **statefulKeyWarningThreshold** (advanced) | The warning threshold for stateful key exhaustion as a fraction of total signatures (0.0 to 1.0). When the remaining signatures for a stateful key (XMSS, XMSSMT, LMS/HSS) drop to this fraction of the total capacity or below, a WARN is logged on signing and the producer health check reports a warning. When remaining signatures reach zero, an exception is thrown to prevent key reuse. Set to 0 to disable warnings. | 0.1 | double |
-| **storeExtractedSecretKeyAsHeader** (advanced) | Whether the extractSecretKeyFromEncapsulation and hybridExtractSecretKeyFromEncapsulation operations set the extracted secret key in the CamelPQCSecretKey header instead of the message body. | false | boolean |
-| **strictKeyLifecycle** (advanced) | Whether to enforce key status checks before cryptographic operations. When enabled, REVOKED keys are rejected for all operations, EXPIRED keys are rejected for signing/encapsulation but allowed for verification/extraction, and DEPRECATED keys produce a warning but still function. Requires a KeyLifecycleManager and a CamelPQCKeyId header to be set. | true | boolean |
-| **symmetricKeyAlgorithm** (advanced) | 
-
-The symmetric algorithm of the secret key that the key encapsulation operations derive from the shared secret, such as AES. Required by the key encapsulation operations and their hybrid forms.
-
-Enum values:
-
--   AES
-    
--   ARIA
-    
--   RC2
-    
--   RC5
-    
--   CAMELLIA
-    
--   CAST5
-    
--   CAST6
-    
--   CHACHA7539
-    
--   DSTU7624
-    
--   GOST28147
-    
--   GOST3412\_2015
-    
--   GRAIN128
-    
--   HC128
-    
--   HC256
-    
--   SALSA20
-    
--   SEED
-    
--   SM4
-    
--   DESEDE
-    
-
-
-
-
-
- |  | String |
-| **symmetricKeyLength** (advanced) | The length in bits of the secret key that the key encapsulation operations derive from the shared secret. It must be a length that symmetricKeyAlgorithm accepts: the fixed-size ciphers, such as SEED and SM4, only accept 128, and GOST3412-2015 and CHACHA7539 only accept 256. The default of 256 keeps the strength of the shared secret the KEM produces. | 256 | int |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **allowSharedStatefulKey** (security (advanced)) | Whether to sign with a stateful key (XMSS, XMSSMT, LMS/HSS) that the configured KeyLifecycleManager cannot claim for this process alone. These are one-time-signature schemes: when two processes load the same key from a shared store, both sign from the same index and the key is broken. Only enable it when something outside Camel guarantees a single signer. | false | boolean |
-
-## Endpoint Options
-
-The PQC Algorithms endpoint is configured using URI syntax:
-
-pqc:label
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **label** (producer) | **Required** A name for the endpoint. It only tells the endpoints apart and is not used by the operations. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **operation** (producer) | 
-**Required** The operation to perform.
-
-Enum values:
-
--   sign
-    
--   verify
-    
--   hybridSign
-    
--   hybridVerify
-    
--   generateSecretKeyEncapsulation
-    
--   extractSecretKeyEncapsulation
-    
--   extractSecretKeyFromEncapsulation
-    
--   hybridGenerateSecretKeyEncapsulation
-    
--   hybridExtractSecretKeyEncapsulation
-    
--   hybridExtractSecretKeyFromEncapsulation
-    
--   getRemainingSignatures
-    
--   getKeyState
-    
--   deleteKeyState
-    
--   generateKeyPair
-    
--   exportKey
-    
--   importKey
-    
--   rotateKey
-    
--   getKeyMetadata
-    
--   listKeys
-    
--   expireKey
-    
--   revokeKey
-    
-
-
-
-
-
- |  | PQCOperations |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **classicalKEMAlgorithm** (advanced) | 
-
-The classical key agreement algorithm of the hybrid key encapsulation operations. When classicalKeyAgreement is not set, the KeyAgreement is created for it: ECDH for the ECDH values, X25519 or X448. The curve is the one of classicalKeyPair; only X25519 and ECDH\_P256 with keyEncapsulationAlgorithm MLKEM get a default key pair.
-
-Enum values:
-
--   ECDH\_P256
-    
--   ECDH\_P384
-    
--   ECDH\_P521
-    
--   X25519
-    
--   X448
-    
-
-
-
-
-
- |  | String |
-| **classicalKeyAgreement** (advanced) | **Autowired** The classical javax.crypto.KeyAgreement of the hybrid key encapsulation operations. When not set, the producer creates one for classicalKEMAlgorithm. |  | KeyAgreement |
-| **classicalKeyPair** (advanced) | The classical key pair of the hybrid operations: an EC, EdDSA or RSA key pair for hybridSign and hybridVerify, an EC or XDH key pair for the hybrid key encapsulation operations. |  | KeyPair |
-| **classicalSignatureAlgorithm** (advanced) | 
-
-The classical signature algorithm of hybridSign and hybridVerify. When classicalSigner is not set, the Signature is created for it: SHA256withECDSA, SHA384withECDSA and SHA512withECDSA for the ECDSA values, Ed25519 and Ed448, and SHA256withRSA, SHA384withRSA and SHA512withRSA for the RSA values. The curve or RSA key size is the one of classicalKeyPair; only ECDSA\_P256 and ED25519 with signatureAlgorithm MLDSA get a default key pair.
-
-Enum values:
-
--   ECDSA\_P256
-    
--   ECDSA\_P384
-    
--   ECDSA\_P521
-    
--   ED25519
-    
--   ED448
-    
--   RSA\_2048
-    
--   RSA\_3072
-    
--   RSA\_4096
-    
-
-
-
-
-
- |  | String |
-| **classicalSigner** (advanced) | The classical java.security.Signature of hybridSign and hybridVerify. When not set, the producer creates one for classicalSignatureAlgorithm. |  | Signature |
-| **hybridKdfAlgorithm** (advanced) | 
-
-The HKDF (RFC 5869) variant that combines the classical and the PQC shared secrets into the secret key of the hybrid key encapsulation operations. Both sides must use the same value.
-
-Enum values:
-
--   HKDF-SHA256
-    
--   HKDF-SHA384
-    
--   HKDF-SHA512
-    
-
-
-
-
-
- | HKDF-SHA256 | String |
-| **keyEncapsulationAlgorithm** (advanced) | 
-
-The PQC key encapsulation mechanism (KEM). When keyGenerator is not set, the KeyGenerator is created for this algorithm, and when none of keyGenerator, keyPair, or keyStore together with keyPairAlias is set, a default key pair of this algorithm is generated in memory and shared by the endpoints of the JVM that use the same algorithm. KYBER creates ML-KEM keys, as MLKEM does. CMCE is deprecated.
-
-Enum values:
-
--   MLKEM
-    
--   BIKE
-    
--   HQC
-    
--   CMCE
-    
--   SABER
-    
--   FRODO
-    
--   NTRU
-    
--   NTRULPRime
-    
--   SNTRUPrime
-    
--   KYBER
-    
-
-
-
-
-
- |  | String |
-| **keyGenerator** (advanced) | **Autowired** The javax.crypto.KeyGenerator of the key encapsulation operations, and of the PQC part of the hybrid ones. When not set, the producer creates one for keyEncapsulationAlgorithm. A configured instance is shared by the exchanges, which then use it one at a time. |  | KeyGenerator |
-| **keyLifecycleManager** (advanced) | **Autowired** The KeyLifecycleManager that stores the keys and their metadata. Required by the key lifecycle operations (generateKeyPair, exportKey, importKey, rotateKey, getKeyMetadata, listKeys, expireKey, revokeKey and deleteKeyState). The signing operations use it to record the usage of the key named in the CamelPQCKeyId header, and to store the state of a stateful key. |  | KeyLifecycleManager |
-| **keyPair** (advanced) | **Autowired** The key pair of the signature and key encapsulation operations (the PQC key pair of the hybrid ones): the private key signs and decapsulates, the public key verifies and encapsulates. The exportKey, getRemainingSignatures and getKeyState operations use it too. When none of this option, keyStore together with keyPairAlias, or signer (keyGenerator for key encapsulation) is set, the default key pair of signatureAlgorithm or keyEncapsulationAlgorithm is used. |  | KeyPair |
-| **keyPairAlias** (advanced) | The alias of the entry in keyStore that holds the key pair. When set, keyPair is not used, and keyStore and keyStorePassword are required: the producer fails to start without them, or when keyStore has no private key entry with a certificate under this alias. |  | String |
-| **keyStore** (advanced) | **Autowired** A loaded java.security.KeyStore to read the key pair from: the private key and the certificate (for the public key) of the keyPairAlias entry. Used only when keyPairAlias is set too, and then it takes precedence over keyPair. An autowired keyStore without keyPairAlias is ignored; set on the endpoint without keyPairAlias, it fails the endpoint. |  | KeyStore |
-| **keyStorePassword** (advanced) | The password of the private key of the keyPairAlias entry in keyStore. |  | String |
-| **parameterSpec** (advanced) | The NIST parameter set (security level) to use for the configured signature or key encapsulation algorithm, using the BouncyCastle parameter-set names: for example ML-DSA-44, ML-DSA-65 or ML-DSA-87 for MLDSA, and ML-KEM-512, ML-KEM-768 or ML-KEM-1024 for MLKEM. Names are case-insensitive and the underscore form (ml\_dsa\_87) is accepted as an alias. When set, the key material is generated with this parameter set instead of the algorithm default. Not supported for the stateful signature algorithms (XMSS, XMSSMT, LMS, HSS) nor for the hybrid operations: for those, register a KeyPair bean in the registry instead. |  | String |
-| **signatureAlgorithm** (advanced) | 
-
-The PQC signature algorithm. When signer is not set, the Signature is created for this algorithm, and when none of signer, keyPair, or keyStore together with keyPairAlias is set, a default key pair of this algorithm is generated in memory and shared by the endpoints of the JVM that use the same algorithm. DILITHIUM and SPHINCSPLUS create ML-DSA and SLH-DSA keys, as MLDSA and SLHDSA do.
-
-Enum values:
-
--   MLDSA
-    
--   SLHDSA
-    
--   LMS
-    
--   HSS
-    
--   XMSS
-    
--   XMSSMT
-    
--   DILITHIUM
-    
--   FALCON
-    
--   SNOVA
-    
--   MAYO
-    
--   SPHINCSPLUS
-    
-
-
-
-
-
- |  | String |
-| **signer** (advanced) | **Autowired** The java.security.Signature of the sign and verify operations, and of the PQC part of hybridSign and hybridVerify. When not set, the producer creates one for signatureAlgorithm. A configured instance is shared by the exchanges, which then use it one at a time. |  | Signature |
-| **statefulKeyWarningThreshold** (advanced) | The warning threshold for stateful key exhaustion as a fraction of total signatures (0.0 to 1.0). When the remaining signatures for a stateful key (XMSS, XMSSMT, LMS/HSS) drop to this fraction of the total capacity or below, a WARN is logged on signing and the producer health check reports a warning. When remaining signatures reach zero, an exception is thrown to prevent key reuse. Set to 0 to disable warnings. | 0.1 | double |
-| **storeExtractedSecretKeyAsHeader** (advanced) | Whether the extractSecretKeyFromEncapsulation and hybridExtractSecretKeyFromEncapsulation operations set the extracted secret key in the CamelPQCSecretKey header instead of the message body. | false | boolean |
-| **strictKeyLifecycle** (advanced) | Whether to enforce key status checks before cryptographic operations. When enabled, REVOKED keys are rejected for all operations, EXPIRED keys are rejected for signing/encapsulation but allowed for verification/extraction, and DEPRECATED keys produce a warning but still function. Requires a KeyLifecycleManager and a CamelPQCKeyId header to be set. | true | boolean |
-| **symmetricKeyAlgorithm** (advanced) | 
-
-The symmetric algorithm of the secret key that the key encapsulation operations derive from the shared secret, such as AES. Required by the key encapsulation operations and their hybrid forms.
-
-Enum values:
-
--   AES
-    
--   ARIA
-    
--   RC2
-    
--   RC5
-    
--   CAMELLIA
-    
--   CAST5
-    
--   CAST6
-    
--   CHACHA7539
-    
--   DSTU7624
-    
--   GOST28147
-    
--   GOST3412\_2015
-    
--   GRAIN128
-    
--   HC128
-    
--   HC256
-    
--   SALSA20
-    
--   SEED
-    
--   SM4
-    
--   DESEDE
-    
-
-
-
-
-
- |  | String |
-| **symmetricKeyLength** (advanced) | The length in bits of the secret key that the key encapsulation operations derive from the shared secret. It must be a length that symmetricKeyAlgorithm accepts: the fixed-size ciphers, such as SEED and SM4, only accept 128, and GOST3412-2015 and CHACHA7539 only accept 256. The default of 256 keeps the strength of the shared secret the KEM produces. | 256 | int |
-| **allowSharedStatefulKey** (security (advanced)) | Whether to sign with a stateful key (XMSS, XMSSMT, LMS/HSS) that the configured KeyLifecycleManager cannot claim for this process alone. These are one-time-signature schemes: when two processes load the same key from a shared store, both sign from the same index and the key is broken. Only enable it when something outside Camel guarantees a single signer. | false | boolean |
-
-## Message Headers
-
-The PQC Algorithms component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelPQCOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#OPERATION) | 
-The operation we want to perform. It must be one the endpoint holds the key material for: an override crossing between the signature and the key encapsulation operations is rejected.
-
-Enum values:
-
--   sign
-    
--   verify
-    
--   hybridSign
-    
--   hybridVerify
-    
--   generateSecretKeyEncapsulation
-    
--   extractSecretKeyEncapsulation
-    
--   extractSecretKeyFromEncapsulation
-    
--   hybridGenerateSecretKeyEncapsulation
-    
--   hybridExtractSecretKeyEncapsulation
-    
--   hybridExtractSecretKeyFromEncapsulation
-    
--   getRemainingSignatures
-    
--   getKeyState
-    
--   deleteKeyState
-    
--   generateKeyPair
-    
--   exportKey
-    
--   importKey
-    
--   rotateKey
-    
--   getKeyMetadata
-    
--   listKeys
-    
--   expireKey
-    
--   revokeKey
-    
-
-
-
-
-
- |  | PQCOperations |
-| **CamelPQCSignature** (producer) Constant: [`SIGNATURE`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#SIGNATURE) | The signature of the message body: set by sign, read by verify. |  | byte\[\] |
-| **CamelPQCVerification** (producer) Constant: [`VERIFY`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#VERIFY) | Whether the signature matches the message body: set by verify and hybridVerify. |  | Boolean |
-| **CamelPQCSecretKey** (producer) Constant: [`SECRET_KEY`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#SECRET_KEY) | The secret key extracted by extractSecretKeyFromEncapsulation or hybridExtractSecretKeyFromEncapsulation, when storeExtractedSecretKeyAsHeader is enabled. |  | SecretKey |
-| **CamelPQCRemainingSignatures** (producer) Constant: [`REMAINING_SIGNATURES`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#REMAINING_SIGNATURES) | The number of signatures left in the stateful key (XMSS, XMSSMT, LMS/HSS) of the endpoint: set by getRemainingSignatures. |  | Long |
-| **CamelPQCKeyState** (producer) Constant: [`KEY_STATE`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#KEY_STATE) | The state of the stateful key of the endpoint (algorithm, index and remaining signatures): set by getKeyState. |  | StatefulKeyState |
-| **CamelPQCKeyId** (producer) Constant: [`KEY_ID`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#KEY_ID) | The ID of the key in the keyLifecycleManager. Required by generateKeyPair, rotateKey (the key to rotate), getKeyMetadata, expireKey, revokeKey and deleteKeyState. With the signing operations it names the key whose usage is recorded. With exportKey it names the key to export; without it the endpoint key pair is exported, so it is required when the endpoint has none. It selects a stored key, so never set it from untrusted input. |  | String |
-| **CamelPQCNewKeyId** (producer) Constant: [`NEW_KEY_ID`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#NEW_KEY_ID) | The key ID of the new key, for the rotateKey operation. Required by that operation, which rotates the key held under CamelPQCKeyId into this one. |  | String |
-| **CamelPQCKeyPair** (producer) Constant: [`KEY_PAIR`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#KEY_PAIR) | The key pair returned by generateKeyPair, importKey and rotateKey. |  | KeyPair |
-| **CamelPQCKeyFormat** (producer) Constant: [`KEY_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#KEY_FORMAT) | The format of the key for exportKey and importKey: PEM, DER, PKCS8 or X509. Defaults to DER. |  | String |
-| **CamelPQCExportedKey** (producer) Constant: [`EXPORTED_KEY`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#EXPORTED_KEY) | The key exported by exportKey: the public key of the key named in CamelPQCKeyId, or of the endpoint key pair when that header is not set, also with its private key when CamelPQCIncludePrivate is true. |  | byte\[\] |
-| **CamelPQCKeyMetadata** (producer) Constant: [`KEY_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#KEY_METADATA) | The metadata of the key named in CamelPQCKeyId: set by getKeyMetadata. |  | KeyMetadata |
-| **CamelPQCKeyList** (producer) Constant: [`KEY_LIST`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#KEY_LIST) | The metadata of all the keys of the keyLifecycleManager: set by listKeys. |  | List |
-| **CamelPQCAlgorithm** (producer) Constant: [`ALGORITHM`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#ALGORITHM) | The algorithm of the key, such as MLDSA or MLKEM (a signatureAlgorithm or keyEncapsulationAlgorithm value). Required by generateKeyPair, importKey and rotateKey. |  | String |
-| **CamelPQCIncludePrivate** (producer) Constant: [`INCLUDE_PRIVATE`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#INCLUDE_PRIVATE) | Whether exportKey exports the private key too. Defaults to false. Never set it from untrusted input. |  | Boolean |
-| **CamelPQCRevocationReason** (producer) Constant: [`REVOCATION_REASON`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#REVOCATION_REASON) | The reason that revokeKey records with the revoked key. |  | String |
-| **CamelPQCHybridSignature** (producer) Constant: [`HYBRID_SIGNATURE`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#HYBRID_SIGNATURE) | The hybrid signature, which holds both the classical and the PQC signature: set by hybridSign, read by hybridVerify. |  | byte\[\] |
-| **CamelPQCClassicalSignature** (producer) Constant: [`CLASSICAL_SIGNATURE`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#CLASSICAL_SIGNATURE) | The classical signature component of a hybrid signature. |  | byte\[\] |
-| **CamelPQCPqcSignature** (producer) Constant: [`PQC_SIGNATURE`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#PQC_SIGNATURE) | The PQC signature component of a hybrid signature. |  | byte\[\] |
-| **CamelPQCClassicalEncapsulation** (producer) Constant: [`CLASSICAL_ENCAPSULATION`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#CLASSICAL_ENCAPSULATION) | The classical encapsulation component of a hybrid KEM. |  | byte\[\] |
-| **CamelPQCPqcEncapsulation** (producer) Constant: [`PQC_ENCAPSULATION`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#PQC_ENCAPSULATION) | The PQC encapsulation component of a hybrid KEM. |  | byte\[\] |
-| **CamelPQCHybridSecretKey** (producer) Constant: [`HYBRID_SECRET_KEY`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#HYBRID_SECRET_KEY) | The secret key combined from the classical and the PQC shared secrets: set by hybridGenerateSecretKeyEncapsulation and hybridExtractSecretKeyEncapsulation, read by hybridExtractSecretKeyFromEncapsulation, which falls back to the message body. |  | SecretKey |
-| **CamelPQCHybridEncapsulation** (producer) Constant: [`HYBRID_ENCAPSULATION`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#HYBRID_ENCAPSULATION) | The hybrid encapsulation, which holds both the classical and the PQC encapsulation: set by hybridGenerateSecretKeyEncapsulation, read by hybridExtractSecretKeyEncapsulation. |  | byte\[\] |
-| **CamelPQCHybridVerification** (producer) Constant: [`HYBRID_VERIFY`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#HYBRID_VERIFY) | The verification result of hybrid signature (both must pass). |  | Boolean |
-
-## Message Body
-
-The message body at each side of the PQC Algorithms component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `any` | 
-The payload of sign, verify, hybridSign and hybridVerify: bytes or a stream as they are, text as UTF-8; another body is signed as its text, so marshal it first. extractSecretKeyEncapsulation and extractSecretKeyFromEncapsulation take the SecretKey carrier returned by generateSecretKeyEncapsulation, and importKey the key as bytes, or as text for PEM. The other operations do not use the body.
-
--   With `operation=sign`: `text`, `bytes` or `stream`
-    
--   With `operation=verify`: `text`, `bytes` or `stream`
-    
--   With `operation=hybridSign`: `text`, `bytes` or `stream`
-    
--   With `operation=hybridVerify`: `text`, `bytes` or `stream`
-    
--   With `operation=extractSecretKeyEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
-    
--   With `operation=extractSecretKeyFromEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
-    
--   With `operation=importKey`: `text`, `bytes`, `stream` or `file`
-    
-
-
-
-
-
- |
-| **Producer output** | `unchanged` | 
-
-Unchanged for the signature and key operations, which set their results in headers, such as CamelPQCSignature and CamelPQCVerification. generateSecretKeyEncapsulation and extractSecretKeyEncapsulation give a SecretKey with the encapsulation carried by its runtime BC implementation; the other key encapsulation operations give a SecretKey; with storeExtractedSecretKeyAsHeader=true the key is in the CamelPQCSecretKey header instead.
-
--   With `operation=generateSecretKeyEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
-    
--   With `operation=extractSecretKeyEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
-    
--   With `operation=extractSecretKeyFromEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
-    
--   With `operation=hybridGenerateSecretKeyEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
-    
--   With `operation=hybridExtractSecretKeyEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
-    
--   With `operation=hybridExtractSecretKeyFromEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
-    
--   With `storeExtractedSecretKeyAsHeader=true`: `unchanged`
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Supported Algorithms
 
 The component supports the following algorithms for signature and verification.
@@ -1323,3 +596,693 @@ This could be used to generate a secret key, protect it through Encapsulation an
 
 > **Tip**
 > For a simplified approach to KEM-based encryption, consider using the [PQC DataFormat](dataformats/pqc-dataformat.md) which handles all KEM operations internally with a single marshal/unmarshal call.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The PQC Algorithms endpoint is configured using URI syntax:
+
+pqc:label
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **label** (producer) | **Required** A name for the endpoint. It only tells the endpoints apart and is not used by the operations. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **operation** (producer) | 
+**Required** The operation to perform.
+
+Enum values:
+
+-   sign
+    
+-   verify
+    
+-   hybridSign
+    
+-   hybridVerify
+    
+-   generateSecretKeyEncapsulation
+    
+-   extractSecretKeyEncapsulation
+    
+-   extractSecretKeyFromEncapsulation
+    
+-   hybridGenerateSecretKeyEncapsulation
+    
+-   hybridExtractSecretKeyEncapsulation
+    
+-   hybridExtractSecretKeyFromEncapsulation
+    
+-   getRemainingSignatures
+    
+-   getKeyState
+    
+-   deleteKeyState
+    
+-   generateKeyPair
+    
+-   exportKey
+    
+-   importKey
+    
+-   rotateKey
+    
+-   getKeyMetadata
+    
+-   listKeys
+    
+-   expireKey
+    
+-   revokeKey
+    
+
+
+
+
+
+ |  | PQCOperations |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **classicalKEMAlgorithm** (advanced) | 
+
+The classical key agreement algorithm of the hybrid key encapsulation operations. When classicalKeyAgreement is not set, the KeyAgreement is created for it: ECDH for the ECDH values, X25519 or X448. The curve is the one of classicalKeyPair; only X25519 and ECDH\_P256 with keyEncapsulationAlgorithm MLKEM get a default key pair.
+
+Enum values:
+
+-   ECDH\_P256
+    
+-   ECDH\_P384
+    
+-   ECDH\_P521
+    
+-   X25519
+    
+-   X448
+    
+
+
+
+
+
+ |  | String |
+| **classicalKeyAgreement** (advanced) | **Autowired** The classical javax.crypto.KeyAgreement of the hybrid key encapsulation operations. When not set, the producer creates one for classicalKEMAlgorithm. |  | KeyAgreement |
+| **classicalKeyPair** (advanced) | The classical key pair of the hybrid operations: an EC, EdDSA or RSA key pair for hybridSign and hybridVerify, an EC or XDH key pair for the hybrid key encapsulation operations. |  | KeyPair |
+| **classicalSignatureAlgorithm** (advanced) | 
+
+The classical signature algorithm of hybridSign and hybridVerify. When classicalSigner is not set, the Signature is created for it: SHA256withECDSA, SHA384withECDSA and SHA512withECDSA for the ECDSA values, Ed25519 and Ed448, and SHA256withRSA, SHA384withRSA and SHA512withRSA for the RSA values. The curve or RSA key size is the one of classicalKeyPair; only ECDSA\_P256 and ED25519 with signatureAlgorithm MLDSA get a default key pair.
+
+Enum values:
+
+-   ECDSA\_P256
+    
+-   ECDSA\_P384
+    
+-   ECDSA\_P521
+    
+-   ED25519
+    
+-   ED448
+    
+-   RSA\_2048
+    
+-   RSA\_3072
+    
+-   RSA\_4096
+    
+
+
+
+
+
+ |  | String |
+| **classicalSigner** (advanced) | The classical java.security.Signature of hybridSign and hybridVerify. When not set, the producer creates one for classicalSignatureAlgorithm. |  | Signature |
+| **hybridKdfAlgorithm** (advanced) | 
+
+The HKDF (RFC 5869) variant that combines the classical and the PQC shared secrets into the secret key of the hybrid key encapsulation operations. Both sides must use the same value.
+
+Enum values:
+
+-   HKDF-SHA256
+    
+-   HKDF-SHA384
+    
+-   HKDF-SHA512
+    
+
+
+
+
+
+ | HKDF-SHA256 | String |
+| **keyEncapsulationAlgorithm** (advanced) | 
+
+The PQC key encapsulation mechanism (KEM). When keyGenerator is not set, the KeyGenerator is created for this algorithm, and when none of keyGenerator, keyPair, or keyStore together with keyPairAlias is set, a default key pair of this algorithm is generated in memory and shared by the endpoints of the JVM that use the same algorithm. KYBER creates ML-KEM keys, as MLKEM does. CMCE is deprecated.
+
+Enum values:
+
+-   MLKEM
+    
+-   BIKE
+    
+-   HQC
+    
+-   CMCE
+    
+-   SABER
+    
+-   FRODO
+    
+-   NTRU
+    
+-   NTRULPRime
+    
+-   SNTRUPrime
+    
+-   KYBER
+    
+
+
+
+
+
+ |  | String |
+| **keyGenerator** (advanced) | **Autowired** The javax.crypto.KeyGenerator of the key encapsulation operations, and of the PQC part of the hybrid ones. When not set, the producer creates one for keyEncapsulationAlgorithm. A configured instance is shared by the exchanges, which then use it one at a time. |  | KeyGenerator |
+| **keyLifecycleManager** (advanced) | **Autowired** The KeyLifecycleManager that stores the keys and their metadata. Required by the key lifecycle operations (generateKeyPair, exportKey, importKey, rotateKey, getKeyMetadata, listKeys, expireKey, revokeKey and deleteKeyState). The signing operations use it to record the usage of the key named in the CamelPQCKeyId header, and to store the state of a stateful key. |  | KeyLifecycleManager |
+| **keyPair** (advanced) | **Autowired** The key pair of the signature and key encapsulation operations (the PQC key pair of the hybrid ones): the private key signs and decapsulates, the public key verifies and encapsulates. The exportKey, getRemainingSignatures and getKeyState operations use it too. When none of this option, keyStore together with keyPairAlias, or signer (keyGenerator for key encapsulation) is set, the default key pair of signatureAlgorithm or keyEncapsulationAlgorithm is used. |  | KeyPair |
+| **keyPairAlias** (advanced) | The alias of the entry in keyStore that holds the key pair. When set, keyPair is not used, and keyStore and keyStorePassword are required: the producer fails to start without them, or when keyStore has no private key entry with a certificate under this alias. |  | String |
+| **keyStore** (advanced) | **Autowired** A loaded java.security.KeyStore to read the key pair from: the private key and the certificate (for the public key) of the keyPairAlias entry. Used only when keyPairAlias is set too, and then it takes precedence over keyPair. An autowired keyStore without keyPairAlias is ignored; set on the endpoint without keyPairAlias, it fails the endpoint. |  | KeyStore |
+| **keyStorePassword** (advanced) | The password of the private key of the keyPairAlias entry in keyStore. |  | String |
+| **parameterSpec** (advanced) | The NIST parameter set (security level) to use for the configured signature or key encapsulation algorithm, using the BouncyCastle parameter-set names: for example ML-DSA-44, ML-DSA-65 or ML-DSA-87 for MLDSA, and ML-KEM-512, ML-KEM-768 or ML-KEM-1024 for MLKEM. Names are case-insensitive and the underscore form (ml\_dsa\_87) is accepted as an alias. When set, the key material is generated with this parameter set instead of the algorithm default. Not supported for the stateful signature algorithms (XMSS, XMSSMT, LMS, HSS) nor for the hybrid operations: for those, register a KeyPair bean in the registry instead. |  | String |
+| **signatureAlgorithm** (advanced) | 
+
+The PQC signature algorithm. When signer is not set, the Signature is created for this algorithm, and when none of signer, keyPair, or keyStore together with keyPairAlias is set, a default key pair of this algorithm is generated in memory and shared by the endpoints of the JVM that use the same algorithm. DILITHIUM and SPHINCSPLUS create ML-DSA and SLH-DSA keys, as MLDSA and SLHDSA do.
+
+Enum values:
+
+-   MLDSA
+    
+-   SLHDSA
+    
+-   LMS
+    
+-   HSS
+    
+-   XMSS
+    
+-   XMSSMT
+    
+-   DILITHIUM
+    
+-   FALCON
+    
+-   SNOVA
+    
+-   MAYO
+    
+-   SPHINCSPLUS
+    
+
+
+
+
+
+ |  | String |
+| **signer** (advanced) | **Autowired** The java.security.Signature of the sign and verify operations, and of the PQC part of hybridSign and hybridVerify. When not set, the producer creates one for signatureAlgorithm. A configured instance is shared by the exchanges, which then use it one at a time. |  | Signature |
+| **statefulKeyWarningThreshold** (advanced) | The warning threshold for stateful key exhaustion as a fraction of total signatures (0.0 to 1.0). When the remaining signatures for a stateful key (XMSS, XMSSMT, LMS/HSS) drop to this fraction of the total capacity or below, a WARN is logged on signing and the producer health check reports a warning. When remaining signatures reach zero, an exception is thrown to prevent key reuse. Set to 0 to disable warnings. | 0.1 | double |
+| **storeExtractedSecretKeyAsHeader** (advanced) | Whether the extractSecretKeyFromEncapsulation and hybridExtractSecretKeyFromEncapsulation operations set the extracted secret key in the CamelPQCSecretKey header instead of the message body. | false | boolean |
+| **strictKeyLifecycle** (advanced) | Whether to enforce key status checks before cryptographic operations. When enabled, REVOKED keys are rejected for all operations, EXPIRED keys are rejected for signing/encapsulation but allowed for verification/extraction, and DEPRECATED keys produce a warning but still function. Requires a KeyLifecycleManager and a CamelPQCKeyId header to be set. | true | boolean |
+| **symmetricKeyAlgorithm** (advanced) | 
+
+The symmetric algorithm of the secret key that the key encapsulation operations derive from the shared secret, such as AES. Required by the key encapsulation operations and their hybrid forms.
+
+Enum values:
+
+-   AES
+    
+-   ARIA
+    
+-   RC2
+    
+-   RC5
+    
+-   CAMELLIA
+    
+-   CAST5
+    
+-   CAST6
+    
+-   CHACHA7539
+    
+-   DSTU7624
+    
+-   GOST28147
+    
+-   GOST3412\_2015
+    
+-   GRAIN128
+    
+-   HC128
+    
+-   HC256
+    
+-   SALSA20
+    
+-   SEED
+    
+-   SM4
+    
+-   DESEDE
+    
+
+
+
+
+
+ |  | String |
+| **symmetricKeyLength** (advanced) | The length in bits of the secret key that the key encapsulation operations derive from the shared secret. It must be a length that symmetricKeyAlgorithm accepts: the fixed-size ciphers, such as SEED and SM4, only accept 128, and GOST3412-2015 and CHACHA7539 only accept 256. The default of 256 keeps the strength of the shared secret the KEM produces. | 256 | int |
+| **allowSharedStatefulKey** (security (advanced)) | Whether to sign with a stateful key (XMSS, XMSSMT, LMS/HSS) that the configured KeyLifecycleManager cannot claim for this process alone. These are one-time-signature schemes: when two processes load the same key from a shared store, both sign from the same index and the key is broken. Only enable it when something outside Camel guarantees a single signer. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.pqc.`
+
+All 32 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (producer) | Component configuration. |  | PQCConfiguration |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **operation** (producer) | 
+**Required** The operation to perform.
+
+Enum values:
+
+-   sign
+    
+-   verify
+    
+-   hybridSign
+    
+-   hybridVerify
+    
+-   generateSecretKeyEncapsulation
+    
+-   extractSecretKeyEncapsulation
+    
+-   extractSecretKeyFromEncapsulation
+    
+-   hybridGenerateSecretKeyEncapsulation
+    
+-   hybridExtractSecretKeyEncapsulation
+    
+-   hybridExtractSecretKeyFromEncapsulation
+    
+-   getRemainingSignatures
+    
+-   getKeyState
+    
+-   deleteKeyState
+    
+-   generateKeyPair
+    
+-   exportKey
+    
+-   importKey
+    
+-   rotateKey
+    
+-   getKeyMetadata
+    
+-   listKeys
+    
+-   expireKey
+    
+-   revokeKey
+    
+
+
+
+
+
+ |  | PQCOperations |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **classicalKEMAlgorithm** (advanced) | 
+
+The classical key agreement algorithm of the hybrid key encapsulation operations. When classicalKeyAgreement is not set, the KeyAgreement is created for it: ECDH for the ECDH values, X25519 or X448. The curve is the one of classicalKeyPair; only X25519 and ECDH\_P256 with keyEncapsulationAlgorithm MLKEM get a default key pair.
+
+Enum values:
+
+-   ECDH\_P256
+    
+-   ECDH\_P384
+    
+-   ECDH\_P521
+    
+-   X25519
+    
+-   X448
+    
+
+
+
+
+
+ |  | String |
+| **classicalKeyAgreement** (advanced) | **Autowired** The classical javax.crypto.KeyAgreement of the hybrid key encapsulation operations. When not set, the producer creates one for classicalKEMAlgorithm. |  | KeyAgreement |
+| **classicalKeyPair** (advanced) | The classical key pair of the hybrid operations: an EC, EdDSA or RSA key pair for hybridSign and hybridVerify, an EC or XDH key pair for the hybrid key encapsulation operations. |  | KeyPair |
+| **classicalSignatureAlgorithm** (advanced) | 
+
+The classical signature algorithm of hybridSign and hybridVerify. When classicalSigner is not set, the Signature is created for it: SHA256withECDSA, SHA384withECDSA and SHA512withECDSA for the ECDSA values, Ed25519 and Ed448, and SHA256withRSA, SHA384withRSA and SHA512withRSA for the RSA values. The curve or RSA key size is the one of classicalKeyPair; only ECDSA\_P256 and ED25519 with signatureAlgorithm MLDSA get a default key pair.
+
+Enum values:
+
+-   ECDSA\_P256
+    
+-   ECDSA\_P384
+    
+-   ECDSA\_P521
+    
+-   ED25519
+    
+-   ED448
+    
+-   RSA\_2048
+    
+-   RSA\_3072
+    
+-   RSA\_4096
+    
+
+
+
+
+
+ |  | String |
+| **classicalSigner** (advanced) | The classical java.security.Signature of hybridSign and hybridVerify. When not set, the producer creates one for classicalSignatureAlgorithm. |  | Signature |
+| **hybridKdfAlgorithm** (advanced) | 
+
+The HKDF (RFC 5869) variant that combines the classical and the PQC shared secrets into the secret key of the hybrid key encapsulation operations. Both sides must use the same value.
+
+Enum values:
+
+-   HKDF-SHA256
+    
+-   HKDF-SHA384
+    
+-   HKDF-SHA512
+    
+
+
+
+
+
+ | HKDF-SHA256 | String |
+| **keyEncapsulationAlgorithm** (advanced) | 
+
+The PQC key encapsulation mechanism (KEM). When keyGenerator is not set, the KeyGenerator is created for this algorithm, and when none of keyGenerator, keyPair, or keyStore together with keyPairAlias is set, a default key pair of this algorithm is generated in memory and shared by the endpoints of the JVM that use the same algorithm. KYBER creates ML-KEM keys, as MLKEM does. CMCE is deprecated.
+
+Enum values:
+
+-   MLKEM
+    
+-   BIKE
+    
+-   HQC
+    
+-   CMCE
+    
+-   SABER
+    
+-   FRODO
+    
+-   NTRU
+    
+-   NTRULPRime
+    
+-   SNTRUPrime
+    
+-   KYBER
+    
+
+
+
+
+
+ |  | String |
+| **keyGenerator** (advanced) | **Autowired** The javax.crypto.KeyGenerator of the key encapsulation operations, and of the PQC part of the hybrid ones. When not set, the producer creates one for keyEncapsulationAlgorithm. A configured instance is shared by the exchanges, which then use it one at a time. |  | KeyGenerator |
+| **keyLifecycleManager** (advanced) | **Autowired** The KeyLifecycleManager that stores the keys and their metadata. Required by the key lifecycle operations (generateKeyPair, exportKey, importKey, rotateKey, getKeyMetadata, listKeys, expireKey, revokeKey and deleteKeyState). The signing operations use it to record the usage of the key named in the CamelPQCKeyId header, and to store the state of a stateful key. |  | KeyLifecycleManager |
+| **keyPair** (advanced) | **Autowired** The key pair of the signature and key encapsulation operations (the PQC key pair of the hybrid ones): the private key signs and decapsulates, the public key verifies and encapsulates. The exportKey, getRemainingSignatures and getKeyState operations use it too. When none of this option, keyStore together with keyPairAlias, or signer (keyGenerator for key encapsulation) is set, the default key pair of signatureAlgorithm or keyEncapsulationAlgorithm is used. |  | KeyPair |
+| **keyPairAlias** (advanced) | The alias of the entry in keyStore that holds the key pair. When set, keyPair is not used, and keyStore and keyStorePassword are required: the producer fails to start without them, or when keyStore has no private key entry with a certificate under this alias. |  | String |
+| **keyRotationCheckInterval** (advanced) | How often the key rotation scheduler checks the keys, when keyRotationSchedulerEnabled is true. Must be positive. The first check runs one interval after the component starts. | 3600000 | long |
+| **keyRotationMaxAge** (advanced) | When the scheduler is enabled, rotate keys older than this age: a key older than this age is rotated at the next check. If not set, age is not used as a rotation signal. |  | long |
+| **keyRotationMaxUsage** (advanced) | When the scheduler is enabled, rotate keys whose recorded usage count reaches this value. The usage count of a key grows with each sign and hybridSign operation that names it in the CamelPQCKeyId header. 0 disables usage-based rotation. | 0 | long |
+| **keyRotationSchedulerEnabled** (advanced) | Whether to start a background scheduler that rotates the keys of the keyLifecycleManager set on the component. When the component has none, each keyLifecycleManager set on the endpoints gets a scheduler (created with the first endpoint that uses that manager). On each check it rotates the ACTIVE and PENDING\_ROTATION keys that reach keyRotationMaxAge or keyRotationMaxUsage, or whose metadata marks them for rotation. | false | boolean |
+| **keyStore** (advanced) | **Autowired** A loaded java.security.KeyStore to read the key pair from: the private key and the certificate (for the public key) of the keyPairAlias entry. Used only when keyPairAlias is set too, and then it takes precedence over keyPair. An autowired keyStore without keyPairAlias is ignored; set on the endpoint without keyPairAlias, it fails the endpoint. |  | KeyStore |
+| **keyStorePassword** (advanced) | The password of the private key of the keyPairAlias entry in keyStore. |  | String |
+| **parameterSpec** (advanced) | The NIST parameter set (security level) to use for the configured signature or key encapsulation algorithm, using the BouncyCastle parameter-set names: for example ML-DSA-44, ML-DSA-65 or ML-DSA-87 for MLDSA, and ML-KEM-512, ML-KEM-768 or ML-KEM-1024 for MLKEM. Names are case-insensitive and the underscore form (ml\_dsa\_87) is accepted as an alias. When set, the key material is generated with this parameter set instead of the algorithm default. Not supported for the stateful signature algorithms (XMSS, XMSSMT, LMS, HSS) nor for the hybrid operations: for those, register a KeyPair bean in the registry instead. |  | String |
+| **signatureAlgorithm** (advanced) | 
+
+The PQC signature algorithm. When signer is not set, the Signature is created for this algorithm, and when none of signer, keyPair, or keyStore together with keyPairAlias is set, a default key pair of this algorithm is generated in memory and shared by the endpoints of the JVM that use the same algorithm. DILITHIUM and SPHINCSPLUS create ML-DSA and SLH-DSA keys, as MLDSA and SLHDSA do.
+
+Enum values:
+
+-   MLDSA
+    
+-   SLHDSA
+    
+-   LMS
+    
+-   HSS
+    
+-   XMSS
+    
+-   XMSSMT
+    
+-   DILITHIUM
+    
+-   FALCON
+    
+-   SNOVA
+    
+-   MAYO
+    
+-   SPHINCSPLUS
+    
+
+
+
+
+
+ |  | String |
+| **signer** (advanced) | **Autowired** The java.security.Signature of the sign and verify operations, and of the PQC part of hybridSign and hybridVerify. When not set, the producer creates one for signatureAlgorithm. A configured instance is shared by the exchanges, which then use it one at a time. |  | Signature |
+| **statefulKeyWarningThreshold** (advanced) | The warning threshold for stateful key exhaustion as a fraction of total signatures (0.0 to 1.0). When the remaining signatures for a stateful key (XMSS, XMSSMT, LMS/HSS) drop to this fraction of the total capacity or below, a WARN is logged on signing and the producer health check reports a warning. When remaining signatures reach zero, an exception is thrown to prevent key reuse. Set to 0 to disable warnings. | 0.1 | double |
+| **storeExtractedSecretKeyAsHeader** (advanced) | Whether the extractSecretKeyFromEncapsulation and hybridExtractSecretKeyFromEncapsulation operations set the extracted secret key in the CamelPQCSecretKey header instead of the message body. | false | boolean |
+| **strictKeyLifecycle** (advanced) | Whether to enforce key status checks before cryptographic operations. When enabled, REVOKED keys are rejected for all operations, EXPIRED keys are rejected for signing/encapsulation but allowed for verification/extraction, and DEPRECATED keys produce a warning but still function. Requires a KeyLifecycleManager and a CamelPQCKeyId header to be set. | true | boolean |
+| **symmetricKeyAlgorithm** (advanced) | 
+
+The symmetric algorithm of the secret key that the key encapsulation operations derive from the shared secret, such as AES. Required by the key encapsulation operations and their hybrid forms.
+
+Enum values:
+
+-   AES
+    
+-   ARIA
+    
+-   RC2
+    
+-   RC5
+    
+-   CAMELLIA
+    
+-   CAST5
+    
+-   CAST6
+    
+-   CHACHA7539
+    
+-   DSTU7624
+    
+-   GOST28147
+    
+-   GOST3412\_2015
+    
+-   GRAIN128
+    
+-   HC128
+    
+-   HC256
+    
+-   SALSA20
+    
+-   SEED
+    
+-   SM4
+    
+-   DESEDE
+    
+
+
+
+
+
+ |  | String |
+| **symmetricKeyLength** (advanced) | The length in bits of the secret key that the key encapsulation operations derive from the shared secret. It must be a length that symmetricKeyAlgorithm accepts: the fixed-size ciphers, such as SEED and SM4, only accept 128, and GOST3412-2015 and CHACHA7539 only accept 256. The default of 256 keeps the strength of the shared secret the KEM produces. | 256 | int |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **allowSharedStatefulKey** (security (advanced)) | Whether to sign with a stateful key (XMSS, XMSSMT, LMS/HSS) that the configured KeyLifecycleManager cannot claim for this process alone. These are one-time-signature schemes: when two processes load the same key from a shared store, both sign from the same index and the key is broken. Only enable it when something outside Camel guarantees a single signer. | false | boolean |
+
+## Message Headers
+
+The PQC Algorithms component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelPQCOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#OPERATION) | 
+The operation we want to perform. It must be one the endpoint holds the key material for: an override crossing between the signature and the key encapsulation operations is rejected.
+
+Enum values:
+
+-   sign
+    
+-   verify
+    
+-   hybridSign
+    
+-   hybridVerify
+    
+-   generateSecretKeyEncapsulation
+    
+-   extractSecretKeyEncapsulation
+    
+-   extractSecretKeyFromEncapsulation
+    
+-   hybridGenerateSecretKeyEncapsulation
+    
+-   hybridExtractSecretKeyEncapsulation
+    
+-   hybridExtractSecretKeyFromEncapsulation
+    
+-   getRemainingSignatures
+    
+-   getKeyState
+    
+-   deleteKeyState
+    
+-   generateKeyPair
+    
+-   exportKey
+    
+-   importKey
+    
+-   rotateKey
+    
+-   getKeyMetadata
+    
+-   listKeys
+    
+-   expireKey
+    
+-   revokeKey
+    
+
+
+
+
+
+ |  | PQCOperations |
+| **CamelPQCSignature** (producer) Constant: [`SIGNATURE`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#SIGNATURE) | The signature of the message body: set by sign, read by verify. |  | byte\[\] |
+| **CamelPQCVerification** (producer) Constant: [`VERIFY`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#VERIFY) | Whether the signature matches the message body: set by verify and hybridVerify. |  | Boolean |
+| **CamelPQCSecretKey** (producer) Constant: [`SECRET_KEY`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#SECRET_KEY) | The secret key extracted by extractSecretKeyFromEncapsulation or hybridExtractSecretKeyFromEncapsulation, when storeExtractedSecretKeyAsHeader is enabled. |  | SecretKey |
+| **CamelPQCRemainingSignatures** (producer) Constant: [`REMAINING_SIGNATURES`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#REMAINING_SIGNATURES) | The number of signatures left in the stateful key (XMSS, XMSSMT, LMS/HSS) of the endpoint: set by getRemainingSignatures. |  | Long |
+| **CamelPQCKeyState** (producer) Constant: [`KEY_STATE`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#KEY_STATE) | The state of the stateful key of the endpoint (algorithm, index and remaining signatures): set by getKeyState. |  | StatefulKeyState |
+| **CamelPQCKeyId** (producer) Constant: [`KEY_ID`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#KEY_ID) | The ID of the key in the keyLifecycleManager. Required by generateKeyPair, rotateKey (the key to rotate), getKeyMetadata, expireKey, revokeKey and deleteKeyState. With the signing operations it names the key whose usage is recorded. With exportKey it names the key to export; without it the endpoint key pair is exported, so it is required when the endpoint has none. It selects a stored key, so never set it from untrusted input. |  | String |
+| **CamelPQCNewKeyId** (producer) Constant: [`NEW_KEY_ID`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#NEW_KEY_ID) | The key ID of the new key, for the rotateKey operation. Required by that operation, which rotates the key held under CamelPQCKeyId into this one. |  | String |
+| **CamelPQCKeyPair** (producer) Constant: [`KEY_PAIR`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#KEY_PAIR) | The key pair returned by generateKeyPair, importKey and rotateKey. |  | KeyPair |
+| **CamelPQCKeyFormat** (producer) Constant: [`KEY_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#KEY_FORMAT) | The format of the key for exportKey and importKey: PEM, DER, PKCS8 or X509. Defaults to DER. |  | String |
+| **CamelPQCExportedKey** (producer) Constant: [`EXPORTED_KEY`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#EXPORTED_KEY) | The key exported by exportKey: the public key of the key named in CamelPQCKeyId, or of the endpoint key pair when that header is not set, also with its private key when CamelPQCIncludePrivate is true. |  | byte\[\] |
+| **CamelPQCKeyMetadata** (producer) Constant: [`KEY_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#KEY_METADATA) | The metadata of the key named in CamelPQCKeyId: set by getKeyMetadata. |  | KeyMetadata |
+| **CamelPQCKeyList** (producer) Constant: [`KEY_LIST`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#KEY_LIST) | The metadata of all the keys of the keyLifecycleManager: set by listKeys. |  | List |
+| **CamelPQCAlgorithm** (producer) Constant: [`ALGORITHM`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#ALGORITHM) | The algorithm of the key, such as MLDSA or MLKEM (a signatureAlgorithm or keyEncapsulationAlgorithm value). Required by generateKeyPair, importKey and rotateKey. |  | String |
+| **CamelPQCIncludePrivate** (producer) Constant: [`INCLUDE_PRIVATE`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#INCLUDE_PRIVATE) | Whether exportKey exports the private key too. Defaults to false. Never set it from untrusted input. |  | Boolean |
+| **CamelPQCRevocationReason** (producer) Constant: [`REVOCATION_REASON`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#REVOCATION_REASON) | The reason that revokeKey records with the revoked key. |  | String |
+| **CamelPQCHybridSignature** (producer) Constant: [`HYBRID_SIGNATURE`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#HYBRID_SIGNATURE) | The hybrid signature, which holds both the classical and the PQC signature: set by hybridSign, read by hybridVerify. |  | byte\[\] |
+| **CamelPQCClassicalSignature** (producer) Constant: [`CLASSICAL_SIGNATURE`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#CLASSICAL_SIGNATURE) | The classical signature component of a hybrid signature. |  | byte\[\] |
+| **CamelPQCPqcSignature** (producer) Constant: [`PQC_SIGNATURE`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#PQC_SIGNATURE) | The PQC signature component of a hybrid signature. |  | byte\[\] |
+| **CamelPQCClassicalEncapsulation** (producer) Constant: [`CLASSICAL_ENCAPSULATION`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#CLASSICAL_ENCAPSULATION) | The classical encapsulation component of a hybrid KEM. |  | byte\[\] |
+| **CamelPQCPqcEncapsulation** (producer) Constant: [`PQC_ENCAPSULATION`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#PQC_ENCAPSULATION) | The PQC encapsulation component of a hybrid KEM. |  | byte\[\] |
+| **CamelPQCHybridSecretKey** (producer) Constant: [`HYBRID_SECRET_KEY`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#HYBRID_SECRET_KEY) | The secret key combined from the classical and the PQC shared secrets: set by hybridGenerateSecretKeyEncapsulation and hybridExtractSecretKeyEncapsulation, read by hybridExtractSecretKeyFromEncapsulation, which falls back to the message body. |  | SecretKey |
+| **CamelPQCHybridEncapsulation** (producer) Constant: [`HYBRID_ENCAPSULATION`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#HYBRID_ENCAPSULATION) | The hybrid encapsulation, which holds both the classical and the PQC encapsulation: set by hybridGenerateSecretKeyEncapsulation, read by hybridExtractSecretKeyEncapsulation. |  | byte\[\] |
+| **CamelPQCHybridVerification** (producer) Constant: [`HYBRID_VERIFY`](https://javadoc.io/doc/org.apache.camel/camel-pqc/latest/org/apache/camel/component/pqc/PQCConstants.html#HYBRID_VERIFY) | The verification result of hybrid signature (both must pass). |  | Boolean |
+
+## Message Body
+
+The message body at each side of the PQC Algorithms component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `any` | 
+The payload of sign, verify, hybridSign and hybridVerify: bytes or a stream as they are, text as UTF-8; another body is signed as its text, so marshal it first. extractSecretKeyEncapsulation and extractSecretKeyFromEncapsulation take the SecretKey carrier returned by generateSecretKeyEncapsulation, and importKey the key as bytes, or as text for PEM. The other operations do not use the body.
+
+-   With `operation=sign`: `text`, `bytes` or `stream`
+    
+-   With `operation=verify`: `text`, `bytes` or `stream`
+    
+-   With `operation=hybridSign`: `text`, `bytes` or `stream`
+    
+-   With `operation=hybridVerify`: `text`, `bytes` or `stream`
+    
+-   With `operation=extractSecretKeyEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
+    
+-   With `operation=extractSecretKeyFromEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
+    
+-   With `operation=importKey`: `text`, `bytes`, `stream` or `file`
+    
+
+
+
+
+
+ |
+| **Producer output** | `unchanged` | 
+
+Unchanged for the signature and key operations, which set their results in headers, such as CamelPQCSignature and CamelPQCVerification. generateSecretKeyEncapsulation and extractSecretKeyEncapsulation give a SecretKey with the encapsulation carried by its runtime BC implementation; the other key encapsulation operations give a SecretKey; with storeExtractedSecretKeyAsHeader=true the key is in the CamelPQCSecretKey header instead.
+
+-   With `operation=generateSecretKeyEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
+    
+-   With `operation=extractSecretKeyEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
+    
+-   With `operation=extractSecretKeyFromEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
+    
+-   With `operation=hybridGenerateSecretKeyEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
+    
+-   With `operation=hybridExtractSecretKeyEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
+    
+-   With `operation=hybridExtractSecretKeyFromEncapsulation`: `pojo` (`javax.crypto.SecretKey`)
+    
+-   With `storeExtractedSecretKeyAsHeader=true`: `unchanged`
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

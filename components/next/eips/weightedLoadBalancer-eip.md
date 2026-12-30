@@ -13,10 +13,6 @@ The Weighted Load Balancer eip supports the following options which are listed b
 | **distributionRatioDelimiter** | Delimiter used to specify the distribution ratio. The default value is comma. | , | String |
 | **roundRobin** | Whether to enable round robin mode. By default the weighted distribution mode is used. | false | Boolean |
 
-## Exchange properties
-
-The Weighted Load Balancer eip has no exchange properties.
-
 ## Examples
 
 In this example, we want to send the most message to the first endpoint, then the second, and only a few to the last.

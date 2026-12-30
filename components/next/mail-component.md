@@ -41,321 +41,6 @@ smtps://\[username@\]host\[:port\]\[?options\]
 pop3s://\[username@\]host\[:port\]\[?options\]
 imaps://\[username@\]host\[:port\]\[?options\]
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Mail component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **closeFolder** (consumer) | Whether the consumer closes the folder after each poll. Closing expunges the mails flagged DELETED (by delete or moveTo). With closeFolder=false and disconnect=false the folder stays open between polls, and deleted mails are removed only when the folder is closed, at the latest when the consumer stops. Keep it true for POP3: a POP3 folder that stays open does not see new mails. | true | boolean |
-| **copyTo** (consumer) | The IMAP folder to copy a mail to once its exchange completed successfully. The folder is created if it does not exist. The CamelMailCopyTo header overrides this option for a mail. Ignored for POP3. |  | String |
-| **decodeFilename** (consumer) | Whether the consumer decodes MIME encoded file names of attachments with MimeUtility.decodeText. This is like setting the system property mail.mime.decodefilename=true. | false | boolean |
-| **delete** (consumer) | Whether the consumer deletes a mail once its exchange completed successfully: it sets the DELETED flag on the mail instead of the SEEN flag, and the mail is removed from the server when the folder is closed (see closeFolder). The CamelMailDelete header overrides this option for a mail. POP3 keeps no SEEN flag on the server, so with POP3 deleting is how a consumed mail is not consumed again. | false | boolean |
-| **disconnect** (consumer) | Whether the consumer closes the folder and disconnects from the mail server (Store.close) after each poll, so that every poll connects again. By default the connection stays open between polls. | false | boolean |
-| **handleFailedMessage** (consumer) | Whether the consumer passes the exception of a mail that it cannot retrieve or map to an exchange to its exception handler (which logs it at WARN, or with bridgeErrorHandler=true routes it to the error handler of the route), and goes on with the next mail. When neither this option nor skipFailedMessage is set, the poll fails and none of its mails is routed. When an idempotentRepository is configured, a mail that fails is retried on the next poll. | false | boolean |
-| **mimeDecodeHeaders** (consumer) | Whether the consumer unfolds the mail header values and decodes their MIME encoded words (MimeUtility.decodeText, for example =?UTF-8?B?…​?=) before it maps them to Camel headers. | false | boolean |
-| **moveTo** (consumer) | The IMAP folder to move a mail to once its exchange completed successfully: the mail is copied to that folder and flagged DELETED in the polled folder, from which it is removed when the folder is closed (see closeFolder). The folder is created if it does not exist. The CamelMailMoveTo header overrides this option for a mail. Ignored for POP3. |  | String |
-| **peek** (consumer) | Whether the consumer sets peek on each IMAP mail (IMAPMessage.setPeek) before reading it, so reading the mail does not set the SEEN flag on the server. The consumer then sets SEEN (or DELETED) only once the exchange completed successfully, so a mail whose exchange failed stays unseen and a later poll consumes it again. With peek=false the server sets SEEN when the content is read, which with mapMailMessage=true happens for every mail of a poll when it is retrieved: a mail that fails or is not routed (the consumer stops, or an earlier mail of the poll failed) is then not polled again with unseen=true. IMAP only. | true | boolean |
-| **skipFailedMessage** (consumer) | Whether the consumer skips a mail that it cannot retrieve or map to an exchange (for example a malformed mail), logging it at DEBUG, and goes on with the next mail. When neither this option nor handleFailedMessage is set, the poll fails and none of its mails is routed. Takes precedence over handleFailedMessage. When an idempotentRepository is configured, a mail that fails is retried on the next poll. | false | boolean |
-| **unseen** (consumer) | Whether the consumer polls only the mails that do not have the SEEN flag. Ignored when a searchTerm is set. POP3 keeps no flags on the server, so every mail counts as unseen each time the folder is opened: use delete=true, or an idempotentRepository with idempotentRepositoryRemoveOnCommit=false, to not consume a mail again. | true | boolean |
-| **failOnDuplicateFileAttachment** (consumer (advanced)) | Whether to fail processing the mail if the mail message contains attachments with duplicate file names. If set to false, then the duplicate attachment is skipped and a WARN is logged. If set to true, then an exception is thrown failing to process the mail message. | false | boolean |
-| **fetchSize** (consumer (advanced)) | The maximum number of mails the consumer consumes per poll, which avoids loading the mail server when a folder holds many mails. -1 (default) sets no limit here, so maxMessagesPerPoll applies. 0 skips every poll, so no mail is consumed. A value of 0 or more takes precedence over maxMessagesPerPoll. | \-1 | int |
-| **folderName** (consumer (advanced)) | The name of the folder the consumer polls. With POP3, only INBOX exists. | INBOX | String |
-| **generateMissingAttachmentNames** (consumer (advanced)) | How the consumer names an attachment (a part with the Content-Disposition attachment or inline) that has no file name: never (default) leaves it without a name, so it is not extracted as an attachment; uuid names it with a random UUID. |  | String |
-| **handleDuplicateAttachmentNames** (consumer (advanced)) | How the consumer handles attachments of a mail that have the same file name: never (default) keeps the first one and skips the others, or fails with failOnDuplicateFileAttachment=true; uuidPrefix renames them to uuid\_filename.ext; uuidSuffix renames them to filename\_uuid.ext. |  | String |
-| **mapMailMessage** (consumer (advanced)) | Whether the consumer maps the mail to the Camel message: the content of the mail becomes the body (a String for a text mail, a Multipart for a multipart mail) and the attachments become Camel attachments, all read from the server when the mail is polled. When false, the body is the jakarta.mail.Message itself, no attachments are extracted, and the content is read only when the route reads it. In both cases the mail headers become Camel headers. | true | boolean |
-| **bcc** (producer) | The Bcc recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header. |  | String |
-| **cc** (producer) | The Cc recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header. |  | String |
-| **from** (producer) | The From address of the mails the producer sends. The From header of the message is ignored unless useHeaderFrom=true. | camel@localhost | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **replyTo** (producer) | The Reply-To addresses of the mails the producer sends, separated by comma or semicolon. The Reply-To header of the message is ignored unless useHeaderReplyTo=true. |  | String |
-| **subject** (producer) | The Subject of the message being sent. The Subject message header is ignored unless useHeaderSubject=true, in which case it overrides this option. |  | String |
-| **to** (producer) | The To recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header. |  | String |
-| **useHeaderFrom** (producer) | Whether the From and Sender headers of the message set the From and Sender of the mail, overriding the from option. When false (default), both headers are ignored. | false | boolean |
-| **useHeaderRecipients** (producer) | Whether the To, Cc and Bcc headers of the message set the recipients of the mail. When true and the message has any of these headers, the mail goes only to the addresses in the headers, and the to, cc and bcc options are ignored. When false (default), these headers are ignored and not copied into the mail. | false | boolean |
-| **useHeaderReplyTo** (producer) | Whether the Reply-To header of the message sets the Reply-To of the mail, overriding the replyTo option. When false (default), the header is ignored. | false | boolean |
-| **useHeaderSubject** (producer) | Whether the Subject header of the message sets the subject of the mail, overriding the subject option. When false (default), the header is ignored. | false | boolean |
-| **javaMailSender** (producer (advanced)) | A custom JavaMailSender that the producer sends the mails with. Camel sets the host, port, username, password, authenticator, protocol and Jakarta Mail session on it where it has none. The default DefaultJavaMailSender connects a Transport for each mail it sends. The consumer does not use it. |  | JavaMailSender |
-| **additionalJavaMailProperties** (advanced) | Jakarta Mail session properties to add to the ones Camel sets from the other options, replacing them on the same key, for example mail.smtp.starttls.enable=true. In the endpoint URI, each option whose name starts with mail. is such a property. Ignored when javaMailProperties or session is set. This is a multi-value option with prefix: mail. |  | Properties |
-| **alternativeBodyHeader** (advanced) | The name of the message header that holds the plain text alternative of the body. When the message has this header, the producer sends a multipart/alternative mail with that text and the body (in contentType, typically text/html) as its two parts, and removes the header. | CamelMailAlternativeBody | String |
-| **attachmentsContentTransferEncodingResolver** (advanced) | A resolver that sets the Content-Transfer-Encoding (for example base64) of each attachment the producer adds. When it returns null, Jakarta Mail chooses the encoding. |  | AttachmentsContentTransferEncodingResolver |
-| **authenticator** (advanced) | A MailAuthenticator (a jakarta.mail.Authenticator) that supplies the user name and password each time Camel connects, instead of the username and password options. Use it for credentials that change, such as OAuth2 access tokens that expire. |  | MailAuthenticator |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **configuration** (advanced) | A MailConfiguration whose options are the defaults of every endpoint of the component (each endpoint uses a copy of it). |  | MailConfiguration |
-| **connectionTimeout** (advanced) | The timeout in milliseconds for connecting to the mail server and for reading from the connection: Camel sets it as the connectiontimeout and timeout properties of the protocol in the Jakarta Mail session (for example mail.imaps.connectiontimeout and mail.imaps.timeout). 0 or a negative value means no timeout. Not applied when javaMailProperties or session is set. | 30000 | int |
-| **contentType** (advanced) | The Content-Type of the mail body the producer sends, for example text/html for an HTML mail. The contentType or Content-Type header of the message overrides it. When a text type has no charset, the charset of the exchange, else the default charset of Jakarta Mail, is added. | text/plain | String |
-| **contentTypeResolver** (advanced) | A resolver that sets the Content-Type of each attachment the producer adds, from its file name. When it returns null, the content type of the DataHandler of the attachment is used. |  | ContentTypeResolver |
-| **debugMode** (advanced) | Whether to turn on the debug output of Jakarta Mail (Session.setDebug), which prints the protocol commands and responses to System.out. Not applied when a session is set. For TLS/SSL debug output, enable it at the JVM level with -Djavax.net.debug=ssl (or all) on the command line instead. | false | boolean |
-| **ignoreUnsupportedCharset** (advanced) | Whether the producer removes a charset that the JVM does not support from the Content-Type (logging a WARN) instead of failing to send the mail. A text body then gets the default charset of Jakarta Mail. | false | boolean |
-| **ignoreUriScheme** (advanced) | Whether to ignore the scheme of the endpoint URI when configuring the mail protocol. By default the scheme (imap, imaps, pop3, pop3s, smtp or smtps) sets the protocol used to talk to the mail server. Enable this to keep a protocol that was already configured on the mail configuration, for example one shared via the component. | false | boolean |
-| **javaMailProperties** (advanced) | The Jakarta Mail session properties to use instead of the ones Camel creates: Camel then adds neither the JVM system properties nor the properties it sets from the other options (host, port, auth, connectionTimeout, sslContextParameters), and ignores additionalJavaMailProperties. Not applied when session is set. |  | Properties |
-| **maxMultipartDepth** (advanced) | The maximum nesting depth of multipart MIME parts the consumer descends into when extracting attachments. A message nested deeper than this has its deeper parts skipped, so a crafted deeply nested multipart cannot exhaust the stack. Increase it only if a legitimate source produces unusually deep nesting. | 20 | int |
-| **session** (advanced) | A jakarta.mail.Session to use instead of the one Camel creates, for example a session managed by an application server. Camel then does not apply javaMailProperties, additionalJavaMailProperties, connectionTimeout, sslContextParameters and debugMode, and the producer takes the host and port from the mail.smtp.host (or mail.smtps.host) and mail.smtp.port (or mail.smtps.port) properties of the session when they are set. The username and password options are still used to connect. |  | Session |
-| **useInlineAttachments** (advanced) | Whether the producer adds the attachments of the message with the Content-Disposition inline instead of attachment. With an alternative body (see alternativeBodyHeader), the inline attachments go with the body into a multipart/related part, so an HTML body can refer to them by Content-ID: an attachment whose name starts with cid: gets the rest of the name as Content-ID. | false | boolean |
-| **headerFilterStrategy** (filter) | A HeaderFilterStrategy for every endpoint of the component, instead of the default MailHeaderFilterStrategy. It decides which headers of the Camel message the producer copies into the mail, and which headers of the mail the consumer maps to Camel headers. |  | HeaderFilterStrategy |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **password** (security) | The password to log in to the mail server. Ignored when an authenticator is set. |  | String |
-| **sslContextParameters** (security) | The SSL/TLS configuration (key store, trust store, protocols) of the connection to the mail server. Used for imaps, pop3s and smtps, and for imap, pop3 and smtp when STARTTLS is turned on in additionalJavaMailProperties, for example with mail.smtp.starttls.enable=true or mail.smtp.starttls.required=true (mail.imap. or mail.pop3. for the others). Not applied when javaMailProperties or session is set. Without it, the default SSL socket factory of the JVM is used. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
-| **useJavaMailSessionPropertiesFromHeaders** (security) | Whether to allow dynamic JavaMail session properties (message headers whose key starts with mail.smtp. or mail.smtps.) to override the endpoint configuration on a per-message basis. This is disabled by default. Only enable it when these headers originate exclusively from trusted route logic, never from data crossing a trust boundary (for example HTTP query parameters, or JMS/Kafka messages from untrusted producers). When enabled, an attacker able to set these headers could weaken transport security (such as mail.smtp.ssl.trust or mail.smtp.starttls.enable) or redirect the SMTP connection. | false | boolean |
-| **username** (security) | The user name to log in to the mail server. It is not used for the login when an authenticator is set. For the producer, when no to, cc or bcc recipient is configured, it also defaults the to option to this user name, adding an at sign and the host when the user name has no at sign. The default is applied lazily when the endpoint is created. |  | String |
-
-## Endpoint Options
-
-The Mail endpoint is configured using URI syntax:
-
-imap:host:port
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **host** (common) | **Required** The mail server host name. |  | String |
-| **port** (common) | The port of the mail server. When not set, the default port of the protocol is used: 25 for smtp, 465 for smtps, 110 for pop3, 995 for pop3s, 143 for imap and 993 for imaps. |  | int |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **closeFolder** (consumer) | Whether the consumer closes the folder after each poll. Closing expunges the mails flagged DELETED (by delete or moveTo). With closeFolder=false and disconnect=false the folder stays open between polls, and deleted mails are removed only when the folder is closed, at the latest when the consumer stops. Keep it true for POP3: a POP3 folder that stays open does not see new mails. | true | boolean |
-| **copyTo** (consumer) | The IMAP folder to copy a mail to once its exchange completed successfully. The folder is created if it does not exist. The CamelMailCopyTo header overrides this option for a mail. Ignored for POP3. |  | String |
-| **decodeFilename** (consumer) | Whether the consumer decodes MIME encoded file names of attachments with MimeUtility.decodeText. This is like setting the system property mail.mime.decodefilename=true. | false | boolean |
-| **delete** (consumer) | Whether the consumer deletes a mail once its exchange completed successfully: it sets the DELETED flag on the mail instead of the SEEN flag, and the mail is removed from the server when the folder is closed (see closeFolder). The CamelMailDelete header overrides this option for a mail. POP3 keeps no SEEN flag on the server, so with POP3 deleting is how a consumed mail is not consumed again. | false | boolean |
-| **disconnect** (consumer) | Whether the consumer closes the folder and disconnects from the mail server (Store.close) after each poll, so that every poll connects again. By default the connection stays open between polls. | false | boolean |
-| **handleFailedMessage** (consumer) | Whether the consumer passes the exception of a mail that it cannot retrieve or map to an exchange to its exception handler (which logs it at WARN, or with bridgeErrorHandler=true routes it to the error handler of the route), and goes on with the next mail. When neither this option nor skipFailedMessage is set, the poll fails and none of its mails is routed. When an idempotentRepository is configured, a mail that fails is retried on the next poll. | false | boolean |
-| **maxMessagesPerPoll** (consumer) | The maximum number of mails the consumer consumes per poll, used when fetchSize is -1. 0 or a negative value (default) means no limit. |  | int |
-| **mimeDecodeHeaders** (consumer) | Whether the consumer unfolds the mail header values and decodes their MIME encoded words (MimeUtility.decodeText, for example =?UTF-8?B?…​?=) before it maps them to Camel headers. | false | boolean |
-| **moveTo** (consumer) | The IMAP folder to move a mail to once its exchange completed successfully: the mail is copied to that folder and flagged DELETED in the polled folder, from which it is removed when the folder is closed (see closeFolder). The folder is created if it does not exist. The CamelMailMoveTo header overrides this option for a mail. Ignored for POP3. |  | String |
-| **peek** (consumer) | Whether the consumer sets peek on each IMAP mail (IMAPMessage.setPeek) before reading it, so reading the mail does not set the SEEN flag on the server. The consumer then sets SEEN (or DELETED) only once the exchange completed successfully, so a mail whose exchange failed stays unseen and a later poll consumes it again. With peek=false the server sets SEEN when the content is read, which with mapMailMessage=true happens for every mail of a poll when it is retrieved: a mail that fails or is not routed (the consumer stops, or an earlier mail of the poll failed) is then not polled again with unseen=true. IMAP only. | true | boolean |
-| **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **skipFailedMessage** (consumer) | Whether the consumer skips a mail that it cannot retrieve or map to an exchange (for example a malformed mail), logging it at DEBUG, and goes on with the next mail. When neither this option nor handleFailedMessage is set, the poll fails and none of its mails is routed. Takes precedence over handleFailedMessage. When an idempotentRepository is configured, a mail that fails is retried on the next poll. | false | boolean |
-| **unseen** (consumer) | Whether the consumer polls only the mails that do not have the SEEN flag. Ignored when a searchTerm is set. POP3 keeps no flags on the server, so every mail counts as unseen each time the folder is opened: use delete=true, or an idempotentRepository with idempotentRepositoryRemoveOnCommit=false, to not consume a mail again. | true | boolean |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **failOnDuplicateFileAttachment** (consumer (advanced)) | Whether to fail processing the mail if the mail message contains attachments with duplicate file names. If set to false, then the duplicate attachment is skipped and a WARN is logged. If set to true, then an exception is thrown failing to process the mail message. | false | boolean |
-| **fetchSize** (consumer (advanced)) | The maximum number of mails the consumer consumes per poll, which avoids loading the mail server when a folder holds many mails. -1 (default) sets no limit here, so maxMessagesPerPoll applies. 0 skips every poll, so no mail is consumed. A value of 0 or more takes precedence over maxMessagesPerPoll. | \-1 | int |
-| **folderName** (consumer (advanced)) | The name of the folder the consumer polls. With POP3, only INBOX exists. | INBOX | String |
-| **generateMissingAttachmentNames** (consumer (advanced)) | How the consumer names an attachment (a part with the Content-Disposition attachment or inline) that has no file name: never (default) leaves it without a name, so it is not extracted as an attachment; uuid names it with a random UUID. |  | String |
-| **handleDuplicateAttachmentNames** (consumer (advanced)) | How the consumer handles attachments of a mail that have the same file name: never (default) keeps the first one and skips the others, or fails with failOnDuplicateFileAttachment=true; uuidPrefix renames them to uuid\_filename.ext; uuidSuffix renames them to filename\_uuid.ext. |  | String |
-| **mailUidGenerator** (consumer (advanced)) | A MailUidGenerator that computes the key of a mail: the key in the idempotentRepository, and with POP3 the key that finds the mail again to mark it once its exchange completed. The default uses the Message-ID header, else a hash of all the mail headers, else the message number. |  | MailUidGenerator |
-| **mapMailMessage** (consumer (advanced)) | Whether the consumer maps the mail to the Camel message: the content of the mail becomes the body (a String for a text mail, a Multipart for a multipart mail) and the attachments become Camel attachments, all read from the server when the mail is polled. When false, the body is the jakarta.mail.Message itself, no attachments are extracted, and the content is read only when the route reads it. In both cases the mail headers become Camel headers. | true | boolean |
-| **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. In other words the error occurred while the polling was gathering information, for instance access to a file network failed so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it. |  | PollingConsumerPollStrategy |
-| **postProcessAction** (consumer (advanced)) | A MailBoxPostProcessAction that the consumer calls with the folder after a poll routed its mails, for example to clean up old mails. It is not called when the folder is empty or the poll failed. |  | MailBoxPostProcessAction |
-| **bcc** (producer) | The Bcc recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header. |  | String |
-| **cc** (producer) | The Cc recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header. |  | String |
-| **from** (producer) | The From address of the mails the producer sends. The From header of the message is ignored unless useHeaderFrom=true. | camel@localhost | String |
-| **replyTo** (producer) | The Reply-To addresses of the mails the producer sends, separated by comma or semicolon. The Reply-To header of the message is ignored unless useHeaderReplyTo=true. |  | String |
-| **subject** (producer) | The Subject of the message being sent. The Subject message header is ignored unless useHeaderSubject=true, in which case it overrides this option. |  | String |
-| **to** (producer) | The To recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header. |  | String |
-| **useHeaderFrom** (producer) | Whether the From and Sender headers of the message set the From and Sender of the mail, overriding the from option. When false (default), both headers are ignored. | false | boolean |
-| **useHeaderRecipients** (producer) | Whether the To, Cc and Bcc headers of the message set the recipients of the mail. When true and the message has any of these headers, the mail goes only to the addresses in the headers, and the to, cc and bcc options are ignored. When false (default), these headers are ignored and not copied into the mail. | false | boolean |
-| **useHeaderReplyTo** (producer) | Whether the Reply-To header of the message sets the Reply-To of the mail, overriding the replyTo option. When false (default), the header is ignored. | false | boolean |
-| **useHeaderSubject** (producer) | Whether the Subject header of the message sets the subject of the mail, overriding the subject option. When false (default), the header is ignored. | false | boolean |
-| **javaMailSender** (producer (advanced)) | A custom JavaMailSender that the producer sends the mails with. Camel sets the host, port, username, password, authenticator, protocol and Jakarta Mail session on it where it has none. The default DefaultJavaMailSender connects a Transport for each mail it sends. The consumer does not use it. |  | JavaMailSender |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **additionalJavaMailProperties** (advanced) | Jakarta Mail session properties to add to the ones Camel sets from the other options, replacing them on the same key, for example mail.smtp.starttls.enable=true. In the endpoint URI, each option whose name starts with mail. is such a property. Ignored when javaMailProperties or session is set. This is a multi-value option with prefix: mail. |  | Properties |
-| **alternativeBodyHeader** (advanced) | The name of the message header that holds the plain text alternative of the body. When the message has this header, the producer sends a multipart/alternative mail with that text and the body (in contentType, typically text/html) as its two parts, and removes the header. | CamelMailAlternativeBody | String |
-| **attachmentsContentTransferEncodingResolver** (advanced) | A resolver that sets the Content-Transfer-Encoding (for example base64) of each attachment the producer adds. When it returns null, Jakarta Mail chooses the encoding. |  | AttachmentsContentTransferEncodingResolver |
-| **authenticator** (advanced) | A MailAuthenticator (a jakarta.mail.Authenticator) that supplies the user name and password each time Camel connects, instead of the username and password options. Use it for credentials that change, such as OAuth2 access tokens that expire. |  | MailAuthenticator |
-| **binding** (advanced) | A custom MailBinding that converts between the Camel message and the mail. The options that configure the default binding (such as decodeFilename, mapMailMessage, maxMultipartDepth, headerFilterStrategy and contentTypeResolver) are not applied to a custom binding. |  | MailBinding |
-| **connectionTimeout** (advanced) | The timeout in milliseconds for connecting to the mail server and for reading from the connection: Camel sets it as the connectiontimeout and timeout properties of the protocol in the Jakarta Mail session (for example mail.imaps.connectiontimeout and mail.imaps.timeout). 0 or a negative value means no timeout. Not applied when javaMailProperties or session is set. | 30000 | int |
-| **contentType** (advanced) | The Content-Type of the mail body the producer sends, for example text/html for an HTML mail. The contentType or Content-Type header of the message overrides it. When a text type has no charset, the charset of the exchange, else the default charset of Jakarta Mail, is added. | text/plain | String |
-| **contentTypeResolver** (advanced) | A resolver that sets the Content-Type of each attachment the producer adds, from its file name. When it returns null, the content type of the DataHandler of the attachment is used. |  | ContentTypeResolver |
-| **debugMode** (advanced) | Whether to turn on the debug output of Jakarta Mail (Session.setDebug), which prints the protocol commands and responses to System.out. Not applied when a session is set. For TLS/SSL debug output, enable it at the JVM level with -Djavax.net.debug=ssl (or all) on the command line instead. | false | boolean |
-| **headerFilterStrategy** (advanced) | A HeaderFilterStrategy that decides which headers of the Camel message the producer copies into the mail as MIME headers, and which headers of the mail the consumer maps to Camel headers. The default drops the headers starting with Camel, and for the consumer also the headers starting with mail.smtp. or mail.smtps.; the producer copies every other header, apart from the ones the useHeader options control. |  | HeaderFilterStrategy |
-| **ignoreUnsupportedCharset** (advanced) | Whether the producer removes a charset that the JVM does not support from the Content-Type (logging a WARN) instead of failing to send the mail. A text body then gets the default charset of Jakarta Mail. | false | boolean |
-| **ignoreUriScheme** (advanced) | Whether to ignore the scheme of the endpoint URI when configuring the mail protocol. By default the scheme (imap, imaps, pop3, pop3s, smtp or smtps) sets the protocol used to talk to the mail server. Enable this to keep a protocol that was already configured on the mail configuration, for example one shared via the component. | false | boolean |
-| **javaMailProperties** (advanced) | The Jakarta Mail session properties to use instead of the ones Camel creates: Camel then adds neither the JVM system properties nor the properties it sets from the other options (host, port, auth, connectionTimeout, sslContextParameters), and ignores additionalJavaMailProperties. Not applied when session is set. |  | Properties |
-| **maxMultipartDepth** (advanced) | The maximum nesting depth of multipart MIME parts the consumer descends into when extracting attachments. A message nested deeper than this has its deeper parts skipped, so a crafted deeply nested multipart cannot exhaust the stack. Increase it only if a legitimate source produces unusually deep nesting. | 20 | int |
-| **session** (advanced) | A jakarta.mail.Session to use instead of the one Camel creates, for example a session managed by an application server. Camel then does not apply javaMailProperties, additionalJavaMailProperties, connectionTimeout, sslContextParameters and debugMode, and the producer takes the host and port from the mail.smtp.host (or mail.smtps.host) and mail.smtp.port (or mail.smtps.port) properties of the session when they are set. The username and password options are still used to connect. |  | Session |
-| **useInlineAttachments** (advanced) | Whether the producer adds the attachments of the message with the Content-Disposition inline instead of attachment. With an alternative body (see alternativeBodyHeader), the inline attachments go with the body into a multipart/related part, so an HTML body can refer to them by Content-ID: an attachment whose name starts with cid: gets the rest of the name as Content-ID. | false | boolean |
-| **idempotentRepository** (filter) | An IdempotentRepository that lets several consumers (in one or more applications) consume the same mailbox: a consumer routes a mail only when it can add the key of the mail (see mailUidGenerator) to the repository. The key is removed again when the exchange fails, so the mail can be consumed again. By default no repository is used. |  | IdempotentRepository |
-| **idempotentRepositoryRemoveOnCommit** (filter) | Whether the consumer removes the key of a mail from the idempotentRepository once its exchange completed successfully (default), or keeps it (confirm). Removing it suits mails that are marked SEEN, moved or deleted, as no later poll finds them. Keep the key (false) when a consumed mail can match a later poll, for example with POP3 without delete=true, a custom searchTerm or unseen=false, so it is not consumed again. | true | boolean |
-| **searchTerm** (filter) | A jakarta.mail.search.SearchTerm that selects the mails to consume, for example by subject, body, from or sent date. It replaces the unseen option, so include the unseen condition if needed. In the endpoint URI it can also be built with the searchTerm. options (searchTerm.subject, searchTerm.from, searchTerm.fromSentDate=now-24h and so on), which match only unseen mails unless searchTerm.unseen=false. IMAP runs the search on the server where it can; with POP3, Jakarta Mail runs it in the client. This is a multi-value option with prefix: searchTerm. |  | SearchTerm |
-| **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
-| **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
-| **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
-| **delay** (scheduler) | Milliseconds before the next poll. | 60000 | long |
-| **greedy** (scheduler) | If greedy is enabled, then the ScheduledPollConsumer will run immediately again, if the previous run polled 1 or more messages. | false | boolean |
-| **healthCheckMaxPollDuration** (scheduler) | How long a poll may run before the health check of the consumer reports DOWN. The health check is otherwise based on the polls that are done, so it stays UP while a poll hangs, for example on a read without timeout from a connection that went silent. A poll includes routing the messages it polled, so set this above the longest poll you expect. The poll is not interrupted. The value is in millis (not affected by timeUnit). The default 0 turns this off. | 0 | long |
-| **initialDelay** (scheduler) | Milliseconds before the first poll starts. | 1000 | long |
-| **repeatCount** (scheduler) | Specifies a maximum limit of number of fires. So if you set it to 1, the scheduler will only fire once. If you set it to 5, it will only fire five times. A value of zero or negative means fire forever. | 0 | long |
-| **runLoggingLevel** (scheduler) | 
-
-The consumer logs a start/complete log line when it polls. This option allows you to configure the logging level for that.
-
-Enum values:
-
--   TRACE
-    
--   DEBUG
-    
--   INFO
-    
--   WARN
-    
--   ERROR
-    
--   OFF
-    
-
-
-
-
-
- | TRACE | LoggingLevel |
-| **scheduledExecutorService** (scheduler) | Allows for configuring a custom/shared thread pool to use for the consumer. By default each consumer has its own single threaded thread pool. This option allows you to share a thread pool among multiple consumers. |  | ScheduledExecutorService |
-| **scheduler** (scheduler) | The scheduler that fires the polls of the consumer: none (the default) uses the built-in scheduler of the consumer, spring or quartz uses the scheduler of camel-spring or camel-quartz, and a reference such as #myScheduler uses a custom org.apache.camel.spi.ScheduledPollConsumerScheduler from the registry. With a scheduler other than none, the options initialDelay, useFixedDelay, timeUnit and scheduledExecutorService may not be in use. | none | Object |
-| **schedulerProperties** (scheduler) | To configure additional properties when using a custom scheduler or any of the Quartz, Spring based scheduler. This is a multi-value option with prefix: scheduler. |  | Map |
-| **startScheduler** (scheduler) | Whether the scheduler should be auto started. | true | boolean |
-| **timeUnit** (scheduler) | 
-
-Time unit for initialDelay and delay options.
-
-Enum values:
-
--   NANOSECONDS
-    
--   MICROSECONDS
-    
--   MILLISECONDS
-    
--   SECONDS
-    
--   MINUTES
-    
--   HOURS
-    
--   DAYS
-    
-
-
-
-
-
- | MILLISECONDS | TimeUnit |
-| **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **password** (security) | The password to log in to the mail server. Ignored when an authenticator is set. |  | String |
-| **sslContextParameters** (security) | The SSL/TLS configuration (key store, trust store, protocols) of the connection to the mail server. Used for imaps, pop3s and smtps, and for imap, pop3 and smtp when STARTTLS is turned on in additionalJavaMailProperties, for example with mail.smtp.starttls.enable=true or mail.smtp.starttls.required=true (mail.imap. or mail.pop3. for the others). Not applied when javaMailProperties or session is set. Without it, the default SSL socket factory of the JVM is used. |  | SSLContextParameters |
-| **useJavaMailSessionPropertiesFromHeaders** (security) | Whether to allow dynamic JavaMail session properties (message headers whose key starts with mail.smtp. or mail.smtps.) to override the endpoint configuration on a per-message basis. This is disabled by default. Only enable it when these headers originate exclusively from trusted route logic, never from data crossing a trust boundary (for example HTTP query parameters, or JMS/Kafka messages from untrusted producers). When enabled, an attacker able to set these headers could weaken transport security (such as mail.smtp.ssl.trust or mail.smtp.starttls.enable) or redirect the SMTP connection. | false | boolean |
-| **username** (security) | The user name to log in to the mail server. It is not used for the login when an authenticator is set. For the producer, when no to, cc or bcc recipient is configured, it also defaults the to option to this user name, adding an at sign and the host when the user name has no at sign. The default is applied lazily when the endpoint is created. |  | String |
-| **sortTerm** (sort) | The order in which the consumer routes the mails of a poll: a comma-separated list of arrival, cc, date, from, size, subject and to, where reverse before a term sorts by it in descending order (for example reverse,date), or a SortTerm\[\] bean. An IMAP server with the SORT capability sorts the mails; otherwise (POP3, or no SORT) Camel sorts them itself. Sorting comes before the fetchSize or maxMessagesPerPoll limit, so it also selects the mails a limited poll consumes. |  | SortTerm\[\] |
-
-## Message Headers
-
-The Mail component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **Subject** (common) Constant: [`MAIL_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_SUBJECT) | The Subject of the mail. The consumer sets it from the mail. The producer uses it only with useHeaderSubject=true. |  | String |
-| **From** (common) Constant: [`MAIL_FROM`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_FROM) | The From address of the mail. The consumer sets it from the mail. The producer uses it, and the Sender header, only with useHeaderFrom=true. |  | String |
-| **Sender** (producer) Constant: [`MAIL_SENDER`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_SENDER) | The Sender address of the mail to send, which the producer sets on the mail only with useHeaderFrom=true. |  | String |
-| **To** (common) Constant: [`MAIL_TO`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_TO) | The To recipients of the mail, separated by comma or semicolon. The consumer sets it from the mail. The producer uses it, with the Cc and Bcc headers, only with useHeaderRecipients=true. |  | String |
-| **Cc** (common) Constant: [`MAIL_CC`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_CC) | The Cc recipients of the mail, separated by comma or semicolon. The consumer sets it from the mail. The producer uses it only with useHeaderRecipients=true. |  | String |
-| **Bcc** (common) Constant: [`MAIL_BCC`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_BCC) | The Bcc recipients of the mail to send, separated by comma or semicolon. The producer uses it only with useHeaderRecipients=true. |  | String |
-| **Reply-To** (common) Constant: [`MAIL_REPLY_TO`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_REPLY_TO) | The Reply-To addresses of the mail, separated by comma or semicolon. The consumer sets it from the mail. The producer uses it only with useHeaderReplyTo=true. |  | String |
-| **contentType** (common) Constant: [`MAIL_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_CONTENT_TYPE) | The Content-Type of the mail body the producer sends, overriding the contentType option. Without this header, the producer uses the Content-Type header when it is set. |  | String |
-| **CamelMessageTimestamp** (consumer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MESSAGE_TIMESTAMP) | The sent date of the mail, in milliseconds since the epoch. Only set when the mail has a sent date. |  | long |
-| **mail.smtp.** (producer) Constant: [`MAIL_SMTP_PROPERTIES_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_SMTP_PROPERTIES_PREFIX) | The prefix of the headers that carry Jakarta Mail session properties for this mail, such as mail.smtp.from. The producer uses them, with this prefix, for a new mail sender only with useJavaMailSessionPropertiesFromHeaders=true, and not with a custom JavaMailSender. |  | Object |
-| **mail.smtps.** (producer) Constant: [`MAIL_SMTPS_PROPERTIES_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_SMTPS_PROPERTIES_PREFIX) | The prefix of the headers that carry Jakarta Mail session properties for this mail, such as mail.smtps.from. Used as mail.smtp. is, when the message has no header with the mail.smtp. prefix. |  | Object |
-| **CamelMailCopyTo** (consumer) Constant: [`MAIL_COPY_TO`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_COPY_TO) | The IMAP folder to copy this mail to once its exchange completed successfully, overriding the copyTo option. |  | String |
-| **CamelMailMoveTo** (consumer) Constant: [`MAIL_MOVE_TO`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_MOVE_TO) | The IMAP folder to move this mail to once its exchange completed successfully, overriding the moveTo option. |  | String |
-| **CamelMailDelete** (consumer) Constant: [`MAIL_DELETE`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_DELETE) | Whether to delete this mail once its exchange completed successfully, overriding the delete option. |  | boolean |
-| **CamelMailAlternativeBody** (producer) Constant: [`MAIL_ALTERNATIVE_BODY`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_ALTERNATIVE_BODY) | The alternative body of the mail, as plain text. When set, the mail is sent as multipart/alternative with this text and the body (typically HTML) as its two parts, so mail clients that cannot show HTML show the text. The alternativeBodyHeader option can change the name of this header. |  | String |
-| **CamelMailMessageId** (common) Constant: [`MAIL_MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_MESSAGE_ID) | The Message-ID of the mail the producer sent. |  | String |
-| **CamelSplitAttachmentId** (consumer) Constant: [`MAIL_SPLIT_ATTACHMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_SPLIT_ATTACHMENT_ID) | The name of the attachment, on each message produced by SplitAttachmentsExpression. |  | String |
-
-## Message Body
-
-The message body at each side of the Mail component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `text`, `stream` or `pojo` | The content of the mail an imap or pop3 consumer reads: a String for text/plain, text/html and text/xml, a stream for another content type, and a jakarta.mail Multipart for a multipart mail, which converts to the text of its first text part, with the files in the attachments. The jakarta.mail.Message itself with mapMailMessage=false.
--   With `mapMailMessage=false`: `pojo` (`jakarta.mail.Message`)
-    
-
-Not known when `binding` is set.
-
- |
-| **Producer input** | `null`, `text`, `bytes`, `stream` or `file` | The text of the mail smtp sends, in the contentType: bytes, a stream or a file are read as text, so send binary content as an attachment, and no body sends an empty text. A jakarta.mail MimeMessage is sent as it is, and a Map or a POJO as its toString(): marshal it first.
-
-Not known when `binding` is set.
-
- |
-| **Producer output** | `unchanged` | Unchanged, with the Message-ID of the mail in the CamelMailMessageId header. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 Typically, you specify a URI with login credentials as follows:
@@ -1140,3 +825,281 @@ _Java-only: `.method()` expression for dynamic UUID generation is Java DSL speci
 
 > **Warning**
 > This feature is **disabled by default** and must be explicitly enabled with `useJavaMailSessionPropertiesFromHeaders=true`. The `mail.smtp.*` / `mail.smtps.*` keys are a Camel-internal namespace that is not filtered by any `HeaderFilterStrategy`, so if these headers can originate from data crossing a trust boundary (for example HTTP query parameters, or JMS/Kafka messages from untrusted producers) an attacker could weaken transport security (such as `mail.smtp.ssl.trust` or `mail.smtp.starttls.enable`) or redirect the SMTP connection. Only enable the option when these headers are set exclusively by trusted route logic, and strip the namespace with `removeHeaders("mail.smtp.*", "mail.smtps.*")` before the producer when bridging an untrusted source. See the [Camel Security Model](../../manual/security-model.md) for the general pattern.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Mail endpoint is configured using URI syntax:
+
+imap:host:port
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **host** (common) | **Required** The mail server host name. |  | String |
+| **port** (common) | The port of the mail server. When not set, the default port of the protocol is used: 25 for smtp, 465 for smtps, 110 for pop3, 995 for pop3s, 143 for imap and 993 for imaps. |  | int |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **closeFolder** (consumer) | Whether the consumer closes the folder after each poll. Closing expunges the mails flagged DELETED (by delete or moveTo). With closeFolder=false and disconnect=false the folder stays open between polls, and deleted mails are removed only when the folder is closed, at the latest when the consumer stops. Keep it true for POP3: a POP3 folder that stays open does not see new mails. | true | boolean |
+| **copyTo** (consumer) | The IMAP folder to copy a mail to once its exchange completed successfully. The folder is created if it does not exist. The CamelMailCopyTo header overrides this option for a mail. Ignored for POP3. |  | String |
+| **decodeFilename** (consumer) | Whether the consumer decodes MIME encoded file names of attachments with MimeUtility.decodeText. This is like setting the system property mail.mime.decodefilename=true. | false | boolean |
+| **delete** (consumer) | Whether the consumer deletes a mail once its exchange completed successfully: it sets the DELETED flag on the mail instead of the SEEN flag, and the mail is removed from the server when the folder is closed (see closeFolder). The CamelMailDelete header overrides this option for a mail. POP3 keeps no SEEN flag on the server, so with POP3 deleting is how a consumed mail is not consumed again. | false | boolean |
+| **disconnect** (consumer) | Whether the consumer closes the folder and disconnects from the mail server (Store.close) after each poll, so that every poll connects again. By default the connection stays open between polls. | false | boolean |
+| **handleFailedMessage** (consumer) | Whether the consumer passes the exception of a mail that it cannot retrieve or map to an exchange to its exception handler (which logs it at WARN, or with bridgeErrorHandler=true routes it to the error handler of the route), and goes on with the next mail. When neither this option nor skipFailedMessage is set, the poll fails and none of its mails is routed. When an idempotentRepository is configured, a mail that fails is retried on the next poll. | false | boolean |
+| **maxMessagesPerPoll** (consumer) | The maximum number of mails the consumer consumes per poll, used when fetchSize is -1. 0 or a negative value (default) means no limit. |  | int |
+| **mimeDecodeHeaders** (consumer) | Whether the consumer unfolds the mail header values and decodes their MIME encoded words (MimeUtility.decodeText, for example =?UTF-8?B?…​?=) before it maps them to Camel headers. | false | boolean |
+| **moveTo** (consumer) | The IMAP folder to move a mail to once its exchange completed successfully: the mail is copied to that folder and flagged DELETED in the polled folder, from which it is removed when the folder is closed (see closeFolder). The folder is created if it does not exist. The CamelMailMoveTo header overrides this option for a mail. Ignored for POP3. |  | String |
+| **peek** (consumer) | Whether the consumer sets peek on each IMAP mail (IMAPMessage.setPeek) before reading it, so reading the mail does not set the SEEN flag on the server. The consumer then sets SEEN (or DELETED) only once the exchange completed successfully, so a mail whose exchange failed stays unseen and a later poll consumes it again. With peek=false the server sets SEEN when the content is read, which with mapMailMessage=true happens for every mail of a poll when it is retrieved: a mail that fails or is not routed (the consumer stops, or an earlier mail of the poll failed) is then not polled again with unseen=true. IMAP only. | true | boolean |
+| **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
+| **skipFailedMessage** (consumer) | Whether the consumer skips a mail that it cannot retrieve or map to an exchange (for example a malformed mail), logging it at DEBUG, and goes on with the next mail. When neither this option nor handleFailedMessage is set, the poll fails and none of its mails is routed. Takes precedence over handleFailedMessage. When an idempotentRepository is configured, a mail that fails is retried on the next poll. | false | boolean |
+| **unseen** (consumer) | Whether the consumer polls only the mails that do not have the SEEN flag. Ignored when a searchTerm is set. POP3 keeps no flags on the server, so every mail counts as unseen each time the folder is opened: use delete=true, or an idempotentRepository with idempotentRepositoryRemoveOnCommit=false, to not consume a mail again. | true | boolean |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **failOnDuplicateFileAttachment** (consumer (advanced)) | Whether to fail processing the mail if the mail message contains attachments with duplicate file names. If set to false, then the duplicate attachment is skipped and a WARN is logged. If set to true, then an exception is thrown failing to process the mail message. | false | boolean |
+| **fetchSize** (consumer (advanced)) | The maximum number of mails the consumer consumes per poll, which avoids loading the mail server when a folder holds many mails. -1 (default) sets no limit here, so maxMessagesPerPoll applies. 0 skips every poll, so no mail is consumed. A value of 0 or more takes precedence over maxMessagesPerPoll. | \-1 | int |
+| **folderName** (consumer (advanced)) | The name of the folder the consumer polls. With POP3, only INBOX exists. | INBOX | String |
+| **generateMissingAttachmentNames** (consumer (advanced)) | How the consumer names an attachment (a part with the Content-Disposition attachment or inline) that has no file name: never (default) leaves it without a name, so it is not extracted as an attachment; uuid names it with a random UUID. |  | String |
+| **handleDuplicateAttachmentNames** (consumer (advanced)) | How the consumer handles attachments of a mail that have the same file name: never (default) keeps the first one and skips the others, or fails with failOnDuplicateFileAttachment=true; uuidPrefix renames them to uuid\_filename.ext; uuidSuffix renames them to filename\_uuid.ext. |  | String |
+| **mailUidGenerator** (consumer (advanced)) | A MailUidGenerator that computes the key of a mail: the key in the idempotentRepository, and with POP3 the key that finds the mail again to mark it once its exchange completed. The default uses the Message-ID header, else a hash of all the mail headers, else the message number. |  | MailUidGenerator |
+| **mapMailMessage** (consumer (advanced)) | Whether the consumer maps the mail to the Camel message: the content of the mail becomes the body (a String for a text mail, a Multipart for a multipart mail) and the attachments become Camel attachments, all read from the server when the mail is polled. When false, the body is the jakarta.mail.Message itself, no attachments are extracted, and the content is read only when the route reads it. In both cases the mail headers become Camel headers. | true | boolean |
+| **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. In other words the error occurred while the polling was gathering information, for instance access to a file network failed so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it. |  | PollingConsumerPollStrategy |
+| **postProcessAction** (consumer (advanced)) | A MailBoxPostProcessAction that the consumer calls with the folder after a poll routed its mails, for example to clean up old mails. It is not called when the folder is empty or the poll failed. |  | MailBoxPostProcessAction |
+| **bcc** (producer) | The Bcc recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header. |  | String |
+| **cc** (producer) | The Cc recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header. |  | String |
+| **from** (producer) | The From address of the mails the producer sends. The From header of the message is ignored unless useHeaderFrom=true. | camel@localhost | String |
+| **replyTo** (producer) | The Reply-To addresses of the mails the producer sends, separated by comma or semicolon. The Reply-To header of the message is ignored unless useHeaderReplyTo=true. |  | String |
+| **subject** (producer) | The Subject of the message being sent. The Subject message header is ignored unless useHeaderSubject=true, in which case it overrides this option. |  | String |
+| **to** (producer) | The To recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header. |  | String |
+| **useHeaderFrom** (producer) | Whether the From and Sender headers of the message set the From and Sender of the mail, overriding the from option. When false (default), both headers are ignored. | false | boolean |
+| **useHeaderRecipients** (producer) | Whether the To, Cc and Bcc headers of the message set the recipients of the mail. When true and the message has any of these headers, the mail goes only to the addresses in the headers, and the to, cc and bcc options are ignored. When false (default), these headers are ignored and not copied into the mail. | false | boolean |
+| **useHeaderReplyTo** (producer) | Whether the Reply-To header of the message sets the Reply-To of the mail, overriding the replyTo option. When false (default), the header is ignored. | false | boolean |
+| **useHeaderSubject** (producer) | Whether the Subject header of the message sets the subject of the mail, overriding the subject option. When false (default), the header is ignored. | false | boolean |
+| **javaMailSender** (producer (advanced)) | A custom JavaMailSender that the producer sends the mails with. Camel sets the host, port, username, password, authenticator, protocol and Jakarta Mail session on it where it has none. The default DefaultJavaMailSender connects a Transport for each mail it sends. The consumer does not use it. |  | JavaMailSender |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **additionalJavaMailProperties** (advanced) | Jakarta Mail session properties to add to the ones Camel sets from the other options, replacing them on the same key, for example mail.smtp.starttls.enable=true. In the endpoint URI, each option whose name starts with mail. is such a property. Ignored when javaMailProperties or session is set. This is a multi-value option with prefix: mail. |  | Properties |
+| **alternativeBodyHeader** (advanced) | The name of the message header that holds the plain text alternative of the body. When the message has this header, the producer sends a multipart/alternative mail with that text and the body (in contentType, typically text/html) as its two parts, and removes the header. | CamelMailAlternativeBody | String |
+| **attachmentsContentTransferEncodingResolver** (advanced) | A resolver that sets the Content-Transfer-Encoding (for example base64) of each attachment the producer adds. When it returns null, Jakarta Mail chooses the encoding. |  | AttachmentsContentTransferEncodingResolver |
+| **authenticator** (advanced) | A MailAuthenticator (a jakarta.mail.Authenticator) that supplies the user name and password each time Camel connects, instead of the username and password options. Use it for credentials that change, such as OAuth2 access tokens that expire. |  | MailAuthenticator |
+| **binding** (advanced) | A custom MailBinding that converts between the Camel message and the mail. The options that configure the default binding (such as decodeFilename, mapMailMessage, maxMultipartDepth, headerFilterStrategy and contentTypeResolver) are not applied to a custom binding. |  | MailBinding |
+| **connectionTimeout** (advanced) | The timeout in milliseconds for connecting to the mail server and for reading from the connection: Camel sets it as the connectiontimeout and timeout properties of the protocol in the Jakarta Mail session (for example mail.imaps.connectiontimeout and mail.imaps.timeout). 0 or a negative value means no timeout. Not applied when javaMailProperties or session is set. | 30000 | int |
+| **contentType** (advanced) | The Content-Type of the mail body the producer sends, for example text/html for an HTML mail. The contentType or Content-Type header of the message overrides it. When a text type has no charset, the charset of the exchange, else the default charset of Jakarta Mail, is added. | text/plain | String |
+| **contentTypeResolver** (advanced) | A resolver that sets the Content-Type of each attachment the producer adds, from its file name. When it returns null, the content type of the DataHandler of the attachment is used. |  | ContentTypeResolver |
+| **debugMode** (advanced) | Whether to turn on the debug output of Jakarta Mail (Session.setDebug), which prints the protocol commands and responses to System.out. Not applied when a session is set. For TLS/SSL debug output, enable it at the JVM level with -Djavax.net.debug=ssl (or all) on the command line instead. | false | boolean |
+| **headerFilterStrategy** (advanced) | A HeaderFilterStrategy that decides which headers of the Camel message the producer copies into the mail as MIME headers, and which headers of the mail the consumer maps to Camel headers. The default drops the headers starting with Camel, and for the consumer also the headers starting with mail.smtp. or mail.smtps.; the producer copies every other header, apart from the ones the useHeader options control. |  | HeaderFilterStrategy |
+| **ignoreUnsupportedCharset** (advanced) | Whether the producer removes a charset that the JVM does not support from the Content-Type (logging a WARN) instead of failing to send the mail. A text body then gets the default charset of Jakarta Mail. | false | boolean |
+| **ignoreUriScheme** (advanced) | Whether to ignore the scheme of the endpoint URI when configuring the mail protocol. By default the scheme (imap, imaps, pop3, pop3s, smtp or smtps) sets the protocol used to talk to the mail server. Enable this to keep a protocol that was already configured on the mail configuration, for example one shared via the component. | false | boolean |
+| **javaMailProperties** (advanced) | The Jakarta Mail session properties to use instead of the ones Camel creates: Camel then adds neither the JVM system properties nor the properties it sets from the other options (host, port, auth, connectionTimeout, sslContextParameters), and ignores additionalJavaMailProperties. Not applied when session is set. |  | Properties |
+| **maxMultipartDepth** (advanced) | The maximum nesting depth of multipart MIME parts the consumer descends into when extracting attachments. A message nested deeper than this has its deeper parts skipped, so a crafted deeply nested multipart cannot exhaust the stack. Increase it only if a legitimate source produces unusually deep nesting. | 20 | int |
+| **session** (advanced) | A jakarta.mail.Session to use instead of the one Camel creates, for example a session managed by an application server. Camel then does not apply javaMailProperties, additionalJavaMailProperties, connectionTimeout, sslContextParameters and debugMode, and the producer takes the host and port from the mail.smtp.host (or mail.smtps.host) and mail.smtp.port (or mail.smtps.port) properties of the session when they are set. The username and password options are still used to connect. |  | Session |
+| **useInlineAttachments** (advanced) | Whether the producer adds the attachments of the message with the Content-Disposition inline instead of attachment. With an alternative body (see alternativeBodyHeader), the inline attachments go with the body into a multipart/related part, so an HTML body can refer to them by Content-ID: an attachment whose name starts with cid: gets the rest of the name as Content-ID. | false | boolean |
+| **idempotentRepository** (filter) | An IdempotentRepository that lets several consumers (in one or more applications) consume the same mailbox: a consumer routes a mail only when it can add the key of the mail (see mailUidGenerator) to the repository. The key is removed again when the exchange fails, so the mail can be consumed again. By default no repository is used. |  | IdempotentRepository |
+| **idempotentRepositoryRemoveOnCommit** (filter) | Whether the consumer removes the key of a mail from the idempotentRepository once its exchange completed successfully (default), or keeps it (confirm). Removing it suits mails that are marked SEEN, moved or deleted, as no later poll finds them. Keep the key (false) when a consumed mail can match a later poll, for example with POP3 without delete=true, a custom searchTerm or unseen=false, so it is not consumed again. | true | boolean |
+| **searchTerm** (filter) | A jakarta.mail.search.SearchTerm that selects the mails to consume, for example by subject, body, from or sent date. It replaces the unseen option, so include the unseen condition if needed. In the endpoint URI it can also be built with the searchTerm. options (searchTerm.subject, searchTerm.from, searchTerm.fromSentDate=now-24h and so on), which match only unseen mails unless searchTerm.unseen=false. IMAP runs the search on the server where it can; with POP3, Jakarta Mail runs it in the client. This is a multi-value option with prefix: searchTerm. |  | SearchTerm |
+| **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
+| **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
+| **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
+| **delay** (scheduler) | Milliseconds before the next poll. | 60000 | long |
+| **greedy** (scheduler) | If greedy is enabled, then the ScheduledPollConsumer will run immediately again, if the previous run polled 1 or more messages. | false | boolean |
+| **healthCheckMaxPollDuration** (scheduler) | How long a poll may run before the health check of the consumer reports DOWN. The health check is otherwise based on the polls that are done, so it stays UP while a poll hangs, for example on a read without timeout from a connection that went silent. A poll includes routing the messages it polled, so set this above the longest poll you expect. The poll is not interrupted. The value is in millis (not affected by timeUnit). The default 0 turns this off. | 0 | long |
+| **initialDelay** (scheduler) | Milliseconds before the first poll starts. | 1000 | long |
+| **repeatCount** (scheduler) | Specifies a maximum limit of number of fires. So if you set it to 1, the scheduler will only fire once. If you set it to 5, it will only fire five times. A value of zero or negative means fire forever. | 0 | long |
+| **runLoggingLevel** (scheduler) | 
+
+The consumer logs a start/complete log line when it polls. This option allows you to configure the logging level for that.
+
+Enum values:
+
+-   TRACE
+    
+-   DEBUG
+    
+-   INFO
+    
+-   WARN
+    
+-   ERROR
+    
+-   OFF
+    
+
+
+
+
+
+ | TRACE | LoggingLevel |
+| **scheduledExecutorService** (scheduler) | Allows for configuring a custom/shared thread pool to use for the consumer. By default each consumer has its own single threaded thread pool. This option allows you to share a thread pool among multiple consumers. |  | ScheduledExecutorService |
+| **scheduler** (scheduler) | The scheduler that fires the polls of the consumer: none (the default) uses the built-in scheduler of the consumer, spring or quartz uses the scheduler of camel-spring or camel-quartz, and a reference such as #myScheduler uses a custom org.apache.camel.spi.ScheduledPollConsumerScheduler from the registry. With a scheduler other than none, the options initialDelay, useFixedDelay, timeUnit and scheduledExecutorService may not be in use. | none | Object |
+| **schedulerProperties** (scheduler) | To configure additional properties when using a custom scheduler or any of the Quartz, Spring based scheduler. This is a multi-value option with prefix: scheduler. |  | Map |
+| **startScheduler** (scheduler) | Whether the scheduler should be auto started. | true | boolean |
+| **timeUnit** (scheduler) | 
+
+Time unit for initialDelay and delay options.
+
+Enum values:
+
+-   NANOSECONDS
+    
+-   MICROSECONDS
+    
+-   MILLISECONDS
+    
+-   SECONDS
+    
+-   MINUTES
+    
+-   HOURS
+    
+-   DAYS
+    
+
+
+
+
+
+ | MILLISECONDS | TimeUnit |
+| **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
+| **password** (security) | The password to log in to the mail server. Ignored when an authenticator is set. |  | String |
+| **sslContextParameters** (security) | The SSL/TLS configuration (key store, trust store, protocols) of the connection to the mail server. Used for imaps, pop3s and smtps, and for imap, pop3 and smtp when STARTTLS is turned on in additionalJavaMailProperties, for example with mail.smtp.starttls.enable=true or mail.smtp.starttls.required=true (mail.imap. or mail.pop3. for the others). Not applied when javaMailProperties or session is set. Without it, the default SSL socket factory of the JVM is used. |  | SSLContextParameters |
+| **useJavaMailSessionPropertiesFromHeaders** (security) | Whether to allow dynamic JavaMail session properties (message headers whose key starts with mail.smtp. or mail.smtps.) to override the endpoint configuration on a per-message basis. This is disabled by default. Only enable it when these headers originate exclusively from trusted route logic, never from data crossing a trust boundary (for example HTTP query parameters, or JMS/Kafka messages from untrusted producers). When enabled, an attacker able to set these headers could weaken transport security (such as mail.smtp.ssl.trust or mail.smtp.starttls.enable) or redirect the SMTP connection. | false | boolean |
+| **username** (security) | The user name to log in to the mail server. It is not used for the login when an authenticator is set. For the producer, when no to, cc or bcc recipient is configured, it also defaults the to option to this user name, adding an at sign and the host when the user name has no at sign. The default is applied lazily when the endpoint is created. |  | String |
+| **sortTerm** (sort) | The order in which the consumer routes the mails of a poll: a comma-separated list of arrival, cc, date, from, size, subject and to, where reverse before a term sorts by it in descending order (for example reverse,date), or a SortTerm\[\] bean. An IMAP server with the SORT capability sorts the mails; otherwise (POP3, or no SORT) Camel sorts them itself. Sorting comes before the fetchSize or maxMessagesPerPoll limit, so it also selects the mails a limited poll consumes. |  | SortTerm\[\] |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.imap.`
+
+All 54 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **closeFolder** (consumer) | Whether the consumer closes the folder after each poll. Closing expunges the mails flagged DELETED (by delete or moveTo). With closeFolder=false and disconnect=false the folder stays open between polls, and deleted mails are removed only when the folder is closed, at the latest when the consumer stops. Keep it true for POP3: a POP3 folder that stays open does not see new mails. | true | boolean |
+| **copyTo** (consumer) | The IMAP folder to copy a mail to once its exchange completed successfully. The folder is created if it does not exist. The CamelMailCopyTo header overrides this option for a mail. Ignored for POP3. |  | String |
+| **decodeFilename** (consumer) | Whether the consumer decodes MIME encoded file names of attachments with MimeUtility.decodeText. This is like setting the system property mail.mime.decodefilename=true. | false | boolean |
+| **delete** (consumer) | Whether the consumer deletes a mail once its exchange completed successfully: it sets the DELETED flag on the mail instead of the SEEN flag, and the mail is removed from the server when the folder is closed (see closeFolder). The CamelMailDelete header overrides this option for a mail. POP3 keeps no SEEN flag on the server, so with POP3 deleting is how a consumed mail is not consumed again. | false | boolean |
+| **disconnect** (consumer) | Whether the consumer closes the folder and disconnects from the mail server (Store.close) after each poll, so that every poll connects again. By default the connection stays open between polls. | false | boolean |
+| **handleFailedMessage** (consumer) | Whether the consumer passes the exception of a mail that it cannot retrieve or map to an exchange to its exception handler (which logs it at WARN, or with bridgeErrorHandler=true routes it to the error handler of the route), and goes on with the next mail. When neither this option nor skipFailedMessage is set, the poll fails and none of its mails is routed. When an idempotentRepository is configured, a mail that fails is retried on the next poll. | false | boolean |
+| **mimeDecodeHeaders** (consumer) | Whether the consumer unfolds the mail header values and decodes their MIME encoded words (MimeUtility.decodeText, for example =?UTF-8?B?…​?=) before it maps them to Camel headers. | false | boolean |
+| **moveTo** (consumer) | The IMAP folder to move a mail to once its exchange completed successfully: the mail is copied to that folder and flagged DELETED in the polled folder, from which it is removed when the folder is closed (see closeFolder). The folder is created if it does not exist. The CamelMailMoveTo header overrides this option for a mail. Ignored for POP3. |  | String |
+| **peek** (consumer) | Whether the consumer sets peek on each IMAP mail (IMAPMessage.setPeek) before reading it, so reading the mail does not set the SEEN flag on the server. The consumer then sets SEEN (or DELETED) only once the exchange completed successfully, so a mail whose exchange failed stays unseen and a later poll consumes it again. With peek=false the server sets SEEN when the content is read, which with mapMailMessage=true happens for every mail of a poll when it is retrieved: a mail that fails or is not routed (the consumer stops, or an earlier mail of the poll failed) is then not polled again with unseen=true. IMAP only. | true | boolean |
+| **skipFailedMessage** (consumer) | Whether the consumer skips a mail that it cannot retrieve or map to an exchange (for example a malformed mail), logging it at DEBUG, and goes on with the next mail. When neither this option nor handleFailedMessage is set, the poll fails and none of its mails is routed. Takes precedence over handleFailedMessage. When an idempotentRepository is configured, a mail that fails is retried on the next poll. | false | boolean |
+| **unseen** (consumer) | Whether the consumer polls only the mails that do not have the SEEN flag. Ignored when a searchTerm is set. POP3 keeps no flags on the server, so every mail counts as unseen each time the folder is opened: use delete=true, or an idempotentRepository with idempotentRepositoryRemoveOnCommit=false, to not consume a mail again. | true | boolean |
+| **failOnDuplicateFileAttachment** (consumer (advanced)) | Whether to fail processing the mail if the mail message contains attachments with duplicate file names. If set to false, then the duplicate attachment is skipped and a WARN is logged. If set to true, then an exception is thrown failing to process the mail message. | false | boolean |
+| **fetchSize** (consumer (advanced)) | The maximum number of mails the consumer consumes per poll, which avoids loading the mail server when a folder holds many mails. -1 (default) sets no limit here, so maxMessagesPerPoll applies. 0 skips every poll, so no mail is consumed. A value of 0 or more takes precedence over maxMessagesPerPoll. | \-1 | int |
+| **folderName** (consumer (advanced)) | The name of the folder the consumer polls. With POP3, only INBOX exists. | INBOX | String |
+| **generateMissingAttachmentNames** (consumer (advanced)) | How the consumer names an attachment (a part with the Content-Disposition attachment or inline) that has no file name: never (default) leaves it without a name, so it is not extracted as an attachment; uuid names it with a random UUID. |  | String |
+| **handleDuplicateAttachmentNames** (consumer (advanced)) | How the consumer handles attachments of a mail that have the same file name: never (default) keeps the first one and skips the others, or fails with failOnDuplicateFileAttachment=true; uuidPrefix renames them to uuid\_filename.ext; uuidSuffix renames them to filename\_uuid.ext. |  | String |
+| **mapMailMessage** (consumer (advanced)) | Whether the consumer maps the mail to the Camel message: the content of the mail becomes the body (a String for a text mail, a Multipart for a multipart mail) and the attachments become Camel attachments, all read from the server when the mail is polled. When false, the body is the jakarta.mail.Message itself, no attachments are extracted, and the content is read only when the route reads it. In both cases the mail headers become Camel headers. | true | boolean |
+| **bcc** (producer) | The Bcc recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header. |  | String |
+| **cc** (producer) | The Cc recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header. |  | String |
+| **from** (producer) | The From address of the mails the producer sends. The From header of the message is ignored unless useHeaderFrom=true. | camel@localhost | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **replyTo** (producer) | The Reply-To addresses of the mails the producer sends, separated by comma or semicolon. The Reply-To header of the message is ignored unless useHeaderReplyTo=true. |  | String |
+| **subject** (producer) | The Subject of the message being sent. The Subject message header is ignored unless useHeaderSubject=true, in which case it overrides this option. |  | String |
+| **to** (producer) | The To recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header. |  | String |
+| **useHeaderFrom** (producer) | Whether the From and Sender headers of the message set the From and Sender of the mail, overriding the from option. When false (default), both headers are ignored. | false | boolean |
+| **useHeaderRecipients** (producer) | Whether the To, Cc and Bcc headers of the message set the recipients of the mail. When true and the message has any of these headers, the mail goes only to the addresses in the headers, and the to, cc and bcc options are ignored. When false (default), these headers are ignored and not copied into the mail. | false | boolean |
+| **useHeaderReplyTo** (producer) | Whether the Reply-To header of the message sets the Reply-To of the mail, overriding the replyTo option. When false (default), the header is ignored. | false | boolean |
+| **useHeaderSubject** (producer) | Whether the Subject header of the message sets the subject of the mail, overriding the subject option. When false (default), the header is ignored. | false | boolean |
+| **javaMailSender** (producer (advanced)) | A custom JavaMailSender that the producer sends the mails with. Camel sets the host, port, username, password, authenticator, protocol and Jakarta Mail session on it where it has none. The default DefaultJavaMailSender connects a Transport for each mail it sends. The consumer does not use it. |  | JavaMailSender |
+| **additionalJavaMailProperties** (advanced) | Jakarta Mail session properties to add to the ones Camel sets from the other options, replacing them on the same key, for example mail.smtp.starttls.enable=true. In the endpoint URI, each option whose name starts with mail. is such a property. Ignored when javaMailProperties or session is set. This is a multi-value option with prefix: mail. |  | Properties |
+| **alternativeBodyHeader** (advanced) | The name of the message header that holds the plain text alternative of the body. When the message has this header, the producer sends a multipart/alternative mail with that text and the body (in contentType, typically text/html) as its two parts, and removes the header. | CamelMailAlternativeBody | String |
+| **attachmentsContentTransferEncodingResolver** (advanced) | A resolver that sets the Content-Transfer-Encoding (for example base64) of each attachment the producer adds. When it returns null, Jakarta Mail chooses the encoding. |  | AttachmentsContentTransferEncodingResolver |
+| **authenticator** (advanced) | A MailAuthenticator (a jakarta.mail.Authenticator) that supplies the user name and password each time Camel connects, instead of the username and password options. Use it for credentials that change, such as OAuth2 access tokens that expire. |  | MailAuthenticator |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **configuration** (advanced) | A MailConfiguration whose options are the defaults of every endpoint of the component (each endpoint uses a copy of it). |  | MailConfiguration |
+| **connectionTimeout** (advanced) | The timeout in milliseconds for connecting to the mail server and for reading from the connection: Camel sets it as the connectiontimeout and timeout properties of the protocol in the Jakarta Mail session (for example mail.imaps.connectiontimeout and mail.imaps.timeout). 0 or a negative value means no timeout. Not applied when javaMailProperties or session is set. | 30000 | int |
+| **contentType** (advanced) | The Content-Type of the mail body the producer sends, for example text/html for an HTML mail. The contentType or Content-Type header of the message overrides it. When a text type has no charset, the charset of the exchange, else the default charset of Jakarta Mail, is added. | text/plain | String |
+| **contentTypeResolver** (advanced) | A resolver that sets the Content-Type of each attachment the producer adds, from its file name. When it returns null, the content type of the DataHandler of the attachment is used. |  | ContentTypeResolver |
+| **debugMode** (advanced) | Whether to turn on the debug output of Jakarta Mail (Session.setDebug), which prints the protocol commands and responses to System.out. Not applied when a session is set. For TLS/SSL debug output, enable it at the JVM level with -Djavax.net.debug=ssl (or all) on the command line instead. | false | boolean |
+| **ignoreUnsupportedCharset** (advanced) | Whether the producer removes a charset that the JVM does not support from the Content-Type (logging a WARN) instead of failing to send the mail. A text body then gets the default charset of Jakarta Mail. | false | boolean |
+| **ignoreUriScheme** (advanced) | Whether to ignore the scheme of the endpoint URI when configuring the mail protocol. By default the scheme (imap, imaps, pop3, pop3s, smtp or smtps) sets the protocol used to talk to the mail server. Enable this to keep a protocol that was already configured on the mail configuration, for example one shared via the component. | false | boolean |
+| **javaMailProperties** (advanced) | The Jakarta Mail session properties to use instead of the ones Camel creates: Camel then adds neither the JVM system properties nor the properties it sets from the other options (host, port, auth, connectionTimeout, sslContextParameters), and ignores additionalJavaMailProperties. Not applied when session is set. |  | Properties |
+| **maxMultipartDepth** (advanced) | The maximum nesting depth of multipart MIME parts the consumer descends into when extracting attachments. A message nested deeper than this has its deeper parts skipped, so a crafted deeply nested multipart cannot exhaust the stack. Increase it only if a legitimate source produces unusually deep nesting. | 20 | int |
+| **session** (advanced) | A jakarta.mail.Session to use instead of the one Camel creates, for example a session managed by an application server. Camel then does not apply javaMailProperties, additionalJavaMailProperties, connectionTimeout, sslContextParameters and debugMode, and the producer takes the host and port from the mail.smtp.host (or mail.smtps.host) and mail.smtp.port (or mail.smtps.port) properties of the session when they are set. The username and password options are still used to connect. |  | Session |
+| **useInlineAttachments** (advanced) | Whether the producer adds the attachments of the message with the Content-Disposition inline instead of attachment. With an alternative body (see alternativeBodyHeader), the inline attachments go with the body into a multipart/related part, so an HTML body can refer to them by Content-ID: an attachment whose name starts with cid: gets the rest of the name as Content-ID. | false | boolean |
+| **headerFilterStrategy** (filter) | A HeaderFilterStrategy for every endpoint of the component, instead of the default MailHeaderFilterStrategy. It decides which headers of the Camel message the producer copies into the mail, and which headers of the mail the consumer maps to Camel headers. |  | HeaderFilterStrategy |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **password** (security) | The password to log in to the mail server. Ignored when an authenticator is set. |  | String |
+| **sslContextParameters** (security) | The SSL/TLS configuration (key store, trust store, protocols) of the connection to the mail server. Used for imaps, pop3s and smtps, and for imap, pop3 and smtp when STARTTLS is turned on in additionalJavaMailProperties, for example with mail.smtp.starttls.enable=true or mail.smtp.starttls.required=true (mail.imap. or mail.pop3. for the others). Not applied when javaMailProperties or session is set. Without it, the default SSL socket factory of the JVM is used. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+| **useJavaMailSessionPropertiesFromHeaders** (security) | Whether to allow dynamic JavaMail session properties (message headers whose key starts with mail.smtp. or mail.smtps.) to override the endpoint configuration on a per-message basis. This is disabled by default. Only enable it when these headers originate exclusively from trusted route logic, never from data crossing a trust boundary (for example HTTP query parameters, or JMS/Kafka messages from untrusted producers). When enabled, an attacker able to set these headers could weaken transport security (such as mail.smtp.ssl.trust or mail.smtp.starttls.enable) or redirect the SMTP connection. | false | boolean |
+| **username** (security) | The user name to log in to the mail server. It is not used for the login when an authenticator is set. For the producer, when no to, cc or bcc recipient is configured, it also defaults the to option to this user name, adding an at sign and the host when the user name has no at sign. The default is applied lazily when the endpoint is created. |  | String |
+
+## Message Headers
+
+The Mail component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **Subject** (common) Constant: [`MAIL_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_SUBJECT) | The Subject of the mail. The consumer sets it from the mail. The producer uses it only with useHeaderSubject=true. |  | String |
+| **From** (common) Constant: [`MAIL_FROM`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_FROM) | The From address of the mail. The consumer sets it from the mail. The producer uses it, and the Sender header, only with useHeaderFrom=true. |  | String |
+| **Sender** (producer) Constant: [`MAIL_SENDER`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_SENDER) | The Sender address of the mail to send, which the producer sets on the mail only with useHeaderFrom=true. |  | String |
+| **To** (common) Constant: [`MAIL_TO`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_TO) | The To recipients of the mail, separated by comma or semicolon. The consumer sets it from the mail. The producer uses it, with the Cc and Bcc headers, only with useHeaderRecipients=true. |  | String |
+| **Cc** (common) Constant: [`MAIL_CC`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_CC) | The Cc recipients of the mail, separated by comma or semicolon. The consumer sets it from the mail. The producer uses it only with useHeaderRecipients=true. |  | String |
+| **Bcc** (common) Constant: [`MAIL_BCC`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_BCC) | The Bcc recipients of the mail to send, separated by comma or semicolon. The producer uses it only with useHeaderRecipients=true. |  | String |
+| **Reply-To** (common) Constant: [`MAIL_REPLY_TO`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_REPLY_TO) | The Reply-To addresses of the mail, separated by comma or semicolon. The consumer sets it from the mail. The producer uses it only with useHeaderReplyTo=true. |  | String |
+| **contentType** (common) Constant: [`MAIL_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_CONTENT_TYPE) | The Content-Type of the mail body the producer sends, overriding the contentType option. Without this header, the producer uses the Content-Type header when it is set. |  | String |
+| **CamelMessageTimestamp** (consumer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MESSAGE_TIMESTAMP) | The sent date of the mail, in milliseconds since the epoch. Only set when the mail has a sent date. |  | long |
+| **mail.smtp.** (producer) Constant: [`MAIL_SMTP_PROPERTIES_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_SMTP_PROPERTIES_PREFIX) | The prefix of the headers that carry Jakarta Mail session properties for this mail, such as mail.smtp.from. The producer uses them, with this prefix, for a new mail sender only with useJavaMailSessionPropertiesFromHeaders=true, and not with a custom JavaMailSender. |  | Object |
+| **mail.smtps.** (producer) Constant: [`MAIL_SMTPS_PROPERTIES_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_SMTPS_PROPERTIES_PREFIX) | The prefix of the headers that carry Jakarta Mail session properties for this mail, such as mail.smtps.from. Used as mail.smtp. is, when the message has no header with the mail.smtp. prefix. |  | Object |
+| **CamelMailCopyTo** (consumer) Constant: [`MAIL_COPY_TO`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_COPY_TO) | The IMAP folder to copy this mail to once its exchange completed successfully, overriding the copyTo option. |  | String |
+| **CamelMailMoveTo** (consumer) Constant: [`MAIL_MOVE_TO`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_MOVE_TO) | The IMAP folder to move this mail to once its exchange completed successfully, overriding the moveTo option. |  | String |
+| **CamelMailDelete** (consumer) Constant: [`MAIL_DELETE`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_DELETE) | Whether to delete this mail once its exchange completed successfully, overriding the delete option. |  | boolean |
+| **CamelMailAlternativeBody** (producer) Constant: [`MAIL_ALTERNATIVE_BODY`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_ALTERNATIVE_BODY) | The alternative body of the mail, as plain text. When set, the mail is sent as multipart/alternative with this text and the body (typically HTML) as its two parts, so mail clients that cannot show HTML show the text. The alternativeBodyHeader option can change the name of this header. |  | String |
+| **CamelMailMessageId** (common) Constant: [`MAIL_MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_MESSAGE_ID) | The Message-ID of the mail the producer sent. |  | String |
+| **CamelSplitAttachmentId** (consumer) Constant: [`MAIL_SPLIT_ATTACHMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-mail/latest/org/apache/camel/component/mail/MailConstants.html#MAIL_SPLIT_ATTACHMENT_ID) | The name of the attachment, on each message produced by SplitAttachmentsExpression. |  | String |
+
+## Message Body
+
+The message body at each side of the Mail component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `text`, `stream` or `pojo` | The content of the mail an imap or pop3 consumer reads: a String for text/plain, text/html and text/xml, a stream for another content type, and a jakarta.mail Multipart for a multipart mail, which converts to the text of its first text part, with the files in the attachments. The jakarta.mail.Message itself with mapMailMessage=false.
+-   With `mapMailMessage=false`: `pojo` (`jakarta.mail.Message`)
+    
+
+Not known when `binding` is set.
+
+ |
+| **Producer input** | `null`, `text`, `bytes`, `stream` or `file` | The text of the mail smtp sends, in the contentType: bytes, a stream or a file are read as text, so send binary content as an attachment, and no body sends an empty text. A jakarta.mail MimeMessage is sent as it is, and a Map or a POJO as its toString(): marshal it first.
+
+Not known when `binding` is set.
+
+ |
+| **Producer output** | `unchanged` | Unchanged, with the Message-ID of the mail in the CamelMailMessageId header. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

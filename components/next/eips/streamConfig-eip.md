@@ -13,7 +13,3 @@ The StreamConfig eip supports the following options which are listed below.
 | **ignoreInvalidExchanges** | Whether to ignore invalid exchanges. | false | Boolean |
 | **rejectOld** | If true, throws an exception when messages older than the last delivered message are processed. | false | Boolean |
 | **comparator** | To use a custom comparator for ordering the sequence of messages. |  | ExpressionResultComparator |
-
-## Exchange properties
-
-The StreamConfig eip has no exchange properties.

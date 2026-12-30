@@ -2,13 +2,33 @@
 
 List the services, ports and operations of a WSDL, or scaffold a cxf route in PAYLOAD mode
 
+Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+
 > **Note**
 > This command is provided by the `generate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add generate` adds it ahead of time.
 
 ## Usage
 
 ```bash
-camel generate wsdl [options]
+camel generate wsdl [options] <wsdl>
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<wsdl>` _(required)_ | The WSDL: a file or a http(s) URL |
+
+## Examples
+
+```bash
+camel generate wsdl orders.wsdl
+camel generate wsdl orders.wsdl --json
+camel generate wsdl orders.wsdl --route=consumer --output=orders.camel.yaml
+camel generate wsdl orders.wsdl --samples --operation=getOrder
+camel generate wsdl orders.wsdl --samples --output=samples
+camel generate wsdl http://localhost:8080/orders?wsdl --route=producer --operation=getOrder
 ```
 
 ## Options
@@ -24,3 +44,11 @@ camel generate wsdl [options]
 | `--samples` | Write a sample request, response and faults of each operation, as XML and as JSON (the form of the xsdJson data format), and the request in a SOAP envelope with a curl command to send it |  | boolean |
 | `--service` | The service (its name), when the WSDL has more than one |  | String |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel generate](camel-jbang-generate.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

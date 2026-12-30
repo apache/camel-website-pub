@@ -4,7 +4,7 @@ The [Processor](http://javadoc.io/doc/org.apache.camel/camel-api/latest/org/apac
 
 The processor is a core Camel concept that represents a node capable of using, creating, or modifying an incoming exchange. During routing, exchanges flow from one processor to another; as such, you can think of a route as a graph having specialized processors as the nodes, and lines that connect the output of one processor to the input of another. Processors could be implementations of EIPs, producers for specific components, or your own custom creation. The figure below shows the flow between processors.
 
-![image](_images/eip/message_flow_in_route.png)
+![The consumer gives the message to the first processor, and the out of each processor is the in of the next; after the last one the message is returned to the consumer for InOut, and thrown away for InOnly](_images/eip/message_flow_in_route.png)
 
 A route first starts with a consumer (think `from` in the DSL) that populates the initial exchange. At each processor step, the out message from the previous step is the in message of the next. In many cases, processors don’t set an out message, so in this case the in message is reused. At the end of a route, the [Message Exchange Pattern](../../../manual/exchange-pattern.md) (MEP) of the exchange determines whether a reply needs to be sent back to the caller of the route. If the MEP is `InOnly`, no reply will be sent back. If it’s `InOut`, Camel will take the out message from the last step and return it.
 

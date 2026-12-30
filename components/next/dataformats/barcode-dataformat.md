@@ -173,7 +173,7 @@ template.sendBody("direct://code", "This is a testmessage!");
 
 You should find inside the 'barcode\_out' folder this image:
 
-![image](../_images/qr-code.png)
+![The QR code that the route wrote to the barcode\_out folder](../_images/qr-code.png)
 
 ### Unmarshalling
 

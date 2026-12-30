@@ -2,10 +2,26 @@
 
 Displays all Camel dependencies required to run
 
+Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+
 ## Usage
 
 ```bash
-camel dependency list [options]
+camel dependency list [options] [<files>...]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<files>` | The Camel file(s) to export. If no files is specified then what was last run will be exported. |
+
+## Examples
+
+```bash
+camel dependency list hello.java
+camel dependency list hello.java --output=gav
 ```
 
 ## Options
@@ -67,3 +83,11 @@ camel dependency list [options]
 | `--verbose` | Verbose output of startup activity (dependency resolution and downloading | false | boolean |
 | `--yes,-y` | Automatically answer yes to confirmation prompts (e.g. when using --clean-dir) | false | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel dependency](camel-jbang-dependency.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

@@ -4,7 +4,7 @@ Camel supports the [Process Manager](https://www.enterpriseintegrationpatterns.c
 
 How do we route a message through multiple processing steps when the required steps may not be known at design-time and may not be sequential?
 
-![image](_images/eip/ProcessManager.gif)
+![A trigger message starts the process manager, which calls process A, B and C one after the other, and decides after each reply what comes next](_images/eip/ProcessManager.gif)
 
 Use a central processing unit, a Process Manager, to maintain the state of the sequence and determine the next processing step based on intermediate results.
 

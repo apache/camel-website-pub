@@ -23,62 +23,65 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 alibaba-ots:operation[?options]
 ```
 
+## Usage
+
+### Operations
+
+The component supports the following operations:
+
+-   `putRow` - insert a row (producer)
+    
+-   `getRow` - read a row (producer)
+    
+-   `updateRow` - update a row (producer)
+    
+-   `deleteRow` - delete a row (producer)
+    
+-   `listTables` - list tables in the instance (producer)
+    
+
+For row operations, the exchange body must be the corresponding Tablestore SDK request type (`PutRowRequest`, `GetRowRequest`, `UpdateRowRequest`, or `DeleteRowRequest`). The `listTables` operation does not require a message body.
+
+A row operation sets the body to a `Map` of the response, with any returned row under the `row` key. A `BINARY` value of a primary key column or an attribute column is a `byte[]`. A value of another type is a `String`, such as `42` for an `INTEGER` value.
+
+### Producer example
+
+```java
+from("direct:start")
+    .process(exchange -> {
+        PutRowRequest request = new PutRowRequest(new RowPutChange("my-table", primaryKey));
+        exchange.getMessage().setBody(request);
+    })
+    .to("alibaba-ots:putRow?endpoint=https://my-instance.cn-hangzhou.ots.aliyuncs.com&instanceName=my-instance&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
+```
+
+The `listTables` operation needs no message body, so it needs no Java code. In YAML:
+
+```yaml
+- route:
+    from:
+      uri: direct:tables
+      steps:
+        - to:
+            uri: alibaba-ots:listTables
+            parameters:
+              endpoint: https://my-instance.cn-hangzhou.ots.aliyuncs.com
+              instanceName: my-instance
+              accessKey: "{{alibaba.access-key}}"
+              secretKey: "{{alibaba.secret-key}}"
+        - log:
+            message: "Tables: ${body}"
+```
+
+## Examples
+
+For more examples, see the unit tests in the `camel-alibaba-ots` module.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Alibaba Tablestore (OTS) component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -127,6 +130,20 @@ Enum values:
 | **accessKey** (security) | The AccessKey ID of the AccessKey pair for the requests that the producer sends to Tablestore. If not set, the accessKey of the serviceKeys option is used, and one of the two is required. Not used when the otsClient option is set or autowired. |  | String |
 | **secretKey** (security) | The AccessKey secret of the AccessKey pair for the requests that the producer sends to Tablestore. If not set, the secretKey of the serviceKeys option is used, and one of the two is required. Not used when the otsClient option is set or autowired. |  | String |
 | **serviceKeys** (security) | The AccessKey pair as an org.apache.camel.component.alibaba.common.models.ServiceKeys. Its accessKey is the AccessKey ID and its secretKey is the AccessKey secret. Each of the two is used when the option of the same name is not set. Not used when the otsClient option is set or autowired. |  | ServiceKeys |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.alibaba-ots.`
+
+All 4 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
 
 ## Message Headers
 
@@ -196,57 +213,3 @@ A Map of the response for the row operations: the requestId, the consumedCapacit
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Usage
-
-### Operations
-
-The component supports the following operations:
-
--   `putRow` - insert a row (producer)
-    
--   `getRow` - read a row (producer)
-    
--   `updateRow` - update a row (producer)
-    
--   `deleteRow` - delete a row (producer)
-    
--   `listTables` - list tables in the instance (producer)
-    
-
-For row operations, the exchange body must be the corresponding Tablestore SDK request type (`PutRowRequest`, `GetRowRequest`, `UpdateRowRequest`, or `DeleteRowRequest`). The `listTables` operation does not require a message body.
-
-A row operation sets the body to a `Map` of the response, with any returned row under the `row` key. A `BINARY` value of a primary key column or an attribute column is a `byte[]`. A value of another type is a `String`, such as `42` for an `INTEGER` value.
-
-### Producer example
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        PutRowRequest request = new PutRowRequest(new RowPutChange("my-table", primaryKey));
-        exchange.getMessage().setBody(request);
-    })
-    .to("alibaba-ots:putRow?endpoint=https://my-instance.cn-hangzhou.ots.aliyuncs.com&instanceName=my-instance&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
-```
-
-The `listTables` operation needs no message body, so it needs no Java code. In YAML:
-
-```yaml
-- route:
-    from:
-      uri: direct:tables
-      steps:
-        - to:
-            uri: alibaba-ots:listTables
-            parameters:
-              endpoint: https://my-instance.cn-hangzhou.ots.aliyuncs.com
-              instanceName: my-instance
-              accessKey: "{{alibaba.access-key}}"
-              secretKey: "{{alibaba.secret-key}}"
-        - log:
-            message: "Tables: ${body}"
-```
-
-## Examples
-
-For more examples, see the unit tests in the `camel-alibaba-ots` module.

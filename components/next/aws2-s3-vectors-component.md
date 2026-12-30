@@ -18,263 +18,271 @@ You can append query options to the URI:
 
 `?option1=value&option2=value&…​`
 
+## Usage
+
+### Producer Operations
+
+-   `putVectors` - Insert vectors
+    
+-   `queryVectors` - Search similar vectors
+    
+-   `deleteVectors` - Delete vectors
+    
+-   `getVectors` - Retrieve vectors by ID
+    
+-   `createVectorBucket` - Create bucket
+    
+-   `deleteVectorBucket` - Delete bucket
+    
+-   `listVectorBuckets` - List buckets (the first page of the result only)
+    
+-   `describeVectorBucket` - Get bucket info
+    
+-   `createVectorIndex` - Create index
+    
+-   `deleteVectorIndex` - Delete index
+    
+-   `listVectorIndexes` - List indexes (the first page of the result only)
+    
+-   `describeVectorIndex` - Get index info
+    
+
+`listVectorBuckets` and `listVectorIndexes` send a single request, so they return the first page of the buckets or indexes that S3 Vectors returns, not all of them.
+
+### Bucket and index of an operation
+
+Each operation uses the vector bucket of the endpoint URI and the `vectorIndexName` option. The `CamelAwsS3VectorsVectorBucketName` and `CamelAwsS3VectorsVectorIndexName` headers override them for a single message. These headers are inputs only: neither the producer nor the consumer sets them, so a route that reads from one bucket and writes to another one does not write back into the bucket it reads from.
+
+### Vector keys
+
+`putVectors` puts the vector under the key of the `CamelAwsS3VectorsVectorId` header, or under the exchange id when the header is not set, and sets the header to the key it used.
+
+`getVectors` and `deleteVectors` take their keys from the message body when the body holds keys: a `String`, or a `Collection` or an array whose elements are all Strings. Otherwise they take the keys from the `CamelAwsS3VectorsVectorId` header (a `String` or a list of Strings). Keys that are not Strings, such as a list of numbers, fail with an `IllegalArgumentException`. As the body comes first, a `getVectors` after a `putVectors` in the same route gets the keys of its body, not the key that the `putVectors` left in the header.
+
+`getVectors` returns the vectors with their data and their metadata.
+
+### Vector data and metadata
+
+The vector of `putVectors` and `queryVectors` is a `List` of numbers, a `float[]` or a `double[]`. A `null` element fails with an `IllegalArgumentException` that names its position.
+
+The `CamelAwsS3VectorsVectorMetadata` header of `putVectors` is a `Map` whose values may be Strings, numbers, booleans, or lists of these. Any other value fails with an `IllegalArgumentException` that names its key.
+
+### Metadata filter and distance
+
+The `CamelAwsS3VectorsMetadataFilter` header of `queryVectors` and the `consumerMetadataFilter` option of the consumer are JSON objects with the [filter operators of S3 Vectors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-metadata-filtering.html), such as `{"genre": {"$eq": "drama"}}` or `{"$and": [{"genre": "drama"}, {"year": {"$gte": 2020}}]}`. Only the vectors whose metadata match the filter are returned. A filter that is not a valid JSON object fails with an `IllegalArgumentException`: the producer fails the exchange, and the consumer does not start.
+
+`queryVectors` and the consumer return the vectors with their metadata and their distance from the query vector. The distance is computed with the distance metric of the index (`cosine` or `euclidean`): the lower, the closer. S3 Vectors has no similarity threshold, so the `similarityThreshold` option and the `CamelAwsS3VectorsSimilarityThreshold` and `CamelAwsS3VectorsSimilarityScore` headers are deprecated and do nothing. To keep only the close vectors, filter on the distance, such as `.filter(simple("${header.CamelAwsS3VectorsDistance} < 0.3"))` after the consumer.
+
+### Index data type and distance metric
+
+The `dataType` option of `createVectorIndex` is `float32`, the only data type of S3 Vectors. The `distanceMetric` option is `cosine` (the default) or `euclidean`.
+
+### Paging listVectorBuckets, listVectorIndexes and queryVectors
+
+S3 Vectors answers these three operations one page at a time. Set `CamelAwsS3VectorsMaxResults` to choose how many entries `listVectorBuckets` and `listVectorIndexes` return per call; `queryVectors` uses the `topK` option (or the `CamelAwsS3VectorsTopK` header) as its page size instead.
+
+When more entries follow, the producer sets `CamelAwsS3VectorsIsTruncated` to `true` and `CamelAwsS3VectorsNextToken` to the token of the next page. Send that token back in `CamelAwsS3VectorsNextToken` to read on. On the last page the producer sets `CamelAwsS3VectorsIsTruncated` to `false` and **removes** `CamelAwsS3VectorsNextToken`, so a route that loops while the header is present stops by itself.
+
+### Consumer
+
+The consumer polls for vectors using similarity search. It tracks processed vector IDs to avoid duplicates.
+
+Each consumed vector is a `QueryOutputVector` in the message body, with its metadata. The consumer sets the `CamelAwsS3VectorsVectorId` header to the key of the vector and the `CamelAwsS3VectorsDistance` header to its distance from the `consumerQueryVector`.
+
+## Examples
+
+The vector in the message body is a `List` of numbers, a `float[]` or a `double[]`. The YAML DSL has no way to write such a list as a constant, so the YAML examples build it with a Groovy expression and need `camel-groovy` on the classpath.
+
+### Insert Vectors
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("direct:insert")
+    .setHeader(AWS2S3VectorsConstants.VECTOR_ID, constant("doc-001"))
+    .setBody(constant(Arrays.asList(0.1f, 0.2f, 0.3f)))
+    .to("aws2-s3-vectors://my-bucket?operation=putVectors&vectorIndexName=my-index");
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:insert
+      steps:
+        - setHeader:
+            name: CamelAwsS3VectorsVectorId
+            constant: doc-001
+        - setBody:
+            groovy: "[0.1, 0.2, 0.3]"
+        - to:
+            uri: aws2-s3-vectors://my-bucket
+            parameters:
+              operation: putVectors
+              vectorIndexName: my-index
+```
+
+### Query Similar Vectors
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("direct:search")
+    .setBody(constant(Arrays.asList(0.15f, 0.25f, 0.35f)))
+    .setHeader(AWS2S3VectorsConstants.TOP_K, constant(5))
+    .to("aws2-s3-vectors://my-bucket?operation=queryVectors&vectorIndexName=my-index")
+    .log("Found ${body.size} similar vectors");
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - setBody:
+            groovy: "[0.15, 0.25, 0.35]"
+        - setHeader:
+            name: CamelAwsS3VectorsTopK
+            constant: "5"
+        - to:
+            uri: aws2-s3-vectors://my-bucket
+            parameters:
+              operation: queryVectors
+              vectorIndexName: my-index
+        - log:
+            message: "Found ${body.size} similar vectors"
+```
+
+### Consumer Polling
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("aws2-s3-vectors://my-bucket?"
+    + "vectorIndexName=my-index"
+    + "&consumerQueryVector=0.1,0.2,0.3"
+    + "&delay=5000"
+    + "&maxMessagesPerPoll=10")
+    .log("Vector ID: ${header.CamelAwsS3VectorsVectorId}")
+    .to("direct:process");
+```
+
+```yaml
+- route:
+    from:
+      uri: aws2-s3-vectors://my-bucket
+      parameters:
+        vectorIndexName: my-index
+        consumerQueryVector: "0.1,0.2,0.3"
+        delay: 5000
+        maxMessagesPerPoll: 10
+      steps:
+        - log:
+            message: "Vector ID: ${header.CamelAwsS3VectorsVectorId}"
+        - to:
+            uri: direct:process
+```
+
+### Query with a Metadata Filter
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("direct:search")
+    .setBody(constant(Arrays.asList(0.15f, 0.25f, 0.35f)))
+    .setHeader(AWS2S3VectorsConstants.METADATA_FILTER, constant("{\"genre\": {\"$eq\": \"drama\"}}"))
+    .to("aws2-s3-vectors://my-bucket?operation=queryVectors&vectorIndexName=my-index")
+    .log("Found ${body.size} similar drama vectors");
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - setBody:
+            groovy: "[0.15, 0.25, 0.35]"
+        - setHeader:
+            name: CamelAwsS3VectorsMetadataFilter
+            constant: '{"genre": {"$eq": "drama"}}'
+        - to:
+            uri: aws2-s3-vectors://my-bucket
+            parameters:
+              operation: queryVectors
+              vectorIndexName: my-index
+        - log:
+            message: "Found ${body.size} similar drama vectors"
+```
+
+### Create Index
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("direct:createIndex")
+    .setHeader(AWS2S3VectorsConstants.VECTOR_DIMENSIONS, constant(1536))
+    .setHeader(AWS2S3VectorsConstants.DATA_TYPE, constant("float32"))
+    .setHeader(AWS2S3VectorsConstants.DISTANCE_METRIC, constant("cosine"))
+    .to("aws2-s3-vectors://my-bucket?operation=createVectorIndex&vectorIndexName=my-index");
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:createIndex
+      steps:
+        - setHeader:
+            name: CamelAwsS3VectorsVectorDimensions
+            constant: "1536"
+        - setHeader:
+            name: CamelAwsS3VectorsDataType
+            constant: float32
+        - setHeader:
+            name: CamelAwsS3VectorsDistanceMetric
+            constant: cosine
+        - to:
+            uri: aws2-s3-vectors://my-bucket
+            parameters:
+              operation: createVectorIndex
+              vectorIndexName: my-index
+```
+
+## Dependencies
+
+Maven users will need to add the following dependency to their `pom.xml`.
+
+**pom.xml**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws2-s3-vectors</artifactId>
+    <version>x.x.x</version>
+    <!-- use the same version as your Camel core version -->
+</dependency>
+```
+
+where `x.x.x` is the version number of the latest Camel release.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The AWS S3 Vectors component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (common) | The component configuration. |  | AWS2S3VectorsConfiguration |
-| **dataType** (common) | 
-The data type of the vectors of the index to create. S3 Vectors supports float32 only.
-
-Enum values:
-
--   float32
-    
-
-
-
-
-
- | float32 | String |
-| **distanceMetric** (common) | 
-
-The distance metric of the index to create, which the similarity search uses. Options: cosine, euclidean.
-
-Enum values:
-
--   cosine
-    
--   euclidean
-    
-
-
-
-
-
- | cosine | String |
-| **overrideEndpoint** (common) | Whether the S3 Vectors client sends the requests to the URI of the uriEndpointOverride option instead of the S3 Vectors endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
-| **region** (common) | 
-
-The ID of the AWS region of the S3 Vectors service, in lower case, for example eu-west-1 (the value of Region.EU\_WEST\_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS\_REGION environment variable.
-
-Enum values:
-
--   ap-south-2
-    
--   ap-south-1
-    
--   eu-south-1
-    
--   eu-south-2
-    
--   us-gov-east-1
-    
--   me-central-1
-    
--   il-central-1
-    
--   ca-central-1
-    
--   eu-central-1
-    
--   us-iso-west-1
-    
--   eu-central-2
-    
--   eu-isoe-west-1
-    
--   us-west-1
-    
--   us-west-2
-    
--   af-south-1
-    
--   eu-north-1
-    
--   eu-west-3
-    
--   eu-west-2
-    
--   eu-west-1
-    
--   ap-northeast-3
-    
--   ap-northeast-2
-    
--   ap-northeast-1
-    
--   me-south-1
-    
--   sa-east-1
-    
--   ap-east-1
-    
--   cn-north-1
-    
--   ca-west-1
-    
--   us-gov-west-1
-    
--   ap-southeast-1
-    
--   ap-southeast-2
-    
--   us-iso-east-1
-    
--   ap-southeast-3
-    
--   ap-southeast-4
-    
--   us-east-1
-    
--   us-east-2
-    
--   cn-northwest-1
-    
--   us-isob-east-1
-    
--   aws-global
-    
--   aws-cn-global
-    
--   aws-us-gov-global
-    
--   aws-iso-global
-    
--   aws-iso-b-global
-    
-
-
-
-
-
- |  | String |
-| **similarityThreshold** (common) | **Deprecated** (deprecated) Never used: S3 Vectors has no similarity threshold. The consumer sets the CamelAwsS3VectorsDistance header to the distance of each vector from the query vector. Deprecation note: S3 Vectors has no similarity threshold, the component never used this option. Filter the results on their CamelAwsS3VectorsDistance header instead. |  | Float |
-| **topK** (common) | The number of nearest vectors that a similarity search returns. It is used by queryVectors, where the CamelAwsS3VectorsTopK header replaces it, and by each poll of the consumer, where a positive maxMessagesPerPoll caps it. | 10 | Integer |
-| **uriEndpointOverride** (common) | The URI that the S3 Vectors client sends the requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
-| **vectorDimensions** (common) | The dimension of the index that createVectorIndex creates: the number of values of each vector, which must match the embedding model, for example 1536 for OpenAI text-embedding-3-small. The CamelAwsS3VectorsVectorDimensions header replaces it. Only createVectorIndex uses it. | 1536 | Integer |
-| **vectorIndexName** (common) | The name of the vector index that the consumer and the producer operations on vectors (putVectors, queryVectors, getVectors, deleteVectors) and on an index (createVectorIndex, deleteVectorIndex, describeVectorIndex) use. The CamelAwsS3VectorsVectorIndexName header replaces it for one message of the producer. The consumer requires it. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **consumerMetadataFilter** (consumer) | The metadata filter of the similarity search of the consumer, as a JSON object with the filter operators of S3 Vectors, such as \\{genre: \\{$eq: drama}}. Only the vectors whose metadata match the filter are consumed. |  | String |
-| **consumerQueryVector** (consumer) | The query vector of the similarity search that the consumer runs at each poll, as numbers separated by commas, such as 0.1,0.2,0.3, as many as the dimension of the index. The consumer fails to start if a value is not a number. If not set, the polls consume nothing. |  | String |
-| **delay** (consumer) | The time between two polls of the consumer, in milliseconds unless the timeUnit option sets another unit. | 500 | long |
-| **deleteAfterRead** (consumer) | Whether the consumer deletes each consumed vector from the index after its exchange completes successfully. A vector whose exchange fails is not deleted, and a later poll consumes it again. If false, the consumer keeps the keys of the consumed vectors in memory and does not consume these vectors again until it is restarted. | false | boolean |
-| **maxMessagesPerPoll** (consumer) | The maximum number of vectors that one poll of the consumer asks for: the similarity search returns at most the lower of topK and this value. A poll consumes fewer when some of them were consumed before. Set 0 or a negative value to use topK alone. | 10 | int |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **operation** (producer) | 
-
-The operation that the producer performs. The CamelAwsS3VectorsOperation header replaces this option. If neither is set, the producer fails.
-
-Enum values:
-
--   putVectors
-    
--   queryVectors
-    
--   deleteVectors
-    
--   getVectors
-    
--   createVectorBucket
-    
--   deleteVectorBucket
-    
--   listVectorBuckets
-    
--   describeVectorBucket
-    
--   createVectorIndex
-    
--   deleteVectorIndex
-    
--   listVectorIndexes
-    
--   describeVectorIndex
-    
-
-
-
-
-
- |  | AWS2S3VectorsOperations |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **s3VectorsClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.s3vectors.S3VectorsClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | S3VectorsClient |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | The host name of the proxy that the S3 Vectors client uses. The client uses a proxy only when the proxyPort option is set too. |  | String |
-| **proxyPort** (proxy) | The port of the proxy that the S3 Vectors client uses. The client uses a proxy only when the proxyHost option is set too. |  | Integer |
-| **proxyProtocol** (proxy) | 
-
-The protocol of the proxy that the S3 Vectors client uses. It is used only when the proxyHost and proxyPort options are both set.
-
-Enum values:
-
--   HTTP
-    
--   HTTPS
-    
-
-
-
-
-
- | HTTPS | Protocol |
-| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless s3VectorsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
-| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
-| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless s3VectorsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
-| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
-| **trustAllCertificates** (security) | Whether the S3 Vectors client accepts any TLS certificate of the server without checking it. It applies whether or not the endpoint is overridden. Use it only for tests, for example with a local emulator. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
-| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -579,6 +587,221 @@ Enum values:
 | **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
 | **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.aws2-s3-vectors.`
+
+All 33 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (common) | The component configuration. |  | AWS2S3VectorsConfiguration |
+| **dataType** (common) | 
+The data type of the vectors of the index to create. S3 Vectors supports float32 only.
+
+Enum values:
+
+-   float32
+    
+
+
+
+
+
+ | float32 | String |
+| **distanceMetric** (common) | 
+
+The distance metric of the index to create, which the similarity search uses. Options: cosine, euclidean.
+
+Enum values:
+
+-   cosine
+    
+-   euclidean
+    
+
+
+
+
+
+ | cosine | String |
+| **overrideEndpoint** (common) | Whether the S3 Vectors client sends the requests to the URI of the uriEndpointOverride option instead of the S3 Vectors endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **region** (common) | 
+
+The ID of the AWS region of the S3 Vectors service, in lower case, for example eu-west-1 (the value of Region.EU\_WEST\_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS\_REGION environment variable.
+
+Enum values:
+
+-   ap-south-2
+    
+-   ap-south-1
+    
+-   eu-south-1
+    
+-   eu-south-2
+    
+-   us-gov-east-1
+    
+-   me-central-1
+    
+-   il-central-1
+    
+-   ca-central-1
+    
+-   eu-central-1
+    
+-   us-iso-west-1
+    
+-   eu-central-2
+    
+-   eu-isoe-west-1
+    
+-   us-west-1
+    
+-   us-west-2
+    
+-   af-south-1
+    
+-   eu-north-1
+    
+-   eu-west-3
+    
+-   eu-west-2
+    
+-   eu-west-1
+    
+-   ap-northeast-3
+    
+-   ap-northeast-2
+    
+-   ap-northeast-1
+    
+-   me-south-1
+    
+-   sa-east-1
+    
+-   ap-east-1
+    
+-   cn-north-1
+    
+-   ca-west-1
+    
+-   us-gov-west-1
+    
+-   ap-southeast-1
+    
+-   ap-southeast-2
+    
+-   us-iso-east-1
+    
+-   ap-southeast-3
+    
+-   ap-southeast-4
+    
+-   us-east-1
+    
+-   us-east-2
+    
+-   cn-northwest-1
+    
+-   us-isob-east-1
+    
+-   aws-global
+    
+-   aws-cn-global
+    
+-   aws-us-gov-global
+    
+-   aws-iso-global
+    
+-   aws-iso-b-global
+    
+
+
+
+
+
+ |  | String |
+| **similarityThreshold** (common) | **Deprecated** (deprecated) Never used: S3 Vectors has no similarity threshold. The consumer sets the CamelAwsS3VectorsDistance header to the distance of each vector from the query vector. Deprecation note: S3 Vectors has no similarity threshold, the component never used this option. Filter the results on their CamelAwsS3VectorsDistance header instead. |  | Float |
+| **topK** (common) | The number of nearest vectors that a similarity search returns. It is used by queryVectors, where the CamelAwsS3VectorsTopK header replaces it, and by each poll of the consumer, where a positive maxMessagesPerPoll caps it. | 10 | Integer |
+| **uriEndpointOverride** (common) | The URI that the S3 Vectors client sends the requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **vectorDimensions** (common) | The dimension of the index that createVectorIndex creates: the number of values of each vector, which must match the embedding model, for example 1536 for OpenAI text-embedding-3-small. The CamelAwsS3VectorsVectorDimensions header replaces it. Only createVectorIndex uses it. | 1536 | Integer |
+| **vectorIndexName** (common) | The name of the vector index that the consumer and the producer operations on vectors (putVectors, queryVectors, getVectors, deleteVectors) and on an index (createVectorIndex, deleteVectorIndex, describeVectorIndex) use. The CamelAwsS3VectorsVectorIndexName header replaces it for one message of the producer. The consumer requires it. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **consumerMetadataFilter** (consumer) | The metadata filter of the similarity search of the consumer, as a JSON object with the filter operators of S3 Vectors, such as \\{genre: \\{$eq: drama}}. Only the vectors whose metadata match the filter are consumed. |  | String |
+| **consumerQueryVector** (consumer) | The query vector of the similarity search that the consumer runs at each poll, as numbers separated by commas, such as 0.1,0.2,0.3, as many as the dimension of the index. The consumer fails to start if a value is not a number. If not set, the polls consume nothing. |  | String |
+| **delay** (consumer) | The time between two polls of the consumer, in milliseconds unless the timeUnit option sets another unit. | 500 | long |
+| **deleteAfterRead** (consumer) | Whether the consumer deletes each consumed vector from the index after its exchange completes successfully. A vector whose exchange fails is not deleted, and a later poll consumes it again. If false, the consumer keeps the keys of the consumed vectors in memory and does not consume these vectors again until it is restarted. | false | boolean |
+| **maxMessagesPerPoll** (consumer) | The maximum number of vectors that one poll of the consumer asks for: the similarity search returns at most the lower of topK and this value. A poll consumes fewer when some of them were consumed before. Set 0 or a negative value to use topK alone. | 10 | int |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **operation** (producer) | 
+
+The operation that the producer performs. The CamelAwsS3VectorsOperation header replaces this option. If neither is set, the producer fails.
+
+Enum values:
+
+-   putVectors
+    
+-   queryVectors
+    
+-   deleteVectors
+    
+-   getVectors
+    
+-   createVectorBucket
+    
+-   deleteVectorBucket
+    
+-   listVectorBuckets
+    
+-   describeVectorBucket
+    
+-   createVectorIndex
+    
+-   deleteVectorIndex
+    
+-   listVectorIndexes
+    
+-   describeVectorIndex
+    
+
+
+
+
+
+ |  | AWS2S3VectorsOperations |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **s3VectorsClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.s3vectors.S3VectorsClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | S3VectorsClient |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **proxyHost** (proxy) | The host name of the proxy that the S3 Vectors client uses. The client uses a proxy only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the S3 Vectors client uses. The client uses a proxy only when the proxyHost option is set too. |  | Integer |
+| **proxyProtocol** (proxy) | 
+
+The protocol of the proxy that the S3 Vectors client uses. It is used only when the proxyHost and proxyPort options are both set.
+
+Enum values:
+
+-   HTTP
+    
+-   HTTPS
+    
+
+
+
+
+
+ | HTTPS | Protocol |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless s3VectorsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless s3VectorsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the S3 Vectors client accepts any TLS certificate of the server without checking it. It applies whether or not the endpoint is overridden. Use it only for tests, for example with a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+
 ## Message Headers
 
 The AWS S3 Vectors component supports the following message header(s), which is/are listed below:
@@ -670,263 +893,3 @@ The response of the AWS SDK for the operation, such as the PutVectorsResponse of
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Usage
-
-### Producer Operations
-
--   `putVectors` - Insert vectors
-    
--   `queryVectors` - Search similar vectors
-    
--   `deleteVectors` - Delete vectors
-    
--   `getVectors` - Retrieve vectors by ID
-    
--   `createVectorBucket` - Create bucket
-    
--   `deleteVectorBucket` - Delete bucket
-    
--   `listVectorBuckets` - List buckets (the first page of the result only)
-    
--   `describeVectorBucket` - Get bucket info
-    
--   `createVectorIndex` - Create index
-    
--   `deleteVectorIndex` - Delete index
-    
--   `listVectorIndexes` - List indexes (the first page of the result only)
-    
--   `describeVectorIndex` - Get index info
-    
-
-`listVectorBuckets` and `listVectorIndexes` send a single request, so they return the first page of the buckets or indexes that S3 Vectors returns, not all of them.
-
-### Bucket and index of an operation
-
-Each operation uses the vector bucket of the endpoint URI and the `vectorIndexName` option. The `CamelAwsS3VectorsVectorBucketName` and `CamelAwsS3VectorsVectorIndexName` headers override them for a single message. These headers are inputs only: neither the producer nor the consumer sets them, so a route that reads from one bucket and writes to another one does not write back into the bucket it reads from.
-
-### Vector keys
-
-`putVectors` puts the vector under the key of the `CamelAwsS3VectorsVectorId` header, or under the exchange id when the header is not set, and sets the header to the key it used.
-
-`getVectors` and `deleteVectors` take their keys from the message body when the body holds keys: a `String`, or a `Collection` or an array whose elements are all Strings. Otherwise they take the keys from the `CamelAwsS3VectorsVectorId` header (a `String` or a list of Strings). Keys that are not Strings, such as a list of numbers, fail with an `IllegalArgumentException`. As the body comes first, a `getVectors` after a `putVectors` in the same route gets the keys of its body, not the key that the `putVectors` left in the header.
-
-`getVectors` returns the vectors with their data and their metadata.
-
-### Vector data and metadata
-
-The vector of `putVectors` and `queryVectors` is a `List` of numbers, a `float[]` or a `double[]`. A `null` element fails with an `IllegalArgumentException` that names its position.
-
-The `CamelAwsS3VectorsVectorMetadata` header of `putVectors` is a `Map` whose values may be Strings, numbers, booleans, or lists of these. Any other value fails with an `IllegalArgumentException` that names its key.
-
-### Metadata filter and distance
-
-The `CamelAwsS3VectorsMetadataFilter` header of `queryVectors` and the `consumerMetadataFilter` option of the consumer are JSON objects with the [filter operators of S3 Vectors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-metadata-filtering.html), such as `{"genre": {"$eq": "drama"}}` or `{"$and": [{"genre": "drama"}, {"year": {"$gte": 2020}}]}`. Only the vectors whose metadata match the filter are returned. A filter that is not a valid JSON object fails with an `IllegalArgumentException`: the producer fails the exchange, and the consumer does not start.
-
-`queryVectors` and the consumer return the vectors with their metadata and their distance from the query vector. The distance is computed with the distance metric of the index (`cosine` or `euclidean`): the lower, the closer. S3 Vectors has no similarity threshold, so the `similarityThreshold` option and the `CamelAwsS3VectorsSimilarityThreshold` and `CamelAwsS3VectorsSimilarityScore` headers are deprecated and do nothing. To keep only the close vectors, filter on the distance, such as `.filter(simple("${header.CamelAwsS3VectorsDistance} < 0.3"))` after the consumer.
-
-### Index data type and distance metric
-
-The `dataType` option of `createVectorIndex` is `float32`, the only data type of S3 Vectors. The `distanceMetric` option is `cosine` (the default) or `euclidean`.
-
-### Paging listVectorBuckets, listVectorIndexes and queryVectors
-
-S3 Vectors answers these three operations one page at a time. Set `CamelAwsS3VectorsMaxResults` to choose how many entries `listVectorBuckets` and `listVectorIndexes` return per call; `queryVectors` uses the `topK` option (or the `CamelAwsS3VectorsTopK` header) as its page size instead.
-
-When more entries follow, the producer sets `CamelAwsS3VectorsIsTruncated` to `true` and `CamelAwsS3VectorsNextToken` to the token of the next page. Send that token back in `CamelAwsS3VectorsNextToken` to read on. On the last page the producer sets `CamelAwsS3VectorsIsTruncated` to `false` and **removes** `CamelAwsS3VectorsNextToken`, so a route that loops while the header is present stops by itself.
-
-### Consumer
-
-The consumer polls for vectors using similarity search. It tracks processed vector IDs to avoid duplicates.
-
-Each consumed vector is a `QueryOutputVector` in the message body, with its metadata. The consumer sets the `CamelAwsS3VectorsVectorId` header to the key of the vector and the `CamelAwsS3VectorsDistance` header to its distance from the `consumerQueryVector`.
-
-## Examples
-
-The vector in the message body is a `List` of numbers, a `float[]` or a `double[]`. The YAML DSL has no way to write such a list as a constant, so the YAML examples build it with a Groovy expression and need `camel-groovy` on the classpath.
-
-### Insert Vectors
-
--   Java
-    
--   YAML
-    
-
-```java
-from("direct:insert")
-    .setHeader(AWS2S3VectorsConstants.VECTOR_ID, constant("doc-001"))
-    .setBody(constant(Arrays.asList(0.1f, 0.2f, 0.3f)))
-    .to("aws2-s3-vectors://my-bucket?operation=putVectors&vectorIndexName=my-index");
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:insert
-      steps:
-        - setHeader:
-            name: CamelAwsS3VectorsVectorId
-            constant: doc-001
-        - setBody:
-            groovy: "[0.1, 0.2, 0.3]"
-        - to:
-            uri: aws2-s3-vectors://my-bucket
-            parameters:
-              operation: putVectors
-              vectorIndexName: my-index
-```
-
-### Query Similar Vectors
-
--   Java
-    
--   YAML
-    
-
-```java
-from("direct:search")
-    .setBody(constant(Arrays.asList(0.15f, 0.25f, 0.35f)))
-    .setHeader(AWS2S3VectorsConstants.TOP_K, constant(5))
-    .to("aws2-s3-vectors://my-bucket?operation=queryVectors&vectorIndexName=my-index")
-    .log("Found ${body.size} similar vectors");
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:search
-      steps:
-        - setBody:
-            groovy: "[0.15, 0.25, 0.35]"
-        - setHeader:
-            name: CamelAwsS3VectorsTopK
-            constant: "5"
-        - to:
-            uri: aws2-s3-vectors://my-bucket
-            parameters:
-              operation: queryVectors
-              vectorIndexName: my-index
-        - log:
-            message: "Found ${body.size} similar vectors"
-```
-
-### Consumer Polling
-
--   Java
-    
--   YAML
-    
-
-```java
-from("aws2-s3-vectors://my-bucket?"
-    + "vectorIndexName=my-index"
-    + "&consumerQueryVector=0.1,0.2,0.3"
-    + "&delay=5000"
-    + "&maxMessagesPerPoll=10")
-    .log("Vector ID: ${header.CamelAwsS3VectorsVectorId}")
-    .to("direct:process");
-```
-
-```yaml
-- route:
-    from:
-      uri: aws2-s3-vectors://my-bucket
-      parameters:
-        vectorIndexName: my-index
-        consumerQueryVector: "0.1,0.2,0.3"
-        delay: 5000
-        maxMessagesPerPoll: 10
-      steps:
-        - log:
-            message: "Vector ID: ${header.CamelAwsS3VectorsVectorId}"
-        - to:
-            uri: direct:process
-```
-
-### Query with a Metadata Filter
-
--   Java
-    
--   YAML
-    
-
-```java
-from("direct:search")
-    .setBody(constant(Arrays.asList(0.15f, 0.25f, 0.35f)))
-    .setHeader(AWS2S3VectorsConstants.METADATA_FILTER, constant("{\"genre\": {\"$eq\": \"drama\"}}"))
-    .to("aws2-s3-vectors://my-bucket?operation=queryVectors&vectorIndexName=my-index")
-    .log("Found ${body.size} similar drama vectors");
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:search
-      steps:
-        - setBody:
-            groovy: "[0.15, 0.25, 0.35]"
-        - setHeader:
-            name: CamelAwsS3VectorsMetadataFilter
-            constant: '{"genre": {"$eq": "drama"}}'
-        - to:
-            uri: aws2-s3-vectors://my-bucket
-            parameters:
-              operation: queryVectors
-              vectorIndexName: my-index
-        - log:
-            message: "Found ${body.size} similar drama vectors"
-```
-
-### Create Index
-
--   Java
-    
--   YAML
-    
-
-```java
-from("direct:createIndex")
-    .setHeader(AWS2S3VectorsConstants.VECTOR_DIMENSIONS, constant(1536))
-    .setHeader(AWS2S3VectorsConstants.DATA_TYPE, constant("float32"))
-    .setHeader(AWS2S3VectorsConstants.DISTANCE_METRIC, constant("cosine"))
-    .to("aws2-s3-vectors://my-bucket?operation=createVectorIndex&vectorIndexName=my-index");
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:createIndex
-      steps:
-        - setHeader:
-            name: CamelAwsS3VectorsVectorDimensions
-            constant: "1536"
-        - setHeader:
-            name: CamelAwsS3VectorsDataType
-            constant: float32
-        - setHeader:
-            name: CamelAwsS3VectorsDistanceMetric
-            constant: cosine
-        - to:
-            uri: aws2-s3-vectors://my-bucket
-            parameters:
-              operation: createVectorIndex
-              vectorIndexName: my-index
-```
-
-## Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-s3-vectors</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-```
-
-where `x.x.x` is the version number of the latest Camel release.

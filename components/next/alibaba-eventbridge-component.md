@@ -23,156 +23,6 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 alibaba-eventbridge:operation[?options]
 ```
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Alibaba EventBridge component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-
-## Endpoint Options
-
-The Alibaba EventBridge endpoint is configured using URI syntax:
-
-alibaba-eventbridge:operation
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **operation** (producer) | 
-**Required** The operation that the producer performs. The CamelAlibabaEventBridgeOperation header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option.
-
-Enum values:
-
--   putEvents
-    
-
-
-
-
-
- |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **allowedEventSources** (producer) | The event sources and event types that the producer allows on each event bus. Written as JSON or as bus blocks in the form bus1\[source1 = type1,type2\] | bus2\[source2 = type3\]. Semicolons separate the event sources of one event bus. A value in the form source1 = type1,type2 applies to the event bus that eventBusName sets for the exchange. If eventBusName is not set, it applies to every event bus. The CamelAlibabaEventBridgeAllowedEventSources header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. If none of the three is set, the producer allows every event bus, event source and event type. |  | String |
-| **endpoint** (producer) | **Required** The endpoint of EventBridge, which is a host name without http:// or https://. The region option does not determine the endpoint, so this option is required. Not used when the eventBridgeClient option is set or autowired. |  | String |
-| **eventBusName** (producer) | The name of the event bus for a JSON text or Map body. The CamelAlibabaEventBridgeEventBusName header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. The key eventBusName of a Map body replaces the three. One of the three is required for a JSON text body, or a Map body without that key. |  | String |
-| **eventSource** (producer) | The event source for a JSON text or Map body. The value must be a URI. The CamelAlibabaEventBridgeEventSource header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. The key eventSource or source of a Map body replaces the three. One of the three is required for a JSON text body, or a Map body without that key. |  | String |
-| **eventSubject** (producer) | The event subject for a JSON text or Map body. The CamelAlibabaEventBridgeEventSubject header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. The key eventSubject or subject of a Map body replaces the three. If neither the three nor that key is set, the producer adds no event subject to the event. |  | String |
-| **eventType** (producer) | The event type for a JSON text or Map body. The CamelAlibabaEventBridgeEventType header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. The key eventType or type of a Map body replaces the three. One of the three is required for a JSON text body, or a Map body without that key. |  | String |
-| **region** (producer) | The region ID of EventBridge, for example cn-hangzhou. The producer sends it in the HTTP header x-eventbridge-regionId of each request. Not used when the eventBridgeClient option is set or autowired. |  | String |
-| **validateEventSource** (producer) | Whether to check that the event bus exists and has a rule that matches the event source. The producer calls listEventBuses and listRules to check this. The producer also checks that each event source that allowedEventSources lists for the event bus matches a rule. The CamelAlibabaEventBridgeValidateEventSource header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. | false | boolean |
-| **validateEventSpec** (producer) | Whether to check the keys specversion and id of a Map body. The value of specversion must be 1.0, and the value of id must not be blank. The CamelAlibabaEventBridgeValidateEventSpec header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. | true | boolean |
-| **validateEventType** (producer) | Whether to check that the event bus exists and has a rule that matches the event source and event type. The producer calls listEventBuses and listRules to check this. The producer also checks that each event type that allowedEventSources lists for the event bus matches a rule. The CamelAlibabaEventBridgeValidateEventType header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. | false | boolean |
-| **eventSourceCacheTtl** (producer (advanced)) | The time in milliseconds for which the producer caches the result of listEventBuses and listRules for an event bus. Only used when validateEventSource or validateEventType is true. Use 0 or less to cache nothing. The CamelAlibabaEventBridgeEventSourceCacheTtl header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. | 300000 | long |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **eventBridgeClient** (advanced) | **Autowired** To use a custom com.aliyun.eventbridge.EventBridgeClient. The producer sends requests with this client, and the region, endpoint, tls, accessKey, secretKey and serviceKeys options are not used. If no client is set or autowired, the Camel endpoint creates an EventBridgeClient from these options. It creates this client when the producer processes its first message. |  | EventBridgeClient |
-| **accessKey** (security) | The AccessKey ID of the AccessKey pair for the requests that the producer sends to EventBridge. If not set, the accessKey of the serviceKeys option is used, and one of the two is required. Not used when the eventBridgeClient option is set or autowired. |  | String |
-| **secretKey** (security) | The AccessKey secret of the AccessKey pair for the requests that the producer sends to EventBridge. If not set, the secretKey of the serviceKeys option is used, and one of the two is required. Not used when the eventBridgeClient option is set or autowired. |  | String |
-| **serviceKeys** (security) | The AccessKey pair as an org.apache.camel.component.alibaba.common.models.ServiceKeys. Its accessKey is the AccessKey ID and its secretKey is the AccessKey secret. Each of the two is used when the option of the same name is not set. Not used when the eventBridgeClient option is set or autowired. |  | ServiceKeys |
-| **tls** (security) | Whether the producer sends its requests to EventBridge over HTTPS. If false, it sends them over HTTP. Not used when the eventBridgeClient option is set or autowired. | true | boolean |
-
-## Message Headers
-
-The Alibaba EventBridge component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelAlibabaEventBridgeOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#OPERATION) | 
-The operation that the producer performs. This header replaces the operation option. If this header is not set, an exchange property of the same name replaces the operation option.
-
-Enum values:
-
--   putEvents
-    
-
-
-
-
-
- |  | String |
-| **CamelAlibabaEventBridgeEventBusName** (producer) Constant: [`EVENT_BUS_NAME`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#EVENT_BUS_NAME) | The name of the event bus for a JSON text or Map body. This header replaces the eventBusName option. If this header is not set, an exchange property of the same name replaces the eventBusName option. The key eventBusName of a Map body replaces this header. |  | String |
-| **CamelAlibabaEventBridgeEventSource** (producer) Constant: [`EVENT_SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#EVENT_SOURCE) | The event source for a JSON text or Map body. The value must be a URI. This header replaces the eventSource option. If this header is not set, an exchange property of the same name replaces the eventSource option. The key eventSource or source of a Map body replaces this header. |  | String |
-| **CamelAlibabaEventBridgeEventType** (producer) Constant: [`EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#EVENT_TYPE) | The event type for a JSON text or Map body. This header replaces the eventType option. If this header is not set, an exchange property of the same name replaces the eventType option. The key eventType or type of a Map body replaces this header. |  | String |
-| **CamelAlibabaEventBridgeEventSubject** (producer) Constant: [`EVENT_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#EVENT_SUBJECT) | The event subject for a JSON text or Map body. This header replaces the eventSubject option. If this header is not set, an exchange property of the same name replaces the eventSubject option. The key eventSubject or subject of a Map body replaces this header. |  | String |
-| **CamelAlibabaEventBridgeValidateEventSource** (producer) Constant: [`VALIDATE_EVENT_SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#VALIDATE_EVENT_SOURCE) | Whether to check that the event bus exists and has a rule that matches the event source. The producer calls listEventBuses and listRules to check this. The producer also checks that each event source that allowedEventSources lists for the event bus matches a rule. This header replaces the validateEventSource option. If this header is not set, an exchange property of the same name replaces the validateEventSource option. |  | Boolean |
-| **CamelAlibabaEventBridgeValidateEventType** (producer) Constant: [`VALIDATE_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#VALIDATE_EVENT_TYPE) | Whether to check that the event bus exists and has a rule that matches the event source and event type. The producer calls listEventBuses and listRules to check this. The producer also checks that each event type that allowedEventSources lists for the event bus matches a rule. This header replaces the validateEventType option. If this header is not set, an exchange property of the same name replaces the validateEventType option. |  | Boolean |
-| **CamelAlibabaEventBridgeValidateEventSpec** (producer) Constant: [`VALIDATE_EVENT_SPEC`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#VALIDATE_EVENT_SPEC) | Whether to check the keys specversion and id of a Map body. The value of specversion must be 1.0, and the value of id must not be blank. This header replaces the validateEventSpec option. If this header is not set, an exchange property of the same name replaces the validateEventSpec option. |  | Boolean |
-| **CamelAlibabaEventBridgeAllowedEventSources** (producer) Constant: [`ALLOWED_EVENT_SOURCES`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#ALLOWED_EVENT_SOURCES) | The event sources and event types that the producer allows on each event bus. The value must be a Map, a Collection or a String as in the allowedEventSources option. This header replaces the allowedEventSources option. If this header is not set, an exchange property of the same name replaces the allowedEventSources option. |  | Object |
-| **CamelAlibabaEventBridgeEventSourceCacheTtl** (producer) Constant: [`EVENT_SOURCE_CACHE_TTL`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#EVENT_SOURCE_CACHE_TTL) | The time in milliseconds for which the producer caches the result of listEventBuses and listRules for an event bus. Only used when validateEventSource or validateEventType is true. Use 0 or less to cache nothing. This header replaces the eventSourceCacheTtl option. If this header is not set, an exchange property of the same name replaces the eventSourceCacheTtl option. |  | Long |
-| **CamelAlibabaEventBridgeRequestId** (producer) Constant: [`REQUEST_ID`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#REQUEST_ID) | The request ID that EventBridge returns in the response to the operation. The producer removes it before a request, and sets it from the response. |  | String |
-
-## Message Body
-
-The message body at each side of the Alibaba EventBridge component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `text`, `bytes`, `stream`, `file`, `map`, `list` or `pojo` | The event to publish: the JSON text of the data of the event, as text, or as bytes, a stream, a file or a POJO that converts to bytes, such as a ByteBuffer, read in the charset of the exchange (UTF-8 by default), with the source, the type and the bus from the options, headers or exchange properties; a Map of the event fields, such as eventSource, eventType and eventData, where a Map or a POJO as data is serialized to JSON with Gson, so pass a Jackson JsonNode as its JSON text; a CloudEvent of the Alibaba SDK; or a List of these for a batch. Another collection, an array other than a byte\[\], a POJO that does not convert to bytes, or no body fails. |
-| **Producer output** | `map` (`java.util.Map`) | A Map with the requestId, the failedEntryCount, the resourceOwnerAccountId and the entryList of the response, with the request id in the CamelAlibabaEventBridgeRequestId header too. An event that EventBridge rejects does not fail the exchange: check failedEntryCount. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### HTTPS
@@ -662,3 +512,116 @@ from("direct:start")
 ```
 
 For more examples, see the unit tests in the `camel-alibaba-eventbridge` module.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Alibaba EventBridge endpoint is configured using URI syntax:
+
+alibaba-eventbridge:operation
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **operation** (producer) | 
+**Required** The operation that the producer performs. The CamelAlibabaEventBridgeOperation header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option.
+
+Enum values:
+
+-   putEvents
+    
+
+
+
+
+
+ |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **allowedEventSources** (producer) | The event sources and event types that the producer allows on each event bus. Written as JSON or as bus blocks in the form bus1\[source1 = type1,type2\] | bus2\[source2 = type3\]. Semicolons separate the event sources of one event bus. A value in the form source1 = type1,type2 applies to the event bus that eventBusName sets for the exchange. If eventBusName is not set, it applies to every event bus. The CamelAlibabaEventBridgeAllowedEventSources header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. If none of the three is set, the producer allows every event bus, event source and event type. |  | String |
+| **endpoint** (producer) | **Required** The endpoint of EventBridge, which is a host name without http:// or https://. The region option does not determine the endpoint, so this option is required. Not used when the eventBridgeClient option is set or autowired. |  | String |
+| **eventBusName** (producer) | The name of the event bus for a JSON text or Map body. The CamelAlibabaEventBridgeEventBusName header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. The key eventBusName of a Map body replaces the three. One of the three is required for a JSON text body, or a Map body without that key. |  | String |
+| **eventSource** (producer) | The event source for a JSON text or Map body. The value must be a URI. The CamelAlibabaEventBridgeEventSource header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. The key eventSource or source of a Map body replaces the three. One of the three is required for a JSON text body, or a Map body without that key. |  | String |
+| **eventSubject** (producer) | The event subject for a JSON text or Map body. The CamelAlibabaEventBridgeEventSubject header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. The key eventSubject or subject of a Map body replaces the three. If neither the three nor that key is set, the producer adds no event subject to the event. |  | String |
+| **eventType** (producer) | The event type for a JSON text or Map body. The CamelAlibabaEventBridgeEventType header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. The key eventType or type of a Map body replaces the three. One of the three is required for a JSON text body, or a Map body without that key. |  | String |
+| **region** (producer) | The region ID of EventBridge, for example cn-hangzhou. The producer sends it in the HTTP header x-eventbridge-regionId of each request. Not used when the eventBridgeClient option is set or autowired. |  | String |
+| **validateEventSource** (producer) | Whether to check that the event bus exists and has a rule that matches the event source. The producer calls listEventBuses and listRules to check this. The producer also checks that each event source that allowedEventSources lists for the event bus matches a rule. The CamelAlibabaEventBridgeValidateEventSource header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. | false | boolean |
+| **validateEventSpec** (producer) | Whether to check the keys specversion and id of a Map body. The value of specversion must be 1.0, and the value of id must not be blank. The CamelAlibabaEventBridgeValidateEventSpec header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. | true | boolean |
+| **validateEventType** (producer) | Whether to check that the event bus exists and has a rule that matches the event source and event type. The producer calls listEventBuses and listRules to check this. The producer also checks that each event type that allowedEventSources lists for the event bus matches a rule. The CamelAlibabaEventBridgeValidateEventType header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. | false | boolean |
+| **eventSourceCacheTtl** (producer (advanced)) | The time in milliseconds for which the producer caches the result of listEventBuses and listRules for an event bus. Only used when validateEventSource or validateEventType is true. Use 0 or less to cache nothing. The CamelAlibabaEventBridgeEventSourceCacheTtl header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. | 300000 | long |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **eventBridgeClient** (advanced) | **Autowired** To use a custom com.aliyun.eventbridge.EventBridgeClient. The producer sends requests with this client, and the region, endpoint, tls, accessKey, secretKey and serviceKeys options are not used. If no client is set or autowired, the Camel endpoint creates an EventBridgeClient from these options. It creates this client when the producer processes its first message. |  | EventBridgeClient |
+| **accessKey** (security) | The AccessKey ID of the AccessKey pair for the requests that the producer sends to EventBridge. If not set, the accessKey of the serviceKeys option is used, and one of the two is required. Not used when the eventBridgeClient option is set or autowired. |  | String |
+| **secretKey** (security) | The AccessKey secret of the AccessKey pair for the requests that the producer sends to EventBridge. If not set, the secretKey of the serviceKeys option is used, and one of the two is required. Not used when the eventBridgeClient option is set or autowired. |  | String |
+| **serviceKeys** (security) | The AccessKey pair as an org.apache.camel.component.alibaba.common.models.ServiceKeys. Its accessKey is the AccessKey ID and its secretKey is the AccessKey secret. Each of the two is used when the option of the same name is not set. Not used when the eventBridgeClient option is set or autowired. |  | ServiceKeys |
+| **tls** (security) | Whether the producer sends its requests to EventBridge over HTTPS. If false, it sends them over HTTP. Not used when the eventBridgeClient option is set or autowired. | true | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.alibaba-eventbridge.`
+
+All 4 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+
+## Message Headers
+
+The Alibaba EventBridge component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelAlibabaEventBridgeOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#OPERATION) | 
+The operation that the producer performs. This header replaces the operation option. If this header is not set, an exchange property of the same name replaces the operation option.
+
+Enum values:
+
+-   putEvents
+    
+
+
+
+
+
+ |  | String |
+| **CamelAlibabaEventBridgeEventBusName** (producer) Constant: [`EVENT_BUS_NAME`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#EVENT_BUS_NAME) | The name of the event bus for a JSON text or Map body. This header replaces the eventBusName option. If this header is not set, an exchange property of the same name replaces the eventBusName option. The key eventBusName of a Map body replaces this header. |  | String |
+| **CamelAlibabaEventBridgeEventSource** (producer) Constant: [`EVENT_SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#EVENT_SOURCE) | The event source for a JSON text or Map body. The value must be a URI. This header replaces the eventSource option. If this header is not set, an exchange property of the same name replaces the eventSource option. The key eventSource or source of a Map body replaces this header. |  | String |
+| **CamelAlibabaEventBridgeEventType** (producer) Constant: [`EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#EVENT_TYPE) | The event type for a JSON text or Map body. This header replaces the eventType option. If this header is not set, an exchange property of the same name replaces the eventType option. The key eventType or type of a Map body replaces this header. |  | String |
+| **CamelAlibabaEventBridgeEventSubject** (producer) Constant: [`EVENT_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#EVENT_SUBJECT) | The event subject for a JSON text or Map body. This header replaces the eventSubject option. If this header is not set, an exchange property of the same name replaces the eventSubject option. The key eventSubject or subject of a Map body replaces this header. |  | String |
+| **CamelAlibabaEventBridgeValidateEventSource** (producer) Constant: [`VALIDATE_EVENT_SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#VALIDATE_EVENT_SOURCE) | Whether to check that the event bus exists and has a rule that matches the event source. The producer calls listEventBuses and listRules to check this. The producer also checks that each event source that allowedEventSources lists for the event bus matches a rule. This header replaces the validateEventSource option. If this header is not set, an exchange property of the same name replaces the validateEventSource option. |  | Boolean |
+| **CamelAlibabaEventBridgeValidateEventType** (producer) Constant: [`VALIDATE_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#VALIDATE_EVENT_TYPE) | Whether to check that the event bus exists and has a rule that matches the event source and event type. The producer calls listEventBuses and listRules to check this. The producer also checks that each event type that allowedEventSources lists for the event bus matches a rule. This header replaces the validateEventType option. If this header is not set, an exchange property of the same name replaces the validateEventType option. |  | Boolean |
+| **CamelAlibabaEventBridgeValidateEventSpec** (producer) Constant: [`VALIDATE_EVENT_SPEC`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#VALIDATE_EVENT_SPEC) | Whether to check the keys specversion and id of a Map body. The value of specversion must be 1.0, and the value of id must not be blank. This header replaces the validateEventSpec option. If this header is not set, an exchange property of the same name replaces the validateEventSpec option. |  | Boolean |
+| **CamelAlibabaEventBridgeAllowedEventSources** (producer) Constant: [`ALLOWED_EVENT_SOURCES`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#ALLOWED_EVENT_SOURCES) | The event sources and event types that the producer allows on each event bus. The value must be a Map, a Collection or a String as in the allowedEventSources option. This header replaces the allowedEventSources option. If this header is not set, an exchange property of the same name replaces the allowedEventSources option. |  | Object |
+| **CamelAlibabaEventBridgeEventSourceCacheTtl** (producer) Constant: [`EVENT_SOURCE_CACHE_TTL`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#EVENT_SOURCE_CACHE_TTL) | The time in milliseconds for which the producer caches the result of listEventBuses and listRules for an event bus. Only used when validateEventSource or validateEventType is true. Use 0 or less to cache nothing. This header replaces the eventSourceCacheTtl option. If this header is not set, an exchange property of the same name replaces the eventSourceCacheTtl option. |  | Long |
+| **CamelAlibabaEventBridgeRequestId** (producer) Constant: [`REQUEST_ID`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#REQUEST_ID) | The request ID that EventBridge returns in the response to the operation. The producer removes it before a request, and sets it from the response. |  | String |
+
+## Message Body
+
+The message body at each side of the Alibaba EventBridge component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `text`, `bytes`, `stream`, `file`, `map`, `list` or `pojo` | The event to publish: the JSON text of the data of the event, as text, or as bytes, a stream, a file or a POJO that converts to bytes, such as a ByteBuffer, read in the charset of the exchange (UTF-8 by default), with the source, the type and the bus from the options, headers or exchange properties; a Map of the event fields, such as eventSource, eventType and eventData, where a Map or a POJO as data is serialized to JSON with Gson, so pass a Jackson JsonNode as its JSON text; a CloudEvent of the Alibaba SDK; or a List of these for a batch. Another collection, an array other than a byte\[\], a POJO that does not convert to bytes, or no body fails. |
+| **Producer output** | `map` (`java.util.Map`) | A Map with the requestId, the failedEntryCount, the resourceOwnerAccountId and the entryList of the response, with the request id in the CamelAlibabaEventBridgeRequestId header too. An event that EventBridge rejects does not fail the exchange: check failedEntryCount. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

@@ -25,60 +25,102 @@ The PDF component only supports producer endpoints.
 
 pdf:operation\[?options\]
 
+## Usage
+
+### Type converter
+
+Since Camel 4.8, the component is capable of doing simple document conversions. For instance, suppose you are receiving a PDF byte as a byte array:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .to("pdf:extractText")
+    .to("mock:result");
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <to uri="pdf:extractText"/>
+  <to uri="mock:result"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: pdf:extractText
+        - to:
+            uri: mock:result
+```
+
+It is now possible to get the body as a PD Document by using `PDDocument doc = exchange.getIn().getBody(PDDocument.class);`, which saves the trouble of converting the byte-array to a document.
+
+The type converter reads a PDF from a `byte[]`, a `ByteArrayOutputStream`, an `InputStream`, a `java.io.File` or a `java.nio.file.Path`. The `create`, `append` and `merge` operations leave the PDF in a `ByteArrayOutputStream`, so `pdf:create` can be followed by `pdf:extractText` directly. The `extractText` operation fails with an `InvalidPayloadException` naming the type of the body when the body is missing or is not one of these types.
+
+> **Note**
+> this only works for unprotected PDF files. For password-protected, the files still need to be converted manually.
+
+### Creating a PDF from text
+
+The `create` operation needs a body with the text to write; without a body it fails with an `InvalidPayloadException`.
+
+With the default `textProcessingFactory=lineTermination`, the text is written line by line: a line ends at `\r\n`, `\r` or `\n`. A tab is written as four spaces, and other control characters, which the fonts cannot show, are left out.
+
+The `pageSize` option takes `LETTER`, `LEGAL` or `A0` to `A6` (default `A4`). The older names `PAGE_SIZE_A0` to `PAGE_SIZE_A6` and `PAGE_SIZE_LETTER` are still accepted. An unknown value fails when the endpoint is created.
+
+### Fonts
+
+The `font` option selects one of the 14 standard fonts of PDF (default `HELVETICA`). These fonts are not embedded in the document. All of them except `SYMBOL` and `ZAPF_DINGBATS` cover only the Western European Latin characters of `WinAnsiEncoding` (Windows-1252); `SYMBOL` has Greek letters and mathematical symbols, and `ZAPF_DINGBATS` has dingbats. A character the font does not have, such as Cyrillic, Chinese or an emoji, fails the `create` or `append` operation with an `IllegalArgumentException` that names the character. An unknown `font` name fails when the `create` or `append` endpoint is created.
+
+To write such characters, set the `fontFile` option to a TrueType font file (`.ttf`) that has them. The font file is loaded as a resource when the endpoint is created, so it can be prefixed with `classpath:` (the default), `file:` or `http:`, and the characters that are used are embedded in the document. When `fontFile` is set, the `font` option is not used. A character the font file does not have also fails the operation, rather than being left out.
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .to("pdf:create?fontFile=file:/fonts/NotoSans-Regular.ttf")
+    .to("file:target/out?fileName=hello.pdf");
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: pdf:create
+            parameters:
+              fontFile: file:/fonts/NotoSans-Regular.ttf
+        - to:
+            uri: file:target/out
+            parameters:
+              fileName: hello.pdf
+```
+
+Choose a font that has the characters of the text. It must be a TrueType font: OpenType fonts with CFF outlines (most `.otf` files) and font collections (`.ttc`) cannot be used, and fail when the endpoint is created.
+
+### Merging PDF files
+
+The `merge` operation reads the files to merge from the `CamelPdfFilesToMerge` header: a list of at least two elements, each a `java.io.File` or a `java.nio.file.Path`.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The PDF component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -211,6 +253,18 @@ Enum values:
  | lineTermination | TextProcessingFactory |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.pdf.`
+
+All 2 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+
 ## Message Headers
 
 The PDF component supports the following message header(s), which is/are listed below:
@@ -257,94 +311,3 @@ The PDF of create, append and merge as bytes, in a ByteArrayOutputStream, which 
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Usage
-
-### Type converter
-
-Since Camel 4.8, the component is capable of doing simple document conversions. For instance, suppose you are receiving a PDF byte as a byte array:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:start")
-    .to("pdf:extractText")
-    .to("mock:result");
-```
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="pdf:extractText"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: pdf:extractText
-        - to:
-            uri: mock:result
-```
-
-It is now possible to get the body as a PD Document by using `PDDocument doc = exchange.getIn().getBody(PDDocument.class);`, which saves the trouble of converting the byte-array to a document.
-
-The type converter reads a PDF from a `byte[]`, a `ByteArrayOutputStream`, an `InputStream`, a `java.io.File` or a `java.nio.file.Path`. The `create`, `append` and `merge` operations leave the PDF in a `ByteArrayOutputStream`, so `pdf:create` can be followed by `pdf:extractText` directly. The `extractText` operation fails with an `InvalidPayloadException` naming the type of the body when the body is missing or is not one of these types.
-
-> **Note**
-> this only works for unprotected PDF files. For password-protected, the files still need to be converted manually.
-
-### Creating a PDF from text
-
-The `create` operation needs a body with the text to write; without a body it fails with an `InvalidPayloadException`.
-
-With the default `textProcessingFactory=lineTermination`, the text is written line by line: a line ends at `\r\n`, `\r` or `\n`. A tab is written as four spaces, and other control characters, which the fonts cannot show, are left out.
-
-The `pageSize` option takes `LETTER`, `LEGAL` or `A0` to `A6` (default `A4`). The older names `PAGE_SIZE_A0` to `PAGE_SIZE_A6` and `PAGE_SIZE_LETTER` are still accepted. An unknown value fails when the endpoint is created.
-
-### Fonts
-
-The `font` option selects one of the 14 standard fonts of PDF (default `HELVETICA`). These fonts are not embedded in the document. All of them except `SYMBOL` and `ZAPF_DINGBATS` cover only the Western European Latin characters of `WinAnsiEncoding` (Windows-1252); `SYMBOL` has Greek letters and mathematical symbols, and `ZAPF_DINGBATS` has dingbats. A character the font does not have, such as Cyrillic, Chinese or an emoji, fails the `create` or `append` operation with an `IllegalArgumentException` that names the character. An unknown `font` name fails when the `create` or `append` endpoint is created.
-
-To write such characters, set the `fontFile` option to a TrueType font file (`.ttf`) that has them. The font file is loaded as a resource when the endpoint is created, so it can be prefixed with `classpath:` (the default), `file:` or `http:`, and the characters that are used are embedded in the document. When `fontFile` is set, the `font` option is not used. A character the font file does not have also fails the operation, rather than being left out.
-
--   Java
-    
--   YAML
-    
-
-```java
-from("direct:start")
-    .to("pdf:create?fontFile=file:/fonts/NotoSans-Regular.ttf")
-    .to("file:target/out?fileName=hello.pdf");
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: pdf:create
-            parameters:
-              fontFile: file:/fonts/NotoSans-Regular.ttf
-        - to:
-            uri: file:target/out
-            parameters:
-              fileName: hello.pdf
-```
-
-Choose a font that has the characters of the text. It must be a TrueType font: OpenType fonts with CFF outlines (most `.otf` files) and font collections (`.ttc`) cannot be used, and fail when the endpoint is created.
-
-### Merging PDF files
-
-The `merge` operation reads the files to merge from the `CamelPdfFilesToMerge` header: a list of at least two elements, each a `java.io.File` or a `java.nio.file.Path`.

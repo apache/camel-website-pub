@@ -18,212 +18,6 @@ You can append query options to the URI in the following format:
 
 `?option=value&option2=value&…​`
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The IBM Watson Text to Speech component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **serviceUrl** (common) | The URL of the Text to Speech service instance, for example [https://api.eu-de.text-to-speech.watson.cloud.ibm.com](https://api.eu-de.text-to-speech.watson.cloud.ibm.com). If not set, the IBM Watson SDK uses [https://api.us-south.text-to-speech.watson.cloud.ibm.com](https://api.us-south.text-to-speech.watson.cloud.ibm.com), unless its external configuration, such as the TEXT\_TO\_SPEECH\_URL environment variable, gives a URL. |  | String |
-| **accept** (producer) | The audio format (MIME type) that synthesize returns, for example audio/wav, audio/mp3, audio/flac, audio/ogg;codecs=opus or audio/webm. audio/l16, audio/alaw and audio/mulaw also need the sampling rate, as in audio/l16;rate=22050. The CamelIBMWatsonTTSAccept header replaces this option. | audio/wav | String |
-| **configuration** (producer) | The shared configuration of the endpoints. Each endpoint starts from a copy of it, and its endpoint options override the values. |  | WatsonTextToSpeechConfiguration |
-| **customizationId** (producer) | The customization ID (a GUID) of the custom model that synthesize uses, which defines custom pronunciations of words. The language of the custom model must match the language of the voice, and the custom model must belong to the service instance of the apiKey. If not set, the voice is used with no customization. The CamelIBMWatsonTTSCustomizationId header replaces this option. |  | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **operation** (producer) | 
-The operation that the producer performs: synthesize converts text to audio, listVoices and getVoice return the voices, listCustomModels and getCustomModel the custom models, and getPronunciation the pronunciation of a word. The CamelIBMWatsonTTSOperation header replaces this option, and the producer fails if neither is set.
-
-Enum values:
-
--   synthesize
-    
--   listVoices
-    
--   getVoice
-    
--   listCustomModels
-    
--   getCustomModel
-    
--   getPronunciation
-    
-
-
-
-
-
- |  | WatsonTextToSpeechOperations |
-| **voice** (producer) | The voice that synthesize speaks with, for example en-US\_AllisonV3Voice, en-GB\_KateV3Voice or es-ES\_EnriqueV3Voice. Use a voice of the language of the text; listVoices returns the available voices. getPronunciation returns the pronunciation in the language of this voice. The CamelIBMWatsonTTSVoice header replaces this option. | en-US\_MichaelV3Voice | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **apiKey** (security) | **Required** The IBM Cloud API key of the Text to Speech service instance. The client gets IAM access tokens with it. The endpoint fails to start without it. |  | String |
-
-## Endpoint Options
-
-The IBM Watson Text to Speech endpoint is configured using URI syntax:
-
-ibm-watson-text-to-speech:label
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **label** (producer) | **Required** A logical name for the endpoint, for example to tell endpoints apart. The component does not use it. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **serviceUrl** (common) | The URL of the Text to Speech service instance, for example [https://api.eu-de.text-to-speech.watson.cloud.ibm.com](https://api.eu-de.text-to-speech.watson.cloud.ibm.com). If not set, the IBM Watson SDK uses [https://api.us-south.text-to-speech.watson.cloud.ibm.com](https://api.us-south.text-to-speech.watson.cloud.ibm.com), unless its external configuration, such as the TEXT\_TO\_SPEECH\_URL environment variable, gives a URL. |  | String |
-| **accept** (producer) | The audio format (MIME type) that synthesize returns, for example audio/wav, audio/mp3, audio/flac, audio/ogg;codecs=opus or audio/webm. audio/l16, audio/alaw and audio/mulaw also need the sampling rate, as in audio/l16;rate=22050. The CamelIBMWatsonTTSAccept header replaces this option. | audio/wav | String |
-| **customizationId** (producer) | The customization ID (a GUID) of the custom model that synthesize uses, which defines custom pronunciations of words. The language of the custom model must match the language of the voice, and the custom model must belong to the service instance of the apiKey. If not set, the voice is used with no customization. The CamelIBMWatsonTTSCustomizationId header replaces this option. |  | String |
-| **operation** (producer) | 
-The operation that the producer performs: synthesize converts text to audio, listVoices and getVoice return the voices, listCustomModels and getCustomModel the custom models, and getPronunciation the pronunciation of a word. The CamelIBMWatsonTTSOperation header replaces this option, and the producer fails if neither is set.
-
-Enum values:
-
--   synthesize
-    
--   listVoices
-    
--   getVoice
-    
--   listCustomModels
-    
--   getCustomModel
-    
--   getPronunciation
-    
-
-
-
-
-
- |  | WatsonTextToSpeechOperations |
-| **voice** (producer) | The voice that synthesize speaks with, for example en-US\_AllisonV3Voice, en-GB\_KateV3Voice or es-ES\_EnriqueV3Voice. Use a voice of the language of the text; listVoices returns the available voices. getPronunciation returns the pronunciation in the language of this voice. The CamelIBMWatsonTTSVoice header replaces this option. | en-US\_MichaelV3Voice | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **apiKey** (security) | **Required** The IBM Cloud API key of the Text to Speech service instance. The client gets IAM access tokens with it. The endpoint fails to start without it. |  | String |
-
-## Message Headers
-
-The IBM Watson Text to Speech component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelIBMWatsonTTSOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#OPERATION) | 
-The operation that the producer performs. It replaces the operation option.
-
-Enum values:
-
--   synthesize
-    
--   listVoices
-    
--   getVoice
-    
--   listCustomModels
-    
--   getCustomModel
-    
--   getPronunciation
-    
-
-
-
-
-
- |  | WatsonTextToSpeechOperations |
-| **CamelIBMWatsonTTSText** (producer) Constant: [`TEXT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#TEXT) | The text that synthesize converts to speech, as plain text or SSML, at most 5 KB including the SSML tags. If not set, the producer reads it from the message body. |  | String |
-| **CamelIBMWatsonTTSVoice** (producer) Constant: [`VOICE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#VOICE) | The voice for synthesize and getPronunciation. It replaces the voice option. synthesize sets it on the result to the voice it used. |  | String |
-| **CamelIBMWatsonTTSAccept** (producer) Constant: [`ACCEPT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#ACCEPT) | The audio format (MIME type) that synthesize returns. It replaces the accept option. synthesize sets it on the result to the format it requested. |  | String |
-| **CamelIBMWatsonTTSCustomizationId** (producer) Constant: [`CUSTOMIZATION_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#CUSTOMIZATION_ID) | The customization ID (a GUID) of the custom model that synthesize uses. It replaces the customizationId option. |  | String |
-| **CamelIBMWatsonTTSWord** (producer) Constant: [`WORD`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#WORD) | The word whose pronunciation getPronunciation returns. If not set, the producer reads it from the message body. |  | String |
-| **CamelIBMWatsonTTSFormat** (producer) Constant: [`FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#FORMAT) | The phoneme format of the pronunciation that getPronunciation returns: ipa (International Phonetic Alphabet) or ibm (IBM Symbolic Phonetic Representation). If not set, the service uses its default format. |  | String |
-| **CamelIBMWatsonTTSLanguage** (producer) Constant: [`LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#LANGUAGE) | The language for listCustomModels, for example en-US, to list only the custom models of that language. If not set, all custom models of the service instance are listed. |  | String |
-| **CamelIBMWatsonTTSModelId** (producer) Constant: [`MODEL_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#MODEL_ID) | The customization ID (a GUID) of the custom model that getCustomModel returns. If not set, the producer reads it from the message body. |  | String |
-| **CamelIBMWatsonTTSVoiceName** (producer) Constant: [`VOICE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#VOICE_NAME) | The name of the voice that getVoice returns, for example en-US\_AllisonV3Voice. If not set, the producer reads it from the message body. |  | String |
-
-## Message Body
-
-The message body at each side of the IBM Watson Text to Speech component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `any` | The text to synthesize, or the voice name, custom model ID or word for getVoice, getCustomModel and getPronunciation, read as text unless the CamelIBMWatsonTTSText, CamelIBMWatsonTTSVoiceName, CamelIBMWatsonTTSModelId or CamelIBMWatsonTTSWord header gives it. No body fails, and a Map or a POJO is sent as its toString(). listVoices and listCustomModels do not read the body. |
-| **Producer output** | `stream` (`java.io.InputStream`) | 
-synthesize gives the audio in the format of accept (audio/wav by default) as the InputStream of the HTTP response, which can be read once: write it to a file or convert it to bytes. listVoices gives a List of Voice and listCustomModels a List of CustomModel of the IBM Watson SDK.
-
--   With `operation=listVoices`: `list`
-    
--   With `operation=getVoice`: `pojo` (`com.ibm.watson.text_to_speech.v1.model.Voice`)
-    
--   With `operation=listCustomModels`: `list`
-    
--   With `operation=getCustomModel`: `pojo` (`com.ibm.watson.text_to_speech.v1.model.CustomModel`)
-    
--   With `operation=getPronunciation`: `pojo` (`com.ibm.watson.text_to_speech.v1.model.Pronunciation`)
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 Required Watson Text to Speech component options
 
 You must provide the `apiKey` to access IBM Watson Text to Speech. Optionally, you can specify a custom `serviceUrl` if you’re using a dedicated or private instance.
@@ -756,3 +550,172 @@ Maven users will need to add the following dependency to their `pom.xml`.
 ```
 
 where `x.x.x` is the version number of Camel.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The IBM Watson Text to Speech endpoint is configured using URI syntax:
+
+ibm-watson-text-to-speech:label
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **label** (producer) | **Required** A logical name for the endpoint, for example to tell endpoints apart. The component does not use it. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **serviceUrl** (common) | The URL of the Text to Speech service instance, for example [https://api.eu-de.text-to-speech.watson.cloud.ibm.com](https://api.eu-de.text-to-speech.watson.cloud.ibm.com). If not set, the IBM Watson SDK uses [https://api.us-south.text-to-speech.watson.cloud.ibm.com](https://api.us-south.text-to-speech.watson.cloud.ibm.com), unless its external configuration, such as the TEXT\_TO\_SPEECH\_URL environment variable, gives a URL. |  | String |
+| **accept** (producer) | The audio format (MIME type) that synthesize returns, for example audio/wav, audio/mp3, audio/flac, audio/ogg;codecs=opus or audio/webm. audio/l16, audio/alaw and audio/mulaw also need the sampling rate, as in audio/l16;rate=22050. The CamelIBMWatsonTTSAccept header replaces this option. | audio/wav | String |
+| **customizationId** (producer) | The customization ID (a GUID) of the custom model that synthesize uses, which defines custom pronunciations of words. The language of the custom model must match the language of the voice, and the custom model must belong to the service instance of the apiKey. If not set, the voice is used with no customization. The CamelIBMWatsonTTSCustomizationId header replaces this option. |  | String |
+| **operation** (producer) | 
+The operation that the producer performs: synthesize converts text to audio, listVoices and getVoice return the voices, listCustomModels and getCustomModel the custom models, and getPronunciation the pronunciation of a word. The CamelIBMWatsonTTSOperation header replaces this option, and the producer fails if neither is set.
+
+Enum values:
+
+-   synthesize
+    
+-   listVoices
+    
+-   getVoice
+    
+-   listCustomModels
+    
+-   getCustomModel
+    
+-   getPronunciation
+    
+
+
+
+
+
+ |  | WatsonTextToSpeechOperations |
+| **voice** (producer) | The voice that synthesize speaks with, for example en-US\_AllisonV3Voice, en-GB\_KateV3Voice or es-ES\_EnriqueV3Voice. Use a voice of the language of the text; listVoices returns the available voices. getPronunciation returns the pronunciation in the language of this voice. The CamelIBMWatsonTTSVoice header replaces this option. | en-US\_MichaelV3Voice | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **apiKey** (security) | **Required** The IBM Cloud API key of the Text to Speech service instance. The client gets IAM access tokens with it. The endpoint fails to start without it. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.ibm-watson-text-to-speech.`
+
+All 11 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **serviceUrl** (common) | The URL of the Text to Speech service instance, for example [https://api.eu-de.text-to-speech.watson.cloud.ibm.com](https://api.eu-de.text-to-speech.watson.cloud.ibm.com). If not set, the IBM Watson SDK uses [https://api.us-south.text-to-speech.watson.cloud.ibm.com](https://api.us-south.text-to-speech.watson.cloud.ibm.com), unless its external configuration, such as the TEXT\_TO\_SPEECH\_URL environment variable, gives a URL. |  | String |
+| **accept** (producer) | The audio format (MIME type) that synthesize returns, for example audio/wav, audio/mp3, audio/flac, audio/ogg;codecs=opus or audio/webm. audio/l16, audio/alaw and audio/mulaw also need the sampling rate, as in audio/l16;rate=22050. The CamelIBMWatsonTTSAccept header replaces this option. | audio/wav | String |
+| **configuration** (producer) | The shared configuration of the endpoints. Each endpoint starts from a copy of it, and its endpoint options override the values. |  | WatsonTextToSpeechConfiguration |
+| **customizationId** (producer) | The customization ID (a GUID) of the custom model that synthesize uses, which defines custom pronunciations of words. The language of the custom model must match the language of the voice, and the custom model must belong to the service instance of the apiKey. If not set, the voice is used with no customization. The CamelIBMWatsonTTSCustomizationId header replaces this option. |  | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **operation** (producer) | 
+The operation that the producer performs: synthesize converts text to audio, listVoices and getVoice return the voices, listCustomModels and getCustomModel the custom models, and getPronunciation the pronunciation of a word. The CamelIBMWatsonTTSOperation header replaces this option, and the producer fails if neither is set.
+
+Enum values:
+
+-   synthesize
+    
+-   listVoices
+    
+-   getVoice
+    
+-   listCustomModels
+    
+-   getCustomModel
+    
+-   getPronunciation
+    
+
+
+
+
+
+ |  | WatsonTextToSpeechOperations |
+| **voice** (producer) | The voice that synthesize speaks with, for example en-US\_AllisonV3Voice, en-GB\_KateV3Voice or es-ES\_EnriqueV3Voice. Use a voice of the language of the text; listVoices returns the available voices. getPronunciation returns the pronunciation in the language of this voice. The CamelIBMWatsonTTSVoice header replaces this option. | en-US\_MichaelV3Voice | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **apiKey** (security) | **Required** The IBM Cloud API key of the Text to Speech service instance. The client gets IAM access tokens with it. The endpoint fails to start without it. |  | String |
+
+## Message Headers
+
+The IBM Watson Text to Speech component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelIBMWatsonTTSOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#OPERATION) | 
+The operation that the producer performs. It replaces the operation option.
+
+Enum values:
+
+-   synthesize
+    
+-   listVoices
+    
+-   getVoice
+    
+-   listCustomModels
+    
+-   getCustomModel
+    
+-   getPronunciation
+    
+
+
+
+
+
+ |  | WatsonTextToSpeechOperations |
+| **CamelIBMWatsonTTSText** (producer) Constant: [`TEXT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#TEXT) | The text that synthesize converts to speech, as plain text or SSML, at most 5 KB including the SSML tags. If not set, the producer reads it from the message body. |  | String |
+| **CamelIBMWatsonTTSVoice** (producer) Constant: [`VOICE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#VOICE) | The voice for synthesize and getPronunciation. It replaces the voice option. synthesize sets it on the result to the voice it used. |  | String |
+| **CamelIBMWatsonTTSAccept** (producer) Constant: [`ACCEPT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#ACCEPT) | The audio format (MIME type) that synthesize returns. It replaces the accept option. synthesize sets it on the result to the format it requested. |  | String |
+| **CamelIBMWatsonTTSCustomizationId** (producer) Constant: [`CUSTOMIZATION_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#CUSTOMIZATION_ID) | The customization ID (a GUID) of the custom model that synthesize uses. It replaces the customizationId option. |  | String |
+| **CamelIBMWatsonTTSWord** (producer) Constant: [`WORD`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#WORD) | The word whose pronunciation getPronunciation returns. If not set, the producer reads it from the message body. |  | String |
+| **CamelIBMWatsonTTSFormat** (producer) Constant: [`FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#FORMAT) | The phoneme format of the pronunciation that getPronunciation returns: ipa (International Phonetic Alphabet) or ibm (IBM Symbolic Phonetic Representation). If not set, the service uses its default format. |  | String |
+| **CamelIBMWatsonTTSLanguage** (producer) Constant: [`LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#LANGUAGE) | The language for listCustomModels, for example en-US, to list only the custom models of that language. If not set, all custom models of the service instance are listed. |  | String |
+| **CamelIBMWatsonTTSModelId** (producer) Constant: [`MODEL_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#MODEL_ID) | The customization ID (a GUID) of the custom model that getCustomModel returns. If not set, the producer reads it from the message body. |  | String |
+| **CamelIBMWatsonTTSVoiceName** (producer) Constant: [`VOICE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#VOICE_NAME) | The name of the voice that getVoice returns, for example en-US\_AllisonV3Voice. If not set, the producer reads it from the message body. |  | String |
+
+## Message Body
+
+The message body at each side of the IBM Watson Text to Speech component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `any` | The text to synthesize, or the voice name, custom model ID or word for getVoice, getCustomModel and getPronunciation, read as text unless the CamelIBMWatsonTTSText, CamelIBMWatsonTTSVoiceName, CamelIBMWatsonTTSModelId or CamelIBMWatsonTTSWord header gives it. No body fails, and a Map or a POJO is sent as its toString(). listVoices and listCustomModels do not read the body. |
+| **Producer output** | `stream` (`java.io.InputStream`) | 
+synthesize gives the audio in the format of accept (audio/wav by default) as the InputStream of the HTTP response, which can be read once: write it to a file or convert it to bytes. listVoices gives a List of Voice and listCustomModels a List of CustomModel of the IBM Watson SDK.
+
+-   With `operation=listVoices`: `list`
+    
+-   With `operation=getVoice`: `pojo` (`com.ibm.watson.text_to_speech.v1.model.Voice`)
+    
+-   With `operation=listCustomModels`: `list`
+    
+-   With `operation=getCustomModel`: `pojo` (`com.ibm.watson.text_to_speech.v1.model.CustomModel`)
+    
+-   With `operation=getPronunciation`: `pojo` (`com.ibm.watson.text_to_speech.v1.model.Pronunciation`)
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

@@ -2,10 +2,31 @@
 
 Send messages to endpoints
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel cmd send [options]
+camel cmd send [options] [<name>]
+```
+
+With --repeat the message is sent that many times, with --interval between two (a range such as 100..500 draws each pause at random), and a summary is printed instead of each reply. A body of file:<folder> sends the files of the folder in name order, one message per file; 001.properties has the headers of 001.json. With --repeat it goes round the files again.
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | The running Camel integration to send to (name or pid). Without it, the integration that runs, unless --endpoint is a system outside the integrations, such as kafka:topic, which the CLI sends to itself |
+
+## Examples
+
+```bash
+camel cmd send --endpoint=kafka:myTopic --body='Hello World'
+camel cmd send hello --endpoint=direct:foo --body='Hello'
+camel cmd send --endpoint=kafka:refunds --body=file:refund.json --repeat=50 --interval=200ms
+camel cmd send --endpoint=kafka:refunds --body=file:refund.json --repeat=50 --interval=100..500
+camel cmd send --endpoint=kafka:refunds --body=file:test/chaos/refunds-fails/
 ```
 
 ## Options
@@ -37,3 +58,11 @@ camel cmd send [options]
 | `--show-headers` | Show message headers from response message (InOut) | true | boolean |
 | `--timeout` | Timeout waiting for message to be sent (and reply message if InOut messaging), in millis or as a duration such as 30s | 20000 | long |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel cmd](camel-jbang-cmd.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

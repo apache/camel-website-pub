@@ -4,7 +4,7 @@ Camel supports the [Message Translator](http://www.enterpriseintegrationpatterns
 
 How can systems using different data formats communicate with each other using messaging?
 
-![image](_images/eip/MessageTranslator.gif)
+![A translator receives an incoming message and sends on the same data in another format](_images/eip/MessageTranslator.gif)
 
 Use a special filter, a Message Translator, between other filters or applications to translate one data format into another.
 
@@ -48,10 +48,6 @@ The message body at each side of the Transform Data Type EIP: _EIP input_ is the
 | **EIP output** | what its data type transformer makes | What the data type transformer of toType makes. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Transform Data Type eip has no exchange properties.
 
 ## Using Transform DataType EIP
 

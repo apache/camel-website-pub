@@ -19,63 +19,170 @@ The Server Message Block (SMB) component provides a way to connect natively to S
 
 smb:hostname\[:port\]/shareName\[/path\]\[?options\]
 
+## Producer
+
+The SMB producer writes the message body to a file in the share. The `CamelFileName` header (or the `fileName` option) sets the name of the file; without it, the producer generates a name from the message ID. The following route writes a file to the share, and sets its name in the `CamelFileName` header:
+
+```yaml
+- route:
+    from:
+      uri: timer:report
+      parameters:
+        repeatCount: 1
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: Hello from Camel
+        - setHeader:
+            name: CamelFileName
+            expression:
+              simple:
+                expression: "report-${date:now:yyyyMMdd}.txt"
+        - to:
+            uri: smb:myserver/data
+            parameters:
+              username: "{{smb.username}}"
+              password: "{{smb.password}}"
+```
+
+## Examples
+
+### Polling files
+
+For instance, polling all the files from an SMB file share and reading their contents would look like this:
+
+_Java-only: uses fromF with string formatting and method reference Processor_
+
+```java
+private void process(Exchange exchange) throws IOException {
+    final byte[] data = exchange.getMessage().getBody(byte[].class);
+    LOG.debug("Read exchange as bytes with contents: {}", new String(data));
+}
+
+public void configure() {
+    fromF("smb:%s/%s?username=%s&password=%s", service.address(), service.shareName(), service.userName(), service.password())
+        .process(this::process)
+        .to("mock:result");
+}
+```
+
+> **Note**
+> you may also get the file contents as an InputStream using `exchange.getMessage().getBody(InputStream.class)`.
+
+In YAML, a route that polls the share and logs the content of each file looks like this:
+
+```yaml
+- route:
+    from:
+      uri: smb:myserver/data
+      parameters:
+        username: "{{smb.username}}"
+        password: "{{smb.password}}"
+        move: done
+      steps:
+        - log:
+            message: "Read ${header.CamelFileName}: ${body}"
+```
+
+The consumer leaves the files on the share by default, and reads them again on the next poll. Set `move` (as above), `delete` or `noop`, so that each file is read once.
+
+### Polling large directories
+
+With `maxMessagesPerPoll`, the consumer stops reading the directory once it has the files of the poll, rather than listing the whole directory first. It reads the whole directory when `preSort` or `doneFileName` is used, or with `eagerMaxMessagesPerPoll=false`.
+
+It also reads the whole directory when the server supports SMB 3 directory leases, such as Samba and Windows, and no `searchPattern` is set: the SMB client then serves a repeat listing from its cache while it holds the lease, which costs less than reading the start of the directory again.
+
+### Read locks
+
+The smb consumer supports the read locks `none`, `rename` and `changed`. Any other `readLock` value, such as the `markerFile`, `fileLock`, `idempotent`, `idempotent-changed` and `idempotent-rename` read locks of the [File](file-component.md) component, and also `false` and `off`, fails when the consumer is created, with `IllegalArgumentException: ReadLock invalid`.
+
+### Polling files (advanced)
+
+You can also get access to the file using the underlying `File` implementation provided by Camel. In that case, polling all the files from an SMB file share and reading their contents would look like this:
+
+_Java-only: uses SmbFile class, type casts, fromF with string formatting, and method reference Processor_
+
+```java
+private void process(Exchange exchange) throws IOException {
+    final org.apache.camel.component.smb.SmbFile file = exchange.getMessage().getBody(org.apache.camel.component.smb.SmbFile.class);
+    LOG.debug("Read exchange: {}, with contents: {}", file.getFile(), new String((byte[]) file.getBody()));
+}
+
+public void configure() {
+    fromF("smb:%s/%s?username=%s&password=%s", service.address(), service.shareName(), service.userName(), service.password())
+        .process(this::process)
+        .to("mock:result");
+}
+```
+
+> **Note**
+> Beware that the File object provided is not a `java.io.File` instance, but, instead a `org.apache.camel.component.smb.SmbFile` instance that extends Camel’s `GenericFile`. Relying on the underlying implementation may make your code more susceptible to problems between version upgrades of the library used to implement this component.
+>
+> To maintain backward compatibility, a new Camel Header `CamelSmbUncPath` has been introduced that provides the full absolute path when a File is consumed from the SMB server.
+
+## Login
+
+The component logs in with the `username`, `password` and `domain` options. A `username` without a `password` logs in with an empty password, so `username=Guest` without a password is a guest login, when the server allows guest access (for Samba: `map to guest` and `guest ok = yes` on the share).
+
+The `username` is required: an anonymous login (no username) is not supported, and the connection fails with a message that no username is set.
+
+## Encryption and timeouts
+
+A share that requires encryption (for Samba `smb encrypt = required`) refuses the connection with `STATUS_ACCESS_DENIED` unless `encryptData=true` is set. With `encryptData=true` the messages to and from the server, including the file content, are encrypted with SMB 3 encryption, also on a share that does not require it. When the server negotiates SMB 2 or does not support encryption, or the login is a guest login, the session cannot be encrypted; Camel then fails the connection instead of transferring the file content over an unencrypted session.
+
+The timeouts of the SMB client are the `connectTimeout` (5 seconds by default), `readTimeout` and `writeTimeout` (of the file content, 60 seconds by default) and `transactTimeout` options (of the other requests, such as listing a directory, opening, renaming or deleting a file, 60 seconds by default):
+
+```yaml
+- route:
+    from:
+      uri: smb:myserver/myshare/inbox
+      parameters:
+        username: "{{smb.username}}"
+        password: "{{smb.password}}"
+        encryptData: true
+        transactTimeout: 10s
+      steps:
+        - to:
+            uri: log:files
+```
+
+For the other settings of the SMB client, configure a `com.hierynomus.smbj.SmbConfig` bean in the `smbConfig` option (a single `SmbConfig` bean in the registry is used automatically). The `SmbConfig` is then used as it is, so it cannot be combined with the `encryptData`, `connectTimeout`, `readTimeout`, `writeTimeout` and `transactTimeout` options: the endpoint fails to start when one of them is set as well. Set them on the `SmbConfig` instead (`withEncryptData`, `withSocketFactory(new ProxySocketFactory(connectTimeout))`, `withReadTimeout`, `withWriteTimeout` and `withTransactTimeout`).
+
+## Permissions
+
+The Camel SMB component requires the authenticated user to have appropriate permissions on the SMB share. The exact permissions depend on the operations being performed:
+
+-   **Reading files**: requires `Read Data` permission on the file.
+    
+-   **Writing files**: requires `Write Data` permission on the file and `Create Files` on the parent directory.
+    
+-   **Deleting files** (e.g., when using `delete=true` on a consumer): requires `Delete` permission on the file.
+    
+-   **Creating the starting directory** of a consumer that does not exist (`autoCreate`, enabled by default): requires `Create Folders` on the parent directory. When the directory cannot be created, the route still starts: the consumer logs a WARN and tries again on each poll.
+    
+
+### STATUS\_ACCESS\_DENIED (0xc0000022) when deleting files
+
+If you receive a `STATUS_ACCESS_DENIED` error when the consumer attempts to delete a file after processing, the most common causes are:
+
+1.  **The authenticated user lacks the DELETE permission** on the file or the parent directory. Ensure the SMB user has been granted the `Delete` and `Delete Child` permissions.
+    
+2.  **The server’s volume uses UNIX security style instead of NTFS**. Some storage systems (such as NetApp ONTAP, TrueNAS, or other unified NAS platforms) support multiple volume security styles. When a volume uses UNIX security style, the server ignores NTFS ACLs and evaluates only UNIX file ownership and mode bits (`chmod`/`chown`). In this case, even if the Windows "Effective Access" UI shows full permissions, the delete operation can still be denied because the NTFS ACLs shown are not the actual access control mechanism.
+    
+
+To resolve this, either:
+
+-   Change the volume security style to NTFS so that NTFS ACLs are evaluated, or
+    
+-   Ensure the UNIX file ownership and mode bits grant the SMB user delete access on the files and their parent directory.
+    
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The SMB component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -386,6 +493,21 @@ Enum values:
 | **sortBy** (sort) | Sorts the files with File Language expressions, such as sortBy=file:name. Separate several groups with a semicolon to sort by the next group when the previous one is equal, such as sortBy=file:modified;file:name. Prefix a group with reverse: to sort it in reverse order, and with ignoreCase: to compare text ignoring the case (reverse: comes first when both are used). |  | String |
 | **sorter** (sort) | Pluggable sorter as a java.util.Comparator class that compares org.apache.camel.component.file.GenericFile objects. |  | Comparator |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.smb.`
+
+All 5 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+
 ## Message Headers
 
 The SMB component supports the following message header(s), which is/are listed below:
@@ -466,161 +588,3 @@ What converts to an InputStream: text, bytes, a stream or a file. A Map or a Lis
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Producer
-
-The SMB producer writes the message body to a file in the share. The `CamelFileName` header (or the `fileName` option) sets the name of the file; without it, the producer generates a name from the message ID. The following route writes a file to the share, and sets its name in the `CamelFileName` header:
-
-```yaml
-- route:
-    from:
-      uri: timer:report
-      parameters:
-        repeatCount: 1
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: Hello from Camel
-        - setHeader:
-            name: CamelFileName
-            expression:
-              simple:
-                expression: "report-${date:now:yyyyMMdd}.txt"
-        - to:
-            uri: smb:myserver/data
-            parameters:
-              username: "{{smb.username}}"
-              password: "{{smb.password}}"
-```
-
-## Examples
-
-### Polling files
-
-For instance, polling all the files from an SMB file share and reading their contents would look like this:
-
-_Java-only: uses fromF with string formatting and method reference Processor_
-
-```java
-private void process(Exchange exchange) throws IOException {
-    final byte[] data = exchange.getMessage().getBody(byte[].class);
-    LOG.debug("Read exchange as bytes with contents: {}", new String(data));
-}
-
-public void configure() {
-    fromF("smb:%s/%s?username=%s&password=%s", service.address(), service.shareName(), service.userName(), service.password())
-        .process(this::process)
-        .to("mock:result");
-}
-```
-
-> **Note**
-> you may also get the file contents as an InputStream using `exchange.getMessage().getBody(InputStream.class)`.
-
-In YAML, a route that polls the share and logs the content of each file looks like this:
-
-```yaml
-- route:
-    from:
-      uri: smb:myserver/data
-      parameters:
-        username: "{{smb.username}}"
-        password: "{{smb.password}}"
-        move: done
-      steps:
-        - log:
-            message: "Read ${header.CamelFileName}: ${body}"
-```
-
-The consumer leaves the files on the share by default, and reads them again on the next poll. Set `move` (as above), `delete` or `noop`, so that each file is read once.
-
-### Polling large directories
-
-With `maxMessagesPerPoll`, the consumer stops reading the directory once it has the files of the poll, rather than listing the whole directory first. It reads the whole directory when `preSort` or `doneFileName` is used, or with `eagerMaxMessagesPerPoll=false`.
-
-It also reads the whole directory when the server supports SMB 3 directory leases, such as Samba and Windows, and no `searchPattern` is set: the SMB client then serves a repeat listing from its cache while it holds the lease, which costs less than reading the start of the directory again.
-
-### Read locks
-
-The smb consumer supports the read locks `none`, `rename` and `changed`. Any other `readLock` value, such as the `markerFile`, `fileLock`, `idempotent`, `idempotent-changed` and `idempotent-rename` read locks of the [File](file-component.md) component, and also `false` and `off`, fails when the consumer is created, with `IllegalArgumentException: ReadLock invalid`.
-
-### Polling files (advanced)
-
-You can also get access to the file using the underlying `File` implementation provided by Camel. In that case, polling all the files from an SMB file share and reading their contents would look like this:
-
-_Java-only: uses SmbFile class, type casts, fromF with string formatting, and method reference Processor_
-
-```java
-private void process(Exchange exchange) throws IOException {
-    final org.apache.camel.component.smb.SmbFile file = exchange.getMessage().getBody(org.apache.camel.component.smb.SmbFile.class);
-    LOG.debug("Read exchange: {}, with contents: {}", file.getFile(), new String((byte[]) file.getBody()));
-}
-
-public void configure() {
-    fromF("smb:%s/%s?username=%s&password=%s", service.address(), service.shareName(), service.userName(), service.password())
-        .process(this::process)
-        .to("mock:result");
-}
-```
-
-> **Note**
-> Beware that the File object provided is not a `java.io.File` instance, but, instead a `org.apache.camel.component.smb.SmbFile` instance that extends Camel’s `GenericFile`. Relying on the underlying implementation may make your code more susceptible to problems between version upgrades of the library used to implement this component.
->
-> To maintain backward compatibility, a new Camel Header `CamelSmbUncPath` has been introduced that provides the full absolute path when a File is consumed from the SMB server.
-
-## Login
-
-The component logs in with the `username`, `password` and `domain` options. A `username` without a `password` logs in with an empty password, so `username=Guest` without a password is a guest login, when the server allows guest access (for Samba: `map to guest` and `guest ok = yes` on the share).
-
-The `username` is required: an anonymous login (no username) is not supported, and the connection fails with a message that no username is set.
-
-## Encryption and timeouts
-
-A share that requires encryption (for Samba `smb encrypt = required`) refuses the connection with `STATUS_ACCESS_DENIED` unless `encryptData=true` is set. With `encryptData=true` the messages to and from the server, including the file content, are encrypted with SMB 3 encryption, also on a share that does not require it. When the server negotiates SMB 2 or does not support encryption, or the login is a guest login, the session cannot be encrypted; Camel then fails the connection instead of transferring the file content over an unencrypted session.
-
-The timeouts of the SMB client are the `connectTimeout` (5 seconds by default), `readTimeout` and `writeTimeout` (of the file content, 60 seconds by default) and `transactTimeout` options (of the other requests, such as listing a directory, opening, renaming or deleting a file, 60 seconds by default):
-
-```yaml
-- route:
-    from:
-      uri: smb:myserver/myshare/inbox
-      parameters:
-        username: "{{smb.username}}"
-        password: "{{smb.password}}"
-        encryptData: true
-        transactTimeout: 10s
-      steps:
-        - to:
-            uri: log:files
-```
-
-For the other settings of the SMB client, configure a `com.hierynomus.smbj.SmbConfig` bean in the `smbConfig` option (a single `SmbConfig` bean in the registry is used automatically). The `SmbConfig` is then used as it is, so it cannot be combined with the `encryptData`, `connectTimeout`, `readTimeout`, `writeTimeout` and `transactTimeout` options: the endpoint fails to start when one of them is set as well. Set them on the `SmbConfig` instead (`withEncryptData`, `withSocketFactory(new ProxySocketFactory(connectTimeout))`, `withReadTimeout`, `withWriteTimeout` and `withTransactTimeout`).
-
-## Permissions
-
-The Camel SMB component requires the authenticated user to have appropriate permissions on the SMB share. The exact permissions depend on the operations being performed:
-
--   **Reading files**: requires `Read Data` permission on the file.
-    
--   **Writing files**: requires `Write Data` permission on the file and `Create Files` on the parent directory.
-    
--   **Deleting files** (e.g., when using `delete=true` on a consumer): requires `Delete` permission on the file.
-    
--   **Creating the starting directory** of a consumer that does not exist (`autoCreate`, enabled by default): requires `Create Folders` on the parent directory. When the directory cannot be created, the route still starts: the consumer logs a WARN and tries again on each poll.
-    
-
-### STATUS\_ACCESS\_DENIED (0xc0000022) when deleting files
-
-If you receive a `STATUS_ACCESS_DENIED` error when the consumer attempts to delete a file after processing, the most common causes are:
-
-1.  **The authenticated user lacks the DELETE permission** on the file or the parent directory. Ensure the SMB user has been granted the `Delete` and `Delete Child` permissions.
-    
-2.  **The server’s volume uses UNIX security style instead of NTFS**. Some storage systems (such as NetApp ONTAP, TrueNAS, or other unified NAS platforms) support multiple volume security styles. When a volume uses UNIX security style, the server ignores NTFS ACLs and evaluates only UNIX file ownership and mode bits (`chmod`/`chown`). In this case, even if the Windows "Effective Access" UI shows full permissions, the delete operation can still be denied because the NTFS ACLs shown are not the actual access control mechanism.
-    
-
-To resolve this, either:
-
--   Change the volume security style to NTFS so that NTFS ACLs are evaluated, or
-    
--   Ensure the UNIX file ownership and mode bits grant the SMB user delete access on the files and their parent directory.

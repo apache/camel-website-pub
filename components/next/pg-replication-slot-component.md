@@ -23,62 +23,68 @@ The pg-replication-slot component uses the following two styles of endpoint URI 
 
 pg-replication-slot://host:port/database/slot:plugin\[?parameters\]
 
+## Usage
+
+### Tips
+
+PostgreSQL can generate a huge number of empty transactions on certain operations (e.g. `VACUUM`). These transactions can congest your route. Using `greedy=true` query parameter can help with this problem. It will help your route filter out empty transactions quickly without waiting for the `delay`\*`timeUnit` parameter between each exchange.
+
+The order of the messages is guaranteed, but the same message might come more than once. So, for example, if you’re using this component to sync data from PostgreSQL to another database, make sure your operations are idempotent (e.g., use `UPSERT` instead of `INSERT`, etc). This will make sure repeated messages won’t affect your system negatively.
+
+The log sequence number (LSN) of a message is in the `CamelPgReplicationSlotLsn` header. It is not unique: several messages can have the same LSN, for example the `BEGIN` and the first change of a transaction with `test_decoding`.
+
+### TLS
+
+The `sslMode` option sets how the connection uses TLS. When it is not set, the default of the PostgreSQL JDBC driver applies, which is `prefer`: TLS when the server offers it, without checking the server certificate, and a plain connection otherwise. To require TLS and check the server, use `verify-full` (certificate and host name) or `verify-ca` (certificate only), with the root certificates of the server in `sslRootCert`:
+
+```text
+pg-replication-slot:db.example.com:5432/mydb/myslot:test_decoding?user=replicator&password=RAW(secret)&sslMode=verify-full&sslRootCert=/etc/certs/root.crt
+```
+
+For a server that checks client certificates, set `sslCert` and `sslKey` (and `sslPassword` when the key has a password). The PostgreSQL JDBC driver accepts the key as PKCS-8 in DER format, as PKCS-8 in PEM format (a `.pem` file, or a file that starts with `-----BEGIN PRIVATE KEY-----`), or as a PKCS-12 file (`.p12` or `.pfx`) that holds the certificate and the key.
+
+## Examples
+
+Example route
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("pg-replication-slot://localhost:5432/finance/sync_slot:test_decoding?user={{username}}&password={{password}}&slotOptions.skip-empty-xacts=true&slotOptions.include-xids=false")
+    .to("mock:result");
+```
+
+```xml
+<route>
+  <from uri="pg-replication-slot://localhost:5432/finance/sync_slot:test_decoding?user={{username}}&amp;password={{password}}&amp;slotOptions.skip-empty-xacts=true&amp;slotOptions.include-xids=false"/>
+  <to uri="mock:result"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: pg-replication-slot://localhost:5432/finance/sync_slot:test_decoding
+      parameters:
+        user: "{{username}}"
+        password: "{{password}}"
+        slotOptions.skip-empty-xacts: true
+        slotOptions.include-xids: false
+      steps:
+        - to:
+            uri: mock:result
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The PostgreSQL Replication Slot component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -220,6 +226,20 @@ Enum values:
 | **sslPassword** (security) | The password of the private key in sslKey. |  | String |
 | **sslRootCert** (security) | The file of the root certificates (PEM) that the server certificate is checked against with sslMode verify-ca or verify-full. When not set, the PostgreSQL JDBC driver reads root.crt in the .postgresql folder of the home directory of the user. |  | String |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.pg-replication-slot.`
+
+All 4 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+
 ## Message Headers
 
 The PostgreSQL Replication Slot component supports the following message header(s), which is/are listed below:
@@ -239,60 +259,3 @@ The message body at each side of the PostgreSQL Replication Slot component: _Con
 | **Consumer** | `bytes` (`byte[]`) | One message of the output plugin of the slot, as bytes: text for test\_decoding, JSON for wal2json, the binary protocol for pgoutput; convert it to a String for the text plugins. The LSN of the message is in the CamelPgReplicationSlotLsn header. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Usage
-
-### Tips
-
-PostgreSQL can generate a huge number of empty transactions on certain operations (e.g. `VACUUM`). These transactions can congest your route. Using `greedy=true` query parameter can help with this problem. It will help your route filter out empty transactions quickly without waiting for the `delay`\*`timeUnit` parameter between each exchange.
-
-The order of the messages is guaranteed, but the same message might come more than once. So, for example, if you’re using this component to sync data from PostgreSQL to another database, make sure your operations are idempotent (e.g., use `UPSERT` instead of `INSERT`, etc). This will make sure repeated messages won’t affect your system negatively.
-
-The log sequence number (LSN) of a message is in the `CamelPgReplicationSlotLsn` header. It is not unique: several messages can have the same LSN, for example the `BEGIN` and the first change of a transaction with `test_decoding`.
-
-### TLS
-
-The `sslMode` option sets how the connection uses TLS. When it is not set, the default of the PostgreSQL JDBC driver applies, which is `prefer`: TLS when the server offers it, without checking the server certificate, and a plain connection otherwise. To require TLS and check the server, use `verify-full` (certificate and host name) or `verify-ca` (certificate only), with the root certificates of the server in `sslRootCert`:
-
-```text
-pg-replication-slot:db.example.com:5432/mydb/myslot:test_decoding?user=replicator&password=RAW(secret)&sslMode=verify-full&sslRootCert=/etc/certs/root.crt
-```
-
-For a server that checks client certificates, set `sslCert` and `sslKey` (and `sslPassword` when the key has a password). The PostgreSQL JDBC driver accepts the key as PKCS-8 in DER format, as PKCS-8 in PEM format (a `.pem` file, or a file that starts with `-----BEGIN PRIVATE KEY-----`), or as a PKCS-12 file (`.p12` or `.pfx`) that holds the certificate and the key.
-
-## Examples
-
-Example route
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("pg-replication-slot://localhost:5432/finance/sync_slot:test_decoding?user={{username}}&password={{password}}&slotOptions.skip-empty-xacts=true&slotOptions.include-xids=false")
-    .to("mock:result");
-```
-
-```xml
-<route>
-  <from uri="pg-replication-slot://localhost:5432/finance/sync_slot:test_decoding?user={{username}}&amp;password={{password}}&amp;slotOptions.skip-empty-xacts=true&amp;slotOptions.include-xids=false"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: pg-replication-slot://localhost:5432/finance/sync_slot:test_decoding
-      parameters:
-        user: "{{username}}"
-        password: "{{password}}"
-        slotOptions.skip-empty-xacts: true
-        slotOptions.include-xids: false
-      steps:
-        - to:
-            uri: mock:result
-```

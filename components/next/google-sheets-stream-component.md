@@ -27,111 +27,36 @@ The Google Sheets Component uses the following URI format:
 
 google-sheets-stream:spreadsheetId?\[options\]
 
+## Usage
+
+The consumer polls a range of the spreadsheet. With `splitResults`, each row is a message, and the `CamelGoogleSheetsValueIndex` header is its position in the range:
+
+```yaml
+- route:
+    from:
+      uri: "google-sheets-stream:{{google.spreadsheetId}}"
+      parameters:
+        range: "Orders!A2:C"
+        majorDimension: ROWS
+        splitResults: true
+        clientId: "{{google.clientId}}"
+        clientSecret: "{{google.clientSecret}}"
+        refreshToken: "{{google.refreshToken}}"
+        applicationName: camel-example
+      steps:
+        - log:
+            message: "Row ${header.CamelGoogleSheetsValueIndex}: ${body}"
+```
+
+## More information
+
+For more information on the endpoints and options see API documentation at: [https://developers.google.com/sheets/api/reference/rest/](https://developers.google.com/sheets/api/reference/rest/)
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Google Sheets Stream component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **applicationName** (consumer) | The application name that the client sends in the User-Agent header of each request, such as camel-google-sheets/1.0. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **clientId** (consumer) | The OAuth 2.0 client ID of the application. When clientId and clientSecret are both set, the client uses OAuth 2.0 with accessToken and refreshToken; otherwise it uses serviceAccountKey, or the Application Default Credentials when that is not set either. |  | String |
-| **configuration** (consumer) | The shared configuration, whose options the endpoints use as defaults. |  | GoogleSheetsStreamConfiguration |
-| **delegate** (consumer) | The email address of the user that the service account impersonates, with domain-wide delegation. Used only with serviceAccountKey. |  | String |
-| **includeGridData** (consumer) | Whether the spreadsheet that a poll gets includes the grid data: the cells of each sheet with their values and formats. Only used when range is not set. | false | boolean |
-| **majorDimension** (consumer) | 
-Whether the values of a range are grouped by rows (ROWS) or by columns (COLUMNS). Only used when range is set.
-
-Enum values:
-
--   ROWS
-    
--   COLUMNS
-    
--   DIMENSION\_UNSPECIFIED
-    
-
-
-
-
-
- | ROWS | String |
-| **maxResults** (consumer) | The maximum number of rows (or columns, by majorDimension) kept of each range: the values after it are dropped from the ValueRange, or with splitResults, no message is sent for them. Only used when range is set. The default 0 means no limit. |  | int |
-| **range** (consumer) | The ranges whose values each poll gets, in A1 notation and separated by commas, such as Sheet1!A1:C10. When not set, each poll gets the whole spreadsheet instead. |  | String |
-| **scopes** (consumer) | The OAuth 2.0 scopes to request, separated by commas, such as [https://www.googleapis.com/auth/spreadsheets.readonly](https://www.googleapis.com/auth/spreadsheets.readonly) (see SheetsScopes). They apply to serviceAccountKey and to the Application Default Credentials; with clientId and clientSecret the scopes are those granted with the refresh token, and this option is not used. No scopes are requested by default. |  | String |
-| **splitResults** (consumer) | Whether to send one message per row (or column, by majorDimension) of each range, with the List of its values as body, instead of one message per range with its ValueRange. Only used when range is set. | false | boolean |
-| **valueRenderOption** (consumer) | 
-
-How the values of a range are rendered: FORMATTED\_VALUE as calculated and formatted by the format of the cell, UNFORMATTED\_VALUE as calculated but not formatted, FORMULA as the formula of the cell (not calculated). Only used when range is set.
-
-Enum values:
-
--   FORMATTED\_VALUE
-    
--   UNFORMATTED\_VALUE
-    
--   FORMULA
-    
-
-
-
-
-
- | FORMATTED\_VALUE | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **clientFactory** (advanced) | The factory that creates the Google Sheets client of each endpoint. By default, BatchGoogleSheetsClientFactory. |  | GoogleSheetsClientFactory |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **accessToken** (security) | The OAuth 2.0 access token, used with clientId and clientSecret. An access token typically expires after an hour, so set refreshToken for long-running use. |  | String |
-| **clientSecret** (security) | The OAuth 2.0 client secret of the application, used together with clientId. |  | String |
-| **refreshToken** (security) | The OAuth 2.0 refresh token, used with clientId and clientSecret to obtain a new access token whenever the current one expires. Needed when the application runs for a long time. |  | String |
-| **serviceAccountKey** (security) | The JSON key file of a service account, used when clientId and clientSecret are not set. It is loaded from the classpath by default; use a prefix such as file: for another location. |  | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -284,6 +209,69 @@ Enum values:
 | **refreshToken** (security) | The OAuth 2.0 refresh token, used with clientId and clientSecret to obtain a new access token whenever the current one expires. Needed when the application runs for a long time. |  | String |
 | **serviceAccountKey** (security) | The JSON key file of a service account, used when clientId and clientSecret are not set. It is loaded from the classpath by default; use a prefix such as file: for another location. |  | String |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.google-sheets-stream.`
+
+All 20 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **applicationName** (consumer) | The application name that the client sends in the User-Agent header of each request, such as camel-google-sheets/1.0. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **clientId** (consumer) | The OAuth 2.0 client ID of the application. When clientId and clientSecret are both set, the client uses OAuth 2.0 with accessToken and refreshToken; otherwise it uses serviceAccountKey, or the Application Default Credentials when that is not set either. |  | String |
+| **configuration** (consumer) | The shared configuration, whose options the endpoints use as defaults. |  | GoogleSheetsStreamConfiguration |
+| **delegate** (consumer) | The email address of the user that the service account impersonates, with domain-wide delegation. Used only with serviceAccountKey. |  | String |
+| **includeGridData** (consumer) | Whether the spreadsheet that a poll gets includes the grid data: the cells of each sheet with their values and formats. Only used when range is not set. | false | boolean |
+| **majorDimension** (consumer) | 
+Whether the values of a range are grouped by rows (ROWS) or by columns (COLUMNS). Only used when range is set.
+
+Enum values:
+
+-   ROWS
+    
+-   COLUMNS
+    
+-   DIMENSION\_UNSPECIFIED
+    
+
+
+
+
+
+ | ROWS | String |
+| **maxResults** (consumer) | The maximum number of rows (or columns, by majorDimension) kept of each range: the values after it are dropped from the ValueRange, or with splitResults, no message is sent for them. Only used when range is set. The default 0 means no limit. |  | int |
+| **range** (consumer) | The ranges whose values each poll gets, in A1 notation and separated by commas, such as Sheet1!A1:C10. When not set, each poll gets the whole spreadsheet instead. |  | String |
+| **scopes** (consumer) | The OAuth 2.0 scopes to request, separated by commas, such as [https://www.googleapis.com/auth/spreadsheets.readonly](https://www.googleapis.com/auth/spreadsheets.readonly) (see SheetsScopes). They apply to serviceAccountKey and to the Application Default Credentials; with clientId and clientSecret the scopes are those granted with the refresh token, and this option is not used. No scopes are requested by default. |  | String |
+| **splitResults** (consumer) | Whether to send one message per row (or column, by majorDimension) of each range, with the List of its values as body, instead of one message per range with its ValueRange. Only used when range is set. | false | boolean |
+| **valueRenderOption** (consumer) | 
+
+How the values of a range are rendered: FORMATTED\_VALUE as calculated and formatted by the format of the cell, UNFORMATTED\_VALUE as calculated but not formatted, FORMULA as the formula of the cell (not calculated). Only used when range is set.
+
+Enum values:
+
+-   FORMATTED\_VALUE
+    
+-   UNFORMATTED\_VALUE
+    
+-   FORMULA
+    
+
+
+
+
+
+ | FORMATTED\_VALUE | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **clientFactory** (advanced) | The factory that creates the Google Sheets client of each endpoint. By default, BatchGoogleSheetsClientFactory. |  | GoogleSheetsClientFactory |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **accessToken** (security) | The OAuth 2.0 access token, used with clientId and clientSecret. An access token typically expires after an hour, so set refreshToken for long-running use. |  | String |
+| **clientSecret** (security) | The OAuth 2.0 client secret of the application, used together with clientId. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token, used with clientId and clientSecret to obtain a new access token whenever the current one expires. Needed when the application runs for a long time. |  | String |
+| **serviceAccountKey** (security) | The JSON key file of a service account, used when clientId and clientSecret are not set. It is loaded from the classpath by default; use a prefix such as file: for another location. |  | String |
+
 ## Message Headers
 
 The Google Sheets Stream component supports the following message header(s), which is/are listed below:
@@ -318,28 +306,3 @@ One message per poll with the Spreadsheet, or, when range is set, one message pe
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Usage
-
-The consumer polls a range of the spreadsheet. With `splitResults`, each row is a message, and the `CamelGoogleSheetsValueIndex` header is its position in the range:
-
-```yaml
-- route:
-    from:
-      uri: "google-sheets-stream:{{google.spreadsheetId}}"
-      parameters:
-        range: "Orders!A2:C"
-        majorDimension: ROWS
-        splitResults: true
-        clientId: "{{google.clientId}}"
-        clientSecret: "{{google.clientSecret}}"
-        refreshToken: "{{google.refreshToken}}"
-        applicationName: camel-example
-      steps:
-        - log:
-            message: "Row ${header.CamelGoogleSheetsValueIndex}: ${body}"
-```
-
-## More information
-
-For more information on the endpoints and options see API documentation at: [https://developers.google.com/sheets/api/reference/rest/](https://developers.google.com/sheets/api/reference/rest/)

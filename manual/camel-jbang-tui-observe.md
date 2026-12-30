@@ -182,6 +182,21 @@ The Inspect tab gains a live trace panel showing the recent exchanges as they fl
 
 Use `s` to cycle sort order (time, route, elapsed, exchange) and `S` to reverse. Press `F5` to clear captured traces.
 
+### Recording Messages
+
+Press `r` on the Inspect tab to record the messages of a route, for a [replay](#_replay) after you changed it. The form has the route of the selected exchange, a new folder named after it (such as `recordings/orders`), the number of messages after which the recording ends (20), and whether to mask the values of sensitive headers. `Enter` starts it:
+
+![The Inspect tab while it records: the traced exchanges of the orders route, and at the bottom of the list Recording orders: 3 of 20](_images/jbang/camel-tui-record.png)
+
+-   Each message is saved with the answer of the route, and the calls the route made to external systems, as `camel trace --save --with-reply` does it (see [Replaying recorded messages and comparing the answers](camel-jbang-managing.md#_replaying_recorded_messages_and_comparing_the_answers)).
+    
+-   You do not need to turn tracing on: when it is off, the recording turns it on, and off again at the end. When it is on already, the messages traced so far are recorded too.
+    
+-   The recording goes on while you use other tabs. Press `r` again to end it, which takes a few seconds, as the last traces are on their way.
+    
+
+The messages are real data: they may hold personal data and secrets, so keep the folder out of version control. The mask hides the values of headers such as `Authorization`, but not the data in a body.
+
 ## Troubleshooting Errors
 
 The Errors tab (key `9`) collects failures with full stack traces and exchange context. When errors occur, a red badge appears on the tab with the number of errors that happened. The tab has a row per kind of error (the same route, step and exception), and its _COUNT_ column says how many times that kind happened. Camel keeps the newest few exchanges of each kind: the detail shows the newest, and `[` and `]` step to the older ones, to compare their bodies and headers.
@@ -494,13 +509,9 @@ A test runs with `camel test run <file> --json` in the folder of the project, th
 
 The Replay tab (under More > Project) sends recorded messages to a route again, and shows what the route does differently, as [camel cmd replay](camel-jbang-managing.md#_replaying_recorded_messages_and_comparing_the_answers) does. Use it while you change a route: record some messages once, and replay them after each change.
 
-Record the messages with their answers first:
+Record the messages first: press `r` on the Inspect tab (see [Recording Messages](#_recording_messages)), or run `camel trace` with `--save` and `--with-reply`.
 
-```bash
-camel trace shop --save=recordings/orders --route=orders --with-reply
-```
-
-Then run the integration with stubs in the place of the external systems (such as `camel run --stub=sql,http`), and select _Replay Messages…​_ from the `F2` menu. The form asks for the folder with the recording (`Ctrl+F` browses), the route to send the messages to, how long the stubs wait before they give the recorded answer, and what to ignore as it is different each time. When the route calls a system that is not stubbed, nothing is sent, and the tab says which system to stub.
+Then run the integration with stubs in the place of the external systems (such as `camel run --stub=sql,http`), and select _Replay Messages…​_ from the `F2` menu. The form has the folder with the last recording (`Ctrl+F` browses), the route to send the messages to, how long the stubs wait before they give the recorded answer, and what to ignore as it is different each time. When the route calls a system that is not stubbed, nothing is sent, and the tab says which system to stub.
 
 The report fills in while the messages are replayed: each message with its outcome (same, different or skipped), how many values are different, and how many calls to external systems are not as recorded. The selected message starts with the calls of the route and its answer as steps: `✔` as recorded, `✘` something else was sent, `+` a call that was not recorded, and `-` a call that is no longer made. Under the steps is each value that is different, as it was recorded and as it is now.
 
@@ -726,6 +737,7 @@ The keys of the Source and Diagram tabs are on the [Source Editor](camel-jbang-t
 | `i` | Diagram replay: the size of the info panel (narrow, wide, full) |
 | `n` | Toggle description labels |
 | `t` | Try the message of the step in the [Transform](#_transform) tab |
+| `r` | [Record](#_recording_messages) the messages of the route for a replay, or stop the recording |
 | `f` | Follow the last completed message, or keep the one shown |
 | `s` / `S` | Live tracing: cycle the sort column / reverse it |
 | `Left/Right`, `PgUp/PgDn` | Scroll sideways, or a page |

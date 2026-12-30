@@ -6,7 +6,7 @@ When working with the [JMS](../jms-component.md) components, the correlation ide
 
 Other messaging systems, such as [Spring RabbitMQ](../spring-rabbitmq-component.md), also handle this automatically. In general, you should not have a need for using custom correlation IDs with these systems.
 
-![image](_images/eip/CorrelationIdentifierSolution.gif)
+![A requestor sends three requests, each with a message id; every reply of the replier has the id of its request as correlation id, so the requestor knows which reply belongs to which request](_images/eip/CorrelationIdentifierSolution.gif)
 
 You can use your own correlation identifier to any message exchange to help correlate messages together to a single conversation (or business process). For example, if you need to correlation messages when using web services.
 

@@ -2,7 +2,7 @@
 
 Camel supports the [Dead Letter Channel](http://www.enterpriseintegrationpatterns.com/DeadLetterChannel.html) from the [EIP patterns](enterprise-integration-patterns.md) using the [DeadLetterChannel](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/latest/org/apache/camel/processor/errorhandler/DeadLetterChannel.html) processor, which is an [Error Handler](../../../manual/error-handler.md).
 
-![image](_images/eip/DeadLetterChannelSolution.gif)
+![The delivery of a message to its intended receiver fails, and the message is rerouted to the dead letter channel](_images/eip/DeadLetterChannelSolution.gif)
 
 The Dead Letter Channel is an [Error Handler](../../../manual/error-handler.md) that implements the principles from the Dead Letter Channel EIP. From the illustration above, we can see the pattern is that if a message cannot be processed or fails during sending, it should be moved to a dead letter queue. The dead letter queue is based on a Camel [Endpoint](message-endpoint.md), allowing you to use any of the many Camel components, such as a file system, database, or a log.
 
@@ -94,8 +94,8 @@ from("direct:newOrder")
 
 Notice how in Spring XML we have enabled the error handler on the `<camelContext>` via `errorHandlerRef` which means this error handler is used globally. You can override this per route, and have individual routes used another error handler. In Java and YAML, the error handler applies to the routes in the same `RouteBuilder` class or YAML file.
 
-> **Note**
-> The DSLs is planned to be improved in the near future to have a unified way of configuring error handling across all DSLs with [Route Configuration](../../../manual/route-configuration.md). When fully implemented, then configuring error handler in Java and Spring XML DSL would be much more similar than currently.
+> **Tip**
+> To use the same error handler for several routes in any DSL, put it in a [Route Configuration](../../../manual/route-configuration.md).
 
 ### Choosing the dead letter queue per message
 
@@ -151,11 +151,11 @@ The default redeliver policy will use the following values:
     
 -   Stack traces are logged for exhausted messages.
     
--   Handled exceptions are not logged.
+-   Handled exceptions are not logged, and the dead letter channel handles the exception by default.
     
 -   The `allowRedeliveryWhileStopping` is set to `true`.
     
--   The `logExhaustedMessageHistory` is set to `false`.
+-   The `logExhaustedMessageHistory` is set to `true`.
     
 -   The `logExhaustedMessageBody` is disabled by default to avoid logging sensitive message body/header details. If this option is true, then `logExhaustedMessageHistory` must also be true.
     
@@ -164,7 +164,13 @@ The maximum redelivery delay ensures that a delay is never longer than the value
 
 The maximum redeliveries are the number of redelivery attempts. Setting the `maximumRedeliveries` to a negative value such as -1 will then always redelivery (unlimited). Setting the `maximumRedeliveries` to 0 will disable any redelivery attempt.
 
-Camel will log delivery failures at the DEBUG logging level by default. You can change this by specifying `retriesExhaustedLogLevel` and/or `retryAttemptedLogLevel`.
+By default, the dead letter channel logs nothing at `INFO` level or above when a message fails, as it handles the exception: the message is in the dead letter queue. To see what happens:
+
+  
+| What | Level | Change it with |
+| --- | --- | --- |
+| Each failed attempt | `DEBUG` | `retryAttemptedLogLevel` |
+| All attempts failed | not logged | `logHandled=true` logs it at `retriesExhaustedLogLevel`, which is `ERROR` |
 
 You can turn logging of stack traces on/off. If turned off Camel will still log the redelivery attempt, it’s just much less verbose.
 
@@ -352,7 +358,7 @@ And in XML DSL, you specify a bean id via `onRedeliveryRef` on the `<errorHandle
 
 ### Calling a processor before sending a message to the dead letter queue using OnPrepareFailure
 
-Before the exchange is sent to the dead letter queue, you can use `onPrepare` to allow a custom `Processor` to prepare the exchange, such as adding information why the Exchange failed.
+Before the exchange is sent to the dead letter queue, you can use `onPrepareFailure` to allow a custom `Processor` to prepare the exchange, such as adding information why the Exchange failed.
 
 For example, the following processor adds a header with the exception message:
 

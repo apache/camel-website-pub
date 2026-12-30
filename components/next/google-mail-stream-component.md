@@ -27,77 +27,31 @@ The GoogleMail Component uses the following URI format:
 
 google-mail-stream://index?\[options\]
 
+## Usage
+
+The consumer polls the mailbox for the messages that match `query`, and marks them as read. `is:unread` and `markAsRead` are the defaults. The consumer marks as read the message it consumed, whatever the route does with the `CamelGoogleMailId` header. The headers carry the sender, the subject and the other fields:
+
+```yaml
+- route:
+    from:
+      uri: google-mail-stream:inbox
+      parameters:
+        query: "is:unread"
+        markAsRead: true
+        clientId: "{{google.clientId}}"
+        clientSecret: "{{google.clientSecret}}"
+        refreshToken: "{{google.refreshToken}}"
+        applicationName: camel-example
+      steps:
+        - log:
+            message: "Mail from ${header.CamelGoogleMailStreamFrom}: ${header.CamelGoogleMailStreamSubject}"
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Google Mail Stream component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **applicationName** (consumer) | The name of the application, sent to Google in the User-Agent header of each request, for example camel-google-mail/1.0. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **clientId** (consumer) | The OAuth 2.0 client ID of the application. |  | String |
-| **delegate** (consumer) | The email address of the user to impersonate with domain-wide delegation of the service account (serviceAccountKey). |  | String |
-| **labels** (consumer) | Comma-separated names of the labels a mail must have to be consumed (all of them), such as INBOX or the name of a user label. The names are matched ignoring case; a name that matches no label of the mailbox is ignored. |  | String |
-| **markAsRead** (consumer) | Whether to mark the mail as read (remove the UNREAD label) when its exchange completes. When the exchange fails, the mail is marked as unread. | true | boolean |
-| **maxResults** (consumer) | The maximum number of mails to consume per poll. Gmail accepts at most 500. | 10 | long |
-| **query** (consumer) | The Gmail search query that selects the mails to consume, in the format of the Gmail search box, for example is:unread from:example.com. | is:unread | String |
-| **raw** (consumer) | Whether to put the entire mail in the message body as an RFC 2822 formatted and base64url encoded String (the raw field of the Gmail message). When false, the body is the decoded text of the first part of the mail that has data. In raw mode, the subject, from, to, cc, bcc and Message-ID headers are not set. | false | boolean |
-| **scopes** (consumer) | The OAuth 2.0 scopes, separated by comma, that set the access the application has to the mailbox, such as [https://www.googleapis.com/auth/gmail.readonly](https://www.googleapis.com/auth/gmail.readonly). See [https://developers.google.com/identity/protocols/oauth2/scopes](https://developers.google.com/identity/protocols/oauth2/scopes) for the scopes of the Gmail API. |  | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **clientFactory** (advanced) | To use a custom GoogleMailClientFactory as factory for creating the client. The default is BatchGoogleMailClientFactory. |  | GoogleMailClientFactory |
-| **configuration** (advanced) | The shared configuration of the component, whose options are the defaults of the options of each endpoint. |  | GoogleMailStreamConfiguration |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **accessToken** (security) | The OAuth 2.0 access token. An access token typically expires after an hour, so set refreshToken for long-running use. |  | String |
-| **clientSecret** (security) | The OAuth 2.0 client secret of the application. |  | String |
-| **refreshToken** (security) | The OAuth 2.0 refresh token. With it, the component obtains a new access token whenever the current one expires, which a long-running application needs. |  | String |
-| **serviceAccountKey** (security) | The key of a service account, in JSON format, to authenticate as that service account. A key encoded in Base64 is accepted with the prefix base64:. |  | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -215,6 +169,35 @@ Enum values:
 | **refreshToken** (security) | The OAuth 2.0 refresh token. With it, the component obtains a new access token whenever the current one expires, which a long-running application needs. |  | String |
 | **serviceAccountKey** (security) | The key of a service account, in JSON format, to authenticate as that service account. A key encoded in Base64 is accepted with the prefix base64:. |  | String |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.google-mail-stream.`
+
+All 19 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **applicationName** (consumer) | The name of the application, sent to Google in the User-Agent header of each request, for example camel-google-mail/1.0. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **clientId** (consumer) | The OAuth 2.0 client ID of the application. |  | String |
+| **delegate** (consumer) | The email address of the user to impersonate with domain-wide delegation of the service account (serviceAccountKey). |  | String |
+| **labels** (consumer) | Comma-separated names of the labels a mail must have to be consumed (all of them), such as INBOX or the name of a user label. The names are matched ignoring case; a name that matches no label of the mailbox is ignored. |  | String |
+| **markAsRead** (consumer) | Whether to mark the mail as read (remove the UNREAD label) when its exchange completes. When the exchange fails, the mail is marked as unread. | true | boolean |
+| **maxResults** (consumer) | The maximum number of mails to consume per poll. Gmail accepts at most 500. | 10 | long |
+| **query** (consumer) | The Gmail search query that selects the mails to consume, in the format of the Gmail search box, for example is:unread from:example.com. | is:unread | String |
+| **raw** (consumer) | Whether to put the entire mail in the message body as an RFC 2822 formatted and base64url encoded String (the raw field of the Gmail message). When false, the body is the decoded text of the first part of the mail that has data. In raw mode, the subject, from, to, cc, bcc and Message-ID headers are not set. | false | boolean |
+| **scopes** (consumer) | The OAuth 2.0 scopes, separated by comma, that set the access the application has to the mailbox, such as [https://www.googleapis.com/auth/gmail.readonly](https://www.googleapis.com/auth/gmail.readonly). See [https://developers.google.com/identity/protocols/oauth2/scopes](https://developers.google.com/identity/protocols/oauth2/scopes) for the scopes of the Gmail API. |  | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **clientFactory** (advanced) | To use a custom GoogleMailClientFactory as factory for creating the client. The default is BatchGoogleMailClientFactory. |  | GoogleMailClientFactory |
+| **configuration** (advanced) | The shared configuration of the component, whose options are the defaults of the options of each endpoint. |  | GoogleMailStreamConfiguration |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **accessToken** (security) | The OAuth 2.0 access token. An access token typically expires after an hour, so set refreshToken for long-running use. |  | String |
+| **clientSecret** (security) | The OAuth 2.0 client secret of the application. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token. With it, the component obtains a new access token whenever the current one expires, which a long-running application needs. |  | String |
+| **serviceAccountKey** (security) | The key of a service account, in JSON format, to authenticate as that service account. A key encoded in Base64 is accepted with the prefix base64:. |  | String |
+
 ## Message Headers
 
 The Google Mail Stream component supports the following message header(s), which is/are listed below:
@@ -252,23 +235,3 @@ One message per mail of the query (unread mails by default): the content of the 
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Usage
-
-The consumer polls the mailbox for the messages that match `query`, and marks them as read. `is:unread` and `markAsRead` are the defaults. The consumer marks as read the message it consumed, whatever the route does with the `CamelGoogleMailId` header. The headers carry the sender, the subject and the other fields:
-
-```yaml
-- route:
-    from:
-      uri: google-mail-stream:inbox
-      parameters:
-        query: "is:unread"
-        markAsRead: true
-        clientId: "{{google.clientId}}"
-        clientSecret: "{{google.clientSecret}}"
-        refreshToken: "{{google.refreshToken}}"
-        applicationName: camel-example
-      steps:
-        - log:
-            message: "Mail from ${header.CamelGoogleMailStreamFrom}: ${header.CamelGoogleMailStreamSubject}"
-```

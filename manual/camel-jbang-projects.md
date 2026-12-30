@@ -450,6 +450,8 @@ The command exits with 1 when it finds a vulnerability of the `--fail-on` severi
 
 The Apache Camel security advisories that ship with the Camel catalog are those published up to the release of the CLI. The command also checks them online, in the camel-website repository on GitHub where they are published ([content/security](https://github.com/apache/camel-website/tree/main/content/security)), and merges both, so an older CLI knows the advisories published after its release. They are checked once a day and kept in `~/.camel/advisories`; a check downloads only the advisories that are new or changed, and sends no coordinates of the project. When GitHub cannot be reached, the copy of the day before is used, else those of the catalog, with a warning. The `--json` document says how many came online (`camelAdvisories`).
 
+An advisory is checked for the components it is about, as listed on the security page of the Camel website, and not for the ones it only mentions. An advisory without such a list is checked for all the components in its text.
+
 A machine without access to GitHub can read them from a mirror: a JSON file in the format of the catalog (`camel-security-advisories.json`), such as one kept on the repository manager of the company, or a file on disk:
 
 ```bash

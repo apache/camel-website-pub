@@ -45,14 +45,14 @@ Camel provides the following `KeyValueRepository` implementations out of the box
 | Backend | Class | Module | TTL | Atomic CAS |
 | --- | --- | --- | --- | --- |
 | **Memory** (default) | `MemoryKeyValueRepository` | `camel-support` | Lazy eviction | Yes (`computeIfPresent`) |
-| **JDBC** | `JdbcKeyValueRepository` | `camel-sql` | `expires_at` column | No (default) |
-| **JPA** | `JpaKeyValueRepository` | `camel-jpa` | `expiresAt` field | No (default) |
-| **Cassandra** | `CassandraKeyValueRepository` | `camel-cassandraql` | Native `USING TTL` | No (default) |
+| **JDBC** | `JdbcKeyValueRepository` | `camel-sql` | `expires_at` column | Yes (primary key, `WHERE ITEM_VALUE = ?`) |
+| **JPA** | `JpaKeyValueRepository` | `camel-jpa` | `expiresAt` field | `putIfAbsent` only (primary key) |
+| **Cassandra** | `CassandraKeyValueRepository` | `camel-cassandraql` | Native `USING TTL` | Yes (lightweight transactions) |
 | **MongoDB** | `MongoDbKeyValueRepository` | `camel-mongodb` | TTL index on `expiresAt` | Yes (fully atomic) |
-| **Kafka** | `KafkaKeyValueRepository` | `camel-kafka` | Envelope timestamp | No (default) |
+| **Kafka** | `KafkaKeyValueRepository` | `camel-kafka` | Envelope timestamp | No (within one JVM only) |
 | **Caffeine** | `CaffeineKeyValueRepository` | `camel-caffeine` | Native per-entry `Expiry` | Yes (`computeIfPresent`) |
-| **Ehcache** | `EhcacheKeyValueRepository` | `camel-ehcache` | Lazy eviction | No (default) |
-| **JCache (JSR-107)** | `JCacheKeyValueRepository` | `camel-jcache` | Lazy eviction | No (default) |
+| **Ehcache** | `EhcacheKeyValueRepository` | `camel-ehcache` | Lazy eviction | Yes (`Cache.replace`) |
+| **JCache (JSR-107)** | `JCacheKeyValueRepository` | `camel-jcache` | Lazy eviction | Depends on the provider |
 | **Hazelcast** | `HazelcastKeyValueRepository` | `camel-hazelcast` | Native per-entry | Yes (`IMap.replace`) |
 | **Redis** | `RedisKeyValueRepository` | `camel-redis` | Native key expiry | Yes (Lua scripts) |
 | **Infinispan** | `InfinispanRemoteKeyValueRepository` | `camel-infinispan` | Native lifespan | Yes (fully atomic) |

@@ -11,7 +11,7 @@ Camel supports the [Guaranteed Delivery](http://www.enterpriseintegrationpattern
 -   [JPA](../jpa-component.md) for using a database as a persistence layer, or use any of the other database components such as [SQL](../sql-component.md), [JDBC](../jdbc-component.md), or [MyBatis](../mybatis-component.md)
     
 
-![image](_images/eip/GuaranteedMessagingSolution.gif)
+![The message is stored on the disk of the computer of the sender, then on the disk of the computer of the receiver, and only then given to the receiver](_images/eip/GuaranteedMessagingSolution.gif)
 
 ## Example
 

@@ -16,64 +16,90 @@ Where `name` is the name of the scheduler, which is created and shared across en
 
 **Note:** The IN body of the generated exchange is `null`. So `exchange.getIn().getBody()` returns `null`.
 
+## More information
+
+This component is a scheduler [Polling Consumer](http://camel.apache.org/polling-consumer.html) where you can find more information about the options above, and examples at the [Polling Consumer](http://camel.apache.org/polling-consumer.html) page.
+
+## Usage
+
+### Exchange Properties
+
+With `includeMetadata=true`, when the scheduler fires, the consumer adds the following information as properties to the `Exchange`:
+
+  
+| Name | Type | Description |
+| --- | --- | --- |
+| `Exchange.TIMER_NAME` | `String` | The value of the `name` option. |
+| `Exchange.TIMER_FIRED_TIME` | `Date` | The time when the consumer fired. |
+
+It also sets the `CamelMessageTimestamp` header to the same time, in milliseconds since the epoch.
+
+With the default `includeMetadata=false`, the consumer sets none of these properties, nor the header.
+
+### Long-running routes and overlapping fires
+
+A consumer does not fire again while the route still processes its previous exchange on the scheduler thread. With the default `useFixedDelay=true`, the next fire comes `delay` after the route has completed. With `useFixedDelay=false` (a fixed rate), the fires are planned from the first one, and a late fire starts as soon as the route completes.
+
+The consumers that use the same scheduler name share its thread pool, which has `poolSize` threads (1 by default). With one thread, a slow route delays the fires of the other routes with that name. Raise `poolSize`, or give the route a scheduler name of its own.
+
+When a step of the route continues asynchronously on another thread, the scheduler can fire again while the previous exchange is still routed. Set `synchronous=true` to let the consumer wait until the route has completed the exchange.
+
+### Forcing the scheduler to trigger immediately when completed
+
+To let the scheduler trigger as soon as the previous task is complete, you can set the option `greedy=true`. But beware then the scheduler will keep firing all the time. So use this with caution.
+
+### Forcing the scheduler to be idle
+
+There can be use cases where you want the scheduler to trigger and be greedy. But sometimes you want to "tell the scheduler" that there was no task to poll, so the scheduler can change into idle mode using the backoff options. To do this, you would need to set a property on the exchange with the key `Exchange.SCHEDULER_POLLED_MESSAGES` to a boolean value of false. This will cause the consumer to indicate that there were no messages polled.
+
+The consumer will otherwise as by default return 1 message polled to the scheduler, every time the consumer has completed processing the exchange.
+
+### Firing on one node of a cluster
+
+Each instance of the application runs its own scheduler. To fire on one node of a cluster only, use the [Master](master-component.md) component with a cluster service (see [Clustering](../../manual/clustering.md)), for example `from("master:myLock:scheduler:job?delay=600000")`.
+
+## Example
+
+To set up a route that generates an event every 60 seconds:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("scheduler://foo?delay=60000").to("bean:myBean?method=someMethodName");
+```
+
+```xml
+<route>
+  <from uri="scheduler://foo?delay=60000"/>
+  <to uri="bean:myBean?method=someMethodName"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: scheduler:foo
+      parameters:
+        delay: 60000
+      steps:
+        - to:
+            uri: bean:myBean
+            parameters:
+              method: someMethodName
+```
+
+The above route will generate an event and then invoke the `someMethodName` method on the bean called `myBean` in the Registry such as JNDI or Spring.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Scheduler component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **includeMetadata** (consumer) | Whether the consumers add the time when the scheduler fired to each message, as the CamelTimerName and CamelTimerFiredTime exchange properties and the CamelMessageTimestamp header. The default for the includeMetadata option of each endpoint that the component creates. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **poolSize** (scheduler) | The number of core threads of the thread pool that the component creates for each scheduler name. The default for the poolSize option of each endpoint that the component creates. | 1 | int |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -181,6 +207,22 @@ Enum values:
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.scheduler.`
+
+All 6 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **includeMetadata** (consumer) | Whether the consumers add the time when the scheduler fired to each message, as the CamelTimerName and CamelTimerFiredTime exchange properties and the CamelMessageTimestamp header. The default for the includeMetadata option of each endpoint that the component creates. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **poolSize** (scheduler) | The number of core threads of the thread pool that the component creates for each scheduler name. The default for the poolSize option of each endpoint that the component creates. | 1 | int |
+
 ## Message Headers
 
 The Scheduler component supports the following message header(s), which is/are listed below:
@@ -200,82 +242,3 @@ The message body at each side of the Scheduler component: _Consumer_ is the body
 | **Consumer** | `null` | No body: the message only starts the route. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## More information
-
-This component is a scheduler [Polling Consumer](http://camel.apache.org/polling-consumer.html) where you can find more information about the options above, and examples at the [Polling Consumer](http://camel.apache.org/polling-consumer.html) page.
-
-## Usage
-
-### Exchange Properties
-
-With `includeMetadata=true`, when the scheduler fires, the consumer adds the following information as properties to the `Exchange`:
-
-  
-| Name | Type | Description |
-| --- | --- | --- |
-| `Exchange.TIMER_NAME` | `String` | The value of the `name` option. |
-| `Exchange.TIMER_FIRED_TIME` | `Date` | The time when the consumer fired. |
-
-It also sets the `CamelMessageTimestamp` header to the same time, in milliseconds since the epoch.
-
-With the default `includeMetadata=false`, the consumer sets none of these properties, nor the header.
-
-### Long-running routes and overlapping fires
-
-A consumer does not fire again while the route still processes its previous exchange on the scheduler thread. With the default `useFixedDelay=true`, the next fire comes `delay` after the route has completed. With `useFixedDelay=false` (a fixed rate), the fires are planned from the first one, and a late fire starts as soon as the route completes.
-
-The consumers that use the same scheduler name share its thread pool, which has `poolSize` threads (1 by default). With one thread, a slow route delays the fires of the other routes with that name. Raise `poolSize`, or give the route a scheduler name of its own.
-
-When a step of the route continues asynchronously on another thread, the scheduler can fire again while the previous exchange is still routed. Set `synchronous=true` to let the consumer wait until the route has completed the exchange.
-
-### Forcing the scheduler to trigger immediately when completed
-
-To let the scheduler trigger as soon as the previous task is complete, you can set the option `greedy=true`. But beware then the scheduler will keep firing all the time. So use this with caution.
-
-### Forcing the scheduler to be idle
-
-There can be use cases where you want the scheduler to trigger and be greedy. But sometimes you want to "tell the scheduler" that there was no task to poll, so the scheduler can change into idle mode using the backoff options. To do this, you would need to set a property on the exchange with the key `Exchange.SCHEDULER_POLLED_MESSAGES` to a boolean value of false. This will cause the consumer to indicate that there were no messages polled.
-
-The consumer will otherwise as by default return 1 message polled to the scheduler, every time the consumer has completed processing the exchange.
-
-### Firing on one node of a cluster
-
-Each instance of the application runs its own scheduler. To fire on one node of a cluster only, use the [Master](master-component.md) component with a cluster service (see [Clustering](../../manual/clustering.md)), for example `from("master:myLock:scheduler:job?delay=600000")`.
-
-## Example
-
-To set up a route that generates an event every 60 seconds:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("scheduler://foo?delay=60000").to("bean:myBean?method=someMethodName");
-```
-
-```xml
-<route>
-  <from uri="scheduler://foo?delay=60000"/>
-  <to uri="bean:myBean?method=someMethodName"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: scheduler:foo
-      parameters:
-        delay: 60000
-      steps:
-        - to:
-            uri: bean:myBean
-            parameters:
-              method: someMethodName
-```
-
-The above route will generate an event and then invoke the `someMethodName` method on the bean called `myBean` in the Registry such as JNDI or Spring.

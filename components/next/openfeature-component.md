@@ -27,179 +27,6 @@ openfeature:domain\[/evaluationType\]\[?options\]
 
 Where **domain** is the OpenFeature domain to bind the provider to and **evaluationType** is an optional path parameter that selects the evaluation type (`boolean`, `variant`, or `isEnabled`).
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The OpenFeature component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (producer) | The shared configuration of the endpoints: each endpoint starts with a copy of it. |  | OpenFeatureConfiguration |
-| **contextFromBody** (common) | Whether a Map message body is the evaluation context: its entries become the context attributes, and a targetingKey entry the targeting key. A body of another type is ignored. Not used when the CamelOpenFeatureEvaluationContext header (or an exchange property of that name) holds a Map, which takes precedence. | false | boolean |
-| **deadline** (common) | The deadline in milliseconds of the flagd provider. When the endpoint starts, it waits up to twice this time for the provider to be ready (connected to the flagd service, or the flag definitions of flags or flagsResource loaded), and fails to start when it is not. With host, it is also the gRPC deadline of each flag evaluation call. Use a value greater than 0, and a higher value, such as 5000, when the start times out under load. | 500 | int |
-| **defaultValue** (common) | The default value that the evaluation returns when the flag cannot be evaluated, for example when the flag is not found, has another type, or the provider is not ready; the CamelOpenFeatureErrorCode header then holds the error code. For a boolean evaluation the text is parsed with Boolean.parseBoolean, so any value other than true (ignoring case) is false. When no evaluation type is set, true or false (ignoring case) selects a boolean evaluation, and any other value a string evaluation. | false | String |
-| **evaluationType** (common) | 
-The type of flag evaluation, used when the endpoint URI has no evaluationType path: boolean and isEnabled both evaluate a boolean flag (Client.getBooleanDetails), and variant evaluates a string flag (Client.getStringDetails). The CamelOpenFeatureEvaluationType header overrides it. When no type is set, the type follows defaultValue.
-
-Enum values:
-
--   boolean
-    
--   variant
-    
--   isEnabled
-    
-
-
-
-
-
- |  | String |
-| **flagKey** (common) | The flag key of the feature flag to evaluate. The CamelOpenFeatureFlagKey header (or an exchange property of that name) overrides it for a message. One of them must be set. |  | String |
-| **flags** (common) | The flag definitions in the flagd JSON format, given inline, for a flagd provider that evaluates the flags in this JVM. The JSON is written to a temporary file that the flagd provider reads in file mode. Used only when no provider bean is used. Cannot be combined with flagsResource, and host is ignored when it is set. |  | String |
-| **flagsResource** (common) | The location of a file with flag definitions in the flagd JSON format, for a flagd provider that evaluates the flags in this JVM. Any Camel resource location, such as classpath:flags.json or file:/etc/camel/flags.json. A file: location is read by the flagd provider itself, which reloads the file when it changes; other locations are read once when the endpoint starts. Used only when no provider bean is used. Cannot be combined with flags, and host is ignored when it is set. |  | String |
-| **host** (common) | The host name of a remote flagd service, which the flagd provider calls over gRPC for each flag evaluation. Used only when no provider bean is used and neither flags nor flagsResource is set. |  | String |
-| **port** (common) | The gRPC port of the remote flagd service set by host. | 8013 | int |
-| **provider** (common) | The name of a FeatureProvider bean in the registry that evaluates the flags (a leading # is optional). When not set, a FeatureProvider bean named flags is used when there is one, and otherwise the endpoint creates a flagd provider from flags, flagsResource or host. The flagd options do not apply to a provider bean. A provider bean, also the bean named flags, belongs to the application: Camel does not shut it down when the component stops. Because of a limitation of the OpenFeature SDK, the events of a provider bean (such as configuration changed or stale) are not forwarded to the OpenFeature API. |  | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **resultProperty** (producer) | The name of the exchange property that receives the flag value. When set, the message body is not changed; when not set, the flag value replaces the message body. |  | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **certPath** (security) | The path of a PEM file with the CA certificates that the TLS connection to the remote flagd service trusts, in place of the default trust store of the JVM. Used only when tls is true; a path to a file that does not exist is ignored. |  | String |
-| **tls** (security) | Whether the gRPC connection to the remote flagd service set by host uses TLS. When false, the connection is plain text, unless the FLAGD\_TLS environment variable enables TLS. | false | boolean |
-
-## Endpoint Options
-
-The OpenFeature endpoint is configured using URI syntax:
-
-openfeature:domain/evaluationType
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **domain** (producer) | **Required** The OpenFeature domain that the provider is bound to, and whose client evaluates the flags. The endpoints with the same domain share one provider. The provider options (provider, host, port, tls, certPath, deadline, flags and flagsResource) that any endpoint of the domain sets on its URI apply to that provider, whichever endpoint starts first (when the CamelContext starts; when routes are reloaded while it runs, the first endpoint that starts creates the provider), and an endpoint that sets no provider options uses it too. Endpoints of a domain that set the same provider option to different values fail, and so does an endpoint created after the CamelContext started that sets a provider option to another value than the provider of the domain was created from. Use another domain for a different provider. |  | String |
-| **evaluationType** (producer) | 
-The type of flag evaluation: boolean and isEnabled both evaluate a boolean flag (Client.getBooleanDetails), and variant evaluates a string flag (Client.getStringDetails). It overrides the evaluationType option, and the CamelOpenFeatureEvaluationType header overrides it. When no type is set, true or false (ignoring case) in defaultValue selects a boolean evaluation, and any other value a string evaluation.
-
-Enum values:
-
--   boolean
-    
--   variant
-    
--   isEnabled
-    
-
-
-
-
-
- |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **contextFromBody** (common) | Whether a Map message body is the evaluation context: its entries become the context attributes, and a targetingKey entry the targeting key. A body of another type is ignored. Not used when the CamelOpenFeatureEvaluationContext header (or an exchange property of that name) holds a Map, which takes precedence. | false | boolean |
-| **deadline** (common) | The deadline in milliseconds of the flagd provider. When the endpoint starts, it waits up to twice this time for the provider to be ready (connected to the flagd service, or the flag definitions of flags or flagsResource loaded), and fails to start when it is not. With host, it is also the gRPC deadline of each flag evaluation call. Use a value greater than 0, and a higher value, such as 5000, when the start times out under load. | 500 | int |
-| **defaultValue** (common) | The default value that the evaluation returns when the flag cannot be evaluated, for example when the flag is not found, has another type, or the provider is not ready; the CamelOpenFeatureErrorCode header then holds the error code. For a boolean evaluation the text is parsed with Boolean.parseBoolean, so any value other than true (ignoring case) is false. When no evaluation type is set, true or false (ignoring case) selects a boolean evaluation, and any other value a string evaluation. | false | String |
-| **flagKey** (common) | The flag key of the feature flag to evaluate. The CamelOpenFeatureFlagKey header (or an exchange property of that name) overrides it for a message. One of them must be set. |  | String |
-| **flags** (common) | The flag definitions in the flagd JSON format, given inline, for a flagd provider that evaluates the flags in this JVM. The JSON is written to a temporary file that the flagd provider reads in file mode. Used only when no provider bean is used. Cannot be combined with flagsResource, and host is ignored when it is set. |  | String |
-| **flagsResource** (common) | The location of a file with flag definitions in the flagd JSON format, for a flagd provider that evaluates the flags in this JVM. Any Camel resource location, such as classpath:flags.json or file:/etc/camel/flags.json. A file: location is read by the flagd provider itself, which reloads the file when it changes; other locations are read once when the endpoint starts. Used only when no provider bean is used. Cannot be combined with flags, and host is ignored when it is set. |  | String |
-| **host** (common) | The host name of a remote flagd service, which the flagd provider calls over gRPC for each flag evaluation. Used only when no provider bean is used and neither flags nor flagsResource is set. |  | String |
-| **port** (common) | The gRPC port of the remote flagd service set by host. | 8013 | int |
-| **provider** (common) | The name of a FeatureProvider bean in the registry that evaluates the flags (a leading # is optional). When not set, a FeatureProvider bean named flags is used when there is one, and otherwise the endpoint creates a flagd provider from flags, flagsResource or host. The flagd options do not apply to a provider bean. A provider bean, also the bean named flags, belongs to the application: Camel does not shut it down when the component stops. Because of a limitation of the OpenFeature SDK, the events of a provider bean (such as configuration changed or stale) are not forwarded to the OpenFeature API. |  | String |
-| **resultProperty** (producer) | The name of the exchange property that receives the flag value. When set, the message body is not changed; when not set, the flag value replaces the message body. |  | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **certPath** (security) | The path of a PEM file with the CA certificates that the TLS connection to the remote flagd service trusts, in place of the default trust store of the JVM. Used only when tls is true; a path to a file that does not exist is ignored. |  | String |
-| **tls** (security) | Whether the gRPC connection to the remote flagd service set by host uses TLS. When false, the connection is plain text, unless the FLAGD\_TLS environment variable enables TLS. | false | boolean |
-
-## Message Headers
-
-The OpenFeature component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelOpenFeatureFlagKey** (producer) Constant: [`FLAG_KEY`](https://javadoc.io/doc/org.apache.camel/camel-openfeature/latest/org/apache/camel/component/openfeature/OpenFeatureConstants.html#FLAG_KEY) | The flag key to evaluate, in place of the flagKey option, for this message. Also read from an exchange property of this name. |  | String |
-| **CamelOpenFeatureTargetingKey** (producer) Constant: [`TARGETING_KEY`](https://javadoc.io/doc/org.apache.camel/camel-openfeature/latest/org/apache/camel/component/openfeature/OpenFeatureConstants.html#TARGETING_KEY) | The targeting key of the evaluation context, which identifies the subject of the evaluation (such as a user or an order) for targeting rules and fractional rollouts. It overrides a targetingKey entry of the context map. Also read from an exchange property of this name. |  | String |
-| **CamelOpenFeatureEvaluationContext** (producer) Constant: [`EVALUATION_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-openfeature/latest/org/apache/camel/component/openfeature/OpenFeatureConstants.html#EVALUATION_CONTEXT) | A Map with String keys whose entries become the attributes of the evaluation context, for the targeting rules of the provider; a targetingKey entry sets the targeting key. Nested Map and List values become structures and lists. It takes precedence over a Map body with contextFromBody. Also read from an exchange property of this name. |  | Map |
-| **CamelOpenFeatureEvaluationType** (producer) Constant: [`EVALUATION_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-openfeature/latest/org/apache/camel/component/openfeature/OpenFeatureConstants.html#EVALUATION_TYPE) | The type of flag evaluation for this message: boolean, isEnabled or variant (ignoring case). It overrides the evaluationType path and option. Also read from an exchange property of this name. |  | String |
-| **CamelOpenFeatureVariant** (producer) Constant: [`EVALUATION_VARIANT`](https://javadoc.io/doc/org.apache.camel/camel-openfeature/latest/org/apache/camel/component/openfeature/OpenFeatureConstants.html#EVALUATION_VARIANT) | The variant of the flag that the provider returned, such as on or off. Not set when the provider returns no variant, for example after an error. |  | String |
-| **CamelOpenFeatureReason** (producer) Constant: [`EVALUATION_REASON`](https://javadoc.io/doc/org.apache.camel/camel-openfeature/latest/org/apache/camel/component/openfeature/OpenFeatureConstants.html#EVALUATION_REASON) | The reason that the provider gave for the value, such as STATIC, TARGETING\_MATCH, DEFAULT or ERROR. |  | String |
-| **CamelOpenFeatureErrorCode** (producer) Constant: [`EVALUATION_ERROR_CODE`](https://javadoc.io/doc/org.apache.camel/camel-openfeature/latest/org/apache/camel/component/openfeature/OpenFeatureConstants.html#EVALUATION_ERROR_CODE) | The error code when the flag could not be evaluated and the default value was returned, such as FLAG\_NOT\_FOUND, TYPE\_MISMATCH or PROVIDER\_NOT\_READY. Not set when the evaluation succeeded. |  | String |
-
-## Message Body
-
-The message body at each side of the OpenFeature component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `any` | Not read: the flag key, the targeting key and the context come from the options and the CamelOpenFeature headers. With contextFromBody, a Map body is the evaluation context, and any other body is ignored. |
-| **Producer output** | `value` or `text` | The value of the flag: a Boolean for a boolean evaluation, which is the default when defaultValue is true or false, or else a String; the defaultValue when the flag is missing or of another type. The CamelOpenFeatureEvaluationType header overrides the evaluation type. With resultProperty the value goes to that exchange property and the body is unchanged.
--   With `evaluationType=boolean`: `value` (`java.lang.Boolean`)
-    
--   With `evaluationType=isEnabled`: `value` (`java.lang.Boolean`)
-    
--   With `evaluationType=variant`: `text` (`java.lang.String`)
-    
-
-Not known when `resultProperty` is set.
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Provider resolution
 
 The component resolves the feature flag provider in this order:
@@ -756,3 +583,139 @@ from("direct:start")
               - to:
                   uri: direct:enrich-order
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The OpenFeature endpoint is configured using URI syntax:
+
+openfeature:domain/evaluationType
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **domain** (producer) | **Required** The OpenFeature domain that the provider is bound to, and whose client evaluates the flags. The endpoints with the same domain share one provider. The provider options (provider, host, port, tls, certPath, deadline, flags and flagsResource) that any endpoint of the domain sets on its URI apply to that provider, whichever endpoint starts first (when the CamelContext starts; when routes are reloaded while it runs, the first endpoint that starts creates the provider), and an endpoint that sets no provider options uses it too. Endpoints of a domain that set the same provider option to different values fail, and so does an endpoint created after the CamelContext started that sets a provider option to another value than the provider of the domain was created from. Use another domain for a different provider. |  | String |
+| **evaluationType** (producer) | 
+The type of flag evaluation: boolean and isEnabled both evaluate a boolean flag (Client.getBooleanDetails), and variant evaluates a string flag (Client.getStringDetails). It overrides the evaluationType option, and the CamelOpenFeatureEvaluationType header overrides it. When no type is set, true or false (ignoring case) in defaultValue selects a boolean evaluation, and any other value a string evaluation.
+
+Enum values:
+
+-   boolean
+    
+-   variant
+    
+-   isEnabled
+    
+
+
+
+
+
+ |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **contextFromBody** (common) | Whether a Map message body is the evaluation context: its entries become the context attributes, and a targetingKey entry the targeting key. A body of another type is ignored. Not used when the CamelOpenFeatureEvaluationContext header (or an exchange property of that name) holds a Map, which takes precedence. | false | boolean |
+| **deadline** (common) | The deadline in milliseconds of the flagd provider. When the endpoint starts, it waits up to twice this time for the provider to be ready (connected to the flagd service, or the flag definitions of flags or flagsResource loaded), and fails to start when it is not. With host, it is also the gRPC deadline of each flag evaluation call. Use a value greater than 0, and a higher value, such as 5000, when the start times out under load. | 500 | int |
+| **defaultValue** (common) | The default value that the evaluation returns when the flag cannot be evaluated, for example when the flag is not found, has another type, or the provider is not ready; the CamelOpenFeatureErrorCode header then holds the error code. For a boolean evaluation the text is parsed with Boolean.parseBoolean, so any value other than true (ignoring case) is false. When no evaluation type is set, true or false (ignoring case) selects a boolean evaluation, and any other value a string evaluation. | false | String |
+| **flagKey** (common) | The flag key of the feature flag to evaluate. The CamelOpenFeatureFlagKey header (or an exchange property of that name) overrides it for a message. One of them must be set. |  | String |
+| **flags** (common) | The flag definitions in the flagd JSON format, given inline, for a flagd provider that evaluates the flags in this JVM. The JSON is written to a temporary file that the flagd provider reads in file mode. Used only when no provider bean is used. Cannot be combined with flagsResource, and host is ignored when it is set. |  | String |
+| **flagsResource** (common) | The location of a file with flag definitions in the flagd JSON format, for a flagd provider that evaluates the flags in this JVM. Any Camel resource location, such as classpath:flags.json or file:/etc/camel/flags.json. A file: location is read by the flagd provider itself, which reloads the file when it changes; other locations are read once when the endpoint starts. Used only when no provider bean is used. Cannot be combined with flags, and host is ignored when it is set. |  | String |
+| **host** (common) | The host name of a remote flagd service, which the flagd provider calls over gRPC for each flag evaluation. Used only when no provider bean is used and neither flags nor flagsResource is set. |  | String |
+| **port** (common) | The gRPC port of the remote flagd service set by host. | 8013 | int |
+| **provider** (common) | The name of a FeatureProvider bean in the registry that evaluates the flags (a leading # is optional). When not set, a FeatureProvider bean named flags is used when there is one, and otherwise the endpoint creates a flagd provider from flags, flagsResource or host. The flagd options do not apply to a provider bean. A provider bean, also the bean named flags, belongs to the application: Camel does not shut it down when the component stops. Because of a limitation of the OpenFeature SDK, the events of a provider bean (such as configuration changed or stale) are not forwarded to the OpenFeature API. |  | String |
+| **resultProperty** (producer) | The name of the exchange property that receives the flag value. When set, the message body is not changed; when not set, the flag value replaces the message body. |  | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **certPath** (security) | The path of a PEM file with the CA certificates that the TLS connection to the remote flagd service trusts, in place of the default trust store of the JVM. Used only when tls is true; a path to a file that does not exist is ignored. |  | String |
+| **tls** (security) | Whether the gRPC connection to the remote flagd service set by host uses TLS. When false, the connection is plain text, unless the FLAGD\_TLS environment variable enables TLS. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.openfeature.`
+
+All 16 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (producer) | The shared configuration of the endpoints: each endpoint starts with a copy of it. |  | OpenFeatureConfiguration |
+| **contextFromBody** (common) | Whether a Map message body is the evaluation context: its entries become the context attributes, and a targetingKey entry the targeting key. A body of another type is ignored. Not used when the CamelOpenFeatureEvaluationContext header (or an exchange property of that name) holds a Map, which takes precedence. | false | boolean |
+| **deadline** (common) | The deadline in milliseconds of the flagd provider. When the endpoint starts, it waits up to twice this time for the provider to be ready (connected to the flagd service, or the flag definitions of flags or flagsResource loaded), and fails to start when it is not. With host, it is also the gRPC deadline of each flag evaluation call. Use a value greater than 0, and a higher value, such as 5000, when the start times out under load. | 500 | int |
+| **defaultValue** (common) | The default value that the evaluation returns when the flag cannot be evaluated, for example when the flag is not found, has another type, or the provider is not ready; the CamelOpenFeatureErrorCode header then holds the error code. For a boolean evaluation the text is parsed with Boolean.parseBoolean, so any value other than true (ignoring case) is false. When no evaluation type is set, true or false (ignoring case) selects a boolean evaluation, and any other value a string evaluation. | false | String |
+| **evaluationType** (common) | 
+The type of flag evaluation, used when the endpoint URI has no evaluationType path: boolean and isEnabled both evaluate a boolean flag (Client.getBooleanDetails), and variant evaluates a string flag (Client.getStringDetails). The CamelOpenFeatureEvaluationType header overrides it. When no type is set, the type follows defaultValue.
+
+Enum values:
+
+-   boolean
+    
+-   variant
+    
+-   isEnabled
+    
+
+
+
+
+
+ |  | String |
+| **flagKey** (common) | The flag key of the feature flag to evaluate. The CamelOpenFeatureFlagKey header (or an exchange property of that name) overrides it for a message. One of them must be set. |  | String |
+| **flags** (common) | The flag definitions in the flagd JSON format, given inline, for a flagd provider that evaluates the flags in this JVM. The JSON is written to a temporary file that the flagd provider reads in file mode. Used only when no provider bean is used. Cannot be combined with flagsResource, and host is ignored when it is set. |  | String |
+| **flagsResource** (common) | The location of a file with flag definitions in the flagd JSON format, for a flagd provider that evaluates the flags in this JVM. Any Camel resource location, such as classpath:flags.json or file:/etc/camel/flags.json. A file: location is read by the flagd provider itself, which reloads the file when it changes; other locations are read once when the endpoint starts. Used only when no provider bean is used. Cannot be combined with flags, and host is ignored when it is set. |  | String |
+| **host** (common) | The host name of a remote flagd service, which the flagd provider calls over gRPC for each flag evaluation. Used only when no provider bean is used and neither flags nor flagsResource is set. |  | String |
+| **port** (common) | The gRPC port of the remote flagd service set by host. | 8013 | int |
+| **provider** (common) | The name of a FeatureProvider bean in the registry that evaluates the flags (a leading # is optional). When not set, a FeatureProvider bean named flags is used when there is one, and otherwise the endpoint creates a flagd provider from flags, flagsResource or host. The flagd options do not apply to a provider bean. A provider bean, also the bean named flags, belongs to the application: Camel does not shut it down when the component stops. Because of a limitation of the OpenFeature SDK, the events of a provider bean (such as configuration changed or stale) are not forwarded to the OpenFeature API. |  | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **resultProperty** (producer) | The name of the exchange property that receives the flag value. When set, the message body is not changed; when not set, the flag value replaces the message body. |  | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **certPath** (security) | The path of a PEM file with the CA certificates that the TLS connection to the remote flagd service trusts, in place of the default trust store of the JVM. Used only when tls is true; a path to a file that does not exist is ignored. |  | String |
+| **tls** (security) | Whether the gRPC connection to the remote flagd service set by host uses TLS. When false, the connection is plain text, unless the FLAGD\_TLS environment variable enables TLS. | false | boolean |
+
+## Message Headers
+
+The OpenFeature component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelOpenFeatureFlagKey** (producer) Constant: [`FLAG_KEY`](https://javadoc.io/doc/org.apache.camel/camel-openfeature/latest/org/apache/camel/component/openfeature/OpenFeatureConstants.html#FLAG_KEY) | The flag key to evaluate, in place of the flagKey option, for this message. Also read from an exchange property of this name. |  | String |
+| **CamelOpenFeatureTargetingKey** (producer) Constant: [`TARGETING_KEY`](https://javadoc.io/doc/org.apache.camel/camel-openfeature/latest/org/apache/camel/component/openfeature/OpenFeatureConstants.html#TARGETING_KEY) | The targeting key of the evaluation context, which identifies the subject of the evaluation (such as a user or an order) for targeting rules and fractional rollouts. It overrides a targetingKey entry of the context map. Also read from an exchange property of this name. |  | String |
+| **CamelOpenFeatureEvaluationContext** (producer) Constant: [`EVALUATION_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-openfeature/latest/org/apache/camel/component/openfeature/OpenFeatureConstants.html#EVALUATION_CONTEXT) | A Map with String keys whose entries become the attributes of the evaluation context, for the targeting rules of the provider; a targetingKey entry sets the targeting key. Nested Map and List values become structures and lists. It takes precedence over a Map body with contextFromBody. Also read from an exchange property of this name. |  | Map |
+| **CamelOpenFeatureEvaluationType** (producer) Constant: [`EVALUATION_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-openfeature/latest/org/apache/camel/component/openfeature/OpenFeatureConstants.html#EVALUATION_TYPE) | The type of flag evaluation for this message: boolean, isEnabled or variant (ignoring case). It overrides the evaluationType path and option. Also read from an exchange property of this name. |  | String |
+| **CamelOpenFeatureVariant** (producer) Constant: [`EVALUATION_VARIANT`](https://javadoc.io/doc/org.apache.camel/camel-openfeature/latest/org/apache/camel/component/openfeature/OpenFeatureConstants.html#EVALUATION_VARIANT) | The variant of the flag that the provider returned, such as on or off. Not set when the provider returns no variant, for example after an error. |  | String |
+| **CamelOpenFeatureReason** (producer) Constant: [`EVALUATION_REASON`](https://javadoc.io/doc/org.apache.camel/camel-openfeature/latest/org/apache/camel/component/openfeature/OpenFeatureConstants.html#EVALUATION_REASON) | The reason that the provider gave for the value, such as STATIC, TARGETING\_MATCH, DEFAULT or ERROR. |  | String |
+| **CamelOpenFeatureErrorCode** (producer) Constant: [`EVALUATION_ERROR_CODE`](https://javadoc.io/doc/org.apache.camel/camel-openfeature/latest/org/apache/camel/component/openfeature/OpenFeatureConstants.html#EVALUATION_ERROR_CODE) | The error code when the flag could not be evaluated and the default value was returned, such as FLAG\_NOT\_FOUND, TYPE\_MISMATCH or PROVIDER\_NOT\_READY. Not set when the evaluation succeeded. |  | String |
+
+## Message Body
+
+The message body at each side of the OpenFeature component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `any` | Not read: the flag key, the targeting key and the context come from the options and the CamelOpenFeature headers. With contextFromBody, a Map body is the evaluation context, and any other body is ignored. |
+| **Producer output** | `value` or `text` | The value of the flag: a Boolean for a boolean evaluation, which is the default when defaultValue is true or false, or else a String; the defaultValue when the flag is missing or of another type. The CamelOpenFeatureEvaluationType header overrides the evaluation type. With resultProperty the value goes to that exchange property and the body is unchanged.
+-   With `evaluationType=boolean`: `value` (`java.lang.Boolean`)
+    
+-   With `evaluationType=isEnabled`: `value` (`java.lang.Boolean`)
+    
+-   With `evaluationType=variant`: `text` (`java.lang.String`)
+    
+
+Not known when `resultProperty` is set.
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

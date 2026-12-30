@@ -17,121 +17,6 @@ direct:someId\[?options\]
 
 Where _someId_ can be any string to uniquely identify the endpoint.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Direct component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **block** (producer) | The default of the block option of the endpoints: whether the producer waits, for up to the time set by timeout, when no consumer is active on the endpoint, because no route consumes from it, or its route is not started yet, or is suspended or stopped. The producer waits on the caller thread, and calls the route as soon as it starts or resumes. When disabled, the producer does not wait, and failIfNoConsumers decides what happens. | true | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **timeout** (producer) | The default of the timeout option of the endpoints: the time in milliseconds that the producer waits for an active consumer when block is enabled. When it expires and there is still no consumer, failIfNoConsumers decides whether the exchange fails or the message is dropped. Zero or a negative value means that the producer does not wait. | 30000 | long |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-
-## Endpoint Options
-
-The Direct endpoint is configured using URI syntax:
-
-direct:name
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **name** (common) | **Required** The name of the direct endpoint. A producer calls the route that consumes from the direct endpoint with the same name in the same CamelContext. Only one route can consume from a name. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **block** (producer) | Whether the producer waits, for up to the time set by timeout, when no consumer is active on the endpoint, because no route consumes from it, or its route is not started yet, or is suspended or stopped. The producer waits on the caller thread, and calls the route as soon as it starts or resumes. When disabled, the producer does not wait, and failIfNoConsumers decides what happens. | true | boolean |
-| **failIfNoConsumers** (producer) | Whether the exchange fails with a DirectConsumerNotAvailableException when no consumer is active on the endpoint (after waiting, when block is enabled). When disabled, the message is dropped: the producer logs it at DEBUG level, and the exchange continues unchanged without calling a route. | true | boolean |
-| **timeout** (producer) | The time in milliseconds that the producer waits for an active consumer when block is enabled. When it expires and there is still no consumer, failIfNoConsumers decides whether the exchange fails or the message is dropped. Zero or a negative value means that the producer does not wait. | 30000 | long |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **synchronous** (advanced) | Whether the caller thread blocks until the called route has completed the exchange. The route starts on the caller thread in any case, so this matters only when the route continues on another thread, for example after an asynchronous component or the Threads EIP. When disabled, the caller thread is then freed, and the caller continues on the thread that completes the route. Set on a producer endpoint it applies to the calls of that producer; set on the consumer endpoint (from) it applies to every call of the route. | false | boolean |
-
-## Message Body
-
-The message body at each side of the Direct component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `unchanged` | The body the caller sent. |
-| **Producer input** | `any` | 
- |
-| **Producer output** | `unknown` | The body the route it calls ends with. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 The route that consumes from a direct endpoint runs in the thread of the producer, and the producer continues with the message as that route leaves it. A direct endpoint is therefore called like a method: from Java code, call a route with `requestBody` of a [ProducerTemplate](../../manual/producertemplate.md) to get its reply:
@@ -229,3 +114,81 @@ from("direct:processOrder")
 ```
 
 See also samples from the [SEDA](seda-component.md) component, how they can be used together.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Direct endpoint is configured using URI syntax:
+
+direct:name
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **name** (common) | **Required** The name of the direct endpoint. A producer calls the route that consumes from the direct endpoint with the same name in the same CamelContext. Only one route can consume from a name. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **block** (producer) | Whether the producer waits, for up to the time set by timeout, when no consumer is active on the endpoint, because no route consumes from it, or its route is not started yet, or is suspended or stopped. The producer waits on the caller thread, and calls the route as soon as it starts or resumes. When disabled, the producer does not wait, and failIfNoConsumers decides what happens. | true | boolean |
+| **failIfNoConsumers** (producer) | Whether the exchange fails with a DirectConsumerNotAvailableException when no consumer is active on the endpoint (after waiting, when block is enabled). When disabled, the message is dropped: the producer logs it at DEBUG level, and the exchange continues unchanged without calling a route. | true | boolean |
+| **timeout** (producer) | The time in milliseconds that the producer waits for an active consumer when block is enabled. When it expires and there is still no consumer, failIfNoConsumers decides whether the exchange fails or the message is dropped. Zero or a negative value means that the producer does not wait. | 30000 | long |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **synchronous** (advanced) | Whether the caller thread blocks until the called route has completed the exchange. The route starts on the caller thread in any case, so this matters only when the route continues on another thread, for example after an asynchronous component or the Threads EIP. When disabled, the caller thread is then freed, and the caller continues on the thread that completes the route. Set on a producer endpoint it applies to the calls of that producer; set on the consumer endpoint (from) it applies to every call of the route. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.direct.`
+
+All 5 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **block** (producer) | The default of the block option of the endpoints: whether the producer waits, for up to the time set by timeout, when no consumer is active on the endpoint, because no route consumes from it, or its route is not started yet, or is suspended or stopped. The producer waits on the caller thread, and calls the route as soon as it starts or resumes. When disabled, the producer does not wait, and failIfNoConsumers decides what happens. | true | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **timeout** (producer) | The default of the timeout option of the endpoints: the time in milliseconds that the producer waits for an active consumer when block is enabled. When it expires and there is still no consumer, failIfNoConsumers decides whether the exchange fails or the message is dropped. Zero or a negative value means that the producer does not wait. | 30000 | long |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+
+## Message Body
+
+The message body at each side of the Direct component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `unchanged` | The body the caller sent. |
+| **Producer input** | `any` | 
+ |
+| **Producer output** | `unknown` | The body the route it calls ends with. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

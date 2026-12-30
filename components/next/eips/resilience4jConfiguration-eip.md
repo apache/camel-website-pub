@@ -64,10 +64,6 @@ Enum values:
 | **recordException** | Configure a list of exceptions that are recorded as a failure and thus increase the failure rate. Any exception matching or inheriting from one of the list counts as a failure, unless explicitly ignored via ignoreExceptions. |  | List |
 | **ignoreException** | Configure a list of exceptions that are ignored and neither count as a failure nor success. Any exception matching or inheriting from one of the list will not count as a failure nor success, even if the exception is part of recordExceptions. |  | List |
 
-## Exchange properties
-
-The Resilience4j Configuration eip has no exchange properties.
-
 ## Example
 
 See [Resilience4j](resilience4j-eip.md) EIP for details how to use this EIP.

@@ -53,6 +53,8 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ## Example
 
+This route reads only the lines that were added to a file since the last time, also after a restart:
+
 -   Java
     
 -   XML
@@ -61,78 +63,53 @@ The bodies are the ones with the default options. A side that is not listed is n
     
 
 ```java
-KafkaResumeStrategyConfigurationBuilder kafkaConfigurationBuilder =
-    KafkaResumeStrategyConfigurationBuilder.newBuilder()
-        .withBootstrapServers("kafka-address:9092")
-        .withTopic("offset")
-        .withResumeCache(new MyChoiceOfResumeCache<>(100));
-
-from("some:component")
-    .resumable().configuration(kafkaConfigurationBuilder)
-    .process(this::process);
+from("file:{{log.dir}}?fileName=app.log&noop=true&idempotent=false&delay=5000")
+    .resumable("fileOffsets")
+    .process("readNewLines")
+    .filter(simple("${body} != ''"))
+        .log("New lines: ${body}")
+    .end();
 ```
 
 ```xml
 <route>
-    <from uri="some:component"/>
-    <resumable resumeStrategy="kafkaResumeStrategy"/>
-    <process ref="myProcessor"/>
+  <from uri="file:{{log.dir}}?fileName=app.log&amp;noop=true&amp;idempotent=false&amp;delay=5000"/>
+  <resumable resumeStrategy="fileOffsets"/>
+  <process ref="readNewLines"/>
+  <filter>
+    <simple>${body} != ''</simple>
+    <log message="New lines: ${body}"/>
+  </filter>
 </route>
 ```
 
 ```yaml
 - route:
     from:
-      uri: some:component
+      uri: file:{{log.dir}}
+      parameters:
+        fileName: app.log
+        noop: true
+        idempotent: false
+        delay: 5000
       steps:
         - resumable:
-            resumeStrategy: kafkaResumeStrategy
+            resumeStrategy: fileOffsets
         - process:
-            ref: myProcessor
+            ref: readNewLines
+        - filter:
+            expression:
+              simple:
+                expression: "${body} != ''"
+            steps:
+              - log:
+                  message: "New lines: ${body}"
 ```
+
+`fileOffsets` is the resume strategy, which stores the offsets, and `readNewLines` is a processor that sets the `CamelOffset` header to the new offset. Both are in [the complete example](resume-strategies.md#_example_read_only_what_was_added_to_a_file), with the list of the components that support resume.
 
 > **Note**
-> The configuration builder is only available in the Java DSL. In XML and YAML, the `resumeStrategy` option refers to a resume strategy bean by its name. In this example, `kafkaResumeStrategy` is a `SingleNodeKafkaResumeStrategy` bean set up with the same configuration.
-
-### Intermittent Mode
-
-Enable intermittent mode to avoid updating the offset for every exchange:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("some:component")
-    .resumable().resumeStrategy(new MyTestResumeStrategy()).intermittent(true)
-    .process(this::process);
-```
-
-```xml
-<route>
-    <from uri="some:component"/>
-    <resumable resumeStrategy="testResumeStrategy" intermittent="true"/>
-    <process ref="myProcessor"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: some:component
-      steps:
-        - resumable:
-            resumeStrategy: testResumeStrategy
-            intermittent: true
-        - process:
-            ref: myProcessor
-- beans:
-    - name: testResumeStrategy
-      type: com.foo.MyTestResumeStrategy
-```
+> Without the `CamelOffset` header, the exchange fails with a `NoOffsetException`. Set `intermittent` to `true` if the route sets the offset only now and then: see [Intermittent Mode](resume-strategies.md#_intermittent_mode).
 
 ## See Also
 

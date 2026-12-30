@@ -25,115 +25,6 @@ ldap:ldapServerBean\[?options\]
 
 The _ldapServerBean_ portion of the URI refers to a [DirContext](https://docs.oracle.com/en/java/javase/21/docs/api/java.naming/javax/naming/directory/DirContext.html) bean in the registry. The LDAP component only supports producer endpoints, which means that an `ldap` URI cannot appear in the `from` at the start of a route.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The LDAP component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-
-## Endpoint Options
-
-The LDAP endpoint is configured using URI syntax:
-
-ldap:dirContextName
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **dirContextName** (producer) | **Required** Name of either a javax.naming.directory.DirContext, or java.util.Hashtable, or Map bean to lookup in the registry. If the bean is either a Hashtable or Map then a new javax.naming.directory.DirContext instance is created for each use. If the bean is a javax.naming.directory.DirContext then the bean is used as given, and it is closed after each use, so the bean must be prototype scoped (a new instance for each lookup). A singleton javax.naming.directory.InitialDirContext bean works for one exchange only, so in those situations use java.util.Hashtable or Map instead. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **base** (producer) | The search base: the DN of the entry where the search starts, passed as the name to DirContext.search(). It is relative to the DN of the DirContext, so it is the full DN, such as ou=users,dc=example,dc=com, when the provider URL of the DirContext has no DN. The default ou=system is the system partition of Apache Directory Server. | ou=system | String |
-| **pageSize** (producer) | The number of entries per page, to read the result in pages with the LDAP paged results control (PagedResultsControl, RFC 2696), for when the server limits the number of entries that one search returns (the size limit, such as 1000 entries in Active Directory). The producer reads all the pages and returns all the entries in one list. The control is sent as critical, so a server that does not support paging fails the search. With a Hashtable or Map bean, the component creates an InitialLdapContext; a DirContext bean must be an LdapContext, such as an InitialLdapContext, or the exchange fails with an IllegalArgumentException. When not set, the producer does one search without paging, which fails with a SizeLimitExceededException when the server size limit is reached. |  | Integer |
-| **returnedAttributes** (producer) | Comma-separated list of the attribute names to return in each entry of the result, such as uid,cn (the returning attributes of the SearchControls). Spaces around the names are removed. When not set, the server returns all the user attributes of each entry. |  | String |
-| **scope** (producer) | 
-The search scope, which sets how deep the search goes from the search base: object searches the base entry only, onelevel searches the entries directly below the base entry (not the base entry itself), and subtree searches the base entry and all the entries below it.
-
-Enum values:
-
--   object
-    
--   onelevel
-    
--   subtree
-    
-
-
-
-
-
- | subtree | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-
-## Message Body
-
-The message body at each side of the LDAP component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `text`, `bytes`, `stream` or `file` | The LDAP search filter, such as (objectClass=person), as text, or bytes, a stream or a file of it. A Map or a POJO is read as its toString(), which is not a filter, and no body fails as an empty filter. |
-| **Producer output** | `list` (`java.util.List<javax.naming.directory.SearchResult>`) | The entries found under the base DN: a List of SearchResult, empty when none match, all the pages of them with pageSize. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### Result
@@ -581,3 +472,75 @@ public class CustomSocketFactory extends SSLSocketFactory {
     }
 }
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The LDAP endpoint is configured using URI syntax:
+
+ldap:dirContextName
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **dirContextName** (producer) | **Required** Name of either a javax.naming.directory.DirContext, or java.util.Hashtable, or Map bean to lookup in the registry. If the bean is either a Hashtable or Map then a new javax.naming.directory.DirContext instance is created for each use. If the bean is a javax.naming.directory.DirContext then the bean is used as given, and it is closed after each use, so the bean must be prototype scoped (a new instance for each lookup). A singleton javax.naming.directory.InitialDirContext bean works for one exchange only, so in those situations use java.util.Hashtable or Map instead. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **base** (producer) | The search base: the DN of the entry where the search starts, passed as the name to DirContext.search(). It is relative to the DN of the DirContext, so it is the full DN, such as ou=users,dc=example,dc=com, when the provider URL of the DirContext has no DN. The default ou=system is the system partition of Apache Directory Server. | ou=system | String |
+| **pageSize** (producer) | The number of entries per page, to read the result in pages with the LDAP paged results control (PagedResultsControl, RFC 2696), for when the server limits the number of entries that one search returns (the size limit, such as 1000 entries in Active Directory). The producer reads all the pages and returns all the entries in one list. The control is sent as critical, so a server that does not support paging fails the search. With a Hashtable or Map bean, the component creates an InitialLdapContext; a DirContext bean must be an LdapContext, such as an InitialLdapContext, or the exchange fails with an IllegalArgumentException. When not set, the producer does one search without paging, which fails with a SizeLimitExceededException when the server size limit is reached. |  | Integer |
+| **returnedAttributes** (producer) | Comma-separated list of the attribute names to return in each entry of the result, such as uid,cn (the returning attributes of the SearchControls). Spaces around the names are removed. When not set, the server returns all the user attributes of each entry. |  | String |
+| **scope** (producer) | 
+The search scope, which sets how deep the search goes from the search base: object searches the base entry only, onelevel searches the entries directly below the base entry (not the base entry itself), and subtree searches the base entry and all the entries below it.
+
+Enum values:
+
+-   object
+    
+-   onelevel
+    
+-   subtree
+    
+
+
+
+
+
+ | subtree | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.ldap.`
+
+All 2 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+
+## Message Body
+
+The message body at each side of the LDAP component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `text`, `bytes`, `stream` or `file` | The LDAP search filter, such as (objectClass=person), as text, or bytes, a stream or a file of it. A Map or a POJO is read as its toString(), which is not a filter, and no body fails as an empty filter. |
+| **Producer output** | `list` (`java.util.List<javax.naming.directory.SearchResult>`) | The entries found under the base DN: a List of SearchResult, empty when none match, all the pages of them with pageSize. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

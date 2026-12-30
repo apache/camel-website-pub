@@ -23,175 +23,6 @@ tensorflow-serving:api\[?options\]
 
 Where `api` represents one of the [TensorFlow Serving Client API (gPRC)](https://github.com/tensorflow/serving/blob/2.18.0/tensorflow_serving/apis/prediction_service.proto). While its RESTful Client API is not directly supported by the component, you can refer to the [doc](https://www.tensorflow.org/tfx/serving/api_rest) to get an idea of each API that TensorFlow Serving provides.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The TensorFlow Serving component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (producer) | The configuration that the endpoints start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | TensorFlowServingConfiguration |
-| **modelName** (common) | The name of the model (servable) to call. The CamelTensorFlowServingModelName header replaces this option, and the model\_spec of a request in the body replaces both. When neither the option nor the header is set, the model\_spec of the request in the body must name the model. |  | String |
-| **modelVersion** (common) | The version number of the model to use. If no version and no version label is set, the server uses the best available version, typically the latest. The CamelTensorFlowServingModelVersion and CamelTensorFlowServingModelVersionLabel headers pick the version: when one of them is set, it replaces both this option and modelVersionLabel. The modelVersionLabel option, if set, is used instead of this option, and a WARN is logged when the endpoint starts. |  | Long |
-| **modelVersionLabel** (common) | The label of the model version to use, as assigned by version\_labels in the model server configuration, for example stable or canary. The CamelTensorFlowServingModelVersion and CamelTensorFlowServingModelVersionLabel headers pick the version: when one of them is set, it replaces both this option and modelVersion. This option, if set, is used instead of the modelVersion option, and a WARN is logged when the endpoint starts. |  | String |
-| **signatureName** (common) | The name of the signature (SignatureDef) of the model to evaluate, for classify, regress and predict. If not set, the server uses the default signature, serving\_default. The CamelTensorFlowServingSignatureName header replaces this option. |  | String |
-| **target** (common) | The target of the gRPC channel to the model server, as host:port or as a gRPC target URI such as dns:///host:8500. The default is the gRPC port of TensorFlow Serving on the local host. The channel is created once, when the endpoint is initialized. | localhost:8500 | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **rpcDeadline** (advanced) | The deadline in milliseconds for each gRPC call. Zero leaves the deadline unset. | 0 | long |
-| **credentials** (security) | The io.grpc.ChannelCredentials of the gRPC channel, for example a TlsChannelCredentials for TLS, given as a bean reference. If not set, InsecureChannelCredentials is used, and the calls are sent in plaintext. |  | ChannelCredentials |
-
-## Endpoint Options
-
-The TensorFlow Serving endpoint is configured using URI syntax:
-
-tensorflow-serving:api
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **api** (producer) | 
-**Required** The TensorFlow Serving API that the producer calls: model-status (GetModelStatus of the ModelService), or model-metadata (GetModelMetadata), classify, regress or predict of the PredictionService.
-
-Enum values:
-
--   model-status
-    
--   model-metadata
-    
--   classify
-    
--   regress
-    
--   predict
-    
-
-
-
-
-
- |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **modelName** (common) | The name of the model (servable) to call. The CamelTensorFlowServingModelName header replaces this option, and the model\_spec of a request in the body replaces both. When neither the option nor the header is set, the model\_spec of the request in the body must name the model. |  | String |
-| **modelVersion** (common) | The version number of the model to use. If no version and no version label is set, the server uses the best available version, typically the latest. The CamelTensorFlowServingModelVersion and CamelTensorFlowServingModelVersionLabel headers pick the version: when one of them is set, it replaces both this option and modelVersionLabel. The modelVersionLabel option, if set, is used instead of this option, and a WARN is logged when the endpoint starts. |  | Long |
-| **modelVersionLabel** (common) | The label of the model version to use, as assigned by version\_labels in the model server configuration, for example stable or canary. The CamelTensorFlowServingModelVersion and CamelTensorFlowServingModelVersionLabel headers pick the version: when one of them is set, it replaces both this option and modelVersion. This option, if set, is used instead of the modelVersion option, and a WARN is logged when the endpoint starts. |  | String |
-| **signatureName** (common) | The name of the signature (SignatureDef) of the model to evaluate, for classify, regress and predict. If not set, the server uses the default signature, serving\_default. The CamelTensorFlowServingSignatureName header replaces this option. |  | String |
-| **target** (common) | The target of the gRPC channel to the model server, as host:port or as a gRPC target URI such as dns:///host:8500. The default is the gRPC port of TensorFlow Serving on the local host. The channel is created once, when the endpoint is initialized. | localhost:8500 | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **rpcDeadline** (advanced) | The deadline in milliseconds for each gRPC call. Zero leaves the deadline unset. | 0 | long |
-| **credentials** (security) | The io.grpc.ChannelCredentials of the gRPC channel, for example a TlsChannelCredentials for TLS, given as a bean reference. If not set, InsecureChannelCredentials is used, and the calls are sent in plaintext. |  | ChannelCredentials |
-
-## Message Headers
-
-The TensorFlow Serving component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelTensorFlowServingTarget** (producer) Constant: [`TARGET`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#TARGET) | **Deprecated** The gRPC target of the model server. The component does not read this header. Deprecation note: Never read by the component. The gRPC channel is built once when the endpoint is initialised, so it cannot be redirected per exchange. Use the target endpoint option. |  | String |
-| **CamelTensorFlowServingCredentials** (producer) Constant: [`CREDENTIALS`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#CREDENTIALS) | **Deprecated** The credentials of the gRPC channel. The component does not read this header. Deprecation note: Never read by the component. The gRPC channel is built once when the endpoint is initialised, so it cannot be re-authenticated per exchange. Use the credentials endpoint option. |  | ChannelCredentials |
-| **CamelTensorFlowServingModelName** (producer) Constant: [`MODEL_NAME`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#MODEL_NAME) | The name of the model (servable) to call. It replaces the modelName option, and the model\_spec of a request in the body replaces it. |  | String |
-| **CamelTensorFlowServingModelVersion** (producer) Constant: [`MODEL_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#MODEL_VERSION) | The version number of the model to use. It replaces the modelVersion and modelVersionLabel options. The CamelTensorFlowServingModelVersionLabel header, if set, is used instead of it. |  | long |
-| **CamelTensorFlowServingModelVersionLabel** (producer) Constant: [`MODEL_VERSION_LABEL`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#MODEL_VERSION_LABEL) | The label of the model version to use, for example stable or canary. It replaces the modelVersionLabel and modelVersion options, and it is used instead of the CamelTensorFlowServingModelVersion header. |  | String |
-| **CamelTensorFlowServingSignatureName** (producer) Constant: [`SIGNATURE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#SIGNATURE_NAME) | The name of the signature (SignatureDef) of the model to evaluate. It replaces the signatureName option. |  | String |
-
-## Message Body
-
-The message body at each side of the TensorFlow Serving component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `pojo` | 
-The protobuf request of the api, or its Builder: a PredictRequest for predict, a ClassificationRequest or RegressionRequest, or the Input of one, for classify and regress. Another body that is not empty, such as text, JSON, bytes or a Map, is not parsed and fails the exchange with an InvalidPayloadException that names the request of the api: build the protobuf request before the endpoint. No body, a blank String or an empty byte array builds the request from the options and headers only, which is all model-status and model-metadata need; they read a GetModelStatusRequest or GetModelMetadataRequest when the body is one, and model-metadata asks for signature\_def unless the request names its metadata fields. The model comes from the CamelTensorFlowServingModelName header, or else the modelName option.
-
--   With `api=model-status`: `null` or `pojo`
-    
--   With `api=model-metadata`: `null` or `pojo`
-    
-
-
-
-
-
- |
-| **Producer output** | `pojo` | 
-
-The protobuf response of the api, such as a PredictResponse with the output tensors by name.
-
--   With `api=model-status`: `pojo` (`tensorflow.serving.GetModelStatus$GetModelStatusResponse`)
-    
--   With `api=model-metadata`: `pojo` (`tensorflow.serving.GetModelMetadata$GetModelMetadataResponse`)
-    
--   With `api=classify`: `pojo` (`tensorflow.serving.Classification$ClassificationResponse`)
-    
--   With `api=regress`: `pojo` (`tensorflow.serving.RegressionOuterClass$RegressionResponse`)
-    
--   With `api=predict`: `pojo` (`tensorflow.serving.Predict$PredictResponse`)
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 Set `rpcDeadline` in milliseconds to limit how long each gRPC call may run. For example, `rpcDeadline=5000` sets a five-second deadline starting with each call. The default, `0`, leaves the deadline unset. If a call exceeds its deadline, the exchange fails with the gRPC status `DEADLINE_EXCEEDED`.
@@ -539,6 +370,138 @@ from("direct:predict-with-headers")
     .log("Result2: ${body.getOutputsOrThrow('y').getFloatVal(1)}")
     .log("Result3: ${body.getOutputsOrThrow('y').getFloatVal(2)}");
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The TensorFlow Serving endpoint is configured using URI syntax:
+
+tensorflow-serving:api
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **api** (producer) | 
+**Required** The TensorFlow Serving API that the producer calls: model-status (GetModelStatus of the ModelService), or model-metadata (GetModelMetadata), classify, regress or predict of the PredictionService.
+
+Enum values:
+
+-   model-status
+    
+-   model-metadata
+    
+-   classify
+    
+-   regress
+    
+-   predict
+    
+
+
+
+
+
+ |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **modelName** (common) | The name of the model (servable) to call. The CamelTensorFlowServingModelName header replaces this option, and the model\_spec of a request in the body replaces both. When neither the option nor the header is set, the model\_spec of the request in the body must name the model. |  | String |
+| **modelVersion** (common) | The version number of the model to use. If no version and no version label is set, the server uses the best available version, typically the latest. The CamelTensorFlowServingModelVersion and CamelTensorFlowServingModelVersionLabel headers pick the version: when one of them is set, it replaces both this option and modelVersionLabel. The modelVersionLabel option, if set, is used instead of this option, and a WARN is logged when the endpoint starts. |  | Long |
+| **modelVersionLabel** (common) | The label of the model version to use, as assigned by version\_labels in the model server configuration, for example stable or canary. The CamelTensorFlowServingModelVersion and CamelTensorFlowServingModelVersionLabel headers pick the version: when one of them is set, it replaces both this option and modelVersion. This option, if set, is used instead of the modelVersion option, and a WARN is logged when the endpoint starts. |  | String |
+| **signatureName** (common) | The name of the signature (SignatureDef) of the model to evaluate, for classify, regress and predict. If not set, the server uses the default signature, serving\_default. The CamelTensorFlowServingSignatureName header replaces this option. |  | String |
+| **target** (common) | The target of the gRPC channel to the model server, as host:port or as a gRPC target URI such as dns:///host:8500. The default is the gRPC port of TensorFlow Serving on the local host. The channel is created once, when the endpoint is initialized. | localhost:8500 | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **rpcDeadline** (advanced) | The deadline in milliseconds for each gRPC call. Zero leaves the deadline unset. | 0 | long |
+| **credentials** (security) | The io.grpc.ChannelCredentials of the gRPC channel, for example a TlsChannelCredentials for TLS, given as a bean reference. If not set, InsecureChannelCredentials is used, and the calls are sent in plaintext. |  | ChannelCredentials |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.tensorflow-serving.`
+
+All 10 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (producer) | The configuration that the endpoints start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | TensorFlowServingConfiguration |
+| **modelName** (common) | The name of the model (servable) to call. The CamelTensorFlowServingModelName header replaces this option, and the model\_spec of a request in the body replaces both. When neither the option nor the header is set, the model\_spec of the request in the body must name the model. |  | String |
+| **modelVersion** (common) | The version number of the model to use. If no version and no version label is set, the server uses the best available version, typically the latest. The CamelTensorFlowServingModelVersion and CamelTensorFlowServingModelVersionLabel headers pick the version: when one of them is set, it replaces both this option and modelVersionLabel. The modelVersionLabel option, if set, is used instead of this option, and a WARN is logged when the endpoint starts. |  | Long |
+| **modelVersionLabel** (common) | The label of the model version to use, as assigned by version\_labels in the model server configuration, for example stable or canary. The CamelTensorFlowServingModelVersion and CamelTensorFlowServingModelVersionLabel headers pick the version: when one of them is set, it replaces both this option and modelVersion. This option, if set, is used instead of the modelVersion option, and a WARN is logged when the endpoint starts. |  | String |
+| **signatureName** (common) | The name of the signature (SignatureDef) of the model to evaluate, for classify, regress and predict. If not set, the server uses the default signature, serving\_default. The CamelTensorFlowServingSignatureName header replaces this option. |  | String |
+| **target** (common) | The target of the gRPC channel to the model server, as host:port or as a gRPC target URI such as dns:///host:8500. The default is the gRPC port of TensorFlow Serving on the local host. The channel is created once, when the endpoint is initialized. | localhost:8500 | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **rpcDeadline** (advanced) | The deadline in milliseconds for each gRPC call. Zero leaves the deadline unset. | 0 | long |
+| **credentials** (security) | The io.grpc.ChannelCredentials of the gRPC channel, for example a TlsChannelCredentials for TLS, given as a bean reference. If not set, InsecureChannelCredentials is used, and the calls are sent in plaintext. |  | ChannelCredentials |
+
+## Message Headers
+
+The TensorFlow Serving component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelTensorFlowServingTarget** (producer) Constant: [`TARGET`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#TARGET) | **Deprecated** The gRPC target of the model server. The component does not read this header. Deprecation note: Never read by the component. The gRPC channel is built once when the endpoint is initialised, so it cannot be redirected per exchange. Use the target endpoint option. |  | String |
+| **CamelTensorFlowServingCredentials** (producer) Constant: [`CREDENTIALS`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#CREDENTIALS) | **Deprecated** The credentials of the gRPC channel. The component does not read this header. Deprecation note: Never read by the component. The gRPC channel is built once when the endpoint is initialised, so it cannot be re-authenticated per exchange. Use the credentials endpoint option. |  | ChannelCredentials |
+| **CamelTensorFlowServingModelName** (producer) Constant: [`MODEL_NAME`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#MODEL_NAME) | The name of the model (servable) to call. It replaces the modelName option, and the model\_spec of a request in the body replaces it. |  | String |
+| **CamelTensorFlowServingModelVersion** (producer) Constant: [`MODEL_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#MODEL_VERSION) | The version number of the model to use. It replaces the modelVersion and modelVersionLabel options. The CamelTensorFlowServingModelVersionLabel header, if set, is used instead of it. |  | long |
+| **CamelTensorFlowServingModelVersionLabel** (producer) Constant: [`MODEL_VERSION_LABEL`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#MODEL_VERSION_LABEL) | The label of the model version to use, for example stable or canary. It replaces the modelVersionLabel and modelVersion options, and it is used instead of the CamelTensorFlowServingModelVersion header. |  | String |
+| **CamelTensorFlowServingSignatureName** (producer) Constant: [`SIGNATURE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#SIGNATURE_NAME) | The name of the signature (SignatureDef) of the model to evaluate. It replaces the signatureName option. |  | String |
+
+## Message Body
+
+The message body at each side of the TensorFlow Serving component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `pojo` | 
+The protobuf request of the api, or its Builder: a PredictRequest for predict, a ClassificationRequest or RegressionRequest, or the Input of one, for classify and regress. Another body that is not empty, such as text, JSON, bytes or a Map, is not parsed and fails the exchange with an InvalidPayloadException that names the request of the api: build the protobuf request before the endpoint. No body, a blank String or an empty byte array builds the request from the options and headers only, which is all model-status and model-metadata need; they read a GetModelStatusRequest or GetModelMetadataRequest when the body is one, and model-metadata asks for signature\_def unless the request names its metadata fields. The model comes from the CamelTensorFlowServingModelName header, or else the modelName option.
+
+-   With `api=model-status`: `null` or `pojo`
+    
+-   With `api=model-metadata`: `null` or `pojo`
+    
+
+
+
+
+
+ |
+| **Producer output** | `pojo` | 
+
+The protobuf response of the api, such as a PredictResponse with the output tensors by name.
+
+-   With `api=model-status`: `pojo` (`tensorflow.serving.GetModelStatus$GetModelStatusResponse`)
+    
+-   With `api=model-metadata`: `pojo` (`tensorflow.serving.GetModelMetadata$GetModelMetadataResponse`)
+    
+-   With `api=classify`: `pojo` (`tensorflow.serving.Classification$ClassificationResponse`)
+    
+-   With `api=regress`: `pojo` (`tensorflow.serving.RegressionOuterClass$RegressionResponse`)
+    
+-   With `api=predict`: `pojo` (`tensorflow.serving.Predict$PredictResponse`)
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
 * * *
 

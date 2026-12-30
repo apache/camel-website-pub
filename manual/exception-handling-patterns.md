@@ -78,12 +78,14 @@ onException(ValidationException.class)
 ```
 
 ```xml
-<onException>
-    <exception>org.apache.camel.ValidationException</exception>
-    <handled>
-      <constant>true</constant>
-    </handled>
-</onException>
+<routeConfiguration>
+    <onException>
+        <exception>org.apache.camel.ValidationException</exception>
+        <handled>
+          <constant>true</constant>
+        </handled>
+    </onException>
+</routeConfiguration>
 ```
 
 ```yaml
@@ -198,14 +200,14 @@ _YAML-only: handling OrderFailedException with custom response_
 - errorHandler:
     deadLetterChannel:
       deadLetterUri: mock:error
+      redeliveryPolicy:
+        maximumRedeliveries: 1
 - onException:
     exception:
       - com.foo.OrderFailedException
     handled:
       constant:
         expression: "true"
-    redeliveryPolicy:
-      maximumRedeliveries: 1
     steps:
       - bean:
           ref: orderService
@@ -323,12 +325,14 @@ onException(IDontCareException.class)
 ```
 
 ```xml
-<onException>
-    <exception>com.foo.IDontCareException</exception>
-    <continued>
-      <constant>true</constant>
-    </continued>
-</onException>
+<routeConfiguration>
+    <onException>
+        <exception>com.foo.IDontCareException</exception>
+        <continued>
+          <constant>true</constant>
+        </continued>
+    </onException>
+</routeConfiguration>
 ```
 
 ```yaml
@@ -363,18 +367,22 @@ from("direct:start")
 ```
 
 ```xml
-<onException>
-    <exception>java.lang.IllegalArgumentException</exception>
-    <!-- tell Camel to handle and continue when this exception was thrown -->
-    <continued><constant>true</constant></continued>
-</onException>
+<camel>
+    <routeConfiguration>
+        <onException>
+            <exception>java.lang.IllegalArgumentException</exception>
+            <!-- tell Camel to handle and continue when this exception was thrown -->
+            <continued><constant>true</constant></continued>
+        </onException>
+    </routeConfiguration>
 
-<route>
-    <from uri="direct:start"/>
-    <to uri="mock:start"/>
-    <throwException message="Forced" exceptionType="java.lang.IllegalArgumentException"/>
-    <to uri="mock:result"/>
-</route>
+    <route>
+        <from uri="direct:start"/>
+        <to uri="mock:start"/>
+        <throwException message="Forced" exceptionType="java.lang.IllegalArgumentException"/>
+        <to uri="mock:result"/>
+    </route>
+</camel>
 ```
 
 ```yaml
@@ -468,20 +476,24 @@ from("jms:queue:order:input")
 ```
 
 ```xml
-<onException useOriginalMessage="true">
-    <exception>com.foo.MyOrderException</exception>
-    <handled>
-        <constant>true</constant>
-    </handled>
-    <to uri="jms:queue:order:failed"/>
-</onException>
+<camel>
+    <routeConfiguration>
+        <onException useOriginalMessage="true">
+            <exception>com.foo.MyOrderException</exception>
+            <handled>
+                <constant>true</constant>
+            </handled>
+            <to uri="jms:queue:order:failed"/>
+        </onException>
+    </routeConfiguration>
 
-<route>
-    <from uri="jms:queue:order:input"/>
-    <to uri="bean:validateOrder"/>
-    <to uri="bean:transformOrder"/>
-    <to uri="bean:handleOrder"/>
-</route>
+    <route>
+        <from uri="jms:queue:order:input"/>
+        <to uri="bean:validateOrder"/>
+        <to uri="bean:transformOrder"/>
+        <to uri="bean:handleOrder"/>
+    </route>
+</camel>
 ```
 
 ```yaml
@@ -544,23 +556,27 @@ from("jms:queue:order:input")
 ```
 
 ```xml
-<onException useOriginalBody="true">
-    <exception>com.foo.MyOrderException</exception>
-    <handled>
-        <constant>true</constant>
-    </handled>
-    <to uri="jms:queue:order:failed"/>
-</onException>
+<camel>
+    <routeConfiguration>
+        <onException useOriginalBody="true">
+            <exception>com.foo.MyOrderException</exception>
+            <handled>
+                <constant>true</constant>
+            </handled>
+            <to uri="jms:queue:order:failed"/>
+        </onException>
+    </routeConfiguration>
 
-<route>
-    <from uri="jms:queue:order:input"/>
-    <setHeader name="application">
-        <constant>OrderApp</constant>
-    </setHeader>
-    <to uri="bean:validateOrder"/>
-    <to uri="bean:transformOrder"/>
-    <to uri="bean:handleOrder"/>
-</route>
+    <route>
+        <from uri="jms:queue:order:input"/>
+        <setHeader name="application">
+            <constant>OrderApp</constant>
+        </setHeader>
+        <to uri="bean:validateOrder"/>
+        <to uri="bean:transformOrder"/>
+        <to uri="bean:handleOrder"/>
+    </route>
+</camel>
 ```
 
 ```yaml

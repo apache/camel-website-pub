@@ -2,10 +2,12 @@
 
 List artifacts from Camel Catalog
 
+Guide: [Camel CLI - Getting Started](../camel-jbang-getting-started.md)
+
 ## Usage
 
 ```bash
-camel catalog [options]
+camel catalog <subcommand>
 ```
 
 ## Subcommands
@@ -28,3 +30,9 @@ camel catalog [options]
 | Option | Description | Default | Type |
 | --- | --- | --- | --- |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

@@ -2,10 +2,13 @@
 
 Get status of Camel integrations
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
 camel get [options]
+camel get <subcommand>
 ```
 
 ## Subcommands
@@ -51,6 +54,15 @@ camel get [options]
 | [variable](camel-jbang-get-variable.md) | List variables of Camel integrations |
 | [vault](camel-jbang-get-vault.md) | List secrets from security vaults |
 
+## Examples
+
+```bash
+camel get
+camel get route
+camel get health
+camel get endpoint
+```
+
 ## Options
 
    
@@ -58,3 +70,9 @@ camel get [options]
 | --- | --- | --- | --- |
 | `--watch` | Execute periodically and showing output fullscreen |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

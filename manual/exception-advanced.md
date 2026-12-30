@@ -159,20 +159,22 @@ onException(MyUserException.class).maximumRedeliveries(2)
 ```
 
 ```xml
-<onException>
-    <exception>com.foo.MyUserException</exception>
-    <onWhen>
-        <simple>${header.user} != null</simple>
-    </onWhen>
-    <redeliveryPolicy maximumRedeliveries="1" redeliveryDelay="0"/>
-    <to uri="mock:error"/>
-</onException>
+<routeConfiguration>
+    <onException>
+        <exception>com.foo.MyUserException</exception>
+        <onWhen>
+            <simple>${header.user} != null</simple>
+        </onWhen>
+        <redeliveryPolicy maximumRedeliveries="1" redeliveryDelay="0"/>
+        <to uri="mock:error"/>
+    </onException>
 
-<onException>
-    <exception>com.foo.MyUserException</exception>
-    <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="0"/>
-    <to uri="mock:error"/>
-</onException>
+    <onException>
+        <exception>com.foo.MyUserException</exception>
+        <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="0"/>
+        <to uri="mock:error"/>
+    </onException>
+</routeConfiguration>
 ```
 
 ```yaml
@@ -231,10 +233,12 @@ onException(IOException.class)
 In XML then you refer to the redelivery process using `onRedeliveryRef` which is configured on `onException`.
 
 ```xml
-<onException onRedeliveryRef="myIORedeliverProcessor">
-    <exception>java.io.IOException</exception>
-    <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="0"/>
-</onException>
+<routeConfiguration>
+    <onException onRedeliveryRef="myIORedeliverProcessor">
+        <exception>java.io.IOException</exception>
+        <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="0"/>
+    </onException>
+</routeConfiguration>
 ```
 
 In YAML then you refer to the redelivery process using `onRedeliveryRef` which is configured on `onException`.
@@ -297,11 +301,13 @@ errorHandler(defaultErrorHandler()
 ```
 
 ```xml
-<errorHandler>
-    <defaultErrorHandler onExceptionOccurredRef="myProcessor">
-        <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="5000"/>
-    </defaultErrorHandler>
-</errorHandler>
+<routeConfiguration>
+    <errorHandler>
+        <defaultErrorHandler onExceptionOccurredRef="myProcessor">
+            <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="5000"/>
+        </defaultErrorHandler>
+    </errorHandler>
+</routeConfiguration>
 ```
 
 ```yaml

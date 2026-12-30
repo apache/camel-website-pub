@@ -4,7 +4,7 @@ Camel supports the [Competing Consumers](https://www.enterpriseintegrationpatter
 
 Camel supports the Competing Consumers from the EIP patterns directly from components that can do this. For example from SEDA, JMS, Kafka, and various AWS components.
 
-![image](_images/eip/CompetingConsumers.gif)
+![A sender sends messages 1, 2 and 3; each is taken by another one of three consumers, in two receivers](_images/eip/CompetingConsumers.gif)
 
 -   [SEDA](../seda-component.md) for SEDA based concurrent processing using a thread pool
     

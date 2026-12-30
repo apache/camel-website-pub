@@ -2,10 +2,27 @@
 
 List threads in a running Camel integration
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel cmd thread-dump [options]
+camel cmd thread-dump [options] [<name>]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of running Camel integration |
+
+## Examples
+
+```bash
+camel cmd thread-dump
+camel cmd thread-dump --trace
+camel cmd thread-dump --json
 ```
 
 ## Options
@@ -23,3 +40,11 @@ camel cmd thread-dump [options]
 | `--trace` | Include stack-traces | false | boolean |
 | `--watch` | Execute periodically and showing output fullscreen |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel cmd](camel-jbang-cmd.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

@@ -25,61 +25,60 @@ influxdb2://connectionBean?\[options\]
 
 The producer allows sending messages to an InfluxDB configured in the registry, using the native java driver.
 
+## Example
+
+Below is an example route that stores a point into the db (taking the db name from the URI) specific key:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+        .to("influxdb2://connectionBean?org=myOrg&bucket=myBucket");
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <to uri="influxdb2://connectionBean?org=myOrg&amp;bucket=myBucket"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: influxdb2://connectionBean
+            parameters:
+              org: myOrg
+              bucket: myBucket
+```
+
+## Writes are synchronous
+
+The producer writes with the synchronous write API of the InfluxDB client (`WriteApiBlocking`): the exchange continues when InfluxDB has answered the write request. A write that InfluxDB rejects (for example, a line it cannot parse, an unknown bucket or a token that is not authorized), or a request that cannot be sent, fails the exchange with a `CamelInfluxDb2Exception` whose cause is the `InfluxException` of the client, so the error handler of the route can redeliver it or move it to a dead letter channel.
+
+Each exchange is one write request. To write many points with one request, send a `Points`, `Measurements` or `Records` body, for example, from an [Aggregate](eips/aggregate-eip.md) EIP.
+
+InfluxDB needs at least one field in a point, and the client skips a point without a field that has a value (no field at all, or only fields whose value is `null`, NaN or infinite) instead of writing it. Such a `Point`, also one converted from a `Map` or one of the points of a `Points` body, fails the exchange with a `CamelInfluxDb2Exception`, and nothing is written.
+
+## Organization and bucket at startup
+
+When `autoCreateOrg` is `true` (the default), the endpoint looks the organization up when it starts and creates it when it does not exist. When `autoCreateBucket` is `true` (the default), it does the same for the bucket, in the organization of the endpoint. With `autoCreateOrg=false`, a missing bucket is created only when that organization exists, and otherwise the endpoint fails to start.
+
+A write names the organization and the bucket, so the endpoint does not need them to be looked up: with `autoCreateOrg=false` and `autoCreateBucket=false` it does not call InfluxDB when it starts, and the route starts while InfluxDB is down. An organization or a bucket that does not exist then fails the write, and so the exchange.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The InfluxDB2 component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **influxDBClient** (producer) | **Autowired** The com.influxdb.client.InfluxDBClient that all endpoints use. When it is set or autowired, the connectionBean of an endpoint is not looked up in the registry. The component does not close this client. |  | InfluxDBClient |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -142,6 +141,19 @@ Enum values:
 
  | ms | WritePrecision |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.influxdb2.`
+
+All 3 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **influxDBClient** (producer) | **Autowired** The com.influxdb.client.InfluxDBClient that all endpoints use. When it is set or autowired, the connectionBean of an endpoint is not looked up in the registry. The component does not close this client. |  | InfluxDBClient |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
 ## Message Headers
 
@@ -206,52 +218,3 @@ An insert leaves the body unchanged; ping gives a Boolean, true when the server 
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Example
-
-Below is an example route that stores a point into the db (taking the db name from the URI) specific key:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:start")
-        .to("influxdb2://connectionBean?org=myOrg&bucket=myBucket");
-```
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="influxdb2://connectionBean?org=myOrg&amp;bucket=myBucket"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: influxdb2://connectionBean
-            parameters:
-              org: myOrg
-              bucket: myBucket
-```
-
-## Writes are synchronous
-
-The producer writes with the synchronous write API of the InfluxDB client (`WriteApiBlocking`): the exchange continues when InfluxDB has answered the write request. A write that InfluxDB rejects (for example, a line it cannot parse, an unknown bucket or a token that is not authorized), or a request that cannot be sent, fails the exchange with a `CamelInfluxDb2Exception` whose cause is the `InfluxException` of the client, so the error handler of the route can redeliver it or move it to a dead letter channel.
-
-Each exchange is one write request. To write many points with one request, send a `Points`, `Measurements` or `Records` body, for example, from an [Aggregate](eips/aggregate-eip.md) EIP.
-
-InfluxDB needs at least one field in a point, and the client skips a point without a field that has a value (no field at all, or only fields whose value is `null`, NaN or infinite) instead of writing it. Such a `Point`, also one converted from a `Map` or one of the points of a `Points` body, fails the exchange with a `CamelInfluxDb2Exception`, and nothing is written.
-
-## Organization and bucket at startup
-
-When `autoCreateOrg` is `true` (the default), the endpoint looks the organization up when it starts and creates it when it does not exist. When `autoCreateBucket` is `true` (the default), it does the same for the bucket, in the organization of the endpoint. With `autoCreateOrg=false`, a missing bucket is created only when that organization exists, and otherwise the endpoint fails to start.
-
-A write names the organization and the bucket, so the endpoint does not need them to be looked up: with `autoCreateOrg=false` and `autoCreateBucket=false` it does not call InfluxDB when it starts, and the route starts while InfluxDB is down. An organization or a bucket that does not exist then fails the write, and so the exchange.

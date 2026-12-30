@@ -2,10 +2,36 @@
 
 Add chaos rules to a running integration (camel-chaos, for development only)
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel cmd chaos-add [options]
+camel cmd chaos-add [options] [<name>]
+```
+
+The integration must have camel-chaos switched on (camel run --chaos, profile dev). The rule is checked as camel.chaos.rules is; a rule that is not valid is refused with the reason. Its id (r1, r2, …​) is printed, for chaos-change and chaos-remove. Several --rule options (or rules separated by ;) are added together, all or none, so they are in place at the same time. A rule that matches nothing in the integration now (often a typo) is added with a warning. The rule is printed in plain words too, to check it does what was meant.
+
+Without a name or pid, the rule goes to the only integration that runs, or the only one with chaos switched on; when that is not clear, the command fails with the list of the running integrations (exit code 2).
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of the running Camel integration (must match one); without it, the only one running, or the only one with chaos switched on |
+
+## Examples
+
+```bash
+camel cmd chaos-add --rule='endpoint=kafka:orders* delay duration=2s rate=0.2 until=5m'
+camel cmd chaos-add myApp --rule='endpoint=file:inbox* drop at=poll rate=0.5 until=2m'
+camel cmd chaos-add myApp --rule='step=enrich* error exception=java.sql.SQLException rate=0.1'
+camel cmd chaos-add myApp --rule='endpoint=http:* in=orders error status=503 rate=0.1'
+camel cmd chaos-add myApp --rule='route=orders error rate=0.05'
+camel cmd chaos-add myApp --rule='endpoint=http:stock* error when="${header.country} == \"ES\""'
+camel cmd chaos-add myApp --rule='endpoint=seda:dlq error at=dlq' --rule='endpoint=http:stock* error'
+camel cmd chaos-add myApp --dry-run --rule='endpoint=http:* in=orders error status=503'
 ```
 
 ## Options
@@ -14,6 +40,14 @@ camel cmd chaos-add [options]
 | Option | Description | Default | Type |
 | --- | --- | --- | --- |
 | `--dry-run` | Check the rules without adding them: each in plain words, and what it would hit in the integration now (the sends, polls, routes or steps, with their route) |  | boolean |
-| `--rule` | A rule in its one-line text form, as an entry of camel.chaos.rules; can be given more than once |  | List |
+| `--rule` _(required)_ | A rule in its one-line text form, as an entry of camel.chaos.rules; can be given more than once |  | List |
 | `--timeout` | How long to wait for the integration to answer, in millis or as a duration such as 30s | 10000 | long |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel cmd](camel-jbang-cmd.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

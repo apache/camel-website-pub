@@ -12,10 +12,6 @@ The Round Robin Load Balancer eip supports the following options which are liste
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 
-## Exchange properties
-
-The Round Robin Load Balancer eip has no exchange properties.
-
 ## Example
 
 We want to load balance between three endpoints in round-robin mode.

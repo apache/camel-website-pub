@@ -2,7 +2,7 @@
 
 Camel supports the [Message Dispatcher](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageDispatcher.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
-![image](_images/eip/MessageDispatcher.gif)
+![A sender sends messages 1, 2 and 3 to a receiver, where a message dispatcher gives each message to another performer](_images/eip/MessageDispatcher.gif)
 
 In Apache Camel, the Message Dispatcher can be achieved in different ways such as:
 

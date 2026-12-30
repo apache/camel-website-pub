@@ -26,10 +26,6 @@ The message body at each side of the Set Variable EIP: _EIP input_ is the body i
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
 
-## Exchange properties
-
-The Set Variable eip has no exchange properties.
-
 ## Example
 
 The following example shows how to set a variable on the exchange in a Camel route:

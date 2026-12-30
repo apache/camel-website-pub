@@ -7,7 +7,7 @@ The default consumer model is event-based (i.e., asynchronous) as this means tha
 > **Tip**
 > The alternative consumer mode is [Polling Consumer](polling-consumer.md).
 
-![image](_images/eip/EventDrivenConsumerSolution.gif)
+![A sender sends a message, which starts the event-driven consumer of the receiver by itself](_images/eip/EventDrivenConsumerSolution.gif)
 
 The Event Driven Consumer is implemented by consumers implementing the [Processor](http://javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.html) interface which is invoked by the [Message Endpoint](message-endpoint.md) when a [Message](message.md) is available for processing.
 

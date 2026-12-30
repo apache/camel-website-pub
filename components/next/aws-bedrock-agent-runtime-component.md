@@ -18,306 +18,219 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&…​`
 
+Required Bedrock component options
+
+You have to provide the bedrockAgentRuntimeClient or the bedrockAgentRuntimeAsyncClient in the Registry or your accessKey and secretKey to access the [Amazon Bedrock](https://aws.amazon.com/bedrock/) service. When you provide only one of the two clients, the endpoint builds the other one from the credentials, region, proxy and endpoint override options, and without credentials options that client uses the default credentials provider chain of the AWS SDK.
+
+## Usage
+
+### Supported operations
+
+The component supports the following operations on the `operation` URI option:
+
+-   `retrieveAndGenerate` — Query a Bedrock Knowledge Base and generate a grounded response from the selected model.
+    
+-   `retrieve` — Run a semantic search against a Bedrock Knowledge Base and return the matched chunks without LLM generation.
+    
+-   `invokeFlow` — Invoke a Bedrock Flow by id/alias and stream the resulting events back as Camel message headers.
+    
+-   `invokeAgent` — Invoke a deployed Bedrock Agent by id/alias and stream the response back.
+    
+-   `invokeInlineAgent` — Invoke an agent defined inline at invocation time (foundation model plus instruction).
+    
+
+The `CamelAwsBedrockAgentRuntimeOperation` header overrides the `operation` option per exchange. With neither set, the exchange fails with an `IllegalArgumentException`.
+
+### Retrieving from a Bedrock Knowledge Base
+
+The `retrieve` operation performs a semantic search against a Bedrock Knowledge Base and returns the matching chunks without invoking an LLM. Use this when you want to plug retrieval into your own generation step, inspect retrieval quality, or build pagination on top of the knowledge base.
+
+Mandatory options:
+
+-   `knowledgeBaseId` — the id of the Bedrock Knowledge Base to query.
+    
+
+The body of the in-message is the search query as a `String`. A `Map` or a Jackson `JsonNode` body is sent as JSON text, and another body is converted to a `String`. When `pojoRequest=true`, the body must be a `RetrieveRequest` (any retrieval-config knobs in that POJO are honored verbatim).
+
+The retrieval configuration can be tuned per exchange via the following headers:
+
+-   `CamelAwsBedrockAgentRuntimeNumberOfResults` (Integer) — maximum number of chunks to return.
+    
+-   `CamelAwsBedrockAgentRuntimeSearchType` (String) — overrides the search type (`HYBRID` or `SEMANTIC`).
+    
+-   `CamelAwsBedrockAgentRuntimeNextToken` (String) — pagination token returned by a previous call.
+    
+
+The producer surfaces the matched chunks as the out-message body (a `List<KnowledgeBaseRetrievalResult>`) and on the following headers:
+
+-   `CamelAwsBedrockAgentRuntimeRetrievedResults` — the same `List<KnowledgeBaseRetrievalResult>` available on the body.
+    
+-   `CamelAwsBedrockAgentRuntimeNextToken` — present when the response carries a pagination token.
+    
+-   `CamelAwsBedrockAgentRuntimeRetrieveGuardrailAction` — present when the knowledge base applies a guardrail action.
+    
+
+### Invoking a Bedrock Flow
+
+The `invokeFlow` operation streams flow events using the AWS SDK async client; the producer transparently allocates a `BedrockAgentRuntimeAsyncClient` when the endpoint is configured with `operation=invokeFlow`. When the `CamelAwsBedrockAgentRuntimeOperation` header picks `invokeFlow`, `invokeAgent` or `invokeInlineAgent` on an endpoint of another operation, the async client is created when the first exchange needs it.
+
+Mandatory options:
+
+-   `flowIdentifier` — the unique id of the flow to invoke (overridable via the `CamelAwsBedrockAgentRuntimeFlowIdentifier` header).
+    
+-   `flowAliasIdentifier` — the unique id of the flow alias to invoke (overridable via the `CamelAwsBedrockAgentRuntimeFlowAliasIdentifier` header).
+    
+
+Optional options:
+
+-   `enableTrace` — when `true`, the producer collects the emitted ``FlowTraceEvent`s into the `CamelAwsBedrockAgentRuntimeFlowTraces`` header (overridable via `CamelAwsBedrockAgentRuntimeFlowEnableTrace`).
+    
+
+The body of the in-message can be:
+
+-   a `String` — wrapped in a single `FlowInput` targeting node `FlowInputNode`, output `document`;
+    
+-   a `FlowInput` instance — used as the sole input to the flow;
+    
+-   a `List<FlowInput>` — passed verbatim to the request (use this form to chain multiple flow inputs);
+    
+-   a `Map` or a Jackson `JsonNode` — marshalled to JSON text and used as above;
+    
+-   another body, such as a `byte[]`, an `InputStream` or a file, is converted to a `String` and used as above.
+    
+
+When `pojoRequest=true`, the body must be an `InvokeFlowRequest` and is sent unchanged.
+
+The producer collects emitted events into headers:
+
+-   `CamelAwsBedrockAgentRuntimeFlowOutputs` — the list of \`FlowOutputEvent\`s emitted by the flow.
+    
+-   `CamelAwsBedrockAgentRuntimeFlowTraces` — the list of \`FlowTraceEvent\`s (only when tracing is enabled).
+    
+-   `CamelAwsBedrockAgentRuntimeFlowCompletionReason` — the completion reason reported by the flow (when present).
+    
+
+The out-message body is the document of the last `FlowOutputEvent` (decoded as `String` when the document is a string, otherwise the raw `Document`). When the flow emits no outputs, the body is left untouched.
+
+### Invoking a Bedrock Agent
+
+The `invokeAgent` operation invokes a deployed Bedrock Agent. Like `invokeFlow` it uses the AWS SDK async client, and the producer transparently allocates a `BedrockAgentRuntimeAsyncClient` when the endpoint is configured with `operation=invokeAgent`.
+
+Mandatory options:
+
+-   `agentId` — the unique id of the agent to invoke (overridable via the `CamelAwsBedrockAgentRuntimeAgentId` header).
+    
+-   `agentAliasId` — the unique id of the agent alias (overridable via the `CamelAwsBedrockAgentRuntimeAgentAliasId` header).
+    
+
+The in-message body is the input text sent to the agent. A `Map` or a Jackson `JsonNode` body is sent as JSON text, and another body is converted to a `String`. When `pojoRequest=true`, the body must be an `InvokeAgentRequest` and is sent unchanged.
+
+The agent APIs are session based. Set `sessionId` on the endpoint, or the `CamelAwsBedrockAgentRuntimeSessionId` header, to continue an existing conversation; when neither is supplied a random session id is generated for the invocation. The session id used is always echoed back on the `CamelAwsBedrockAgentRuntimeSessionId` header of the out-message so a route can reuse it on the next call.
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("direct:agent")
+    .to("aws-bedrock-agent-runtime://label?operation=invokeAgent&agentId=RAWAGENTID&agentAliasId=RAWALIASID");
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:agent
+      steps:
+        - to:
+            uri: aws-bedrock-agent-runtime:label
+            parameters:
+              operation: invokeAgent
+              agentId: RAWAGENTID
+              agentAliasId: RAWALIASID
+```
+
+### Invoking an inline Bedrock Agent
+
+The `invokeInlineAgent` operation defines the agent at invocation time instead of referencing a deployed one.
+
+Mandatory options:
+
+-   `foundationModel` — the model backing the agent (overridable via the `CamelAwsBedrockAgentRuntimeAgentFoundationModel` header).
+    
+-   `instruction` — the instruction given to the agent (overridable via the `CamelAwsBedrockAgentRuntimeAgentInstruction` header).
+    
+
+For the richer inline options (action groups, knowledge bases, collaborators, guardrails), set `pojoRequest=true` and send an `InvokeInlineAgentRequest` body, which is passed to AWS unchanged.
+
+### Agent response and streaming output
+
+Both agent operations stream their response. The producer collects the emitted events into headers:
+
+-   `CamelAwsBedrockAgentRuntimeAgentTraces` — the trace events (only when tracing is enabled via `enableTrace` or the `CamelAwsBedrockAgentRuntimeAgentEnableTrace` header).
+    
+-   `CamelAwsBedrockAgentRuntimeAgentReturnControl` — the return-control payloads, emitted when the agent asks the caller to fulfil an action.
+    
+-   `CamelAwsBedrockAgentRuntimeAgentFiles` — the files emitted by the agent.
+    
+-   `CamelAwsBedrockAgentRuntimeCitations` — the citations attributed to the response chunks.
+    
+
+The out-message body depends on `streamOutputMode`:
+
+-   `complete` (the default) — the response chunks are accumulated and the body is the full text as a `String`.
+    
+-   `chunks` — the body is the `List<String>` of individual chunks.
+    
+
+The mode can be overridden per exchange with the `CamelAwsBedrockAgentRuntimeAgentStreamOutputMode` header.
+
+### Static credentials, Default Credential Provider and Profile Credentials Provider
+
+You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
+
+The order of evaluation for Default Credentials Provider is the following:
+
+-   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
+    
+-   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+    
+-   Web Identity Token from AWS STS.
+    
+-   The shared credentials and config files.
+    
+-   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
+    
+-   Amazon EC2 Instance profile credentials.
+    
+
+You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
+
+Only one of static, default and profile credentials could be used at the same time.
+
+For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
+
+## Dependencies
+
+Maven users will need to add the following dependency to their pom.xml.
+
+**pom.xml**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws-bedrock</artifactId>
+    <version>${camel-version}</version>
+</dependency>
+```
+
+where `${camel-version}` must be replaced by the actual version of Camel.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The AWS Bedrock Agent Runtime component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (producer) | The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its own URI options replace the values. |  | BedrockAgentRuntimeConfiguration |
-| **knowledgeBaseId** (producer) | The ID of the knowledge base that retrieve and retrieveAndGenerate query. The other operations do not use it, and neither do these with pojoRequest. |  | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **modelId** (producer) | 
-The ID or ARN of the model that retrieveAndGenerate generates the answer with, for example anthropic.claude-3-5-sonnet-20241022-v2:0. The other operations do not use it, and neither does retrieveAndGenerate with pojoRequest.
-
-Enum values:
-
--   amazon.titan-text-express-v1
-    
--   amazon.titan-text-lite-v1
-    
--   amazon.titan-image-generator-v1
-    
--   amazon.titan-embed-text-v1
-    
--   amazon.titan-embed-image-v1
-    
--   amazon.titan-text-premier-v1:0
-    
--   amazon.titan-embed-text-v2:0
-    
--   amazon.titan-image-generator-v2:0
-    
--   amazon.nova-canvas-v1:0
-    
--   amazon.nova-lite-v1:0
-    
--   amazon.nova-micro-v1:0
-    
--   amazon.nova-premier-v1:0
-    
--   amazon.nova-pro-v1:0
-    
--   amazon.nova-reel-v1:0
-    
--   amazon.nova-reel-v1:1
-    
--   amazon.nova-sonic-v1:0
-    
--   amazon.rerank-v1:0
-    
--   ai21.jamba-1-5-large-v1:0
-    
--   ai21.jamba-1-5-mini-v1:0
-    
--   anthropic.claude-3-sonnet-20240229-v1:0
-    
--   anthropic.claude-3-5-sonnet-20240620-v1:0
-    
--   anthropic.claude-3-5-sonnet-20241022-v2:0
-    
--   anthropic.claude-3-haiku-20240307-v1:0
-    
--   anthropic.claude-3-5-haiku-20241022-v1:0
-    
--   anthropic.claude-3-opus-20240229-v1:0
-    
--   anthropic.claude-3-7-sonnet-20250219-v1:0
-    
--   anthropic.claude-opus-4-20250514-v1:0
-    
--   anthropic.claude-sonnet-4-20250514-v1:0
-    
--   cohere.command-r-plus-v1:0
-    
--   cohere.command-r-v1:0
-    
--   cohere.embed-english-v3
-    
--   cohere.embed-multilingual-v3
-    
--   cohere.rerank-v3-5:0
-    
--   meta.llama3-8b-instruct-v1:0
-    
--   meta.llama3-70b-instruct-v1:0
-    
--   meta.llama3-1-8b-instruct-v1:0
-    
--   meta.llama3-1-70b-instruct-v1:0
-    
--   meta.llama3-1-405b-instruct-v1:0
-    
--   meta.llama3-2-1b-instruct-v1:0
-    
--   meta.llama3-2-3b-instruct-v1:0
-    
--   meta.llama3-2-11b-instruct-v1:0
-    
--   meta.llama3-2-90b-instruct-v1:0
-    
--   meta.llama3-3-70b-instruct-v1:0
-    
--   meta.llama4-maverick-17b-instruct-v1:0
-    
--   meta.llama4-scout-17b-instruct-v1:0
-    
--   mistral.mistral-7b-instruct-v0:2
-    
--   mistral.mixtral-8x7b-instruct-v0:1
-    
--   mistral.mistral-large-2402-v1:0
-    
--   mistral.mistral-large-2407-v1:0
-    
--   mistral.mistral-small-2402-v1:0
-    
--   mistral.pixtral-large-2502-v1:0
-    
--   stability.sd3-5-large-v1:0
-    
--   stability.stable-image-control-sketch-v1:0
-    
--   stability.stable-image-control-structure-v1:0
-    
--   stability.stable-image-core-v1:1
-    
-
-
-
-
-
- |  | String |
-| **operation** (producer) | 
-
-**Required** The operation that the producer performs. The CamelAwsBedrockAgentRuntimeOperation header replaces this option.
-
-Enum values:
-
--   retrieveAndGenerate
-    
--   invokeFlow
-    
--   invokeAgent
-    
--   invokeInlineAgent
-    
--   retrieve
-    
-
-
-
-
-
- |  | BedrockAgentRuntimeOperations |
-| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
-| **pojoRequest** (producer) | Whether the body is the request object of the AWS SDK for the operation, which the producer sends as it is: a RetrieveAndGenerateRequest, RetrieveRequest, InvokeFlowRequest, InvokeAgentRequest or InvokeInlineAgentRequest. The options and headers that build the request are then not used, and a body of another type fails the exchange. | false | boolean |
-| **profileCredentialsName** (producer) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
-| **region** (producer) | 
-
-The AWS region of Amazon Bedrock, as a region ID such as us-east-1, which is the value of Region.US\_EAST\_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS\_REGION environment variable.
-
-Enum values:
-
--   us-east-1
-    
--   us-east-2
-    
--   us-west-2
-    
--   us-gov-west-1
-    
--   ap-northeast-1
-    
--   ap-northeast-2
-    
--   ap-south-1
-    
--   ap-southeast-1
-    
--   ap-southeast-2
-    
--   ca-central-1
-    
--   eu-central-1
-    
--   eu-central-2
-    
--   eu-west-1
-    
--   eu-west-2
-    
--   eu-west-3
-    
--   sa-east-1
-    
-
-
-
-
-
- |  | String |
-| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
-| **useDefaultCredentialsProvider** (producer) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
-| **useProfileCredentialsProvider** (producer) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **bedrockAgentRuntimeAsyncClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeAsyncClient for invokeFlow, invokeAgent and invokeInlineAgent, which receive their response as an event stream. When it is not set, the endpoint builds one from the credentials, region, proxy and endpoint override options: at start when the operation option is one of these, or else on first use, also when bedrockAgentRuntimeClient is set: without credentials options, that client uses the default credentials provider chain of the AWS SDK. The Camel endpoint does not close a client that is set or autowired. |  | BedrockAgentRuntimeAsyncClient |
-| **bedrockAgentRuntimeClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeClient for retrieve and retrieveAndGenerate. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used for this client. When it is not set, the endpoint builds one from these options, also when bedrockAgentRuntimeAsyncClient is set: without credentials options, that client uses the default credentials provider chain of the AWS SDK. The Camel endpoint does not close a client that is set or autowired. |  | BedrockAgentRuntimeClient |
-| **agentAliasId** (agent) | The ID of the alias of the agent that invokeAgent invokes. The CamelAwsBedrockAgentRuntimeAgentAliasId header replaces this option. |  | String |
-| **agentId** (agent) | The ID of the agent that invokeAgent invokes. The CamelAwsBedrockAgentRuntimeAgentId header replaces this option. |  | String |
-| **enableTrace** (agent) | Whether invokeFlow, invokeAgent and invokeInlineAgent ask for the trace events of the invocation, which the producer gives in the CamelAwsBedrockAgentRuntimeFlowTraces or CamelAwsBedrockAgentRuntimeAgentTraces header. The CamelAwsBedrockAgentRuntimeFlowEnableTrace header replaces it for invokeFlow, and the CamelAwsBedrockAgentRuntimeAgentEnableTrace header for the agent operations. | false | boolean |
-| **foundationModel** (agent) | The ID of the foundation model that the inline agent of invokeInlineAgent uses, for example anthropic.claude-3-5-sonnet-20241022-v2:0. The CamelAwsBedrockAgentRuntimeAgentFoundationModel header replaces this option. |  | String |
-| **instruction** (agent) | The instructions that tell the inline agent of invokeInlineAgent what to do and how to interact with users. The CamelAwsBedrockAgentRuntimeAgentInstruction header replaces this option. |  | String |
-| **sessionId** (agent) | The ID of the session of invokeAgent and invokeInlineAgent: reuse the same value to continue the conversation. The CamelAwsBedrockAgentRuntimeSessionId header replaces this option. If neither is set, the producer uses a random ID for each message, and gives it in that header. |  | String |
-| **streamOutputMode** (agent) | 
-
-How invokeAgent and invokeInlineAgent give the answer: complete gives the whole text as a String, and chunks gives a List of the text of each chunk. In both modes the producer waits until the agent has finished. The CamelAwsBedrockAgentRuntimeAgentStreamOutputMode header replaces this option.
-
-Enum values:
-
--   complete
-    
--   chunks
-    
-
-
-
-
-
- | complete | String |
-| **flowAliasIdentifier** (flow) | The ID of the alias of the flow that invokeFlow invokes. The CamelAwsBedrockAgentRuntimeFlowAliasIdentifier header replaces this option. |  | String |
-| **flowIdentifier** (flow) | The ID of the flow that invokeFlow invokes. The CamelAwsBedrockAgentRuntimeFlowIdentifier header replaces this option. |  | String |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | The host name of the proxy that the HTTP clients of Bedrock Agent Runtime connect through. The proxy is used only when the proxyPort option is set too. |  | String |
-| **proxyPort** (proxy) | The port of the proxy that the HTTP clients of Bedrock Agent Runtime connect through. The proxy is used only when the proxyHost option is set too. |  | Integer |
-| **proxyProtocol** (proxy) | 
-
-The protocol that the HTTP clients of Bedrock Agent Runtime use to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
-
-Enum values:
-
--   HTTP
-    
--   HTTPS
-    
-
-
-
-
-
- | HTTPS | Protocol |
-| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless bedrockAgentRuntimeClient or bedrockAgentRuntimeAsyncClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
-| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless bedrockAgentRuntimeClient or bedrockAgentRuntimeAsyncClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
-| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
-| **trustAllCertificates** (security) | Whether the HTTP clients of Bedrock Agent Runtime trust every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
-| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -584,6 +497,264 @@ Enum values:
 | **trustAllCertificates** (security) | Whether the HTTP clients of Bedrock Agent Runtime trust every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
 | **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.aws-bedrock-agent-runtime.`
+
+All 34 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (producer) | The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its own URI options replace the values. |  | BedrockAgentRuntimeConfiguration |
+| **knowledgeBaseId** (producer) | The ID of the knowledge base that retrieve and retrieveAndGenerate query. The other operations do not use it, and neither do these with pojoRequest. |  | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **modelId** (producer) | 
+The ID or ARN of the model that retrieveAndGenerate generates the answer with, for example anthropic.claude-3-5-sonnet-20241022-v2:0. The other operations do not use it, and neither does retrieveAndGenerate with pojoRequest.
+
+Enum values:
+
+-   amazon.titan-text-express-v1
+    
+-   amazon.titan-text-lite-v1
+    
+-   amazon.titan-image-generator-v1
+    
+-   amazon.titan-embed-text-v1
+    
+-   amazon.titan-embed-image-v1
+    
+-   amazon.titan-text-premier-v1:0
+    
+-   amazon.titan-embed-text-v2:0
+    
+-   amazon.titan-image-generator-v2:0
+    
+-   amazon.nova-canvas-v1:0
+    
+-   amazon.nova-lite-v1:0
+    
+-   amazon.nova-micro-v1:0
+    
+-   amazon.nova-premier-v1:0
+    
+-   amazon.nova-pro-v1:0
+    
+-   amazon.nova-reel-v1:0
+    
+-   amazon.nova-reel-v1:1
+    
+-   amazon.nova-sonic-v1:0
+    
+-   amazon.rerank-v1:0
+    
+-   ai21.jamba-1-5-large-v1:0
+    
+-   ai21.jamba-1-5-mini-v1:0
+    
+-   anthropic.claude-3-sonnet-20240229-v1:0
+    
+-   anthropic.claude-3-5-sonnet-20240620-v1:0
+    
+-   anthropic.claude-3-5-sonnet-20241022-v2:0
+    
+-   anthropic.claude-3-haiku-20240307-v1:0
+    
+-   anthropic.claude-3-5-haiku-20241022-v1:0
+    
+-   anthropic.claude-3-opus-20240229-v1:0
+    
+-   anthropic.claude-3-7-sonnet-20250219-v1:0
+    
+-   anthropic.claude-opus-4-20250514-v1:0
+    
+-   anthropic.claude-sonnet-4-20250514-v1:0
+    
+-   cohere.command-r-plus-v1:0
+    
+-   cohere.command-r-v1:0
+    
+-   cohere.embed-english-v3
+    
+-   cohere.embed-multilingual-v3
+    
+-   cohere.rerank-v3-5:0
+    
+-   meta.llama3-8b-instruct-v1:0
+    
+-   meta.llama3-70b-instruct-v1:0
+    
+-   meta.llama3-1-8b-instruct-v1:0
+    
+-   meta.llama3-1-70b-instruct-v1:0
+    
+-   meta.llama3-1-405b-instruct-v1:0
+    
+-   meta.llama3-2-1b-instruct-v1:0
+    
+-   meta.llama3-2-3b-instruct-v1:0
+    
+-   meta.llama3-2-11b-instruct-v1:0
+    
+-   meta.llama3-2-90b-instruct-v1:0
+    
+-   meta.llama3-3-70b-instruct-v1:0
+    
+-   meta.llama4-maverick-17b-instruct-v1:0
+    
+-   meta.llama4-scout-17b-instruct-v1:0
+    
+-   mistral.mistral-7b-instruct-v0:2
+    
+-   mistral.mixtral-8x7b-instruct-v0:1
+    
+-   mistral.mistral-large-2402-v1:0
+    
+-   mistral.mistral-large-2407-v1:0
+    
+-   mistral.mistral-small-2402-v1:0
+    
+-   mistral.pixtral-large-2502-v1:0
+    
+-   stability.sd3-5-large-v1:0
+    
+-   stability.stable-image-control-sketch-v1:0
+    
+-   stability.stable-image-control-structure-v1:0
+    
+-   stability.stable-image-core-v1:1
+    
+
+
+
+
+
+ |  | String |
+| **operation** (producer) | 
+
+**Required** The operation that the producer performs. The CamelAwsBedrockAgentRuntimeOperation header replaces this option.
+
+Enum values:
+
+-   retrieveAndGenerate
+    
+-   invokeFlow
+    
+-   invokeAgent
+    
+-   invokeInlineAgent
+    
+-   retrieve
+    
+
+
+
+
+
+ |  | BedrockAgentRuntimeOperations |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request object of the AWS SDK for the operation, which the producer sends as it is: a RetrieveAndGenerateRequest, RetrieveRequest, InvokeFlowRequest, InvokeAgentRequest or InvokeInlineAgentRequest. The options and headers that build the request are then not used, and a body of another type fails the exchange. | false | boolean |
+| **profileCredentialsName** (producer) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **region** (producer) | 
+
+The AWS region of Amazon Bedrock, as a region ID such as us-east-1, which is the value of Region.US\_EAST\_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS\_REGION environment variable.
+
+Enum values:
+
+-   us-east-1
+    
+-   us-east-2
+    
+-   us-west-2
+    
+-   us-gov-west-1
+    
+-   ap-northeast-1
+    
+-   ap-northeast-2
+    
+-   ap-south-1
+    
+-   ap-southeast-1
+    
+-   ap-southeast-2
+    
+-   ca-central-1
+    
+-   eu-central-1
+    
+-   eu-central-2
+    
+-   eu-west-1
+    
+-   eu-west-2
+    
+-   eu-west-3
+    
+-   sa-east-1
+    
+
+
+
+
+
+ |  | String |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **useDefaultCredentialsProvider** (producer) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (producer) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **bedrockAgentRuntimeAsyncClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeAsyncClient for invokeFlow, invokeAgent and invokeInlineAgent, which receive their response as an event stream. When it is not set, the endpoint builds one from the credentials, region, proxy and endpoint override options: at start when the operation option is one of these, or else on first use, also when bedrockAgentRuntimeClient is set: without credentials options, that client uses the default credentials provider chain of the AWS SDK. The Camel endpoint does not close a client that is set or autowired. |  | BedrockAgentRuntimeAsyncClient |
+| **bedrockAgentRuntimeClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeClient for retrieve and retrieveAndGenerate. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used for this client. When it is not set, the endpoint builds one from these options, also when bedrockAgentRuntimeAsyncClient is set: without credentials options, that client uses the default credentials provider chain of the AWS SDK. The Camel endpoint does not close a client that is set or autowired. |  | BedrockAgentRuntimeClient |
+| **agentAliasId** (agent) | The ID of the alias of the agent that invokeAgent invokes. The CamelAwsBedrockAgentRuntimeAgentAliasId header replaces this option. |  | String |
+| **agentId** (agent) | The ID of the agent that invokeAgent invokes. The CamelAwsBedrockAgentRuntimeAgentId header replaces this option. |  | String |
+| **enableTrace** (agent) | Whether invokeFlow, invokeAgent and invokeInlineAgent ask for the trace events of the invocation, which the producer gives in the CamelAwsBedrockAgentRuntimeFlowTraces or CamelAwsBedrockAgentRuntimeAgentTraces header. The CamelAwsBedrockAgentRuntimeFlowEnableTrace header replaces it for invokeFlow, and the CamelAwsBedrockAgentRuntimeAgentEnableTrace header for the agent operations. | false | boolean |
+| **foundationModel** (agent) | The ID of the foundation model that the inline agent of invokeInlineAgent uses, for example anthropic.claude-3-5-sonnet-20241022-v2:0. The CamelAwsBedrockAgentRuntimeAgentFoundationModel header replaces this option. |  | String |
+| **instruction** (agent) | The instructions that tell the inline agent of invokeInlineAgent what to do and how to interact with users. The CamelAwsBedrockAgentRuntimeAgentInstruction header replaces this option. |  | String |
+| **sessionId** (agent) | The ID of the session of invokeAgent and invokeInlineAgent: reuse the same value to continue the conversation. The CamelAwsBedrockAgentRuntimeSessionId header replaces this option. If neither is set, the producer uses a random ID for each message, and gives it in that header. |  | String |
+| **streamOutputMode** (agent) | 
+
+How invokeAgent and invokeInlineAgent give the answer: complete gives the whole text as a String, and chunks gives a List of the text of each chunk. In both modes the producer waits until the agent has finished. The CamelAwsBedrockAgentRuntimeAgentStreamOutputMode header replaces this option.
+
+Enum values:
+
+-   complete
+    
+-   chunks
+    
+
+
+
+
+
+ | complete | String |
+| **flowAliasIdentifier** (flow) | The ID of the alias of the flow that invokeFlow invokes. The CamelAwsBedrockAgentRuntimeFlowAliasIdentifier header replaces this option. |  | String |
+| **flowIdentifier** (flow) | The ID of the flow that invokeFlow invokes. The CamelAwsBedrockAgentRuntimeFlowIdentifier header replaces this option. |  | String |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP clients of Bedrock Agent Runtime connect through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP clients of Bedrock Agent Runtime connect through. The proxy is used only when the proxyHost option is set too. |  | Integer |
+| **proxyProtocol** (proxy) | 
+
+The protocol that the HTTP clients of Bedrock Agent Runtime use to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
+
+Enum values:
+
+-   HTTP
+    
+-   HTTPS
+    
+
+
+
+
+
+ | HTTPS | Protocol |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless bedrockAgentRuntimeClient or bedrockAgentRuntimeAsyncClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless bedrockAgentRuntimeClient or bedrockAgentRuntimeAsyncClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP clients of Bedrock Agent Runtime trust every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+
 ## Message Headers
 
 The AWS Bedrock Agent Runtime component supports the following message header(s), which is/are listed below:
@@ -674,211 +845,3 @@ The answer as text for retrieveAndGenerate, with the citations and the session i
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-Required Bedrock component options
-
-You have to provide the bedrockAgentRuntimeClient or the bedrockAgentRuntimeAsyncClient in the Registry or your accessKey and secretKey to access the [Amazon Bedrock](https://aws.amazon.com/bedrock/) service. When you provide only one of the two clients, the endpoint builds the other one from the credentials, region, proxy and endpoint override options, and without credentials options that client uses the default credentials provider chain of the AWS SDK.
-
-## Usage
-
-### Supported operations
-
-The component supports the following operations on the `operation` URI option:
-
--   `retrieveAndGenerate` — Query a Bedrock Knowledge Base and generate a grounded response from the selected model.
-    
--   `retrieve` — Run a semantic search against a Bedrock Knowledge Base and return the matched chunks without LLM generation.
-    
--   `invokeFlow` — Invoke a Bedrock Flow by id/alias and stream the resulting events back as Camel message headers.
-    
--   `invokeAgent` — Invoke a deployed Bedrock Agent by id/alias and stream the response back.
-    
--   `invokeInlineAgent` — Invoke an agent defined inline at invocation time (foundation model plus instruction).
-    
-
-The `CamelAwsBedrockAgentRuntimeOperation` header overrides the `operation` option per exchange. With neither set, the exchange fails with an `IllegalArgumentException`.
-
-### Retrieving from a Bedrock Knowledge Base
-
-The `retrieve` operation performs a semantic search against a Bedrock Knowledge Base and returns the matching chunks without invoking an LLM. Use this when you want to plug retrieval into your own generation step, inspect retrieval quality, or build pagination on top of the knowledge base.
-
-Mandatory options:
-
--   `knowledgeBaseId` — the id of the Bedrock Knowledge Base to query.
-    
-
-The body of the in-message is the search query as a `String`. A `Map` or a Jackson `JsonNode` body is sent as JSON text, and another body is converted to a `String`. When `pojoRequest=true`, the body must be a `RetrieveRequest` (any retrieval-config knobs in that POJO are honored verbatim).
-
-The retrieval configuration can be tuned per exchange via the following headers:
-
--   `CamelAwsBedrockAgentRuntimeNumberOfResults` (Integer) — maximum number of chunks to return.
-    
--   `CamelAwsBedrockAgentRuntimeSearchType` (String) — overrides the search type (`HYBRID` or `SEMANTIC`).
-    
--   `CamelAwsBedrockAgentRuntimeNextToken` (String) — pagination token returned by a previous call.
-    
-
-The producer surfaces the matched chunks as the out-message body (a `List<KnowledgeBaseRetrievalResult>`) and on the following headers:
-
--   `CamelAwsBedrockAgentRuntimeRetrievedResults` — the same `List<KnowledgeBaseRetrievalResult>` available on the body.
-    
--   `CamelAwsBedrockAgentRuntimeNextToken` — present when the response carries a pagination token.
-    
--   `CamelAwsBedrockAgentRuntimeRetrieveGuardrailAction` — present when the knowledge base applies a guardrail action.
-    
-
-### Invoking a Bedrock Flow
-
-The `invokeFlow` operation streams flow events using the AWS SDK async client; the producer transparently allocates a `BedrockAgentRuntimeAsyncClient` when the endpoint is configured with `operation=invokeFlow`. When the `CamelAwsBedrockAgentRuntimeOperation` header picks `invokeFlow`, `invokeAgent` or `invokeInlineAgent` on an endpoint of another operation, the async client is created when the first exchange needs it.
-
-Mandatory options:
-
--   `flowIdentifier` — the unique id of the flow to invoke (overridable via the `CamelAwsBedrockAgentRuntimeFlowIdentifier` header).
-    
--   `flowAliasIdentifier` — the unique id of the flow alias to invoke (overridable via the `CamelAwsBedrockAgentRuntimeFlowAliasIdentifier` header).
-    
-
-Optional options:
-
--   `enableTrace` — when `true`, the producer collects the emitted ``FlowTraceEvent`s into the `CamelAwsBedrockAgentRuntimeFlowTraces`` header (overridable via `CamelAwsBedrockAgentRuntimeFlowEnableTrace`).
-    
-
-The body of the in-message can be:
-
--   a `String` — wrapped in a single `FlowInput` targeting node `FlowInputNode`, output `document`;
-    
--   a `FlowInput` instance — used as the sole input to the flow;
-    
--   a `List<FlowInput>` — passed verbatim to the request (use this form to chain multiple flow inputs);
-    
--   a `Map` or a Jackson `JsonNode` — marshalled to JSON text and used as above;
-    
--   another body, such as a `byte[]`, an `InputStream` or a file, is converted to a `String` and used as above.
-    
-
-When `pojoRequest=true`, the body must be an `InvokeFlowRequest` and is sent unchanged.
-
-The producer collects emitted events into headers:
-
--   `CamelAwsBedrockAgentRuntimeFlowOutputs` — the list of \`FlowOutputEvent\`s emitted by the flow.
-    
--   `CamelAwsBedrockAgentRuntimeFlowTraces` — the list of \`FlowTraceEvent\`s (only when tracing is enabled).
-    
--   `CamelAwsBedrockAgentRuntimeFlowCompletionReason` — the completion reason reported by the flow (when present).
-    
-
-The out-message body is the document of the last `FlowOutputEvent` (decoded as `String` when the document is a string, otherwise the raw `Document`). When the flow emits no outputs, the body is left untouched.
-
-### Invoking a Bedrock Agent
-
-The `invokeAgent` operation invokes a deployed Bedrock Agent. Like `invokeFlow` it uses the AWS SDK async client, and the producer transparently allocates a `BedrockAgentRuntimeAsyncClient` when the endpoint is configured with `operation=invokeAgent`.
-
-Mandatory options:
-
--   `agentId` — the unique id of the agent to invoke (overridable via the `CamelAwsBedrockAgentRuntimeAgentId` header).
-    
--   `agentAliasId` — the unique id of the agent alias (overridable via the `CamelAwsBedrockAgentRuntimeAgentAliasId` header).
-    
-
-The in-message body is the input text sent to the agent. A `Map` or a Jackson `JsonNode` body is sent as JSON text, and another body is converted to a `String`. When `pojoRequest=true`, the body must be an `InvokeAgentRequest` and is sent unchanged.
-
-The agent APIs are session based. Set `sessionId` on the endpoint, or the `CamelAwsBedrockAgentRuntimeSessionId` header, to continue an existing conversation; when neither is supplied a random session id is generated for the invocation. The session id used is always echoed back on the `CamelAwsBedrockAgentRuntimeSessionId` header of the out-message so a route can reuse it on the next call.
-
--   Java
-    
--   YAML
-    
-
-```java
-from("direct:agent")
-    .to("aws-bedrock-agent-runtime://label?operation=invokeAgent&agentId=RAWAGENTID&agentAliasId=RAWALIASID");
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:agent
-      steps:
-        - to:
-            uri: aws-bedrock-agent-runtime:label
-            parameters:
-              operation: invokeAgent
-              agentId: RAWAGENTID
-              agentAliasId: RAWALIASID
-```
-
-### Invoking an inline Bedrock Agent
-
-The `invokeInlineAgent` operation defines the agent at invocation time instead of referencing a deployed one.
-
-Mandatory options:
-
--   `foundationModel` — the model backing the agent (overridable via the `CamelAwsBedrockAgentRuntimeAgentFoundationModel` header).
-    
--   `instruction` — the instruction given to the agent (overridable via the `CamelAwsBedrockAgentRuntimeAgentInstruction` header).
-    
-
-For the richer inline options (action groups, knowledge bases, collaborators, guardrails), set `pojoRequest=true` and send an `InvokeInlineAgentRequest` body, which is passed to AWS unchanged.
-
-### Agent response and streaming output
-
-Both agent operations stream their response. The producer collects the emitted events into headers:
-
--   `CamelAwsBedrockAgentRuntimeAgentTraces` — the trace events (only when tracing is enabled via `enableTrace` or the `CamelAwsBedrockAgentRuntimeAgentEnableTrace` header).
-    
--   `CamelAwsBedrockAgentRuntimeAgentReturnControl` — the return-control payloads, emitted when the agent asks the caller to fulfil an action.
-    
--   `CamelAwsBedrockAgentRuntimeAgentFiles` — the files emitted by the agent.
-    
--   `CamelAwsBedrockAgentRuntimeCitations` — the citations attributed to the response chunks.
-    
-
-The out-message body depends on `streamOutputMode`:
-
--   `complete` (the default) — the response chunks are accumulated and the body is the full text as a `String`.
-    
--   `chunks` — the body is the `List<String>` of individual chunks.
-    
-
-The mode can be overridden per exchange with the `CamelAwsBedrockAgentRuntimeAgentStreamOutputMode` header.
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws-bedrock</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version}` must be replaced by the actual version of Camel.

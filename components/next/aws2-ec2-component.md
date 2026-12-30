@@ -18,64 +18,38 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&…​`
 
-## Configuring Options
+Required EC2 component options
 
-Camel components are configured on two separate levels:
+You have to provide the amazonEc2Client in the Registry or your accessKey and secretKey to access the [Amazon EC2](https://aws.amazon.com/ec2/) service.
 
--   component level
+## Usage
+
+### Static credentials, Default Credential Provider and Profile Credentials Provider
+
+You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
+
+The order of evaluation for Default Credentials Provider is the following:
+
+-   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
     
--   endpoint level
+-   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
     
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
+-   Web Identity Token from AWS STS.
     
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
+-   The shared credentials and config files.
     
--   directly in the Java code.
+-   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
     
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
+-   Amazon EC2 Instance profile credentials.
     
 
-The following two sections list all the options, firstly for the component followed by the endpoint.
+You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
 
-## Component Options
+Only one of static, default and profile credentials could be used at the same time.
 
-The AWS Elastic Compute Cloud (EC2) component supports the following options which are listed below.
+For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
 
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint uses a copy of it. |  | AWS2EC2Configuration |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **operation** (producer) | 
-The operation that the producer performs. The CamelAwsEC2Operation header replaces this option.
-
-Enum values:
+### Supported producer operations
 
 -   createAndRunInstances
     
@@ -100,140 +74,181 @@ Enum values:
 -   deleteTags
     
 
+### JSON data type transformer
 
+The `aws2-ec2:application-json` data type transformer converts AWS EC2 response payloads to JSON strings. It accepts:
 
-
-
- |  | AWS2EC2Operations |
-| **overrideEndpoint** (producer) | Whether the EC2 client sends the requests to the URI of the uriEndpointOverride option instead of the EC2 endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
-| **pojoRequest** (producer) | Whether the body is the request of the AWS SDK for the operation, such as a DescribeInstancesRequest for describeInstances. If true, the producer sends that request as it is, and a body of another type fails. If false, the producer builds the request from the headers. | false | boolean |
-| **region** (producer) | 
-
-The ID of the AWS region of the EC2 service, in lower case, for example eu-west-1 (the value of Region.EU\_WEST\_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS\_REGION environment variable.
-
-Enum values:
-
--   ap-south-2
+-   An AWS SDK v2 response or model object, such as `DescribeInstancesResponse`, `RunInstancesResponse`, `TerminateInstancesResponse`, `StartInstancesResponse`, `StopInstancesResponse` or an `Instance` — serializes it to JSON with the AWS member names of its fields.
     
--   ap-south-1
+-   A `List` of AWS SDK v2 model objects — serializes it to a JSON array.
     
--   eu-south-1
+-   A `String`, `byte[]` or `InputStream` body — passes through unchanged.
     
--   eu-south-2
-    
--   us-gov-east-1
-    
--   me-central-1
-    
--   il-central-1
-    
--   ca-central-1
-    
--   eu-central-1
-    
--   us-iso-west-1
-    
--   eu-central-2
-    
--   eu-isoe-west-1
-    
--   us-west-1
-    
--   us-west-2
-    
--   af-south-1
-    
--   eu-north-1
-    
--   eu-west-3
-    
--   eu-west-2
-    
--   eu-west-1
-    
--   ap-northeast-3
-    
--   ap-northeast-2
-    
--   ap-northeast-1
-    
--   me-south-1
-    
--   sa-east-1
-    
--   ap-east-1
-    
--   cn-north-1
-    
--   ca-west-1
-    
--   us-gov-west-1
-    
--   ap-southeast-1
-    
--   ap-southeast-2
-    
--   us-iso-east-1
-    
--   ap-southeast-3
-    
--   ap-southeast-4
-    
--   us-east-1
-    
--   us-east-2
-    
--   cn-northwest-1
-    
--   us-isob-east-1
-    
--   aws-global
-    
--   aws-cn-global
-    
--   aws-us-gov-global
-    
--   aws-iso-global
-    
--   aws-iso-b-global
+-   Other body types pass through unchanged without setting a `Content-Type` header.
     
 
+The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or remove the header when the body passes through.
 
+The JSON keys are the AWS member names of the SDK model fields (`Reservations`, `Instances`, `InstanceId`, …​), the names of the AWS API and CLI output, not the Java field names. Fields without a value are omitted, including the lists and maps that the SDK leaves unset; a list or map that is set to an empty value is written as `[]` or `{}`. `Instant` fields are written as epoch milliseconds, `SdkBytes` fields as Base64 strings and enum members as their AWS string value (for example `running` or `STANDARD_IA`). The SDK transport metadata (`sdkHttpResponse`, `responseMetadata`) is not a modeled field and is left out.
 
+```yaml
+- route:
+    from:
+      uri: direct:describeInstances
+      steps:
+        - to:
+            uri: aws2-ec2://TestDomain
+            parameters:
+              operation: describeInstances
+        - transformDataType:
+            toType: aws2-ec2:application-json
+        - log:
+            message: "JSON result: ${body}"
+```
 
+## Examples
 
- |  | String |
-| **uriEndpointOverride** (producer) | The URI that the EC2 client sends the requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
-| **amazonEc2Client** (producer (advanced)) | **Autowired** To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When this option is set or autowired, the region, credentials, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | Ec2Client |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | The host name of the proxy that the EC2 client uses. The client uses a proxy only when the proxyPort option is set too. |  | String |
-| **proxyPort** (proxy) | The port of the proxy that the EC2 client uses. The client uses a proxy only when the proxyHost option is set too. |  | Integer |
-| **proxyProtocol** (proxy) | 
+### Producer Examples
 
-The protocol of the proxy that the EC2 client uses. It is used only when the proxyHost and proxyPort options are both set.
-
-Enum values:
-
--   HTTP
+-   createAndRunInstances: this operation will create an EC2 instance and run it
     
--   HTTPS
+
+-   Java
+    
+-   XML
+    
+-   YAML
     
 
+```java
+from("direct:createAndRun")
+     .setHeader("CamelAwsEC2ImageId", constant("ami-fd65ba94"))
+     .setHeader("CamelAwsEC2InstanceType", constant(InstanceType.T2_MICRO))
+     .setHeader("CamelAwsEC2InstanceMinCount", constant("1"))
+     .setHeader("CamelAwsEC2InstanceMaxCount", constant("1"))
+     .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=createAndRunInstances");
+```
 
+```xml
+<route>
+  <from uri="direct:createAndRun"/>
+  <setHeader name="CamelAwsEC2ImageId">
+    <constant>ami-fd65ba94</constant>
+  </setHeader>
+  <setHeader name="CamelAwsEC2InstanceType">
+    <constant>t2.micro</constant>
+  </setHeader>
+  <setHeader name="CamelAwsEC2InstanceMinCount">
+    <constant>1</constant>
+  </setHeader>
+  <setHeader name="CamelAwsEC2InstanceMaxCount">
+    <constant>1</constant>
+  </setHeader>
+  <to uri="aws2-ec2://TestDomain?accessKey=xxxx&amp;secretKey=xxxx&amp;operation=createAndRunInstances"/>
+</route>
+```
 
+```yaml
+- route:
+    from:
+      uri: direct:createAndRun
+      steps:
+        - setHeader:
+            name: CamelAwsEC2ImageId
+            constant: "ami-fd65ba94"
+        - setHeader:
+            name: CamelAwsEC2InstanceType
+            constant: "t2.micro"
+        - setHeader:
+            name: CamelAwsEC2InstanceMinCount
+            constant: "1"
+        - setHeader:
+            name: CamelAwsEC2InstanceMaxCount
+            constant: "1"
+        - to:
+            uri: aws2-ec2://TestDomain
+            parameters:
+              accessKey: xxxx
+              secretKey: xxxx
+              operation: createAndRunInstances
+```
 
+-   startInstances: this operation will start a list of EC2 instances
+    
 
- | HTTPS | Protocol |
-| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
-| **profileCredentialsName** (security) | The name of the profile to load when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can set. |  | String |
-| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
-| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. |  | String |
-| **trustAllCertificates** (security) | Whether the EC2 client accepts any TLS certificate of the server without checking it. It applies whether or not the endpoint is overridden. Use it only for tests, for example with a local emulator. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Whether the EC2 client loads the credentials with the default credentials provider chain of the AWS SDK: system properties, environment variables, web identity token, the shared credentials and config files, and container or instance profile credentials. It takes precedence over the other credentials options. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Whether the EC2 client loads the credentials of a profile of the shared AWS credentials and config files. The profileCredentialsName option names the profile. It takes precedence over useSessionCredentials and the accessKey and secretKey options. | false | boolean |
-| **useSessionCredentials** (security) | Whether the EC2 client uses temporary credentials made of the accessKey, secretKey and sessionToken options, for example to assume an IAM role. All three are required: if one of the three is missing, creating the client fails. It is ignored when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+The `CamelAwsEC2InstancesIds` header is a collection of instance IDs, or a String of IDs separated by commas (such as `i-1,i-2`), which can be set from XML and YAML routes too.
+
+_Java-only: sets a collection header for instance IDs_
+
+```java
+from("direct:start")
+     .process(exchange -> {
+         exchange.getIn().setHeader("CamelAwsEC2InstancesIds", List.of("myinstance"));
+     })
+     .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=startInstances");
+```
+
+-   stopInstances: this operation will stop a list of EC2 instances
+    
+
+_Java-only: sets a collection header for instance IDs_
+
+```java
+from("direct:stop")
+     .process(exchange -> {
+         exchange.getIn().setHeader("CamelAwsEC2InstancesIds", List.of("myinstance"));
+     })
+     .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=stopInstances");
+```
+
+-   terminateInstances: this operation will terminate a list of EC2 instances
+    
+
+_Java-only: sets a collection header for instance IDs_
+
+```java
+from("direct:terminate")
+     .process(exchange -> {
+         exchange.getIn().setHeader("CamelAwsEC2InstancesIds", List.of("myinstance"));
+     })
+     .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=terminateInstances");
+```
+
+### Using a POJO as body
+
+Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as a body. In AWS EC2 there are multiple operations you can submit, as an example for Create and run an instance, you can do something like:
+
+_Java-only: using AWS SDK RunInstancesRequest as POJO body_
+
+```java
+from("direct:start")
+  .setBody(RunInstancesRequest.builder().imageId("test-1").instanceType(InstanceType.T2_MICRO).build())
+  .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=createAndRunInstances&pojoRequest=true");
+```
+
+In this way, you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
+
+## Dependencies
+
+Maven users will need to add the following dependency to their pom.xml.
+
+**pom.xml**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws2-ec2</artifactId>
+    <version>${camel-version}</version>
+</dependency>
+```
+
+where `${camel-version}` must be replaced by the actual version of Camel.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -389,6 +404,180 @@ Enum values:
 | **uriEndpointOverride** (producer) | The URI that the EC2 client sends the requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **amazonEc2Client** (producer (advanced)) | **Autowired** To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When this option is set or autowired, the region, credentials, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | Ec2Client |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **proxyHost** (proxy) | The host name of the proxy that the EC2 client uses. The client uses a proxy only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the EC2 client uses. The client uses a proxy only when the proxyHost option is set too. |  | Integer |
+| **proxyProtocol** (proxy) | 
+
+The protocol of the proxy that the EC2 client uses. It is used only when the proxyHost and proxyPort options are both set.
+
+Enum values:
+
+-   HTTP
+    
+-   HTTPS
+    
+
+
+
+
+
+ | HTTPS | Protocol |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile to load when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can set. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. |  | String |
+| **trustAllCertificates** (security) | Whether the EC2 client accepts any TLS certificate of the server without checking it. It applies whether or not the endpoint is overridden. Use it only for tests, for example with a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether the EC2 client loads the credentials with the default credentials provider chain of the AWS SDK: system properties, environment variables, web identity token, the shared credentials and config files, and container or instance profile credentials. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether the EC2 client loads the credentials of a profile of the shared AWS credentials and config files. The profileCredentialsName option names the profile. It takes precedence over useSessionCredentials and the accessKey and secretKey options. | false | boolean |
+| **useSessionCredentials** (security) | Whether the EC2 client uses temporary credentials made of the accessKey, secretKey and sessionToken options, for example to assume an IAM role. All three are required: if one of the three is missing, creating the client fails. It is ignored when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.aws2-ec2.`
+
+All 22 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint uses a copy of it. |  | AWS2EC2Configuration |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **operation** (producer) | 
+The operation that the producer performs. The CamelAwsEC2Operation header replaces this option.
+
+Enum values:
+
+-   createAndRunInstances
+    
+-   startInstances
+    
+-   stopInstances
+    
+-   terminateInstances
+    
+-   describeInstances
+    
+-   describeInstancesStatus
+    
+-   rebootInstances
+    
+-   monitorInstances
+    
+-   unmonitorInstances
+    
+-   createTags
+    
+-   deleteTags
+    
+
+
+
+
+
+ |  | AWS2EC2Operations |
+| **overrideEndpoint** (producer) | Whether the EC2 client sends the requests to the URI of the uriEndpointOverride option instead of the EC2 endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request of the AWS SDK for the operation, such as a DescribeInstancesRequest for describeInstances. If true, the producer sends that request as it is, and a body of another type fails. If false, the producer builds the request from the headers. | false | boolean |
+| **region** (producer) | 
+
+The ID of the AWS region of the EC2 service, in lower case, for example eu-west-1 (the value of Region.EU\_WEST\_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS\_REGION environment variable.
+
+Enum values:
+
+-   ap-south-2
+    
+-   ap-south-1
+    
+-   eu-south-1
+    
+-   eu-south-2
+    
+-   us-gov-east-1
+    
+-   me-central-1
+    
+-   il-central-1
+    
+-   ca-central-1
+    
+-   eu-central-1
+    
+-   us-iso-west-1
+    
+-   eu-central-2
+    
+-   eu-isoe-west-1
+    
+-   us-west-1
+    
+-   us-west-2
+    
+-   af-south-1
+    
+-   eu-north-1
+    
+-   eu-west-3
+    
+-   eu-west-2
+    
+-   eu-west-1
+    
+-   ap-northeast-3
+    
+-   ap-northeast-2
+    
+-   ap-northeast-1
+    
+-   me-south-1
+    
+-   sa-east-1
+    
+-   ap-east-1
+    
+-   cn-north-1
+    
+-   ca-west-1
+    
+-   us-gov-west-1
+    
+-   ap-southeast-1
+    
+-   ap-southeast-2
+    
+-   us-iso-east-1
+    
+-   ap-southeast-3
+    
+-   ap-southeast-4
+    
+-   us-east-1
+    
+-   us-east-2
+    
+-   cn-northwest-1
+    
+-   us-isob-east-1
+    
+-   aws-global
+    
+-   aws-cn-global
+    
+-   aws-us-gov-global
+    
+-   aws-iso-global
+    
+-   aws-iso-b-global
+    
+
+
+
+
+
+ |  | String |
+| **uriEndpointOverride** (producer) | The URI that the EC2 client sends the requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **amazonEc2Client** (producer (advanced)) | **Autowired** To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When this option is set or autowired, the region, credentials, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | Ec2Client |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
 | **proxyHost** (proxy) | The host name of the proxy that the EC2 client uses. The client uses a proxy only when the proxyPort option is set too. |  | String |
 | **proxyPort** (proxy) | The port of the proxy that the EC2 client uses. The client uses a proxy only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
@@ -3413,229 +3602,3 @@ The response of the AWS SDK for the operation, such as a RunInstancesResponse fo
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-Required EC2 component options
-
-You have to provide the amazonEc2Client in the Registry or your accessKey and secretKey to access the [Amazon EC2](https://aws.amazon.com/ec2/) service.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Supported producer operations
-
--   createAndRunInstances
-    
--   startInstances
-    
--   stopInstances
-    
--   terminateInstances
-    
--   describeInstances
-    
--   describeInstancesStatus
-    
--   rebootInstances
-    
--   monitorInstances
-    
--   unmonitorInstances
-    
--   createTags
-    
--   deleteTags
-    
-
-### JSON data type transformer
-
-The `aws2-ec2:application-json` data type transformer converts AWS EC2 response payloads to JSON strings. It accepts:
-
--   An AWS SDK v2 response or model object, such as `DescribeInstancesResponse`, `RunInstancesResponse`, `TerminateInstancesResponse`, `StartInstancesResponse`, `StopInstancesResponse` or an `Instance` — serializes it to JSON with the AWS member names of its fields.
-    
--   A `List` of AWS SDK v2 model objects — serializes it to a JSON array.
-    
--   A `String`, `byte[]` or `InputStream` body — passes through unchanged.
-    
--   Other body types pass through unchanged without setting a `Content-Type` header.
-    
-
-The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or remove the header when the body passes through.
-
-The JSON keys are the AWS member names of the SDK model fields (`Reservations`, `Instances`, `InstanceId`, …​), the names of the AWS API and CLI output, not the Java field names. Fields without a value are omitted, including the lists and maps that the SDK leaves unset; a list or map that is set to an empty value is written as `[]` or `{}`. `Instant` fields are written as epoch milliseconds, `SdkBytes` fields as Base64 strings and enum members as their AWS string value (for example `running` or `STANDARD_IA`). The SDK transport metadata (`sdkHttpResponse`, `responseMetadata`) is not a modeled field and is left out.
-
-```yaml
-- route:
-    from:
-      uri: direct:describeInstances
-      steps:
-        - to:
-            uri: aws2-ec2://TestDomain
-            parameters:
-              operation: describeInstances
-        - transformDataType:
-            toType: aws2-ec2:application-json
-        - log:
-            message: "JSON result: ${body}"
-```
-
-## Examples
-
-### Producer Examples
-
--   createAndRunInstances: this operation will create an EC2 instance and run it
-    
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:createAndRun")
-     .setHeader("CamelAwsEC2ImageId", constant("ami-fd65ba94"))
-     .setHeader("CamelAwsEC2InstanceType", constant(InstanceType.T2_MICRO))
-     .setHeader("CamelAwsEC2InstanceMinCount", constant("1"))
-     .setHeader("CamelAwsEC2InstanceMaxCount", constant("1"))
-     .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=createAndRunInstances");
-```
-
-```xml
-<route>
-  <from uri="direct:createAndRun"/>
-  <setHeader name="CamelAwsEC2ImageId">
-    <constant>ami-fd65ba94</constant>
-  </setHeader>
-  <setHeader name="CamelAwsEC2InstanceType">
-    <constant>t2.micro</constant>
-  </setHeader>
-  <setHeader name="CamelAwsEC2InstanceMinCount">
-    <constant>1</constant>
-  </setHeader>
-  <setHeader name="CamelAwsEC2InstanceMaxCount">
-    <constant>1</constant>
-  </setHeader>
-  <to uri="aws2-ec2://TestDomain?accessKey=xxxx&amp;secretKey=xxxx&amp;operation=createAndRunInstances"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:createAndRun
-      steps:
-        - setHeader:
-            name: CamelAwsEC2ImageId
-            constant: "ami-fd65ba94"
-        - setHeader:
-            name: CamelAwsEC2InstanceType
-            constant: "t2.micro"
-        - setHeader:
-            name: CamelAwsEC2InstanceMinCount
-            constant: "1"
-        - setHeader:
-            name: CamelAwsEC2InstanceMaxCount
-            constant: "1"
-        - to:
-            uri: aws2-ec2://TestDomain
-            parameters:
-              accessKey: xxxx
-              secretKey: xxxx
-              operation: createAndRunInstances
-```
-
--   startInstances: this operation will start a list of EC2 instances
-    
-
-The `CamelAwsEC2InstancesIds` header is a collection of instance IDs, or a String of IDs separated by commas (such as `i-1,i-2`), which can be set from XML and YAML routes too.
-
-_Java-only: sets a collection header for instance IDs_
-
-```java
-from("direct:start")
-     .process(exchange -> {
-         exchange.getIn().setHeader("CamelAwsEC2InstancesIds", List.of("myinstance"));
-     })
-     .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=startInstances");
-```
-
--   stopInstances: this operation will stop a list of EC2 instances
-    
-
-_Java-only: sets a collection header for instance IDs_
-
-```java
-from("direct:stop")
-     .process(exchange -> {
-         exchange.getIn().setHeader("CamelAwsEC2InstancesIds", List.of("myinstance"));
-     })
-     .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=stopInstances");
-```
-
--   terminateInstances: this operation will terminate a list of EC2 instances
-    
-
-_Java-only: sets a collection header for instance IDs_
-
-```java
-from("direct:terminate")
-     .process(exchange -> {
-         exchange.getIn().setHeader("CamelAwsEC2InstancesIds", List.of("myinstance"));
-     })
-     .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=terminateInstances");
-```
-
-### Using a POJO as body
-
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as a body. In AWS EC2 there are multiple operations you can submit, as an example for Create and run an instance, you can do something like:
-
-_Java-only: using AWS SDK RunInstancesRequest as POJO body_
-
-```java
-from("direct:start")
-  .setBody(RunInstancesRequest.builder().imageId("test-1").instanceType(InstanceType.T2_MICRO).build())
-  .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=createAndRunInstances&pojoRequest=true");
-```
-
-In this way, you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-ec2</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version}` must be replaced by the actual version of Camel.

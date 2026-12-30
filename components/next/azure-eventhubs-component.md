@@ -29,294 +29,6 @@ azure-eventhubs://[namespace/eventHubName][?options]
 
 When providing a `connectionString`, the `namespace` and `eventHubName` options are not required as they are already included in the `connectionString`
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Azure Event Hubs component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **amqpRetryOptions** (common) | The retry policy (com.azure.core.amqp.AmqpRetryOptions) of the Event Hubs clients that the producer and the consumer create. When not set, the SDK default applies: up to 3 retries, with an exponential delay from 0.8 seconds up to 1 minute, and a timeout of 1 minute per try. Not applied to a producerAsyncClient that you provide. |  | AmqpRetryOptions |
-| **amqpTransportType** (common) | 
-The transport of the connection to Event Hubs: AMQP (AMQP over TCP, port 5671) or AMQP\_WEB\_SOCKETS (AMQP over web sockets, port 443, for networks that block port 5671). Not applied to a producerAsyncClient that you provide.
-
-Enum values:
-
--   Amqp
-    
--   AmqpWebSockets
-    
-
-
-
-
-
- | Amqp | AmqpTransportType |
-| **configuration** (common) | The component configurations. |  | EventHubsConfiguration |
-| **blobAccessKey** (consumer) | The access key of the Azure Storage account blobAccountName, for the default BlobCheckpointStore. Not used when checkpointStore or blobStorageSharedKeyCredential is set. |  | String |
-| **blobAccountName** (consumer) | The name of the Azure Storage account of the default BlobCheckpointStore, used as [https://ACCOUNT.blob.core.windows.net](https://ACCOUNT.blob.core.windows.net) with blobAccessKey. Not used when checkpointStore or blobStorageSharedKeyCredential is set. |  | String |
-| **blobContainerName** (consumer) | The name of the blob container in which the default BlobCheckpointStore stores the partition ownership and the checkpoints. The container must exist. Required when checkpointStore is not set. |  | String |
-| **blobStorageSharedKeyCredential** (consumer) | The com.azure.storage.common.StorageSharedKeyCredential (account name and access key) of the Azure Storage account of the default BlobCheckpointStore, instead of blobAccountName and blobAccessKey. |  | StorageSharedKeyCredential |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **checkpointBatchSize** (consumer) | The number of events of a partition whose exchanges completed successfully, after which the consumer updates the checkpoint of the partition in the checkpoint store, without waiting for checkpointBatchTimeout. A checkpoint never passes an event whose exchange is still in flight; an event whose exchange failed is not received again, and the next checkpoint passes it. | 500 | int |
-| **checkpointBatchTimeout** (consumer) | The time in milliseconds after which the consumer updates the checkpoint of a partition for the events completed since the last checkpoint, when checkpointBatchSize is not reached first. The time starts with the first event completed after the last checkpoint. | 5000 | int |
-| **checkpointStore** (consumer) | The com.azure.messaging.eventhubs.CheckpointStore in which the EventProcessorClient of the consumer stores the partition ownership and the checkpoints of the consumer group: the consumers of the group share the partitions through it, and a consumer that takes a partition resumes after its last checkpoint. When not set, a BlobCheckpointStore in Azure Blob Storage is created from blobContainerName and blobAccountName with blobAccessKey, or blobStorageSharedKeyCredential. | BlobCheckpointStore | CheckpointStore |
-| **consumerGroupName** (consumer) | The consumer group that the consumer reads the events in. Each consumer group has its own checkpoints and partition ownership, so the consumers of one group share the partitions. $Default is the consumer group that every event hub has. | $Default | String |
-| **eventPosition** (consumer) | The position to start reading a partition from when the checkpoint store has no checkpoint for it, as a map from the partition id to a com.azure.messaging.eventhubs.models.EventPosition. A partition with no checkpoint and no entry starts at EventPosition.latest(): only the events enqueued after the consumer starts reading are received. |  | Map |
-| **prefetchCount** (consumer) | The number of events that the Event Hubs client receives and queues locally for each partition, ahead of their processing, from 1 to 8000. | 500 | int |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **partitionId** (producer) | The id of the partition that the events are sent to. The CamelAzureEventHubsPartitionId header overrides it. When neither a partition id nor a partition key is set, Event Hubs chooses the partition. Sending fails when a partition key and a partition id are both set. |  | String |
-| **partitionKey** (producer) | The partition key of the events: Event Hubs hashes it to choose the partition, so the events with the same key go to the same partition. The CamelAzureEventHubsPartitionKey header overrides it. Use it to keep related events together; use partitionId to send to one partition. Sending fails when a partition key and a partition id are both set. |  | String |
-| **producerAsyncClient** (producer) | **Autowired** The com.azure.messaging.eventhubs.EventHubProducerAsyncClient that the producer sends the events with, instead of a client that it creates. The producer does not close it, and the credential, transport and retry options do not apply to it. Not used by the consumer. |  | EventHubProducerAsyncClient |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **headerFilterStrategy** (filter) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
-| **connectionString** (security) | The connection string of the Event Hubs namespace or of the event hub, with the endpoint, the shared access key name and the key. It must contain EntityPath=NAME with the name of the event hub: add it to a connection string copied from the namespace. Used when credentialType is CONNECTION\_STRING; it replaces the namespace and the event hub name of the URI path, sharedAccessName and sharedAccessKey. |  | String |
-| **credentialType** (security) | 
-
-How to authenticate: CONNECTION\_STRING with connectionString, or with sharedAccessName and sharedAccessKey; TOKEN\_CREDENTIAL with the tokenCredential option; AZURE\_IDENTITY with a DefaultAzureCredential, the tokenCredential option when it is set, otherwise a new one. TOKEN\_CREDENTIAL and AZURE\_IDENTITY need the namespace and the event hub name of the URI path. When not set, it is TOKEN\_CREDENTIAL (or AZURE\_IDENTITY for a DefaultAzureCredential) when tokenCredential is set, else CONNECTION\_STRING.
-
-Enum values:
-
--   AZURE\_IDENTITY
-    
--   CONNECTION\_STRING
-    
--   TOKEN\_CREDENTIAL
-    
-
-
-
-
-
- | CONNECTION\_STRING | CredentialType |
-| **sharedAccessKey** (security) | The primary or secondary key of the shared access policy named by sharedAccessName. |  | String |
-| **sharedAccessName** (security) | The name of the shared access policy (SAS key name) of the namespace or the event hub. With sharedAccessKey, the namespace and the event hub name of the URI path, it builds the connection string when credentialType is CONNECTION\_STRING and connectionString is not set. |  | String |
-| **tokenCredential** (security) | **Autowired** The com.azure.core.credential.TokenCredential to authenticate with Microsoft Entra ID, for credentialType TOKEN\_CREDENTIAL or AZURE\_IDENTITY, with the namespace and the event hub name of the URI path. A DefaultAzureCredential built with a managed identity client id or a tenant id is used as it is. |  | TokenCredential |
-
-## Endpoint Options
-
-The Azure Event Hubs endpoint is configured using URI syntax:
-
-azure-eventhubs:namespace/eventHubName
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **namespace** (common) | The Event Hubs namespace, the first part of its host name NAMESPACE.servicebus.windows.net. The URI path is ignored when connectionString or producerAsyncClient is set and tokenCredential is not. |  | String |
-| **eventHubName** (common) | The name of the event hub in the namespace. The URI path is ignored when connectionString or producerAsyncClient is set and tokenCredential is not. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **amqpRetryOptions** (common) | The retry policy (com.azure.core.amqp.AmqpRetryOptions) of the Event Hubs clients that the producer and the consumer create. When not set, the SDK default applies: up to 3 retries, with an exponential delay from 0.8 seconds up to 1 minute, and a timeout of 1 minute per try. Not applied to a producerAsyncClient that you provide. |  | AmqpRetryOptions |
-| **amqpTransportType** (common) | 
-The transport of the connection to Event Hubs: AMQP (AMQP over TCP, port 5671) or AMQP\_WEB\_SOCKETS (AMQP over web sockets, port 443, for networks that block port 5671). Not applied to a producerAsyncClient that you provide.
-
-Enum values:
-
--   Amqp
-    
--   AmqpWebSockets
-    
-
-
-
-
-
- | Amqp | AmqpTransportType |
-| **blobAccessKey** (consumer) | The access key of the Azure Storage account blobAccountName, for the default BlobCheckpointStore. Not used when checkpointStore or blobStorageSharedKeyCredential is set. |  | String |
-| **blobAccountName** (consumer) | The name of the Azure Storage account of the default BlobCheckpointStore, used as [https://ACCOUNT.blob.core.windows.net](https://ACCOUNT.blob.core.windows.net) with blobAccessKey. Not used when checkpointStore or blobStorageSharedKeyCredential is set. |  | String |
-| **blobContainerName** (consumer) | The name of the blob container in which the default BlobCheckpointStore stores the partition ownership and the checkpoints. The container must exist. Required when checkpointStore is not set. |  | String |
-| **blobStorageSharedKeyCredential** (consumer) | The com.azure.storage.common.StorageSharedKeyCredential (account name and access key) of the Azure Storage account of the default BlobCheckpointStore, instead of blobAccountName and blobAccessKey. |  | StorageSharedKeyCredential |
-| **checkpointBatchSize** (consumer) | The number of events of a partition whose exchanges completed successfully, after which the consumer updates the checkpoint of the partition in the checkpoint store, without waiting for checkpointBatchTimeout. A checkpoint never passes an event whose exchange is still in flight; an event whose exchange failed is not received again, and the next checkpoint passes it. | 500 | int |
-| **checkpointBatchTimeout** (consumer) | The time in milliseconds after which the consumer updates the checkpoint of a partition for the events completed since the last checkpoint, when checkpointBatchSize is not reached first. The time starts with the first event completed after the last checkpoint. | 5000 | int |
-| **checkpointStore** (consumer) | The com.azure.messaging.eventhubs.CheckpointStore in which the EventProcessorClient of the consumer stores the partition ownership and the checkpoints of the consumer group: the consumers of the group share the partitions through it, and a consumer that takes a partition resumes after its last checkpoint. When not set, a BlobCheckpointStore in Azure Blob Storage is created from blobContainerName and blobAccountName with blobAccessKey, or blobStorageSharedKeyCredential. | BlobCheckpointStore | CheckpointStore |
-| **consumerGroupName** (consumer) | The consumer group that the consumer reads the events in. Each consumer group has its own checkpoints and partition ownership, so the consumers of one group share the partitions. $Default is the consumer group that every event hub has. | $Default | String |
-| **eventPosition** (consumer) | The position to start reading a partition from when the checkpoint store has no checkpoint for it, as a map from the partition id to a com.azure.messaging.eventhubs.models.EventPosition. A partition with no checkpoint and no entry starts at EventPosition.latest(): only the events enqueued after the consumer starts reading are received. |  | Map |
-| **prefetchCount** (consumer) | The number of events that the Event Hubs client receives and queues locally for each partition, ahead of their processing, from 1 to 8000. | 500 | int |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **partitionId** (producer) | The id of the partition that the events are sent to. The CamelAzureEventHubsPartitionId header overrides it. When neither a partition id nor a partition key is set, Event Hubs chooses the partition. Sending fails when a partition key and a partition id are both set. |  | String |
-| **partitionKey** (producer) | The partition key of the events: Event Hubs hashes it to choose the partition, so the events with the same key go to the same partition. The CamelAzureEventHubsPartitionKey header overrides it. Use it to keep related events together; use partitionId to send to one partition. Sending fails when a partition key and a partition id are both set. |  | String |
-| **producerAsyncClient** (producer) | **Autowired** The com.azure.messaging.eventhubs.EventHubProducerAsyncClient that the producer sends the events with, instead of a client that it creates. The producer does not close it, and the credential, transport and retry options do not apply to it. Not used by the consumer. |  | EventHubProducerAsyncClient |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **connectionString** (security) | The connection string of the Event Hubs namespace or of the event hub, with the endpoint, the shared access key name and the key. It must contain EntityPath=NAME with the name of the event hub: add it to a connection string copied from the namespace. Used when credentialType is CONNECTION\_STRING; it replaces the namespace and the event hub name of the URI path, sharedAccessName and sharedAccessKey. |  | String |
-| **credentialType** (security) | 
-
-How to authenticate: CONNECTION\_STRING with connectionString, or with sharedAccessName and sharedAccessKey; TOKEN\_CREDENTIAL with the tokenCredential option; AZURE\_IDENTITY with a DefaultAzureCredential, the tokenCredential option when it is set, otherwise a new one. TOKEN\_CREDENTIAL and AZURE\_IDENTITY need the namespace and the event hub name of the URI path. When not set, it is TOKEN\_CREDENTIAL (or AZURE\_IDENTITY for a DefaultAzureCredential) when tokenCredential is set, else CONNECTION\_STRING.
-
-Enum values:
-
--   AZURE\_IDENTITY
-    
--   CONNECTION\_STRING
-    
--   TOKEN\_CREDENTIAL
-    
-
-
-
-
-
- | CONNECTION\_STRING | CredentialType |
-| **sharedAccessKey** (security) | The primary or secondary key of the shared access policy named by sharedAccessName. |  | String |
-| **sharedAccessName** (security) | The name of the shared access policy (SAS key name) of the namespace or the event hub. With sharedAccessKey, the namespace and the event hub name of the URI path, it builds the connection string when credentialType is CONNECTION\_STRING and connectionString is not set. |  | String |
-| **tokenCredential** (security) | **Autowired** The com.azure.core.credential.TokenCredential to authenticate with Microsoft Entra ID, for credentialType TOKEN\_CREDENTIAL or AZURE\_IDENTITY, with the namespace and the event hub name of the URI path. A DefaultAzureCredential built with a managed identity client id or a tenant id is used as it is. |  | TokenCredential |
-
-## Message Headers
-
-The Azure Event Hubs component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelAzureEventHubsPartitionKey** (common) Constant: [`PARTITION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#PARTITION_KEY) | (producer) The partition key of the events, which Event Hubs hashes to choose the partition; it overrides the partitionKey option. A header that still holds the partition key of the event received by an azure-eventhubs consumer is not taken as set by the route. (consumer) The partition key that the event was published with, if it has one. |  | String |
-| **CamelAzureEventHubsPartitionId** (common) Constant: [`PARTITION_ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#PARTITION_ID) | (producer) The id of the partition to send the events to; it overrides the partitionId option. A header that still holds the partition id of the event received by an azure-eventhubs consumer is not taken as set by the route. (consumer) The id of the partition that the event was received from. |  | String |
-| **CamelAzureEventHubsOffset** (consumer) Constant: [`OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#OFFSET) | **Deprecated** The offset of the event in its partition, from the deprecated EventData.getOffset(): a Long, or null when the offset is not a number. Deprecation note: Use CamelAzureEventHubsOffsetString; the Azure SDK deprecated the numeric offset, which does not work for geo-replicated namespaces. |  | Long |
-| **CamelAzureEventHubsOffsetString** (consumer) Constant: [`OFFSET_STRING`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#OFFSET_STRING) | The offset of the event in its partition (EventData.getOffsetString()). It is not always a number: the offsets of geo-replicated namespaces are not numeric. |  | String |
-| **CamelAzureEventHubsEnqueuedTime** (consumer) Constant: [`ENQUEUED_TIME`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#ENQUEUED_TIME) | The instant (in UTC) at which the event was enqueued in its partition. |  | Instant |
-| **CamelAzureEventHubsSequenceNumber** (consumer) Constant: [`SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#SEQUENCE_NUMBER) | The sequence number that Event Hubs assigned to the event when it was enqueued, unique within its partition. |  | Long |
-| **CamelAzureEventHubsMetadata** (consumer) Constant: [`METADATA`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#METADATA) | The application properties of the event (EventData.getProperties()), as one map. The azure-eventhubs producer sends the message headers as these properties. |  | Map |
-| **CamelMessageTimestamp** (consumer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#MESSAGE_TIMESTAMP) | The time at which the event was enqueued, in milliseconds since the epoch. |  | long |
-| **CamelAzureEventHubsCheckpointUpdatedBy** (consumer) Constant: [`CHECKPOINT_UPDATED_BY`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#CHECKPOINT_UPDATED_BY) | Why the checkpoint of the partition was updated: size when the completion of this exchange reached checkpointBatchSize, timeout when checkpointBatchTimeout had passed. Set when the exchange completes, after the route, so only completion callbacks see it; not set when neither applies. |  | String |
-
-## Message Body
-
-The message body at each side of the Azure Event Hubs component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `bytes` (`byte[]`) | The body of the event, one message per event. |
-| **Producer input** | `text`, `bytes`, `stream`, `file` or `list` | What converts to a byte array: text, bytes, a stream or a file, sent as one event; a Map, a number or a POJO fails: marshal it first. A List is sent as one event per element, in one batch, and an element that is an Exchange or a Message is sent with its headers. |
-| **Producer output** | `unchanged` | Unchanged: a send gives no result, and no header is set. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Deterministic simulation tests
-
-The consumer of the Azure Event Hubs component is tested with [deterministic simulation tests](others/test-dst.md): the real consumer runs under a seeded virtual-time scheduler against a fake of the external system, which injects faults while the tests check invariants. A failing seed can be replayed. These are the fake worlds of the component:
-
-  
-| World | What it checks | Issues |
-| --- | --- | --- |
-| `EventHubsWorld`
-Fake: a mocked EventHubsClientFactory that delivers the events per partition, and a fake CheckpointStore
-
-Tests: `EventHubsCheckpointDstTest`
-
- | 
-
-**Covers:**
-
--   checkpointing by checkpointBatchSize and checkpointBatchTimeout
-    
--   one or two partitions with bursts and quiet periods of events
-    
--   an asynchronous downstream step
-    
-
-**Faults:**
-
--   the downstream step answers slowly
-    
--   the downstream step fails
-    
--   the checkpoint store answers slowly
-    
--   the checkpoint store fails
-    
-
-**Invariants:**
-
--   every completed message is acknowledged when the partition goes quiet
-    
--   a stored checkpoint never passes an event still in flight
-    
--   the stored checkpoint of a partition never goes back
-    
-
-
-
-
-
- | [CAMEL-25683](https://issues.apache.org/jira/browse/CAMEL-25683)
-
-[CAMEL-25738](https://issues.apache.org/jira/browse/CAMEL-25738)
-
-[CAMEL-25781](https://issues.apache.org/jira/browse/CAMEL-25781)
-
- |
-
-The worlds and their tests are in the test sources of the component. How to run them, replay a seed and write a world is described in [Running the tests](others/test-dst.md#_running_the_tests) and [Writing a fake world](others/test-dst.md#_writing_a_fake_world_a_guide_for_ai_agents_and_humans).
-
 ## Usage
 
 ### Authentication Information
@@ -486,3 +198,254 @@ mvn verify -DconnectionString=string -DblobAccountName=blob -DblobAccessKey=key
 ```
 
 Whereby `blobAccountName` is your Azure account name and `blobAccessKey` is the access key being generated from Azure portal and `connectionString` is the eventHub connection string.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Azure Event Hubs endpoint is configured using URI syntax:
+
+azure-eventhubs:namespace/eventHubName
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **namespace** (common) | The Event Hubs namespace, the first part of its host name NAMESPACE.servicebus.windows.net. The URI path is ignored when connectionString or producerAsyncClient is set and tokenCredential is not. |  | String |
+| **eventHubName** (common) | The name of the event hub in the namespace. The URI path is ignored when connectionString or producerAsyncClient is set and tokenCredential is not. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **amqpRetryOptions** (common) | The retry policy (com.azure.core.amqp.AmqpRetryOptions) of the Event Hubs clients that the producer and the consumer create. When not set, the SDK default applies: up to 3 retries, with an exponential delay from 0.8 seconds up to 1 minute, and a timeout of 1 minute per try. Not applied to a producerAsyncClient that you provide. |  | AmqpRetryOptions |
+| **amqpTransportType** (common) | 
+The transport of the connection to Event Hubs: AMQP (AMQP over TCP, port 5671) or AMQP\_WEB\_SOCKETS (AMQP over web sockets, port 443, for networks that block port 5671). Not applied to a producerAsyncClient that you provide.
+
+Enum values:
+
+-   Amqp
+    
+-   AmqpWebSockets
+    
+
+
+
+
+
+ | Amqp | AmqpTransportType |
+| **blobAccessKey** (consumer) | The access key of the Azure Storage account blobAccountName, for the default BlobCheckpointStore. Not used when checkpointStore or blobStorageSharedKeyCredential is set. |  | String |
+| **blobAccountName** (consumer) | The name of the Azure Storage account of the default BlobCheckpointStore, used as [https://ACCOUNT.blob.core.windows.net](https://ACCOUNT.blob.core.windows.net) with blobAccessKey. Not used when checkpointStore or blobStorageSharedKeyCredential is set. |  | String |
+| **blobContainerName** (consumer) | The name of the blob container in which the default BlobCheckpointStore stores the partition ownership and the checkpoints. The container must exist. Required when checkpointStore is not set. |  | String |
+| **blobStorageSharedKeyCredential** (consumer) | The com.azure.storage.common.StorageSharedKeyCredential (account name and access key) of the Azure Storage account of the default BlobCheckpointStore, instead of blobAccountName and blobAccessKey. |  | StorageSharedKeyCredential |
+| **checkpointBatchSize** (consumer) | The number of events of a partition whose exchanges completed successfully, after which the consumer updates the checkpoint of the partition in the checkpoint store, without waiting for checkpointBatchTimeout. A checkpoint never passes an event whose exchange is still in flight; an event whose exchange failed is not received again, and the next checkpoint passes it. | 500 | int |
+| **checkpointBatchTimeout** (consumer) | The time in milliseconds after which the consumer updates the checkpoint of a partition for the events completed since the last checkpoint, when checkpointBatchSize is not reached first. The time starts with the first event completed after the last checkpoint. | 5000 | int |
+| **checkpointStore** (consumer) | The com.azure.messaging.eventhubs.CheckpointStore in which the EventProcessorClient of the consumer stores the partition ownership and the checkpoints of the consumer group: the consumers of the group share the partitions through it, and a consumer that takes a partition resumes after its last checkpoint. When not set, a BlobCheckpointStore in Azure Blob Storage is created from blobContainerName and blobAccountName with blobAccessKey, or blobStorageSharedKeyCredential. | BlobCheckpointStore | CheckpointStore |
+| **consumerGroupName** (consumer) | The consumer group that the consumer reads the events in. Each consumer group has its own checkpoints and partition ownership, so the consumers of one group share the partitions. $Default is the consumer group that every event hub has. | $Default | String |
+| **eventPosition** (consumer) | The position to start reading a partition from when the checkpoint store has no checkpoint for it, as a map from the partition id to a com.azure.messaging.eventhubs.models.EventPosition. A partition with no checkpoint and no entry starts at EventPosition.latest(): only the events enqueued after the consumer starts reading are received. |  | Map |
+| **prefetchCount** (consumer) | The number of events that the Event Hubs client receives and queues locally for each partition, ahead of their processing, from 1 to 8000. | 500 | int |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **partitionId** (producer) | The id of the partition that the events are sent to. The CamelAzureEventHubsPartitionId header overrides it. When neither a partition id nor a partition key is set, Event Hubs chooses the partition. Sending fails when a partition key and a partition id are both set. |  | String |
+| **partitionKey** (producer) | The partition key of the events: Event Hubs hashes it to choose the partition, so the events with the same key go to the same partition. The CamelAzureEventHubsPartitionKey header overrides it. Use it to keep related events together; use partitionId to send to one partition. Sending fails when a partition key and a partition id are both set. |  | String |
+| **producerAsyncClient** (producer) | **Autowired** The com.azure.messaging.eventhubs.EventHubProducerAsyncClient that the producer sends the events with, instead of a client that it creates. The producer does not close it, and the credential, transport and retry options do not apply to it. Not used by the consumer. |  | EventHubProducerAsyncClient |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **connectionString** (security) | The connection string of the Event Hubs namespace or of the event hub, with the endpoint, the shared access key name and the key. It must contain EntityPath=NAME with the name of the event hub: add it to a connection string copied from the namespace. Used when credentialType is CONNECTION\_STRING; it replaces the namespace and the event hub name of the URI path, sharedAccessName and sharedAccessKey. |  | String |
+| **credentialType** (security) | 
+
+How to authenticate: CONNECTION\_STRING with connectionString, or with sharedAccessName and sharedAccessKey; TOKEN\_CREDENTIAL with the tokenCredential option; AZURE\_IDENTITY with a DefaultAzureCredential, the tokenCredential option when it is set, otherwise a new one. TOKEN\_CREDENTIAL and AZURE\_IDENTITY need the namespace and the event hub name of the URI path. When not set, it is TOKEN\_CREDENTIAL (or AZURE\_IDENTITY for a DefaultAzureCredential) when tokenCredential is set, else CONNECTION\_STRING.
+
+Enum values:
+
+-   AZURE\_IDENTITY
+    
+-   CONNECTION\_STRING
+    
+-   TOKEN\_CREDENTIAL
+    
+
+
+
+
+
+ | CONNECTION\_STRING | CredentialType |
+| **sharedAccessKey** (security) | The primary or secondary key of the shared access policy named by sharedAccessName. |  | String |
+| **sharedAccessName** (security) | The name of the shared access policy (SAS key name) of the namespace or the event hub. With sharedAccessKey, the namespace and the event hub name of the URI path, it builds the connection string when credentialType is CONNECTION\_STRING and connectionString is not set. |  | String |
+| **tokenCredential** (security) | **Autowired** The com.azure.core.credential.TokenCredential to authenticate with Microsoft Entra ID, for credentialType TOKEN\_CREDENTIAL or AZURE\_IDENTITY, with the namespace and the event hub name of the URI path. A DefaultAzureCredential built with a managed identity client id or a tenant id is used as it is. |  | TokenCredential |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.azure-eventhubs.`
+
+All 25 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **amqpRetryOptions** (common) | The retry policy (com.azure.core.amqp.AmqpRetryOptions) of the Event Hubs clients that the producer and the consumer create. When not set, the SDK default applies: up to 3 retries, with an exponential delay from 0.8 seconds up to 1 minute, and a timeout of 1 minute per try. Not applied to a producerAsyncClient that you provide. |  | AmqpRetryOptions |
+| **amqpTransportType** (common) | 
+The transport of the connection to Event Hubs: AMQP (AMQP over TCP, port 5671) or AMQP\_WEB\_SOCKETS (AMQP over web sockets, port 443, for networks that block port 5671). Not applied to a producerAsyncClient that you provide.
+
+Enum values:
+
+-   Amqp
+    
+-   AmqpWebSockets
+    
+
+
+
+
+
+ | Amqp | AmqpTransportType |
+| **configuration** (common) | The component configurations. |  | EventHubsConfiguration |
+| **blobAccessKey** (consumer) | The access key of the Azure Storage account blobAccountName, for the default BlobCheckpointStore. Not used when checkpointStore or blobStorageSharedKeyCredential is set. |  | String |
+| **blobAccountName** (consumer) | The name of the Azure Storage account of the default BlobCheckpointStore, used as [https://ACCOUNT.blob.core.windows.net](https://ACCOUNT.blob.core.windows.net) with blobAccessKey. Not used when checkpointStore or blobStorageSharedKeyCredential is set. |  | String |
+| **blobContainerName** (consumer) | The name of the blob container in which the default BlobCheckpointStore stores the partition ownership and the checkpoints. The container must exist. Required when checkpointStore is not set. |  | String |
+| **blobStorageSharedKeyCredential** (consumer) | The com.azure.storage.common.StorageSharedKeyCredential (account name and access key) of the Azure Storage account of the default BlobCheckpointStore, instead of blobAccountName and blobAccessKey. |  | StorageSharedKeyCredential |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **checkpointBatchSize** (consumer) | The number of events of a partition whose exchanges completed successfully, after which the consumer updates the checkpoint of the partition in the checkpoint store, without waiting for checkpointBatchTimeout. A checkpoint never passes an event whose exchange is still in flight; an event whose exchange failed is not received again, and the next checkpoint passes it. | 500 | int |
+| **checkpointBatchTimeout** (consumer) | The time in milliseconds after which the consumer updates the checkpoint of a partition for the events completed since the last checkpoint, when checkpointBatchSize is not reached first. The time starts with the first event completed after the last checkpoint. | 5000 | int |
+| **checkpointStore** (consumer) | The com.azure.messaging.eventhubs.CheckpointStore in which the EventProcessorClient of the consumer stores the partition ownership and the checkpoints of the consumer group: the consumers of the group share the partitions through it, and a consumer that takes a partition resumes after its last checkpoint. When not set, a BlobCheckpointStore in Azure Blob Storage is created from blobContainerName and blobAccountName with blobAccessKey, or blobStorageSharedKeyCredential. | BlobCheckpointStore | CheckpointStore |
+| **consumerGroupName** (consumer) | The consumer group that the consumer reads the events in. Each consumer group has its own checkpoints and partition ownership, so the consumers of one group share the partitions. $Default is the consumer group that every event hub has. | $Default | String |
+| **eventPosition** (consumer) | The position to start reading a partition from when the checkpoint store has no checkpoint for it, as a map from the partition id to a com.azure.messaging.eventhubs.models.EventPosition. A partition with no checkpoint and no entry starts at EventPosition.latest(): only the events enqueued after the consumer starts reading are received. |  | Map |
+| **prefetchCount** (consumer) | The number of events that the Event Hubs client receives and queues locally for each partition, ahead of their processing, from 1 to 8000. | 500 | int |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **partitionId** (producer) | The id of the partition that the events are sent to. The CamelAzureEventHubsPartitionId header overrides it. When neither a partition id nor a partition key is set, Event Hubs chooses the partition. Sending fails when a partition key and a partition id are both set. |  | String |
+| **partitionKey** (producer) | The partition key of the events: Event Hubs hashes it to choose the partition, so the events with the same key go to the same partition. The CamelAzureEventHubsPartitionKey header overrides it. Use it to keep related events together; use partitionId to send to one partition. Sending fails when a partition key and a partition id are both set. |  | String |
+| **producerAsyncClient** (producer) | **Autowired** The com.azure.messaging.eventhubs.EventHubProducerAsyncClient that the producer sends the events with, instead of a client that it creates. The producer does not close it, and the credential, transport and retry options do not apply to it. Not used by the consumer. |  | EventHubProducerAsyncClient |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **headerFilterStrategy** (filter) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
+| **connectionString** (security) | The connection string of the Event Hubs namespace or of the event hub, with the endpoint, the shared access key name and the key. It must contain EntityPath=NAME with the name of the event hub: add it to a connection string copied from the namespace. Used when credentialType is CONNECTION\_STRING; it replaces the namespace and the event hub name of the URI path, sharedAccessName and sharedAccessKey. |  | String |
+| **credentialType** (security) | 
+
+How to authenticate: CONNECTION\_STRING with connectionString, or with sharedAccessName and sharedAccessKey; TOKEN\_CREDENTIAL with the tokenCredential option; AZURE\_IDENTITY with a DefaultAzureCredential, the tokenCredential option when it is set, otherwise a new one. TOKEN\_CREDENTIAL and AZURE\_IDENTITY need the namespace and the event hub name of the URI path. When not set, it is TOKEN\_CREDENTIAL (or AZURE\_IDENTITY for a DefaultAzureCredential) when tokenCredential is set, else CONNECTION\_STRING.
+
+Enum values:
+
+-   AZURE\_IDENTITY
+    
+-   CONNECTION\_STRING
+    
+-   TOKEN\_CREDENTIAL
+    
+
+
+
+
+
+ | CONNECTION\_STRING | CredentialType |
+| **sharedAccessKey** (security) | The primary or secondary key of the shared access policy named by sharedAccessName. |  | String |
+| **sharedAccessName** (security) | The name of the shared access policy (SAS key name) of the namespace or the event hub. With sharedAccessKey, the namespace and the event hub name of the URI path, it builds the connection string when credentialType is CONNECTION\_STRING and connectionString is not set. |  | String |
+| **tokenCredential** (security) | **Autowired** The com.azure.core.credential.TokenCredential to authenticate with Microsoft Entra ID, for credentialType TOKEN\_CREDENTIAL or AZURE\_IDENTITY, with the namespace and the event hub name of the URI path. A DefaultAzureCredential built with a managed identity client id or a tenant id is used as it is. |  | TokenCredential |
+
+## Message Headers
+
+The Azure Event Hubs component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelAzureEventHubsPartitionKey** (common) Constant: [`PARTITION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#PARTITION_KEY) | (producer) The partition key of the events, which Event Hubs hashes to choose the partition; it overrides the partitionKey option. A header that still holds the partition key of the event received by an azure-eventhubs consumer is not taken as set by the route. (consumer) The partition key that the event was published with, if it has one. |  | String |
+| **CamelAzureEventHubsPartitionId** (common) Constant: [`PARTITION_ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#PARTITION_ID) | (producer) The id of the partition to send the events to; it overrides the partitionId option. A header that still holds the partition id of the event received by an azure-eventhubs consumer is not taken as set by the route. (consumer) The id of the partition that the event was received from. |  | String |
+| **CamelAzureEventHubsOffset** (consumer) Constant: [`OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#OFFSET) | **Deprecated** The offset of the event in its partition, from the deprecated EventData.getOffset(): a Long, or null when the offset is not a number. Deprecation note: Use CamelAzureEventHubsOffsetString; the Azure SDK deprecated the numeric offset, which does not work for geo-replicated namespaces. |  | Long |
+| **CamelAzureEventHubsOffsetString** (consumer) Constant: [`OFFSET_STRING`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#OFFSET_STRING) | The offset of the event in its partition (EventData.getOffsetString()). It is not always a number: the offsets of geo-replicated namespaces are not numeric. |  | String |
+| **CamelAzureEventHubsEnqueuedTime** (consumer) Constant: [`ENQUEUED_TIME`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#ENQUEUED_TIME) | The instant (in UTC) at which the event was enqueued in its partition. |  | Instant |
+| **CamelAzureEventHubsSequenceNumber** (consumer) Constant: [`SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#SEQUENCE_NUMBER) | The sequence number that Event Hubs assigned to the event when it was enqueued, unique within its partition. |  | Long |
+| **CamelAzureEventHubsMetadata** (consumer) Constant: [`METADATA`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#METADATA) | The application properties of the event (EventData.getProperties()), as one map. The azure-eventhubs producer sends the message headers as these properties. |  | Map |
+| **CamelMessageTimestamp** (consumer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#MESSAGE_TIMESTAMP) | The time at which the event was enqueued, in milliseconds since the epoch. |  | long |
+| **CamelAzureEventHubsCheckpointUpdatedBy** (consumer) Constant: [`CHECKPOINT_UPDATED_BY`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventhubs/latest/org/apache/camel/component/azure/eventhubs/EventHubsConstants.html#CHECKPOINT_UPDATED_BY) | Why the checkpoint of the partition was updated: size when the completion of this exchange reached checkpointBatchSize, timeout when checkpointBatchTimeout had passed. Set when the exchange completes, after the route, so only completion callbacks see it; not set when neither applies. |  | String |
+
+## Message Body
+
+The message body at each side of the Azure Event Hubs component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `bytes` (`byte[]`) | The body of the event, one message per event. |
+| **Producer input** | `text`, `bytes`, `stream`, `file` or `list` | What converts to a byte array: text, bytes, a stream or a file, sent as one event; a Map, a number or a POJO fails: marshal it first. A List is sent as one event per element, in one batch, and an element that is an Exchange or a Message is sent with its headers. |
+| **Producer output** | `unchanged` | Unchanged: a send gives no result, and no header is set. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
+
+## Deterministic simulation tests
+
+The consumer of the Azure Event Hubs component is tested with [deterministic simulation tests](others/test-dst.md): the real consumer runs under a seeded virtual-time scheduler against a fake of the external system, which injects faults while the tests check invariants. A failing seed can be replayed. These are the fake worlds of the component:
+
+  
+| World | What it checks | Issues |
+| --- | --- | --- |
+| `EventHubsWorld`
+Fake: a mocked EventHubsClientFactory that delivers the events per partition, and a fake CheckpointStore
+
+Tests: `EventHubsCheckpointDstTest`
+
+ | 
+
+**Covers:**
+
+-   checkpointing by checkpointBatchSize and checkpointBatchTimeout
+    
+-   one or two partitions with bursts and quiet periods of events
+    
+-   an asynchronous downstream step
+    
+
+**Faults:**
+
+-   the downstream step answers slowly
+    
+-   the downstream step fails
+    
+-   the checkpoint store answers slowly
+    
+-   the checkpoint store fails
+    
+
+**Invariants:**
+
+-   every completed message is acknowledged when the partition goes quiet
+    
+-   a stored checkpoint never passes an event still in flight
+    
+-   the stored checkpoint of a partition never goes back
+    
+
+
+
+
+
+ | [CAMEL-25683](https://issues.apache.org/jira/browse/CAMEL-25683)
+
+[CAMEL-25738](https://issues.apache.org/jira/browse/CAMEL-25738)
+
+[CAMEL-25781](https://issues.apache.org/jira/browse/CAMEL-25781)
+
+ |
+
+The worlds and their tests are in the test sources of the component. How to run them, replay a seed and write a world is described in [Running the tests](others/test-dst.md#_running_the_tests) and [Writing a fake world](others/test-dst.md#_writing_a_fake_world_a_guide_for_ai_agents_and_humans).

@@ -124,21 +124,23 @@ onException(JsonParseException.class)
 ```
 
 ```xml
-<onException>
-    <exception>com.fasterxml.jackson.core.JsonParseException</exception>
-    <handled>
-        <constant>true</constant>
-    </handled>
-    <setHeader name="CamelHttpResponseCode">
-        <constant>400</constant>
-    </setHeader>
-    <setHeader name="Content-Type">
-        <constant>text/plain</constant>
-    </setHeader>
-    <setBody>
-        <constant>Invalid json data</constant>
-    </setBody>
-</onException>
+<routeConfiguration>
+    <onException>
+        <exception>com.fasterxml.jackson.core.JsonParseException</exception>
+        <handled>
+            <constant>true</constant>
+        </handled>
+        <setHeader name="CamelHttpResponseCode">
+            <constant>400</constant>
+        </setHeader>
+        <setHeader name="Content-Type">
+            <constant>text/plain</constant>
+        </setHeader>
+        <setBody>
+            <constant>Invalid json data</constant>
+        </setBody>
+    </onException>
+</routeConfiguration>
 ```
 
 ```yaml

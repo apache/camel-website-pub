@@ -42,286 +42,6 @@ For either style above, you can append options to the URI as follows:
 
 cxf:bean:cxfEndpoint?wsdlURL=wsdl/hello\_world.wsdl&dataFormat=PAYLOAD
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The CXF component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **allowStreaming** (advanced) | Whether to allow CXF to keep the last message part of an incoming SOAP message as a javax.xml.transform.Source read from the stream, instead of parsing it into a DOM. Only used when dataFormat is PAYLOAD. The component sets the value on each endpoint that it creates, including a bean: endpoint, unless the endpoint URI sets allowStreaming. If not set, an endpoint that has no allowStreaming value uses the JVM system property org.apache.camel.component.cxf.streaming, and allows streaming when that property is not set either. |  | Boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **synchronous** (advanced) | Whether to always process the exchange synchronously. If true, the producer invokes the CXF Client without a callback and waits until the invocation returns, and the consumer runs the route without a CXF continuation. The component sets the value on each endpoint that it creates, including a bean: endpoint, unless the endpoint URI sets synchronous. | false | boolean |
-| **headerFilterStrategy** (filter) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
-| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext for each endpoint that the component creates and that has no sslContextParameters. The producer uses them for the HTTPS requests that it sends. The consumer does not use them. | false | boolean |
-
-## Endpoint Options
-
-The CXF endpoint is configured using URI syntax:
-
-cxf:beanId:address
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **beanId** (common) | The id of a CxfEndpoint bean in the registry to use as this endpoint. Written in the path of the endpoint URI in place of the service address, with the prefix bean:, for example bean:orderEndpoint. The component sets the options of the endpoint URI on that bean, so endpoint URIs with different options must not share one bean instance. |  | String |
-| **address** (service) | The service address, for example [http://localhost:9000/orders](http://localhost:9000/orders). The consumer receives requests at this address, and the producer sends requests to it. A producer with no address sends requests to the address that the WSDL (see wsdlURL) gives for the port. The CamelDestinationOverrideUrl header replaces this address for a request that the producer sends over HTTP. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **dataFormat** (common) | 
-How the SOAP message is represented in the Camel message body. POJO: the parameters of the operation as Java objects (requires serviceClass). PAYLOAD: the contents of the soap:Body as a CxfPayload. RAW: the raw message stream from the transport layer, with most CXF interceptors removed, so SOAP headers are not available. CXF\_MESSAGE: a SAAJ SOAPMessage, processed by the full set of CXF interceptors. MESSAGE is deprecated and is the same as RAW.
-
-Enum values:
-
--   PAYLOAD
-    
--   RAW
-    
--   MESSAGE
-    
--   CXF\_MESSAGE
-    
--   POJO
-    
-
-
-
-
-
- | POJO | DataFormat |
-| **wrappedStyle** (common) | Whether to use the document-literal wrapped style instead of the document-literal bare style for the operations of serviceClass. Not used for RPC-style operations or when serviceClass is a Provider. Otherwise, if not set, CXF uses the parameterStyle of the SOAPBinding annotation, and the wrapped style when there is none. The consumer does not use it when dataFormat is CXF\_MESSAGE. |  | Boolean |
-| **muteException** (consumer) | Whether to hide the exception of a failed exchange from the client. If true, the fault that the consumer returns does not contain the class or the message of the exception. This does not apply to a CXF Fault or an exception with the WebFault annotation, nor to a Camel message body that is a Throwable or a CxfPayload with a soap:Fault. | true | boolean |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **cookieHandler** (producer) | To use a custom org.apache.camel.http.base.cookie.CookieHandler to keep the cookies of an HTTP session between the requests that the producer sends. An InstanceCookieHandler keeps the cookies in the handler itself, and an ExchangeCookieHandler keeps them in an exchange property. The consumer does not use it. |  | CookieHandler |
-| **defaultOperationName** (producer) | The name of the operation that the producer invokes. Used when the Camel message has no CamelCxfOperationName header. If neither the CamelCxfOperationName header nor this option is set, the producer invokes the first operation that CXF returns for the service, in an order that is not defined. If neither wsdlURL nor serviceClass is set, the producer sets this option to Invoke. |  | String |
-| **defaultOperationNamespace** (producer) | The namespace of the operation named by the CamelCxfOperationName header or by defaultOperationName. Used when the Camel message has no CamelCxfOperationNamespace header. If neither the CamelCxfOperationNamespace header nor this option is set, the producer uses the namespace of the service, which is the namespace of serviceName when serviceName is set. If neither wsdlURL nor serviceClass is set, the producer sets this option to [http://camel.apache.org/cxf/jaxws/dispatch](http://camel.apache.org/cxf/jaxws/dispatch). |  | String |
-| **hostnameVerifier** (producer) | To use a custom javax.net.ssl.HostnameVerifier for the HTTPS requests that the producer sends. Not used for reading the WSDL that wsdlURL points to. The consumer does not use it. |  | HostnameVerifier |
-| **sslContextParameters** (producer) | To use a custom org.apache.camel.support.jsse.SSLContextParameters for the HTTPS requests that the producer sends. If not set, the component sets it to the global SSL context parameters when it creates the endpoint and its own useGlobalSslContextParameters option is true. Not used for reading the WSDL that wsdlURL points to. The consumer does not use it. |  | SSLContextParameters |
-| **wrapped** (producer) | Whether to invoke a document-literal wrapped operation in its wrapped form instead of its unwrapped form. If true and dataFormat is POJO, the Camel message body of the request must hold the wrapper object in place of the parameters of the operation. Only the request is in wrapped form: the reply body is a MessageContentsList with the return value of the operation, as when this option is false, not the response wrapper object. The consumer does not use it. | false | boolean |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **allowStreaming** (advanced) | Whether to allow CXF to keep the last message part of an incoming SOAP message as a javax.xml.transform.Source read from the stream, instead of parsing it into a DOM. Only used when dataFormat is PAYLOAD. The component sets it to the value of its own allowStreaming option when it creates the endpoint, including a bean: endpoint, unless the endpoint URI sets it. If not set, the endpoint uses the JVM system property org.apache.camel.component.cxf.streaming, and allows streaming when that property is not set either. |  | Boolean |
-| **bus** (advanced) | To use a custom configured CXF Bus. |  | Bus |
-| **continuationTimeout** (advanced) | The timeout in milliseconds of the CXF continuation that the consumer uses to process the exchange asynchronously. If it expires before the route has completed, the consumer returns a fault to the client and sets an ExchangeTimedOutException on the exchange. Use 0 for no timeout. Not used when synchronous is true or when the consumer gets no continuation from the transport, for example with the JMS transport. | 30000 | long |
-| **cxfBinding** (advanced) | To use a custom CxfBinding to control the binding between Camel Message and CXF Message. |  | CxfBinding |
-| **cxfConfigurer** (advanced) | To use a custom org.apache.camel.component.cxf.jaxws.CxfConfigurer to configure CXF in Java code. Its configure method receives the CXF factory bean before the client or server is created, and configureClient and configureServer receive the created Client or Server. |  | CxfConfigurer |
-| **defaultBus** (advanced) | Whether to set the Bus of this endpoint as the CXF default bus by calling BusFactory.setDefaultBus. This applies to a Bus set with the bus option as well as to a Bus that the endpoint creates. | false | boolean |
-| **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
-| **mergeProtocolHeaders** (advanced) | Whether to copy a protocol header to the Camel message as one String instead of a List when it has more than one value. The values are joined by a comma and a space. This applies to the request that the consumer receives and to the response that the producer receives. Sets the exchange property CamelCxfProtocolHeadersMerged to true. | false | boolean |
-| **mtomEnabled** (advanced) | Whether to send SOAP messages with MTOM, so that CXF writes them as XOP packages. Sets the exchange property mtom-enabled to the value of this option. The producer copies the property to the CXF request message, and the consumer copies it to the CXF response message. When dataFormat is RAW, CXF does not write the Camel message body as an XOP package. | false | boolean |
-| **properties** (advanced) | To set additional CXF options using the key/value pairs from the Map. For example to turn on stacktraces in SOAP faults, properties.faultStackTraceEnabled=true. This is a multi-value option with prefix: properties. |  | Map |
-| **schemaValidationEnabled** (advanced) | Whether to validate the incoming and outgoing SOAP messages of the endpoint against the XML schema of the service. Sets the CXF property schema-validation-enabled to the value of this option. If not set, CXF validates only when another setting enables validation, for example the SchemaValidation annotation on serviceClass. When dataFormat is RAW, CXF does not validate the messages. | false | Boolean |
-| **skipPayloadMessagePartCheck** (advanced) | Whether to skip the check that each element in the SOAP body matches the message part that the operation declares. Sets the CXF property soap.no.validate.parts to true. This is not XML schema validation, which schemaValidationEnabled controls. If dataFormat is PAYLOAD and neither wsdlURL nor serviceClass is set, the producer sets this option to true. | false | boolean |
-| **synchronous** (advanced) | Whether to always process the exchange synchronously. If true, the producer invokes the CXF Client without a callback and waits until the invocation returns, and the consumer runs the route without a CXF continuation. The component sets it to the value of its own synchronous option when it creates the endpoint, including a bean: endpoint, unless the endpoint URI sets it. | false | boolean |
-| **loggingFeatureEnabled** (logging) | Whether to add a LoggingFeature, which writes the incoming and outgoing SOAP messages of the endpoint to the log. The LoggingFeature writes them with SLF4J at INFO level to loggers whose names start with org.apache.cxf.services. | false | boolean |
-| **loggingSizeLimit** (logging) | The size limit at which CXF truncates a SOAP message in the log. Sets the limit of the LoggingFeature that the endpoint adds when loggingFeatureEnabled is true. Use -1 for no limit. | 49152 | int |
-| **skipFaultLogging** (logging) | Whether to skip the log entry that the PhaseInterceptorChain writes when an interceptor throws an exception, for example the exception of a failed exchange of the consumer. Sets the CXF property org.apache.cxf.logging.FaultListener to a FaultListener that skips this log entry. | false | boolean |
-| **password** (security) | The password for HTTP Basic authentication. The producer puts it, together with the user name, in the protocol header Authorization of its HTTP requests. Only used when the username option is set. Not used for reading the WSDL that wsdlURL points to. The consumer does not use it. |  | String |
-| **username** (security) | The user name for HTTP Basic authentication. The producer puts it, together with the password, in the protocol header Authorization of its HTTP requests. Only used when the password option is set. Not used for reading the WSDL that wsdlURL points to. The consumer does not use it. |  | String |
-| **wsSecurityCallbackHandler** (security) | To use a custom javax.security.auth.callback.CallbackHandler for the WS-Security UsernameToken. CXF calls it with an org.apache.wss4j.common.ext.WSPasswordCallback that names the user, and the handler sets the password of that user. The producer uses it instead of wsSecurityPassword. The consumer uses it to look up the password of any user, for example from a vault, instead of wsSecurityUsername, wsSecurityPassword and wsSecurityCredentials. |  | CallbackHandler |
-| **wsSecurityCredentials** (security) | A map of user name to password with the users that the consumer accepts in a WS-Security UsernameToken, as a reference to a java.util.Map bean, for example #bean:users. Used instead of wsSecurityUsername and wsSecurityPassword to accept more than one user without Java code. Not used when wsSecurityCallbackHandler is set. The producer does not use it. |  | Map |
-| **wsSecurityPassword** (security) | The password of a WS-Security UsernameToken. The producer sends it in the UsernameToken, and the consumer requires it for the user of the wsSecurityUsername option. |  | String |
-| **wsSecurityPasswordType** (security) | 
-
-The type of the password in a WS-Security UsernameToken: Text for PasswordText, or Digest for PasswordDigest. The producer sends this type, and the consumer requires it. Not used when the WSDL of the service has a WS-SecurityPolicy, which then decides the type. Digest is no replacement for HTTPS: it uses SHA-1, and the consumer needs the plain password.
-
-Enum values:
-
--   Text
-    
--   Digest
-    
-
-
-
-
-
- | Text | String |
-| **wsSecurityUsername** (security) | The user name of a WS-Security UsernameToken. The producer sends a UsernameToken with this user name in the SOAP header of its requests. The consumer accepts only this user, with the password of the wsSecurityPassword option, unless wsSecurityCallbackHandler or wsSecurityCredentials is set. Needs the org.apache.cxf:cxf-rt-ws-security dependency. Send a UsernameToken with a plain text password over HTTPS only. |  | String |
-| **bindingId** (service) | The id of the CXF binding, which is a namespace URI, for example [http://cxf.apache.org/bindings/xformat](http://cxf.apache.org/bindings/xformat) for the XML binding without a SOAP envelope. If not set, CXF uses the binding of the wsdl:port. The id [http://schemas.xmlsoap.org/wsdl/soap12/](http://schemas.xmlsoap.org/wsdl/soap12/) selects SOAP 1.2 when there is no WSDL. |  | String |
-| **portName** (service) | The WSDL port, which is the name attribute of the wsdl:port element. Written as a QName in the form {namespaceURI}localPart, for example \\{http://example.org/orders}OrderPort. |  | String |
-| **publishedEndpointUrl** (service) | The address to publish in the WSDL that the consumer serves at the service address followed by ?wsdl. It replaces the location of the address element in the wsdl:port. Use it when clients reach the service through another address, for example when the service is behind a proxy. |  | String |
-| **serviceClass** (service) | The Java class of the service, for example a service endpoint interface or a class that implements one. Written as a fully qualified class name, for example org.example.orders.OrderService. Required when dataFormat is POJO, which is the default. Without a WSDL, CXF builds the service from this class. |  | Class |
-| **serviceName** (service) | The WSDL service, which is the name attribute of the wsdl:service element. Written as a QName in the form {namespaceURI}localPart, for example \\{http://example.org/orders}OrderService. If not set and wsdlURL points to a WSDL with one service, that service is used. |  | String |
-| **wsdlURL** (service) | The location of the WSDL. Can be on the classpath, file system, or be hosted remotely. |  | String |
-
-## Message Headers
-
-The CXF component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelCxfOperationName** (common) Constant: [`OPERATION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#OPERATION_NAME) | The name of the operation. |  | String |
-| **CamelCxfOperationNamespace** (common) Constant: [`OPERATION_NAMESPACE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#OPERATION_NAMESPACE) | The namespace of the operation named by the CamelCxfOperationName header or by defaultOperationName. The producer uses it in place of defaultOperationNamespace to find the operation to invoke. The consumer sets it to the namespace of the operation of the request. It is not set when dataFormat is RAW. |  | String |
-| **CamelDestinationOverrideUrl** (common) Constant: [`DESTINATION_OVERRIDE_URL`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#DESTINATION_OVERRIDE_URL) | The address that the producer sends the request to, in place of the service address. With the cxf component, the HTTP transport of CXF uses it, and the Camel transport does not. |  | String |
-| **ResponseContext** (common) Constant: [`RESPONSE_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#RESPONSE_CONTEXT) | The CXF response context, as a Map. The producer sets it on the Camel message of the response. It holds the CXF properties of the CXF response message, for example the response code. The consumer copies its entries to the CXF response message, but exchange properties and values from the Camel message headers replace entries with the same key. The entry org.apache.cxf.message.Message.PROTOCOL\_HEADERS is not used, because the consumer builds the protocol headers from the Camel message headers. |  | Map |
-| **CamelAuthentication** (common) Constant: [`AUTHENTICATION`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#AUTHENTICATION) | The authenticated user of the request, as a Subject. The consumer sets it from the SecurityContext of the CXF request message: the Subject of a LoginSecurityContext, or else a new Subject with the user Principal. |  | Subject |
-| **RequestContext** (common) Constant: [`REQUEST_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#REQUEST_CONTEXT) | The entries to add to the CXF request context, as a Map. The producer copies them to the CXF request context, but exchange properties and values from the Camel message headers replace entries with the same key. The entry org.apache.cxf.message.Message.PROTOCOL\_HEADERS is not used, because the producer builds the protocol headers from the Camel message headers. |  | Object |
-| **CamelHttpUri** (consumer) Constant: [`HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_URI) | The URI of the request, for example /services/customers: the path without the scheme, host and query. The consumer sets it when the CXF transport gives the request URI, as the HTTP transport does. |  | String |
-| **CamelHttpCharacterEncoding** (consumer) Constant: [`HTTP_CHARACTER_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_CHARACTER_ENCODING) | The character encoding of the request body, which CXF takes from the charset of the Content-Type. The consumer sets it when the CXF message has an encoding. |  | String |
-| **CamelCxfMessage** (common) Constant: [`SOAP_CXF_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_CXF_MESSAGE) | The CXF message, as an org.apache.cxf.message.Message: the request message on the consumer, and the response message on the producer. It gives access to the CXF properties of the message, for example the HTTP.REQUEST servlet request on the consumer. |  | Message |
-| **SOAPAction** (common) Constant: [`SOAP_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_ACTION) | The SOAPAction of the message, without the surrounding quotes. The consumer sets it from the SOAPAction of the request. The producer sends it, quoted, as the SOAPAction HTTP header of its request, and when neither the CamelCxfOperationName nor the CamelCxfOperationNamespace header is set, it also passes it to CXF in the request context. The name is not case-sensitive. |  | String |
-| **org.apache.cxf.headers.Header.list** (common) Constant: [`SOAP_HEADER_LIST`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_HEADER_LIST) | The SOAP headers of the message, as a List of org.apache.cxf.headers.Header (such as org.apache.cxf.binding.soap.SoapHeader). The consumer sets it to the SOAP headers of the request, and the producer to the SOAP headers of the response. The producer sends the SOAP headers of this List with its request, and the consumer with the reply. The header filter strategy (by default CxfHeaderFilterStrategy) selects which SOAP headers are kept. |  | List |
-| **org.apache.cxf.message.Message.PROTOCOL\_HEADERS** (common) Constant: [`SOAP_PROTOCOL_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_PROTOCOL_HEADERS) | The HTTP headers to send, as a Map from the header name to a List of values. The producer adds them to the HTTP headers of its request, and the consumer to the HTTP headers of the reply. The other message headers that the header filter strategy keeps are sent as HTTP headers as well, and replace an entry of this Map with the same name. |  | Map |
-| **CamelHttpMethod** (consumer) Constant: [`SOAP_HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_HTTP_METHOD) | The HTTP method of the request, for example POST. The consumer sets it when the CXF transport gives the method, as the HTTP transport does. |  | String |
-| **CamelHttpPath** (consumer) Constant: [`SOAP_HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_HTTP_PATH) | The path of the request below the service address. The consumer sets it when the CXF transport gives the path, as the HTTP transport does. |  | String |
-| **CamelHttpQuery** (consumer) Constant: [`SOAP_HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_HTTP_QUERY) | The query string of the request, without the question mark, for example wsdl. The consumer sets it when the request has a query string. |  | String |
-| **Content-Type** (common) Constant: [`SOAP_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_CONTENT_TYPE) | The Content-Type of the message, with its charset. The consumer sets it to the Content-Type of the request, and the producer to the Content-Type of the response. With dataFormat RAW, the producer sends it as the Content-Type of its request, and the consumer as the Content-Type of the reply. |  | String |
-| **CamelHttpResponseCode** (common) Constant: [`SOAP_HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_HTTP_RESPONSE_CODE) | The HTTP status code of the response. The producer sets it to the status code of the response. On the consumer, the route sets it to choose the status code of the reply. |  | Integer |
-
-## Message Body
-
-The message body at each side of the CXF component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `list` or `null` | 
-POJO: a MessageContentsList of the parameters of the operation, typed as the service class declares them, with its name in the CamelCxfOperationName header; null for an operation without parameters. PAYLOAD: a CxfPayload of the elements of the soap:Body and the SOAP headers. RAW: the stream of the whole SOAP envelope, without the operation name. CXF\_MESSAGE: the SAAJ SOAPMessage.
-
--   With `dataFormat=PAYLOAD`: `pojo` (`org.apache.camel.component.cxf.common.CxfPayload`)
-    
--   With `dataFormat=RAW`: `stream`
-    
--   With `dataFormat=MESSAGE`: `stream`
-    
--   With `dataFormat=CXF_MESSAGE`: `pojo` (`jakarta.xml.soap.SOAPMessage`)
-    
-
-
-
-
-
- |
-| **Consumer reply** | `text`, `value`, `pojo`, `list` or `null` | 
-
-POJO: the return value of the operation, of the type the service class declares (a byte array is one value), or a List or an Object array of it and the out and holder parameters; another type is a SOAP fault, so the request MessageContentsList only fits an echo. PAYLOAD: a CxfPayload, or the XML of the soap:Body contents as text, bytes, a stream or a DOM. RAW: the whole SOAP envelope as text, bytes, a stream or a file. CXF\_MESSAGE: a SOAPMessage, a javax.xml.transform Source, or the whole SOAP envelope as text, bytes, a stream or a DOM. A body that does not convert is a SOAP fault.
-
--   With `dataFormat=PAYLOAD`: `pojo`, `text`, `bytes`, `stream` or `null`
-    
--   With `dataFormat=RAW`: `text`, `bytes`, `stream`, `file` or `null`
-    
--   With `dataFormat=MESSAGE`: `text`, `bytes`, `stream`, `file` or `null`
-    
--   With `dataFormat=CXF_MESSAGE`: `pojo`, `text`, `bytes` or `stream`
-    
-
-
-
-
-
- |
-| **Producer input** | `list`, `text`, `value`, `pojo` or `null` | 
-
-POJO: the parameters of the operation (the CamelCxfOperationName header or defaultOperationName) as a List (or another Collection) or an Object array, or the one parameter as the body; each of the type the service class declares. Any other body, such as text or a byte array, is the one parameter. PAYLOAD: a CxfPayload, or the XML of the soap:Body contents as text, bytes, a stream, a file or a DOM. RAW: the whole SOAP envelope. CXF\_MESSAGE: a SOAPMessage, a javax.xml.transform Source, or the whole SOAP envelope as text, bytes, a stream or a DOM; another body fails.
-
--   With `dataFormat=PAYLOAD`: `pojo`, `text`, `bytes`, `stream` or `file`
-    
--   With `dataFormat=RAW`: `text`, `bytes`, `stream` or `file`
-    
--   With `dataFormat=MESSAGE`: `text`, `bytes`, `stream` or `file`
-    
--   With `dataFormat=CXF_MESSAGE`: `pojo`, `text`, `bytes` or `stream`
-    
-
-
-
-
-
- |
-| **Producer output** | `list`, `null` or `unchanged` | 
-
-POJO: a MessageContentsList with the return value of the operation first, then the out and holder parameters; null for a void operation, and the body unchanged for a one-way one. PAYLOAD: a CxfPayload of the soap:Body contents. RAW: the stream of the SOAP envelope of the response, read once. CXF\_MESSAGE: the SAAJ SOAPMessage.
-
--   With `dataFormat=PAYLOAD`: `pojo` (`org.apache.camel.component.cxf.common.CxfPayload`)
-    
--   With `dataFormat=RAW`: `stream`
-    
--   With `dataFormat=MESSAGE`: `stream`
-    
--   With `dataFormat=CXF_MESSAGE`: `pojo` (`jakarta.xml.soap.SOAPMessage`)
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 The `serviceName` and `portName` are [QNames](http://en.wikipedia.org/wiki/QName), so if you provide them be sure to prefix them with their _{namespace}_ as shown in the examples above.
 
 ### Descriptions of the data formats
@@ -858,3 +578,246 @@ org.apache.cxf.message.Message cxfMessage = exchange.getIn().getHeader(
 ServletRequest request = (ServletRequest) cxfMessage.get("HTTP.REQUEST");
 String remoteAddress = request.getRemoteAddr();
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The CXF endpoint is configured using URI syntax:
+
+cxf:beanId:address
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **beanId** (common) | The id of a CxfEndpoint bean in the registry to use as this endpoint. Written in the path of the endpoint URI in place of the service address, with the prefix bean:, for example bean:orderEndpoint. The component sets the options of the endpoint URI on that bean, so endpoint URIs with different options must not share one bean instance. |  | String |
+| **address** (service) | The service address, for example [http://localhost:9000/orders](http://localhost:9000/orders). The consumer receives requests at this address, and the producer sends requests to it. A producer with no address sends requests to the address that the WSDL (see wsdlURL) gives for the port. The CamelDestinationOverrideUrl header replaces this address for a request that the producer sends over HTTP. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **dataFormat** (common) | 
+How the SOAP message is represented in the Camel message body. POJO: the parameters of the operation as Java objects (requires serviceClass). PAYLOAD: the contents of the soap:Body as a CxfPayload. RAW: the raw message stream from the transport layer, with most CXF interceptors removed, so SOAP headers are not available. CXF\_MESSAGE: a SAAJ SOAPMessage, processed by the full set of CXF interceptors. MESSAGE is deprecated and is the same as RAW.
+
+Enum values:
+
+-   PAYLOAD
+    
+-   RAW
+    
+-   MESSAGE
+    
+-   CXF\_MESSAGE
+    
+-   POJO
+    
+
+
+
+
+
+ | POJO | DataFormat |
+| **wrappedStyle** (common) | Whether to use the document-literal wrapped style instead of the document-literal bare style for the operations of serviceClass. Not used for RPC-style operations or when serviceClass is a Provider. Otherwise, if not set, CXF uses the parameterStyle of the SOAPBinding annotation, and the wrapped style when there is none. The consumer does not use it when dataFormat is CXF\_MESSAGE. |  | Boolean |
+| **muteException** (consumer) | Whether to hide the exception of a failed exchange from the client. If true, the fault that the consumer returns does not contain the class or the message of the exception. This does not apply to a CXF Fault or an exception with the WebFault annotation, nor to a Camel message body that is a Throwable or a CxfPayload with a soap:Fault. | true | boolean |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **cookieHandler** (producer) | To use a custom org.apache.camel.http.base.cookie.CookieHandler to keep the cookies of an HTTP session between the requests that the producer sends. An InstanceCookieHandler keeps the cookies in the handler itself, and an ExchangeCookieHandler keeps them in an exchange property. The consumer does not use it. |  | CookieHandler |
+| **defaultOperationName** (producer) | The name of the operation that the producer invokes. Used when the Camel message has no CamelCxfOperationName header. If neither the CamelCxfOperationName header nor this option is set, the producer invokes the first operation that CXF returns for the service, in an order that is not defined. If neither wsdlURL nor serviceClass is set, the producer sets this option to Invoke. |  | String |
+| **defaultOperationNamespace** (producer) | The namespace of the operation named by the CamelCxfOperationName header or by defaultOperationName. Used when the Camel message has no CamelCxfOperationNamespace header. If neither the CamelCxfOperationNamespace header nor this option is set, the producer uses the namespace of the service, which is the namespace of serviceName when serviceName is set. If neither wsdlURL nor serviceClass is set, the producer sets this option to [http://camel.apache.org/cxf/jaxws/dispatch](http://camel.apache.org/cxf/jaxws/dispatch). |  | String |
+| **hostnameVerifier** (producer) | To use a custom javax.net.ssl.HostnameVerifier for the HTTPS requests that the producer sends. Not used for reading the WSDL that wsdlURL points to. The consumer does not use it. |  | HostnameVerifier |
+| **sslContextParameters** (producer) | To use a custom org.apache.camel.support.jsse.SSLContextParameters for the HTTPS requests that the producer sends. If not set, the component sets it to the global SSL context parameters when it creates the endpoint and its own useGlobalSslContextParameters option is true. Not used for reading the WSDL that wsdlURL points to. The consumer does not use it. |  | SSLContextParameters |
+| **wrapped** (producer) | Whether to invoke a document-literal wrapped operation in its wrapped form instead of its unwrapped form. If true and dataFormat is POJO, the Camel message body of the request must hold the wrapper object in place of the parameters of the operation. Only the request is in wrapped form: the reply body is a MessageContentsList with the return value of the operation, as when this option is false, not the response wrapper object. The consumer does not use it. | false | boolean |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **allowStreaming** (advanced) | Whether to allow CXF to keep the last message part of an incoming SOAP message as a javax.xml.transform.Source read from the stream, instead of parsing it into a DOM. Only used when dataFormat is PAYLOAD. The component sets it to the value of its own allowStreaming option when it creates the endpoint, including a bean: endpoint, unless the endpoint URI sets it. If not set, the endpoint uses the JVM system property org.apache.camel.component.cxf.streaming, and allows streaming when that property is not set either. |  | Boolean |
+| **bus** (advanced) | To use a custom configured CXF Bus. |  | Bus |
+| **continuationTimeout** (advanced) | The timeout in milliseconds of the CXF continuation that the consumer uses to process the exchange asynchronously. If it expires before the route has completed, the consumer returns a fault to the client and sets an ExchangeTimedOutException on the exchange. Use 0 for no timeout. Not used when synchronous is true or when the consumer gets no continuation from the transport, for example with the JMS transport. | 30000 | long |
+| **cxfBinding** (advanced) | To use a custom CxfBinding to control the binding between Camel Message and CXF Message. |  | CxfBinding |
+| **cxfConfigurer** (advanced) | To use a custom org.apache.camel.component.cxf.jaxws.CxfConfigurer to configure CXF in Java code. Its configure method receives the CXF factory bean before the client or server is created, and configureClient and configureServer receive the created Client or Server. |  | CxfConfigurer |
+| **defaultBus** (advanced) | Whether to set the Bus of this endpoint as the CXF default bus by calling BusFactory.setDefaultBus. This applies to a Bus set with the bus option as well as to a Bus that the endpoint creates. | false | boolean |
+| **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
+| **mergeProtocolHeaders** (advanced) | Whether to copy a protocol header to the Camel message as one String instead of a List when it has more than one value. The values are joined by a comma and a space. This applies to the request that the consumer receives and to the response that the producer receives. Sets the exchange property CamelCxfProtocolHeadersMerged to true. | false | boolean |
+| **mtomEnabled** (advanced) | Whether to send SOAP messages with MTOM, so that CXF writes them as XOP packages. Sets the exchange property mtom-enabled to the value of this option. The producer copies the property to the CXF request message, and the consumer copies it to the CXF response message. When dataFormat is RAW, CXF does not write the Camel message body as an XOP package. | false | boolean |
+| **properties** (advanced) | To set additional CXF options using the key/value pairs from the Map. For example to turn on stacktraces in SOAP faults, properties.faultStackTraceEnabled=true. This is a multi-value option with prefix: properties. |  | Map |
+| **schemaValidationEnabled** (advanced) | Whether to validate the incoming and outgoing SOAP messages of the endpoint against the XML schema of the service. Sets the CXF property schema-validation-enabled to the value of this option. If not set, CXF validates only when another setting enables validation, for example the SchemaValidation annotation on serviceClass. When dataFormat is RAW, CXF does not validate the messages. | false | Boolean |
+| **skipPayloadMessagePartCheck** (advanced) | Whether to skip the check that each element in the SOAP body matches the message part that the operation declares. Sets the CXF property soap.no.validate.parts to true. This is not XML schema validation, which schemaValidationEnabled controls. If dataFormat is PAYLOAD and neither wsdlURL nor serviceClass is set, the producer sets this option to true. | false | boolean |
+| **synchronous** (advanced) | Whether to always process the exchange synchronously. If true, the producer invokes the CXF Client without a callback and waits until the invocation returns, and the consumer runs the route without a CXF continuation. The component sets it to the value of its own synchronous option when it creates the endpoint, including a bean: endpoint, unless the endpoint URI sets it. | false | boolean |
+| **loggingFeatureEnabled** (logging) | Whether to add a LoggingFeature, which writes the incoming and outgoing SOAP messages of the endpoint to the log. The LoggingFeature writes them with SLF4J at INFO level to loggers whose names start with org.apache.cxf.services. | false | boolean |
+| **loggingSizeLimit** (logging) | The size limit at which CXF truncates a SOAP message in the log. Sets the limit of the LoggingFeature that the endpoint adds when loggingFeatureEnabled is true. Use -1 for no limit. | 49152 | int |
+| **skipFaultLogging** (logging) | Whether to skip the log entry that the PhaseInterceptorChain writes when an interceptor throws an exception, for example the exception of a failed exchange of the consumer. Sets the CXF property org.apache.cxf.logging.FaultListener to a FaultListener that skips this log entry. | false | boolean |
+| **password** (security) | The password for HTTP Basic authentication. The producer puts it, together with the user name, in the protocol header Authorization of its HTTP requests. Only used when the username option is set. Not used for reading the WSDL that wsdlURL points to. The consumer does not use it. |  | String |
+| **username** (security) | The user name for HTTP Basic authentication. The producer puts it, together with the password, in the protocol header Authorization of its HTTP requests. Only used when the password option is set. Not used for reading the WSDL that wsdlURL points to. The consumer does not use it. |  | String |
+| **wsSecurityCallbackHandler** (security) | To use a custom javax.security.auth.callback.CallbackHandler for the WS-Security UsernameToken. CXF calls it with an org.apache.wss4j.common.ext.WSPasswordCallback that names the user, and the handler sets the password of that user. The producer uses it instead of wsSecurityPassword. The consumer uses it to look up the password of any user, for example from a vault, instead of wsSecurityUsername, wsSecurityPassword and wsSecurityCredentials. |  | CallbackHandler |
+| **wsSecurityCredentials** (security) | A map of user name to password with the users that the consumer accepts in a WS-Security UsernameToken, as a reference to a java.util.Map bean, for example #bean:users. Used instead of wsSecurityUsername and wsSecurityPassword to accept more than one user without Java code. Not used when wsSecurityCallbackHandler is set. The producer does not use it. |  | Map |
+| **wsSecurityPassword** (security) | The password of a WS-Security UsernameToken. The producer sends it in the UsernameToken, and the consumer requires it for the user of the wsSecurityUsername option. |  | String |
+| **wsSecurityPasswordType** (security) | 
+
+The type of the password in a WS-Security UsernameToken: Text for PasswordText, or Digest for PasswordDigest. The producer sends this type, and the consumer requires it. Not used when the WSDL of the service has a WS-SecurityPolicy, which then decides the type. Digest is no replacement for HTTPS: it uses SHA-1, and the consumer needs the plain password.
+
+Enum values:
+
+-   Text
+    
+-   Digest
+    
+
+
+
+
+
+ | Text | String |
+| **wsSecurityUsername** (security) | The user name of a WS-Security UsernameToken. The producer sends a UsernameToken with this user name in the SOAP header of its requests. The consumer accepts only this user, with the password of the wsSecurityPassword option, unless wsSecurityCallbackHandler or wsSecurityCredentials is set. Needs the org.apache.cxf:cxf-rt-ws-security dependency. Send a UsernameToken with a plain text password over HTTPS only. |  | String |
+| **bindingId** (service) | The id of the CXF binding, which is a namespace URI, for example [http://cxf.apache.org/bindings/xformat](http://cxf.apache.org/bindings/xformat) for the XML binding without a SOAP envelope. If not set, CXF uses the binding of the wsdl:port. The id [http://schemas.xmlsoap.org/wsdl/soap12/](http://schemas.xmlsoap.org/wsdl/soap12/) selects SOAP 1.2 when there is no WSDL. |  | String |
+| **portName** (service) | The WSDL port, which is the name attribute of the wsdl:port element. Written as a QName in the form {namespaceURI}localPart, for example \\{http://example.org/orders}OrderPort. |  | String |
+| **publishedEndpointUrl** (service) | The address to publish in the WSDL that the consumer serves at the service address followed by ?wsdl. It replaces the location of the address element in the wsdl:port. Use it when clients reach the service through another address, for example when the service is behind a proxy. |  | String |
+| **serviceClass** (service) | The Java class of the service, for example a service endpoint interface or a class that implements one. Written as a fully qualified class name, for example org.example.orders.OrderService. Required when dataFormat is POJO, which is the default. Without a WSDL, CXF builds the service from this class. |  | Class |
+| **serviceName** (service) | The WSDL service, which is the name attribute of the wsdl:service element. Written as a QName in the form {namespaceURI}localPart, for example \\{http://example.org/orders}OrderService. If not set and wsdlURL points to a WSDL with one service, that service is used. |  | String |
+| **wsdlURL** (service) | The location of the WSDL. Can be on the classpath, file system, or be hosted remotely. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.cxf.`
+
+All 7 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **allowStreaming** (advanced) | Whether to allow CXF to keep the last message part of an incoming SOAP message as a javax.xml.transform.Source read from the stream, instead of parsing it into a DOM. Only used when dataFormat is PAYLOAD. The component sets the value on each endpoint that it creates, including a bean: endpoint, unless the endpoint URI sets allowStreaming. If not set, an endpoint that has no allowStreaming value uses the JVM system property org.apache.camel.component.cxf.streaming, and allows streaming when that property is not set either. |  | Boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **synchronous** (advanced) | Whether to always process the exchange synchronously. If true, the producer invokes the CXF Client without a callback and waits until the invocation returns, and the consumer runs the route without a CXF continuation. The component sets the value on each endpoint that it creates, including a bean: endpoint, unless the endpoint URI sets synchronous. | false | boolean |
+| **headerFilterStrategy** (filter) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext for each endpoint that the component creates and that has no sslContextParameters. The producer uses them for the HTTPS requests that it sends. The consumer does not use them. | false | boolean |
+
+## Message Headers
+
+The CXF component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelCxfOperationName** (common) Constant: [`OPERATION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#OPERATION_NAME) | The name of the operation. |  | String |
+| **CamelCxfOperationNamespace** (common) Constant: [`OPERATION_NAMESPACE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#OPERATION_NAMESPACE) | The namespace of the operation named by the CamelCxfOperationName header or by defaultOperationName. The producer uses it in place of defaultOperationNamespace to find the operation to invoke. The consumer sets it to the namespace of the operation of the request. It is not set when dataFormat is RAW. |  | String |
+| **CamelDestinationOverrideUrl** (common) Constant: [`DESTINATION_OVERRIDE_URL`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#DESTINATION_OVERRIDE_URL) | The address that the producer sends the request to, in place of the service address. With the cxf component, the HTTP transport of CXF uses it, and the Camel transport does not. |  | String |
+| **ResponseContext** (common) Constant: [`RESPONSE_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#RESPONSE_CONTEXT) | The CXF response context, as a Map. The producer sets it on the Camel message of the response. It holds the CXF properties of the CXF response message, for example the response code. The consumer copies its entries to the CXF response message, but exchange properties and values from the Camel message headers replace entries with the same key. The entry org.apache.cxf.message.Message.PROTOCOL\_HEADERS is not used, because the consumer builds the protocol headers from the Camel message headers. |  | Map |
+| **CamelAuthentication** (common) Constant: [`AUTHENTICATION`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#AUTHENTICATION) | The authenticated user of the request, as a Subject. The consumer sets it from the SecurityContext of the CXF request message: the Subject of a LoginSecurityContext, or else a new Subject with the user Principal. |  | Subject |
+| **RequestContext** (common) Constant: [`REQUEST_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#REQUEST_CONTEXT) | The entries to add to the CXF request context, as a Map. The producer copies them to the CXF request context, but exchange properties and values from the Camel message headers replace entries with the same key. The entry org.apache.cxf.message.Message.PROTOCOL\_HEADERS is not used, because the producer builds the protocol headers from the Camel message headers. |  | Object |
+| **CamelHttpUri** (consumer) Constant: [`HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_URI) | The URI of the request, for example /services/customers: the path without the scheme, host and query. The consumer sets it when the CXF transport gives the request URI, as the HTTP transport does. |  | String |
+| **CamelHttpCharacterEncoding** (consumer) Constant: [`HTTP_CHARACTER_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_CHARACTER_ENCODING) | The character encoding of the request body, which CXF takes from the charset of the Content-Type. The consumer sets it when the CXF message has an encoding. |  | String |
+| **CamelCxfMessage** (common) Constant: [`SOAP_CXF_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_CXF_MESSAGE) | The CXF message, as an org.apache.cxf.message.Message: the request message on the consumer, and the response message on the producer. It gives access to the CXF properties of the message, for example the HTTP.REQUEST servlet request on the consumer. |  | Message |
+| **SOAPAction** (common) Constant: [`SOAP_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_ACTION) | The SOAPAction of the message, without the surrounding quotes. The consumer sets it from the SOAPAction of the request. The producer sends it, quoted, as the SOAPAction HTTP header of its request, and when neither the CamelCxfOperationName nor the CamelCxfOperationNamespace header is set, it also passes it to CXF in the request context. The name is not case-sensitive. |  | String |
+| **org.apache.cxf.headers.Header.list** (common) Constant: [`SOAP_HEADER_LIST`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_HEADER_LIST) | The SOAP headers of the message, as a List of org.apache.cxf.headers.Header (such as org.apache.cxf.binding.soap.SoapHeader). The consumer sets it to the SOAP headers of the request, and the producer to the SOAP headers of the response. The producer sends the SOAP headers of this List with its request, and the consumer with the reply. The header filter strategy (by default CxfHeaderFilterStrategy) selects which SOAP headers are kept. |  | List |
+| **org.apache.cxf.message.Message.PROTOCOL\_HEADERS** (common) Constant: [`SOAP_PROTOCOL_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_PROTOCOL_HEADERS) | The HTTP headers to send, as a Map from the header name to a List of values. The producer adds them to the HTTP headers of its request, and the consumer to the HTTP headers of the reply. The other message headers that the header filter strategy keeps are sent as HTTP headers as well, and replace an entry of this Map with the same name. |  | Map |
+| **CamelHttpMethod** (consumer) Constant: [`SOAP_HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_HTTP_METHOD) | The HTTP method of the request, for example POST. The consumer sets it when the CXF transport gives the method, as the HTTP transport does. |  | String |
+| **CamelHttpPath** (consumer) Constant: [`SOAP_HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_HTTP_PATH) | The path of the request below the service address. The consumer sets it when the CXF transport gives the path, as the HTTP transport does. |  | String |
+| **CamelHttpQuery** (consumer) Constant: [`SOAP_HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_HTTP_QUERY) | The query string of the request, without the question mark, for example wsdl. The consumer sets it when the request has a query string. |  | String |
+| **Content-Type** (common) Constant: [`SOAP_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_CONTENT_TYPE) | The Content-Type of the message, with its charset. The consumer sets it to the Content-Type of the request, and the producer to the Content-Type of the response. With dataFormat RAW, the producer sends it as the Content-Type of its request, and the consumer as the Content-Type of the reply. |  | String |
+| **CamelHttpResponseCode** (common) Constant: [`SOAP_HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-soap/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#SOAP_HTTP_RESPONSE_CODE) | The HTTP status code of the response. The producer sets it to the status code of the response. On the consumer, the route sets it to choose the status code of the reply. |  | Integer |
+
+## Message Body
+
+The message body at each side of the CXF component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `list` or `null` | 
+POJO: a MessageContentsList of the parameters of the operation, typed as the service class declares them, with its name in the CamelCxfOperationName header; null for an operation without parameters. PAYLOAD: a CxfPayload of the elements of the soap:Body and the SOAP headers. RAW: the stream of the whole SOAP envelope, without the operation name. CXF\_MESSAGE: the SAAJ SOAPMessage.
+
+-   With `dataFormat=PAYLOAD`: `pojo` (`org.apache.camel.component.cxf.common.CxfPayload`)
+    
+-   With `dataFormat=RAW`: `stream`
+    
+-   With `dataFormat=MESSAGE`: `stream`
+    
+-   With `dataFormat=CXF_MESSAGE`: `pojo` (`jakarta.xml.soap.SOAPMessage`)
+    
+
+
+
+
+
+ |
+| **Consumer reply** | `text`, `value`, `pojo`, `list` or `null` | 
+
+POJO: the return value of the operation, of the type the service class declares (a byte array is one value), or a List or an Object array of it and the out and holder parameters; another type is a SOAP fault, so the request MessageContentsList only fits an echo. PAYLOAD: a CxfPayload, or the XML of the soap:Body contents as text, bytes, a stream or a DOM. RAW: the whole SOAP envelope as text, bytes, a stream or a file. CXF\_MESSAGE: a SOAPMessage, a javax.xml.transform Source, or the whole SOAP envelope as text, bytes, a stream or a DOM. A body that does not convert is a SOAP fault.
+
+-   With `dataFormat=PAYLOAD`: `pojo`, `text`, `bytes`, `stream` or `null`
+    
+-   With `dataFormat=RAW`: `text`, `bytes`, `stream`, `file` or `null`
+    
+-   With `dataFormat=MESSAGE`: `text`, `bytes`, `stream`, `file` or `null`
+    
+-   With `dataFormat=CXF_MESSAGE`: `pojo`, `text`, `bytes` or `stream`
+    
+
+
+
+
+
+ |
+| **Producer input** | `list`, `text`, `value`, `pojo` or `null` | 
+
+POJO: the parameters of the operation (the CamelCxfOperationName header or defaultOperationName) as a List (or another Collection) or an Object array, or the one parameter as the body; each of the type the service class declares. Any other body, such as text or a byte array, is the one parameter. PAYLOAD: a CxfPayload, or the XML of the soap:Body contents as text, bytes, a stream, a file or a DOM. RAW: the whole SOAP envelope. CXF\_MESSAGE: a SOAPMessage, a javax.xml.transform Source, or the whole SOAP envelope as text, bytes, a stream or a DOM; another body fails.
+
+-   With `dataFormat=PAYLOAD`: `pojo`, `text`, `bytes`, `stream` or `file`
+    
+-   With `dataFormat=RAW`: `text`, `bytes`, `stream` or `file`
+    
+-   With `dataFormat=MESSAGE`: `text`, `bytes`, `stream` or `file`
+    
+-   With `dataFormat=CXF_MESSAGE`: `pojo`, `text`, `bytes` or `stream`
+    
+
+
+
+
+
+ |
+| **Producer output** | `list`, `null` or `unchanged` | 
+
+POJO: a MessageContentsList with the return value of the operation first, then the out and holder parameters; null for a void operation, and the body unchanged for a one-way one. PAYLOAD: a CxfPayload of the soap:Body contents. RAW: the stream of the SOAP envelope of the response, read once. CXF\_MESSAGE: the SAAJ SOAPMessage.
+
+-   With `dataFormat=PAYLOAD`: `pojo` (`org.apache.camel.component.cxf.common.CxfPayload`)
+    
+-   With `dataFormat=RAW`: `stream`
+    
+-   With `dataFormat=MESSAGE`: `stream`
+    
+-   With `dataFormat=CXF_MESSAGE`: `pojo` (`jakarta.xml.soap.SOAPMessage`)
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

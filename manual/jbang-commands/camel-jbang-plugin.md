@@ -2,10 +2,12 @@
 
 Manage plugins that add sub-commands to this CLI
 
+Guide: [Camel CLI - Export to Maven](../camel-jbang-projects.md)
+
 ## Usage
 
 ```bash
-camel plugin [options]
+camel plugin <subcommand>
 ```
 
 ## Subcommands
@@ -25,3 +27,9 @@ camel plugin [options]
 | Option | Description | Default | Type |
 | --- | --- | --- | --- |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

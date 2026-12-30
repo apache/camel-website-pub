@@ -29,13 +29,13 @@ Notice that the code only tells Camel what you **want** as the result type (`Doc
 There are two ways to get the body as a type in Java, and they differ when the conversion is not possible:
 
 ```java
-Order order = message.getBody(Order.class);          // null when it cannot convert
+Order order = message.getBody(Order.class);          // null when there is no converter
 Order other = message.getMandatoryBody(Order.class); // throws, and says why
 ```
 
--   `getBody(Class)` returns `null` when the body is `null` or when no type converter can convert the body to the type.
+-   `getBody(Class)` returns `null` when the body is `null`, or when there is no type converter from the type of the body to the type you ask for. When there is a converter and it fails, `getBody(Class)` throws a `TypeConversionException`: for example, the text `abc` as an `Integer`.
     
--   `getMandatoryBody(Class)` throws an `InvalidPayloadException` instead. Its cause says which conversion is missing, such as `No type converter available to convert from type: java.lang.String to the required type: com.acme.Order`.
+-   `getMandatoryBody(Class)` never returns `null`: it throws an `InvalidPayloadException` instead. Its cause says which conversion is missing, such as `No type converter available to convert from type: java.lang.String to the required type: com.acme.Order`.
     
 -   The [Convert Body To](../components/4.22.x/eips/convertBodyTo-eip.md) EIP is mandatory by default, so it fails in the same way.
     

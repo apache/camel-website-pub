@@ -18,61 +18,52 @@ Maven users will need to add the following dependency to their pom.xml for this 
 </dependency>
 ```
 
+> **Note**
+> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
+
+## Braintree gateways
+
+Each endpoint calls Braintree through a gateway of the Braintree Java SDK, created from the endpoint options: `accessToken`, or `environment`, `merchantId`, `publicKey` and `privateKey`, together with the proxy, read timeout and logging options. Endpoints share a gateway only when all these options are the same. The gateways are created again when the component is restarted.
+
+## Examples
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct://GENERATE")
+    .to("braintree://clientToken/generate");
+```
+
+```xml
+<route>
+  <from uri="direct://GENERATE"/>
+  <to uri="braintree://clientToken/generate"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:GENERATE
+      steps:
+        - to:
+            uri: braintree:clientToken/generate
+```
+
+## More Information
+
+For more information on the endpoints and options see Braintree references at [https://developers.braintreepayments.com/reference/overview](https://developers.braintreepayments.com/reference/overview)
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Braintree component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **configuration** (advanced) | Component configuration. |  | BraintreeConfiguration |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -275,6 +266,19 @@ Enum values:
 | **accessToken** (security) | The OAuth access token that a merchant granted to process transactions on its behalf. When set, it is used instead of merchantId, publicKey and privateKey, and the environment and merchant ID are taken from the token. |  | String |
 | **privateKey** (security) | The private key of the Braintree API key, used together with merchantId and publicKey. Required unless accessToken is set. |  | String |
 | **publicKey** (security) | The public key of the Braintree API key, used together with merchantId and privateKey. Required unless accessToken is set. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.braintree.`
+
+All 3 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **configuration** (advanced) | Component configuration. |  | BraintreeConfiguration |
 
 ## API Parameters (19 APIs)
 
@@ -1893,44 +1897,3 @@ Not known when `inBody` is set.
 | **Producer output** | `pojo`, `iterator`, `list` or `text` | The return value of the method: a Result for the methods that change data, such as transaction/sale, which does not fail the exchange when Braintree rejects the request: isSuccess() is then false and the errors are in the Result; the model object of a find, such as a Customer; a ResourceCollection for search and customer/all, which fetches the records while it is iterated; a List for plan/all; text for clientToken/generate, oauth/connectUrl and webhookNotification/verify. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-> **Note**
-> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
-
-## Braintree gateways
-
-Each endpoint calls Braintree through a gateway of the Braintree Java SDK, created from the endpoint options: `accessToken`, or `environment`, `merchantId`, `publicKey` and `privateKey`, together with the proxy, read timeout and logging options. Endpoints share a gateway only when all these options are the same. The gateways are created again when the component is restarted.
-
-## Examples
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct://GENERATE")
-    .to("braintree://clientToken/generate");
-```
-
-```xml
-<route>
-  <from uri="direct://GENERATE"/>
-  <to uri="braintree://clientToken/generate"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:GENERATE
-      steps:
-        - to:
-            uri: braintree:clientToken/generate
-```
-
-## More Information
-
-For more information on the endpoints and options see Braintree references at [https://developers.braintreepayments.com/reference/overview](https://developers.braintreepayments.com/reference/overview)

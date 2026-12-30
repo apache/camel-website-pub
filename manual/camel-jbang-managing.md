@@ -933,7 +933,7 @@ camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/creat
 2 of 3 the same
 ```
 
-The command exits with `1` when a message is different, and with `2` when it refuses to replay, so a build can use it. The [Replay tab](camel-jbang-tui-observe.md#_replay) of the Camel TUI does the same with the report on the screen. `--json` prints the outcome as JSON.
+The command exits with `1` when a message is different, and with `2` when it refuses to replay, so a build can use it. The [Replay tab](camel-jbang-tui-observe.md#_replay) of the Camel TUI does the same with the report on the screen, and its [Inspect tab](camel-jbang-tui-observe.md#_recording_messages) records the messages. `--json` prints the outcome as JSON.
 
 -   JSON is compared by its structure, so the order of the keys and the whitespace do not matter. Any other body is compared as text.
     

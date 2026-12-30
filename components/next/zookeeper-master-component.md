@@ -48,66 +48,100 @@ zookeeper-master:name:endpoint\[?options\]
 
 Where endpoint is any Camel endpoint, you want to run in master/slave mode.
 
+## Examples
+
+You can protect a clustered Camel application to only consume files from one active node.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("zookeeper-master:myGroup:file:target/inbox?delete=true")
+    .log(name + " - Received file: ${file:name}")
+    .delay(delay)
+    .log(name + " - Done file:     ${file:name}")
+    .to("file:target/outbox");
+```
+
+```xml
+<route>
+  <from uri="zookeeper-master:myGroup:file:target/inbox?delete=true"/>
+  <log message="${file:name}"/>
+  <to uri="file:target/outbox"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: zookeeper-master:myGroup:file:target/inbox?delete=true
+      steps:
+        - log:
+            message: "${file:name}"
+        - to:
+            uri: file:target/outbox
+```
+
+ZooKeeper will by default connect to `localhost:2181`, but you can configure this on the component level.
+
+_Java-only: programmatic component configuration_
+
+```java
+MasterComponent master = new MasterComponent();
+master.setZooKeeperUrl("myzookeeper:2181");
+```
+
+However, you can also configure the url of the ZooKeeper ensemble using environment variables.
+
+```bash
+export ZOOKEEPER_URL="myzookeeper:2181"
+```
+
+When no `zooKeeperPassword` is configured, the password can also be set with the `zookeeper.password` system property.
+
+### Master RoutePolicy
+
+You can also use a `RoutePolicy` to control routes in master/slave mode.
+
+When doing so, you must configure the route policy with
+
+-   url to zookeeper ensemble
+    
+-   name of the cluster group
+    
+-   **important** and set the route to not auto startup
+    
+
+A little example
+
+_Java-only: programmatic RoutePolicy configuration_
+
+```java
+MasterRoutePolicy master = new MasterRoutePolicy();
+master.setZooKeeperUrl("localhost:2181");
+master.setGroupName("myGroup");
+
+// its import to set the route to not auto startup
+// as we let the route policy start/stop the routes when it becomes a master/slave, etc.
+from("file:target/inbox?delete=true").noAutoStartup()
+    // use the zookeeper master route policy in the clustered group
+    // to run this route in master/slave mode
+    .routePolicy(master)
+    .log(name + " - Received file: ${file:name}")
+    .delay(delay)
+    .log(name + " - Done file:     ${file:name}")
+    .to("file:target/outbox");
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The ZooKeeper Master component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **maximumConnectionTimeout** (consumer) | The connection timeout, in milliseconds, of the CuratorFramework client that the component creates: how long a ZooKeeper operation waits for the connection to the ensemble before it fails with a connection loss. The session timeout is not set and stays at the Curator default (60 seconds). Not used when the curator option or a curator bean is used. | 10000 | int |
-| **zkRoot** (consumer) | The ZooKeeper path under which each group has its znode (zkRoot/groupName). Each node of the group creates an ephemeral sequential znode below it, and the node with the lowest sequence number is the master. Missing parent znodes are created. | /camel/zookeepermaster/clusters/master | String |
-| **zooKeeperUrl** (consumer) | The connect string of the ZooKeeper ensemble: a comma-separated list of host:port pairs, such as zk1:2181,zk2:2181,zk3:2181. When not set, the ZOOKEEPER\_URL environment variable, then the ZK\_CLIENT\_SERVICE\_HOST and ZK\_CLIENT\_SERVICE\_PORT environment variables, then the zookeeper.url system property are used, and localhost:2181 at last. Not used when the curator option or a curator bean is used. | localhost:2181 | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **containerIdFactory** (advanced) | A custom factory of the container id: the id of this node in the group, which is stored in the znode of the node. The default factory uses the runtime.id system property, or a random UUID. The id must be unique among the nodes of a group: when several znodes of a group have the same container id, only the newest of them counts. |  | ContainerIdFactory |
-| **curator** (advanced) | A started CuratorFramework client to connect to ZooKeeper with, instead of the client that the component creates from zooKeeperUrl, zooKeeperPassword and maximumConnectionTimeout. When not set, a CuratorFramework bean named curator in the registry is used, if there is one. The component does not close a client it did not create. |  | CuratorFramework |
-| **zooKeeperPassword** (security) | The password that the client authenticates to ZooKeeper with, using the digest scheme and the user name fabric (auth info fabric:password). When not set, the zookeeper.password system property is used. The znodes the component creates get the open ACL of Curator (world:anyone), so the password does not protect them. Not used when the curator option or a curator bean is used. |  | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -147,6 +181,24 @@ Enum values:
 
 
  |  | ExchangePattern |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.zookeeper-master.`
+
+All 8 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **maximumConnectionTimeout** (consumer) | The connection timeout, in milliseconds, of the CuratorFramework client that the component creates: how long a ZooKeeper operation waits for the connection to the ensemble before it fails with a connection loss. The session timeout is not set and stays at the Curator default (60 seconds). Not used when the curator option or a curator bean is used. | 10000 | int |
+| **zkRoot** (consumer) | The ZooKeeper path under which each group has its znode (zkRoot/groupName). Each node of the group creates an ephemeral sequential znode below it, and the node with the lowest sequence number is the master. Missing parent znodes are created. | /camel/zookeepermaster/clusters/master | String |
+| **zooKeeperUrl** (consumer) | The connect string of the ZooKeeper ensemble: a comma-separated list of host:port pairs, such as zk1:2181,zk2:2181,zk3:2181. When not set, the ZOOKEEPER\_URL environment variable, then the ZK\_CLIENT\_SERVICE\_HOST and ZK\_CLIENT\_SERVICE\_PORT environment variables, then the zookeeper.url system property are used, and localhost:2181 at last. Not used when the curator option or a curator bean is used. | localhost:2181 | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **containerIdFactory** (advanced) | A custom factory of the container id: the id of this node in the group, which is stored in the znode of the node. The default factory uses the runtime.id system property, or a random UUID. The id must be unique among the nodes of a group: when several znodes of a group have the same container id, only the newest of them counts. |  | ContainerIdFactory |
+| **curator** (advanced) | A started CuratorFramework client to connect to ZooKeeper with, instead of the client that the component creates from zooKeeperUrl, zooKeeperPassword and maximumConnectionTimeout. When not set, a CuratorFramework bean named curator in the registry is used, if there is one. The component does not close a client it did not create. |  | CuratorFramework |
+| **zooKeeperPassword** (security) | The password that the client authenticates to ZooKeeper with, using the digest scheme and the user name fabric (auth info fabric:password). When not set, the zookeeper.password system property is used. The znodes the component creates get the open ACL of Curator (world:anyone), so the password does not protect them. Not used when the curator option or a curator bean is used. |  | String |
 
 ## Message Body
 
@@ -239,92 +291,3 @@ Tests: `ZooKeeperMasterDstTest`
  |
 
 The worlds and their tests are in the test sources of the component. How to run them, replay a seed and write a world is described in [Running the tests](others/test-dst.md#_running_the_tests) and [Writing a fake world](others/test-dst.md#_writing_a_fake_world_a_guide_for_ai_agents_and_humans).
-
-## Examples
-
-You can protect a clustered Camel application to only consume files from one active node.
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("zookeeper-master:myGroup:file:target/inbox?delete=true")
-    .log(name + " - Received file: ${file:name}")
-    .delay(delay)
-    .log(name + " - Done file:     ${file:name}")
-    .to("file:target/outbox");
-```
-
-```xml
-<route>
-  <from uri="zookeeper-master:myGroup:file:target/inbox?delete=true"/>
-  <log message="${file:name}"/>
-  <to uri="file:target/outbox"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: zookeeper-master:myGroup:file:target/inbox?delete=true
-      steps:
-        - log:
-            message: "${file:name}"
-        - to:
-            uri: file:target/outbox
-```
-
-ZooKeeper will by default connect to `localhost:2181`, but you can configure this on the component level.
-
-_Java-only: programmatic component configuration_
-
-```java
-MasterComponent master = new MasterComponent();
-master.setZooKeeperUrl("myzookeeper:2181");
-```
-
-However, you can also configure the url of the ZooKeeper ensemble using environment variables.
-
-```bash
-export ZOOKEEPER_URL="myzookeeper:2181"
-```
-
-When no `zooKeeperPassword` is configured, the password can also be set with the `zookeeper.password` system property.
-
-### Master RoutePolicy
-
-You can also use a `RoutePolicy` to control routes in master/slave mode.
-
-When doing so, you must configure the route policy with
-
--   url to zookeeper ensemble
-    
--   name of the cluster group
-    
--   **important** and set the route to not auto startup
-    
-
-A little example
-
-_Java-only: programmatic RoutePolicy configuration_
-
-```java
-MasterRoutePolicy master = new MasterRoutePolicy();
-master.setZooKeeperUrl("localhost:2181");
-master.setGroupName("myGroup");
-
-// its import to set the route to not auto startup
-// as we let the route policy start/stop the routes when it becomes a master/slave, etc.
-from("file:target/inbox?delete=true").noAutoStartup()
-    // use the zookeeper master route policy in the clustered group
-    // to run this route in master/slave mode
-    .routePolicy(master)
-    .log(name + " - Received file: ${file:name}")
-    .delay(delay)
-    .log(name + " - Done file:     ${file:name}")
-    .to("file:target/outbox");
-```

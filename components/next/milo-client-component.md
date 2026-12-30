@@ -46,232 +46,6 @@ All configuration options in the group client are applicable to the shared clien
 
 If you need alternate options for the same endpoint URI it is possible though to set the clientId option which will be added internally to the endpoint URI in order to select a different shared connection instance. In other words, shared connections located by the combination of endpoint URI, `requestedPublishingInterval` and client id.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The OPC UA Client component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **clientId** (common) | An ID that is part of the key of the shared connections: endpoints with the same endpoint URI, requestedPublishingInterval and clientId use the same connection to the server. Set a different value to give an endpoint a connection of its own. |  | String |
-| **configuration** (common) | The client configuration that holds the default options of the endpoints of this component. Each endpoint uses a copy of it, with the options that are set on the endpoint. |  | MiloClientConfiguration |
-| **discoveryEndpointSuffix** (common) | A suffix that the client appends to the endpoint URI to get the URI of the discovery endpoint, for example /discovery. Not used when discoveryEndpointUri is set. |  | String |
-| **discoveryEndpointUri** (common) | The URI of the discovery endpoint that the client gets the endpoint descriptions of the server from, instead of the endpoint URI. It takes precedence over discoveryEndpointSuffix. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **allowedSecurityPolicies** (client) | A comma-separated list of the security policies that the client may use, as URIs or as names of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy, for example Basic256Sha256. Of the endpoints of the server with an allowed policy, the client uses the one with the highest security level. If not set, every policy is allowed, None included. |  | String |
-| **applicationName** (client) | The application name of the client, which it sends to the server in its application description. | Apache Camel adapter for Eclipse Milo | String |
-| **applicationUri** (client) | The application URI of the client, which it sends to the server in its application description. With a client certificate, it should match the application URI in that certificate. | [http://camel.apache.org/EclipseMilo/Client](http://camel.apache.org/EclipseMilo/Client) | String |
-| **channelLifetime** (client) | The requested lifetime in milliseconds of the security token of the secure channel, after which the client renews it. If not set, the default of Eclipse Milo is used. |  | Long |
-| **keyAlias** (client) | The alias of the private key and its certificate in the key store. It can be omitted when the key store holds a single entry. |  | String |
-| **keyPassword** (client) | The password of the private key of keyAlias in the key store. |  | String |
-| **keyStorePassword** (client) | The password of the key store of keyStoreUrl. |  | String |
-| **keyStoreType** (client) | The type of the key store of keyStoreUrl, as a java.security.KeyStore type. | PKCS12 | String |
-| **keyStoreUrl** (client) | The URL of the key store with the certificate and the private key of the client, for example file:/etc/opcua/client.p12. A security policy other than None needs it. |  | String |
-| **maxPendingPublishRequests** (client) | The maximum number of publish requests that the client keeps pending at the server for its subscription. If not set, the default of Eclipse Milo is used. |  | Long |
-| **maxResponseMessageSize** (client) | The maximum size in bytes of a response message that the client accepts from the server. If not set, the default of Eclipse Milo is used. |  | Long |
-| **miloClientConnectionManager** (client) | **Autowired** To use a custom org.apache.camel.component.milo.client.MiloClientConnectionManager that creates and releases the connections to the OPC UA servers. The default one shares a connection between the endpoints with the same endpoint URI, clientId, requestedPublishingInterval and validation of the server certificate, and closes it when the last endpoint releases it. |  | MiloClientConnectionManager |
-| **overrideHost** (client) | Whether to replace the host of the endpoint URL that the server reports with the host of the endpoint URI. Use it when the server reports a host name that the client cannot reach. | false | boolean |
-| **overridePort** (client) | Whether to replace the port of the endpoint URL that the server reports with the port of the endpoint URI. Use it when the server reports a port that the client cannot reach. | false | boolean |
-| **productUri** (client) | The product URI of the client, which it sends to the server in its application description. | [http://camel.apache.org/EclipseMilo](http://camel.apache.org/EclipseMilo) | String |
-| **reconnectTimeout** (client) | The delay in milliseconds before the client tries again to connect to the server after an attempt failed, and between two attempts to create the monitored items that the server refused. Neither attempt is made while the OPC UA client recovers a lost session on its own. | 10000 | long |
-| **requestedPublishingInterval** (client) | The publishing interval in milliseconds that the client requests for the subscription of its connection, which carries the values of the monitored nodes. Endpoints with different values use different connections. | 1000.0 | Double |
-| **requestTimeout** (client) | The timeout in milliseconds of a request to the server. If not set, the default of Eclipse Milo is used. |  | Long |
-| **sessionName** (client) | The name of the session that the client creates on the server. If not set, Eclipse Milo generates one. |  | String |
-| **sessionTimeout** (client) | The requested timeout in milliseconds of the session, after which the server closes a session without activity. If not set, the default of Eclipse Milo is used. |  | Long |
-| **certificateValidator** (security) | A custom validator for the certificate of the OPC UA server. When set, it is used instead of the trust list configured with trustListDirectory. Endpoints share a connection only when they use the same validator instance. |  | CertificateValidator |
-| **password** (security) | The password for authentication. Use this instead of embedding credentials in the endpoint URI when the password contains special characters (such as ?, /, @, &). |  | String |
-| **trustAllCertificates** (security) | Whether to accept any certificate presented by the OPC UA server. This is insecure: the connection is encrypted, but the client does not authenticate the server it talks to. It only applies when neither certificateValidator nor trustListDirectory is configured. | false | boolean |
-| **trustListDirectory** (security) | The directory holding the trust list used to validate the certificate of the OPC UA server, in the layout used by Eclipse Milo: trusted certificates in trusted/certs, CRLs of trusted certificates in trusted/crl, certificates of issuing CAs in issuer/certs and their CRLs in issuer/crl. The directories are created if they do not exist. Besides the chain of trust, the validity period, the revocation by a CRL of the trust list and the application URI of the server certificate are checked. A certificate issued by a CA is refused when its revocation status cannot be established. When the trust list holds no CRL of that CA (an empty CRL is enough), the JDK first tries to download one from the CRL distribution point of the certificate, which cannot be turned off: the certificate is accepted when that CRL does not revoke it, and an unreachable distribution point holds up the connection for up to 30 seconds per distribution point by default. A server certificate that does not chain up to a trusted certificate is written to rejected/certs, from where it can be moved to trusted/certs once it has been checked. |  | String |
-| **username** (security) | The username for authentication. Use this instead of embedding credentials in the endpoint URI when the username contains special characters (such as ?, /, @, &). |  | String |
-
-## Endpoint Options
-
-The OPC UA Client endpoint is configured using URI syntax:
-
-milo-client:endpointUri
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **endpointUri** (common) | **Required** The endpoint URL of the OPC UA server, for example opc.tcp://localhost:4840/path. It can hold a user name and password in its user info part. The username and password options take precedence over them. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **clientId** (common) | An ID that is part of the key of the shared connections: endpoints with the same endpoint URI, requestedPublishingInterval and clientId use the same connection to the server. Set a different value to give an endpoint a connection of its own. |  | String |
-| **discoveryEndpointSuffix** (common) | A suffix that the client appends to the endpoint URI to get the URI of the discovery endpoint, for example /discovery. Not used when discoveryEndpointUri is set. |  | String |
-| **discoveryEndpointUri** (common) | The URI of the discovery endpoint that the client gets the endpoint descriptions of the server from, instead of the endpoint URI. It takes precedence over discoveryEndpointSuffix. |  | String |
-| **node** (common) | The node ID of the node that the consumer monitors and that the producer writes the body to, for example ns=2;s=item or nsu=urn:org:apache:camel;s=item. With the method option, the node ID of the object that the method is called on. |  | String |
-| **dataChangeFilterDeadbandType** (consumer) | The deadband type of the DataChangeFilter: 0 for none, 1 for an absolute deadband, 2 for a percentage of the EU range of the node. Only used when monitorFilterType is dataChangeFilter. | 0 | Integer |
-| **dataChangeFilterDeadbandValue** (consumer) | The deadband of the DataChangeFilter: a change of the value that is not larger than the deadband is not reported. Its unit depends on dataChangeFilterDeadbandType. Only used when monitorFilterType is dataChangeFilter. | 0.0 | Double |
-| **dataChangeFilterTrigger** (consumer) | 
-The changes that the DataChangeFilter reports: Status for a change of the status, StatusValue also for a change of the value, and StatusValueTimestamp also for a change of the source timestamp. Only used when monitorFilterType is dataChangeFilter.
-
-Enum values:
-
--   Status
-    
--   StatusValue
-    
--   StatusValueTimestamp
-    
-
-
-
-
-
- | StatusValueTimestamp | DataChangeTrigger |
-| **monitorFilterType** (consumer) | 
-
-The filter of the monitored items of the consumer. The value dataChangeFilter sets a DataChangeFilter built from the dataChangeFilterTrigger, dataChangeFilterDeadbandType and dataChangeFilterDeadbandValue options. If not set, the monitored items have no filter.
-
-Enum values:
-
--   dataChangeFilter
-    
-
-
-
-
-
- |  | MonitorFilterType |
-| **nodes** (consumer) | A comma-separated list of the node IDs that the consumer monitors, instead of the node option, which must then not be set. The CamelMiloNodeId header of each exchange tells which node the value is of. |  | String |
-| **omitNullValues** (consumer) | Omit a data change whose value is null and whose status is Good. A data change with a Bad or Uncertain status is always delivered. | true | boolean |
-| **queueSize** (consumer) | The queue size used for OPC UA subscriptions. If not set, a queue size of 1 is requested. |  | Integer |
-| **samplingInterval** (consumer) | The sampling interval in milliseconds that the consumer requests for its monitored items: how often the server checks the node for a change. | 1000.0 | Double |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **defaultAwaitWrites** (producer) | Whether the producer waits for the outcome of a write or method call and sets it as the body: the StatusCode of a write, or the CallMethodResult of a method call. If false, the route goes on at once and a failed request is only logged at WARN level. The CamelMiloAwait header replaces this option. Reads (with the CamelMiloNodeIds header) always wait and set the List of DataValue of the nodes read. | false | boolean |
-| **method** (producer) | The node ID of a method. When set, the producer calls this method on the object of the node option, with the input arguments from the body, instead of writing the body to the node. |  | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **allowedSecurityPolicies** (client) | A comma-separated list of the security policies that the client may use, as URIs or as names of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy, for example Basic256Sha256. Of the endpoints of the server with an allowed policy, the client uses the one with the highest security level. If not set, every policy is allowed, None included. |  | String |
-| **applicationName** (client) | The application name of the client, which it sends to the server in its application description. | Apache Camel adapter for Eclipse Milo | String |
-| **applicationUri** (client) | The application URI of the client, which it sends to the server in its application description. With a client certificate, it should match the application URI in that certificate. | [http://camel.apache.org/EclipseMilo/Client](http://camel.apache.org/EclipseMilo/Client) | String |
-| **channelLifetime** (client) | The requested lifetime in milliseconds of the security token of the secure channel, after which the client renews it. If not set, the default of Eclipse Milo is used. |  | Long |
-| **keyAlias** (client) | The alias of the private key and its certificate in the key store. It can be omitted when the key store holds a single entry. |  | String |
-| **keyPassword** (client) | The password of the private key of keyAlias in the key store. |  | String |
-| **keyStorePassword** (client) | The password of the key store of keyStoreUrl. |  | String |
-| **keyStoreType** (client) | The type of the key store of keyStoreUrl, as a java.security.KeyStore type. | PKCS12 | String |
-| **keyStoreUrl** (client) | The URL of the key store with the certificate and the private key of the client, for example file:/etc/opcua/client.p12. A security policy other than None needs it. |  | String |
-| **maxPendingPublishRequests** (client) | The maximum number of publish requests that the client keeps pending at the server for its subscription. If not set, the default of Eclipse Milo is used. |  | Long |
-| **maxResponseMessageSize** (client) | The maximum size in bytes of a response message that the client accepts from the server. If not set, the default of Eclipse Milo is used. |  | Long |
-| **overrideHost** (client) | Whether to replace the host of the endpoint URL that the server reports with the host of the endpoint URI. Use it when the server reports a host name that the client cannot reach. | false | boolean |
-| **overridePort** (client) | Whether to replace the port of the endpoint URL that the server reports with the port of the endpoint URI. Use it when the server reports a port that the client cannot reach. | false | boolean |
-| **productUri** (client) | The product URI of the client, which it sends to the server in its application description. | [http://camel.apache.org/EclipseMilo](http://camel.apache.org/EclipseMilo) | String |
-| **reconnectTimeout** (client) | The delay in milliseconds before the client tries again to connect to the server after an attempt failed, and between two attempts to create the monitored items that the server refused. Neither attempt is made while the OPC UA client recovers a lost session on its own. | 10000 | long |
-| **requestedPublishingInterval** (client) | The publishing interval in milliseconds that the client requests for the subscription of its connection, which carries the values of the monitored nodes. Endpoints with different values use different connections. | 1000.0 | Double |
-| **requestTimeout** (client) | The timeout in milliseconds of a request to the server. If not set, the default of Eclipse Milo is used. |  | Long |
-| **sessionName** (client) | The name of the session that the client creates on the server. If not set, Eclipse Milo generates one. |  | String |
-| **sessionTimeout** (client) | The requested timeout in milliseconds of the session, after which the server closes a session without activity. If not set, the default of Eclipse Milo is used. |  | Long |
-| **certificateValidator** (security) | A custom validator for the certificate of the OPC UA server. When set, it is used instead of the trust list configured with trustListDirectory. Endpoints share a connection only when they use the same validator instance. |  | CertificateValidator |
-| **password** (security) | The password for authentication. Use this instead of embedding credentials in the endpoint URI when the password contains special characters (such as ?, /, @, &). |  | String |
-| **trustAllCertificates** (security) | Whether to accept any certificate presented by the OPC UA server. This is insecure: the connection is encrypted, but the client does not authenticate the server it talks to. It only applies when neither certificateValidator nor trustListDirectory is configured. | false | boolean |
-| **trustListDirectory** (security) | The directory holding the trust list used to validate the certificate of the OPC UA server, in the layout used by Eclipse Milo: trusted certificates in trusted/certs, CRLs of trusted certificates in trusted/crl, certificates of issuing CAs in issuer/certs and their CRLs in issuer/crl. The directories are created if they do not exist. Besides the chain of trust, the validity period, the revocation by a CRL of the trust list and the application URI of the server certificate are checked. A certificate issued by a CA is refused when its revocation status cannot be established. When the trust list holds no CRL of that CA (an empty CRL is enough), the JDK first tries to download one from the CRL distribution point of the certificate, which cannot be turned off: the certificate is accepted when that CRL does not revoke it, and an unreachable distribution point holds up the connection for up to 30 seconds per distribution point by default. A server certificate that does not chain up to a trusted certificate is written to rejected/certs, from where it can be moved to trusted/certs once it has been checked. |  | String |
-| **username** (security) | The username for authentication. Use this instead of embedding credentials in the endpoint URI when the username contains special characters (such as ?, /, @, &). |  | String |
-
-## Message Headers
-
-The OPC UA Client component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelMiloNodeIds** (producer) Constant: [`HEADER_NODE_IDS`](https://javadoc.io/doc/org.apache.camel/camel-milo/latest/org/apache/camel/component/milo/MiloConstants.html#HEADER_NODE_IDS) | A List of node IDs. The milo-client producer reads the values of these nodes instead of writing the body. The milo-browse producer browses from these nodes instead of the node option, and sets the header to the List of the node IDs that it found. |  | List |
-| **CamelMiloAwait** (producer) Constant: [`HEADER_AWAIT`](https://javadoc.io/doc/org.apache.camel/camel-milo/latest/org/apache/camel/component/milo/MiloConstants.html#HEADER_AWAIT) | Whether the producer waits for the outcome of a write or method call, and sets it as the body. It replaces the defaultAwaitWrites option. Reads always wait. |  | Boolean |
-| **CamelMiloNodeId** (consumer) Constant: [`HEADER_NODE_ID`](https://javadoc.io/doc/org.apache.camel/camel-milo/latest/org/apache/camel/component/milo/MiloConstants.html#HEADER_NODE_ID) | The node ID of the value, as configured in the node or nodes option. Not to be confused with CamelMiloNodeIds, the list of nodes that the producer reads. |  | String |
-
-## Message Body
-
-The message body at each side of the OPC UA Client component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `pojo` (`org.eclipse.milo.opcua.stack.core.types.builtin.DataValue`) | The Milo DataValue of each change of a monitored node: its getValue().getValue() is the value, and the status code tells a good value from a lost connection. The node is in the CamelMiloNodeId header. |
-| **Producer input** | `text`, `bytes`, `value`, `pojo` or `null` | The value to write to the node, or the input arguments of the method: an OPC UA built-in value such as a String, a number, a boolean, a Variant or a DataValue. A stream, a file, a Map or a bean fails with Bad\_EncodingError. With the CamelMiloNodeIds header the body is not read: the producer reads the values of those nodes. |
-| **Producer output** | `unchanged` | 
-For writes and method calls, the producer does not wait unless the CamelMiloAwait header or defaultAwaitWrites says so, in which case it sets the StatusCode of a write or the CallMethodResult of a method call. Reads (with the CamelMiloNodeIds header) always wait and set the List of DataValue of the nodes read.
-
--   With `defaultAwaitWrites=true`: `pojo` or `list`
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ### Discovery
 
 If the server uses a dedicated discovery endpoint (e.g. `/discovery`), which may support different (less secure) security policies, then you can make use of this via the parameter `discoveryEndpointSuffix`, which will be appended to the `endpointUri`. Or by using an explicit `discoveryEndpointUri`.
@@ -527,3 +301,193 @@ With Milo 1.0.5, several security-related API changes were introduced:
 -   Certificate validation now uses `org.eclipse.milo.opcua.stack.core.security.CertificateValidator`
     
 -   A validator configured with the `certificateValidator` option must implement this interface
+    
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The OPC UA Client endpoint is configured using URI syntax:
+
+milo-client:endpointUri
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **endpointUri** (common) | **Required** The endpoint URL of the OPC UA server, for example opc.tcp://localhost:4840/path. It can hold a user name and password in its user info part. The username and password options take precedence over them. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **clientId** (common) | An ID that is part of the key of the shared connections: endpoints with the same endpoint URI, requestedPublishingInterval and clientId use the same connection to the server. Set a different value to give an endpoint a connection of its own. |  | String |
+| **discoveryEndpointSuffix** (common) | A suffix that the client appends to the endpoint URI to get the URI of the discovery endpoint, for example /discovery. Not used when discoveryEndpointUri is set. |  | String |
+| **discoveryEndpointUri** (common) | The URI of the discovery endpoint that the client gets the endpoint descriptions of the server from, instead of the endpoint URI. It takes precedence over discoveryEndpointSuffix. |  | String |
+| **node** (common) | The node ID of the node that the consumer monitors and that the producer writes the body to, for example ns=2;s=item or nsu=urn:org:apache:camel;s=item. With the method option, the node ID of the object that the method is called on. |  | String |
+| **dataChangeFilterDeadbandType** (consumer) | The deadband type of the DataChangeFilter: 0 for none, 1 for an absolute deadband, 2 for a percentage of the EU range of the node. Only used when monitorFilterType is dataChangeFilter. | 0 | Integer |
+| **dataChangeFilterDeadbandValue** (consumer) | The deadband of the DataChangeFilter: a change of the value that is not larger than the deadband is not reported. Its unit depends on dataChangeFilterDeadbandType. Only used when monitorFilterType is dataChangeFilter. | 0.0 | Double |
+| **dataChangeFilterTrigger** (consumer) | 
+The changes that the DataChangeFilter reports: Status for a change of the status, StatusValue also for a change of the value, and StatusValueTimestamp also for a change of the source timestamp. Only used when monitorFilterType is dataChangeFilter.
+
+Enum values:
+
+-   Status
+    
+-   StatusValue
+    
+-   StatusValueTimestamp
+    
+
+
+
+
+
+ | StatusValueTimestamp | DataChangeTrigger |
+| **monitorFilterType** (consumer) | 
+
+The filter of the monitored items of the consumer. The value dataChangeFilter sets a DataChangeFilter built from the dataChangeFilterTrigger, dataChangeFilterDeadbandType and dataChangeFilterDeadbandValue options. If not set, the monitored items have no filter.
+
+Enum values:
+
+-   dataChangeFilter
+    
+
+
+
+
+
+ |  | MonitorFilterType |
+| **nodes** (consumer) | A comma-separated list of the node IDs that the consumer monitors, instead of the node option, which must then not be set. The CamelMiloNodeId header of each exchange tells which node the value is of. |  | String |
+| **omitNullValues** (consumer) | Omit a data change whose value is null and whose status is Good. A data change with a Bad or Uncertain status is always delivered. | true | boolean |
+| **queueSize** (consumer) | The queue size used for OPC UA subscriptions. If not set, a queue size of 1 is requested. |  | Integer |
+| **samplingInterval** (consumer) | The sampling interval in milliseconds that the consumer requests for its monitored items: how often the server checks the node for a change. | 1000.0 | Double |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **defaultAwaitWrites** (producer) | Whether the producer waits for the outcome of a write or method call and sets it as the body: the StatusCode of a write, or the CallMethodResult of a method call. If false, the route goes on at once and a failed request is only logged at WARN level. The CamelMiloAwait header replaces this option. Reads (with the CamelMiloNodeIds header) always wait and set the List of DataValue of the nodes read. | false | boolean |
+| **method** (producer) | The node ID of a method. When set, the producer calls this method on the object of the node option, with the input arguments from the body, instead of writing the body to the node. |  | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **allowedSecurityPolicies** (client) | A comma-separated list of the security policies that the client may use, as URIs or as names of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy, for example Basic256Sha256. Of the endpoints of the server with an allowed policy, the client uses the one with the highest security level. If not set, every policy is allowed, None included. |  | String |
+| **applicationName** (client) | The application name of the client, which it sends to the server in its application description. | Apache Camel adapter for Eclipse Milo | String |
+| **applicationUri** (client) | The application URI of the client, which it sends to the server in its application description. With a client certificate, it should match the application URI in that certificate. | [http://camel.apache.org/EclipseMilo/Client](http://camel.apache.org/EclipseMilo/Client) | String |
+| **channelLifetime** (client) | The requested lifetime in milliseconds of the security token of the secure channel, after which the client renews it. If not set, the default of Eclipse Milo is used. |  | Long |
+| **keyAlias** (client) | The alias of the private key and its certificate in the key store. It can be omitted when the key store holds a single entry. |  | String |
+| **keyPassword** (client) | The password of the private key of keyAlias in the key store. |  | String |
+| **keyStorePassword** (client) | The password of the key store of keyStoreUrl. |  | String |
+| **keyStoreType** (client) | The type of the key store of keyStoreUrl, as a java.security.KeyStore type. | PKCS12 | String |
+| **keyStoreUrl** (client) | The URL of the key store with the certificate and the private key of the client, for example file:/etc/opcua/client.p12. A security policy other than None needs it. |  | String |
+| **maxPendingPublishRequests** (client) | The maximum number of publish requests that the client keeps pending at the server for its subscription. If not set, the default of Eclipse Milo is used. |  | Long |
+| **maxResponseMessageSize** (client) | The maximum size in bytes of a response message that the client accepts from the server. If not set, the default of Eclipse Milo is used. |  | Long |
+| **overrideHost** (client) | Whether to replace the host of the endpoint URL that the server reports with the host of the endpoint URI. Use it when the server reports a host name that the client cannot reach. | false | boolean |
+| **overridePort** (client) | Whether to replace the port of the endpoint URL that the server reports with the port of the endpoint URI. Use it when the server reports a port that the client cannot reach. | false | boolean |
+| **productUri** (client) | The product URI of the client, which it sends to the server in its application description. | [http://camel.apache.org/EclipseMilo](http://camel.apache.org/EclipseMilo) | String |
+| **reconnectTimeout** (client) | The delay in milliseconds before the client tries again to connect to the server after an attempt failed, and between two attempts to create the monitored items that the server refused. Neither attempt is made while the OPC UA client recovers a lost session on its own. | 10000 | long |
+| **requestedPublishingInterval** (client) | The publishing interval in milliseconds that the client requests for the subscription of its connection, which carries the values of the monitored nodes. Endpoints with different values use different connections. | 1000.0 | Double |
+| **requestTimeout** (client) | The timeout in milliseconds of a request to the server. If not set, the default of Eclipse Milo is used. |  | Long |
+| **sessionName** (client) | The name of the session that the client creates on the server. If not set, Eclipse Milo generates one. |  | String |
+| **sessionTimeout** (client) | The requested timeout in milliseconds of the session, after which the server closes a session without activity. If not set, the default of Eclipse Milo is used. |  | Long |
+| **certificateValidator** (security) | A custom validator for the certificate of the OPC UA server. When set, it is used instead of the trust list configured with trustListDirectory. Endpoints share a connection only when they use the same validator instance. |  | CertificateValidator |
+| **password** (security) | The password for authentication. Use this instead of embedding credentials in the endpoint URI when the password contains special characters (such as ?, /, @, &). |  | String |
+| **trustAllCertificates** (security) | Whether to accept any certificate presented by the OPC UA server. This is insecure: the connection is encrypted, but the client does not authenticate the server it talks to. It only applies when neither certificateValidator nor trustListDirectory is configured. | false | boolean |
+| **trustListDirectory** (security) | The directory holding the trust list used to validate the certificate of the OPC UA server, in the layout used by Eclipse Milo: trusted certificates in trusted/certs, CRLs of trusted certificates in trusted/crl, certificates of issuing CAs in issuer/certs and their CRLs in issuer/crl. The directories are created if they do not exist. Besides the chain of trust, the validity period, the revocation by a CRL of the trust list and the application URI of the server certificate are checked. A certificate issued by a CA is refused when its revocation status cannot be established. When the trust list holds no CRL of that CA (an empty CRL is enough), the JDK first tries to download one from the CRL distribution point of the certificate, which cannot be turned off: the certificate is accepted when that CRL does not revoke it, and an unreachable distribution point holds up the connection for up to 30 seconds per distribution point by default. A server certificate that does not chain up to a trusted certificate is written to rejected/certs, from where it can be moved to trusted/certs once it has been checked. |  | String |
+| **username** (security) | The username for authentication. Use this instead of embedding credentials in the endpoint URI when the username contains special characters (such as ?, /, @, &). |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.milo-client.`
+
+All 32 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **clientId** (common) | An ID that is part of the key of the shared connections: endpoints with the same endpoint URI, requestedPublishingInterval and clientId use the same connection to the server. Set a different value to give an endpoint a connection of its own. |  | String |
+| **configuration** (common) | The client configuration that holds the default options of the endpoints of this component. Each endpoint uses a copy of it, with the options that are set on the endpoint. |  | MiloClientConfiguration |
+| **discoveryEndpointSuffix** (common) | A suffix that the client appends to the endpoint URI to get the URI of the discovery endpoint, for example /discovery. Not used when discoveryEndpointUri is set. |  | String |
+| **discoveryEndpointUri** (common) | The URI of the discovery endpoint that the client gets the endpoint descriptions of the server from, instead of the endpoint URI. It takes precedence over discoveryEndpointSuffix. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **allowedSecurityPolicies** (client) | A comma-separated list of the security policies that the client may use, as URIs or as names of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy, for example Basic256Sha256. Of the endpoints of the server with an allowed policy, the client uses the one with the highest security level. If not set, every policy is allowed, None included. |  | String |
+| **applicationName** (client) | The application name of the client, which it sends to the server in its application description. | Apache Camel adapter for Eclipse Milo | String |
+| **applicationUri** (client) | The application URI of the client, which it sends to the server in its application description. With a client certificate, it should match the application URI in that certificate. | [http://camel.apache.org/EclipseMilo/Client](http://camel.apache.org/EclipseMilo/Client) | String |
+| **channelLifetime** (client) | The requested lifetime in milliseconds of the security token of the secure channel, after which the client renews it. If not set, the default of Eclipse Milo is used. |  | Long |
+| **keyAlias** (client) | The alias of the private key and its certificate in the key store. It can be omitted when the key store holds a single entry. |  | String |
+| **keyPassword** (client) | The password of the private key of keyAlias in the key store. |  | String |
+| **keyStorePassword** (client) | The password of the key store of keyStoreUrl. |  | String |
+| **keyStoreType** (client) | The type of the key store of keyStoreUrl, as a java.security.KeyStore type. | PKCS12 | String |
+| **keyStoreUrl** (client) | The URL of the key store with the certificate and the private key of the client, for example file:/etc/opcua/client.p12. A security policy other than None needs it. |  | String |
+| **maxPendingPublishRequests** (client) | The maximum number of publish requests that the client keeps pending at the server for its subscription. If not set, the default of Eclipse Milo is used. |  | Long |
+| **maxResponseMessageSize** (client) | The maximum size in bytes of a response message that the client accepts from the server. If not set, the default of Eclipse Milo is used. |  | Long |
+| **miloClientConnectionManager** (client) | **Autowired** To use a custom org.apache.camel.component.milo.client.MiloClientConnectionManager that creates and releases the connections to the OPC UA servers. The default one shares a connection between the endpoints with the same endpoint URI, clientId, requestedPublishingInterval and validation of the server certificate, and closes it when the last endpoint releases it. |  | MiloClientConnectionManager |
+| **overrideHost** (client) | Whether to replace the host of the endpoint URL that the server reports with the host of the endpoint URI. Use it when the server reports a host name that the client cannot reach. | false | boolean |
+| **overridePort** (client) | Whether to replace the port of the endpoint URL that the server reports with the port of the endpoint URI. Use it when the server reports a port that the client cannot reach. | false | boolean |
+| **productUri** (client) | The product URI of the client, which it sends to the server in its application description. | [http://camel.apache.org/EclipseMilo](http://camel.apache.org/EclipseMilo) | String |
+| **reconnectTimeout** (client) | The delay in milliseconds before the client tries again to connect to the server after an attempt failed, and between two attempts to create the monitored items that the server refused. Neither attempt is made while the OPC UA client recovers a lost session on its own. | 10000 | long |
+| **requestedPublishingInterval** (client) | The publishing interval in milliseconds that the client requests for the subscription of its connection, which carries the values of the monitored nodes. Endpoints with different values use different connections. | 1000.0 | Double |
+| **requestTimeout** (client) | The timeout in milliseconds of a request to the server. If not set, the default of Eclipse Milo is used. |  | Long |
+| **sessionName** (client) | The name of the session that the client creates on the server. If not set, Eclipse Milo generates one. |  | String |
+| **sessionTimeout** (client) | The requested timeout in milliseconds of the session, after which the server closes a session without activity. If not set, the default of Eclipse Milo is used. |  | Long |
+| **certificateValidator** (security) | A custom validator for the certificate of the OPC UA server. When set, it is used instead of the trust list configured with trustListDirectory. Endpoints share a connection only when they use the same validator instance. |  | CertificateValidator |
+| **password** (security) | The password for authentication. Use this instead of embedding credentials in the endpoint URI when the password contains special characters (such as ?, /, @, &). |  | String |
+| **trustAllCertificates** (security) | Whether to accept any certificate presented by the OPC UA server. This is insecure: the connection is encrypted, but the client does not authenticate the server it talks to. It only applies when neither certificateValidator nor trustListDirectory is configured. | false | boolean |
+| **trustListDirectory** (security) | The directory holding the trust list used to validate the certificate of the OPC UA server, in the layout used by Eclipse Milo: trusted certificates in trusted/certs, CRLs of trusted certificates in trusted/crl, certificates of issuing CAs in issuer/certs and their CRLs in issuer/crl. The directories are created if they do not exist. Besides the chain of trust, the validity period, the revocation by a CRL of the trust list and the application URI of the server certificate are checked. A certificate issued by a CA is refused when its revocation status cannot be established. When the trust list holds no CRL of that CA (an empty CRL is enough), the JDK first tries to download one from the CRL distribution point of the certificate, which cannot be turned off: the certificate is accepted when that CRL does not revoke it, and an unreachable distribution point holds up the connection for up to 30 seconds per distribution point by default. A server certificate that does not chain up to a trusted certificate is written to rejected/certs, from where it can be moved to trusted/certs once it has been checked. |  | String |
+| **username** (security) | The username for authentication. Use this instead of embedding credentials in the endpoint URI when the username contains special characters (such as ?, /, @, &). |  | String |
+
+## Message Headers
+
+The OPC UA Client component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelMiloNodeIds** (producer) Constant: [`HEADER_NODE_IDS`](https://javadoc.io/doc/org.apache.camel/camel-milo/latest/org/apache/camel/component/milo/MiloConstants.html#HEADER_NODE_IDS) | A List of node IDs. The milo-client producer reads the values of these nodes instead of writing the body. The milo-browse producer browses from these nodes instead of the node option, and sets the header to the List of the node IDs that it found. |  | List |
+| **CamelMiloAwait** (producer) Constant: [`HEADER_AWAIT`](https://javadoc.io/doc/org.apache.camel/camel-milo/latest/org/apache/camel/component/milo/MiloConstants.html#HEADER_AWAIT) | Whether the producer waits for the outcome of a write or method call, and sets it as the body. It replaces the defaultAwaitWrites option. Reads always wait. |  | Boolean |
+| **CamelMiloNodeId** (consumer) Constant: [`HEADER_NODE_ID`](https://javadoc.io/doc/org.apache.camel/camel-milo/latest/org/apache/camel/component/milo/MiloConstants.html#HEADER_NODE_ID) | The node ID of the value, as configured in the node or nodes option. Not to be confused with CamelMiloNodeIds, the list of nodes that the producer reads. |  | String |
+
+## Message Body
+
+The message body at each side of the OPC UA Client component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `pojo` (`org.eclipse.milo.opcua.stack.core.types.builtin.DataValue`) | The Milo DataValue of each change of a monitored node: its getValue().getValue() is the value, and the status code tells a good value from a lost connection. The node is in the CamelMiloNodeId header. |
+| **Producer input** | `text`, `bytes`, `value`, `pojo` or `null` | The value to write to the node, or the input arguments of the method: an OPC UA built-in value such as a String, a number, a boolean, a Variant or a DataValue. A stream, a file, a Map or a bean fails with Bad\_EncodingError. With the CamelMiloNodeIds header the body is not read: the producer reads the values of those nodes. |
+| **Producer output** | `unchanged` | 
+For writes and method calls, the producer does not wait unless the CamelMiloAwait header or defaultAwaitWrites says so, in which case it sets the StatusCode of a write or the CallMethodResult of a method call. Reads (with the CamelMiloNodeIds header) always wait and set the List of DataValue of the nodes read.
+
+-   With `defaultAwaitWrites=true`: `pojo` or `list`
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

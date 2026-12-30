@@ -2,7 +2,7 @@
 
 The [Claim Check](http://www.enterpriseintegrationpatterns.com/patterns/messaging/StoreInLibrary.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to replace message content with a claim check (a unique key), which can be used to retrieve the message content at a later time.
 
-![image](_images/eip/StoreInLibrary.gif)
+![The data of a message is put in a data store and replaced by a claim check, which is used later to get the data back into the message](_images/eip/StoreInLibrary.gif)
 
 It can also be useful in situations where you cannot trust the information with an outside party; in this case, you can use the Claim Check to hide the sensitive portions of data.
 
@@ -67,10 +67,6 @@ Not known when `aggregationStrategy` is set.
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Claim Check eip has no exchange properties.
 
 ## Claim Check Operation
 

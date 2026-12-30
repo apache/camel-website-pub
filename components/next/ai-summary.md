@@ -20,8 +20,8 @@ Camel offers two main paths for integrating Large Language Models (LLMs) into ro
 | --- | --- | --- |
 | OpenAI or compatible API (OpenRouter, Ollama, vLLM) | Yes | Via LangChain4j provider |
 | Switch providers without code changes | No (OpenAI-compatible only) | Yes |
-| Streaming responses | Yes | Manual (via `StreamingChatLanguageModel`) |
-| Structured output (JSON schema) | Yes (`outputClass`, `jsonSchema`) | No |
+| Streaming responses | Yes | Manual (via `StreamingChatModel`) |
+| Structured output (JSON schema) | Yes (`outputClass`, `jsonSchema`) | Yes (`jsonSchema`, `responseFormat`) |
 | Prompt templates with variables | No (use Simple expressions) | Yes (built-in \`{{variable}}\` syntax) |
 | RAG pipelines | Manual | Yes (with `LangChain4jRagAggregatorStrategy`) |
 | Embeddings | Yes | Via [langchain4j-embeddingstore](langchain4j-embeddingstore-component.md) |

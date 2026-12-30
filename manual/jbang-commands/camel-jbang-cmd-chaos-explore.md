@@ -2,10 +2,31 @@
 
 Let there be chaos: an AI explores by itself how a running integration copes with faults, for a time budget, and reports what held and what broke
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel cmd chaos-explore [options]
+camel cmd chaos-explore [options] [<name>]
+```
+
+This command starts a chaos exploration with the budget (camel cmd chaos-explore-start), and hands it to the AI of camel ask with a playbook: read the suggestions, run one experiment per call (camel cmd chaos-experiment), read the verdicts, and go on while there is time. The AI asks nothing on the way: starting this command is the consent to the exploration, and camel-chaos removes every rule at the deadline. The AI never changes the routes. When it is done, the exploration is finished, and its report and the journal of the experiments are printed. The exit code is 1 when an experiment failed.
+
+The integration needs camel-chaos switched on (camel run --chaos), and remote endpoints are best stubbed (camel run --stub=remote), so the experiments do not reach real systems.
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of the running Camel integration (must match one); without it, the only one running, or the only one with chaos switched on |
+
+## Examples
+
+```bash
+camel cmd chaos-explore
+camel cmd chaos-explore myApp --budget=30m --focus=refunds
+camel cmd chaos-explore --api-type=anthropic --budget=1h
 ```
 
 ## Options
@@ -27,3 +48,11 @@ camel cmd chaos-explore [options]
 | `--verbose` | Print debug information of the LLM calls |  | boolean |
 | `--yes` | Let the AI send messages to endpoints the integration does not have, and run the other calls that camel ask asks for first, without asking |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel cmd](camel-jbang-cmd.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

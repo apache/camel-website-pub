@@ -2,6 +2,8 @@
 
 Starts the Citrus agent as a server
 
+Guide: [Camel CLI - Testing Plugin](../camel-jbang-test.md)
+
 > **Note**
 > This command is provided by the `test` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add test` adds it ahead of time.
 
@@ -34,3 +36,11 @@ camel test agent start [options]
 | `--verbose` | Should the test engine print verbose test summary information. | true | String |
 | `--work-directory` | The working directory used by the file based test engines to load file resources from. |  | String |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel test agent](camel-jbang-test-agent.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

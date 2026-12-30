@@ -4,7 +4,7 @@ Camel supports the [Message Endpoint](http://www.enterpriseintegrationpatterns.c
 
 How does an application connect to a messaging channel to send and receive messages?
 
-![image](_images/eip/MessageEndpointSolution.gif)
+![The message endpoint of the sender application turns data into a message and sends it to a channel; the message endpoint of the receiver application turns the message into data again](_images/eip/MessageEndpointSolution.gif)
 
 Connect an application to a messaging channel using a Message Endpoint, a client of the messaging system that the application can then use to send or receive messages.
 

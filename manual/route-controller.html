@@ -61,7 +61,7 @@ camel.routecontroller.threadPoolSize = 2</code></pre> </div> </div> </div> </div
 from("salesforce:cheese")
   .to("log:cheese");
 
-from("aws-s3:foo")
+from("aws2-s3:foo")
   .to("log:foo");</code></pre> </div> </div> </div> <div id="_tabs_4_xml--panel" class="tabpanel" aria-labelledby="_tabs_4_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
     &lt;from uri="file:foo/cake"/&gt;
     &lt;to uri="log:cake"/&gt;
@@ -73,7 +73,7 @@ from("aws-s3:foo")
 &lt;/route&gt;
 
 &lt;route&gt;
-    &lt;from uri="aws-s3:foo"/&gt;
+    &lt;from uri="aws2-s3:foo"/&gt;
     &lt;to uri="log:foo"/&gt;
 &lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_4_yaml--panel" class="tabpanel" aria-labelledby="_tabs_4_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
     from:
@@ -89,7 +89,7 @@ from("aws-s3:foo")
             uri: log:cheese
 - route:
     from:
-      uri: aws-s3:foo
+      uri: aws2-s3:foo
       steps:
         - to:
             uri: log:foo</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>Then suppose we should fail fast if any AWS route fails to startup. This can be done by excluding by pattern <code>aws*</code> (uri or route id)</p> </div> <div id="_tabs_5" class="openblock tabs is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_5_java" class="tab"> <p>Java</p> </li> <li id="_tabs_5_application_properties" class="tab"> <p>Application Properties</p> </li> </ul> </div> <div id="_tabs_5_java--panel" class="tabpanel" aria-labelledby="_tabs_5_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">CamelContext camel = ...

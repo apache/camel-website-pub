@@ -17,227 +17,6 @@ The hashicorp-vault component that integrates [HashiCorp Vault](https://www.vaul
 </dependency>
 ```
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The HashiCorp Vault component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters, for an endpoint that sets neither sslContextParameters nor trustStore and keyStore. | false | boolean |
-
-## Endpoint Options
-
-The HashiCorp Vault endpoint is configured using URI syntax:
-
-hashicorp-vault:secretsEngine
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **secretsEngine** (producer) | The path the KV secrets engine version 2 is mounted at in HashiCorp Vault, such as secret. The operations use the KV version 2 API of the engine (its data/ and metadata/ paths), so a KV version 1 engine is not supported. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **cloud** (producer) | Whether HashiCorp Vault runs on the HashiCorp Cloud Platform (HCP Vault Dedicated), where the secrets engines and login methods are in a namespace. Only then is the namespace option used. | false | boolean |
-| **host** (producer) | The host name or IP address of the HashiCorp Vault server. Required, unless vaultTemplate is set. |  | String |
-| **namespace** (producer) | The HashiCorp Vault namespace of the secrets engine and of the login method, such as admin, when cloud is true (ignored otherwise). The operations then work on the path namespace/secretsEngine, and the login, and the renewal and revocation of its token, are sent to the namespace (the X-Vault-Namespace header). |  | String |
-| **operation** (producer) | 
-The operation to perform, createSecret when not set. createSecret writes the fields of the body as a new version of the secret, creating the secret when it does not exist; the new version replaces all fields. getSecret reads the latest version of the secret, or the version of the CamelHashicorpVaultSecretVersion header. deleteSecret deletes the latest version of the secret (a soft delete, which Vault can undo; the older versions and the metadata stay). listSecrets lists the names of the secrets at the top level of the secrets engine, where a name that ends with / is a folder. The CamelHashicorpVaultProducerOperation header overrides it.
-
-Enum values:
-
--   createSecret
-    
--   getSecret
-    
--   deleteSecret
-    
--   listSecrets
-    
-
-
-
-
-
- |  | HashicorpVaultOperation |
-| **port** (producer) | The port of the HashiCorp Vault server, from 1 to 65535. | 8200 | String |
-| **scheme** (producer) | The scheme to connect to HashiCorp Vault with: https, or http for a Vault without TLS, such as a dev server. The value must be lowercase. The cert login needs https. | https | String |
-| **secretPath** (producer) | The path of the secret in the secrets engine, such as myapp/database, for the createSecret, getSecret and deleteSecret operations. The CamelHashicorpVaultSecretPath header overrides it. listSecrets does not use it. |  | String |
-| **vaultTemplate** (producer) | **Autowired** The Spring Vault VaultTemplate to access HashiCorp Vault with, instead of a template that the endpoint creates and logs in with itself. The host, port, scheme, TLS and login options are then not used, and the endpoint does not close the template. When the registry has a single VaultTemplate, it is used. |  | VaultTemplate |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **authentication** (security) | 
-
-How to log in to HashiCorp Vault: token (a fixed token), approle (a role ID and a secret ID), kubernetes (the service account token of the pod), jwt (a JWT, such as a workload identity token), cert (the TLS client certificate of the keyStore), aws-iam (the AWS credentials of the application), azure-msi (the Azure managed identity), gcp-gce (the service account of the Google Compute Engine instance) or gcp-iam (a JWT signed for a Google service account, with the Google credentials of the application). The token is renewed before it expires, and the endpoint logs in again when the token can no longer be renewed.
-
-Enum values:
-
--   token
-    
--   approle
-    
--   kubernetes
-    
--   jwt
-    
--   cert
-    
--   aws-iam
-    
--   azure-msi
-    
--   gcp-gce
-    
--   gcp-iam
-    
-
-
-
-
-
- | token | String |
-| **authMountPath** (security) | The path the login method is mounted at in HashiCorp Vault (without auth/), when it is not the default path of the login method: approle, kubernetes, jwt, cert, aws (for aws-iam), azure (for azure-msi) or gcp (for gcp-gce and gcp-iam). |  | String |
-| **awsIamServerId** (security) | The value of the X-Vault-AWS-IAM-Server-ID header of the aws-iam login, when the AWS login of HashiCorp Vault requires one (iam\_server\_id\_header\_value). |  | String |
-| **awsRegion** (security) | The AWS region the aws-iam login signs its request for, which must be the region of awsStsEndpoint. When not set: us-east-1 with the global endpoint, else the region of the AWS SDK default region chain (such as the AWS\_REGION environment variable). |  | String |
-| **awsStsEndpoint** (security) | The AWS STS endpoint of the aws-iam login, which the AWS login of HashiCorp Vault must accept (its sts\_endpoint). When not set, the global endpoint [https://sts.amazonaws.com/](https://sts.amazonaws.com/). |  | String |
-| **azureClientId** (security) | The client ID of a user-assigned managed identity, for the azure-msi login. When not set, the system-assigned managed identity. |  | String |
-| **azureResource** (security) | The resource (audience) of the managed identity token of the azure-msi login, which must be the resource of the Azure login of HashiCorp Vault. | [https://management.azure.com/](https://management.azure.com/) | String |
-| **gcpCredentialsFile** (security) | The file with the Google credentials of the gcp-iam login: a service account key, or an external account configuration (workload identity federation). When not set, the credentials of the Google default chain (Application Default Credentials), such as the workload identity of GKE. |  | String |
-| **gcpServiceAccountId** (security) | The service account to sign the JWT of the gcp-iam login as: its email address or its unique ID. It can be left out when the credentials are a service account key, which names its service account. |  | String |
-| **jwt** (security) | The JWT to log in with, for the jwt and kubernetes logins. For a JWT that is replaced over time, such as a projected service account token, use jwtFile instead. |  | String |
-| **jwtFile** (security) | The file to read the JWT from at every login, for the jwt and kubernetes logins. The kubernetes login reads /var/run/secrets/kubernetes.io/serviceaccount/token when neither jwt nor jwtFile is set. |  | String |
-| **keyStore** (security) | The file with the TLS client certificate and its private key, which the endpoint presents to HashiCorp Vault: for the cert login, or for a Vault that requires client certificates. A PKCS12 or JKS key store, or PEM with the certificate and its unencrypted private key, in PKCS#8 or, for an RSA key, in PKCS#1. |  | String |
-| **keyStorePassword** (security) | The password of the key store and of its private key, when it is a PKCS12 or JKS key store. |  | String |
-| **role** (security) | The HashiCorp Vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi, gcp-gce and gcp-iam logins. The jwt login can leave it out when the login method has a default role, the aws-iam login to log in as the role named as the IAM principal, and the cert login to let Vault pick the certificate role that trusts the certificate. |  | String |
-| **roleId** (security) | The role ID of the AppRole, for the approle login. |  | String |
-| **secretId** (security) | The secret ID of the AppRole, for the approle login. |  | String |
-| **sslContextParameters** (security) | The TLS configuration of the connection to HashiCorp Vault, as a JSSE SSLContextParameters, instead of trustStore and keyStore: its trust managers verify the certificate of Vault, and its key managers give the client certificate, for the cert login or for a Vault that requires client certificates. It cannot be set together with trustStore or keyStore. |  | SSLContextParameters |
-| **token** (security) | The HashiCorp Vault token, for the token login, sent with every request to Vault. A renewable token is renewed before it expires, but never revoked by the endpoint. |  | String |
-| **trustStore** (security) | The file with the certificates to trust for the TLS connection to HashiCorp Vault, such as the CA certificate of a private CA: a PKCS12 or JKS trust store, or PEM certificates. When not set, the JVM trusts the certificate as for any other TLS connection. |  | String |
-| **trustStorePassword** (security) | The password of the trust store, when it is a PKCS12 or JKS trust store. |  | String |
-
-## Message Headers
-
-The HashiCorp Vault component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelHashicorpVaultProducerOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-hashicorp-vault/latest/org/apache/camel/component/hashicorp/vault/HashicorpVaultConstants.html#OPERATION) | 
-The operation to perform: createSecret, getSecret, deleteSecret or listSecrets. Overrides the operation option.
-
-Enum values:
-
--   createSecret
-    
--   getSecret
-    
--   deleteSecret
-    
--   listSecrets
-    
-
-
-
-
-
- |  | HashicorpVaultOperation |
-| **CamelHashicorpVaultSecretPath** (producer) Constant: [`SECRET_PATH`](https://javadoc.io/doc/org.apache.camel/camel-hashicorp-vault/latest/org/apache/camel/component/hashicorp/vault/HashicorpVaultConstants.html#SECRET_PATH) | The path of the secret in the secrets engine, which overrides the secretPath option. |  | String |
-| **CamelHashicorpVaultSecretVersion** (producer) Constant: [`SECRET_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-hashicorp-vault/latest/org/apache/camel/component/hashicorp/vault/HashicorpVaultConstants.html#SECRET_VERSION) | The version of the secret that getSecret reads, as a number. 0, or no header, reads the latest version. |  | String |
-
-## Message Body
-
-The message body at each side of the HashiCorp Vault component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `map`, `pojo`, `text`, `bytes`, `stream` or `file` | 
-The fields of the secret for createSecret, the default operation: a Map of the keys and values, a POJO written as JSON, or text, bytes, a stream or a file with a JSON object. A List or no body fails. The other operations take the secret from the secretPath option or the CamelHashicorpVaultSecretPath header.
-
--   With `operation=getSecret`: `any`
-    
--   With `operation=deleteSecret`: `any`
-    
--   With `operation=listSecrets`: `any`
-    
-
-
-
-
-
- |
-| **Producer output** | `unchanged` | 
-
-getSecret gives a Map with the fields of the secret under data and its version under metadata, or no body when the secret does not exist or is deleted. listSecrets gives a List of the names of the secrets in the engine; createSecret and deleteSecret leave the body unchanged.
-
--   With `operation=getSecret`: `map` or `null`
-    
--   With `operation=listSecrets`: `list` (`java.util.List<java.lang.String>`)
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Authentication and HashiCorp Vault on-premise vs HashiCorp Cloud
 
 The component supports operations at the producer level. Specifically, it provides the following functionalities:
@@ -924,3 +703,187 @@ foo = hashicorp:secret:database/password#string
 The early resolution logs in as the properties function does, with the same settings: the `CAMEL_HASHICORP_VAULT_*` environment variables when one of them is set, else the `camel.vault.hashicorp` options. So it supports any login of [Logging in to HashiCorp Vault](#_logging_in_to_hashicorp_vault), the trust store and key store of [TLS](#_tls), and the namespace on HashiCorp Cloud. It logs in once: when the login fails, the properties that are left fail with the same error, without logging in again for each of them, since failed AppRole logins count towards the user lockout of Vault. Once the properties are resolved, it revokes the token of its login (a token given for the token login is not revoked).
 
 The properties function of the CamelContext, and the secret refresh task when it is enabled, log in again with the same settings when they first read a secret. So an AppRole secret ID that can be used only once (`secret_id_num_uses=1`) is used up by the early resolution, and that later login fails.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The HashiCorp Vault endpoint is configured using URI syntax:
+
+hashicorp-vault:secretsEngine
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **secretsEngine** (producer) | The path the KV secrets engine version 2 is mounted at in HashiCorp Vault, such as secret. The operations use the KV version 2 API of the engine (its data/ and metadata/ paths), so a KV version 1 engine is not supported. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **cloud** (producer) | Whether HashiCorp Vault runs on the HashiCorp Cloud Platform (HCP Vault Dedicated), where the secrets engines and login methods are in a namespace. Only then is the namespace option used. | false | boolean |
+| **host** (producer) | The host name or IP address of the HashiCorp Vault server. Required, unless vaultTemplate is set. |  | String |
+| **namespace** (producer) | The HashiCorp Vault namespace of the secrets engine and of the login method, such as admin, when cloud is true (ignored otherwise). The operations then work on the path namespace/secretsEngine, and the login, and the renewal and revocation of its token, are sent to the namespace (the X-Vault-Namespace header). |  | String |
+| **operation** (producer) | 
+The operation to perform, createSecret when not set. createSecret writes the fields of the body as a new version of the secret, creating the secret when it does not exist; the new version replaces all fields. getSecret reads the latest version of the secret, or the version of the CamelHashicorpVaultSecretVersion header. deleteSecret deletes the latest version of the secret (a soft delete, which Vault can undo; the older versions and the metadata stay). listSecrets lists the names of the secrets at the top level of the secrets engine, where a name that ends with / is a folder. The CamelHashicorpVaultProducerOperation header overrides it.
+
+Enum values:
+
+-   createSecret
+    
+-   getSecret
+    
+-   deleteSecret
+    
+-   listSecrets
+    
+
+
+
+
+
+ |  | HashicorpVaultOperation |
+| **port** (producer) | The port of the HashiCorp Vault server, from 1 to 65535. | 8200 | String |
+| **scheme** (producer) | The scheme to connect to HashiCorp Vault with: https, or http for a Vault without TLS, such as a dev server. The value must be lowercase. The cert login needs https. | https | String |
+| **secretPath** (producer) | The path of the secret in the secrets engine, such as myapp/database, for the createSecret, getSecret and deleteSecret operations. The CamelHashicorpVaultSecretPath header overrides it. listSecrets does not use it. |  | String |
+| **vaultTemplate** (producer) | **Autowired** The Spring Vault VaultTemplate to access HashiCorp Vault with, instead of a template that the endpoint creates and logs in with itself. The host, port, scheme, TLS and login options are then not used, and the endpoint does not close the template. When the registry has a single VaultTemplate, it is used. |  | VaultTemplate |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **authentication** (security) | 
+
+How to log in to HashiCorp Vault: token (a fixed token), approle (a role ID and a secret ID), kubernetes (the service account token of the pod), jwt (a JWT, such as a workload identity token), cert (the TLS client certificate of the keyStore), aws-iam (the AWS credentials of the application), azure-msi (the Azure managed identity), gcp-gce (the service account of the Google Compute Engine instance) or gcp-iam (a JWT signed for a Google service account, with the Google credentials of the application). The token is renewed before it expires, and the endpoint logs in again when the token can no longer be renewed.
+
+Enum values:
+
+-   token
+    
+-   approle
+    
+-   kubernetes
+    
+-   jwt
+    
+-   cert
+    
+-   aws-iam
+    
+-   azure-msi
+    
+-   gcp-gce
+    
+-   gcp-iam
+    
+
+
+
+
+
+ | token | String |
+| **authMountPath** (security) | The path the login method is mounted at in HashiCorp Vault (without auth/), when it is not the default path of the login method: approle, kubernetes, jwt, cert, aws (for aws-iam), azure (for azure-msi) or gcp (for gcp-gce and gcp-iam). |  | String |
+| **awsIamServerId** (security) | The value of the X-Vault-AWS-IAM-Server-ID header of the aws-iam login, when the AWS login of HashiCorp Vault requires one (iam\_server\_id\_header\_value). |  | String |
+| **awsRegion** (security) | The AWS region the aws-iam login signs its request for, which must be the region of awsStsEndpoint. When not set: us-east-1 with the global endpoint, else the region of the AWS SDK default region chain (such as the AWS\_REGION environment variable). |  | String |
+| **awsStsEndpoint** (security) | The AWS STS endpoint of the aws-iam login, which the AWS login of HashiCorp Vault must accept (its sts\_endpoint). When not set, the global endpoint [https://sts.amazonaws.com/](https://sts.amazonaws.com/). |  | String |
+| **azureClientId** (security) | The client ID of a user-assigned managed identity, for the azure-msi login. When not set, the system-assigned managed identity. |  | String |
+| **azureResource** (security) | The resource (audience) of the managed identity token of the azure-msi login, which must be the resource of the Azure login of HashiCorp Vault. | [https://management.azure.com/](https://management.azure.com/) | String |
+| **gcpCredentialsFile** (security) | The file with the Google credentials of the gcp-iam login: a service account key, or an external account configuration (workload identity federation). When not set, the credentials of the Google default chain (Application Default Credentials), such as the workload identity of GKE. |  | String |
+| **gcpServiceAccountId** (security) | The service account to sign the JWT of the gcp-iam login as: its email address or its unique ID. It can be left out when the credentials are a service account key, which names its service account. |  | String |
+| **jwt** (security) | The JWT to log in with, for the jwt and kubernetes logins. For a JWT that is replaced over time, such as a projected service account token, use jwtFile instead. |  | String |
+| **jwtFile** (security) | The file to read the JWT from at every login, for the jwt and kubernetes logins. The kubernetes login reads /var/run/secrets/kubernetes.io/serviceaccount/token when neither jwt nor jwtFile is set. |  | String |
+| **keyStore** (security) | The file with the TLS client certificate and its private key, which the endpoint presents to HashiCorp Vault: for the cert login, or for a Vault that requires client certificates. A PKCS12 or JKS key store, or PEM with the certificate and its unencrypted private key, in PKCS#8 or, for an RSA key, in PKCS#1. |  | String |
+| **keyStorePassword** (security) | The password of the key store and of its private key, when it is a PKCS12 or JKS key store. |  | String |
+| **role** (security) | The HashiCorp Vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi, gcp-gce and gcp-iam logins. The jwt login can leave it out when the login method has a default role, the aws-iam login to log in as the role named as the IAM principal, and the cert login to let Vault pick the certificate role that trusts the certificate. |  | String |
+| **roleId** (security) | The role ID of the AppRole, for the approle login. |  | String |
+| **secretId** (security) | The secret ID of the AppRole, for the approle login. |  | String |
+| **sslContextParameters** (security) | The TLS configuration of the connection to HashiCorp Vault, as a JSSE SSLContextParameters, instead of trustStore and keyStore: its trust managers verify the certificate of Vault, and its key managers give the client certificate, for the cert login or for a Vault that requires client certificates. It cannot be set together with trustStore or keyStore. |  | SSLContextParameters |
+| **token** (security) | The HashiCorp Vault token, for the token login, sent with every request to Vault. A renewable token is renewed before it expires, but never revoked by the endpoint. |  | String |
+| **trustStore** (security) | The file with the certificates to trust for the TLS connection to HashiCorp Vault, such as the CA certificate of a private CA: a PKCS12 or JKS trust store, or PEM certificates. When not set, the JVM trusts the certificate as for any other TLS connection. |  | String |
+| **trustStorePassword** (security) | The password of the trust store, when it is a PKCS12 or JKS trust store. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.hashicorp-vault.`
+
+All 3 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters, for an endpoint that sets neither sslContextParameters nor trustStore and keyStore. | false | boolean |
+
+## Message Headers
+
+The HashiCorp Vault component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelHashicorpVaultProducerOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-hashicorp-vault/latest/org/apache/camel/component/hashicorp/vault/HashicorpVaultConstants.html#OPERATION) | 
+The operation to perform: createSecret, getSecret, deleteSecret or listSecrets. Overrides the operation option.
+
+Enum values:
+
+-   createSecret
+    
+-   getSecret
+    
+-   deleteSecret
+    
+-   listSecrets
+    
+
+
+
+
+
+ |  | HashicorpVaultOperation |
+| **CamelHashicorpVaultSecretPath** (producer) Constant: [`SECRET_PATH`](https://javadoc.io/doc/org.apache.camel/camel-hashicorp-vault/latest/org/apache/camel/component/hashicorp/vault/HashicorpVaultConstants.html#SECRET_PATH) | The path of the secret in the secrets engine, which overrides the secretPath option. |  | String |
+| **CamelHashicorpVaultSecretVersion** (producer) Constant: [`SECRET_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-hashicorp-vault/latest/org/apache/camel/component/hashicorp/vault/HashicorpVaultConstants.html#SECRET_VERSION) | The version of the secret that getSecret reads, as a number. 0, or no header, reads the latest version. |  | String |
+
+## Message Body
+
+The message body at each side of the HashiCorp Vault component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `map`, `pojo`, `text`, `bytes`, `stream` or `file` | 
+The fields of the secret for createSecret, the default operation: a Map of the keys and values, a POJO written as JSON, or text, bytes, a stream or a file with a JSON object. A List or no body fails. The other operations take the secret from the secretPath option or the CamelHashicorpVaultSecretPath header.
+
+-   With `operation=getSecret`: `any`
+    
+-   With `operation=deleteSecret`: `any`
+    
+-   With `operation=listSecrets`: `any`
+    
+
+
+
+
+
+ |
+| **Producer output** | `unchanged` | 
+
+getSecret gives a Map with the fields of the secret under data and its version under metadata, or no body when the secret does not exist or is deleted. listSecrets gives a List of the names of the secrets in the engine; createSecret and deleteSecret leave the body unchanged.
+
+-   With `operation=getSecret`: `map` or `null`
+    
+-   With `operation=listSecrets`: `list` (`java.util.List<java.lang.String>`)
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

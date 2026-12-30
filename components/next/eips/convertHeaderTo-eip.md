@@ -30,10 +30,6 @@ The bodies are the ones with the default options. A side that is not listed is n
 > **Note**
 > The type is a FQN class name (fully qualified), so for example `java.lang.String`, `com.foo.MyBean` etc. However, Camel has shorthand for common Java types, most noticeable `String` can be used instead of `java.lang.String`. You can also use `byte[]` for a byte array.
 
-## Exchange properties
-
-The Convert Header To eip has no exchange properties.
-
 ## Example
 
 For example, to convert the foo header to `String`:

@@ -71,21 +71,25 @@ from("jetty:http://localhost/myservice/order")
 ```
 
 ```xml
-<onException>
-    <exception>org.apache.camel.ValidationException</exception>
-    <handled>
-        <constant>true</constant>
-    </handled>
-    <transform>
-        <constant>INVALID ORDER</constant>
-    </transform>
-</onException>
+<camel>
+    <routeConfiguration>
+        <onException>
+            <exception>org.apache.camel.ValidationException</exception>
+            <handled>
+                <constant>true</constant>
+            </handled>
+            <transform>
+                <constant>INVALID ORDER</constant>
+            </transform>
+        </onException>
+    </routeConfiguration>
 
-<route>
-    <from uri="jetty:http://localhost/myservice/order"/>
-    <to uri="bean:validateOrder"/>
-    <to uri="jms:queue:order"/>
-</route>
+    <route>
+        <from uri="jetty:http://localhost/myservice/order"/>
+        <to uri="bean:validateOrder"/>
+        <to uri="jms:queue:order"/>
+    </route>
+</camel>
 ```
 
 ```yaml

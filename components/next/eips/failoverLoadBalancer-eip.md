@@ -15,10 +15,6 @@ The Failover Load Balancer eip supports the following options which are listed b
 | **maximumFailoverAttempts** | A value to indicate after X failover attempts we should exhaust (give up). Use -1 to indicate never give up and continuously try to failover. Use 0 to never failover. Use e.g. 3 to failover at most 3 times before giving up. | \-1 | String |
 | **inheritErrorHandler** | Whether to inherit the error handler. If turned off, the load balancer will fail over immediately on an error instead of waiting for Camel error handler to exhaust retries. | true | Boolean |
 
-## Exchange properties
-
-The Failover Load Balancer eip has no exchange properties.
-
 ## Example
 
 In the example below, calling the three http services is done with the load balancer:

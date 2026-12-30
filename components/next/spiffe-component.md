@@ -28,224 +28,6 @@ spiffe:label\[?options\]
 
 Where `label` is a logical name for the endpoint.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The SPIFFE component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **audience** (producer) | The comma-separated audience(s) to request for a JWT-SVID (fetchJwtSvid) or to validate against (validateJwtSvid). fetchJwtSvid requests all of them and can be overridden per-message with the CamelSpiffeAudience header; validateJwtSvid ignores that header and uses this configuration only, accepting the token if it matches any of the configured audiences, trying each in turn. |  | String |
-| **configuration** (producer) | The shared configuration of the endpoints. Each endpoint starts from a copy of it. |  | SpiffeConfiguration |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **operation** (producer) | 
-What the producer does on the SPIFFE Workload API: fetchX509Svid fetches the X.509-SVID of this workload, fetchJwtSvid fetches a JWT-SVID for the audience, and validateJwtSvid validates the JWT-SVID of the message against the audience.
-
-Enum values:
-
--   fetchX509Svid
-    
--   fetchJwtSvid
-    
--   validateJwtSvid
-    
-
-
-
-
-
- | fetchX509Svid | SpiffeOperation |
-| **preserveBody** (producer) | Whether validateJwtSvid keeps the message body. When false, the token can also come from the body, and the body is replaced with the validated JwtSvid. When true, the token must be in the CamelSpiffeToken header or an Authorization: Bearer header. In both cases the CamelSpiffeJwtIdentity exchange property holds the verified identity. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **workloadApiClient** (advanced) | **Autowired** An existing WorkloadApiClient to use instead of a client that the endpoint creates. The endpoint does not close it, spiffeSocketPath is ignored, and the producer registers no health check. |  | WorkloadApiClient |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckExpiryThreshold** (health) | The minimum remaining validity, in milliseconds, of the X.509-SVID for the producer health check to report UP: at or below it, the check reports DOWN before the SVID expires. Zero only requires an unexpired SVID. Used only with fetchX509Svid, as for the JWT operations the check watches the JWT bundles, which have no expiry. | 60000 | long |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **allowOperationHeader** (security) | Whether the CamelSpiffeOperation header may override the configured operation. Disabled by default: the operation decides whether this endpoint validates a token or mints one, so a message that can set it can turn a validator into an endpoint that hands out this workload’s own JWT-SVID. Enable it only on routes whose input is trusted. | false | boolean |
-| **localSpiffeId** (security) | The exact local SPIFFE ID to use when the Workload API supplies several identities: fetchX509Svid selects that X.509-SVID instead of the SDK’s default one, and fetchJwtSvid mints the JWT-SVID with it as the subject. A configured identity that is absent, or that the workload is not entitled to, fails without selecting a different identity. This option comes only from endpoint configuration, never from a message header; validateJwtSvid has no local identity to choose and ignores it. |  | String |
-| **spiffeSocketPath** (security) | The address of the SPIFFE Workload API endpoint (for example unix:///tmp/agent.sock or tcp://127.0.0.1:8082). When not set, the SPIFFE\_ENDPOINT\_SOCKET environment variable is used. |  | String |
-| **x509Response** (security) | 
-
-What the fetchX509Svid operation returns in the message body. Defaults to chain: the X.509 certificate chain without the private key, so a route never handles key material unless it asks for it. Choose svid to get the whole X509Svid including the private key (needed for programmatic mTLS), or id to leave the body untouched. The SPIFFE ID and expiry are exposed through the CamelSpiffeSpiffeId and CamelSpiffeExpiry headers in every case.
-
-Enum values:
-
--   svid
-    
--   chain
-    
--   id
-    
-
-
-
-
-
- | chain | SpiffeX509Response |
-
-## Endpoint Options
-
-The SPIFFE endpoint is configured using URI syntax:
-
-spiffe:label
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **label** (producer) | Free text to tell several spiffe endpoints apart, for example spiffe:mint and spiffe:verify. The component does not use the value. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **audience** (producer) | The comma-separated audience(s) to request for a JWT-SVID (fetchJwtSvid) or to validate against (validateJwtSvid). fetchJwtSvid requests all of them and can be overridden per-message with the CamelSpiffeAudience header; validateJwtSvid ignores that header and uses this configuration only, accepting the token if it matches any of the configured audiences, trying each in turn. |  | String |
-| **operation** (producer) | 
-What the producer does on the SPIFFE Workload API: fetchX509Svid fetches the X.509-SVID of this workload, fetchJwtSvid fetches a JWT-SVID for the audience, and validateJwtSvid validates the JWT-SVID of the message against the audience.
-
-Enum values:
-
--   fetchX509Svid
-    
--   fetchJwtSvid
-    
--   validateJwtSvid
-    
-
-
-
-
-
- | fetchX509Svid | SpiffeOperation |
-| **preserveBody** (producer) | Whether validateJwtSvid keeps the message body. When false, the token can also come from the body, and the body is replaced with the validated JwtSvid. When true, the token must be in the CamelSpiffeToken header or an Authorization: Bearer header. In both cases the CamelSpiffeJwtIdentity exchange property holds the verified identity. | false | boolean |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **workloadApiClient** (advanced) | **Autowired** An existing WorkloadApiClient to use instead of a client that the endpoint creates. The endpoint does not close it, spiffeSocketPath is ignored, and the producer registers no health check. |  | WorkloadApiClient |
-| **healthCheckExpiryThreshold** (health) | The minimum remaining validity, in milliseconds, of the X.509-SVID for the producer health check to report UP: at or below it, the check reports DOWN before the SVID expires. Zero only requires an unexpired SVID. Used only with fetchX509Svid, as for the JWT operations the check watches the JWT bundles, which have no expiry. | 60000 | long |
-| **allowOperationHeader** (security) | Whether the CamelSpiffeOperation header may override the configured operation. Disabled by default: the operation decides whether this endpoint validates a token or mints one, so a message that can set it can turn a validator into an endpoint that hands out this workload’s own JWT-SVID. Enable it only on routes whose input is trusted. | false | boolean |
-| **localSpiffeId** (security) | The exact local SPIFFE ID to use when the Workload API supplies several identities: fetchX509Svid selects that X.509-SVID instead of the SDK’s default one, and fetchJwtSvid mints the JWT-SVID with it as the subject. A configured identity that is absent, or that the workload is not entitled to, fails without selecting a different identity. This option comes only from endpoint configuration, never from a message header; validateJwtSvid has no local identity to choose and ignores it. |  | String |
-| **spiffeSocketPath** (security) | The address of the SPIFFE Workload API endpoint (for example unix:///tmp/agent.sock or tcp://127.0.0.1:8082). When not set, the SPIFFE\_ENDPOINT\_SOCKET environment variable is used. |  | String |
-| **x509Response** (security) | 
-
-What the fetchX509Svid operation returns in the message body. Defaults to chain: the X.509 certificate chain without the private key, so a route never handles key material unless it asks for it. Choose svid to get the whole X509Svid including the private key (needed for programmatic mTLS), or id to leave the body untouched. The SPIFFE ID and expiry are exposed through the CamelSpiffeSpiffeId and CamelSpiffeExpiry headers in every case.
-
-Enum values:
-
--   svid
-    
--   chain
-    
--   id
-    
-
-
-
-
-
- | chain | SpiffeX509Response |
-
-## Message Headers
-
-The SPIFFE component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelSpiffeOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-spiffe/latest/org/apache/camel/component/spiffe/SpiffeConstants.html#OPERATION) | 
-Overrides the operation to be used by the producer. Ignored unless the endpoint sets allowOperationHeader=true, because the operation decides whether the endpoint validates a token or mints one.
-
-Enum values:
-
--   fetchX509Svid
-    
--   fetchJwtSvid
-    
--   validateJwtSvid
-    
-
-
-
-
-
- |  | SpiffeOperation |
-| **CamelSpiffeAudience** (producer) Constant: [`AUDIENCE`](https://javadoc.io/doc/org.apache.camel/camel-spiffe/latest/org/apache/camel/component/spiffe/SpiffeConstants.html#AUDIENCE) | The comma-separated audience(s) for the fetchJwtSvid operation. Ignored by validateJwtSvid, which always validates against the configured audience: there the audience is the check that binds the token to this workload, not a parameter. |  | String |
-| **CamelSpiffeToken** (producer) Constant: [`TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-spiffe/latest/org/apache/camel/component/spiffe/SpiffeConstants.html#TOKEN) | The JWT-SVID to validate with the validateJwtSvid operation. It takes precedence over an Authorization: Bearer header and over the message body. |  | String |
-| **Authorization** (producer) Constant: [`AUTHORIZATION`](https://javadoc.io/doc/org.apache.camel/camel-spiffe/latest/org/apache/camel/component/spiffe/SpiffeConstants.html#AUTHORIZATION) | The HTTP Authorization header. With validateJwtSvid, when CamelSpiffeToken is not set, the token after Bearer in its value is the JWT-SVID to validate; it is tried before the message body. |  | String |
-| **CamelSpiffeSpiffeId** (producer) Constant: [`SPIFFE_ID`](https://javadoc.io/doc/org.apache.camel/camel-spiffe/latest/org/apache/camel/component/spiffe/SpiffeConstants.html#SPIFFE_ID) | The SPIFFE ID of the SVID that the operation fetched or validated. |  | String |
-| **CamelSpiffeExpiry** (producer) Constant: [`EXPIRY`](https://javadoc.io/doc/org.apache.camel/camel-spiffe/latest/org/apache/camel/component/spiffe/SpiffeConstants.html#EXPIRY) | The expiry of the returned SVID: the token expiry for fetchJwtSvid or validateJwtSvid, or the leaf certificate’s notAfter for fetchX509Svid. |  | Date |
-
-## Message Body
-
-The message body at each side of the SPIFFE component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `any` | Only validateJwtSvid reads the body: the token as text, when neither the CamelSpiffeToken header nor an Authorization: Bearer header carries it. The fetch operations ignore the body. |
-| **Producer output** | `list` (`java.util.List<java.security.cert.X509Certificate>`) | fetchX509Svid: the certificate chain without the private key; the X509Svid with its private key with x509Response=svid, or the body kept with x509Response=id. fetchJwtSvid: the token. validateJwtSvid: the validated JwtSvid. The SPIFFE ID is in the CamelSpiffeSpiffeId header.
--   With `x509Response=svid`: `pojo` (`io.spiffe.svid.x509svid.X509Svid`)
-    
--   With `x509Response=id`: `unchanged`
-    
--   With `operation=fetchJwtSvid`: `text` (`java.lang.String`)
-    
--   With `operation=validateJwtSvid`: `pojo` (`io.spiffe.svid.jwtsvid.JwtSvid`)
-    
-
-Not known when `allowOperationHeader` is set.
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Workload API endpoint
 
 The address of the SPIFFE Workload API is taken from the `spiffeSocketPath` option, or, when that is not set, from the standard `SPIFFE_ENDPOINT_SOCKET` environment variable — for example `unix:///tmp/spire-agent/public/api.sock`. For advanced scenarios an already-configured `io.spiffe.workloadapi.WorkloadApiClient` can be supplied through the `workloadApiClient` option; in that case the component neither creates nor closes the client.
@@ -704,3 +486,184 @@ Producer calls to the Workload API block in the SDK. For routes from asynchronou
 ## Authorization observations
 
 See [Authorization observations](../../manual/authorization-observability.md) for optional decision events, low-cardinality metrics and verified-identity composition examples. Observations preserve the component’s existing decision headers and error handling.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The SPIFFE endpoint is configured using URI syntax:
+
+spiffe:label
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **label** (producer) | Free text to tell several spiffe endpoints apart, for example spiffe:mint and spiffe:verify. The component does not use the value. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **audience** (producer) | The comma-separated audience(s) to request for a JWT-SVID (fetchJwtSvid) or to validate against (validateJwtSvid). fetchJwtSvid requests all of them and can be overridden per-message with the CamelSpiffeAudience header; validateJwtSvid ignores that header and uses this configuration only, accepting the token if it matches any of the configured audiences, trying each in turn. |  | String |
+| **operation** (producer) | 
+What the producer does on the SPIFFE Workload API: fetchX509Svid fetches the X.509-SVID of this workload, fetchJwtSvid fetches a JWT-SVID for the audience, and validateJwtSvid validates the JWT-SVID of the message against the audience.
+
+Enum values:
+
+-   fetchX509Svid
+    
+-   fetchJwtSvid
+    
+-   validateJwtSvid
+    
+
+
+
+
+
+ | fetchX509Svid | SpiffeOperation |
+| **preserveBody** (producer) | Whether validateJwtSvid keeps the message body. When false, the token can also come from the body, and the body is replaced with the validated JwtSvid. When true, the token must be in the CamelSpiffeToken header or an Authorization: Bearer header. In both cases the CamelSpiffeJwtIdentity exchange property holds the verified identity. | false | boolean |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **workloadApiClient** (advanced) | **Autowired** An existing WorkloadApiClient to use instead of a client that the endpoint creates. The endpoint does not close it, spiffeSocketPath is ignored, and the producer registers no health check. |  | WorkloadApiClient |
+| **healthCheckExpiryThreshold** (health) | The minimum remaining validity, in milliseconds, of the X.509-SVID for the producer health check to report UP: at or below it, the check reports DOWN before the SVID expires. Zero only requires an unexpired SVID. Used only with fetchX509Svid, as for the JWT operations the check watches the JWT bundles, which have no expiry. | 60000 | long |
+| **allowOperationHeader** (security) | Whether the CamelSpiffeOperation header may override the configured operation. Disabled by default: the operation decides whether this endpoint validates a token or mints one, so a message that can set it can turn a validator into an endpoint that hands out this workload’s own JWT-SVID. Enable it only on routes whose input is trusted. | false | boolean |
+| **localSpiffeId** (security) | The exact local SPIFFE ID to use when the Workload API supplies several identities: fetchX509Svid selects that X.509-SVID instead of the SDK’s default one, and fetchJwtSvid mints the JWT-SVID with it as the subject. A configured identity that is absent, or that the workload is not entitled to, fails without selecting a different identity. This option comes only from endpoint configuration, never from a message header; validateJwtSvid has no local identity to choose and ignores it. |  | String |
+| **spiffeSocketPath** (security) | The address of the SPIFFE Workload API endpoint (for example unix:///tmp/agent.sock or tcp://127.0.0.1:8082). When not set, the SPIFFE\_ENDPOINT\_SOCKET environment variable is used. |  | String |
+| **x509Response** (security) | 
+
+What the fetchX509Svid operation returns in the message body. Defaults to chain: the X.509 certificate chain without the private key, so a route never handles key material unless it asks for it. Choose svid to get the whole X509Svid including the private key (needed for programmatic mTLS), or id to leave the body untouched. The SPIFFE ID and expiry are exposed through the CamelSpiffeSpiffeId and CamelSpiffeExpiry headers in every case.
+
+Enum values:
+
+-   svid
+    
+-   chain
+    
+-   id
+    
+
+
+
+
+
+ | chain | SpiffeX509Response |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.spiffe.`
+
+All 14 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **audience** (producer) | The comma-separated audience(s) to request for a JWT-SVID (fetchJwtSvid) or to validate against (validateJwtSvid). fetchJwtSvid requests all of them and can be overridden per-message with the CamelSpiffeAudience header; validateJwtSvid ignores that header and uses this configuration only, accepting the token if it matches any of the configured audiences, trying each in turn. |  | String |
+| **configuration** (producer) | The shared configuration of the endpoints. Each endpoint starts from a copy of it. |  | SpiffeConfiguration |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **operation** (producer) | 
+What the producer does on the SPIFFE Workload API: fetchX509Svid fetches the X.509-SVID of this workload, fetchJwtSvid fetches a JWT-SVID for the audience, and validateJwtSvid validates the JWT-SVID of the message against the audience.
+
+Enum values:
+
+-   fetchX509Svid
+    
+-   fetchJwtSvid
+    
+-   validateJwtSvid
+    
+
+
+
+
+
+ | fetchX509Svid | SpiffeOperation |
+| **preserveBody** (producer) | Whether validateJwtSvid keeps the message body. When false, the token can also come from the body, and the body is replaced with the validated JwtSvid. When true, the token must be in the CamelSpiffeToken header or an Authorization: Bearer header. In both cases the CamelSpiffeJwtIdentity exchange property holds the verified identity. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **workloadApiClient** (advanced) | **Autowired** An existing WorkloadApiClient to use instead of a client that the endpoint creates. The endpoint does not close it, spiffeSocketPath is ignored, and the producer registers no health check. |  | WorkloadApiClient |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckExpiryThreshold** (health) | The minimum remaining validity, in milliseconds, of the X.509-SVID for the producer health check to report UP: at or below it, the check reports DOWN before the SVID expires. Zero only requires an unexpired SVID. Used only with fetchX509Svid, as for the JWT operations the check watches the JWT bundles, which have no expiry. | 60000 | long |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **allowOperationHeader** (security) | Whether the CamelSpiffeOperation header may override the configured operation. Disabled by default: the operation decides whether this endpoint validates a token or mints one, so a message that can set it can turn a validator into an endpoint that hands out this workload’s own JWT-SVID. Enable it only on routes whose input is trusted. | false | boolean |
+| **localSpiffeId** (security) | The exact local SPIFFE ID to use when the Workload API supplies several identities: fetchX509Svid selects that X.509-SVID instead of the SDK’s default one, and fetchJwtSvid mints the JWT-SVID with it as the subject. A configured identity that is absent, or that the workload is not entitled to, fails without selecting a different identity. This option comes only from endpoint configuration, never from a message header; validateJwtSvid has no local identity to choose and ignores it. |  | String |
+| **spiffeSocketPath** (security) | The address of the SPIFFE Workload API endpoint (for example unix:///tmp/agent.sock or tcp://127.0.0.1:8082). When not set, the SPIFFE\_ENDPOINT\_SOCKET environment variable is used. |  | String |
+| **x509Response** (security) | 
+
+What the fetchX509Svid operation returns in the message body. Defaults to chain: the X.509 certificate chain without the private key, so a route never handles key material unless it asks for it. Choose svid to get the whole X509Svid including the private key (needed for programmatic mTLS), or id to leave the body untouched. The SPIFFE ID and expiry are exposed through the CamelSpiffeSpiffeId and CamelSpiffeExpiry headers in every case.
+
+Enum values:
+
+-   svid
+    
+-   chain
+    
+-   id
+    
+
+
+
+
+
+ | chain | SpiffeX509Response |
+
+## Message Headers
+
+The SPIFFE component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelSpiffeOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-spiffe/latest/org/apache/camel/component/spiffe/SpiffeConstants.html#OPERATION) | 
+Overrides the operation to be used by the producer. Ignored unless the endpoint sets allowOperationHeader=true, because the operation decides whether the endpoint validates a token or mints one.
+
+Enum values:
+
+-   fetchX509Svid
+    
+-   fetchJwtSvid
+    
+-   validateJwtSvid
+    
+
+
+
+
+
+ |  | SpiffeOperation |
+| **CamelSpiffeAudience** (producer) Constant: [`AUDIENCE`](https://javadoc.io/doc/org.apache.camel/camel-spiffe/latest/org/apache/camel/component/spiffe/SpiffeConstants.html#AUDIENCE) | The comma-separated audience(s) for the fetchJwtSvid operation. Ignored by validateJwtSvid, which always validates against the configured audience: there the audience is the check that binds the token to this workload, not a parameter. |  | String |
+| **CamelSpiffeToken** (producer) Constant: [`TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-spiffe/latest/org/apache/camel/component/spiffe/SpiffeConstants.html#TOKEN) | The JWT-SVID to validate with the validateJwtSvid operation. It takes precedence over an Authorization: Bearer header and over the message body. |  | String |
+| **Authorization** (producer) Constant: [`AUTHORIZATION`](https://javadoc.io/doc/org.apache.camel/camel-spiffe/latest/org/apache/camel/component/spiffe/SpiffeConstants.html#AUTHORIZATION) | The HTTP Authorization header. With validateJwtSvid, when CamelSpiffeToken is not set, the token after Bearer in its value is the JWT-SVID to validate; it is tried before the message body. |  | String |
+| **CamelSpiffeSpiffeId** (producer) Constant: [`SPIFFE_ID`](https://javadoc.io/doc/org.apache.camel/camel-spiffe/latest/org/apache/camel/component/spiffe/SpiffeConstants.html#SPIFFE_ID) | The SPIFFE ID of the SVID that the operation fetched or validated. |  | String |
+| **CamelSpiffeExpiry** (producer) Constant: [`EXPIRY`](https://javadoc.io/doc/org.apache.camel/camel-spiffe/latest/org/apache/camel/component/spiffe/SpiffeConstants.html#EXPIRY) | The expiry of the returned SVID: the token expiry for fetchJwtSvid or validateJwtSvid, or the leaf certificate’s notAfter for fetchX509Svid. |  | Date |
+
+## Message Body
+
+The message body at each side of the SPIFFE component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `any` | Only validateJwtSvid reads the body: the token as text, when neither the CamelSpiffeToken header nor an Authorization: Bearer header carries it. The fetch operations ignore the body. |
+| **Producer output** | `list` (`java.util.List<java.security.cert.X509Certificate>`) | fetchX509Svid: the certificate chain without the private key; the X509Svid with its private key with x509Response=svid, or the body kept with x509Response=id. fetchJwtSvid: the token. validateJwtSvid: the validated JwtSvid. The SPIFFE ID is in the CamelSpiffeSpiffeId header.
+-   With `x509Response=svid`: `pojo` (`io.spiffe.svid.x509svid.X509Svid`)
+    
+-   With `x509Response=id`: `unchanged`
+    
+-   With `operation=fetchJwtSvid`: `text` (`java.lang.String`)
+    
+-   With `operation=validateJwtSvid`: `pojo` (`io.spiffe.svid.jwtsvid.JwtSvid`)
+    
+
+Not known when `allowOperationHeader` is set.
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

@@ -2,6 +2,8 @@
 
 Manage Camel applications running on Kubernetes
 
+Guide: [Camel CLI - Kubernetes Plugin](../camel-jbang-kubernetes.md)
+
 > **Note**
 > This command is provided by the `kubernetes` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add kubernetes` adds it ahead of time.
 
@@ -9,6 +11,7 @@ Manage Camel applications running on Kubernetes
 
 ```bash
 camel kubernetes [options]
+camel kubernetes <subcommand>
 ```
 
 ## Subcommands
@@ -31,3 +34,9 @@ camel kubernetes [options]
 | `--name` | The integration name. Use this when the name should not get derived otherwise. |  | String |
 | `--namespace,-n` | Namespace to use for all operations |  | String |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

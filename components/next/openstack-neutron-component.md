@@ -29,60 +29,97 @@ where `${camel-version`} must be replaced by the actual version of Camel.
 
 openstack-neutron://hosturl\[?options\]
 
+## Usage
+
+You can use the following settings for each subsystem:
+
+### Networks
+
+#### Operations you can perform with the Network producer
+
+ 
+| Operation | Description |
+| --- | --- |
+| `create` | Create a new network. |
+| `get` | Get the network. |
+| `getAll` | Get all networks. |
+| `delete` | Delete the network. |
+
+If you need more precise network settings, you can create a new object of the type `org.openstack4j.model.network.Network` and send in the message body.
+
+### Subnets
+
+#### Operations you can perform with the Subnet producer
+
+ 
+| Operation | Description |
+| --- | --- |
+| `create` | Create new subnet. |
+| `get` | Get the subnet. |
+| `getAll` | Get all subnets. |
+| `delete` | Delete the subnet. |
+
+If you need more precise subnet settings, you can create a new object of the type `org.openstack4j.model.network.Subnet` and send in the message body.
+
+### Ports
+
+#### Operations you can perform with the Port producer
+
+ 
+| Operation | Description |
+| --- | --- |
+| `create` | Create a new port. |
+| `get` | Get the port. |
+| `getAll` | Get all ports. |
+| `update` | Update the port. |
+| `delete` | Delete the port. |
+
+### Routers
+
+#### Operations you can perform with the Router producer
+
+ 
+| Operation | Description |
+| --- | --- |
+| `create` | Create a new router. |
+| `get` | Get the router. |
+| `getAll` | Get all routers. |
+| `update` | Update the router. |
+| `delete` | Delete the router. |
+| `attachInterface` | Attach an interface. |
+| `detachInterface` | Detach an interface. |
+
+### Example
+
+The following route creates a network and logs its id. The endpoint is the address of the identity service (Keystone), and the credentials are property placeholders:
+
+```yaml
+- route:
+    from:
+      uri: direct:createNetwork
+      steps:
+        - setHeader:
+            name: CamelOpenstackName
+            expression:
+              constant:
+                expression: "orders-net"
+        - to:
+            uri: openstack-neutron:http://controller:5000/v3
+            parameters:
+              username: "{{openstack.username}}"
+              password: "{{openstack.password}}"
+              project: "{{openstack.project}}"
+              subsystem: networks
+              operation: create
+        - log:
+            message: "Created network ${body.id}"
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The OpenStack Neutron component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -146,6 +183,18 @@ Enum values:
  |  | String |
 | **username** (producer) | **Required** The name of the OpenStack user to authenticate as. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.openstack-neutron.`
+
+All 2 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
 ## Message Headers
 
@@ -262,89 +311,3 @@ The Network, Subnet, Port or Router of openstack4j created, read or updated (nul
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Usage
-
-You can use the following settings for each subsystem:
-
-### Networks
-
-#### Operations you can perform with the Network producer
-
- 
-| Operation | Description |
-| --- | --- |
-| `create` | Create a new network. |
-| `get` | Get the network. |
-| `getAll` | Get all networks. |
-| `delete` | Delete the network. |
-
-If you need more precise network settings, you can create a new object of the type `org.openstack4j.model.network.Network` and send in the message body.
-
-### Subnets
-
-#### Operations you can perform with the Subnet producer
-
- 
-| Operation | Description |
-| --- | --- |
-| `create` | Create new subnet. |
-| `get` | Get the subnet. |
-| `getAll` | Get all subnets. |
-| `delete` | Delete the subnet. |
-
-If you need more precise subnet settings, you can create a new object of the type `org.openstack4j.model.network.Subnet` and send in the message body.
-
-### Ports
-
-#### Operations you can perform with the Port producer
-
- 
-| Operation | Description |
-| --- | --- |
-| `create` | Create a new port. |
-| `get` | Get the port. |
-| `getAll` | Get all ports. |
-| `update` | Update the port. |
-| `delete` | Delete the port. |
-
-### Routers
-
-#### Operations you can perform with the Router producer
-
- 
-| Operation | Description |
-| --- | --- |
-| `create` | Create a new router. |
-| `get` | Get the router. |
-| `getAll` | Get all routers. |
-| `update` | Update the router. |
-| `delete` | Delete the router. |
-| `attachInterface` | Attach an interface. |
-| `detachInterface` | Detach an interface. |
-
-### Example
-
-The following route creates a network and logs its id. The endpoint is the address of the identity service (Keystone), and the credentials are property placeholders:
-
-```yaml
-- route:
-    from:
-      uri: direct:createNetwork
-      steps:
-        - setHeader:
-            name: CamelOpenstackName
-            expression:
-              constant:
-                expression: "orders-net"
-        - to:
-            uri: openstack-neutron:http://controller:5000/v3
-            parameters:
-              username: "{{openstack.username}}"
-              password: "{{openstack.password}}"
-              project: "{{openstack.project}}"
-              subsystem: networks
-              operation: create
-        - log:
-            message: "Created network ${body.id}"
-```

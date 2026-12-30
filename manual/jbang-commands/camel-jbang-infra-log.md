@@ -2,10 +2,26 @@
 
 Displays external service logs
 
+Guide: [Camel CLI - Dev Services](../camel-jbang-dev-services.md)
+
 ## Usage
 
 ```bash
-camel infra log [options]
+camel infra log [options] [<serviceName>...]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<serviceName>` | Service name |
+
+## Examples
+
+```bash
+camel infra log
+camel infra log kafka
 ```
 
 ## Options
@@ -18,3 +34,11 @@ camel infra log [options]
 | `--json` | Output in JSON Format |  | boolean |
 | `--lines` | The number of lines from the end of the log to use as starting offset | 50 | int |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel infra](camel-jbang-infra.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

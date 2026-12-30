@@ -2,10 +2,28 @@
 
 Debug local Camel integration
 
+Guide: [Camel CLI - Debugging](../camel-jbang-debugging.md)
+
 ## Usage
 
 ```bash
-camel debug [options]
+camel debug [options] [<files>...]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<files>` | The Camel file(s) to run. If no files specified then application.properties is used as source for which files to run. A Citrus test is run with camel test run. |
+
+## Examples
+
+```bash
+camel debug hello.java
+camel debug hello.yaml --breakpoint=myBreakpoint
+camel debug hello.yaml --templates=all
+camel debug hello.java --stop-on-exit=false
 ```
 
 ## Options
@@ -105,3 +123,9 @@ camel debug [options]
 | `--trace` | Enables trace logging of the routed messages | false | boolean |
 | `--verbose` | Verbose output of startup activity (dependency resolution and downloading | false | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

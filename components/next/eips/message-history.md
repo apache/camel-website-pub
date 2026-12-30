@@ -4,7 +4,7 @@ Camel supports the [Message History](https://www.enterpriseintegrationpatterns.c
 
 The Message History from the EIP patterns allows for analyzing and debugging the flow of messages in a loosely coupled system.
 
-![image](_images/eip/MessageHistory.gif)
+![A message goes through two components, and each of them adds itself to the history that the message carries](_images/eip/MessageHistory.gif)
 
 Attaching a Message History to the message will provide a list of all applications that the message has passed through since its origination.
 
@@ -116,7 +116,7 @@ from("jms:cheese")
 ```
 
 ```xml
-<route messageHistory="true">
+<route messageHistory="false">
   <from uri="jms:cheese"/>
   <to uri="bean:validate"/>
   <to uri="bean:transform"/>
@@ -126,7 +126,7 @@ from("jms:cheese")
 
 ```yaml
 - route:
-    messageHistory: true
+    messageHistory: false
     from:
       uri: jms:cheese
       steps:
@@ -187,78 +187,58 @@ camel.main.source-location-enabled = true
 
 If Message History is enabled, then Camel will include this information, when the [Error Handler](../../../manual/error-handler.md) logs exhausted exceptions, where you can see the message history; you may think this as a "route stacktrace".
 
-And example is provided below:
+For example, the route `orders` gets an amount from a timer, and throws an exception when it is below 30. With message history, the log has every step that the message passed:
 
 ```text
-2022-01-06 12:13:06.721 ERROR 67729 --- [ - timer://java] o.a.c.p.e.DefaultErrorHandler            : Failed delivery for (MessageId: B4365D4CED3E5E1-0000000000000004 on ExchangeId: B4365D4CED3E5E1-0000000000000004). Exhausted after delivery attempt: 1 caught: java.lang.IllegalArgumentException: The number is too low
-
-Message History (source location is disabled)
----------------------------------------------------------------------------------------------------------------------------------------
-Source                                   ID                             Processor                                          Elapsed (ms)
-                                         route1/route1                  from[timer://java?period=2s]                                  2
-                                         route1/setBody1                setBody[bean[MyJavaRouteBuilder method:randomNumbe            0
-                                         route1/log1                    log                                                           1
-                                         route1/filter1                 filter[simple{${body} < 30}]                                  0
-                                         route1/throwException1         throwException[java.lang.IllegalArgumentException]            0
-
-Stacktrace
----------------------------------------------------------------------------------------------------------------------------------------
-
-java.lang.IllegalArgumentException: The number is too low
-	at sample.camel.MyJavaRouteBuilder.configure(MyJavaRouteBuilder.java:34) ~[classes/:na]
-	at org.apache.camel.builder.RouteBuilder.checkInitialized(RouteBuilder.java:607) ~[camel-core-model-3.20.0.jar:3.20.0]
-	at org.apache.camel.builder.RouteBuilder.configureRoutes(RouteBuilder.java:553) ~[camel-core-model-3.20.0.jar:3.20.0]
-```
-
-When Message History is enabled, then the full history is logged as shown above. Here we can see the full path the message has been routed.
-
-When Message History is disabled, as it is by default, then the error handler logs a brief history with the last node where the exception occurred as shown below:
-
-```text
-2022-01-06 12:12:32.072 ERROR 67704 --- [ - timer://java] o.a.c.p.e.DefaultErrorHandler            : Failed delivery for (MessageId: CD6D1B185A3706F-0000000000000004 on ExchangeId: CD6D1B185A3706F-0000000000000004). Exhausted after delivery attempt: 1 caught: java.lang.IllegalArgumentException: The number is too low
-
-Message History (source location and message history is disabled)
----------------------------------------------------------------------------------------------------------------------------------------
-Source                                   ID                             Processor                                          Elapsed (ms)
-                                         route1/route1                  from[timer://java?period=2s]                                  2
-	...
-                                         route1/throwException1         throwException[java.lang.IllegalArgumentException]            0
-
-Stacktrace
----------------------------------------------------------------------------------------------------------------------------------------
-
-java.lang.IllegalArgumentException: The number is too low
-	at sample.camel.MyJavaRouteBuilder.configure(MyJavaRouteBuilder.java:34) ~[classes/:na]
-	at org.apache.camel.builder.RouteBuilder.checkInitialized(RouteBuilder.java:607) ~[camel-core-model-3.20.0.jar:3.20.0]
-	at org.apache.camel.builder.RouteBuilder.configureRoutes(RouteBuilder.java:553) ~[camel-core-model-3.20.0.jar:3.20.0]
-```
-
-Here you can see the Message History only outputs the input (route1) and the last step where the exception occurred (throwException1).
-
-Notice that the source column is empty because the source location is not enabled. When enabled then, you can see exactly which source file and line number the message routed:
-
-```text
-2022-01-06 12:19:01.277 ERROR 67870 --- [ - timer://java] o.a.c.p.e.DefaultErrorHandler            : Failed delivery for (MessageId: 37412D6F722F679-0000000000000003 on ExchangeId: 37412D6F722F679-0000000000000003). Exhausted after delivery attempt: 1 caught: java.lang.IllegalArgumentException: The number is too low
+2026-12-29 23:01:50.654 ERROR DefaultErrorHandler : Failed delivery for (MessageId: 18C349F714EF1CF-0000000000000000 on ExchangeId: 18C349F714EF1CF-0000000000000000) at orders[tooLow] orders.camel.yaml:24. Exhausted after delivery attempt: 1 caught: java.lang.IllegalArgumentException: The number is too low
 
 Message History
----------------------------------------------------------------------------------------------------------------------------------------
-Source                                   ID                             Processor                                          Elapsed (ms)
-MyJavaRouteBuilder:29                    route1/route1                  from[timer://java?period=2s]                                 10
-MyJavaRouteBuilder:32                    route1/setBody1                setBody[bean[MyJavaRouteBuilder method:randomNumber           1
-MyJavaRouteBuilder:33                    route1/log1                    log                                                           1
-MyJavaRouteBuilder:34                    route1/filter1                 filter[simple{${body} < 30}]                                  0
-MyJavaRouteBuilder:35                    route1/throwException1         throwException[java.lang.IllegalArgumentException]            0
+----------------------------------------------------------------------------------------------------------------------------------
+Source                                   ID                             Processor                                          Elapsed (ms) Body type                        Size
+orders.camel.yaml:5                      orders/orders                  from[timer://orders?repeatCount=1]                            8 java.lang.Integer
+orders.camel.yaml:9                      orders/amount                  setBody[constant{12}]                                         2 null
+orders.camel.yaml:15                     orders/got                     log[Got amount ${body}]                                       0 java.lang.Integer
+orders.camel.yaml:18                     orders/small                   filter[simple{${body} < 30}]                                  0 java.lang.Integer
+orders.camel.yaml:24                     orders/tooLow                  throwException[java.lang.IllegalArgumentException:            0 java.lang.Integer
 
 Stacktrace
 ---------------------------------------------------------------------------------------------------------------------------------------
-
 java.lang.IllegalArgumentException: The number is too low
-	at sample.camel.MyJavaRouteBuilder.configure(MyJavaRouteBuilder.java:34) ~[classes/:na]
-	at org.apache.camel.builder.RouteBuilder.checkInitialized(RouteBuilder.java:607) ~[camel-core-model-3.20.0.jar:3.20.0]
-	at org.apache.camel.builder.RouteBuilder.configureRoutes(RouteBuilder.java:553) ~[camel-core-model-3.20.0.jar:3.20.0]
+	at org.apache.camel.processor.ThrowExceptionProcessor.process(ThrowExceptionProcessor.java:87)
+	...
 ```
 
-In this case we can see its the `MyJavaRouteBuilder` class on line 35 that is the problem.
+Read it from the top down. The last row is the step that failed: `tooLow`, on line 24 of `orders.camel.yaml`. The columns are:
+
+-   **Source**: the file and line of the step. Empty when [source location](#_enabling_source_location_information) is not enabled (the Camel CLI enables it).
+    
+-   **ID**: the id of the route and of the step. Give your steps an id, so you recognize them here.
+    
+-   **Processor**: the kind of step, with its uri or expression.
+    
+-   **Elapsed (ms)**: how long the step took. The first row has the time of the whole exchange.
+    
+-   **Body type** and **Size**: the type of the message body when the message reached the step, and its size, if `camel.main.messageSizeEnabled` is on.
+    
+
+When message history is disabled, as it is by default, Camel logs only the first and the last row, which is the step that failed:
+
+```text
+2026-12-29 23:02:08.734 ERROR DefaultErrorHandler : Failed delivery for (MessageId: 8E096ECC2500C54-0000000000000000 on ExchangeId: 8E096ECC2500C54-0000000000000000) at orders. Exhausted after delivery attempt: 1 caught: java.lang.IllegalArgumentException: The number is too low
+
+Message History (complete message history is disabled)
+----------------------------------------------------------------------------------------------------------------------------------
+Source                                   ID                             Processor                                          Elapsed (ms) Body type                        Size
+orders.camel.yaml:5                      orders/orders                  from[timer://orders?repeatCount=1]                            5 java.lang.Integer
+	...
+orders.camel.yaml:24                     orders/tooLow                  throwException[java.lang.IllegalArgumentException:            0
+
+Stacktrace
+---------------------------------------------------------------------------------------------------------------------------------------
+java.lang.IllegalArgumentException: The number is too low
+	at org.apache.camel.processor.ThrowExceptionProcessor.process(ThrowExceptionProcessor.java:87)
+	...
+```
 
 ### Configuring route stack-trace from error handler
 

@@ -2,14 +2,24 @@
 
 Terminal UI to monitor and manage running Camel integrations
 
+Guide: [Camel TUI Getting Started](../camel-jbang-tui-getting-started.md)
+
 > **Note**
 > This command is provided by the `tui` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add tui` adds it ahead of time.
 
 ## Usage
 
 ```bash
-camel tui [options]
+camel tui [options] [<name>]
+camel tui <subcommand>
 ```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of a running Camel integration, or the directory of a project to open (it need not be running) |
 
 ## Subcommands
 
@@ -36,3 +46,9 @@ camel tui [options]
 | `--web` | Enable browser-accessible terminal (WebSocket) server; without an interactive terminal it serves browsers only |  | boolean |
 | `--web-port` | Web terminal server port | 8090 | int |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

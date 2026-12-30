@@ -2,10 +2,27 @@
 
 Display class-level heap memory usage in a running Camel integration
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel cmd heap-histogram [options]
+camel cmd heap-histogram [options] [<name>]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of running Camel integration |
+
+## Examples
+
+```bash
+camel cmd heap-histogram
+camel cmd heap-histogram --sort instances
+camel cmd heap-histogram --filter camel --top 30
 ```
 
 ## Options
@@ -21,3 +38,11 @@ camel cmd heap-histogram [options]
 | `--top` | Show only the top N classes | 50 | int |
 | `--watch` | Execute periodically and showing output fullscreen |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel cmd](camel-jbang-cmd.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

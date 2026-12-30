@@ -15,7 +15,8 @@ A route is collection of elements defined as follows:
       steps: (2)
         - filter:
             expression:
-              simple: "${in.header.continue} == true"
+              simple:
+                expression: "${header.continue} == true"
             steps: (2)
               - to:
                   uri: "log:filtered"
@@ -37,10 +38,11 @@ As a general rule, each step provides all the parameters the related definition 
     ```yaml
     filter:
       expression:
-        simple: "${in.header.continue} == true"
-        steps:
-          - to:
-              uri: "log:filtered"
+        simple:
+          expression: "${header.continue} == true"
+      steps:
+        - to:
+            uri: "log:filtered"
     ```
     
 -   **Expression Aware Steps**
@@ -808,7 +810,7 @@ choice:
 
 Both forms are accepted by the Camel runtime. The classic schema validates both forms, while the canonical schema only validates the explicit form. In other words, the canonical form is a strict subset of the classic form: any YAML file that validates against the canonical schema will also validate against the classic schema and work with the Camel runtime.
 
-The canonical schema is intended for use by tooling (IDEs, code generators, AI assistants) that benefits from a simpler, more predictable schema structure. The classic schema remains the default for human-authored YAML.
+Write new routes in the canonical form. There is one way to write each thing, which is easier to read, to validate and to generate, for people as well as for tools and AI assistants. The examples in the Camel documentation use it. The classic schema remains for the routes that use the shorter forms.
 
 ### Using the schemas with IDEs
 

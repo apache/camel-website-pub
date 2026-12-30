@@ -21,108 +21,105 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 arangodb:database\[?options\]
 
+The `operation` option must be set, on the endpoint or on the component configuration: there is no default operation, and a route that sends to an arangodb endpoint without it fails to start.
+
+## Examples
+
+### Producer Examples
+
+#### Save document on a collection
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:insert")
+    .to("arangodb:testDb?documentCollection=collection&operation=SAVE_DOCUMENT");
+```
+
+```xml
+<route>
+  <from uri="direct:insert"/>
+  <to uri="arangodb:testDb?documentCollection=collection&amp;operation=SAVE_DOCUMENT"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:insert
+      steps:
+        - to:
+            uri: arangodb:testDb
+            parameters:
+              documentCollection: collection
+              operation: SAVE_DOCUMENT
+```
+
+And you can set as body a BaseDocument class
+
+BaseDocument myObject = new BaseDocument();
+myObject.addAttribute("a", "Foo");
+myObject.addAttribute("b", 42);
+
+A `Collection` body, such as a `List` of documents, saves each of them as a document, with or without the `CamelArangoDbMultiInsert` header, and the body after the operation is a `MultiDocumentEntity`.
+
+#### Query a collection
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:query")
+    .to("arangodb:testDb?operation=AQL_QUERY");
+```
+
+```xml
+<route>
+  <from uri="direct:query"/>
+  <to uri="arangodb:testDb?operation=AQL_QUERY"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:query
+      steps:
+        - to:
+            uri: arangodb:testDb
+            parameters:
+              operation: AQL_QUERY
+```
+
+And you can invoke an AQL Query in this way
+
+_Java-only: ProducerTemplate with AQL query parameters and string concatenation_
+
+```java
+String query = "FOR t IN " + COLLECTION_NAME + " FILTER t.value == @value";
+Map<String, Object> bindVars = new MapBuilder().put("value", "hello")
+        .get();
+
+Exchange result = template.request("direct:query", exchange -> {
+    exchange.getMessage().setHeader(AQL_QUERY, query);
+    exchange.getMessage().setHeader(AQL_QUERY_BIND_PARAMETERS, bindVars);
+});
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The ArangoDb component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (producer) | The shared configuration of the endpoints. Each endpoint starts from a copy of it, and the options of the endpoint URI replace its values. |  | ArangoDbConfiguration |
-| **documentCollection** (producer) | The name of the document collection for the operations SAVE\_DOCUMENT, FIND\_DOCUMENT\_BY\_KEY, UPDATE\_DOCUMENT and DELETE\_DOCUMENT. The producer does not create the collection. |  | String |
-| **edgeCollection** (producer) | The name of the edge collection of the graph for the operations SAVE\_EDGE, FIND\_EDGE\_BY\_KEY, UPDATE\_EDGE and DELETE\_EDGE. The graph option must be set as well. |  | String |
-| **graph** (producer) | The name of the named graph for the vertex and edge operations, such as SAVE\_VERTEX and SAVE\_EDGE. Use it with vertexCollection for the vertex operations, and with edgeCollection for the edge operations. |  | String |
-| **host** (producer) | The host name or IP address of the ArangoDB server. Must be set together with port, unless the arangoDB option sets a client, in which case it is not used. |  | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **operation** (producer) | 
-The operation that the producer performs. Required: the producer fails to start without it, and no header replaces it. AQL\_QUERY needs only the database, not a collection or a graph.
-
-Enum values:
-
--   SAVE\_DOCUMENT
-    
--   FIND\_DOCUMENT\_BY\_KEY
-    
--   UPDATE\_DOCUMENT
-    
--   DELETE\_DOCUMENT
-    
--   AQL\_QUERY
-    
--   SAVE\_VERTEX
-    
--   FIND\_VERTEX\_BY\_KEY
-    
--   UPDATE\_VERTEX
-    
--   DELETE\_VERTEX
-    
--   SAVE\_EDGE
-    
--   FIND\_EDGE\_BY\_KEY
-    
--   UPDATE\_EDGE
-    
--   DELETE\_EDGE
-    
-
-
-
-
-
- |  | ArangoDbOperation |
-| **port** (producer) | The port of the ArangoDB server, for example 8529, the default port of ArangoDB. Must be set together with host, unless the arangoDB option sets a client, in which case it is not used. |  | int |
-| **vertexCollection** (producer) | The name of the vertex collection of the graph for the operations SAVE\_VERTEX, FIND\_VERTEX\_BY\_KEY, UPDATE\_VERTEX and DELETE\_VERTEX. The graph option must be set as well. |  | String |
-| **arangoDB** (advanced) | **Autowired** To use a custom com.arangodb.ArangoDB client for all the endpoints of the component. When it is set or autowired, the host, port, user, password and vertx options are not used, and the endpoints do not shut the client down. |  | ArangoDB |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **vertx** (advanced) | **Autowired** To use a custom io.vertx.core.Vertx instance for the HTTP connections of the ArangoDB clients that the endpoints create. If not set, the ArangoDB driver creates its own Vert.x instance. Not used when the arangoDB option sets a client. |  | Vertx |
-| **password** (security) | The password of the user that the ArangoDB client logs in with. Only used when user is set as well. Not used when the arangoDB option sets a client. |  | String |
-| **user** (security) | The name of the user that the ArangoDB client logs in with. Only used when password is set as well. If either is not set, the ArangoDB driver logs in as the user root with no password. Not used when the arangoDB option sets a client. |  | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -190,6 +187,66 @@ Enum values:
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **arangoDB** (advanced) | To use a custom com.arangodb.ArangoDB client. When it is set, or set on the component, the host, port, user, password and vertx options are not used, and the endpoint does not shut the client down. |  | ArangoDB |
 | **vertx** (advanced) | To use a custom io.vertx.core.Vertx instance for the HTTP connections of the ArangoDB client that the endpoint creates. If not set, the ArangoDB driver creates its own Vert.x instance. Not used when the arangoDB option sets a client. |  | Vertx |
+| **password** (security) | The password of the user that the ArangoDB client logs in with. Only used when user is set as well. Not used when the arangoDB option sets a client. |  | String |
+| **user** (security) | The name of the user that the ArangoDB client logs in with. Only used when password is set as well. If either is not set, the ArangoDB driver logs in as the user root with no password. Not used when the arangoDB option sets a client. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.arangodb.`
+
+All 14 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (producer) | The shared configuration of the endpoints. Each endpoint starts from a copy of it, and the options of the endpoint URI replace its values. |  | ArangoDbConfiguration |
+| **documentCollection** (producer) | The name of the document collection for the operations SAVE\_DOCUMENT, FIND\_DOCUMENT\_BY\_KEY, UPDATE\_DOCUMENT and DELETE\_DOCUMENT. The producer does not create the collection. |  | String |
+| **edgeCollection** (producer) | The name of the edge collection of the graph for the operations SAVE\_EDGE, FIND\_EDGE\_BY\_KEY, UPDATE\_EDGE and DELETE\_EDGE. The graph option must be set as well. |  | String |
+| **graph** (producer) | The name of the named graph for the vertex and edge operations, such as SAVE\_VERTEX and SAVE\_EDGE. Use it with vertexCollection for the vertex operations, and with edgeCollection for the edge operations. |  | String |
+| **host** (producer) | The host name or IP address of the ArangoDB server. Must be set together with port, unless the arangoDB option sets a client, in which case it is not used. |  | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **operation** (producer) | 
+The operation that the producer performs. Required: the producer fails to start without it, and no header replaces it. AQL\_QUERY needs only the database, not a collection or a graph.
+
+Enum values:
+
+-   SAVE\_DOCUMENT
+    
+-   FIND\_DOCUMENT\_BY\_KEY
+    
+-   UPDATE\_DOCUMENT
+    
+-   DELETE\_DOCUMENT
+    
+-   AQL\_QUERY
+    
+-   SAVE\_VERTEX
+    
+-   FIND\_VERTEX\_BY\_KEY
+    
+-   UPDATE\_VERTEX
+    
+-   DELETE\_VERTEX
+    
+-   SAVE\_EDGE
+    
+-   FIND\_EDGE\_BY\_KEY
+    
+-   UPDATE\_EDGE
+    
+-   DELETE\_EDGE
+    
+
+
+
+
+
+ |  | ArangoDbOperation |
+| **port** (producer) | The port of the ArangoDB server, for example 8529, the default port of ArangoDB. Must be set together with host, unless the arangoDB option sets a client, in which case it is not used. |  | int |
+| **vertexCollection** (producer) | The name of the vertex collection of the graph for the operations SAVE\_VERTEX, FIND\_VERTEX\_BY\_KEY, UPDATE\_VERTEX and DELETE\_VERTEX. The graph option must be set as well. |  | String |
+| **arangoDB** (advanced) | **Autowired** To use a custom com.arangodb.ArangoDB client for all the endpoints of the component. When it is set or autowired, the host, port, user, password and vertx options are not used, and the endpoints do not shut the client down. |  | ArangoDB |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **vertx** (advanced) | **Autowired** To use a custom io.vertx.core.Vertx instance for the HTTP connections of the ArangoDB clients that the endpoints create. If not set, the ArangoDB driver creates its own Vert.x instance. Not used when the arangoDB option sets a client. |  | Vertx |
 | **password** (security) | The password of the user that the ArangoDB client logs in with. Only used when user is set as well. Not used when the arangoDB option sets a client. |  | String |
 | **user** (security) | The name of the user that the ArangoDB client logs in with. Only used when password is set as well. If either is not set, the ArangoDB driver logs in as the user root with no password. Not used when the arangoDB option sets a client. |  | String |
 
@@ -285,97 +342,3 @@ By the operation, which must be set (the producer fails to start without it): th
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-The `operation` option must be set, on the endpoint or on the component configuration: there is no default operation, and a route that sends to an arangodb endpoint without it fails to start.
-
-## Examples
-
-### Producer Examples
-
-#### Save document on a collection
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:insert")
-    .to("arangodb:testDb?documentCollection=collection&operation=SAVE_DOCUMENT");
-```
-
-```xml
-<route>
-  <from uri="direct:insert"/>
-  <to uri="arangodb:testDb?documentCollection=collection&amp;operation=SAVE_DOCUMENT"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:insert
-      steps:
-        - to:
-            uri: arangodb:testDb
-            parameters:
-              documentCollection: collection
-              operation: SAVE_DOCUMENT
-```
-
-And you can set as body a BaseDocument class
-
-BaseDocument myObject = new BaseDocument();
-myObject.addAttribute("a", "Foo");
-myObject.addAttribute("b", 42);
-
-A `Collection` body, such as a `List` of documents, saves each of them as a document, with or without the `CamelArangoDbMultiInsert` header, and the body after the operation is a `MultiDocumentEntity`.
-
-#### Query a collection
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:query")
-    .to("arangodb:testDb?operation=AQL_QUERY");
-```
-
-```xml
-<route>
-  <from uri="direct:query"/>
-  <to uri="arangodb:testDb?operation=AQL_QUERY"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:query
-      steps:
-        - to:
-            uri: arangodb:testDb
-            parameters:
-              operation: AQL_QUERY
-```
-
-And you can invoke an AQL Query in this way
-
-_Java-only: ProducerTemplate with AQL query parameters and string concatenation_
-
-```java
-String query = "FOR t IN " + COLLECTION_NAME + " FILTER t.value == @value";
-Map<String, Object> bindVars = new MapBuilder().put("value", "hello")
-        .get();
-
-Exchange result = template.request("direct:query", exchange -> {
-    exchange.getMessage().setHeader(AQL_QUERY, query);
-    exchange.getMessage().setHeader(AQL_QUERY_BIND_PARAMETERS, bindVars);
-});
-```

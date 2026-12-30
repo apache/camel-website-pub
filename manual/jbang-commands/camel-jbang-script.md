@@ -2,10 +2,26 @@
 
 Run Camel integration as shell script for terminal scripting
 
+Guide: [Camel CLI - Development Tools](../camel-jbang-devtools.md)
+
 ## Usage
 
 ```bash
-camel script [options]
+camel script [options] <file>
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<file>` _(required)_ | Name of file |
+
+## Examples
+
+```bash
+camel script hello.java
+camel script hello.java --max-messages=10
 ```
 
 ## Options
@@ -21,3 +37,9 @@ camel script [options]
 | `--prop,--property` | Additional properties (override existing) |  | String\[\] |
 | `--properties` | Load properties file for route placeholders (ex. /path/to/file.properties |  | String |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

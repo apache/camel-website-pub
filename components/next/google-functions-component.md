@@ -119,228 +119,6 @@ from("direct:start")
               serviceAccountKey: file:/home/user/Downloads/my-key.json
 ```
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Google Cloud Functions component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (producer) | The component configuration. |  | GoogleCloudFunctionsConfiguration |
-| **serviceAccountKey** (common) | The service account key file (JSON) used to create the CloudFunctionsServiceClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is read from the classpath. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used when the client option is set. |  | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **location** (producer) | The region of the functions, for example us-central1. Every operation needs it, unless pojoRequest=true, where the request object names the location. Without it, the endpoint fails to start. |  | String |
-| **operation** (producer) | 
-The operation that the producer performs with the Cloud Functions v1 API. When not set, callFunction is used, which Google allows only for limited traffic, such as tests. The CamelGoogleCloudFunctionsOperation header overrides this option. updateFunction works only with pojoRequest=true.
-
-Enum values:
-
--   listFunctions
-    
--   getFunction
-    
--   callFunction
-    
--   generateDownloadUrl
-    
--   generateUploadUrl
-    
--   createFunction
-    
--   updateFunction
-    
--   deleteFunction
-    
-
-
-
-
-
- | callFunction | GoogleCloudFunctionsOperations |
-| **pojoRequest** (producer) | Whether the message body is the request object of the Google Cloud SDK for the operation, which is sent as it is: a ListFunctionsRequest, a GetFunctionRequest or a CloudFunctionName for getFunction, a CallFunctionRequest, a GenerateDownloadUrlRequest, a GenerateUploadUrlRequest, a CreateFunctionRequest, an UpdateFunctionRequest or a DeleteFunctionRequest. The project, location and functionName options and the createFunction headers are then not used. | false | boolean |
-| **project** (producer) | The ID of the Google Cloud project that holds the functions. Every operation needs it, unless pojoRequest=true, where the request object names the project. Without it, the endpoint fails to start. |  | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **client** (advanced) | **Autowired** The CloudFunctionsServiceClient to use for the calls. When not set, a single CloudFunctionsServiceClient in the registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint. |  | CloudFunctionsServiceClient |
-
-## Endpoint Options
-
-The Google Cloud Functions endpoint is configured using URI syntax:
-
-google-functions:functionName
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **functionName** (common) | **Required** The name of the function, without the projects/{project}/locations/{location}/functions/ prefix. The producer builds the full name from it and the project and location options. Not used by listFunctions and generateUploadUrl, and not used when pojoRequest=true. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **serviceAccountKey** (common) | The service account key file (JSON) used to create the CloudFunctionsServiceClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is read from the classpath. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used when the client option is set. |  | String |
-| **location** (producer) | The region of the functions, for example us-central1. Every operation needs it, unless pojoRequest=true, where the request object names the location. Without it, the endpoint fails to start. |  | String |
-| **operation** (producer) | 
-The operation that the producer performs with the Cloud Functions v1 API. When not set, callFunction is used, which Google allows only for limited traffic, such as tests. The CamelGoogleCloudFunctionsOperation header overrides this option. updateFunction works only with pojoRequest=true.
-
-Enum values:
-
--   listFunctions
-    
--   getFunction
-    
--   callFunction
-    
--   generateDownloadUrl
-    
--   generateUploadUrl
-    
--   createFunction
-    
--   updateFunction
-    
--   deleteFunction
-    
-
-
-
-
-
- | callFunction | GoogleCloudFunctionsOperations |
-| **pojoRequest** (producer) | Whether the message body is the request object of the Google Cloud SDK for the operation, which is sent as it is: a ListFunctionsRequest, a GetFunctionRequest or a CloudFunctionName for getFunction, a CallFunctionRequest, a GenerateDownloadUrlRequest, a GenerateUploadUrlRequest, a CreateFunctionRequest, an UpdateFunctionRequest or a DeleteFunctionRequest. The project, location and functionName options and the createFunction headers are then not used. | false | boolean |
-| **project** (producer) | The ID of the Google Cloud project that holds the functions. Every operation needs it, unless pojoRequest=true, where the request object names the project. Without it, the endpoint fails to start. |  | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **client** (advanced) | **Autowired** The CloudFunctionsServiceClient to use for the calls. When not set, a single CloudFunctionsServiceClient in the registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint. |  | CloudFunctionsServiceClient |
-
-## Message Headers
-
-The Google Cloud Functions component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelGoogleCloudFunctionsOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#OPERATION) | 
-The operation to perform, which overrides the operation option.
-
-Enum values:
-
--   listFunctions
-    
--   getFunction
-    
--   callFunction
-    
--   generateDownloadUrl
-    
--   generateUploadUrl
-    
--   createFunction
-    
--   updateFunction
-    
--   deleteFunction
-    
-
-
-
-
-
- |  | GoogleCloudFunctionsOperations |
-| **CamelGoogleCloudFunctionsEntryPoint** (producer) Constant: [`ENTRY_POINT`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#ENTRY_POINT) | The name of the function in the source code that runs when the new function is called, such as the exported function for Node.js or the fully qualified class name for Java. createFunction requires it, unless pojoRequest=true. |  | String |
-| **CamelGoogleCloudFunctionsRuntime** (producer) Constant: [`RUNTIME`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#RUNTIME) | The runtime ID of the new function, for example nodejs20, python312 or java17. createFunction requires it, unless pojoRequest=true. Google lists the supported runtime IDs in the Cloud Functions documentation. |  | String |
-| **CamelGoogleCloudFunctionsSourceArchiveUrl** (producer) Constant: [`SOURCE_ARCHIVE_URL`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#SOURCE_ARCHIVE_URL) | The Cloud Storage URL, starting with gs://, of the ZIP archive that holds the source code of the new function. createFunction requires it, unless pojoRequest=true, and creates the function with an HTTPS trigger. |  | String |
-| **CamelGoogleCloudFunctionsResponseObject** (producer) Constant: [`RESPONSE_OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#RESPONSE_OBJECT) | The full response of the service: the CallFunctionResponse for callFunction, the GenerateDownloadUrlResponse for generateDownloadUrl, or the GenerateUploadUrlResponse for generateUploadUrl. The message body holds only the result or the signed URL. |  | Object |
-
-## Message Body
-
-The message body at each side of the Google Cloud Functions component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `text`, `bytes`, `stream`, `file`, `value`, `map`, `list` or `pojo` | The data to call the function with, for callFunction (the default): text is sent as it is; bytes, a stream, a file, XML (a DOM Node or a Source), an enum or a character are converted to text; and a Map, a List or another POJO is marshalled to JSON with a plain Jackson ObjectMapper, so marshal a POJO that needs custom JSON, such as one with java.time fields, yourself. No body fails, as the data is required. The other operations take their input from options and headers. With pojoRequest=true the request object of the operation, such as a CallFunctionRequest.
--   With `pojoRequest=true`: `pojo`
-    
-
-Not known when `operation` is set.
-
- |
-| **Producer output** | `text` (`java.lang.String`) | 
-
-The result of the function as text for callFunction, with the whole CallFunctionResponse in the CamelGoogleCloudFunctionsResponseObject header: a response with an error, of a function that failed, fails the exchange with a CamelExchangeException. By the operation: a List of CloudFunction for listFunctions, the CloudFunction for getFunction, createFunction and updateFunction, Empty for deleteFunction and the signed URL as text for the URL operations.
-
--   With `operation=listFunctions`: `list` (`java.util.List<com.google.cloud.functions.v1.CloudFunction>`)
-    
--   With `operation=getFunction`: `pojo` (`com.google.cloud.functions.v1.CloudFunction`)
-    
--   With `operation=createFunction`: `pojo` (`com.google.cloud.functions.v1.CloudFunction`)
-    
--   With `operation=updateFunction`: `pojo` (`com.google.cloud.functions.v1.CloudFunction`)
-    
--   With `operation=deleteFunction`: `pojo` (`com.google.protobuf.Empty`)
-    
--   With `operation=generateDownloadUrl`: `text` (`java.lang.String`)
-    
--   With `operation=generateUploadUrl`: `text` (`java.lang.String`)
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### Google Functions Producer operations
@@ -758,3 +536,188 @@ from("direct:start")
         - to:
             uri: mock:result
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Google Cloud Functions endpoint is configured using URI syntax:
+
+google-functions:functionName
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **functionName** (common) | **Required** The name of the function, without the projects/{project}/locations/{location}/functions/ prefix. The producer builds the full name from it and the project and location options. Not used by listFunctions and generateUploadUrl, and not used when pojoRequest=true. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **serviceAccountKey** (common) | The service account key file (JSON) used to create the CloudFunctionsServiceClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is read from the classpath. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used when the client option is set. |  | String |
+| **location** (producer) | The region of the functions, for example us-central1. Every operation needs it, unless pojoRequest=true, where the request object names the location. Without it, the endpoint fails to start. |  | String |
+| **operation** (producer) | 
+The operation that the producer performs with the Cloud Functions v1 API. When not set, callFunction is used, which Google allows only for limited traffic, such as tests. The CamelGoogleCloudFunctionsOperation header overrides this option. updateFunction works only with pojoRequest=true.
+
+Enum values:
+
+-   listFunctions
+    
+-   getFunction
+    
+-   callFunction
+    
+-   generateDownloadUrl
+    
+-   generateUploadUrl
+    
+-   createFunction
+    
+-   updateFunction
+    
+-   deleteFunction
+    
+
+
+
+
+
+ | callFunction | GoogleCloudFunctionsOperations |
+| **pojoRequest** (producer) | Whether the message body is the request object of the Google Cloud SDK for the operation, which is sent as it is: a ListFunctionsRequest, a GetFunctionRequest or a CloudFunctionName for getFunction, a CallFunctionRequest, a GenerateDownloadUrlRequest, a GenerateUploadUrlRequest, a CreateFunctionRequest, an UpdateFunctionRequest or a DeleteFunctionRequest. The project, location and functionName options and the createFunction headers are then not used. | false | boolean |
+| **project** (producer) | The ID of the Google Cloud project that holds the functions. Every operation needs it, unless pojoRequest=true, where the request object names the project. Without it, the endpoint fails to start. |  | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **client** (advanced) | **Autowired** The CloudFunctionsServiceClient to use for the calls. When not set, a single CloudFunctionsServiceClient in the registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint. |  | CloudFunctionsServiceClient |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.google-functions.`
+
+All 9 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (producer) | The component configuration. |  | GoogleCloudFunctionsConfiguration |
+| **serviceAccountKey** (common) | The service account key file (JSON) used to create the CloudFunctionsServiceClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is read from the classpath. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used when the client option is set. |  | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **location** (producer) | The region of the functions, for example us-central1. Every operation needs it, unless pojoRequest=true, where the request object names the location. Without it, the endpoint fails to start. |  | String |
+| **operation** (producer) | 
+The operation that the producer performs with the Cloud Functions v1 API. When not set, callFunction is used, which Google allows only for limited traffic, such as tests. The CamelGoogleCloudFunctionsOperation header overrides this option. updateFunction works only with pojoRequest=true.
+
+Enum values:
+
+-   listFunctions
+    
+-   getFunction
+    
+-   callFunction
+    
+-   generateDownloadUrl
+    
+-   generateUploadUrl
+    
+-   createFunction
+    
+-   updateFunction
+    
+-   deleteFunction
+    
+
+
+
+
+
+ | callFunction | GoogleCloudFunctionsOperations |
+| **pojoRequest** (producer) | Whether the message body is the request object of the Google Cloud SDK for the operation, which is sent as it is: a ListFunctionsRequest, a GetFunctionRequest or a CloudFunctionName for getFunction, a CallFunctionRequest, a GenerateDownloadUrlRequest, a GenerateUploadUrlRequest, a CreateFunctionRequest, an UpdateFunctionRequest or a DeleteFunctionRequest. The project, location and functionName options and the createFunction headers are then not used. | false | boolean |
+| **project** (producer) | The ID of the Google Cloud project that holds the functions. Every operation needs it, unless pojoRequest=true, where the request object names the project. Without it, the endpoint fails to start. |  | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **client** (advanced) | **Autowired** The CloudFunctionsServiceClient to use for the calls. When not set, a single CloudFunctionsServiceClient in the registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint. |  | CloudFunctionsServiceClient |
+
+## Message Headers
+
+The Google Cloud Functions component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelGoogleCloudFunctionsOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#OPERATION) | 
+The operation to perform, which overrides the operation option.
+
+Enum values:
+
+-   listFunctions
+    
+-   getFunction
+    
+-   callFunction
+    
+-   generateDownloadUrl
+    
+-   generateUploadUrl
+    
+-   createFunction
+    
+-   updateFunction
+    
+-   deleteFunction
+    
+
+
+
+
+
+ |  | GoogleCloudFunctionsOperations |
+| **CamelGoogleCloudFunctionsEntryPoint** (producer) Constant: [`ENTRY_POINT`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#ENTRY_POINT) | The name of the function in the source code that runs when the new function is called, such as the exported function for Node.js or the fully qualified class name for Java. createFunction requires it, unless pojoRequest=true. |  | String |
+| **CamelGoogleCloudFunctionsRuntime** (producer) Constant: [`RUNTIME`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#RUNTIME) | The runtime ID of the new function, for example nodejs20, python312 or java17. createFunction requires it, unless pojoRequest=true. Google lists the supported runtime IDs in the Cloud Functions documentation. |  | String |
+| **CamelGoogleCloudFunctionsSourceArchiveUrl** (producer) Constant: [`SOURCE_ARCHIVE_URL`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#SOURCE_ARCHIVE_URL) | The Cloud Storage URL, starting with gs://, of the ZIP archive that holds the source code of the new function. createFunction requires it, unless pojoRequest=true, and creates the function with an HTTPS trigger. |  | String |
+| **CamelGoogleCloudFunctionsResponseObject** (producer) Constant: [`RESPONSE_OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#RESPONSE_OBJECT) | The full response of the service: the CallFunctionResponse for callFunction, the GenerateDownloadUrlResponse for generateDownloadUrl, or the GenerateUploadUrlResponse for generateUploadUrl. The message body holds only the result or the signed URL. |  | Object |
+
+## Message Body
+
+The message body at each side of the Google Cloud Functions component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `text`, `bytes`, `stream`, `file`, `value`, `map`, `list` or `pojo` | The data to call the function with, for callFunction (the default): text is sent as it is; bytes, a stream, a file, XML (a DOM Node or a Source), an enum or a character are converted to text; and a Map, a List or another POJO is marshalled to JSON with a plain Jackson ObjectMapper, so marshal a POJO that needs custom JSON, such as one with java.time fields, yourself. No body fails, as the data is required. The other operations take their input from options and headers. With pojoRequest=true the request object of the operation, such as a CallFunctionRequest.
+-   With `pojoRequest=true`: `pojo`
+    
+
+Not known when `operation` is set.
+
+ |
+| **Producer output** | `text` (`java.lang.String`) | 
+
+The result of the function as text for callFunction, with the whole CallFunctionResponse in the CamelGoogleCloudFunctionsResponseObject header: a response with an error, of a function that failed, fails the exchange with a CamelExchangeException. By the operation: a List of CloudFunction for listFunctions, the CloudFunction for getFunction, createFunction and updateFunction, Empty for deleteFunction and the signed URL as text for the URL operations.
+
+-   With `operation=listFunctions`: `list` (`java.util.List<com.google.cloud.functions.v1.CloudFunction>`)
+    
+-   With `operation=getFunction`: `pojo` (`com.google.cloud.functions.v1.CloudFunction`)
+    
+-   With `operation=createFunction`: `pojo` (`com.google.cloud.functions.v1.CloudFunction`)
+    
+-   With `operation=updateFunction`: `pojo` (`com.google.cloud.functions.v1.CloudFunction`)
+    
+-   With `operation=deleteFunction`: `pojo` (`com.google.protobuf.Empty`)
+    
+-   With `operation=generateDownloadUrl`: `text` (`java.lang.String`)
+    
+-   With `operation=generateUploadUrl`: `text` (`java.lang.String`)
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

@@ -4,7 +4,7 @@ Camel supports the [Messaging Mapper](https://www.enterpriseintegrationpatterns.
 
 How do you move data between domain objects and the messaging infrastructure while keeping the two independent of each other?
 
-![image](_images/eip/MessagingMapperClassDiagram.gif)
+![Class diagram: the messaging mapper knows the business object and the messaging infrastructure, which do not know each other or the mapper](_images/eip/MessagingMapperClassDiagram.gif)
 
 Create a separate Messaging Mapper that contains the mapping logic between the messaging infrastructure and the domain objects. Neither the objects nor the infrastructure has knowledge of the Messaging Mapper’s existence.
 

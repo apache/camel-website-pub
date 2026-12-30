@@ -27,242 +27,6 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 azure-key-vault://vaultName[?options]
 ```
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Azure Key Vault component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (producer) | The configuration that each endpoint of the component starts from, as a copy. The options of the endpoint replace its values. |  | KeyVaultConfiguration |
-| **credentialType** (common) | 
-How the endpoint authenticates when it creates the SecretClient. CLIENT\_SECRET uses the clientId, clientSecret and tenantId options. AZURE\_IDENTITY uses the DefaultAzureCredential of the Azure Identity library, which tries environment variables, workload identity, managed identity and developer tools such as the Azure CLI. Not used when the secretClient option is set.
-
-Enum values:
-
--   CLIENT\_SECRET
-    
--   AZURE\_IDENTITY
-    
-
-
-
-
-
- | CLIENT\_SECRET | CredentialType |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **operation** (producer) | 
-
-The operation that the producer performs. The CamelAzureKeyVaultProducerOperation header replaces this option. Every operation except updateSecretProperties takes the name of the secret from the CamelAzureKeyVaultSecretName header.
-
-Enum values:
-
--   createSecret
-    
--   getSecret
-    
--   updateSecretProperties
-    
--   deleteSecret
-    
--   purgeDeletedSecret
-    
-
-
-
-
-
- | createSecret | KeyVaultOperation |
-| **secretClient** (producer) | **Autowired** To use a custom com.azure.security.keyvault.secrets.SecretClient. When this option is set, the client decides the vault and the credentials, and the vaultName, credentialType, clientId, clientSecret and tenantId options are not used to connect. |  | SecretClient |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **clientId** (security) | The client ID (application ID) of the Microsoft Entra application for the CLIENT\_SECRET credential type. Required for CLIENT\_SECRET, the default, unless the secretClient option is set. Not used for AZURE\_IDENTITY. |  | String |
-| **clientSecret** (security) | The client secret of the Microsoft Entra application for the CLIENT\_SECRET credential type. Required for CLIENT\_SECRET, the default, unless the secretClient option is set. Not used for AZURE\_IDENTITY. |  | String |
-| **tenantId** (security) | The ID of the Microsoft Entra tenant (directory) of the application for the CLIENT\_SECRET credential type. Required for CLIENT\_SECRET, the default, unless the secretClient option is set. Not used for AZURE\_IDENTITY. |  | String |
-
-## Endpoint Options
-
-The Azure Key Vault endpoint is configured using URI syntax:
-
-azure-key-vault:vaultName
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **vaultName** (producer) | **Required** The name of the key vault. The endpoint builds the vault URL from it with the vault.azure.net domain of the Azure public cloud. Not used to connect when the secretClient option is set. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **credentialType** (common) | 
-How the endpoint authenticates when it creates the SecretClient. CLIENT\_SECRET uses the clientId, clientSecret and tenantId options. AZURE\_IDENTITY uses the DefaultAzureCredential of the Azure Identity library, which tries environment variables, workload identity, managed identity and developer tools such as the Azure CLI. Not used when the secretClient option is set.
-
-Enum values:
-
--   CLIENT\_SECRET
-    
--   AZURE\_IDENTITY
-    
-
-
-
-
-
- | CLIENT\_SECRET | CredentialType |
-| **operation** (producer) | 
-
-The operation that the producer performs. The CamelAzureKeyVaultProducerOperation header replaces this option. Every operation except updateSecretProperties takes the name of the secret from the CamelAzureKeyVaultSecretName header.
-
-Enum values:
-
--   createSecret
-    
--   getSecret
-    
--   updateSecretProperties
-    
--   deleteSecret
-    
--   purgeDeletedSecret
-    
-
-
-
-
-
- | createSecret | KeyVaultOperation |
-| **secretClient** (producer) | **Autowired** To use a custom com.azure.security.keyvault.secrets.SecretClient. When this option is set, the client decides the vault and the credentials, and the vaultName, credentialType, clientId, clientSecret and tenantId options are not used to connect. |  | SecretClient |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **clientId** (security) | The client ID (application ID) of the Microsoft Entra application for the CLIENT\_SECRET credential type. Required for CLIENT\_SECRET, the default, unless the secretClient option is set. Not used for AZURE\_IDENTITY. |  | String |
-| **clientSecret** (security) | The client secret of the Microsoft Entra application for the CLIENT\_SECRET credential type. Required for CLIENT\_SECRET, the default, unless the secretClient option is set. Not used for AZURE\_IDENTITY. |  | String |
-| **tenantId** (security) | The ID of the Microsoft Entra tenant (directory) of the application for the CLIENT\_SECRET credential type. Required for CLIENT\_SECRET, the default, unless the secretClient option is set. Not used for AZURE\_IDENTITY. |  | String |
-
-## Message Headers
-
-The Azure Key Vault component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelAzureKeyVaultProducerOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-azure-key-vault/latest/org/apache/camel/component/azure/key/vault/KeyVaultConstants.html#OPERATION) | 
-The operation that the producer performs. It replaces the operation option.
-
-Enum values:
-
--   createSecret
-    
--   getSecret
-    
--   updateSecretProperties
-    
--   deleteSecret
-    
--   purgeDeletedSecret
-    
-
-
-
-
-
- |  | KeyVaultOperation |
-| **CamelAzureKeyVaultSecretName** (producer) Constant: [`SECRET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-azure-key-vault/latest/org/apache/camel/component/azure/key/vault/KeyVaultConstants.html#SECRET_NAME) | The name of the secret, required by every operation except updateSecretProperties. createSecret adds a new version when the secret already exists, and getSecret returns the value of the latest version. |  | String |
-| **CamelAzureKeyVaultSecretProperties** (producer) Constant: [`SECRET_PROPERTIES`](https://javadoc.io/doc/org.apache.camel/camel-azure-key-vault/latest/org/apache/camel/component/azure/key/vault/KeyVaultConstants.html#SECRET_PROPERTIES) | The SecretProperties for updateSecretProperties, which requires this header. Its name and its version select the secret. Only the attributes that are set in it, such as enabled, expiresOn, notBefore, contentType and tags, are changed, and the value of the secret is not. |  | SecretProperties |
-
-## Message Body
-
-The message body at each side of the Azure Key Vault component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `text`, `bytes`, `stream`, `file`, `map`, `list` or `pojo` | 
-The value of the secret for createSecret, the default: text, bytes, a stream or a file is read as text, and a Map, a List or a POJO is stored as JSON, of which the azure properties function can read a field. No body fails. The name of the secret is in the CamelAzureKeyVaultSecretName header, and updateSecretProperties takes the SecretProperties from the CamelAzureKeyVaultSecretProperties header: the other operations do not use the body.
-
--   With `operation=getSecret`: `any`
-    
--   With `operation=updateSecretProperties`: `any`
-    
--   With `operation=deleteSecret`: `any`
-    
--   With `operation=purgeDeletedSecret`: `any`
-    
-
-
-
-
-
- |
-| **Producer output** | `pojo` (`com.azure.security.keyvault.secrets.models.KeyVaultSecret`) | 
-
-The KeyVaultSecret of the SDK for createSecret, the default; the value of the secret as text for getSecret; the SecretProperties for updateSecretProperties; the DeletedSecret for deleteSecret, which waits until the secret is deleted, with the recovery id and the dates of the deletion and of the scheduled purge.
-
--   With `operation=getSecret`: `text` (`java.lang.String`)
-    
--   With `operation=updateSecretProperties`: `pojo` (`com.azure.security.keyvault.secrets.models.SecretProperties`)
-    
--   With `operation=deleteSecret`: `pojo` (`com.azure.security.keyvault.secrets.models.DeletedSecret`)
-    
--   With `operation=purgeDeletedSecret`: `unchanged`
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### Connecting to the vault
@@ -964,3 +728,202 @@ This will enable the feature, so you’ll be able to resolve properties, in your
 ```bash
 foo = azure:databaseprod#password
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Azure Key Vault endpoint is configured using URI syntax:
+
+azure-key-vault:vaultName
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **vaultName** (producer) | **Required** The name of the key vault. The endpoint builds the vault URL from it with the vault.azure.net domain of the Azure public cloud. Not used to connect when the secretClient option is set. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **credentialType** (common) | 
+How the endpoint authenticates when it creates the SecretClient. CLIENT\_SECRET uses the clientId, clientSecret and tenantId options. AZURE\_IDENTITY uses the DefaultAzureCredential of the Azure Identity library, which tries environment variables, workload identity, managed identity and developer tools such as the Azure CLI. Not used when the secretClient option is set.
+
+Enum values:
+
+-   CLIENT\_SECRET
+    
+-   AZURE\_IDENTITY
+    
+
+
+
+
+
+ | CLIENT\_SECRET | CredentialType |
+| **operation** (producer) | 
+
+The operation that the producer performs. The CamelAzureKeyVaultProducerOperation header replaces this option. Every operation except updateSecretProperties takes the name of the secret from the CamelAzureKeyVaultSecretName header.
+
+Enum values:
+
+-   createSecret
+    
+-   getSecret
+    
+-   updateSecretProperties
+    
+-   deleteSecret
+    
+-   purgeDeletedSecret
+    
+
+
+
+
+
+ | createSecret | KeyVaultOperation |
+| **secretClient** (producer) | **Autowired** To use a custom com.azure.security.keyvault.secrets.SecretClient. When this option is set, the client decides the vault and the credentials, and the vaultName, credentialType, clientId, clientSecret and tenantId options are not used to connect. |  | SecretClient |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **clientId** (security) | The client ID (application ID) of the Microsoft Entra application for the CLIENT\_SECRET credential type. Required for CLIENT\_SECRET, the default, unless the secretClient option is set. Not used for AZURE\_IDENTITY. |  | String |
+| **clientSecret** (security) | The client secret of the Microsoft Entra application for the CLIENT\_SECRET credential type. Required for CLIENT\_SECRET, the default, unless the secretClient option is set. Not used for AZURE\_IDENTITY. |  | String |
+| **tenantId** (security) | The ID of the Microsoft Entra tenant (directory) of the application for the CLIENT\_SECRET credential type. Required for CLIENT\_SECRET, the default, unless the secretClient option is set. Not used for AZURE\_IDENTITY. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.azure-key-vault.`
+
+All 9 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (producer) | The configuration that each endpoint of the component starts from, as a copy. The options of the endpoint replace its values. |  | KeyVaultConfiguration |
+| **credentialType** (common) | 
+How the endpoint authenticates when it creates the SecretClient. CLIENT\_SECRET uses the clientId, clientSecret and tenantId options. AZURE\_IDENTITY uses the DefaultAzureCredential of the Azure Identity library, which tries environment variables, workload identity, managed identity and developer tools such as the Azure CLI. Not used when the secretClient option is set.
+
+Enum values:
+
+-   CLIENT\_SECRET
+    
+-   AZURE\_IDENTITY
+    
+
+
+
+
+
+ | CLIENT\_SECRET | CredentialType |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **operation** (producer) | 
+
+The operation that the producer performs. The CamelAzureKeyVaultProducerOperation header replaces this option. Every operation except updateSecretProperties takes the name of the secret from the CamelAzureKeyVaultSecretName header.
+
+Enum values:
+
+-   createSecret
+    
+-   getSecret
+    
+-   updateSecretProperties
+    
+-   deleteSecret
+    
+-   purgeDeletedSecret
+    
+
+
+
+
+
+ | createSecret | KeyVaultOperation |
+| **secretClient** (producer) | **Autowired** To use a custom com.azure.security.keyvault.secrets.SecretClient. When this option is set, the client decides the vault and the credentials, and the vaultName, credentialType, clientId, clientSecret and tenantId options are not used to connect. |  | SecretClient |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **clientId** (security) | The client ID (application ID) of the Microsoft Entra application for the CLIENT\_SECRET credential type. Required for CLIENT\_SECRET, the default, unless the secretClient option is set. Not used for AZURE\_IDENTITY. |  | String |
+| **clientSecret** (security) | The client secret of the Microsoft Entra application for the CLIENT\_SECRET credential type. Required for CLIENT\_SECRET, the default, unless the secretClient option is set. Not used for AZURE\_IDENTITY. |  | String |
+| **tenantId** (security) | The ID of the Microsoft Entra tenant (directory) of the application for the CLIENT\_SECRET credential type. Required for CLIENT\_SECRET, the default, unless the secretClient option is set. Not used for AZURE\_IDENTITY. |  | String |
+
+## Message Headers
+
+The Azure Key Vault component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelAzureKeyVaultProducerOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-azure-key-vault/latest/org/apache/camel/component/azure/key/vault/KeyVaultConstants.html#OPERATION) | 
+The operation that the producer performs. It replaces the operation option.
+
+Enum values:
+
+-   createSecret
+    
+-   getSecret
+    
+-   updateSecretProperties
+    
+-   deleteSecret
+    
+-   purgeDeletedSecret
+    
+
+
+
+
+
+ |  | KeyVaultOperation |
+| **CamelAzureKeyVaultSecretName** (producer) Constant: [`SECRET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-azure-key-vault/latest/org/apache/camel/component/azure/key/vault/KeyVaultConstants.html#SECRET_NAME) | The name of the secret, required by every operation except updateSecretProperties. createSecret adds a new version when the secret already exists, and getSecret returns the value of the latest version. |  | String |
+| **CamelAzureKeyVaultSecretProperties** (producer) Constant: [`SECRET_PROPERTIES`](https://javadoc.io/doc/org.apache.camel/camel-azure-key-vault/latest/org/apache/camel/component/azure/key/vault/KeyVaultConstants.html#SECRET_PROPERTIES) | The SecretProperties for updateSecretProperties, which requires this header. Its name and its version select the secret. Only the attributes that are set in it, such as enabled, expiresOn, notBefore, contentType and tags, are changed, and the value of the secret is not. |  | SecretProperties |
+
+## Message Body
+
+The message body at each side of the Azure Key Vault component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `text`, `bytes`, `stream`, `file`, `map`, `list` or `pojo` | 
+The value of the secret for createSecret, the default: text, bytes, a stream or a file is read as text, and a Map, a List or a POJO is stored as JSON, of which the azure properties function can read a field. No body fails. The name of the secret is in the CamelAzureKeyVaultSecretName header, and updateSecretProperties takes the SecretProperties from the CamelAzureKeyVaultSecretProperties header: the other operations do not use the body.
+
+-   With `operation=getSecret`: `any`
+    
+-   With `operation=updateSecretProperties`: `any`
+    
+-   With `operation=deleteSecret`: `any`
+    
+-   With `operation=purgeDeletedSecret`: `any`
+    
+
+
+
+
+
+ |
+| **Producer output** | `pojo` (`com.azure.security.keyvault.secrets.models.KeyVaultSecret`) | 
+
+The KeyVaultSecret of the SDK for createSecret, the default; the value of the secret as text for getSecret; the SecretProperties for updateSecretProperties; the DeletedSecret for deleteSecret, which waits until the secret is deleted, with the recovery id and the dates of the deletion and of the scheduled purge.
+
+-   With `operation=getSecret`: `text` (`java.lang.String`)
+    
+-   With `operation=updateSecretProperties`: `pojo` (`com.azure.security.keyvault.secrets.models.SecretProperties`)
+    
+-   With `operation=deleteSecret`: `pojo` (`com.azure.security.keyvault.secrets.models.DeletedSecret`)
+    
+-   With `operation=purgeDeletedSecret`: `unchanged`
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

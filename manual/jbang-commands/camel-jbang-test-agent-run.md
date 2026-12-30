@@ -2,14 +2,23 @@
 
 Runs tests on the agent server
 
+Guide: [Camel CLI - Testing Plugin](../camel-jbang-test.md)
+
 > **Note**
 > This command is provided by the `test` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add test` adds it ahead of time.
 
 ## Usage
 
 ```bash
-camel test agent run [options]
+camel test agent run [options] [<file>]
 ```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<file>` | Path to the test file (or a github link) |
 
 ## Options
 
@@ -33,3 +42,11 @@ camel test agent run [options]
 | `--verbose` | Should the test engine print verbose test summary information. | true | String |
 | `--work-directory` | The working directory used by the file based test engines to load file resources from. |  | String |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel test agent](camel-jbang-test-agent.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

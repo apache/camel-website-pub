@@ -2,7 +2,7 @@
 
 The [Marshal](marshal-eip.md) and [Unmarshal](#) EIPs are used for [Message Transformation](message-translator.md).
 
-![image](_images/eip/MessageTranslator.gif)
+![A translator receives an incoming message and sends on the same data in another format](_images/eip/MessageTranslator.gif)
 
 Camel has support for message transformation using several techniques. One such technique is [Data Formats](../dataformats/index.md), where marshal and unmarshal come from.
 

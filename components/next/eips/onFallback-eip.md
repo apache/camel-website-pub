@@ -1,8 +1,145 @@
 # On Fallback
 
-If you are using **onFallback** then that is intended to be local processing only where you can do a message transformation or call a bean or something as the fallback.
+The On Fallback EIP is the second half of the [Circuit Breaker](circuitBreaker-eip.md): the steps that run instead, when the protected steps fail, take too long, or are not called because the breaker is open. The route then goes on after the circuit breaker as if nothing went wrong, with the message that the fallback made.
 
-If you need to call an external service over the network, then you should use **onFallbackViaNetwork** that runs in another independent **HystrixCommand** that uses its own thread pool to not exhaust the first command.
+## Example
+
+The route asks a supplier for a price. When that fails, it answers with a default price:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:price")
+    .circuitBreaker()
+        .to("http:supplier/price")
+    .onFallback()
+        .setBody(constant("9.95"))
+    .end()
+    .log("Price: ${body}");
+```
+
+```xml
+<route>
+  <from uri="direct:price"/>
+  <circuitBreaker>
+    <to uri="http:supplier/price"/>
+    <onFallback>
+      <setBody>
+        <constant>9.95</constant>
+      </setBody>
+    </onFallback>
+  </circuitBreaker>
+  <log message="Price: ${body}"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:price
+      steps:
+        - circuitBreaker:
+            steps:
+              - to:
+                  uri: http:supplier/price
+            onFallback:
+              steps:
+                - setBody:
+                    expression:
+                      constant:
+                        expression: "9.95"
+        - log:
+            message: "Price: ${body}"
+```
+
+In the fallback:
+
+-   The message is the one that the circuit breaker got, not what the failed steps made of it.
+    
+-   The exception is available, for example as `${exception.message}` in the [Simple](../languages/simple-language.md) language.
+    
+-   The exchange properties tell whether the call failed, timed out or was never made. See [the properties of the Circuit Breaker](circuitBreaker-eip.md#_exchange_properties).
+    
+
+## Calling a backup service in the fallback
+
+A fallback should be something that cannot fail, such as a default or the last known value. Nothing protects its steps: if the fallback fails, the exchange fails.
+
+To try another service first, put a second circuit breaker in the fallback. The backup service then has its own timeout and its own state, and there is still a value when both are down:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:price")
+    .circuitBreaker()
+        .to("http:supplier/price")
+    .onFallback()
+        .circuitBreaker()
+            .to("http:backup-supplier/price")
+        .onFallback()
+            .setBody(constant("9.95"))
+        .end()
+    .end()
+    .log("Price: ${body}");
+```
+
+```xml
+<route>
+  <from uri="direct:price"/>
+  <circuitBreaker>
+    <to uri="http:supplier/price"/>
+    <onFallback>
+      <circuitBreaker>
+        <to uri="http:backup-supplier/price"/>
+        <onFallback>
+          <setBody>
+            <constant>9.95</constant>
+          </setBody>
+        </onFallback>
+      </circuitBreaker>
+    </onFallback>
+  </circuitBreaker>
+  <log message="Price: ${body}"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:price
+      steps:
+        - circuitBreaker:
+            steps:
+              - to:
+                  uri: http:supplier/price
+            onFallback:
+              steps:
+                - circuitBreaker:
+                    steps:
+                      - to:
+                          uri: http:backup-supplier/price
+                    onFallback:
+                      steps:
+                        - setBody:
+                            expression:
+                              constant:
+                                expression: "9.95"
+        - log:
+            message: "Price: ${body}"
+```
+
+> **Note**
+> The older `onFallbackViaNetwork` (the option `fallbackViaNetwork`) is not supported by any circuit breaker of Camel: the route does not start with it. It is deprecated and will be removed.
 
 ## Options
 
@@ -13,7 +150,7 @@ The On Fallback eip supports the following options which are listed below.
 | --- | --- | --- | --- |
 | **note** | The note for this node. |  | String |
 | **description** | The description for this node. |  | String |
-| **fallbackViaNetwork** | **Deprecated** Whether the fallback goes over the network. If so, the fallback is executed on a separate thread-pool to avoid exhausting the main thread-pool. | false | Boolean |
+| **fallbackViaNetwork** | **Deprecated** Not supported by any circuit breaker implementation: the route fails to start when this is enabled. | false | Boolean |
 | **outputs** | **Required** |  | List |
 
 ## Message Body
@@ -28,14 +165,10 @@ The message body at each side of the On Fallback EIP: _EIP input_ is the body it
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
 
-## Exchange properties
+## See Also
 
-The On Fallback eip has no exchange properties.
-
-## Using fallback
-
-The **onFallback** is used by [Circuit Breaker](circuitBreaker-eip.md) EIPs to execute a fallback route. For example, how to use this see the various Circuit Breaker implementations:
-
--   [FaultTolerance EIP](fault-tolerance-eip.md) - MicroProfile Fault Tolerance Circuit Breaker
+-   [Circuit Breaker](circuitBreaker-eip.md)
     
--   [Resilience4j EIP](resilience4j-eip.md) - Resilience4j Circuit Breaker
+-   [Resilience4j EIP](resilience4j-eip.md)
+    
+-   [Fault Tolerance EIP](fault-tolerance-eip.md)

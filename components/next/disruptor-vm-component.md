@@ -46,100 +46,43 @@ Where _someId_ can be any string that uniquely identifies the endpoint within th
 
 ## Options
 
+## Example
+
+The first route below sends a message to a `disruptor-vm` endpoint every second. The second route reads the messages with four concurrent consumers. Unlike a `disruptor` endpoint, a `disruptor-vm` endpoint can also be read by a route in another CamelContext of the same JVM.
+
+```yaml
+- route:
+    from:
+      uri: timer:orders
+      parameters:
+        period: 1000
+        includeMetadata: true
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Order ${exchangeProperty.CamelTimerCounter}"
+        - to:
+            uri: disruptor-vm:orders
+- route:
+    from:
+      uri: disruptor-vm:orders
+      parameters:
+        concurrentConsumers: 4
+      steps:
+        - log:
+            message: "Processing ${body}"
+```
+
+## More Documentation
+
+See the [Disruptor](disruptor-component.md) component for more information.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Disruptor VM component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bufferSize** (common) | The number of exchanges the ring buffer of a queue holds when its endpoint does not set the size option, rounded up to the next power of two as the LMAX Disruptor requires. It applies to the ring buffers created after it is set. | 1024 | int |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **defaultConcurrentConsumers** (consumer) | The default of the endpoint option concurrentConsumers: the number of threads that process the exchanges of each consumer. A consumer with a value less than 1 fails to start. | 1 | int |
-| **defaultMultipleConsumers** (consumer) | The default of the endpoint option multipleConsumers: whether more than one consumer may consume from the same endpoint, each one receiving every exchange (publish-subscribe). | false | boolean |
-| **defaultWaitStrategy** (consumer) | 
-The default of the endpoint option waitStrategy: the LMAX Disruptor wait strategy the consumer threads use to wait for new exchanges (Blocking, Sleeping, Yielding or BusySpin).
-
-Enum values:
-
--   Blocking
-    
--   Sleeping
-    
--   BusySpin
-    
--   Yielding
-    
-
-
-
-
-
- | Blocking | DisruptorWaitStrategy |
-| **defaultBlockWhenFull** (producer) | The default of the endpoint option blockWhenFull: whether a producer waits for a free slot when the ring buffer is full (true), or fails at once (false). | true | boolean |
-| **defaultProducerType** (producer) | 
-
-The default of the endpoint option producerType: the LMAX Disruptor producer type of the ring buffer, Multi (any number of threads publish) or Single (one thread at a time publishes).
-
-Enum values:
-
--   Single
-    
--   Multi
-    
-
-
-
-
-
- | Multi | DisruptorProducerType |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -239,6 +182,58 @@ Enum values:
  | IfReplyExpected | WaitForTaskToComplete |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.disruptor-vm.`
+
+All 9 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bufferSize** (common) | The number of exchanges the ring buffer of a queue holds when its endpoint does not set the size option, rounded up to the next power of two as the LMAX Disruptor requires. It applies to the ring buffers created after it is set. | 1024 | int |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **defaultConcurrentConsumers** (consumer) | The default of the endpoint option concurrentConsumers: the number of threads that process the exchanges of each consumer. A consumer with a value less than 1 fails to start. | 1 | int |
+| **defaultMultipleConsumers** (consumer) | The default of the endpoint option multipleConsumers: whether more than one consumer may consume from the same endpoint, each one receiving every exchange (publish-subscribe). | false | boolean |
+| **defaultWaitStrategy** (consumer) | 
+The default of the endpoint option waitStrategy: the LMAX Disruptor wait strategy the consumer threads use to wait for new exchanges (Blocking, Sleeping, Yielding or BusySpin).
+
+Enum values:
+
+-   Blocking
+    
+-   Sleeping
+    
+-   BusySpin
+    
+-   Yielding
+    
+
+
+
+
+
+ | Blocking | DisruptorWaitStrategy |
+| **defaultBlockWhenFull** (producer) | The default of the endpoint option blockWhenFull: whether a producer waits for a free slot when the ring buffer is full (true), or fails at once (false). | true | boolean |
+| **defaultProducerType** (producer) | 
+
+The default of the endpoint option producerType: the LMAX Disruptor producer type of the ring buffer, Multi (any number of threads publish) or Single (one thread at a time publishes).
+
+Enum values:
+
+-   Single
+    
+-   Multi
+    
+
+
+
+
+
+ | Multi | DisruptorProducerType |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+
 ## Message Body
 
 The message body at each side of the Disruptor VM component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
@@ -263,35 +258,3 @@ Unchanged for a message that expects no reply (InOnly). A message that expects o
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Example
-
-The first route below sends a message to a `disruptor-vm` endpoint every second. The second route reads the messages with four concurrent consumers. Unlike a `disruptor` endpoint, a `disruptor-vm` endpoint can also be read by a route in another CamelContext of the same JVM.
-
-```yaml
-- route:
-    from:
-      uri: timer:orders
-      parameters:
-        period: 1000
-        includeMetadata: true
-      steps:
-        - setBody:
-            expression:
-              simple:
-                expression: "Order ${exchangeProperty.CamelTimerCounter}"
-        - to:
-            uri: disruptor-vm:orders
-- route:
-    from:
-      uri: disruptor-vm:orders
-      parameters:
-        concurrentConsumers: 4
-      steps:
-        - log:
-            message: "Processing ${body}"
-```
-
-## More Documentation
-
-See the [Disruptor](disruptor-component.md) component for more information.

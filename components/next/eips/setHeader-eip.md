@@ -26,10 +26,6 @@ The message body at each side of the Set Header EIP: _EIP input_ is the body it 
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
 
-## Exchange properties
-
-The Set Header eip has no exchange properties.
-
 ## Using Set Header
 
 The following example shows how to set a header in a Camel route:

@@ -2,9 +2,7 @@
 
 **Since Camel 3.20**
 
-The WAL component provides a resume strategy that uses a write-ahead log to
-
-A resume strategy that uses a write-ahead strategy to keep a transaction log of the in-processing and processed records. This strategy works by wrapping another strategy. This increases the reliability of the resume API by ensuring that records are saved locally before being sent to the remote data storage. Thus guaranteeing that records can be recovered in case that system crashes.
+The WAL component provides a [resume strategy](../eips/resume-strategies.md) with a write-ahead log: a local file that records which offsets are being stored and which are stored. This strategy works by wrapping another strategy. This increases the reliability of the resume API by ensuring that records are saved locally before being sent to the remote data storage. Thus guaranteeing that records can be recovered in case that system crashes.
 
 ## Usage
 

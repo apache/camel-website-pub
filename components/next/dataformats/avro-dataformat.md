@@ -81,7 +81,7 @@ The same route can be expressed in XML or YAML:
 
 ```java
 from("direct:in")
-    .marshal().avro("org.apache.camel.dataformat.avro.Message")
+    .marshal().avro(AvroLibrary.ApacheAvro, "org.apache.camel.dataformat.avro.Message")
     .to("log:out");
 ```
 
@@ -107,6 +107,9 @@ from("direct:in")
         - to:
             uri: log:out
 ```
+
+> **Important**
+> Set the library to `ApacheAvro` to use this data format. The default library is `Jackson`, which needs `camel-jackson-avro` or `camel-jackson3-avro` instead. Only the Java builder `dataFormat().avro()` has `ApacheAvro` as its default.
 
 An alternative can be to specify the dataformat inside the context and reference it from your route.
 

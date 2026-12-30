@@ -17,204 +17,90 @@ aws2-ddbstream://table-name\[?options\]
 The stream needs to be created prior to it being used.  
 You can append query options to the URI in the following format, ?options=value&option2=value&…​
 
+Required DynamoDBStream component options
+
+You have to provide the credentials to access the stream: the `accessKey` and `secretKey` options, one of the credentials providers (see below), or your own `DynamoDbStreamsClient` with the `amazonDynamoDbStreamsClient` option.
+
+## Usage
+
+### Static credentials, Default Credential Provider and Profile Credentials Provider
+
+You have the possibility of avoiding the usage of explicit static credentials, by specifying the useDefaultCredentialsProvider option and set it to true.
+
+The order of evaluation for Default Credentials Provider is the following:
+
+-   Java system properties - aws.accessKeyId and aws.secretAccessKey
+    
+-   Environment variables - AWS\_ACCESS\_KEY\_ID and AWS\_SECRET\_ACCESS\_KEY.
+    
+-   Web Identity Token from AWS STS.
+    
+-   The shared credentials and config files.
+    
+-   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable AWS\_CONTAINER\_CREDENTIALS\_RELATIVE\_URI is set.
+    
+-   Amazon EC2 Instance profile credentials.
+    
+
+You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
+
+Only one of static, default and profile credentials could be used at the same time.
+
+For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
+
+### Example
+
+The following route consumes the changes of the `orders` table from now on (`FROM_LATEST`). The body of each message is a change record of the stream:
+
+```yaml
+- route:
+    from:
+      uri: aws2-ddbstream:orders
+      parameters:
+        streamIteratorType: FROM_LATEST
+        region: eu-west-1
+        accessKey: "{{aws.access-key}}"
+        secretKey: "{{aws.secret-key}}"
+      steps:
+        - log:
+            message: "Change in the orders table: ${body}"
+```
+
+### Coping with Downtime
+
+#### AWS DynamoDB Streams outage of less than 24 hours
+
+The consumer will resume from the last seen sequence number (as implemented for [CAMEL-9515](https://issues.apache.org/jira/browse/CAMEL-9515)), so you should receive a flood of events in quick succession, as long as the outage did not also include DynamoDB itself.
+
+### AWS DynamoDB Streams outage of more than 24 hours
+
+Given that AWS only retain 24 hours worth of changes, you will have missed change events no matter what mitigations are in place.
+
+### Message Body
+
+The Message body is instance of "software.amazon.awssdk.services.dynamodb.model.Record", for more information about it, have a look at the [related javadoc](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/dynamodb/model/Record.html)
+
+## Dependencies
+
+Maven users will need to add the following dependency to their pom.xml.
+
+**pom.xml**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws2-ddb</artifactId>
+    <version>${camel-version}</version>
+</dependency>
+```
+
+where `${camel-version}` must be replaced by the actual version of Camel.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The AWS DynamoDB Streams component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **configuration** (consumer) | The component configuration. |  | Ddb2StreamConfiguration |
-| **maxResultsPerRequest** (consumer) | The maximum number of records that a poll reads. A poll sends a GetRecords request to each shard that it reads, with this number divided by the number of those shards as its Limit, and at least 1. DynamoDB Streams rejects a Limit above 1000. |  | int |
-| **overrideEndpoint** (consumer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
-| **region** (consumer) | 
-The AWS region of Amazon DynamoDB Streams, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the default region provider chain of the AWS SDK is used.
-
-Enum values:
-
--   ap-south-2
-    
--   ap-south-1
-    
--   eu-south-1
-    
--   eu-south-2
-    
--   us-gov-east-1
-    
--   me-central-1
-    
--   il-central-1
-    
--   ca-central-1
-    
--   eu-central-1
-    
--   us-iso-west-1
-    
--   eu-central-2
-    
--   eu-isoe-west-1
-    
--   us-west-1
-    
--   us-west-2
-    
--   af-south-1
-    
--   eu-north-1
-    
--   eu-west-3
-    
--   eu-west-2
-    
--   eu-west-1
-    
--   ap-northeast-3
-    
--   ap-northeast-2
-    
--   ap-northeast-1
-    
--   me-south-1
-    
--   sa-east-1
-    
--   ap-east-1
-    
--   cn-north-1
-    
--   ca-west-1
-    
--   us-gov-west-1
-    
--   ap-southeast-1
-    
--   ap-southeast-2
-    
--   us-iso-east-1
-    
--   ap-southeast-3
-    
--   ap-southeast-4
-    
--   us-east-1
-    
--   us-east-2
-    
--   cn-northwest-1
-    
--   us-isob-east-1
-    
--   aws-global
-    
--   aws-cn-global
-    
--   aws-us-gov-global
-    
--   aws-iso-global
-    
--   aws-iso-b-global
-    
-
-
-
-
-
- |  | String |
-| **streamIteratorType** (consumer) | 
-
-Where the consumer starts to read the stream when it starts. FROM\_LATEST reads only the records that are added after the start (the LATEST shard iterator on the open shards). FROM\_START reads from the oldest record that the stream keeps, of the last 24 hours (the TRIM\_HORIZON shard iterator on the oldest shards), which can take a while to catch up. The consumer keeps its position in memory only, so it starts again at this position after a restart.
-
-Enum values:
-
--   FROM\_LATEST
-    
--   FROM\_START
-    
-
-
-
-
-
- | FROM\_LATEST | StreamIteratorType |
-| **uriEndpointOverride** (consumer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
-| **amazonDynamoDbStreamsClient** (consumer (advanced)) | **Autowired** To use a custom software.amazon.awssdk.services.dynamodb.streams.DynamoDbStreamsClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | DynamoDbStreamsClient |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon DynamoDB Streams connects through. The proxy is used only when the proxyPort option is set too. |  | String |
-| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon DynamoDB Streams connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
-| **proxyProtocol** (proxy) | 
-
-The protocol that the HTTP client of Amazon DynamoDB Streams uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
-
-Enum values:
-
--   HTTP
-    
--   HTTPS
-    
-
-
-
-
-
- | HTTPS | Protocol |
-| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless amazonDynamoDbStreamsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
-| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
-| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless amazonDynamoDbStreamsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
-| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
-| **trustAllCertificates** (security) | Whether the HTTP client of Amazon DynamoDB Streams trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
-| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -461,6 +347,162 @@ Enum values:
 | **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
 | **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.aws2-ddbstream.`
+
+All 22 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **configuration** (consumer) | The component configuration. |  | Ddb2StreamConfiguration |
+| **maxResultsPerRequest** (consumer) | The maximum number of records that a poll reads. A poll sends a GetRecords request to each shard that it reads, with this number divided by the number of those shards as its Limit, and at least 1. DynamoDB Streams rejects a Limit above 1000. |  | int |
+| **overrideEndpoint** (consumer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **region** (consumer) | 
+The AWS region of Amazon DynamoDB Streams, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the default region provider chain of the AWS SDK is used.
+
+Enum values:
+
+-   ap-south-2
+    
+-   ap-south-1
+    
+-   eu-south-1
+    
+-   eu-south-2
+    
+-   us-gov-east-1
+    
+-   me-central-1
+    
+-   il-central-1
+    
+-   ca-central-1
+    
+-   eu-central-1
+    
+-   us-iso-west-1
+    
+-   eu-central-2
+    
+-   eu-isoe-west-1
+    
+-   us-west-1
+    
+-   us-west-2
+    
+-   af-south-1
+    
+-   eu-north-1
+    
+-   eu-west-3
+    
+-   eu-west-2
+    
+-   eu-west-1
+    
+-   ap-northeast-3
+    
+-   ap-northeast-2
+    
+-   ap-northeast-1
+    
+-   me-south-1
+    
+-   sa-east-1
+    
+-   ap-east-1
+    
+-   cn-north-1
+    
+-   ca-west-1
+    
+-   us-gov-west-1
+    
+-   ap-southeast-1
+    
+-   ap-southeast-2
+    
+-   us-iso-east-1
+    
+-   ap-southeast-3
+    
+-   ap-southeast-4
+    
+-   us-east-1
+    
+-   us-east-2
+    
+-   cn-northwest-1
+    
+-   us-isob-east-1
+    
+-   aws-global
+    
+-   aws-cn-global
+    
+-   aws-us-gov-global
+    
+-   aws-iso-global
+    
+-   aws-iso-b-global
+    
+
+
+
+
+
+ |  | String |
+| **streamIteratorType** (consumer) | 
+
+Where the consumer starts to read the stream when it starts. FROM\_LATEST reads only the records that are added after the start (the LATEST shard iterator on the open shards). FROM\_START reads from the oldest record that the stream keeps, of the last 24 hours (the TRIM\_HORIZON shard iterator on the oldest shards), which can take a while to catch up. The consumer keeps its position in memory only, so it starts again at this position after a restart.
+
+Enum values:
+
+-   FROM\_LATEST
+    
+-   FROM\_START
+    
+
+
+
+
+
+ | FROM\_LATEST | StreamIteratorType |
+| **uriEndpointOverride** (consumer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **amazonDynamoDbStreamsClient** (consumer (advanced)) | **Autowired** To use a custom software.amazon.awssdk.services.dynamodb.streams.DynamoDbStreamsClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | DynamoDbStreamsClient |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon DynamoDB Streams connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon DynamoDB Streams connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
+| **proxyProtocol** (proxy) | 
+
+The protocol that the HTTP client of Amazon DynamoDB Streams uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
+
+Enum values:
+
+-   HTTP
+    
+-   HTTPS
+    
+
+
+
+
+
+ | HTTPS | Protocol |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless amazonDynamoDbStreamsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless amazonDynamoDbStreamsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon DynamoDB Streams trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+
 ## Message Headers
 
 The AWS DynamoDB Streams component supports the following message header(s), which is/are listed below:
@@ -485,82 +527,3 @@ The message body at each side of the AWS DynamoDB Streams component: _Consumer_ 
 | **Consumer** | `pojo` (`software.amazon.awssdk.services.dynamodb.model.Record`) | The change record of the stream, one message per record, with the event name (INSERT, MODIFY or REMOVE) in a header. The keys and the images of the item are maps of AttributeValue in body.dynamodb(). A Record is not a JavaBean, so Jackson cannot marshal it. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-Required DynamoDBStream component options
-
-You have to provide the credentials to access the stream: the `accessKey` and `secretKey` options, one of the credentials providers (see below), or your own `DynamoDbStreamsClient` with the `amazonDynamoDbStreamsClient` option.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials, by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - aws.accessKeyId and aws.secretAccessKey
-    
--   Environment variables - AWS\_ACCESS\_KEY\_ID and AWS\_SECRET\_ACCESS\_KEY.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable AWS\_CONTAINER\_CREDENTIALS\_RELATIVE\_URI is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Example
-
-The following route consumes the changes of the `orders` table from now on (`FROM_LATEST`). The body of each message is a change record of the stream:
-
-```yaml
-- route:
-    from:
-      uri: aws2-ddbstream:orders
-      parameters:
-        streamIteratorType: FROM_LATEST
-        region: eu-west-1
-        accessKey: "{{aws.access-key}}"
-        secretKey: "{{aws.secret-key}}"
-      steps:
-        - log:
-            message: "Change in the orders table: ${body}"
-```
-
-### Coping with Downtime
-
-#### AWS DynamoDB Streams outage of less than 24 hours
-
-The consumer will resume from the last seen sequence number (as implemented for [CAMEL-9515](https://issues.apache.org/jira/browse/CAMEL-9515)), so you should receive a flood of events in quick succession, as long as the outage did not also include DynamoDB itself.
-
-### AWS DynamoDB Streams outage of more than 24 hours
-
-Given that AWS only retain 24 hours worth of changes, you will have missed change events no matter what mitigations are in place.
-
-### Message Body
-
-The Message body is instance of "software.amazon.awssdk.services.dynamodb.model.Record", for more information about it, have a look at the [related javadoc](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/dynamodb/model/Record.html)
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-ddb</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version}` must be replaced by the actual version of Camel.

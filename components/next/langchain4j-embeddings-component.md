@@ -12,213 +12,6 @@ langchain4j-embeddings:embeddingId\[?options\]
 
 Where **embeddingId** can be any string to uniquely identify the endpoint
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The LangChain4j Embeddings component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (producer) | The configuration shared by the endpoints. Each endpoint starts from a copy of it, and the options of the endpoint replace its values. |  | LangChain4jEmbeddingsConfiguration |
-| **embeddingModel** (producer) | **Autowired** The LangChain4j EmbeddingModel that computes the embeddings, such as an OpenAiEmbeddingModel or OllamaEmbeddingModel bean. Autowired when the registry has exactly one EmbeddingModel. When it is not set, the model is created from provider or customProvider; with neither, the producer fails to start. |  | EmbeddingModel |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. Ollama has no default and needs it; OpenAI uses [https://api.openai.com/v1](https://api.openai.com/v1) when it is not set. |  | String |
-| **modelName** (model) | The name of the embedding model at the provider (nomic-embed-text, text-embedding-3-small, …​), when the model is created from the provider. It is set under the name that the builder of the provider uses for it, such as modelId on Hugging Face. Ollama has no default and needs it. |  | String |
-| **provider** (model) | 
-The LangChain4j provider of the embedding model, to create the model from the options here (modelName, baseUrl, apiKey, timeout, and provider-specific model.\* properties) instead of an EmbeddingModel bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, …​) must be on the classpath; the Camel CLI downloads it. anthropic has no embedding model and fails. Endpoints with the same model options share one model. Ignored when embeddingModel is set, also when it is autowired. For a provider not listed, set customProvider instead.
-
-Enum values:
-
--   ollama
-    
--   openai
-    
--   anthropic
-    
--   azure-openai
-    
--   mistral
-    
--   gemini
-    
--   vertex-ai
-    
--   github
-    
--   hugging-face
-    
--   bedrock
-    
-
-
-
-
-
- |  | String |
-| **temperature** (model) | The sampling temperature, which embedding models do not use: the builders of the embedding models of OpenAI, Ollama, Azure OpenAI, Gemini and Hugging Face have no temperature, so setting it fails when the endpoint is created. It only works with a model class whose builder has a temperature. |  | Double |
-| **timeout** (model) | The timeout of the HTTP requests to the provider (30s, 2m), when the model is created from the provider. OpenAI and Ollama use it as both the connect and the read timeout; when it is not set, they wait 15 seconds to connect and 60 seconds for the response. |  | Duration |
-| **customProvider** (model (advanced)) | The fully qualified class name of the LangChain4j embedding model class of a provider that is not listed in provider (dev.langchain4j.model.jlama.JlamaEmbeddingModel), created from the options here through its static builder() as a listed provider is. The class must implement EmbeddingModel. Set either provider or customProvider; setting both fails. |  | String |
-| **modelProperties** (model (advanced)) | Provider-specific properties of the embedding model, set on the model’s builder as they are (model.dimensions=512 to shorten the vectors of an OpenAI text-embedding-3 model, model.maxRetries=5), when the model is created from the provider. A property that the builder does not have fails when the endpoint is created. This is a multi-value option with prefix: model. |  | Map |
-| **apiKey** (security) | The API key or access token of the provider, when the model is created from the provider (set as accessToken on Hugging Face and gitHubToken on GitHub Models). Setting it for a provider that has none, such as Ollama, fails. |  | String |
-
-## Endpoint Options
-
-The LangChain4j Embeddings endpoint is configured using URI syntax:
-
-langchain4j-embeddings:embeddingId
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **embeddingId** (producer) | **Required** The name of the endpoint, any text that tells the endpoints apart. The producer does not use it: it selects no model. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **embeddingModel** (producer) | **Autowired** The LangChain4j EmbeddingModel that computes the embeddings, such as an OpenAiEmbeddingModel or OllamaEmbeddingModel bean. Autowired when the registry has exactly one EmbeddingModel. When it is not set, the model is created from provider or customProvider; with neither, the producer fails to start. |  | EmbeddingModel |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. Ollama has no default and needs it; OpenAI uses [https://api.openai.com/v1](https://api.openai.com/v1) when it is not set. |  | String |
-| **modelName** (model) | The name of the embedding model at the provider (nomic-embed-text, text-embedding-3-small, …​), when the model is created from the provider. It is set under the name that the builder of the provider uses for it, such as modelId on Hugging Face. Ollama has no default and needs it. |  | String |
-| **provider** (model) | 
-The LangChain4j provider of the embedding model, to create the model from the options here (modelName, baseUrl, apiKey, timeout, and provider-specific model.\* properties) instead of an EmbeddingModel bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, …​) must be on the classpath; the Camel CLI downloads it. anthropic has no embedding model and fails. Endpoints with the same model options share one model. Ignored when embeddingModel is set, also when it is autowired. For a provider not listed, set customProvider instead.
-
-Enum values:
-
--   ollama
-    
--   openai
-    
--   anthropic
-    
--   azure-openai
-    
--   mistral
-    
--   gemini
-    
--   vertex-ai
-    
--   github
-    
--   hugging-face
-    
--   bedrock
-    
-
-
-
-
-
- |  | String |
-| **temperature** (model) | The sampling temperature, which embedding models do not use: the builders of the embedding models of OpenAI, Ollama, Azure OpenAI, Gemini and Hugging Face have no temperature, so setting it fails when the endpoint is created. It only works with a model class whose builder has a temperature. |  | Double |
-| **timeout** (model) | The timeout of the HTTP requests to the provider (30s, 2m), when the model is created from the provider. OpenAI and Ollama use it as both the connect and the read timeout; when it is not set, they wait 15 seconds to connect and 60 seconds for the response. |  | Duration |
-| **customProvider** (model (advanced)) | The fully qualified class name of the LangChain4j embedding model class of a provider that is not listed in provider (dev.langchain4j.model.jlama.JlamaEmbeddingModel), created from the options here through its static builder() as a listed provider is. The class must implement EmbeddingModel. Set either provider or customProvider; setting both fails. |  | String |
-| **modelProperties** (model (advanced)) | Provider-specific properties of the embedding model, set on the model’s builder as they are (model.dimensions=512 to shorten the vectors of an OpenAI text-embedding-3 model, model.maxRetries=5), when the model is created from the provider. A property that the builder does not have fails when the endpoint is created. This is a multi-value option with prefix: model. |  | Map |
-| **apiKey** (security) | The API key or access token of the provider, when the model is created from the provider (set as accessToken on Hugging Face and gitHubToken on GitHub Models). Setting it for a provider that has none, such as Ollama, fails. |  | String |
-
-## Message Headers
-
-The LangChain4j Embeddings component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelLangChain4jEmbeddingsFinishReason** (producer) Constant: [`FINISH_REASON`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#FINISH_REASON) | 
-**Deprecated** The finish reason, which an embedding call does not have. The producer removes this header and does not set it. Deprecation note: The producer no longer sets this header, as the EmbeddingResponse of LangChain4j has no finish reason.
-
-Enum values:
-
--   STOP
-    
--   LENGTH
-    
--   TOOL\_EXECUTION
-    
--   CONTENT\_FILTER
-    
--   OTHER
-    
-
-
-
-
-
- |  | FinishReason |
-| **CamelLangChain4jEmbeddingsInputTokenCount** (producer) Constant: [`INPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#INPUT_TOKEN_COUNT) | The number of input tokens of the embedded text, or of all the texts of a List body, as the provider reports it. Not set when the provider does not report it. |  | int |
-| **CamelLangChain4jEmbeddingsOutputTokenCount** (producer) Constant: [`OUTPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#OUTPUT_TOKEN_COUNT) | The number of output tokens, as the provider reports it. Embedding models such as OpenAI and Ollama report none, and the header is then not set. |  | int |
-| **CamelLangChain4jEmbeddingsTotalTokenCount** (producer) Constant: [`TOTAL_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#TOTAL_TOKEN_COUNT) | The number of input and output tokens together, as the provider reports it. Not set when the provider does not report it. |  | int |
-| **CamelLangChain4jEmbeddingsRequestModel** (producer) Constant: [`REQUEST_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#REQUEST_MODEL) | The name of the model that the request went to, read from the default request parameters or the modelName() of the EmbeddingModel, or unknown when Camel cannot read it. |  | String |
-| **CamelLangChain4jEmbeddingsResponseModel** (producer) Constant: [`RESPONSE_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#RESPONSE_MODEL) | The name of the model that computed the embeddings, from the EmbeddingResponse of LangChain4j: the model that the provider reports, or the configured model name. Not set when the response has none. |  | String |
-| **CamelLangChain4jEmbeddingsEmbedding** (producer) Constant: [`EMBEDDING`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#EMBEDDING) | The Embedding of the text, when the body is a single text. Its vector is as the EmbeddingModel returned it, with the dimension of the model; Camel does not normalize it. The langchain4j-embeddingstore component reads it. Not set for a List body. |  | Embedding |
-| **CamelLangChain4jEmbeddingsEmbeddings** (producer) Constant: [`EMBEDDINGS`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#EMBEDDINGS) | The Embeddings of a List body, one per element, in the order of the elements and of the CamelLangChain4jEmbeddingsTextSegments header. Not set for a single text. |  | List |
-| **CamelLangChain4jEmbeddingsVector** (producer) Constant: [`VECTOR`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#VECTOR) | The vector of the Embedding of the text as a float array, when the body is a single text: one value per dimension of the model, as the model returned it (Camel does not normalize it). The embeddings data types of the vector database components, such as qdrant:embeddings, read it. Not set for a List body. |  | float\[\] |
-| **CamelLangChain4jEmbeddingsTextSegment** (producer) Constant: [`TEXT_SEGMENT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#TEXT_SEGMENT) | The TextSegment that was embedded, when the body is a single text: the body itself when it is a TextSegment, with its metadata, otherwise a TextSegment with the text of the body and no metadata. Not set for a List body. |  | TextSegment |
-| **CamelLangChain4jEmbeddingsTextSegments** (producer) Constant: [`TEXT_SEGMENTS`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#TEXT_SEGMENTS) | The TextSegments that were embedded for a List body, one per element, in the order of the elements and of the CamelLangChain4jEmbeddingsEmbeddings header. Not set for a single text. |  | List |
-
-## Message Body
-
-The message body at each side of the LangChain4j Embeddings component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `text`, `bytes`, `stream`, `file` or `list` | The text to embed: a String, bytes, a stream, a file or another value Camel converts to its text, such as a char\[\], a LangChain4j TextSegment, or a Docling Chunk of camel-docling, embedded with its metadata; or a non-empty List of them to embed in one batch. A body or List element Camel reads only as its toString(), such as a Map or a POJO, fails, as does no body: marshal it first. |
-| **Producer output** | `unchanged` | The body is kept. The vector goes in the CamelLangChain4jEmbeddingsVector header as a float array, with the Embedding and the TextSegment in the CamelLangChain4jEmbeddingsEmbedding and CamelLangChain4jEmbeddingsTextSegment headers; a List body gives Lists of them in the CamelLangChain4jEmbeddingsEmbeddings and CamelLangChain4jEmbeddingsTextSegments headers instead. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### Configuring the model by provider
@@ -689,3 +482,173 @@ When a LangChain4j embeddings call fails, Camel sets structured metadata on the 
 | `CamelAiRetryAfterMillis` | Not populated for LangChain4j providers (OpenAI-only today) |
 
 Use categories when a route should branch on failure type without matching every LangChain4j exception class. See [LangChain4j Chat structured error properties](langchain4j-chat-component.md#_structured_error_exchange_properties) and [AI LLM integration guide](ai-llm-integration-guide.md#_structured_error_exchange_properties) for related detail.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The LangChain4j Embeddings endpoint is configured using URI syntax:
+
+langchain4j-embeddings:embeddingId
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **embeddingId** (producer) | **Required** The name of the endpoint, any text that tells the endpoints apart. The producer does not use it: it selects no model. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **embeddingModel** (producer) | **Autowired** The LangChain4j EmbeddingModel that computes the embeddings, such as an OpenAiEmbeddingModel or OllamaEmbeddingModel bean. Autowired when the registry has exactly one EmbeddingModel. When it is not set, the model is created from provider or customProvider; with neither, the producer fails to start. |  | EmbeddingModel |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. Ollama has no default and needs it; OpenAI uses [https://api.openai.com/v1](https://api.openai.com/v1) when it is not set. |  | String |
+| **modelName** (model) | The name of the embedding model at the provider (nomic-embed-text, text-embedding-3-small, …​), when the model is created from the provider. It is set under the name that the builder of the provider uses for it, such as modelId on Hugging Face. Ollama has no default and needs it. |  | String |
+| **provider** (model) | 
+The LangChain4j provider of the embedding model, to create the model from the options here (modelName, baseUrl, apiKey, timeout, and provider-specific model.\* properties) instead of an EmbeddingModel bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, …​) must be on the classpath; the Camel CLI downloads it. anthropic has no embedding model and fails. Endpoints with the same model options share one model. Ignored when embeddingModel is set, also when it is autowired. For a provider not listed, set customProvider instead.
+
+Enum values:
+
+-   ollama
+    
+-   openai
+    
+-   anthropic
+    
+-   azure-openai
+    
+-   mistral
+    
+-   gemini
+    
+-   vertex-ai
+    
+-   github
+    
+-   hugging-face
+    
+-   bedrock
+    
+
+
+
+
+
+ |  | String |
+| **temperature** (model) | The sampling temperature, which embedding models do not use: the builders of the embedding models of OpenAI, Ollama, Azure OpenAI, Gemini and Hugging Face have no temperature, so setting it fails when the endpoint is created. It only works with a model class whose builder has a temperature. |  | Double |
+| **timeout** (model) | The timeout of the HTTP requests to the provider (30s, 2m), when the model is created from the provider. OpenAI and Ollama use it as both the connect and the read timeout; when it is not set, they wait 15 seconds to connect and 60 seconds for the response. |  | Duration |
+| **customProvider** (model (advanced)) | The fully qualified class name of the LangChain4j embedding model class of a provider that is not listed in provider (dev.langchain4j.model.jlama.JlamaEmbeddingModel), created from the options here through its static builder() as a listed provider is. The class must implement EmbeddingModel. Set either provider or customProvider; setting both fails. |  | String |
+| **modelProperties** (model (advanced)) | Provider-specific properties of the embedding model, set on the model’s builder as they are (model.dimensions=512 to shorten the vectors of an OpenAI text-embedding-3 model, model.maxRetries=5), when the model is created from the provider. A property that the builder does not have fails when the endpoint is created. This is a multi-value option with prefix: model. |  | Map |
+| **apiKey** (security) | The API key or access token of the provider, when the model is created from the provider (set as accessToken on Hugging Face and gitHubToken on GitHub Models). Setting it for a provider that has none, such as Ollama, fails. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.langchain4j-embeddings.`
+
+All 12 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (producer) | The configuration shared by the endpoints. Each endpoint starts from a copy of it, and the options of the endpoint replace its values. |  | LangChain4jEmbeddingsConfiguration |
+| **embeddingModel** (producer) | **Autowired** The LangChain4j EmbeddingModel that computes the embeddings, such as an OpenAiEmbeddingModel or OllamaEmbeddingModel bean. Autowired when the registry has exactly one EmbeddingModel. When it is not set, the model is created from provider or customProvider; with neither, the producer fails to start. |  | EmbeddingModel |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. Ollama has no default and needs it; OpenAI uses [https://api.openai.com/v1](https://api.openai.com/v1) when it is not set. |  | String |
+| **modelName** (model) | The name of the embedding model at the provider (nomic-embed-text, text-embedding-3-small, …​), when the model is created from the provider. It is set under the name that the builder of the provider uses for it, such as modelId on Hugging Face. Ollama has no default and needs it. |  | String |
+| **provider** (model) | 
+The LangChain4j provider of the embedding model, to create the model from the options here (modelName, baseUrl, apiKey, timeout, and provider-specific model.\* properties) instead of an EmbeddingModel bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, …​) must be on the classpath; the Camel CLI downloads it. anthropic has no embedding model and fails. Endpoints with the same model options share one model. Ignored when embeddingModel is set, also when it is autowired. For a provider not listed, set customProvider instead.
+
+Enum values:
+
+-   ollama
+    
+-   openai
+    
+-   anthropic
+    
+-   azure-openai
+    
+-   mistral
+    
+-   gemini
+    
+-   vertex-ai
+    
+-   github
+    
+-   hugging-face
+    
+-   bedrock
+    
+
+
+
+
+
+ |  | String |
+| **temperature** (model) | The sampling temperature, which embedding models do not use: the builders of the embedding models of OpenAI, Ollama, Azure OpenAI, Gemini and Hugging Face have no temperature, so setting it fails when the endpoint is created. It only works with a model class whose builder has a temperature. |  | Double |
+| **timeout** (model) | The timeout of the HTTP requests to the provider (30s, 2m), when the model is created from the provider. OpenAI and Ollama use it as both the connect and the read timeout; when it is not set, they wait 15 seconds to connect and 60 seconds for the response. |  | Duration |
+| **customProvider** (model (advanced)) | The fully qualified class name of the LangChain4j embedding model class of a provider that is not listed in provider (dev.langchain4j.model.jlama.JlamaEmbeddingModel), created from the options here through its static builder() as a listed provider is. The class must implement EmbeddingModel. Set either provider or customProvider; setting both fails. |  | String |
+| **modelProperties** (model (advanced)) | Provider-specific properties of the embedding model, set on the model’s builder as they are (model.dimensions=512 to shorten the vectors of an OpenAI text-embedding-3 model, model.maxRetries=5), when the model is created from the provider. A property that the builder does not have fails when the endpoint is created. This is a multi-value option with prefix: model. |  | Map |
+| **apiKey** (security) | The API key or access token of the provider, when the model is created from the provider (set as accessToken on Hugging Face and gitHubToken on GitHub Models). Setting it for a provider that has none, such as Ollama, fails. |  | String |
+
+## Message Headers
+
+The LangChain4j Embeddings component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelLangChain4jEmbeddingsFinishReason** (producer) Constant: [`FINISH_REASON`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#FINISH_REASON) | 
+**Deprecated** The finish reason, which an embedding call does not have. The producer removes this header and does not set it. Deprecation note: The producer no longer sets this header, as the EmbeddingResponse of LangChain4j has no finish reason.
+
+Enum values:
+
+-   STOP
+    
+-   LENGTH
+    
+-   TOOL\_EXECUTION
+    
+-   CONTENT\_FILTER
+    
+-   OTHER
+    
+
+
+
+
+
+ |  | FinishReason |
+| **CamelLangChain4jEmbeddingsInputTokenCount** (producer) Constant: [`INPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#INPUT_TOKEN_COUNT) | The number of input tokens of the embedded text, or of all the texts of a List body, as the provider reports it. Not set when the provider does not report it. |  | int |
+| **CamelLangChain4jEmbeddingsOutputTokenCount** (producer) Constant: [`OUTPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#OUTPUT_TOKEN_COUNT) | The number of output tokens, as the provider reports it. Embedding models such as OpenAI and Ollama report none, and the header is then not set. |  | int |
+| **CamelLangChain4jEmbeddingsTotalTokenCount** (producer) Constant: [`TOTAL_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#TOTAL_TOKEN_COUNT) | The number of input and output tokens together, as the provider reports it. Not set when the provider does not report it. |  | int |
+| **CamelLangChain4jEmbeddingsRequestModel** (producer) Constant: [`REQUEST_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#REQUEST_MODEL) | The name of the model that the request went to, read from the default request parameters or the modelName() of the EmbeddingModel, or unknown when Camel cannot read it. |  | String |
+| **CamelLangChain4jEmbeddingsResponseModel** (producer) Constant: [`RESPONSE_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#RESPONSE_MODEL) | The name of the model that computed the embeddings, from the EmbeddingResponse of LangChain4j: the model that the provider reports, or the configured model name. Not set when the response has none. |  | String |
+| **CamelLangChain4jEmbeddingsEmbedding** (producer) Constant: [`EMBEDDING`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#EMBEDDING) | The Embedding of the text, when the body is a single text. Its vector is as the EmbeddingModel returned it, with the dimension of the model; Camel does not normalize it. The langchain4j-embeddingstore component reads it. Not set for a List body. |  | Embedding |
+| **CamelLangChain4jEmbeddingsEmbeddings** (producer) Constant: [`EMBEDDINGS`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#EMBEDDINGS) | The Embeddings of a List body, one per element, in the order of the elements and of the CamelLangChain4jEmbeddingsTextSegments header. Not set for a single text. |  | List |
+| **CamelLangChain4jEmbeddingsVector** (producer) Constant: [`VECTOR`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#VECTOR) | The vector of the Embedding of the text as a float array, when the body is a single text: one value per dimension of the model, as the model returned it (Camel does not normalize it). The embeddings data types of the vector database components, such as qdrant:embeddings, read it. Not set for a List body. |  | float\[\] |
+| **CamelLangChain4jEmbeddingsTextSegment** (producer) Constant: [`TEXT_SEGMENT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#TEXT_SEGMENT) | The TextSegment that was embedded, when the body is a single text: the body itself when it is a TextSegment, with its metadata, otherwise a TextSegment with the text of the body and no metadata. Not set for a List body. |  | TextSegment |
+| **CamelLangChain4jEmbeddingsTextSegments** (producer) Constant: [`TEXT_SEGMENTS`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddings/latest/org/apache/camel/component/langchain4j/embeddings/LangChain4jEmbeddingsHeaders.html#TEXT_SEGMENTS) | The TextSegments that were embedded for a List body, one per element, in the order of the elements and of the CamelLangChain4jEmbeddingsEmbeddings header. Not set for a single text. |  | List |
+
+## Message Body
+
+The message body at each side of the LangChain4j Embeddings component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `text`, `bytes`, `stream`, `file` or `list` | The text to embed: a String, bytes, a stream, a file or another value Camel converts to its text, such as a char\[\], a LangChain4j TextSegment, or a Docling Chunk of camel-docling, embedded with its metadata; or a non-empty List of them to embed in one batch. A body or List element Camel reads only as its toString(), such as a Map or a POJO, fails, as does no body: marshal it first. |
+| **Producer output** | `unchanged` | The body is kept. The vector goes in the CamelLangChain4jEmbeddingsVector header as a float array, with the Embedding and the TextSegment in the CamelLangChain4jEmbeddingsEmbedding and CamelLangChain4jEmbeddingsTextSegment headers; a List body gives Lists of them in the CamelLangChain4jEmbeddingsEmbeddings and CamelLangChain4jEmbeddingsTextSegments headers instead. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

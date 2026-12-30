@@ -30,231 +30,6 @@ For either style above, you can append options to the URI as follows:
 
 cxfrs:bean:cxfEndpoint?resourceClasses=org.apache.camel.rs.Example
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The CXF-RS component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **synchronous** (advanced) | Whether to always process the exchange synchronously. If true, the producer sends each request without an InvocationCallback and waits for the response, and the consumer runs the route without a CXF continuation. The component sets the value on each endpoint that it creates, including a bean: endpoint, unless the endpoint URI sets synchronous. | false | boolean |
-| **headerFilterStrategy** (filter) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
-| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext for each endpoint that the component creates and that has no sslContextParameters. The producer uses them for the HTTPS requests that it sends. The consumer does not use them. | false | boolean |
-
-## Endpoint Options
-
-The CXF-RS endpoint is configured using URI syntax:
-
-cxfrs:beanId:address
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **beanId** (common) | The id of the registry bean that defines this endpoint. Written in the path of the endpoint URI in place of the service address, with the prefix bean:, for example bean:rsEndpoint. The bean is a CxfRsEndpoint, or, with camel-cxf-spring-rest, a CXF JAXRSServerFactoryBean for the consumer or a JAXRSClientFactoryBean for the producer, for example from a cxf:rsServer or cxf:rsClient element in Spring XML. The options of the endpoint URI are applied after the settings of the bean. On a CxfRsEndpoint bean, they are applied to the bean itself, so endpoint URIs with different options must not share one CxfRsEndpoint bean. |  | String |
-| **address** (common) | The service address, for example [http://localhost:9000/rest](http://localhost:9000/rest). The consumer receives requests at this address, and the producer sends requests to it. The CamelDestinationOverrideUrl header replaces this address for a request that the producer sends. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **features** (common) | The CXF features to add to the server that the consumer creates and to each client that the producer creates, as a List of org.apache.cxf.feature.Feature. Written in the endpoint URI as bean ids with the prefix #, separated by commas, for example #gzipFeature, or as the id of one List bean, for example #myFeatures. |  | List |
-| **modelRef** (common) | The location of a CXF user model, for example classpath:/model/customers.xml. The model is an XML document that describes resources and their operations in place of JAX-RS annotations, and the name attribute of each resource names its resource class. On the consumer, one resource of the model can be without a name attribute: the consumer gives it the interface org.apache.camel.component.cxf.jaxrs.DefaultModelResource, which works only when performInvocation is false. The producer builds requests from the model only with the proxy-based API. |  | String |
-| **providers** (common) | The JAX-RS providers to add to the server that the consumer creates and to each client that the producer creates, for example a MessageBodyReader and MessageBodyWriter for JSON. Written in the endpoint URI as bean ids with the prefix #, separated by commas, for example #jsonProvider,#xmlProvider. One bean that is a List of providers works too, for example #myProviders. The built-in CXF providers stay registered. |  | String |
-| **resourceClasses** (common) | The JAX-RS resource classes. Written in the endpoint URI as fully qualified class names, separated by commas. The consumer serves them as root resources, and a resource class can be an interface only when performInvocation is false. Without resource classes, the consumer needs other resources, for example from serviceBeans or modelRef. With the proxy-based API, the producer calls the resource method named by the CamelCxfOperationName header on a proxy of the first resource class. With the WebClient API, the producer does not need resource classes. |  | List |
-| **schemaLocations** (common) | Sets the locations of the schema(s) which can be used to validate the incoming XML or JAXB-driven JSON. |  | List |
-| **skipFaultLogging** (common) | Whether to skip the log entry that the PhaseInterceptorChain writes when an interceptor throws an exception. Sets the CXF property org.apache.cxf.logging.FaultListener to a FaultListener that skips this log entry. Other log entries that CXF writes while it handles the fault are not affected. | false | boolean |
-| **bindingStyle** (consumer) | 
-How the consumer maps the request to the Camel message and the reply to the response. Default: the message body is a MessageContentsList of the parameters of the resource method. SimpleConsumer: the path, query, header, cookie, form and matrix parameters become Camel headers named as in their annotations, and the first other parameter, normally the request entity, becomes the message body. The component documentation describes SimpleConsumer in detail. Custom: the CxfRsBinding of the binding option maps the request and the reply. Setting the binding option sets bindingStyle to Custom. The producer uses the binding that Default or Custom selects, and cannot be created with SimpleConsumer.
-
-Enum values:
-
--   SimpleConsumer
-    
--   Default
-    
--   Custom
-    
-
-
-
-
-
- | Default | BindingStyle |
-| **publishedEndpointUrl** (consumer) | The address to publish in the WADL that the consumer serves at the service address followed by ?\_wadl. It replaces the base attribute of the resources element. Use it when clients reach the service through another address, for example when the service is behind a proxy. CXF serves the WADL only when the module cxf-rt-rs-service-description is on the classpath. |  | String |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **serviceBeans** (consumer (advanced)) | The beans to serve as JAX-RS root resources of the consumer, in addition to resourceClasses. Written in the endpoint URI as bean ids with the prefix #, separated by commas, for example #customerService, or as the id of one List bean, for example #myServiceBeans. The consumer calls the resource methods of the beans only when performInvocation is true, but always calls their sub-resource locators. |  | String |
-| **cookieHandler** (producer) | To use a custom org.apache.camel.http.base.cookie.CookieHandler to keep the cookies of an HTTP session between the requests that the producer sends. An InstanceCookieHandler keeps the cookies in the handler itself, and an ExchangeCookieHandler keeps them in an exchange property. The consumer does not use it. |  | CookieHandler |
-| **hostnameVerifier** (producer) | To use a custom javax.net.ssl.HostnameVerifier for the HTTPS requests that the producer sends. The consumer does not use it. |  | HostnameVerifier |
-| **sslContextParameters** (producer) | To use a custom org.apache.camel.support.jsse.SSLContextParameters for the HTTPS requests that the producer sends. If not set, the component sets it to the global SSL context parameters when it creates the endpoint and its own useGlobalSslContextParameters option is true. The consumer does not use it. |  | SSLContextParameters |
-| **throwExceptionOnFailure** (producer) | Whether to fail the exchange with an org.apache.camel.component.cxf.common.CxfOperationException when the HTTP status code of the response is greater than 207. The exception holds the status code, the response headers and the response entity. When synchronous is true, the producer does this only when it reads the response as a jakarta.ws.rs.core.Response. CXF itself can also fail the exchange for a status code of 300 or more, for example with the proxy-based API when the resource method does not return a Response. | true | boolean |
-| **httpClientAPI** (producer (advanced)) | Whether to use the CXF WebClient API instead of the proxy-based API. With the WebClient API, the producer builds the request from the CamelHttpMethod and CamelHttpPath headers and, for methods such as POST and PUT, takes the request entity from the message body. With the proxy-based API, the producer calls the resource method named by the CamelCxfOperationName header on a proxy of the first resource class, with the message body as its parameters. The CamelCxfRsUsingHttpAPI header replaces this option for a request that the producer sends. | true | boolean |
-| **ignoreDeleteMethodMessageBody** (producer (advanced)) | Whether to ignore the message body for a DELETE request and send the request without an entity. If false, the producer takes the request entity of a DELETE request from the message body, as for POST and PUT. The producer uses this option only with the WebClient API. | false | boolean |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxClientCacheSize** (producer (advanced)) | The maximum number of CXF JAXRSClientFactoryBean instances that the producer keeps in its cache, one for each address that it sends requests to: the service address, or the address in the CamelDestinationOverrideUrl header. When the cache is full, the producer drops the least recently used factory bean. The producer creates a new client from the factory bean for each request. The value must be greater than 0. | 10 | int |
-| **binding** (advanced) | To use a custom org.apache.camel.component.cxf.jaxrs.CxfRsBinding to map between the Camel message and the JAX-RS request and response, on the consumer and on the producer. Setting this option sets bindingStyle to Custom. |  | CxfRsBinding |
-| **bus** (advanced) | To use a custom configured CXF Bus. |  | Bus |
-| **continuationTimeout** (advanced) | The timeout in milliseconds of the CXF continuation that the consumer uses to process the exchange asynchronously. If it expires before the route has completed, the consumer sets an ExchangeTimedOutException on the exchange and fails the request with this exception, which a JAX-RS ExceptionMapper can turn into a response. Use 0 for no timeout. Not used when synchronous is true or when the consumer gets no continuation from the transport. | 30000 | long |
-| **cxfRsConfigurer** (advanced) | To use a custom org.apache.camel.component.cxf.jaxrs.CxfRsConfigurer to configure CXF in Java code. Its configure method receives the CXF factory bean before a client or the server is created, and configureClient receives each client that the producer creates. The consumer does not call configureServer. |  | CxfRsConfigurer |
-| **defaultBus** (advanced) | Whether to set the Bus of the bus option as the CXF default bus by calling BusFactory.setDefaultBus. The endpoint makes this call when the bus option is set, so this option must be set before the bus option, which is the order in which an endpoint URI sets them. Without the bus option, this option has no effect, because the endpoint does not create a Bus. | false | boolean |
-| **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
-| **performInvocation** (advanced) | Whether to call the resource method, on an instance of the resource class or on a bean of serviceBeans, before the consumer runs the route. If true, the consumer does not serve resource classes that are interfaces. If the method throws an exception, the route does not run. If the method returns a value other than null, the route gets that value as the message body, without the Camel headers that the binding sets from the request. | false | boolean |
-| **propagateContexts** (advanced) | Whether to set the JAX-RS contexts of the request as exchange properties, so that the route can use the JAX-RS API on them. The consumer sets the UriInfo, Request, HttpHeaders and SecurityContext of the request, each under the fully qualified name of its interface, for example jakarta.ws.rs.core.UriInfo. | false | boolean |
-| **synchronous** (advanced) | Whether to always process the exchange synchronously. If true, the producer sends each request without an InvocationCallback and waits for the response, and the consumer runs the route without a CXF continuation. The component sets it to the value of its own synchronous option when it creates the endpoint, including a bean: endpoint, unless the endpoint URI sets it. | false | boolean |
-| **loggingFeatureEnabled** (logging) | Whether to add a LoggingFeature, which writes the requests and responses of the endpoint to the log. The LoggingFeature writes them with SLF4J at INFO level to loggers whose names start with org.apache.cxf.services. | false | boolean |
-| **loggingSizeLimit** (logging) | The size limit at which CXF truncates the payload of a request or response in the log. Sets the limit of the LoggingFeature that the endpoint adds when loggingFeatureEnabled is true. Use -1 for no limit. | 49152 | int |
-
-## Message Headers
-
-The CXF-RS component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelCxfOperationName** (common) Constant: [`OPERATION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#OPERATION_NAME) | The name of the operation. |  | String |
-| **CamelDestinationOverrideUrl** (common) Constant: [`DESTINATION_OVERRIDE_URL`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#DESTINATION_OVERRIDE_URL) | The address that the producer sends the request to, in place of the service address. With the cxf component, the HTTP transport of CXF uses it, and the Camel transport does not. |  | String |
-| **CamelAuthentication** (common) Constant: [`AUTHENTICATION`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#AUTHENTICATION) | The authenticated user of the request, as a Subject. The consumer sets it from the SecurityContext of the CXF request message: the Subject of a LoginSecurityContext, or else a new Subject with the user Principal. |  | Subject |
-| **CamelHttpMethod** (common) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_METHOD) | The HTTP method of the request, for example GET. The consumer sets it to the method of the request. With the WebClient API, the producer sends its request with this method, and without an entity for GET. Without this header, the WebClient API sends a POST, even when the message has no body. |  | String |
-| **CamelHttpPath** (common) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_PATH) | The path of the request below the service address, for example /customers/123. The consumer sets it to the path of the request below the service address. With the WebClient API, the producer appends it to the service address or to the address in the CamelDestinationOverrideUrl header, and fills template variables such as {id} in this path with the values of the CamelCxfRsVarValues header. |  | String |
-| **Content-Type** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CONTENT_TYPE) | The Content-Type of the message body. The consumer sets it to the Content-Type of the request, and uses it as the Content-Type of the response when the message body of the reply is not a jakarta.ws.rs.core.Response. The consumer does not use this header for the response when synchronous is true or when it gets no continuation from the transport. The producer sends it as the Content-Type of its request. When synchronous is false, or when the producer reads the response as a Response, it copies the response headers to the reply, and a Content-Type of the response replaces this header. |  | String |
-| **CamelHttpQuery** (common) Constant: [`HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_QUERY) | The query string of the request, without the question mark, for example id=1&name=a%20b. The consumer sets it when the request has a query string. With the WebClient API, the producer sends the parameters of this query string in place of the query parameters of the endpoint URI that are not options, unless the CamelCxfRsQueryMap header is set. |  | String |
-| **CamelHttpResponseCode** (common) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the response. The producer sets it to the status code of the response, unless the exchange pattern is InOnly or the exchange fails, which with the default settings happens for a status code greater than 207. On the consumer, the route sets it to choose the status code of the response when the message body of the reply is not a jakarta.ws.rs.core.Response. If not set, the status code of the response is 200 for a successful reply, or 204 for a reply without a message body when bindingStyle is Default. |  | Integer |
-| **Content-Encoding** (common) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CONTENT_ENCODING) | The Content-Encoding of the message body, for example gzip. The consumer sets it to the Content-Encoding of the request, unless CXF has already decompressed the request, for example with a GZIPFeature. The producer sends it as the Content-Encoding of its request. When synchronous is false, or when the producer reads the response as a jakarta.ws.rs.core.Response, it copies the response headers to the reply, and a Content-Encoding of the response replaces this header, unless CXF has already decompressed the response. The consumer and the producer do not compress or decompress the message body because of this header. |  | String |
-| **org.apache.cxf.message.Message.PROTOCOL\_HEADERS** (common) Constant: [`PROTOCOL_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#PROTOCOL_HEADERS) | The HTTP headers to add to the response of the consumer, as a Map from the header name to a List of values or to one value. The consumer adds them when the message body of the reply is not a jakarta.ws.rs.core.Response, and the Content-Type header replaces the Content-Type entry of the Map. The consumer ignores the entries of the Map when synchronous is true or when it gets no continuation from the transport. The consumer does not put the HTTP headers of the request into this Map: each HTTP header of the request that the header filter strategy keeps becomes a separate Camel header. |  | Map |
-| **CamelCxfMessage** (common) Constant: [`CAMEL_CXF_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CAMEL_CXF_MESSAGE) | The CXF request message, as an org.apache.cxf.message.Message. The consumer sets it for each request. With the WebClient API, the producer adds the matrix parameters in the request URI of this message to the end of the path of its own request. |  | Message |
-| **CamelCxfRsUsingHttpAPI** (common) Constant: [`CAMEL_CXF_RS_USING_HTTP_API`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CAMEL_CXF_RS_USING_HTTP_API) | Whether to use the CXF WebClient API instead of the proxy-based API for this message. This header replaces the httpClientAPI option. |  | Boolean |
-| **CamelCxfRsVarValues** (common) Constant: [`CAMEL_CXF_RS_VAR_VALUES`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CAMEL_CXF_RS_VAR_VALUES) | The values of the template variables in the path of the request, as an Object\[\], in the order in which the variables appear. With the WebClient API, the producer fills the variables such as {id} in the CamelHttpPath header with them. With the proxy-based API, the producer passes them to CXF for the variables in the Path annotation of the first resource class, and a PathParam or BeanParam parameter of the resource method can take precedence for one of these variables. |  | Object\[\] |
-| **CamelCxfRsResponseClass** (common) Constant: [`CAMEL_CXF_RS_RESPONSE_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CAMEL_CXF_RS_RESPONSE_CLASS) | The class to read the response entity as, for example String. The consumer sets it to the return type of the resource method. The producer uses it only with the WebClient API, where the message body of the reply is the jakarta.ws.rs.core.Response if this header is not set or is Response. |  | Class |
-| **CamelCxfRsResponseGenericType** (common) Constant: [`CAMEL_CXF_RS_RESPONSE_GENERIC_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CAMEL_CXF_RS_RESPONSE_GENERIC_TYPE) | The generic type to read the response entity as, given as a java.lang.reflect.Type. The consumer sets it to the generic return type of the resource method. The producer uses it only with the WebClient API, and only when the CamelCxfRsResponseClass header is a class other than jakarta.ws.rs.core.Response. When synchronous is true, the producer uses it only for a Collection response class, and this header must then be a ParameterizedType whose first type argument is the class of the elements. |  | Type |
-| **CamelCxfRsQueryMap** (common) Constant: [`CAMEL_CXF_RS_QUERY_MAP`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CAMEL_CXF_RS_QUERY_MAP) | The query parameters of the request, as a Map from the parameter name to the value. With the WebClient API, the producer sends them in place of the CamelHttpQuery header and of the query parameters of the endpoint URI that are not options, even when the Map is empty. |  | Map |
-| **CamelCxfRsOperationResourceInfoStack** (common) Constant: [`CAMEL_CXF_RS_OPERATION_RESOURCE_INFO_STACK`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CAMEL_CXF_RS_OPERATION_RESOURCE_INFO_STACK) | The resource methods and sub-resource locators that CXF matched for the request, as a copy of the org.apache.cxf.jaxrs.model.OperationResourceInfoStack, which holds one MethodInvocationInfo for each of them, with the root resource at the bottom of the stack. The consumer sets it for each request. The producer does not use it. |  | OperationResourceInfoStack |
-| **CamelHttpUri** (consumer) Constant: [`HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_URI) | The URI of the request, for example /services/customers: the path without the scheme, host and query. The consumer sets it when the CXF transport gives the request URI, as the HTTP transport does. |  | String |
-| **CamelHttpCharacterEncoding** (consumer) Constant: [`HTTP_CHARACTER_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_CHARACTER_ENCODING) | The character encoding of the request body, which CXF takes from the charset of the Content-Type. The consumer sets it when the CXF message has an encoding. |  | String |
-
-## Message Body
-
-The message body at each side of the CXF-RS component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `list` (`org.apache.cxf.message.MessageContentsList`) | Default: a MessageContentsList of the parameters of the resource method, with its name in the CamelCxfOperationName header. SimpleConsumer: the request entity as the method declares it (a String, an InputStream, a JAXB bean), with the path, query and header parameters in headers; the MessageContentsList when the method has no entity, such as a GET.
--   With `bindingStyle=SimpleConsumer`: `unknown`
-    
--   With `bindingStyle=Custom`: `unknown`
-    
-
-Not known when `performInvocation` is set.
-
- |
-| **Consumer reply** | `null`, `text`, `bytes`, `stream`, `file` or `pojo` | 
-
-The response entity: a jakarta.ws.rs.core.Response, or text, bytes, a stream, a file, or an object a JAX-RS provider writes for the Content-Type (a JAXB bean as XML); a Map or a List fails without a provider for it. With the Default binding an unchanged request MessageContentsList replies with its single element, or no content when empty (unless the method returns a collection); one of several parameters fails: set the reply body.
-
--   With `bindingStyle=Custom`: `any`
-    
-
-
-
-
-
- |
-| **Producer input** | `null`, `text`, `bytes`, `stream`, `file` or `pojo` | 
-
-The request entity, written for the Content-Type header: text, bytes, a stream, a file or an object a JAX-RS provider writes, such as a List as a whole (of a MessageContentsList or an Object\[\] only the first element is sent); a Map fails. A GET sends no body. With httpClientAPI=false: the parameters of the resource method named by the CamelCxfOperationName header, as a List or the one parameter.
-
--   With `httpClientAPI=false`: `list`, `text`, `value`, `pojo` or `null`
-    
-
-
-
-
-
- |
-| **Producer output** | `pojo` | 
-
-A jakarta.ws.rs.core.Response whose entity is the response stream, read once (it converts to a String or an InputStream); the entity read as the class in the CamelCxfRsResponseClass header when that is set. With httpClientAPI=false: the return value of the resource method, null for a void one.
-
--   With `httpClientAPI=false`: `unknown`
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 You can also configure the CXF REST endpoint through the spring configuration.
 
 > **Note**
@@ -736,3 +511,191 @@ The `cxfrs` consumer needs an HTTP server, and its address depends on where it r
 For HTTPS, configure TLS on that server: on the embedded server on Spring Boot (`server.ssl.*`), or in a standalone application with the `tlsServerParameters` of the port on the CXF HTTP engine, as in the [CXF component](cxf-component.md) page. The `sslContextParameters` and `hostnameVerifier` options are for the producer only. The consumer does not use them, and logs a warning when they are set on its endpoint.
 
 The [CXF Platform HTTP](others/cxf-platform-http.md) module serves only `cxf` (SOAP) consumers, not `cxfrs`.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The CXF-RS endpoint is configured using URI syntax:
+
+cxfrs:beanId:address
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **beanId** (common) | The id of the registry bean that defines this endpoint. Written in the path of the endpoint URI in place of the service address, with the prefix bean:, for example bean:rsEndpoint. The bean is a CxfRsEndpoint, or, with camel-cxf-spring-rest, a CXF JAXRSServerFactoryBean for the consumer or a JAXRSClientFactoryBean for the producer, for example from a cxf:rsServer or cxf:rsClient element in Spring XML. The options of the endpoint URI are applied after the settings of the bean. On a CxfRsEndpoint bean, they are applied to the bean itself, so endpoint URIs with different options must not share one CxfRsEndpoint bean. |  | String |
+| **address** (common) | The service address, for example [http://localhost:9000/rest](http://localhost:9000/rest). The consumer receives requests at this address, and the producer sends requests to it. The CamelDestinationOverrideUrl header replaces this address for a request that the producer sends. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **features** (common) | The CXF features to add to the server that the consumer creates and to each client that the producer creates, as a List of org.apache.cxf.feature.Feature. Written in the endpoint URI as bean ids with the prefix #, separated by commas, for example #gzipFeature, or as the id of one List bean, for example #myFeatures. |  | List |
+| **modelRef** (common) | The location of a CXF user model, for example classpath:/model/customers.xml. The model is an XML document that describes resources and their operations in place of JAX-RS annotations, and the name attribute of each resource names its resource class. On the consumer, one resource of the model can be without a name attribute: the consumer gives it the interface org.apache.camel.component.cxf.jaxrs.DefaultModelResource, which works only when performInvocation is false. The producer builds requests from the model only with the proxy-based API. |  | String |
+| **providers** (common) | The JAX-RS providers to add to the server that the consumer creates and to each client that the producer creates, for example a MessageBodyReader and MessageBodyWriter for JSON. Written in the endpoint URI as bean ids with the prefix #, separated by commas, for example #jsonProvider,#xmlProvider. One bean that is a List of providers works too, for example #myProviders. The built-in CXF providers stay registered. |  | String |
+| **resourceClasses** (common) | The JAX-RS resource classes. Written in the endpoint URI as fully qualified class names, separated by commas. The consumer serves them as root resources, and a resource class can be an interface only when performInvocation is false. Without resource classes, the consumer needs other resources, for example from serviceBeans or modelRef. With the proxy-based API, the producer calls the resource method named by the CamelCxfOperationName header on a proxy of the first resource class. With the WebClient API, the producer does not need resource classes. |  | List |
+| **schemaLocations** (common) | Sets the locations of the schema(s) which can be used to validate the incoming XML or JAXB-driven JSON. |  | List |
+| **skipFaultLogging** (common) | Whether to skip the log entry that the PhaseInterceptorChain writes when an interceptor throws an exception. Sets the CXF property org.apache.cxf.logging.FaultListener to a FaultListener that skips this log entry. Other log entries that CXF writes while it handles the fault are not affected. | false | boolean |
+| **bindingStyle** (consumer) | 
+How the consumer maps the request to the Camel message and the reply to the response. Default: the message body is a MessageContentsList of the parameters of the resource method. SimpleConsumer: the path, query, header, cookie, form and matrix parameters become Camel headers named as in their annotations, and the first other parameter, normally the request entity, becomes the message body. The component documentation describes SimpleConsumer in detail. Custom: the CxfRsBinding of the binding option maps the request and the reply. Setting the binding option sets bindingStyle to Custom. The producer uses the binding that Default or Custom selects, and cannot be created with SimpleConsumer.
+
+Enum values:
+
+-   SimpleConsumer
+    
+-   Default
+    
+-   Custom
+    
+
+
+
+
+
+ | Default | BindingStyle |
+| **publishedEndpointUrl** (consumer) | The address to publish in the WADL that the consumer serves at the service address followed by ?\_wadl. It replaces the base attribute of the resources element. Use it when clients reach the service through another address, for example when the service is behind a proxy. CXF serves the WADL only when the module cxf-rt-rs-service-description is on the classpath. |  | String |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **serviceBeans** (consumer (advanced)) | The beans to serve as JAX-RS root resources of the consumer, in addition to resourceClasses. Written in the endpoint URI as bean ids with the prefix #, separated by commas, for example #customerService, or as the id of one List bean, for example #myServiceBeans. The consumer calls the resource methods of the beans only when performInvocation is true, but always calls their sub-resource locators. |  | String |
+| **cookieHandler** (producer) | To use a custom org.apache.camel.http.base.cookie.CookieHandler to keep the cookies of an HTTP session between the requests that the producer sends. An InstanceCookieHandler keeps the cookies in the handler itself, and an ExchangeCookieHandler keeps them in an exchange property. The consumer does not use it. |  | CookieHandler |
+| **hostnameVerifier** (producer) | To use a custom javax.net.ssl.HostnameVerifier for the HTTPS requests that the producer sends. The consumer does not use it. |  | HostnameVerifier |
+| **sslContextParameters** (producer) | To use a custom org.apache.camel.support.jsse.SSLContextParameters for the HTTPS requests that the producer sends. If not set, the component sets it to the global SSL context parameters when it creates the endpoint and its own useGlobalSslContextParameters option is true. The consumer does not use it. |  | SSLContextParameters |
+| **throwExceptionOnFailure** (producer) | Whether to fail the exchange with an org.apache.camel.component.cxf.common.CxfOperationException when the HTTP status code of the response is greater than 207. The exception holds the status code, the response headers and the response entity. When synchronous is true, the producer does this only when it reads the response as a jakarta.ws.rs.core.Response. CXF itself can also fail the exchange for a status code of 300 or more, for example with the proxy-based API when the resource method does not return a Response. | true | boolean |
+| **httpClientAPI** (producer (advanced)) | Whether to use the CXF WebClient API instead of the proxy-based API. With the WebClient API, the producer builds the request from the CamelHttpMethod and CamelHttpPath headers and, for methods such as POST and PUT, takes the request entity from the message body. With the proxy-based API, the producer calls the resource method named by the CamelCxfOperationName header on a proxy of the first resource class, with the message body as its parameters. The CamelCxfRsUsingHttpAPI header replaces this option for a request that the producer sends. | true | boolean |
+| **ignoreDeleteMethodMessageBody** (producer (advanced)) | Whether to ignore the message body for a DELETE request and send the request without an entity. If false, the producer takes the request entity of a DELETE request from the message body, as for POST and PUT. The producer uses this option only with the WebClient API. | false | boolean |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **maxClientCacheSize** (producer (advanced)) | The maximum number of CXF JAXRSClientFactoryBean instances that the producer keeps in its cache, one for each address that it sends requests to: the service address, or the address in the CamelDestinationOverrideUrl header. When the cache is full, the producer drops the least recently used factory bean. The producer creates a new client from the factory bean for each request. The value must be greater than 0. | 10 | int |
+| **binding** (advanced) | To use a custom org.apache.camel.component.cxf.jaxrs.CxfRsBinding to map between the Camel message and the JAX-RS request and response, on the consumer and on the producer. Setting this option sets bindingStyle to Custom. |  | CxfRsBinding |
+| **bus** (advanced) | To use a custom configured CXF Bus. |  | Bus |
+| **continuationTimeout** (advanced) | The timeout in milliseconds of the CXF continuation that the consumer uses to process the exchange asynchronously. If it expires before the route has completed, the consumer sets an ExchangeTimedOutException on the exchange and fails the request with this exception, which a JAX-RS ExceptionMapper can turn into a response. Use 0 for no timeout. Not used when synchronous is true or when the consumer gets no continuation from the transport. | 30000 | long |
+| **cxfRsConfigurer** (advanced) | To use a custom org.apache.camel.component.cxf.jaxrs.CxfRsConfigurer to configure CXF in Java code. Its configure method receives the CXF factory bean before a client or the server is created, and configureClient receives each client that the producer creates. The consumer does not call configureServer. |  | CxfRsConfigurer |
+| **defaultBus** (advanced) | Whether to set the Bus of the bus option as the CXF default bus by calling BusFactory.setDefaultBus. The endpoint makes this call when the bus option is set, so this option must be set before the bus option, which is the order in which an endpoint URI sets them. Without the bus option, this option has no effect, because the endpoint does not create a Bus. | false | boolean |
+| **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
+| **performInvocation** (advanced) | Whether to call the resource method, on an instance of the resource class or on a bean of serviceBeans, before the consumer runs the route. If true, the consumer does not serve resource classes that are interfaces. If the method throws an exception, the route does not run. If the method returns a value other than null, the route gets that value as the message body, without the Camel headers that the binding sets from the request. | false | boolean |
+| **propagateContexts** (advanced) | Whether to set the JAX-RS contexts of the request as exchange properties, so that the route can use the JAX-RS API on them. The consumer sets the UriInfo, Request, HttpHeaders and SecurityContext of the request, each under the fully qualified name of its interface, for example jakarta.ws.rs.core.UriInfo. | false | boolean |
+| **synchronous** (advanced) | Whether to always process the exchange synchronously. If true, the producer sends each request without an InvocationCallback and waits for the response, and the consumer runs the route without a CXF continuation. The component sets it to the value of its own synchronous option when it creates the endpoint, including a bean: endpoint, unless the endpoint URI sets it. | false | boolean |
+| **loggingFeatureEnabled** (logging) | Whether to add a LoggingFeature, which writes the requests and responses of the endpoint to the log. The LoggingFeature writes them with SLF4J at INFO level to loggers whose names start with org.apache.cxf.services. | false | boolean |
+| **loggingSizeLimit** (logging) | The size limit at which CXF truncates the payload of a request or response in the log. Sets the limit of the LoggingFeature that the endpoint adds when loggingFeatureEnabled is true. Use -1 for no limit. | 49152 | int |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.cxfrs.`
+
+All 6 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **synchronous** (advanced) | Whether to always process the exchange synchronously. If true, the producer sends each request without an InvocationCallback and waits for the response, and the consumer runs the route without a CXF continuation. The component sets the value on each endpoint that it creates, including a bean: endpoint, unless the endpoint URI sets synchronous. | false | boolean |
+| **headerFilterStrategy** (filter) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext for each endpoint that the component creates and that has no sslContextParameters. The producer uses them for the HTTPS requests that it sends. The consumer does not use them. | false | boolean |
+
+## Message Headers
+
+The CXF-RS component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelCxfOperationName** (common) Constant: [`OPERATION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#OPERATION_NAME) | The name of the operation. |  | String |
+| **CamelDestinationOverrideUrl** (common) Constant: [`DESTINATION_OVERRIDE_URL`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#DESTINATION_OVERRIDE_URL) | The address that the producer sends the request to, in place of the service address. With the cxf component, the HTTP transport of CXF uses it, and the Camel transport does not. |  | String |
+| **CamelAuthentication** (common) Constant: [`AUTHENTICATION`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#AUTHENTICATION) | The authenticated user of the request, as a Subject. The consumer sets it from the SecurityContext of the CXF request message: the Subject of a LoginSecurityContext, or else a new Subject with the user Principal. |  | Subject |
+| **CamelHttpMethod** (common) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_METHOD) | The HTTP method of the request, for example GET. The consumer sets it to the method of the request. With the WebClient API, the producer sends its request with this method, and without an entity for GET. Without this header, the WebClient API sends a POST, even when the message has no body. |  | String |
+| **CamelHttpPath** (common) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_PATH) | The path of the request below the service address, for example /customers/123. The consumer sets it to the path of the request below the service address. With the WebClient API, the producer appends it to the service address or to the address in the CamelDestinationOverrideUrl header, and fills template variables such as {id} in this path with the values of the CamelCxfRsVarValues header. |  | String |
+| **Content-Type** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CONTENT_TYPE) | The Content-Type of the message body. The consumer sets it to the Content-Type of the request, and uses it as the Content-Type of the response when the message body of the reply is not a jakarta.ws.rs.core.Response. The consumer does not use this header for the response when synchronous is true or when it gets no continuation from the transport. The producer sends it as the Content-Type of its request. When synchronous is false, or when the producer reads the response as a Response, it copies the response headers to the reply, and a Content-Type of the response replaces this header. |  | String |
+| **CamelHttpQuery** (common) Constant: [`HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_QUERY) | The query string of the request, without the question mark, for example id=1&name=a%20b. The consumer sets it when the request has a query string. With the WebClient API, the producer sends the parameters of this query string in place of the query parameters of the endpoint URI that are not options, unless the CamelCxfRsQueryMap header is set. |  | String |
+| **CamelHttpResponseCode** (common) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the response. The producer sets it to the status code of the response, unless the exchange pattern is InOnly or the exchange fails, which with the default settings happens for a status code greater than 207. On the consumer, the route sets it to choose the status code of the response when the message body of the reply is not a jakarta.ws.rs.core.Response. If not set, the status code of the response is 200 for a successful reply, or 204 for a reply without a message body when bindingStyle is Default. |  | Integer |
+| **Content-Encoding** (common) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CONTENT_ENCODING) | The Content-Encoding of the message body, for example gzip. The consumer sets it to the Content-Encoding of the request, unless CXF has already decompressed the request, for example with a GZIPFeature. The producer sends it as the Content-Encoding of its request. When synchronous is false, or when the producer reads the response as a jakarta.ws.rs.core.Response, it copies the response headers to the reply, and a Content-Encoding of the response replaces this header, unless CXF has already decompressed the response. The consumer and the producer do not compress or decompress the message body because of this header. |  | String |
+| **org.apache.cxf.message.Message.PROTOCOL\_HEADERS** (common) Constant: [`PROTOCOL_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#PROTOCOL_HEADERS) | The HTTP headers to add to the response of the consumer, as a Map from the header name to a List of values or to one value. The consumer adds them when the message body of the reply is not a jakarta.ws.rs.core.Response, and the Content-Type header replaces the Content-Type entry of the Map. The consumer ignores the entries of the Map when synchronous is true or when it gets no continuation from the transport. The consumer does not put the HTTP headers of the request into this Map: each HTTP header of the request that the header filter strategy keeps becomes a separate Camel header. |  | Map |
+| **CamelCxfMessage** (common) Constant: [`CAMEL_CXF_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CAMEL_CXF_MESSAGE) | The CXF request message, as an org.apache.cxf.message.Message. The consumer sets it for each request. With the WebClient API, the producer adds the matrix parameters in the request URI of this message to the end of the path of its own request. |  | Message |
+| **CamelCxfRsUsingHttpAPI** (common) Constant: [`CAMEL_CXF_RS_USING_HTTP_API`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CAMEL_CXF_RS_USING_HTTP_API) | Whether to use the CXF WebClient API instead of the proxy-based API for this message. This header replaces the httpClientAPI option. |  | Boolean |
+| **CamelCxfRsVarValues** (common) Constant: [`CAMEL_CXF_RS_VAR_VALUES`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CAMEL_CXF_RS_VAR_VALUES) | The values of the template variables in the path of the request, as an Object\[\], in the order in which the variables appear. With the WebClient API, the producer fills the variables such as {id} in the CamelHttpPath header with them. With the proxy-based API, the producer passes them to CXF for the variables in the Path annotation of the first resource class, and a PathParam or BeanParam parameter of the resource method can take precedence for one of these variables. |  | Object\[\] |
+| **CamelCxfRsResponseClass** (common) Constant: [`CAMEL_CXF_RS_RESPONSE_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CAMEL_CXF_RS_RESPONSE_CLASS) | The class to read the response entity as, for example String. The consumer sets it to the return type of the resource method. The producer uses it only with the WebClient API, where the message body of the reply is the jakarta.ws.rs.core.Response if this header is not set or is Response. |  | Class |
+| **CamelCxfRsResponseGenericType** (common) Constant: [`CAMEL_CXF_RS_RESPONSE_GENERIC_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CAMEL_CXF_RS_RESPONSE_GENERIC_TYPE) | The generic type to read the response entity as, given as a java.lang.reflect.Type. The consumer sets it to the generic return type of the resource method. The producer uses it only with the WebClient API, and only when the CamelCxfRsResponseClass header is a class other than jakarta.ws.rs.core.Response. When synchronous is true, the producer uses it only for a Collection response class, and this header must then be a ParameterizedType whose first type argument is the class of the elements. |  | Type |
+| **CamelCxfRsQueryMap** (common) Constant: [`CAMEL_CXF_RS_QUERY_MAP`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CAMEL_CXF_RS_QUERY_MAP) | The query parameters of the request, as a Map from the parameter name to the value. With the WebClient API, the producer sends them in place of the CamelHttpQuery header and of the query parameters of the endpoint URI that are not options, even when the Map is empty. |  | Map |
+| **CamelCxfRsOperationResourceInfoStack** (common) Constant: [`CAMEL_CXF_RS_OPERATION_RESOURCE_INFO_STACK`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#CAMEL_CXF_RS_OPERATION_RESOURCE_INFO_STACK) | The resource methods and sub-resource locators that CXF matched for the request, as a copy of the org.apache.cxf.jaxrs.model.OperationResourceInfoStack, which holds one MethodInvocationInfo for each of them, with the root resource at the bottom of the stack. The consumer sets it for each request. The producer does not use it. |  | OperationResourceInfoStack |
+| **CamelHttpUri** (consumer) Constant: [`HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_URI) | The URI of the request, for example /services/customers: the path without the scheme, host and query. The consumer sets it when the CXF transport gives the request URI, as the HTTP transport does. |  | String |
+| **CamelHttpCharacterEncoding** (consumer) Constant: [`HTTP_CHARACTER_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-cxf-rest/latest/org/apache/camel/component/cxf/common/message/CxfConstants.html#HTTP_CHARACTER_ENCODING) | The character encoding of the request body, which CXF takes from the charset of the Content-Type. The consumer sets it when the CXF message has an encoding. |  | String |
+
+## Message Body
+
+The message body at each side of the CXF-RS component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `list` (`org.apache.cxf.message.MessageContentsList`) | Default: a MessageContentsList of the parameters of the resource method, with its name in the CamelCxfOperationName header. SimpleConsumer: the request entity as the method declares it (a String, an InputStream, a JAXB bean), with the path, query and header parameters in headers; the MessageContentsList when the method has no entity, such as a GET.
+-   With `bindingStyle=SimpleConsumer`: `unknown`
+    
+-   With `bindingStyle=Custom`: `unknown`
+    
+
+Not known when `performInvocation` is set.
+
+ |
+| **Consumer reply** | `null`, `text`, `bytes`, `stream`, `file` or `pojo` | 
+
+The response entity: a jakarta.ws.rs.core.Response, or text, bytes, a stream, a file, or an object a JAX-RS provider writes for the Content-Type (a JAXB bean as XML); a Map or a List fails without a provider for it. With the Default binding an unchanged request MessageContentsList replies with its single element, or no content when empty (unless the method returns a collection); one of several parameters fails: set the reply body.
+
+-   With `bindingStyle=Custom`: `any`
+    
+
+
+
+
+
+ |
+| **Producer input** | `null`, `text`, `bytes`, `stream`, `file` or `pojo` | 
+
+The request entity, written for the Content-Type header: text, bytes, a stream, a file or an object a JAX-RS provider writes, such as a List as a whole (of a MessageContentsList or an Object\[\] only the first element is sent); a Map fails. A GET sends no body. With httpClientAPI=false: the parameters of the resource method named by the CamelCxfOperationName header, as a List or the one parameter.
+
+-   With `httpClientAPI=false`: `list`, `text`, `value`, `pojo` or `null`
+    
+
+
+
+
+
+ |
+| **Producer output** | `pojo` | 
+
+A jakarta.ws.rs.core.Response whose entity is the response stream, read once (it converts to a String or an InputStream); the entity read as the class in the CamelCxfRsResponseClass header when that is set. With httpClientAPI=false: the return value of the resource method, null for a void one.
+
+-   With `httpClientAPI=false`: `unknown`
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

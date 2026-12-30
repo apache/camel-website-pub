@@ -2,10 +2,27 @@
 
 Transform Camel routes to XML, YAML or Java format
 
+Guide: [Camel CLI - Data Transformation](../camel-jbang-transforming.md)
+
 ## Usage
 
 ```bash
-camel transform route [options]
+camel transform route [options] [<files>...]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<files>` | The Camel file(s) to run. If no files specified then application.properties is used as source for which files to run. |
+
+## Examples
+
+```bash
+camel transform route hello.java --format=yaml
+camel transform route hello.xml --format=yaml
+camel transform route hello.camel.yaml --format=java
 ```
 
 ## Options
@@ -23,3 +40,11 @@ camel transform route [options]
 | `--resolve-placeholders` | Whether to resolve property placeholders in the dumped output | false | boolean |
 | `--uri-as-parameters` | Whether to expand URIs into separated key/value parameters (only in use for YAML format) | true | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel transform](camel-jbang-transform.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

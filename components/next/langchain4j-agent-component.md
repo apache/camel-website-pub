@@ -46,282 +46,6 @@ langchain4j-agent:agentId[?options]
 
 Where **agentId** is a unique identifier for the agent instance.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The LangChain4j Agent component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **agent** (producer) | **Autowired** The agent that answers the messages, an org.apache.camel.component.langchain4j.agent.api.Agent. It takes precedence over agentConfiguration, and agentFactory takes precedence over it. |  | Agent |
-| **agentConfiguration** (producer) | **Autowired** The settings of LangChain4j (chat model, chat memory, tools, RAG, guardrails, and so on) from which the producer creates the agent: an AgentWithMemory when a ChatMemoryProvider is set, otherwise an AgentWithoutMemory. The agent and agentFactory options take precedence over it. |  | AgentConfiguration |
-| **agentFactory** (producer) | **Autowired** The factory whose createAgent method the producer calls for each message, to create the agent that answers it. It takes precedence over agent and agentConfiguration. |  | AgentFactory |
-| **compensateOnToolErrors** (producer) | Whether LangChain4j runs the compensating actions when a tool fails: the methods annotated with @CompensateFor for the tools that already ran. When set, it replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or provider. |  | Boolean |
-| **configuration** (producer) | The configuration shared by the endpoints. Each endpoint starts from a copy of it. |  | LangChain4jAgentConfiguration |
-| **executeToolsConcurrently** (producer) | Whether LangChain4j runs the tools that the model requests in one response concurrently, on the executor of the agentConfiguration or else on a Camel thread pool; each route tool runs on a copy of the exchange. When set, it replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or provider. |  | Boolean |
-| **guardrailMaxRetries** (producer) | The maximum number of times the output guardrails check an answer of the model, the first one included: a retry or reprompt outcome calls the model again at most this value minus one times. 0 or 1 disable retries. When not set, the max retries of the agentConfiguration (aiServicesCustomizer) apply, else the default of the AI framework: 2 (one retry) in LangChain4j, quarkus.langchain4j.guardrails.max-retries (3) on Quarkus. When set, it wins over both. Only works when Camel creates the agent, from agentConfiguration or provider: with agent, agentFactory or an Agent bean from the registry, the producer fails to start, also when the option is set on the component. A negative value is rejected. |  | Integer |
-| **guardrailTags** (producer) | A comma-separated list of guardrail tags. The agent checks each message with the routes that start from an ai-guardrail endpoint with one of these tags: the input routes before the model is called, the output routes on its answer. A tag may have input routes, output routes or both. A tag without any route fails the startup when the agent starts with the context; for an agent route added later, its calls fail until the tag has a route. Requires camel-ai-guardrail on the classpath. Only works when Camel creates the agent, from agentConfiguration or provider: an endpoint with agent or agentFactory, or with an Agent bean from the registry (autowired or looked up by the agent id), fails to start, also when the option is set on the component. |  | String |
-| **jsonSchema** (producer) | The JSON schema that the answer of the model must follow, inline or as a resource (classpath:, file:, …​). Camel sends it to the model as the response format, and the body is the answer as JSON text. Only works when Camel creates the agent, from agentConfiguration or provider, and not together with outputClass: otherwise the producer fails to start. |  | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxToolCallingRoundTrips** (producer) | The maximum number of tool-calling round trips per message, each one model call and the tools that this call requests. A value above 0 replaces the value of the agentConfiguration; with 0, that value applies, or the LangChain4j default when it is not set either. Only works when Camel creates the agent, from agentConfiguration or provider. | 0 | int |
-| **outputClass** (producer) | The Java class, a POJO with public fields or getters, from which Camel derives the JSON schema that the answer of the model must follow. The body is the answer as JSON text, not an instance of the class. Only works when Camel creates the agent, from agentConfiguration or provider, and not together with jsonSchema: otherwise the producer fails to start. |  | Class |
-| **tags** (producer) | A comma-separated list of tags. The routes that start from an ai-tool endpoint with one of these tags are offered to the model as tools. The CamelLangChain4jAgentExcludeTags header removes tags from this list for one message. |  | String |
-| **toolSearch** (producer) | Whether to leave the route tools with searchable=true and the MCP tools out of the first request to the model, and give the model one search tool (tool\_search\_tool) to find them; the other route tools and the customTools of the agentConfiguration are always sent. It controls what the model sees, not what it may call, and does not search a tool provider set outside Camel. Only works when Camel creates the agent, from agentConfiguration or provider. | false | boolean |
-| **toolSearchEmbeddingModel** (producer) | **Autowired** The LangChain4j embedding model that turns the tool descriptions and the search query into vectors. Required when toolSearchStrategy is VECTOR, and not used otherwise. |  | EmbeddingModel |
-| **toolSearchMaxResults** (producer) | The maximum number of tools that one call of the search tool returns, at least 1. Route tools and MCP tools are ranked together. | 5 | int |
-| **toolSearchStrategy** (producer) | 
-How tool search ranks route and MCP tools. 'KEYWORD' matches the tool name and description. 'VECTOR' uses cosine similarity and requires toolSearchEmbeddingModel. Vector search does not fall back to keyword search.
-
-Enum values:
-
--   KEYWORD
-    
--   VECTOR
-    
-
-
-
-
-
- | KEYWORD | AiToolSearchStrategy |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **mcpClients** (advanced) | The MCP (Model Context Protocol) clients, of type dev.langchain4j.mcp.client.McpClient, whose tools are offered to the model, as references to beans in the registry, for example #myMcpClient1,#myMcpClient2. The producer does not close them. |  | List |
-| **mcpServer** (advanced) | The MCP servers whose tools are offered to the model, as mcpServer.myServer.myProperty=myValue, where myServer is the name of the server; the producer creates a client per server when it starts and closes it when it stops. The properties are transportType (stdio by default, or http or streamableHttp, which both use the Streamable HTTP transport), command (comma-separated, for stdio), environment.myKey=myValue (for stdio), url (for HTTP), timeout (in seconds, 60 by default), logRequests, logResponses, and oauthProfile (the camel-oauth profile that supplies a bearer token for HTTP). This is a multi-value option with prefix: mcpServer. |  | Map |
-| **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. The provider’s default when not set. |  | String |
-| **modelName** (model) | The name of the model at the provider (qwen2.5, gpt-4o-mini, …​), when the model is created from the provider. |  | String |
-| **provider** (model) | 
-
-The LangChain4j provider of the chat model that drives the agent, to create the model from the options here (modelName, baseUrl, apiKey, temperature, timeout, and provider-specific model.\* properties) instead of an AgentConfiguration bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, …​) must be on the classpath; the Camel CLI downloads it. Ignored when agent, agentFactory or agentConfiguration is set. For a provider not listed, set customProvider instead.
-
-Enum values:
-
--   ollama
-    
--   openai
-    
--   anthropic
-    
--   azure-openai
-    
--   mistral
-    
--   gemini
-    
--   vertex-ai
-    
--   github
-    
--   hugging-face
-    
--   bedrock
-    
-
-
-
-
-
- |  | String |
-| **temperature** (model) | The sampling temperature of the model, when the model is created from the provider. |  | Double |
-| **timeout** (model) | The request timeout of the model (30s, 2m), when the model is created from the provider. |  | Duration |
-| **customProvider** (model (advanced)) | The fully qualified class name of the LangChain4j model class of a provider that is not listed in provider (dev.langchain4j.model.jlama.JlamaChatModel), created from the options here through its builder() as a listed provider is. Set either provider or customProvider. |  | String |
-| **modelProperties** (model (advanced)) | Provider-specific properties of the model, set on the model’s builder as they are (model.numPredict=512 for Ollama, model.maxTokens=1024 for OpenAI), when the model is created from the provider. This is a multi-value option with prefix: model. |  | Map |
-| **apiKey** (security) | The API key or access token of the provider, when the model is created from the provider. |  | String |
-
-## Endpoint Options
-
-The LangChain4j Agent endpoint is configured using URI syntax:
-
-langchain4j-agent:agentId
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **agentId** (producer) | **Required** The id of the agent. When none of agent, agentFactory, agentConfiguration and provider is set, the producer looks up the bean of type Agent with this name in the registry. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **agent** (producer) | **Autowired** The agent that answers the messages, an org.apache.camel.component.langchain4j.agent.api.Agent. It takes precedence over agentConfiguration, and agentFactory takes precedence over it. |  | Agent |
-| **agentConfiguration** (producer) | **Autowired** The settings of LangChain4j (chat model, chat memory, tools, RAG, guardrails, and so on) from which the producer creates the agent: an AgentWithMemory when a ChatMemoryProvider is set, otherwise an AgentWithoutMemory. The agent and agentFactory options take precedence over it. |  | AgentConfiguration |
-| **agentFactory** (producer) | **Autowired** The factory whose createAgent method the producer calls for each message, to create the agent that answers it. It takes precedence over agent and agentConfiguration. |  | AgentFactory |
-| **compensateOnToolErrors** (producer) | Whether LangChain4j runs the compensating actions when a tool fails: the methods annotated with @CompensateFor for the tools that already ran. When set, it replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or provider. |  | Boolean |
-| **executeToolsConcurrently** (producer) | Whether LangChain4j runs the tools that the model requests in one response concurrently, on the executor of the agentConfiguration or else on a Camel thread pool; each route tool runs on a copy of the exchange. When set, it replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or provider. |  | Boolean |
-| **guardrailMaxRetries** (producer) | The maximum number of times the output guardrails check an answer of the model, the first one included: a retry or reprompt outcome calls the model again at most this value minus one times. 0 or 1 disable retries. When not set, the max retries of the agentConfiguration (aiServicesCustomizer) apply, else the default of the AI framework: 2 (one retry) in LangChain4j, quarkus.langchain4j.guardrails.max-retries (3) on Quarkus. When set, it wins over both. Only works when Camel creates the agent, from agentConfiguration or provider: with agent, agentFactory or an Agent bean from the registry, the producer fails to start, also when the option is set on the component. A negative value is rejected. |  | Integer |
-| **guardrailTags** (producer) | A comma-separated list of guardrail tags. The agent checks each message with the routes that start from an ai-guardrail endpoint with one of these tags: the input routes before the model is called, the output routes on its answer. A tag may have input routes, output routes or both. A tag without any route fails the startup when the agent starts with the context; for an agent route added later, its calls fail until the tag has a route. Requires camel-ai-guardrail on the classpath. Only works when Camel creates the agent, from agentConfiguration or provider: an endpoint with agent or agentFactory, or with an Agent bean from the registry (autowired or looked up by the agent id), fails to start, also when the option is set on the component. |  | String |
-| **jsonSchema** (producer) | The JSON schema that the answer of the model must follow, inline or as a resource (classpath:, file:, …​). Camel sends it to the model as the response format, and the body is the answer as JSON text. Only works when Camel creates the agent, from agentConfiguration or provider, and not together with outputClass: otherwise the producer fails to start. |  | String |
-| **maxToolCallingRoundTrips** (producer) | The maximum number of tool-calling round trips per message, each one model call and the tools that this call requests. A value above 0 replaces the value of the agentConfiguration; with 0, that value applies, or the LangChain4j default when it is not set either. Only works when Camel creates the agent, from agentConfiguration or provider. | 0 | int |
-| **outputClass** (producer) | The Java class, a POJO with public fields or getters, from which Camel derives the JSON schema that the answer of the model must follow. The body is the answer as JSON text, not an instance of the class. Only works when Camel creates the agent, from agentConfiguration or provider, and not together with jsonSchema: otherwise the producer fails to start. |  | Class |
-| **tags** (producer) | A comma-separated list of tags. The routes that start from an ai-tool endpoint with one of these tags are offered to the model as tools. The CamelLangChain4jAgentExcludeTags header removes tags from this list for one message. |  | String |
-| **toolSearch** (producer) | Whether to leave the route tools with searchable=true and the MCP tools out of the first request to the model, and give the model one search tool (tool\_search\_tool) to find them; the other route tools and the customTools of the agentConfiguration are always sent. It controls what the model sees, not what it may call, and does not search a tool provider set outside Camel. Only works when Camel creates the agent, from agentConfiguration or provider. | false | boolean |
-| **toolSearchEmbeddingModel** (producer) | **Autowired** The LangChain4j embedding model that turns the tool descriptions and the search query into vectors. Required when toolSearchStrategy is VECTOR, and not used otherwise. |  | EmbeddingModel |
-| **toolSearchMaxResults** (producer) | The maximum number of tools that one call of the search tool returns, at least 1. Route tools and MCP tools are ranked together. | 5 | int |
-| **toolSearchStrategy** (producer) | 
-How tool search ranks route and MCP tools. 'KEYWORD' matches the tool name and description. 'VECTOR' uses cosine similarity and requires toolSearchEmbeddingModel. Vector search does not fall back to keyword search.
-
-Enum values:
-
--   KEYWORD
-    
--   VECTOR
-    
-
-
-
-
-
- | KEYWORD | AiToolSearchStrategy |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **mcpClients** (advanced) | The MCP (Model Context Protocol) clients, of type dev.langchain4j.mcp.client.McpClient, whose tools are offered to the model, as references to beans in the registry, for example #myMcpClient1,#myMcpClient2. The producer does not close them. |  | List |
-| **mcpServer** (advanced) | The MCP servers whose tools are offered to the model, as mcpServer.myServer.myProperty=myValue, where myServer is the name of the server; the producer creates a client per server when it starts and closes it when it stops. The properties are transportType (stdio by default, or http or streamableHttp, which both use the Streamable HTTP transport), command (comma-separated, for stdio), environment.myKey=myValue (for stdio), url (for HTTP), timeout (in seconds, 60 by default), logRequests, logResponses, and oauthProfile (the camel-oauth profile that supplies a bearer token for HTTP). This is a multi-value option with prefix: mcpServer. |  | Map |
-| **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. The provider’s default when not set. |  | String |
-| **modelName** (model) | The name of the model at the provider (qwen2.5, gpt-4o-mini, …​), when the model is created from the provider. |  | String |
-| **provider** (model) | 
-
-The LangChain4j provider of the chat model that drives the agent, to create the model from the options here (modelName, baseUrl, apiKey, temperature, timeout, and provider-specific model.\* properties) instead of an AgentConfiguration bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, …​) must be on the classpath; the Camel CLI downloads it. Ignored when agent, agentFactory or agentConfiguration is set. For a provider not listed, set customProvider instead.
-
-Enum values:
-
--   ollama
-    
--   openai
-    
--   anthropic
-    
--   azure-openai
-    
--   mistral
-    
--   gemini
-    
--   vertex-ai
-    
--   github
-    
--   hugging-face
-    
--   bedrock
-    
-
-
-
-
-
- |  | String |
-| **temperature** (model) | The sampling temperature of the model, when the model is created from the provider. |  | Double |
-| **timeout** (model) | The request timeout of the model (30s, 2m), when the model is created from the provider. |  | Duration |
-| **customProvider** (model (advanced)) | The fully qualified class name of the LangChain4j model class of a provider that is not listed in provider (dev.langchain4j.model.jlama.JlamaChatModel), created from the options here through its builder() as a listed provider is. Set either provider or customProvider. |  | String |
-| **modelProperties** (model (advanced)) | Provider-specific properties of the model, set on the model’s builder as they are (model.numPredict=512 for Ollama, model.maxTokens=1024 for OpenAI), when the model is created from the provider. This is a multi-value option with prefix: model. |  | Map |
-| **apiKey** (security) | The API key or access token of the provider, when the model is created from the provider. |  | String |
-
-## Message Headers
-
-The LangChain4j Agent component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelLangChain4jAgentSystemMessage** (producer) Constant: [`SYSTEM_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#SYSTEM_MESSAGE) | The system message that the agent sends to the model with the user message. Not used when the body is an AiAgentBody, which holds its own system message. |  | String |
-| **CamelLangChain4jAgentMemoryId** (producer) Constant: [`MEMORY_ID`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#MEMORY_ID) | The id of the conversation in the chat memory, required by an agent with a ChatMemoryProvider and not used by an agent without one. Not used when the body is an AiAgentBody, which holds its own memory id. |  | Object |
-| **CamelLangChain4jAgentUserMessage** (producer) Constant: [`USER_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#USER_MESSAGE) | The text of the user message that goes with a file, bytes or a stream in the body. With a text body, this header replaces the text of the body. Not used when the body is an AiAgentBody. |  | String |
-| **CamelLangChain4jAgentMediaType** (producer) Constant: [`MEDIA_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#MEDIA_TYPE) | The media type (MIME type) of a file, bytes or a stream in the body, for example image/png. It takes precedence over the content type headers and over the file name extension. |  | String |
-| **Content-Type** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#CONTENT_TYPE) | The content type of bytes or a stream in the body, read when the CamelLangChain4jAgentMediaType header and the content type headers of the cloud storage components (such as CamelAwsS3ContentType) are not set, before CamelFileContentType. |  | String |
-| **CamelFileContentType** (producer) Constant: [`FILE_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#FILE_CONTENT_TYPE) | The content type of a file, bytes or a stream in the body, as the file components set it. Read when the CamelLangChain4jAgentMediaType header is not set, before the file name extension. |  | String |
-| **CamelFileName** (producer) Constant: [`FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#FILE_NAME) | The name of the file in the body, as the file components set it. Its extension gives the media type of a file, bytes or a stream when no content type header is set. |  | String |
-| **CamelLangChain4jAgentExcludeTags** (producer) Constant: [`EXCLUDE_TAGS`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#EXCLUDE_TAGS) | A comma-separated list of tags to remove from the tags option for this message. A route tool is still offered when another of its tags remains. |  | String |
-| **CamelLangChain4jAgentExcludeMcpServers** (producer) Constant: [`EXCLUDE_MCP_SERVERS`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#EXCLUDE_MCP_SERVERS) | A comma-separated list of MCP server names whose tools the model is not offered for this message. The name is the key of the McpClient, or myServer of the mcpServer option. |  | String |
-| **CamelLangChain4jAgentFinishReason** (producer) Constant: [`FINISH_REASON`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#FINISH_REASON) | 
-The reason why the model stopped generating the answer: STOP, LENGTH, TOOL\_EXECUTION, CONTENT\_FILTER, or OTHER.
-
-Enum values:
-
--   STOP
-    
--   LENGTH
-    
--   TOOL\_EXECUTION
-    
--   CONTENT\_FILTER
-    
--   OTHER
-    
-
-
-
-
-
- |  | FinishReason |
-| **CamelLangChain4jAgentInputTokenCount** (producer) Constant: [`INPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#INPUT_TOKEN_COUNT) | The number of input tokens, summed over all model calls for the message. |  | int |
-| **CamelLangChain4jAgentOutputTokenCount** (producer) Constant: [`OUTPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#OUTPUT_TOKEN_COUNT) | The number of output tokens, summed over all model calls for the message. |  | int |
-| **CamelLangChain4jAgentTotalTokenCount** (producer) Constant: [`TOTAL_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#TOTAL_TOKEN_COUNT) | The number of input and output tokens, summed over all model calls for the message. |  | int |
-| **CamelLangChain4jAgentRequestModel** (producer) Constant: [`REQUEST_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#REQUEST_MODEL) | The name of the model that the request went to, read from the chat model of the agent, or unknown when Camel cannot read it. |  | String |
-| **CamelLangChain4jAgentResponseModel** (producer) Constant: [`RESPONSE_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#RESPONSE_MODEL) | **Deprecated** The producer does not set it, as the Result of LangChain4j does not hold it. Deprecation note: The LangChain4j agent Result does not expose the response model name; the producer never populates this header. |  | String |
-| **CamelLangChain4jAgentSources** (producer) Constant: [`SOURCES`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#SOURCES) | The contents that the retrieval augmentor (RAG) of the agent retrieved for the message, if any. |  | List |
-| **CamelLangChain4jAgentToolExecutions** (producer) Constant: [`TOOL_EXECUTIONS`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#TOOL_EXECUTIONS) | The tool executions, each with its request and result, that the agent ran for the message, if any. |  | List |
-| **CamelLangChain4jAgentModerationFlagged** (producer) Constant: [`MODERATION_FLAGGED`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#MODERATION_FLAGGED) | Set to true when the moderation model of the agent flags the user message, and the exchange fails with a ModerationException. Not set otherwise. |  | Boolean |
-
-## Message Body
-
-The message body at each side of the LangChain4j Agent component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `text`, `pojo`, `bytes`, `stream` or `file` | The user message as text, or an AiAgentBody with the user message, the system message, the memory id and a content. Bytes, a stream, a file of the file consumers, a java.io.File or a java.nio.file.Path is sent as an image, audio, video, PDF or text content (JSON, XML and YAML as text), after the text of the CamelLangChain4jAgentUserMessage header or alone without it; bytes and a stream need the CamelLangChain4jAgentMediaType or Content-Type header. A Map or another object fails, and no body fails. |
-| **Producer output** | `text` | The answer of the agent as text, also with outputClass or jsonSchema: unmarshal the JSON to read its fields. The token counts, the finish reason, the sources and the tool executions are in headers. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## OAuth Authentication
 
 ### Quarkus Runtime
@@ -1634,3 +1358,243 @@ For more details on specific features, see:
 -   [MCP Tools Integration](others/langchain4j-agent-mcp.md) - Model Context Protocol client configuration, tool filtering, and endpoint-level MCP setup
     
 -   [Multimodal Content Support](others/langchain4j-agent-multimodal.md) - Image, PDF, audio, and video processing with automatic file conversion
+    
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The LangChain4j Agent endpoint is configured using URI syntax:
+
+langchain4j-agent:agentId
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **agentId** (producer) | **Required** The id of the agent. When none of agent, agentFactory, agentConfiguration and provider is set, the producer looks up the bean of type Agent with this name in the registry. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **agent** (producer) | **Autowired** The agent that answers the messages, an org.apache.camel.component.langchain4j.agent.api.Agent. It takes precedence over agentConfiguration, and agentFactory takes precedence over it. |  | Agent |
+| **agentConfiguration** (producer) | **Autowired** The settings of LangChain4j (chat model, chat memory, tools, RAG, guardrails, and so on) from which the producer creates the agent: an AgentWithMemory when a ChatMemoryProvider is set, otherwise an AgentWithoutMemory. The agent and agentFactory options take precedence over it. |  | AgentConfiguration |
+| **agentFactory** (producer) | **Autowired** The factory whose createAgent method the producer calls for each message, to create the agent that answers it. It takes precedence over agent and agentConfiguration. |  | AgentFactory |
+| **compensateOnToolErrors** (producer) | Whether LangChain4j runs the compensating actions when a tool fails: the methods annotated with @CompensateFor for the tools that already ran. When set, it replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or provider. |  | Boolean |
+| **executeToolsConcurrently** (producer) | Whether LangChain4j runs the tools that the model requests in one response concurrently, on the executor of the agentConfiguration or else on a Camel thread pool; each route tool runs on a copy of the exchange. When set, it replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or provider. |  | Boolean |
+| **guardrailMaxRetries** (producer) | The maximum number of times the output guardrails check an answer of the model, the first one included: a retry or reprompt outcome calls the model again at most this value minus one times. 0 or 1 disable retries. When not set, the max retries of the agentConfiguration (aiServicesCustomizer) apply, else the default of the AI framework: 2 (one retry) in LangChain4j, quarkus.langchain4j.guardrails.max-retries (3) on Quarkus. When set, it wins over both. Only works when Camel creates the agent, from agentConfiguration or provider: with agent, agentFactory or an Agent bean from the registry, the producer fails to start, also when the option is set on the component. A negative value is rejected. |  | Integer |
+| **guardrailTags** (producer) | A comma-separated list of guardrail tags. The agent checks each message with the routes that start from an ai-guardrail endpoint with one of these tags: the input routes before the model is called, the output routes on its answer. A tag may have input routes, output routes or both. A tag without any route fails the startup when the agent starts with the context; for an agent route added later, its calls fail until the tag has a route. Requires camel-ai-guardrail on the classpath. Only works when Camel creates the agent, from agentConfiguration or provider: an endpoint with agent or agentFactory, or with an Agent bean from the registry (autowired or looked up by the agent id), fails to start, also when the option is set on the component. |  | String |
+| **jsonSchema** (producer) | The JSON schema that the answer of the model must follow, inline or as a resource (classpath:, file:, …​). Camel sends it to the model as the response format, and the body is the answer as JSON text. Only works when Camel creates the agent, from agentConfiguration or provider, and not together with outputClass: otherwise the producer fails to start. |  | String |
+| **maxToolCallingRoundTrips** (producer) | The maximum number of tool-calling round trips per message, each one model call and the tools that this call requests. A value above 0 replaces the value of the agentConfiguration; with 0, that value applies, or the LangChain4j default when it is not set either. Only works when Camel creates the agent, from agentConfiguration or provider. | 0 | int |
+| **outputClass** (producer) | The Java class, a POJO with public fields or getters, from which Camel derives the JSON schema that the answer of the model must follow. The body is the answer as JSON text, not an instance of the class. Only works when Camel creates the agent, from agentConfiguration or provider, and not together with jsonSchema: otherwise the producer fails to start. |  | Class |
+| **tags** (producer) | A comma-separated list of tags. The routes that start from an ai-tool endpoint with one of these tags are offered to the model as tools. The CamelLangChain4jAgentExcludeTags header removes tags from this list for one message. |  | String |
+| **toolSearch** (producer) | Whether to leave the route tools with searchable=true and the MCP tools out of the first request to the model, and give the model one search tool (tool\_search\_tool) to find them; the other route tools and the customTools of the agentConfiguration are always sent. It controls what the model sees, not what it may call, and does not search a tool provider set outside Camel. Only works when Camel creates the agent, from agentConfiguration or provider. | false | boolean |
+| **toolSearchEmbeddingModel** (producer) | **Autowired** The LangChain4j embedding model that turns the tool descriptions and the search query into vectors. Required when toolSearchStrategy is VECTOR, and not used otherwise. |  | EmbeddingModel |
+| **toolSearchMaxResults** (producer) | The maximum number of tools that one call of the search tool returns, at least 1. Route tools and MCP tools are ranked together. | 5 | int |
+| **toolSearchStrategy** (producer) | 
+How tool search ranks route and MCP tools. 'KEYWORD' matches the tool name and description. 'VECTOR' uses cosine similarity and requires toolSearchEmbeddingModel. Vector search does not fall back to keyword search.
+
+Enum values:
+
+-   KEYWORD
+    
+-   VECTOR
+    
+
+
+
+
+
+ | KEYWORD | AiToolSearchStrategy |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **mcpClients** (advanced) | The MCP (Model Context Protocol) clients, of type dev.langchain4j.mcp.client.McpClient, whose tools are offered to the model, as references to beans in the registry, for example #myMcpClient1,#myMcpClient2. The producer does not close them. |  | List |
+| **mcpServer** (advanced) | The MCP servers whose tools are offered to the model, as mcpServer.myServer.myProperty=myValue, where myServer is the name of the server; the producer creates a client per server when it starts and closes it when it stops. The properties are transportType (stdio by default, or http or streamableHttp, which both use the Streamable HTTP transport), command (comma-separated, for stdio), environment.myKey=myValue (for stdio), url (for HTTP), timeout (in seconds, 60 by default), logRequests, logResponses, and oauthProfile (the camel-oauth profile that supplies a bearer token for HTTP). This is a multi-value option with prefix: mcpServer. |  | Map |
+| **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. The provider’s default when not set. |  | String |
+| **modelName** (model) | The name of the model at the provider (qwen2.5, gpt-4o-mini, …​), when the model is created from the provider. |  | String |
+| **provider** (model) | 
+
+The LangChain4j provider of the chat model that drives the agent, to create the model from the options here (modelName, baseUrl, apiKey, temperature, timeout, and provider-specific model.\* properties) instead of an AgentConfiguration bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, …​) must be on the classpath; the Camel CLI downloads it. Ignored when agent, agentFactory or agentConfiguration is set. For a provider not listed, set customProvider instead.
+
+Enum values:
+
+-   ollama
+    
+-   openai
+    
+-   anthropic
+    
+-   azure-openai
+    
+-   mistral
+    
+-   gemini
+    
+-   vertex-ai
+    
+-   github
+    
+-   hugging-face
+    
+-   bedrock
+    
+
+
+
+
+
+ |  | String |
+| **temperature** (model) | The sampling temperature of the model, when the model is created from the provider. |  | Double |
+| **timeout** (model) | The request timeout of the model (30s, 2m), when the model is created from the provider. |  | Duration |
+| **customProvider** (model (advanced)) | The fully qualified class name of the LangChain4j model class of a provider that is not listed in provider (dev.langchain4j.model.jlama.JlamaChatModel), created from the options here through its builder() as a listed provider is. Set either provider or customProvider. |  | String |
+| **modelProperties** (model (advanced)) | Provider-specific properties of the model, set on the model’s builder as they are (model.numPredict=512 for Ollama, model.maxTokens=1024 for OpenAI), when the model is created from the provider. This is a multi-value option with prefix: model. |  | Map |
+| **apiKey** (security) | The API key or access token of the provider, when the model is created from the provider. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.langchain4j-agent.`
+
+All 28 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **agent** (producer) | **Autowired** The agent that answers the messages, an org.apache.camel.component.langchain4j.agent.api.Agent. It takes precedence over agentConfiguration, and agentFactory takes precedence over it. |  | Agent |
+| **agentConfiguration** (producer) | **Autowired** The settings of LangChain4j (chat model, chat memory, tools, RAG, guardrails, and so on) from which the producer creates the agent: an AgentWithMemory when a ChatMemoryProvider is set, otherwise an AgentWithoutMemory. The agent and agentFactory options take precedence over it. |  | AgentConfiguration |
+| **agentFactory** (producer) | **Autowired** The factory whose createAgent method the producer calls for each message, to create the agent that answers it. It takes precedence over agent and agentConfiguration. |  | AgentFactory |
+| **compensateOnToolErrors** (producer) | Whether LangChain4j runs the compensating actions when a tool fails: the methods annotated with @CompensateFor for the tools that already ran. When set, it replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or provider. |  | Boolean |
+| **configuration** (producer) | The configuration shared by the endpoints. Each endpoint starts from a copy of it. |  | LangChain4jAgentConfiguration |
+| **executeToolsConcurrently** (producer) | Whether LangChain4j runs the tools that the model requests in one response concurrently, on the executor of the agentConfiguration or else on a Camel thread pool; each route tool runs on a copy of the exchange. When set, it replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or provider. |  | Boolean |
+| **guardrailMaxRetries** (producer) | The maximum number of times the output guardrails check an answer of the model, the first one included: a retry or reprompt outcome calls the model again at most this value minus one times. 0 or 1 disable retries. When not set, the max retries of the agentConfiguration (aiServicesCustomizer) apply, else the default of the AI framework: 2 (one retry) in LangChain4j, quarkus.langchain4j.guardrails.max-retries (3) on Quarkus. When set, it wins over both. Only works when Camel creates the agent, from agentConfiguration or provider: with agent, agentFactory or an Agent bean from the registry, the producer fails to start, also when the option is set on the component. A negative value is rejected. |  | Integer |
+| **guardrailTags** (producer) | A comma-separated list of guardrail tags. The agent checks each message with the routes that start from an ai-guardrail endpoint with one of these tags: the input routes before the model is called, the output routes on its answer. A tag may have input routes, output routes or both. A tag without any route fails the startup when the agent starts with the context; for an agent route added later, its calls fail until the tag has a route. Requires camel-ai-guardrail on the classpath. Only works when Camel creates the agent, from agentConfiguration or provider: an endpoint with agent or agentFactory, or with an Agent bean from the registry (autowired or looked up by the agent id), fails to start, also when the option is set on the component. |  | String |
+| **jsonSchema** (producer) | The JSON schema that the answer of the model must follow, inline or as a resource (classpath:, file:, …​). Camel sends it to the model as the response format, and the body is the answer as JSON text. Only works when Camel creates the agent, from agentConfiguration or provider, and not together with outputClass: otherwise the producer fails to start. |  | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **maxToolCallingRoundTrips** (producer) | The maximum number of tool-calling round trips per message, each one model call and the tools that this call requests. A value above 0 replaces the value of the agentConfiguration; with 0, that value applies, or the LangChain4j default when it is not set either. Only works when Camel creates the agent, from agentConfiguration or provider. | 0 | int |
+| **outputClass** (producer) | The Java class, a POJO with public fields or getters, from which Camel derives the JSON schema that the answer of the model must follow. The body is the answer as JSON text, not an instance of the class. Only works when Camel creates the agent, from agentConfiguration or provider, and not together with jsonSchema: otherwise the producer fails to start. |  | Class |
+| **tags** (producer) | A comma-separated list of tags. The routes that start from an ai-tool endpoint with one of these tags are offered to the model as tools. The CamelLangChain4jAgentExcludeTags header removes tags from this list for one message. |  | String |
+| **toolSearch** (producer) | Whether to leave the route tools with searchable=true and the MCP tools out of the first request to the model, and give the model one search tool (tool\_search\_tool) to find them; the other route tools and the customTools of the agentConfiguration are always sent. It controls what the model sees, not what it may call, and does not search a tool provider set outside Camel. Only works when Camel creates the agent, from agentConfiguration or provider. | false | boolean |
+| **toolSearchEmbeddingModel** (producer) | **Autowired** The LangChain4j embedding model that turns the tool descriptions and the search query into vectors. Required when toolSearchStrategy is VECTOR, and not used otherwise. |  | EmbeddingModel |
+| **toolSearchMaxResults** (producer) | The maximum number of tools that one call of the search tool returns, at least 1. Route tools and MCP tools are ranked together. | 5 | int |
+| **toolSearchStrategy** (producer) | 
+How tool search ranks route and MCP tools. 'KEYWORD' matches the tool name and description. 'VECTOR' uses cosine similarity and requires toolSearchEmbeddingModel. Vector search does not fall back to keyword search.
+
+Enum values:
+
+-   KEYWORD
+    
+-   VECTOR
+    
+
+
+
+
+
+ | KEYWORD | AiToolSearchStrategy |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **mcpClients** (advanced) | The MCP (Model Context Protocol) clients, of type dev.langchain4j.mcp.client.McpClient, whose tools are offered to the model, as references to beans in the registry, for example #myMcpClient1,#myMcpClient2. The producer does not close them. |  | List |
+| **mcpServer** (advanced) | The MCP servers whose tools are offered to the model, as mcpServer.myServer.myProperty=myValue, where myServer is the name of the server; the producer creates a client per server when it starts and closes it when it stops. The properties are transportType (stdio by default, or http or streamableHttp, which both use the Streamable HTTP transport), command (comma-separated, for stdio), environment.myKey=myValue (for stdio), url (for HTTP), timeout (in seconds, 60 by default), logRequests, logResponses, and oauthProfile (the camel-oauth profile that supplies a bearer token for HTTP). This is a multi-value option with prefix: mcpServer. |  | Map |
+| **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. The provider’s default when not set. |  | String |
+| **modelName** (model) | The name of the model at the provider (qwen2.5, gpt-4o-mini, …​), when the model is created from the provider. |  | String |
+| **provider** (model) | 
+
+The LangChain4j provider of the chat model that drives the agent, to create the model from the options here (modelName, baseUrl, apiKey, temperature, timeout, and provider-specific model.\* properties) instead of an AgentConfiguration bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, …​) must be on the classpath; the Camel CLI downloads it. Ignored when agent, agentFactory or agentConfiguration is set. For a provider not listed, set customProvider instead.
+
+Enum values:
+
+-   ollama
+    
+-   openai
+    
+-   anthropic
+    
+-   azure-openai
+    
+-   mistral
+    
+-   gemini
+    
+-   vertex-ai
+    
+-   github
+    
+-   hugging-face
+    
+-   bedrock
+    
+
+
+
+
+
+ |  | String |
+| **temperature** (model) | The sampling temperature of the model, when the model is created from the provider. |  | Double |
+| **timeout** (model) | The request timeout of the model (30s, 2m), when the model is created from the provider. |  | Duration |
+| **customProvider** (model (advanced)) | The fully qualified class name of the LangChain4j model class of a provider that is not listed in provider (dev.langchain4j.model.jlama.JlamaChatModel), created from the options here through its builder() as a listed provider is. Set either provider or customProvider. |  | String |
+| **modelProperties** (model (advanced)) | Provider-specific properties of the model, set on the model’s builder as they are (model.numPredict=512 for Ollama, model.maxTokens=1024 for OpenAI), when the model is created from the provider. This is a multi-value option with prefix: model. |  | Map |
+| **apiKey** (security) | The API key or access token of the provider, when the model is created from the provider. |  | String |
+
+## Message Headers
+
+The LangChain4j Agent component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelLangChain4jAgentSystemMessage** (producer) Constant: [`SYSTEM_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#SYSTEM_MESSAGE) | The system message that the agent sends to the model with the user message. Not used when the body is an AiAgentBody, which holds its own system message. |  | String |
+| **CamelLangChain4jAgentMemoryId** (producer) Constant: [`MEMORY_ID`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#MEMORY_ID) | The id of the conversation in the chat memory, required by an agent with a ChatMemoryProvider and not used by an agent without one. Not used when the body is an AiAgentBody, which holds its own memory id. |  | Object |
+| **CamelLangChain4jAgentUserMessage** (producer) Constant: [`USER_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#USER_MESSAGE) | The text of the user message that goes with a file, bytes or a stream in the body. With a text body, this header replaces the text of the body. Not used when the body is an AiAgentBody. |  | String |
+| **CamelLangChain4jAgentMediaType** (producer) Constant: [`MEDIA_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#MEDIA_TYPE) | The media type (MIME type) of a file, bytes or a stream in the body, for example image/png. It takes precedence over the content type headers and over the file name extension. |  | String |
+| **Content-Type** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#CONTENT_TYPE) | The content type of bytes or a stream in the body, read when the CamelLangChain4jAgentMediaType header and the content type headers of the cloud storage components (such as CamelAwsS3ContentType) are not set, before CamelFileContentType. |  | String |
+| **CamelFileContentType** (producer) Constant: [`FILE_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#FILE_CONTENT_TYPE) | The content type of a file, bytes or a stream in the body, as the file components set it. Read when the CamelLangChain4jAgentMediaType header is not set, before the file name extension. |  | String |
+| **CamelFileName** (producer) Constant: [`FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#FILE_NAME) | The name of the file in the body, as the file components set it. Its extension gives the media type of a file, bytes or a stream when no content type header is set. |  | String |
+| **CamelLangChain4jAgentExcludeTags** (producer) Constant: [`EXCLUDE_TAGS`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#EXCLUDE_TAGS) | A comma-separated list of tags to remove from the tags option for this message. A route tool is still offered when another of its tags remains. |  | String |
+| **CamelLangChain4jAgentExcludeMcpServers** (producer) Constant: [`EXCLUDE_MCP_SERVERS`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#EXCLUDE_MCP_SERVERS) | A comma-separated list of MCP server names whose tools the model is not offered for this message. The name is the key of the McpClient, or myServer of the mcpServer option. |  | String |
+| **CamelLangChain4jAgentFinishReason** (producer) Constant: [`FINISH_REASON`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#FINISH_REASON) | 
+The reason why the model stopped generating the answer: STOP, LENGTH, TOOL\_EXECUTION, CONTENT\_FILTER, or OTHER.
+
+Enum values:
+
+-   STOP
+    
+-   LENGTH
+    
+-   TOOL\_EXECUTION
+    
+-   CONTENT\_FILTER
+    
+-   OTHER
+    
+
+
+
+
+
+ |  | FinishReason |
+| **CamelLangChain4jAgentInputTokenCount** (producer) Constant: [`INPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#INPUT_TOKEN_COUNT) | The number of input tokens, summed over all model calls for the message. |  | int |
+| **CamelLangChain4jAgentOutputTokenCount** (producer) Constant: [`OUTPUT_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#OUTPUT_TOKEN_COUNT) | The number of output tokens, summed over all model calls for the message. |  | int |
+| **CamelLangChain4jAgentTotalTokenCount** (producer) Constant: [`TOTAL_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#TOTAL_TOKEN_COUNT) | The number of input and output tokens, summed over all model calls for the message. |  | int |
+| **CamelLangChain4jAgentRequestModel** (producer) Constant: [`REQUEST_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#REQUEST_MODEL) | The name of the model that the request went to, read from the chat model of the agent, or unknown when Camel cannot read it. |  | String |
+| **CamelLangChain4jAgentResponseModel** (producer) Constant: [`RESPONSE_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#RESPONSE_MODEL) | **Deprecated** The producer does not set it, as the Result of LangChain4j does not hold it. Deprecation note: The LangChain4j agent Result does not expose the response model name; the producer never populates this header. |  | String |
+| **CamelLangChain4jAgentSources** (producer) Constant: [`SOURCES`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#SOURCES) | The contents that the retrieval augmentor (RAG) of the agent retrieved for the message, if any. |  | List |
+| **CamelLangChain4jAgentToolExecutions** (producer) Constant: [`TOOL_EXECUTIONS`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#TOOL_EXECUTIONS) | The tool executions, each with its request and result, that the agent ran for the message, if any. |  | List |
+| **CamelLangChain4jAgentModerationFlagged** (producer) Constant: [`MODERATION_FLAGGED`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-agent/latest/org/apache/camel/component/langchain4j/agent/api/Headers.html#MODERATION_FLAGGED) | Set to true when the moderation model of the agent flags the user message, and the exchange fails with a ModerationException. Not set otherwise. |  | Boolean |
+
+## Message Body
+
+The message body at each side of the LangChain4j Agent component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `text`, `pojo`, `bytes`, `stream` or `file` | The user message as text, or an AiAgentBody with the user message, the system message, the memory id and a content. Bytes, a stream, a file of the file consumers, a java.io.File or a java.nio.file.Path is sent as an image, audio, video, PDF or text content (JSON, XML and YAML as text), after the text of the CamelLangChain4jAgentUserMessage header or alone without it; bytes and a stream need the CamelLangChain4jAgentMediaType or Content-Type header. A Map or another object fails, and no body fails. |
+| **Producer output** | `text` | The answer of the agent as text, also with outputClass or jsonSchema: unmarshal the JSON to read its fields. The token counts, the finish reason, the sources and the tool executions are in headers. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

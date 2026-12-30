@@ -25,310 +25,497 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&…​`
 
+## Overview
+
+### Producer
+
+The producer supports a comprehensive set of administrative operations on Keycloak via the Admin API, including user management, role management, client management, group management, session management, token management, identity providers, organizations, authorization services, and bulk operations.
+
+See [Keycloak Producer Operations](others/keycloak-producer.md) for the full list of supported operations, configuration details, and examples.
+
+### Consumer
+
+The consumer allows you to poll Keycloak for user events (logins, logouts, registrations) and admin events (resource creates, updates, deletes). It supports filtering by event type, operation type, date range, user, client, and IP address, with built-in fingerprint-based deduplication.
+
+See [Keycloak Consumer Operations](others/keycloak-consumer.md) for configuration, event processing patterns, and examples.
+
+### Security Policies
+
+The security policy provides route-level authorization by validating Keycloak access tokens. It supports role-based and permission-based authorization, local JWT parsing and OAuth 2.0 token introspection (RFC 7662) with pluggable cache implementations.
+
+See [Keycloak Security Policies](others/keycloak-security.md) for configuration, token introspection setup, and examples.
+
+## Usage
+
+### Providing Access Tokens
+
+The security policy expects access tokens to be provided in one of the following ways:
+
+1.  **Header**: `CamelKeycloakAccessToken`
+    
+2.  **Authorization Header**: `Authorization: Bearer <token>`
+    
+3.  **Exchange Property**: `CamelKeycloakAccessToken`
+    
+
+_Java-only: accessing token from exchange_
+
+```java
+// Using header
+template.sendBodyAndHeader("direct:protected", "message",
+    "CamelKeycloakAccessToken", accessToken);
+
+// Using Authorization header
+template.sendBodyAndHeader("direct:protected", "message",
+    "Authorization", "Bearer " + accessToken);
+```
+
+### Route Examples
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("direct:admin-only")
+    .policy(adminPolicy)
+    .transform().constant("Admin access granted")
+    .to("mock:admin");
+
+from("direct:user-or-admin")
+    .policy(userPolicy)
+    .transform().constant("User access granted")
+    .to("mock:user");
+
+from("rest:get:/api/documents")
+    .policy(documentsPolicy)
+    .to("direct:list-documents");
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:admin-only
+      steps:
+        - policy:
+            ref: adminPolicy
+        - transform:
+            constant: "Admin access granted"
+        - to:
+            uri: mock:admin
+
+- route:
+    from:
+      uri: direct:user-or-admin
+      steps:
+        - policy:
+            ref: userPolicy
+        - transform:
+            constant: "User access granted"
+        - to:
+            uri: mock:user
+
+- route:
+    from:
+      uri: rest:get:/api/documents
+      steps:
+        - policy:
+            ref: documentsPolicy
+        - to:
+            uri: direct:list-documents
+```
+
+### Federated Identity Operations
+
+Federated identity operations manage the links between a Keycloak user and an external identity provider account (Google, GitHub, a SAML provider, and so on). They are useful for SSO scenarios and for provisioning users with pre-linked IdP accounts during a migration.
+
+-   `addFederatedIdentity` — link a user to an identity provider account.
+    
+-   `removeFederatedIdentity` — unlink a user from an identity provider.
+    
+-   `getFederatedIdentities` — list all identity provider links for a user.
+    
+
+All three require `CamelKeycloakRealmName` and `CamelKeycloakUserId`. In addition:
+
+-   `addFederatedIdentity` requires `CamelKeycloakIdentityProvider` (the IdP alias) and `CamelKeycloakFederatedUserId` (the user id at the provider). `CamelKeycloakFederatedUsername` is optional — when it is not supplied the external user id is used as the username.
+    
+-   `removeFederatedIdentity` requires `CamelKeycloakIdentityProvider`.
+    
+
+`getFederatedIdentities` sets the out-message body to the `List<FederatedIdentityRepresentation>` of links.
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("direct:linkAccount")
+    .setHeader(KeycloakConstants.REALM_NAME, constant("myrealm"))
+    .setHeader(KeycloakConstants.USER_ID, constant("user-uuid"))
+    .setHeader(KeycloakConstants.IDENTITY_PROVIDER, constant("google"))
+    .setHeader(KeycloakConstants.FEDERATED_USER_ID, constant("google-account-id"))
+    .setHeader(KeycloakConstants.FEDERATED_USERNAME, constant("jane@example.com"))
+    .to("keycloak:admin?operation=addFederatedIdentity");
+
+from("direct:listLinks")
+    .setHeader(KeycloakConstants.REALM_NAME, constant("myrealm"))
+    .setHeader(KeycloakConstants.USER_ID, constant("user-uuid"))
+    .to("keycloak:admin?operation=getFederatedIdentities");
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:linkAccount
+      steps:
+        - setHeader:
+            name: CamelKeycloakRealmName
+            constant: "myrealm"
+        - setHeader:
+            name: CamelKeycloakUserId
+            constant: "user-uuid"
+        - setHeader:
+            name: CamelKeycloakIdentityProvider
+            constant: "google"
+        - setHeader:
+            name: CamelKeycloakFederatedUserId
+            constant: "google-account-id"
+        - to:
+            uri: keycloak:admin?operation=addFederatedIdentity
+```
+
+## Configuration Options
+
+  
+| Name | Default | Description |
+| --- | --- | --- |
+| serverUrl |  | Keycloak server URL (e.g., [http://localhost:8080](http://localhost:8080)) |
+| realm |  | Keycloak realm name |
+| clientId |  | Keycloak client ID |
+| clientSecret |  | Keycloak client secret (for client credentials flow) |
+| username |  | Username (for resource owner password flow) |
+| password |  | Password (for resource owner password flow) |
+| requiredRoles | "" | Comma-separated list of required roles (e.g., "admin,user,manager") |
+| requiredPermissions | "" | Comma-separated list of required permissions (e.g., "read:documents,write:documents") |
+| allRolesRequired | true | Whether ALL roles are required (true) or ANY role (false) |
+| allPermissionsRequired | true | Whether ALL permissions are required (true) or ANY permission (false) |
+| useResourceOwnerPasswordCredentials | false | Whether to use resource owner password flow |
+
+## Security Considerations
+
+-   Always use HTTPS in production environments
+    
+-   Store client secrets securely (environment variables, secret management systems)
+    
+-   Regularly rotate client secrets and user passwords
+    
+-   Use the principle of least privilege when assigning roles and permissions
+    
+-   Consider token expiration and refresh strategies
+    
+
+## Error Handling
+
+The component throws `CamelAuthorizationException` when:
+
+-   Access token is missing or invalid
+    
+-   User doesn’t have required roles
+    
+-   User doesn’t have required permissions
+    
+-   Keycloak server is unreachable
+    
+-   Token verification fails
+    
+
+-   Java
+    
+-   YAML
+    
+
+```java
+onException(CamelAuthorizationException.class)
+    .handled(true)
+    .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(403))
+    .transform().constant("Access denied");
+```
+
+```yaml
+- onException:
+    exception:
+      - "org.apache.camel.CamelAuthorizationException"
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - setHeader:
+          name: "CamelHttpResponseCode"
+          constant: "403"
+      - transform:
+          constant: "Access denied"
+```
+
+## Running Integration Tests
+
+The component includes integration tests that require a running Keycloak instance. These tests are disabled by default and only run when specific system properties are provided.
+
+The integration tests include comprehensive testing for: \* Role-based authorization with different role requirements \* Permission-based authorization using custom claims and scopes \* Public key verification with JWKS endpoint integration \* Combined roles and permissions validation \* Token parsing with and without public key verification \* Different authorization header formats (Bearer token, custom header) \* Token expiration and validity checks \* Error handling for invalid tokens and insufficient privileges
+
+### Starting Keycloak with Docker
+
+#### 1\. Start Keycloak Container
+
+```bash
+# Start Keycloak in development mode
+docker run -p 8080:8080 -e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD=admin \
+  quay.io/keycloak/keycloak:latest start-dev
+```
+
+#### 2\. Access Keycloak Admin Console
+
+Open your browser to [http://localhost:8080/admin](http://localhost:8080/admin) and login with: - Username: `admin` - Password: `admin`
+
+### Keycloak Configuration for Integration Tests
+
+#### 3\. Create Test Realm
+
+1.  In the Keycloak Admin Console, click **"Add realm"**
+    
+2.  Set realm name to: `test-realm`
+    
+3.  Click **"Create"**
+    
+
+#### 4\. Create Test Client
+
+1.  In the `test-realm`, go to **Clients** → **"Create client"**
+    
+2.  Set the following:
+    
+    -   Client type: `OpenID Connect`
+        
+    -   Client ID: `test-client`
+        
+    -   Next → Client authentication: `ON`
+        
+    -   Authorization: `ON` (optional, for advanced features)
+        
+    -   Next → Valid redirect URIs: `*`
+        
+    -   Click **"Save"**
+        
+    
+3.  Go to **Credentials** tab and copy the **Client Secret**
+    
+
+#### 5\. Create Test Roles
+
+1.  Go to **Realm roles** → **"Create role"**
+    
+2.  Create the following roles:
+    
+    -   `admin-role`
+        
+    -   `user`
+        
+    -   `reader`
+        
+    
+
+#### 6\. Create Test Users
+
+Create three test users with the following configuration:
+
+**User 1: myuser** 1. Go to **Users** → **"Add user"** 2. Set: - Username: `myuser` - Email: `myuser@test.com` - First name: `My` - Last name: `User` - Click **"Create"** 3. Go to **Credentials** tab → **"Set password"** - Password: `pippo123` - Temporary: `OFF` 4. Go to **Role mapping** tab → **"Assign role"** - Assign role: `admin-role`
+
+**User 2: test-user** 1. Create user with: - Username: `test-user` - Password: `user123` (temporary: OFF) - Assign role: `user`
+
+**User 3: reader-user** 1. Create user with: - Username: `reader-user` - Password: `reader123` (temporary: OFF) - Assign role: `reader`
+
+### Running the Integration Tests
+
+#### 7\. Execute Tests with Maven
+
+**Run All Integration Tests:**
+
+```bash
+# Run integration tests with required properties
+mvn test -Dtest=KeycloakSecurityIT \
+  -Dkeycloak.server.url=http://localhost:8080 \
+  -Dkeycloak.realm=test-realm \
+  -Dkeycloak.client.id=test-client \
+  -Dkeycloak.client.secret=YOUR_CLIENT_SECRET
+```
+
+**Run Specific Test Categories:**
+
+```bash
+# Test only role-based authorization
+mvn test -Dtest=KeycloakSecurityIT#testKeycloakSecurityPolicyWithValidAdminToken,testKeycloakSecurityPolicyWithValidUserToken,testKeycloakSecurityPolicyUserCannotAccessAdminRoute \
+  -Dkeycloak.server.url=http://localhost:8080 \
+  -Dkeycloak.realm=test-realm \
+  -Dkeycloak.client.id=test-client \
+  -Dkeycloak.client.secret=YOUR_CLIENT_SECRET
+
+# Test only permissions-based authorization
+mvn test -Dtest=KeycloakSecurityIT#testKeycloakSecurityPolicyWithPermissions,testKeycloakSecurityPolicyWithScopeBasedPermissions,testKeycloakSecurityPolicyWithCombinedRolesAndPermissions \
+  -Dkeycloak.server.url=http://localhost:8080 \
+  -Dkeycloak.realm=test-realm \
+  -Dkeycloak.client.id=test-client \
+  -Dkeycloak.client.secret=YOUR_CLIENT_SECRET
+
+# Test only public key verification
+mvn test -Dtest=KeycloakSecurityIT#testKeycloakSecurityPolicyWithPublicKeyVerification,testParseTokenDirectlyWithPublicKey \
+  -Dkeycloak.server.url=http://localhost:8080 \
+  -Dkeycloak.realm=test-realm \
+  -Dkeycloak.client.id=test-client \
+  -Dkeycloak.client.secret=YOUR_CLIENT_SECRET
+```
+
+Replace `YOUR_CLIENT_SECRET` with the actual client secret from step 4.
+
+**Run Manual Producer Tests:**
+
+The `KeycloakProducerIT` test contains manual integration tests for producer operations. These tests are disabled by default and require explicit activation:
+
+```bash
+# Run manual producer integration tests
+mvn test -Dtest=KeycloakProducerIT \
+  -Dmanual.keycloak.test=true \
+  -Dkeycloak.server.url=http://localhost:8080 \
+  -Dkeycloak.realm=master \
+  -Dkeycloak.username=admin \
+  -Dkeycloak.password=admin
+```
+
+> **Note**
+> The `-Dmanual.keycloak.test=true` flag is required to run `KeycloakProducerIT` tests. Without this flag, the tests will be skipped even if other Keycloak properties are provided. This prevents the tests from accidentally running in automated CI environments.
+
+#### 8\. Alternative: Set Environment Variables
+
+```bash
+# For KeycloakSecurityIT tests
+export KEYCLOAK_SERVER_URL=http://localhost:8080
+export KEYCLOAK_REALM=test-realm
+export KEYCLOAK_CLIENT_ID=test-client
+export KEYCLOAK_CLIENT_SECRET=YOUR_CLIENT_SECRET
+
+# Run security tests
+mvn test -Dtest=KeycloakSecurityIT \
+  -Dkeycloak.server.url=$KEYCLOAK_SERVER_URL \
+  -Dkeycloak.realm=$KEYCLOAK_REALM \
+  -Dkeycloak.client.id=$KEYCLOAK_CLIENT_ID \
+  -Dkeycloak.client.secret=$KEYCLOAK_CLIENT_SECRET
+
+# For manual producer tests (KeycloakProducerIT)
+export KEYCLOAK_SERVER_URL=http://localhost:8080
+export KEYCLOAK_REALM=master
+export KEYCLOAK_USERNAME=admin
+export KEYCLOAK_PASSWORD=admin
+
+# Run manual producer tests (requires explicit flag)
+mvn test -Dtest=KeycloakProducerIT \
+  -Dmanual.keycloak.test=true \
+  -Dkeycloak.server.url=$KEYCLOAK_SERVER_URL \
+  -Dkeycloak.realm=$KEYCLOAK_REALM \
+  -Dkeycloak.username=$KEYCLOAK_USERNAME \
+  -Dkeycloak.password=$KEYCLOAK_PASSWORD
+```
+
+### Troubleshooting
+
+**Tests are skipped**: - For `KeycloakSecurityIT`: Verify all four required properties are provided and Keycloak is running on the specified URL. - For `KeycloakProducerIT`: Ensure `-Dmanual.keycloak.test=true` is set along with the required Keycloak properties.
+
+**401 Unauthorized**: Check that: - Users exist with correct passwords - Users have the required roles assigned - Client credentials are correct
+
+**Connection refused**: Ensure Keycloak is running and accessible at the specified URL.
+
+**Token validation errors**: Verify the realm name and client configuration match exactly.
+
+### Setting up Permissions in Keycloak
+
+For permissions-based authorization, you have several options to include permissions in tokens:
+
+#### Option 1: Custom Claims Mapper
+
+1.  In your realm, go to **Client Scopes** → **roles** → **Mappers** → **Create mapper**
+    
+2.  Set the following:
+    
+    -   Mapper Type: `User Attribute`
+        
+    -   Name: `permissions-mapper`
+        
+    -   User Attribute: `permissions`
+        
+    -   Token Claim Name: `permissions`
+        
+    -   Claim JSON Type: `JSON`
+        
+    -   Add to ID token: `ON`
+        
+    -   Add to access token: `ON`
+        
+    
+3.  Add the `permissions` attribute to users:
+    
+    -   Go to **Users** → Select user → **Attributes** tab
+        
+    -   Add attribute: `permissions` with value like `["read:documents", "write:documents"]`
+        
+    
+
+#### Option 2: Scope-based Permissions
+
+1.  Configure client scopes:
+    
+    -   Go to **Client Scopes** → **Create client scope**
+        
+    -   Scope Name: `documents`
+        
+    -   Protocol: `openid-connect`
+        
+    
+2.  Add scope to client:
+    
+    -   Go to **Clients** → Your client → **Client Scopes** tab
+        
+    -   Add the scope as **Default** or **Optional**
+        
+    
+3.  In your application code, you can then use scopes as permissions:
+    
+
+_Java-only: programmatic security policy configuration_
+
+```java
+KeycloakSecurityPolicy policy = new KeycloakSecurityPolicy();
+policy.setRequiredPermissions("documents,users,admin");
+policy.setAllPermissionsRequired(false); // ANY permission
+```
+
+#### Option 3: Authorization Services (Advanced)
+
+For complex permission models, enable Keycloak Authorization Services:
+
+1.  Go to **Clients** → Your client → **Settings** → **Authorization Enabled**: `ON`
+    
+2.  Configure Resources, Scopes, and Policies in the **Authorization** tab
+    
+3.  Enable **Authorization** on the client
+    
+
+Note: Full Authorization Services integration requires additional setup and is more complex than the simple approaches above.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Keycloak component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **accessToken** (common) | An access token the admin client sends as the Bearer token of its requests, instead of signing in with username and password or with the client credentials. It is used as is and not refreshed, so the calls fail once it expires. |  | String |
-| **authClient** (common) | Only the admin events made through the client with this ID (the internal ID of the client, not its client ID). Used with eventType=admin-events. |  | String |
-| **authIpAddress** (common) | Only the admin events made from this IP address. Used with eventType=admin-events. |  | String |
-| **authRealm** (common) | The realm the admin client signs in to. If not set, the realm option is used. Set it to sign in to one realm, such as master, and manage another. | master | String |
-| **authRealmFilter** (common) | Only the admin events made by a caller signed in to the realm with this ID (the realm ID, which can differ from the realm name). Used with eventType=admin-events. |  | String |
-| **authUser** (common) | Only the admin events made by the user with this user ID. Used with eventType=admin-events. |  | String |
-| **client** (common) | Only the user events of the client with this client ID. Used with eventType=events. |  | String |
-| **clientId** (common) | The client ID to authenticate with. With clientSecret, the admin client signs in with the client credentials grant, when neither accessToken nor username and password are set. revokeAccessToken, revokeRefreshToken, introspectToken and evaluatePermission always authenticate with clientId and clientSecret. |  | String |
-| **clientSecret** (common) | The secret of the client set in clientId. |  | String |
-| **configuration** (common) | Component configuration. |  | KeycloakConfiguration |
-| **dateFrom** (common) | Only the events from this date on: a date in the yyyy-MM-dd format, or, with a Keycloak server version that supports it, a time in milliseconds since the epoch. Used with both event types. |  | String |
-| **dateTo** (common) | Only the events up to this date, inclusive, in the same formats as dateFrom. Used with both event types. |  | String |
-| **eventType** (common) | The type of events the consumer reads: events, for user events such as LOGIN, or admin-events, for the changes made through the Admin API or the Admin Console. | events | String |
-| **first** (common) | The index of the first event each poll reads. Keycloak returns the newest events first, so a value above 0 leaves out that many of the newest events. | 0 | int |
-| **introspectionCacheEnabled** (common) | **Deprecated** Deprecated: not used; introspectToken does not cache its results. Caching of introspection results is set on KeycloakSecurityPolicy. Deprecation note: Not used: introspectToken does not cache. Configure caching on KeycloakSecurityPolicy. | true | boolean |
-| **introspectionCacheTtl** (common) | **Deprecated** Deprecated: not used; introspectToken does not cache its results. The TTL in seconds for the introspection cache is set on KeycloakSecurityPolicy. Deprecation note: Not used: introspectToken does not cache. Configure caching on KeycloakSecurityPolicy. | 60 | long |
-| **ipAddress** (common) | Only the user events from this IP address. Used with eventType=events. |  | String |
-| **keycloakClient** (common) | **Autowired** An existing Keycloak admin client (org.keycloak.admin.client.Keycloak) to use. When set, the endpoint does not build its own admin client from serverUrl, authRealm and the credentials, and does not close it when it stops. revokeAccessToken, revokeRefreshToken, introspectToken and evaluatePermission still call serverUrl with clientId and clientSecret. |  | Keycloak |
-| **maxResults** (common) | The number of events the first poll retrieves, and the page size of the later polls, which read every event since the previous poll. | 100 | int |
-| **operation** (common) | 
-The operation to perform. You can configure a default operation on the component level, or the operation as part of the endpoint. With allowOperationHeader enabled, a message header with the key CamelKeycloakOperation overrides it.
-
-Enum values:
-
--   createRealm
-    
--   deleteRealm
-    
--   getRealm
-    
--   updateRealm
-    
--   createUser
-    
--   deleteUser
-    
--   getUser
-    
--   updateUser
-    
--   listUsers
-    
--   searchUsers
-    
--   createRole
-    
--   deleteRole
-    
--   getRole
-    
--   updateRole
-    
--   listRoles
-    
--   assignRoleToUser
-    
--   removeRoleFromUser
-    
--   getUserRoles
-    
--   createGroup
-    
--   deleteGroup
-    
--   getGroup
-    
--   updateGroup
-    
--   listGroups
-    
--   addUserToGroup
-    
--   removeUserFromGroup
-    
--   listUserGroups
-    
--   createClient
-    
--   deleteClient
-    
--   getClient
-    
--   updateClient
-    
--   listClients
-    
--   resetUserPassword
-    
--   createClientRole
-    
--   deleteClientRole
-    
--   getClientRole
-    
--   updateClientRole
-    
--   listClientRoles
-    
--   assignClientRoleToUser
-    
--   removeClientRoleFromUser
-    
--   listUserSessions
-    
--   logoutUser
-    
--   logoutAllUsers
-    
--   revokeAccessToken
-    
--   revokeRefreshToken
-    
--   introspectToken
-    
--   pushNotBefore
-    
--   createClientScope
-    
--   deleteClientScope
-    
--   getClientScope
-    
--   updateClientScope
-    
--   listClientScopes
-    
--   createIdentityProvider
-    
--   deleteIdentityProvider
-    
--   getIdentityProvider
-    
--   updateIdentityProvider
-    
--   listIdentityProviders
-    
--   createResource
-    
--   deleteResource
-    
--   getResource
-    
--   updateResource
-    
--   listResources
-    
--   createResourcePolicy
-    
--   deleteResourcePolicy
-    
--   getResourcePolicy
-    
--   updateResourcePolicy
-    
--   listResourcePolicies
-    
--   createResourcePermission
-    
--   deleteResourcePermission
-    
--   getResourcePermission
-    
--   updateResourcePermission
-    
--   listResourcePermissions
-    
--   evaluatePermission
-    
--   getUserAttributes
-    
--   setUserAttribute
-    
--   deleteUserAttribute
-    
--   getUserCredentials
-    
--   deleteUserCredential
-    
--   sendVerifyEmail
-    
--   sendPasswordResetEmail
-    
--   addRequiredAction
-    
--   removeRequiredAction
-    
--   executeActionsEmail
-    
--   getClientSecret
-    
--   regenerateClientSecret
-    
--   bulkCreateUsers
-    
--   bulkDeleteUsers
-    
--   bulkAssignRolesToUser
-    
--   bulkAssignRoleToUsers
-    
--   bulkUpdateUsers
-    
--   createOrganization
-    
--   updateOrganization
-    
--   deleteOrganization
-    
--   getOrganization
-    
--   listOrganizations
-    
--   searchOrganizations
-    
--   addOrganizationMember
-    
--   removeOrganizationMember
-    
--   listOrganizationMembers
-    
--   linkOrganizationIdentityProvider
-    
--   unlinkOrganizationIdentityProvider
-    
--   listOrganizationIdentityProviders
-    
--   addFederatedIdentity
-    
--   removeFederatedIdentity
-    
--   getFederatedIdentities
-    
-
-
-
-
-
- |  | KeycloakOperations |
-| **operationTypes** (common) | Only the admin events of these operation types, as a comma-separated list of CREATE, UPDATE, DELETE and ACTION. Used with eventType=admin-events. |  | String |
-| **password** (common) | The password of the user set in username. |  | String |
-| **pojoRequest** (common) | Whether the create and update operations take the Keycloak representation to send, such as a UserRepresentation for createUser, from the message body; a Map or JSON text of it is converted. Otherwise they build it from headers, and the operations that need a full representation, such as updateRealm and createResource, fail. | false | boolean |
-| **realm** (common) | The realm the consumer reads events from, and the realm the admin client signs in to unless authRealm is set. Most producer operations take the realm from the CamelKeycloakRealmName header instead: revokeAccessToken, revokeRefreshToken and introspectToken use this option when the header is not set, and evaluatePermission always uses it. | master | String |
-| **resourcePath** (common) | Only the admin events on this resource path, such as users/\*, where \* matches any characters. Used with eventType=admin-events. |  | String |
-| **serverUrl** (common) | The base URL of the Keycloak server, for example [http://localhost:8080](http://localhost:8080). Required unless keycloakClient is set. |  | String |
-| **types** (common) | Only the user events of these types, as a comma-separated list such as LOGIN,LOGOUT. Used with eventType=events. |  | String |
-| **user** (common) | Only the user events of the user with this user ID. Used with eventType=events. |  | String |
-| **username** (common) | The username the admin client signs in with, together with password, through the admin-cli client (password grant), when accessToken is not set. evaluatePermission also uses username and password when the CamelKeycloakAccessToken header is not set. |  | String |
-| **useTokenIntrospection** (common) | **Deprecated** Deprecated: not used by this endpoint. No operation of the endpoint validates tokens, and introspectToken always calls the token introspection endpoint of Keycloak. Token introspection for routes is set on KeycloakSecurityPolicy. Deprecation note: Not used by this endpoint; use KeycloakSecurityPolicy instead. | false | boolean |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **allowOperationHeader** (security) | Whether the CamelKeycloakOperation header may override the configured operation. Disabled by default: the operation decides what the endpoint does with its admin client, from reading a user to deleting a realm, so a message that can set the header can run any operation that the credentials of the endpoint allow. Enable it only on routes whose input is trusted. | false | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -681,6 +868,268 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
+| **allowOperationHeader** (security) | Whether the CamelKeycloakOperation header may override the configured operation. Disabled by default: the operation decides what the endpoint does with its admin client, from reading a user to deleting a realm, so a message that can set the header can run any operation that the credentials of the endpoint allow. Enable it only on routes whose input is trusted. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.keycloak.`
+
+All 34 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **accessToken** (common) | An access token the admin client sends as the Bearer token of its requests, instead of signing in with username and password or with the client credentials. It is used as is and not refreshed, so the calls fail once it expires. |  | String |
+| **authClient** (common) | Only the admin events made through the client with this ID (the internal ID of the client, not its client ID). Used with eventType=admin-events. |  | String |
+| **authIpAddress** (common) | Only the admin events made from this IP address. Used with eventType=admin-events. |  | String |
+| **authRealm** (common) | The realm the admin client signs in to. If not set, the realm option is used. Set it to sign in to one realm, such as master, and manage another. | master | String |
+| **authRealmFilter** (common) | Only the admin events made by a caller signed in to the realm with this ID (the realm ID, which can differ from the realm name). Used with eventType=admin-events. |  | String |
+| **authUser** (common) | Only the admin events made by the user with this user ID. Used with eventType=admin-events. |  | String |
+| **client** (common) | Only the user events of the client with this client ID. Used with eventType=events. |  | String |
+| **clientId** (common) | The client ID to authenticate with. With clientSecret, the admin client signs in with the client credentials grant, when neither accessToken nor username and password are set. revokeAccessToken, revokeRefreshToken, introspectToken and evaluatePermission always authenticate with clientId and clientSecret. |  | String |
+| **clientSecret** (common) | The secret of the client set in clientId. |  | String |
+| **configuration** (common) | Component configuration. |  | KeycloakConfiguration |
+| **dateFrom** (common) | Only the events from this date on: a date in the yyyy-MM-dd format, or, with a Keycloak server version that supports it, a time in milliseconds since the epoch. Used with both event types. |  | String |
+| **dateTo** (common) | Only the events up to this date, inclusive, in the same formats as dateFrom. Used with both event types. |  | String |
+| **eventType** (common) | The type of events the consumer reads: events, for user events such as LOGIN, or admin-events, for the changes made through the Admin API or the Admin Console. | events | String |
+| **first** (common) | The index of the first event each poll reads. Keycloak returns the newest events first, so a value above 0 leaves out that many of the newest events. | 0 | int |
+| **introspectionCacheEnabled** (common) | **Deprecated** Deprecated: not used; introspectToken does not cache its results. Caching of introspection results is set on KeycloakSecurityPolicy. Deprecation note: Not used: introspectToken does not cache. Configure caching on KeycloakSecurityPolicy. | true | boolean |
+| **introspectionCacheTtl** (common) | **Deprecated** Deprecated: not used; introspectToken does not cache its results. The TTL in seconds for the introspection cache is set on KeycloakSecurityPolicy. Deprecation note: Not used: introspectToken does not cache. Configure caching on KeycloakSecurityPolicy. | 60 | long |
+| **ipAddress** (common) | Only the user events from this IP address. Used with eventType=events. |  | String |
+| **keycloakClient** (common) | **Autowired** An existing Keycloak admin client (org.keycloak.admin.client.Keycloak) to use. When set, the endpoint does not build its own admin client from serverUrl, authRealm and the credentials, and does not close it when it stops. revokeAccessToken, revokeRefreshToken, introspectToken and evaluatePermission still call serverUrl with clientId and clientSecret. |  | Keycloak |
+| **maxResults** (common) | The number of events the first poll retrieves, and the page size of the later polls, which read every event since the previous poll. | 100 | int |
+| **operation** (common) | 
+The operation to perform. You can configure a default operation on the component level, or the operation as part of the endpoint. With allowOperationHeader enabled, a message header with the key CamelKeycloakOperation overrides it.
+
+Enum values:
+
+-   createRealm
+    
+-   deleteRealm
+    
+-   getRealm
+    
+-   updateRealm
+    
+-   createUser
+    
+-   deleteUser
+    
+-   getUser
+    
+-   updateUser
+    
+-   listUsers
+    
+-   searchUsers
+    
+-   createRole
+    
+-   deleteRole
+    
+-   getRole
+    
+-   updateRole
+    
+-   listRoles
+    
+-   assignRoleToUser
+    
+-   removeRoleFromUser
+    
+-   getUserRoles
+    
+-   createGroup
+    
+-   deleteGroup
+    
+-   getGroup
+    
+-   updateGroup
+    
+-   listGroups
+    
+-   addUserToGroup
+    
+-   removeUserFromGroup
+    
+-   listUserGroups
+    
+-   createClient
+    
+-   deleteClient
+    
+-   getClient
+    
+-   updateClient
+    
+-   listClients
+    
+-   resetUserPassword
+    
+-   createClientRole
+    
+-   deleteClientRole
+    
+-   getClientRole
+    
+-   updateClientRole
+    
+-   listClientRoles
+    
+-   assignClientRoleToUser
+    
+-   removeClientRoleFromUser
+    
+-   listUserSessions
+    
+-   logoutUser
+    
+-   logoutAllUsers
+    
+-   revokeAccessToken
+    
+-   revokeRefreshToken
+    
+-   introspectToken
+    
+-   pushNotBefore
+    
+-   createClientScope
+    
+-   deleteClientScope
+    
+-   getClientScope
+    
+-   updateClientScope
+    
+-   listClientScopes
+    
+-   createIdentityProvider
+    
+-   deleteIdentityProvider
+    
+-   getIdentityProvider
+    
+-   updateIdentityProvider
+    
+-   listIdentityProviders
+    
+-   createResource
+    
+-   deleteResource
+    
+-   getResource
+    
+-   updateResource
+    
+-   listResources
+    
+-   createResourcePolicy
+    
+-   deleteResourcePolicy
+    
+-   getResourcePolicy
+    
+-   updateResourcePolicy
+    
+-   listResourcePolicies
+    
+-   createResourcePermission
+    
+-   deleteResourcePermission
+    
+-   getResourcePermission
+    
+-   updateResourcePermission
+    
+-   listResourcePermissions
+    
+-   evaluatePermission
+    
+-   getUserAttributes
+    
+-   setUserAttribute
+    
+-   deleteUserAttribute
+    
+-   getUserCredentials
+    
+-   deleteUserCredential
+    
+-   sendVerifyEmail
+    
+-   sendPasswordResetEmail
+    
+-   addRequiredAction
+    
+-   removeRequiredAction
+    
+-   executeActionsEmail
+    
+-   getClientSecret
+    
+-   regenerateClientSecret
+    
+-   bulkCreateUsers
+    
+-   bulkDeleteUsers
+    
+-   bulkAssignRolesToUser
+    
+-   bulkAssignRoleToUsers
+    
+-   bulkUpdateUsers
+    
+-   createOrganization
+    
+-   updateOrganization
+    
+-   deleteOrganization
+    
+-   getOrganization
+    
+-   listOrganizations
+    
+-   searchOrganizations
+    
+-   addOrganizationMember
+    
+-   removeOrganizationMember
+    
+-   listOrganizationMembers
+    
+-   linkOrganizationIdentityProvider
+    
+-   unlinkOrganizationIdentityProvider
+    
+-   listOrganizationIdentityProviders
+    
+-   addFederatedIdentity
+    
+-   removeFederatedIdentity
+    
+-   getFederatedIdentities
+    
+
+
+
+
+
+ |  | KeycloakOperations |
+| **operationTypes** (common) | Only the admin events of these operation types, as a comma-separated list of CREATE, UPDATE, DELETE and ACTION. Used with eventType=admin-events. |  | String |
+| **password** (common) | The password of the user set in username. |  | String |
+| **pojoRequest** (common) | Whether the create and update operations take the Keycloak representation to send, such as a UserRepresentation for createUser, from the message body; a Map or JSON text of it is converted. Otherwise they build it from headers, and the operations that need a full representation, such as updateRealm and createResource, fail. | false | boolean |
+| **realm** (common) | The realm the consumer reads events from, and the realm the admin client signs in to unless authRealm is set. Most producer operations take the realm from the CamelKeycloakRealmName header instead: revokeAccessToken, revokeRefreshToken and introspectToken use this option when the header is not set, and evaluatePermission always uses it. | master | String |
+| **resourcePath** (common) | Only the admin events on this resource path, such as users/\*, where \* matches any characters. Used with eventType=admin-events. |  | String |
+| **serverUrl** (common) | The base URL of the Keycloak server, for example [http://localhost:8080](http://localhost:8080). Required unless keycloakClient is set. |  | String |
+| **types** (common) | Only the user events of these types, as a comma-separated list such as LOGIN,LOGOUT. Used with eventType=events. |  | String |
+| **user** (common) | Only the user events of the user with this user ID. Used with eventType=events. |  | String |
+| **username** (common) | The username the admin client signs in with, together with password, through the admin-cli client (password grant), when accessToken is not set. evaluatePermission also uses username and password when the CamelKeycloakAccessToken header is not set. |  | String |
+| **useTokenIntrospection** (common) | **Deprecated** Deprecated: not used by this endpoint. No operation of the endpoint validates tokens, and introspectToken always calls the token introspection endpoint of Keycloak. Token introspection for routes is set on KeycloakSecurityPolicy. Deprecation note: Not used by this endpoint; use KeycloakSecurityPolicy instead. | false | boolean |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **allowOperationHeader** (security) | Whether the CamelKeycloakOperation header may override the configured operation. Disabled by default: the operation decides what the endpoint does with its admin client, from reading a user to deleting a realm, so a message that can set the header can run any operation that the credentials of the endpoint allow. Enable it only on routes whose input is trusted. | false | boolean |
 
 ## Message Headers
@@ -1222,489 +1671,3 @@ Not known when `allowOperationHeader` is set.
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Overview
-
-### Producer
-
-The producer supports a comprehensive set of administrative operations on Keycloak via the Admin API, including user management, role management, client management, group management, session management, token management, identity providers, organizations, authorization services, and bulk operations.
-
-See [Keycloak Producer Operations](others/keycloak-producer.md) for the full list of supported operations, configuration details, and examples.
-
-### Consumer
-
-The consumer allows you to poll Keycloak for user events (logins, logouts, registrations) and admin events (resource creates, updates, deletes). It supports filtering by event type, operation type, date range, user, client, and IP address, with built-in fingerprint-based deduplication.
-
-See [Keycloak Consumer Operations](others/keycloak-consumer.md) for configuration, event processing patterns, and examples.
-
-### Security Policies
-
-The security policy provides route-level authorization by validating Keycloak access tokens. It supports role-based and permission-based authorization, local JWT parsing and OAuth 2.0 token introspection (RFC 7662) with pluggable cache implementations.
-
-See [Keycloak Security Policies](others/keycloak-security.md) for configuration, token introspection setup, and examples.
-
-## Usage
-
-### Providing Access Tokens
-
-The security policy expects access tokens to be provided in one of the following ways:
-
-1.  **Header**: `CamelKeycloakAccessToken`
-    
-2.  **Authorization Header**: `Authorization: Bearer <token>`
-    
-3.  **Exchange Property**: `CamelKeycloakAccessToken`
-    
-
-_Java-only: accessing token from exchange_
-
-```java
-// Using header
-template.sendBodyAndHeader("direct:protected", "message",
-    "CamelKeycloakAccessToken", accessToken);
-
-// Using Authorization header
-template.sendBodyAndHeader("direct:protected", "message",
-    "Authorization", "Bearer " + accessToken);
-```
-
-### Route Examples
-
--   Java
-    
--   YAML
-    
-
-```java
-from("direct:admin-only")
-    .policy(adminPolicy)
-    .transform().constant("Admin access granted")
-    .to("mock:admin");
-
-from("direct:user-or-admin")
-    .policy(userPolicy)
-    .transform().constant("User access granted")
-    .to("mock:user");
-
-from("rest:get:/api/documents")
-    .policy(documentsPolicy)
-    .to("direct:list-documents");
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:admin-only
-      steps:
-        - policy:
-            ref: adminPolicy
-        - transform:
-            constant: "Admin access granted"
-        - to:
-            uri: mock:admin
-
-- route:
-    from:
-      uri: direct:user-or-admin
-      steps:
-        - policy:
-            ref: userPolicy
-        - transform:
-            constant: "User access granted"
-        - to:
-            uri: mock:user
-
-- route:
-    from:
-      uri: rest:get:/api/documents
-      steps:
-        - policy:
-            ref: documentsPolicy
-        - to:
-            uri: direct:list-documents
-```
-
-### Federated Identity Operations
-
-Federated identity operations manage the links between a Keycloak user and an external identity provider account (Google, GitHub, a SAML provider, and so on). They are useful for SSO scenarios and for provisioning users with pre-linked IdP accounts during a migration.
-
--   `addFederatedIdentity` — link a user to an identity provider account.
-    
--   `removeFederatedIdentity` — unlink a user from an identity provider.
-    
--   `getFederatedIdentities` — list all identity provider links for a user.
-    
-
-All three require `CamelKeycloakRealmName` and `CamelKeycloakUserId`. In addition:
-
--   `addFederatedIdentity` requires `CamelKeycloakIdentityProvider` (the IdP alias) and `CamelKeycloakFederatedUserId` (the user id at the provider). `CamelKeycloakFederatedUsername` is optional — when it is not supplied the external user id is used as the username.
-    
--   `removeFederatedIdentity` requires `CamelKeycloakIdentityProvider`.
-    
-
-`getFederatedIdentities` sets the out-message body to the `List<FederatedIdentityRepresentation>` of links.
-
--   Java
-    
--   YAML
-    
-
-```java
-from("direct:linkAccount")
-    .setHeader(KeycloakConstants.REALM_NAME, constant("myrealm"))
-    .setHeader(KeycloakConstants.USER_ID, constant("user-uuid"))
-    .setHeader(KeycloakConstants.IDENTITY_PROVIDER, constant("google"))
-    .setHeader(KeycloakConstants.FEDERATED_USER_ID, constant("google-account-id"))
-    .setHeader(KeycloakConstants.FEDERATED_USERNAME, constant("jane@example.com"))
-    .to("keycloak:admin?operation=addFederatedIdentity");
-
-from("direct:listLinks")
-    .setHeader(KeycloakConstants.REALM_NAME, constant("myrealm"))
-    .setHeader(KeycloakConstants.USER_ID, constant("user-uuid"))
-    .to("keycloak:admin?operation=getFederatedIdentities");
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:linkAccount
-      steps:
-        - setHeader:
-            name: CamelKeycloakRealmName
-            constant: "myrealm"
-        - setHeader:
-            name: CamelKeycloakUserId
-            constant: "user-uuid"
-        - setHeader:
-            name: CamelKeycloakIdentityProvider
-            constant: "google"
-        - setHeader:
-            name: CamelKeycloakFederatedUserId
-            constant: "google-account-id"
-        - to:
-            uri: keycloak:admin?operation=addFederatedIdentity
-```
-
-## Configuration Options
-
-  
-| Name | Default | Description |
-| --- | --- | --- |
-| serverUrl |  | Keycloak server URL (e.g., [http://localhost:8080](http://localhost:8080)) |
-| realm |  | Keycloak realm name |
-| clientId |  | Keycloak client ID |
-| clientSecret |  | Keycloak client secret (for client credentials flow) |
-| username |  | Username (for resource owner password flow) |
-| password |  | Password (for resource owner password flow) |
-| requiredRoles | "" | Comma-separated list of required roles (e.g., "admin,user,manager") |
-| requiredPermissions | "" | Comma-separated list of required permissions (e.g., "read:documents,write:documents") |
-| allRolesRequired | true | Whether ALL roles are required (true) or ANY role (false) |
-| allPermissionsRequired | true | Whether ALL permissions are required (true) or ANY permission (false) |
-| useResourceOwnerPasswordCredentials | false | Whether to use resource owner password flow |
-
-## Security Considerations
-
--   Always use HTTPS in production environments
-    
--   Store client secrets securely (environment variables, secret management systems)
-    
--   Regularly rotate client secrets and user passwords
-    
--   Use the principle of least privilege when assigning roles and permissions
-    
--   Consider token expiration and refresh strategies
-    
-
-## Error Handling
-
-The component throws `CamelAuthorizationException` when:
-
--   Access token is missing or invalid
-    
--   User doesn’t have required roles
-    
--   User doesn’t have required permissions
-    
--   Keycloak server is unreachable
-    
--   Token verification fails
-    
-
--   Java
-    
--   YAML
-    
-
-```java
-onException(CamelAuthorizationException.class)
-    .handled(true)
-    .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(403))
-    .transform().constant("Access denied");
-```
-
-```yaml
-- onException:
-    exception:
-      - "org.apache.camel.CamelAuthorizationException"
-    handled:
-      constant:
-        expression: "true"
-    steps:
-      - setHeader:
-          name: "CamelHttpResponseCode"
-          constant: "403"
-      - transform:
-          constant: "Access denied"
-```
-
-## Running Integration Tests
-
-The component includes integration tests that require a running Keycloak instance. These tests are disabled by default and only run when specific system properties are provided.
-
-The integration tests include comprehensive testing for: \* Role-based authorization with different role requirements \* Permission-based authorization using custom claims and scopes \* Public key verification with JWKS endpoint integration \* Combined roles and permissions validation \* Token parsing with and without public key verification \* Different authorization header formats (Bearer token, custom header) \* Token expiration and validity checks \* Error handling for invalid tokens and insufficient privileges
-
-### Starting Keycloak with Docker
-
-#### 1\. Start Keycloak Container
-
-```bash
-# Start Keycloak in development mode
-docker run -p 8080:8080 -e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD=admin \
-  quay.io/keycloak/keycloak:latest start-dev
-```
-
-#### 2\. Access Keycloak Admin Console
-
-Open your browser to [http://localhost:8080/admin](http://localhost:8080/admin) and login with: - Username: `admin` - Password: `admin`
-
-### Keycloak Configuration for Integration Tests
-
-#### 3\. Create Test Realm
-
-1.  In the Keycloak Admin Console, click **"Add realm"**
-    
-2.  Set realm name to: `test-realm`
-    
-3.  Click **"Create"**
-    
-
-#### 4\. Create Test Client
-
-1.  In the `test-realm`, go to **Clients** → **"Create client"**
-    
-2.  Set the following:
-    
-    -   Client type: `OpenID Connect`
-        
-    -   Client ID: `test-client`
-        
-    -   Next → Client authentication: `ON`
-        
-    -   Authorization: `ON` (optional, for advanced features)
-        
-    -   Next → Valid redirect URIs: `*`
-        
-    -   Click **"Save"**
-        
-    
-3.  Go to **Credentials** tab and copy the **Client Secret**
-    
-
-#### 5\. Create Test Roles
-
-1.  Go to **Realm roles** → **"Create role"**
-    
-2.  Create the following roles:
-    
-    -   `admin-role`
-        
-    -   `user`
-        
-    -   `reader`
-        
-    
-
-#### 6\. Create Test Users
-
-Create three test users with the following configuration:
-
-**User 1: myuser** 1. Go to **Users** → **"Add user"** 2. Set: - Username: `myuser` - Email: `myuser@test.com` - First name: `My` - Last name: `User` - Click **"Create"** 3. Go to **Credentials** tab → **"Set password"** - Password: `pippo123` - Temporary: `OFF` 4. Go to **Role mapping** tab → **"Assign role"** - Assign role: `admin-role`
-
-**User 2: test-user** 1. Create user with: - Username: `test-user` - Password: `user123` (temporary: OFF) - Assign role: `user`
-
-**User 3: reader-user** 1. Create user with: - Username: `reader-user` - Password: `reader123` (temporary: OFF) - Assign role: `reader`
-
-### Running the Integration Tests
-
-#### 7\. Execute Tests with Maven
-
-**Run All Integration Tests:**
-
-```bash
-# Run integration tests with required properties
-mvn test -Dtest=KeycloakSecurityIT \
-  -Dkeycloak.server.url=http://localhost:8080 \
-  -Dkeycloak.realm=test-realm \
-  -Dkeycloak.client.id=test-client \
-  -Dkeycloak.client.secret=YOUR_CLIENT_SECRET
-```
-
-**Run Specific Test Categories:**
-
-```bash
-# Test only role-based authorization
-mvn test -Dtest=KeycloakSecurityIT#testKeycloakSecurityPolicyWithValidAdminToken,testKeycloakSecurityPolicyWithValidUserToken,testKeycloakSecurityPolicyUserCannotAccessAdminRoute \
-  -Dkeycloak.server.url=http://localhost:8080 \
-  -Dkeycloak.realm=test-realm \
-  -Dkeycloak.client.id=test-client \
-  -Dkeycloak.client.secret=YOUR_CLIENT_SECRET
-
-# Test only permissions-based authorization
-mvn test -Dtest=KeycloakSecurityIT#testKeycloakSecurityPolicyWithPermissions,testKeycloakSecurityPolicyWithScopeBasedPermissions,testKeycloakSecurityPolicyWithCombinedRolesAndPermissions \
-  -Dkeycloak.server.url=http://localhost:8080 \
-  -Dkeycloak.realm=test-realm \
-  -Dkeycloak.client.id=test-client \
-  -Dkeycloak.client.secret=YOUR_CLIENT_SECRET
-
-# Test only public key verification
-mvn test -Dtest=KeycloakSecurityIT#testKeycloakSecurityPolicyWithPublicKeyVerification,testParseTokenDirectlyWithPublicKey \
-  -Dkeycloak.server.url=http://localhost:8080 \
-  -Dkeycloak.realm=test-realm \
-  -Dkeycloak.client.id=test-client \
-  -Dkeycloak.client.secret=YOUR_CLIENT_SECRET
-```
-
-Replace `YOUR_CLIENT_SECRET` with the actual client secret from step 4.
-
-**Run Manual Producer Tests:**
-
-The `KeycloakProducerIT` test contains manual integration tests for producer operations. These tests are disabled by default and require explicit activation:
-
-```bash
-# Run manual producer integration tests
-mvn test -Dtest=KeycloakProducerIT \
-  -Dmanual.keycloak.test=true \
-  -Dkeycloak.server.url=http://localhost:8080 \
-  -Dkeycloak.realm=master \
-  -Dkeycloak.username=admin \
-  -Dkeycloak.password=admin
-```
-
-> **Note**
-> The `-Dmanual.keycloak.test=true` flag is required to run `KeycloakProducerIT` tests. Without this flag, the tests will be skipped even if other Keycloak properties are provided. This prevents the tests from accidentally running in automated CI environments.
-
-#### 8\. Alternative: Set Environment Variables
-
-```bash
-# For KeycloakSecurityIT tests
-export KEYCLOAK_SERVER_URL=http://localhost:8080
-export KEYCLOAK_REALM=test-realm
-export KEYCLOAK_CLIENT_ID=test-client
-export KEYCLOAK_CLIENT_SECRET=YOUR_CLIENT_SECRET
-
-# Run security tests
-mvn test -Dtest=KeycloakSecurityIT \
-  -Dkeycloak.server.url=$KEYCLOAK_SERVER_URL \
-  -Dkeycloak.realm=$KEYCLOAK_REALM \
-  -Dkeycloak.client.id=$KEYCLOAK_CLIENT_ID \
-  -Dkeycloak.client.secret=$KEYCLOAK_CLIENT_SECRET
-
-# For manual producer tests (KeycloakProducerIT)
-export KEYCLOAK_SERVER_URL=http://localhost:8080
-export KEYCLOAK_REALM=master
-export KEYCLOAK_USERNAME=admin
-export KEYCLOAK_PASSWORD=admin
-
-# Run manual producer tests (requires explicit flag)
-mvn test -Dtest=KeycloakProducerIT \
-  -Dmanual.keycloak.test=true \
-  -Dkeycloak.server.url=$KEYCLOAK_SERVER_URL \
-  -Dkeycloak.realm=$KEYCLOAK_REALM \
-  -Dkeycloak.username=$KEYCLOAK_USERNAME \
-  -Dkeycloak.password=$KEYCLOAK_PASSWORD
-```
-
-### Troubleshooting
-
-**Tests are skipped**: - For `KeycloakSecurityIT`: Verify all four required properties are provided and Keycloak is running on the specified URL. - For `KeycloakProducerIT`: Ensure `-Dmanual.keycloak.test=true` is set along with the required Keycloak properties.
-
-**401 Unauthorized**: Check that: - Users exist with correct passwords - Users have the required roles assigned - Client credentials are correct
-
-**Connection refused**: Ensure Keycloak is running and accessible at the specified URL.
-
-**Token validation errors**: Verify the realm name and client configuration match exactly.
-
-### Setting up Permissions in Keycloak
-
-For permissions-based authorization, you have several options to include permissions in tokens:
-
-#### Option 1: Custom Claims Mapper
-
-1.  In your realm, go to **Client Scopes** → **roles** → **Mappers** → **Create mapper**
-    
-2.  Set the following:
-    
-    -   Mapper Type: `User Attribute`
-        
-    -   Name: `permissions-mapper`
-        
-    -   User Attribute: `permissions`
-        
-    -   Token Claim Name: `permissions`
-        
-    -   Claim JSON Type: `JSON`
-        
-    -   Add to ID token: `ON`
-        
-    -   Add to access token: `ON`
-        
-    
-3.  Add the `permissions` attribute to users:
-    
-    -   Go to **Users** → Select user → **Attributes** tab
-        
-    -   Add attribute: `permissions` with value like `["read:documents", "write:documents"]`
-        
-    
-
-#### Option 2: Scope-based Permissions
-
-1.  Configure client scopes:
-    
-    -   Go to **Client Scopes** → **Create client scope**
-        
-    -   Scope Name: `documents`
-        
-    -   Protocol: `openid-connect`
-        
-    
-2.  Add scope to client:
-    
-    -   Go to **Clients** → Your client → **Client Scopes** tab
-        
-    -   Add the scope as **Default** or **Optional**
-        
-    
-3.  In your application code, you can then use scopes as permissions:
-    
-
-_Java-only: programmatic security policy configuration_
-
-```java
-KeycloakSecurityPolicy policy = new KeycloakSecurityPolicy();
-policy.setRequiredPermissions("documents,users,admin");
-policy.setAllPermissionsRequired(false); // ANY permission
-```
-
-#### Option 3: Authorization Services (Advanced)
-
-For complex permission models, enable Keycloak Authorization Services:
-
-1.  Go to **Clients** → Your client → **Settings** → **Authorization Enabled**: `ON`
-    
-2.  Configure Resources, Scopes, and Policies in the **Authorization** tab
-    
-3.  Enable **Authorization** on the client
-    
-
-Note: Full Authorization Services integration requires additional setup and is more complex than the simple approaches above.

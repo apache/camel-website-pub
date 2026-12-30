@@ -2,14 +2,23 @@
 
 Run Camel application on Kubernetes
 
+Guide: [Camel CLI - Kubernetes Plugin](../camel-jbang-kubernetes.md)
+
 > **Note**
 > This command is provided by the `kubernetes` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add kubernetes` adds it ahead of time.
 
 ## Usage
 
 ```bash
-camel kubernetes run [options]
+camel kubernetes run [options] [<files>...]
 ```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<files>` | The Camel file(s) to run. If no files specified then application.properties is used as source for which files to run. |
 
 ## Options
 
@@ -75,3 +84,11 @@ camel kubernetes run [options]
 | `--volume` | Mount a volume into the integration container, for instance "-v pvcname:/container/path". |  | String\[\] |
 | `--wait` | Wait for the deployment to become ready. |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel kubernetes](camel-jbang-kubernetes.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

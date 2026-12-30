@@ -63,10 +63,6 @@ The message body at each side of the Logger EIP: _EIP input_ is the body it need
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
 
-## Exchange properties
-
-The Logger eip has no exchange properties.
-
 ## Difference between Log EIP and Log component
 
 This log EIP is much lighter and meant for logging human logs such as `Starting to do …​` etc. It can only log a message based on the [Simple](../languages/simple-language.md) language.

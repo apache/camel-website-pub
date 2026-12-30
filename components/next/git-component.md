@@ -23,63 +23,127 @@ git://localRepositoryPath\[?options\]
 
 The producer allows doing operations on a specific repository. The consumer allows consuming commits, tags, and branches in a specific repository.
 
+## Examples
+
+### Producer Example
+
+Below is an example route of a producer that adds a file test.java to a local repository, commits it with a specific message on the `main` branch and then pushes it to remote repository.
+
+_Java-only: setting headers with GitConstants and chaining multiple git operations_
+
+```java
+from("direct:start")
+    .setHeader("CamelGitFilename", constant("test.java"))
+    .to("git:///tmp/testRepo?operation=add")
+    .setHeader("CamelGitCommitMessage", constant("first commit"))
+    .to("git:///tmp/testRepo?operation=commit")
+    .to("git:///tmp/testRepo?operation=push&remotePath=https://foo.com/test/test.git&username=xxx&password=xxx")
+    .to("git:///tmp/testRepo?operation=createTag&tagName=myTag")
+    .to("git:///tmp/testRepo?operation=pushTag&tagName=myTag&remoteName=origin");
+```
+
+The `add` operation stages a file that is already in the working tree of the repository: the `CamelGitFilename` header is its path, relative to the root of the working tree. The operation does not write the message body. Write the file first, for example with `.setHeader("CamelFileName", constant("test.java")).to("file:/tmp/testRepo")`, and then `add` and `commit` it. As `allowEmpty` is `true` by default, a `commit` with nothing staged still creates an empty commit: set `allowEmpty=false` to have the commit fail instead.
+
+### Consumer Example
+
+Below is an example route of a consumer that consumes commit:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("git:///tmp/testRepo?type=commit")
+    .to("mock:result");
+```
+
+```xml
+<route>
+  <from uri="git:///tmp/testRepo?type=commit"/>
+  <to uri="mock:result"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: git:///tmp/testRepo
+      parameters:
+        type: commit
+      steps:
+        - to:
+            uri: mock:result
+```
+
+The consumer polls the repository with the scheduler options of the endpoint, such as `delay` (500 milliseconds by default) and `initialDelay`. Each poll walks the history of the branch, or lists the tags or the branches, to find the items that it has not delivered yet, so raise `delay` for a large repository that changes seldom.
+
+A commit, tag or branch is marked consumed only when the route processed it without a failure. When the exchange fails, the failure is reported to the exception handler of the consumer, and the item is delivered again on the next poll. It then comes after the items that followed it in the same poll, which were already delivered: the commits come from the newest to the oldest, and the tags and the branches in the order of their names.
+
+A poll counts only the items that it marked consumed. After a poll whose items all failed, a `greedy` consumer does not poll again at once and `sendEmptyMessageWhenIdle` sends no empty message, while `backoffIdleThreshold` and `backoffMultiplier` count it as an idle poll, so they can slow down the retries of an item that keeps failing. When an item keeps failing, handle the failure in the route, for example with a dead letter channel or a handled `onException`, so that the item is marked consumed.
+
+### Shallow Clone
+
+Use the `depth` option to perform a shallow clone, fetching only a limited number of commits. This reduces clone time and disk usage for large repositories when full history is not needed.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:clone")
+    .to("git:///tmp/myRepo?operation=clone&remotePath=https://github.com/example/repo.git&depth=1");
+```
+
+```xml
+<route>
+  <from uri="direct:clone"/>
+  <to uri="git:///tmp/myRepo?operation=clone&amp;remotePath=https://github.com/example/repo.git&amp;depth=1"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:clone
+      steps:
+        - to:
+            uri: git:///tmp/myRepo
+            parameters:
+              operation: clone
+              remotePath: "https://github.com/example/repo.git"
+              depth: 1
+```
+
+A `depth` of 1 fetches only the latest commit. The value must be a positive integer. When set to 0 or omitted, a full clone is performed.
+
+### Custom config file
+
+By default, camel-git will load `.gitconfig` file from user home folder. You can override this by providing your own `.gitconfig` file.
+
+_Java-only: configuring custom gitConfigFile with different resource schemes_
+
+```java
+from("git:///tmp/testRepo?type=commit&gitConfigFile=file:/tmp/configfile")
+    .to(....); // will load from os dirs
+
+from("git:///tmp/testRepo?type=commit&gitConfigFile=classpath:configfile")
+    .to(....); // will load from resources dir
+
+from("git:///tmp/testRepo?type=commit&gitConfigFile=http://somedomain.xyz/gitconfigfile")
+    .to(....); // will load from http. You could also use https
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Git component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -273,6 +337,21 @@ Enum values:
 | **password** (security) | The password, or an access token, to authenticate with the remote repository in clone, pull, push and pushTag. Used only when username is set too. |  | String |
 | **username** (security) | The user name to authenticate with the remote repository in clone, pull, push and pushTag. Used only when password is set too. |  | String |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.git.`
+
+All 5 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+
 ## Message Headers
 
 The Git component supports the following message header(s), which is/are listed below:
@@ -362,119 +441,3 @@ The result of JGit for the operation: the Status of status, the commits of log a
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Examples
-
-### Producer Example
-
-Below is an example route of a producer that adds a file test.java to a local repository, commits it with a specific message on the `main` branch and then pushes it to remote repository.
-
-_Java-only: setting headers with GitConstants and chaining multiple git operations_
-
-```java
-from("direct:start")
-    .setHeader("CamelGitFilename", constant("test.java"))
-    .to("git:///tmp/testRepo?operation=add")
-    .setHeader("CamelGitCommitMessage", constant("first commit"))
-    .to("git:///tmp/testRepo?operation=commit")
-    .to("git:///tmp/testRepo?operation=push&remotePath=https://foo.com/test/test.git&username=xxx&password=xxx")
-    .to("git:///tmp/testRepo?operation=createTag&tagName=myTag")
-    .to("git:///tmp/testRepo?operation=pushTag&tagName=myTag&remoteName=origin");
-```
-
-The `add` operation stages a file that is already in the working tree of the repository: the `CamelGitFilename` header is its path, relative to the root of the working tree. The operation does not write the message body. Write the file first, for example with `.setHeader("CamelFileName", constant("test.java")).to("file:/tmp/testRepo")`, and then `add` and `commit` it. As `allowEmpty` is `true` by default, a `commit` with nothing staged still creates an empty commit: set `allowEmpty=false` to have the commit fail instead.
-
-### Consumer Example
-
-Below is an example route of a consumer that consumes commit:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("git:///tmp/testRepo?type=commit")
-    .to("mock:result");
-```
-
-```xml
-<route>
-  <from uri="git:///tmp/testRepo?type=commit"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: git:///tmp/testRepo
-      parameters:
-        type: commit
-      steps:
-        - to:
-            uri: mock:result
-```
-
-The consumer polls the repository with the scheduler options of the endpoint, such as `delay` (500 milliseconds by default) and `initialDelay`. Each poll walks the history of the branch, or lists the tags or the branches, to find the items that it has not delivered yet, so raise `delay` for a large repository that changes seldom.
-
-A commit, tag or branch is marked consumed only when the route processed it without a failure. When the exchange fails, the failure is reported to the exception handler of the consumer, and the item is delivered again on the next poll. It then comes after the items that followed it in the same poll, which were already delivered: the commits come from the newest to the oldest, and the tags and the branches in the order of their names.
-
-A poll counts only the items that it marked consumed. After a poll whose items all failed, a `greedy` consumer does not poll again at once and `sendEmptyMessageWhenIdle` sends no empty message, while `backoffIdleThreshold` and `backoffMultiplier` count it as an idle poll, so they can slow down the retries of an item that keeps failing. When an item keeps failing, handle the failure in the route, for example with a dead letter channel or a handled `onException`, so that the item is marked consumed.
-
-### Shallow Clone
-
-Use the `depth` option to perform a shallow clone, fetching only a limited number of commits. This reduces clone time and disk usage for large repositories when full history is not needed.
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:clone")
-    .to("git:///tmp/myRepo?operation=clone&remotePath=https://github.com/example/repo.git&depth=1");
-```
-
-```xml
-<route>
-  <from uri="direct:clone"/>
-  <to uri="git:///tmp/myRepo?operation=clone&amp;remotePath=https://github.com/example/repo.git&amp;depth=1"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:clone
-      steps:
-        - to:
-            uri: git:///tmp/myRepo
-            parameters:
-              operation: clone
-              remotePath: "https://github.com/example/repo.git"
-              depth: 1
-```
-
-A `depth` of 1 fetches only the latest commit. The value must be a positive integer. When set to 0 or omitted, a full clone is performed.
-
-### Custom config file
-
-By default, camel-git will load `.gitconfig` file from user home folder. You can override this by providing your own `.gitconfig` file.
-
-_Java-only: configuring custom gitConfigFile with different resource schemes_
-
-```java
-from("git:///tmp/testRepo?type=commit&gitConfigFile=file:/tmp/configfile")
-    .to(....); // will load from os dirs
-
-from("git:///tmp/testRepo?type=commit&gitConfigFile=classpath:configfile")
-    .to(....); // will load from resources dir
-
-from("git:///tmp/testRepo?type=commit&gitConfigFile=http://somedomain.xyz/gitconfigfile")
-    .to(....); // will load from http. You could also use https
-```

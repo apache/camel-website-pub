@@ -2,10 +2,29 @@
 
 High-level overview of the integrations in a project, optionally explained by AI/LLM
 
+Guide: [Camel CLI - AI Tools](../camel-jbang-ai.md)
+
 ## Usage
 
 ```bash
-camel overview [options]
+camel overview [options] [<directory>]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<directory>` | Project directory (default: the current directory) |
+
+## Examples
+
+```bash
+camel overview
+camel overview src/main/resources/camel --format=json
+camel overview --ai
+camel overview --ai --api-type=anthropic
+camel overview --apply-descriptions
 ```
 
 ## Options
@@ -25,3 +44,9 @@ camel overview [options]
 | `--timeout` | Timeout in seconds for LLM response | 300 | int |
 | `--url` | LLM API endpoint URL. Auto-detected from 'camel infra' for Ollama if not specified. Also reads AZURE\_OPENAI\_ENDPOINT or WATSONX\_URL env vars |  | String |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

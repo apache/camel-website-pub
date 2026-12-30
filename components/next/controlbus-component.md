@@ -6,7 +6,7 @@
 
 The [Control Bus](http://www.eaipatterns.com/ControlBus.html) from the EIP patterns allows for the integration system to be monitored and managed from within the framework.
 
-![image](_images/control_bus.png)
+![A control bus connected to each of the three steps of a message flow, to monitor and manage them while the messages pass](_images/control_bus.png)
 
 Use a Control Bus to manage an enterprise integration system. The Control Bus uses the same messaging mechanism used by the application data, but uses separate channels to transmit data that is relevant to the management of components involved in the message flow.
 
@@ -36,244 +36,6 @@ Where `command` can be any string to identify which type of command to use.
 | --- | --- |
 | `route` | To control routes using the `routeId` and `action` parameter. |
 | `language` | Allows you to specify a [Language](language-component.md) to use for evaluating the message body. If there is any result from the evaluation, then the result is put in the message body. |
-
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Control Bus component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **allowedLanguages** (security) | The names of the languages the language command may use, separated by comma, such as simple. The language command evaluates the message body as an expression, so it is off until the language is in this list: a controlbus:language endpoint whose language is not listed fails when it is created. The route actions are not affected. An endpoint can set its own list. |  | String |
-
-## Endpoint Options
-
-The Control Bus endpoint is configured using URI syntax:
-
-controlbus:command:language
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **command** (producer) | 
-**Required** The command: route runs the route action set in the action option on the route set in the routeId option, and language evaluates the message body as an expression in the language named after it, as in controlbus:language:simple.
-
-Enum values:
-
--   route
-    
--   language
-    
-
-
-
-
-
- |  | String |
-| **language** (producer) | 
-
-The name of the language of the language command, such as simple. The message body is read as text and evaluated as an expression of this language on a copy of the exchange, and a result that is not null replaces the message body. The language must be listed in the allowedLanguages option, otherwise the endpoint fails when it is created.
-
-Enum values:
-
--   bean
-    
--   constant
-    
--   datasonnet
-    
--   exchangeProperty
-    
--   file
-    
--   groovy
-    
--   header
-    
--   hl7terser
-    
--   java
-    
--   jq
-    
--   jsonpath
-    
--   mvel
-    
--   python
-    
--   ref
-    
--   simple
-    
--   spel
-    
--   tokenize
-    
--   xpath
-    
--   xquery
-    
--   xtokenize
-    
-
-
-
-
-
- |  | Language |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **action** (producer) | 
-The action of the route command: start starts the route, stop stops it gracefully, fail stops it and marks it as failed with the exception of the exchange, or the exception caught by an error handler or doCatch (a RejectedExecutionException when there is none), suspend suspends it (or stops it when its consumer cannot be suspended), resume resumes it, and restart stops it, waits for the restartDelay and starts it. These actions leave the message body unchanged. status sets the message body to the status of the route, such as Started, Stopped or Suspended (unchanged when the route does not exist), and stats sets it to the performance statistics of the route as XML, which needs JMX (camel-management): without JMX the body is a text that says so.
-
-Enum values:
-
--   start
-    
--   stop
-    
--   fail
-    
--   suspend
-    
--   resume
-    
--   restart
-    
--   status
-    
--   stats
-    
-
-
-
-
-
- |  | String |
-| **async** (producer) | Whether to run the task on a thread pool of the component, so the message continues without waiting for it. The result of the task (the status, the statistics or the result of the expression) is then lost and the message body is not changed. A stop, suspend, restart or fail of a route that routes the message (the current route, or a route that called it, such as with direct), or of the route the message came from, always runs asynchronously, as a graceful stop waits for the message to complete. | false | boolean |
-| **loggingLevel** (producer) | 
-
-The logging level of the log line that is written when a task is done, with its result, and of the error when a task fails. A failed task does not set an exception on the exchange: the error is only logged, so OFF hides it.
-
-Enum values:
-
--   TRACE
-    
--   DEBUG
-    
--   INFO
-    
--   WARN
-    
--   ERROR
-    
--   OFF
-    
-
-
-
-
-
- | INFO | LoggingLevel |
-| **restartDelay** (producer) | The time in milliseconds that the restart action waits between stopping and starting the route. 0 or less means no wait. | 1000 | int |
-| **routeId** (producer) | The id of the route that the route action applies to. The value current means the route that routes the message. Every action needs it, except stats, which gives the statistics of all the routes of the CamelContext when it is empty. |  | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **allowedLanguages** (security) | The names of the languages the language command may use, separated by comma, such as simple. The language command evaluates the message body as an expression, so it is off until the language is in this list: a controlbus:language endpoint whose language is not listed fails when it is created. The route actions are not affected. When not set, the list of the component is used. |  | String |
-
-## Message Body
-
-The message body at each side of the Control Bus component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `any` | 
-The route actions do not read the body. The language command evaluates the body as its expression, as text.
-
--   With `command=language`: `text`, `bytes`, `stream` or `file`
-    
-
-
-
-
-
- |
-| **Producer output** | `unchanged` | 
-
-The status of the route for action=status, such as Started, and its statistics as XML for action=stats; the result of the expression for the language command. The other actions leave the body unchanged, as does async=true or a task that fails, which is only logged.
-
--   With `action=status`: `text` or `unchanged`
-    
--   With `action=stats`: `text` or `unchanged`
-    
--   With `command=language`: `unknown`
-    
--   With `async=true`: `unchanged`
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
 ## Examples
 
@@ -447,3 +209,204 @@ We use `async=true` to stop Camel asynchronously as otherwise we would be trying
 
 > **Tip**
 > You can also use other languages such as [Groovy](languages/groovy-language.md), etc., when they are listed in the `allowedLanguages` option.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Control Bus endpoint is configured using URI syntax:
+
+controlbus:command:language
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **command** (producer) | 
+**Required** The command: route runs the route action set in the action option on the route set in the routeId option, and language evaluates the message body as an expression in the language named after it, as in controlbus:language:simple.
+
+Enum values:
+
+-   route
+    
+-   language
+    
+
+
+
+
+
+ |  | String |
+| **language** (producer) | 
+
+The name of the language of the language command, such as simple. The message body is read as text and evaluated as an expression of this language on a copy of the exchange, and a result that is not null replaces the message body. The language must be listed in the allowedLanguages option, otherwise the endpoint fails when it is created.
+
+Enum values:
+
+-   bean
+    
+-   constant
+    
+-   datasonnet
+    
+-   exchangeProperty
+    
+-   file
+    
+-   groovy
+    
+-   header
+    
+-   hl7terser
+    
+-   java
+    
+-   jq
+    
+-   jsonpath
+    
+-   mvel
+    
+-   python
+    
+-   ref
+    
+-   simple
+    
+-   spel
+    
+-   tokenize
+    
+-   xpath
+    
+-   xquery
+    
+-   xtokenize
+    
+
+
+
+
+
+ |  | Language |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **action** (producer) | 
+The action of the route command: start starts the route, stop stops it gracefully, fail stops it and marks it as failed with the exception of the exchange, or the exception caught by an error handler or doCatch (a RejectedExecutionException when there is none), suspend suspends it (or stops it when its consumer cannot be suspended), resume resumes it, and restart stops it, waits for the restartDelay and starts it. These actions leave the message body unchanged. status sets the message body to the status of the route, such as Started, Stopped or Suspended (unchanged when the route does not exist), and stats sets it to the performance statistics of the route as XML, which needs JMX (camel-management): without JMX the body is a text that says so.
+
+Enum values:
+
+-   start
+    
+-   stop
+    
+-   fail
+    
+-   suspend
+    
+-   resume
+    
+-   restart
+    
+-   status
+    
+-   stats
+    
+
+
+
+
+
+ |  | String |
+| **async** (producer) | Whether to run the task on a thread pool of the component, so the message continues without waiting for it. The result of the task (the status, the statistics or the result of the expression) is then lost and the message body is not changed. A stop, suspend, restart or fail of a route that routes the message (the current route, or a route that called it, such as with direct), or of the route the message came from, always runs asynchronously, as a graceful stop waits for the message to complete. | false | boolean |
+| **loggingLevel** (producer) | 
+
+The logging level of the log line that is written when a task is done, with its result, and of the error when a task fails. A failed task does not set an exception on the exchange: the error is only logged, so OFF hides it.
+
+Enum values:
+
+-   TRACE
+    
+-   DEBUG
+    
+-   INFO
+    
+-   WARN
+    
+-   ERROR
+    
+-   OFF
+    
+
+
+
+
+
+ | INFO | LoggingLevel |
+| **restartDelay** (producer) | The time in milliseconds that the restart action waits between stopping and starting the route. 0 or less means no wait. | 1000 | int |
+| **routeId** (producer) | The id of the route that the route action applies to. The value current means the route that routes the message. Every action needs it, except stats, which gives the statistics of all the routes of the CamelContext when it is empty. |  | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **allowedLanguages** (security) | The names of the languages the language command may use, separated by comma, such as simple. The language command evaluates the message body as an expression, so it is off until the language is in this list: a controlbus:language endpoint whose language is not listed fails when it is created. The route actions are not affected. When not set, the list of the component is used. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.controlbus.`
+
+All 3 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **allowedLanguages** (security) | The names of the languages the language command may use, separated by comma, such as simple. The language command evaluates the message body as an expression, so it is off until the language is in this list: a controlbus:language endpoint whose language is not listed fails when it is created. The route actions are not affected. An endpoint can set its own list. |  | String |
+
+## Message Body
+
+The message body at each side of the Control Bus component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `any` | 
+The route actions do not read the body. The language command evaluates the body as its expression, as text.
+
+-   With `command=language`: `text`, `bytes`, `stream` or `file`
+    
+
+
+
+
+
+ |
+| **Producer output** | `unchanged` | 
+
+The status of the route for action=status, such as Started, and its statistics as XML for action=stats; the result of the expression for the language command. The other actions leave the body unchanged, as does async=true or a task that fails, which is only logged.
+
+-   With `action=status`: `text` or `unchanged`
+    
+-   With `action=stats`: `text` or `unchanged`
+    
+-   With `command=language`: `unknown`
+    
+-   With `async=true`: `unchanged`
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

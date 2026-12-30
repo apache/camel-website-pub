@@ -27,73 +27,132 @@ The GoogleDrive Component uses the following URI format:
 
 google-drive:apiName/methodName\[?options\]
 
+> **Note**
+> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details. The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` of the Google API are never set on the request from options or headers: the client always calls the API with the credential of the endpoint.
+
+## Usage
+
+The endpoint is the API name and the method name, such as `drive-files/list`. The parameters of the method are endpoint options or headers with the `CamelGoogleDrive.` prefix. The following route lists the files that the credentials give access to:
+
+```yaml
+- route:
+    from:
+      uri: timer:drive
+      parameters:
+        repeatCount: 1
+      steps:
+        - to:
+            uri: google-drive:drive-files/list
+            parameters:
+              clientId: "{{google.clientId}}"
+              clientSecret: "{{google.clientSecret}}"
+              refreshToken: "{{google.refreshToken}}"
+              applicationName: camel-example
+        - log:
+            message: "Found ${body.files.size()} files"
+```
+
+### Downloading the content of a file
+
+The methods return a model object, such as the `File` of `drive-files/get`, which holds the metadata of a file and not its content. These methods give the content of a file as the body:
+
+-   `drive-files/export` exports a Google Workspace document, such as a Google Docs document, to the MIME type of the `mimeType` option, such as `text/plain` or `application/pdf`.
+    
+-   `drive-files/get` and `drive-revisions/get` download the content of a file that is stored in Drive, when the `CamelGoogleDrive.alt` header is set to `media`.
+    
+
+The body is then an `InputStream`, which holds the connection to Google Drive until it is read to the end or closed. In a route, stream caching (enabled by default) reads it into the stream cache before the next step: if nothing follows the google-drive step, read or close the body yourself. The consumer closes it when the exchange is done. The caller of a `ProducerTemplate` gets the stream and must close it.
+
+The following route exports a Google Docs document as text and writes it to a file:
+
+```yaml
+- route:
+    from:
+      uri: timer:export
+      parameters:
+        repeatCount: 1
+      steps:
+        - to:
+            uri: google-drive:drive-files/export
+            parameters:
+              fileId: "{{google.documentId}}"
+              mimeType: text/plain
+              clientId: "{{google.clientId}}"
+              clientSecret: "{{google.clientSecret}}"
+              refreshToken: "{{google.refreshToken}}"
+              applicationName: camel-example
+        - to:
+            uri: file:target/export
+            parameters:
+              fileName: document.txt
+```
+
+And the following downloads a file that is stored in Drive:
+
+```yaml
+- route:
+    from:
+      uri: timer:download
+      parameters:
+        repeatCount: 1
+      steps:
+        - setHeader:
+            name: CamelGoogleDrive.alt
+            expression:
+              constant:
+                expression: media
+        - to:
+            uri: google-drive:drive-files/get
+            parameters:
+              fileId: "{{google.fileId}}"
+              clientId: "{{google.clientId}}"
+              clientSecret: "{{google.clientSecret}}"
+              refreshToken: "{{google.refreshToken}}"
+              applicationName: camel-example
+        - to:
+            uri: file:target/download
+            parameters:
+              fileName: report.pdf
+```
+
+### Uploading a file
+
+`drive-files/create` uploads a file. Convert the body of a file consumer to the Drive model class `com.google.api.services.drive.model.File`: the body is then the metadata of the new file, with the name of the file, and the `CamelGoogleDrive.mediaContent` header holds its content. The following route uploads the files of a directory:
+
+```yaml
+- route:
+    from:
+      uri: file:outbox
+      steps:
+        - convertBodyTo:
+            type: com.google.api.services.drive.model.File
+        - to:
+            uri: google-drive:drive-files/create
+            parameters:
+              inBody: content
+              clientId: "{{google.clientId}}"
+              clientSecret: "{{google.clientSecret}}"
+              refreshToken: "{{google.refreshToken}}"
+              applicationName: camel-example
+```
+
+To upload into a folder, set the `parents` of the metadata to the id of the folder before the google-drive step, for example in a processor:
+
+```java
+exchange.getMessage().getBody(com.google.api.services.drive.model.File.class).setParents(List.of(folderId));
+```
+
+The folder must exist. A folder is a file with the MIME type `application/vnd.google-apps.folder`, which you can create with `drive-files/create` as well.
+
+## More Information
+
+For more information on the endpoints and options see API documentation at: [https://developers.google.com/drive/api/reference/rest/v3](https://developers.google.com/drive/api/reference/rest/v3)
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Google Drive component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **applicationName** (common) | The name of the application, which the client sends in the User-Agent header of each request, such as camel-google-drive/1.0. |  | String |
-| **clientId** (common) | The OAuth 2.0 client ID of the application, used together with clientSecret. |  | String |
-| **configuration** (common) | To use the shared configuration. |  | GoogleDriveConfiguration |
-| **delegate** (common) | The email address of the user that the service account impersonates with domain-wide delegation. Used together with serviceAccountKey. |  | String |
-| **scopes** (common) | The OAuth 2.0 scopes, which set the level of access to Google Drive, such as [https://www.googleapis.com/auth/drive](https://www.googleapis.com/auth/drive) (see the constants of DriveScopes). Separate several scopes with a comma. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **clientFactory** (advanced) | To use a custom GoogleDriveClientFactory to create the client. The default is BatchGoogleDriveClientFactory. |  | GoogleDriveClientFactory |
-| **proxyHost** (proxy) | The host name of the HTTP proxy server to connect to Google Drive through. Used together with proxyPort. |  | String |
-| **proxyPort** (proxy) | The port of the HTTP proxy server to connect to Google Drive through. Used together with proxyHost. |  | Integer |
-| **accessToken** (security) | The OAuth 2.0 access token, used together with clientId and clientSecret. An access token typically expires after an hour, so set refreshToken for long-running applications. |  | String |
-| **clientSecret** (security) | The OAuth 2.0 client secret of the application, used together with clientId. |  | String |
-| **refreshToken** (security) | The OAuth 2.0 refresh token, used together with clientId and clientSecret. With it the client gets a new access token whenever the current one expires, which a long-running application needs. |  | String |
-| **serviceAccountKey** (security) | The key of a service account in JSON format, to authenticate the application as that service account. The value is the location of the key file, loaded from the classpath by default (use the file: prefix for a file), or the key itself encoded in base64 with the base64: prefix. |  | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -280,6 +339,31 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
+| **accessToken** (security) | The OAuth 2.0 access token, used together with clientId and clientSecret. An access token typically expires after an hour, so set refreshToken for long-running applications. |  | String |
+| **clientSecret** (security) | The OAuth 2.0 client secret of the application, used together with clientId. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token, used together with clientId and clientSecret. With it the client gets a new access token whenever the current one expires, which a long-running application needs. |  | String |
+| **serviceAccountKey** (security) | The key of a service account in JSON format, to authenticate the application as that service account. The value is the location of the key file, loaded from the classpath by default (use the file: prefix for a file), or the key itself encoded in base64 with the base64: prefix. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.google-drive.`
+
+All 15 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **applicationName** (common) | The name of the application, which the client sends in the User-Agent header of each request, such as camel-google-drive/1.0. |  | String |
+| **clientId** (common) | The OAuth 2.0 client ID of the application, used together with clientSecret. |  | String |
+| **configuration** (common) | To use the shared configuration. |  | GoogleDriveConfiguration |
+| **delegate** (common) | The email address of the user that the service account impersonates with domain-wide delegation. Used together with serviceAccountKey. |  | String |
+| **scopes** (common) | The OAuth 2.0 scopes, which set the level of access to Google Drive, such as [https://www.googleapis.com/auth/drive](https://www.googleapis.com/auth/drive) (see the constants of DriveScopes). Separate several scopes with a comma. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **clientFactory** (advanced) | To use a custom GoogleDriveClientFactory to create the client. The default is BatchGoogleDriveClientFactory. |  | GoogleDriveClientFactory |
+| **proxyHost** (proxy) | The host name of the HTTP proxy server to connect to Google Drive through. Used together with proxyPort. |  | String |
+| **proxyPort** (proxy) | The port of the HTTP proxy server to connect to Google Drive through. Used together with proxyHost. |  | Integer |
 | **accessToken** (security) | The OAuth 2.0 access token, used together with clientId and clientSecret. An access token typically expires after an hour, so set refreshToken for long-running applications. |  | String |
 | **clientSecret** (security) | The OAuth 2.0 client secret of the application, used together with clientId. |  | String |
 | **refreshToken** (security) | The OAuth 2.0 refresh token, used together with clientId and clientSecret. With it the client gets a new access token whenever the current one expires, which a long-running application needs. |  | String |
@@ -1451,124 +1535,3 @@ Not known when `inBody` is set.
 | **Producer output** | `pojo`, `stream` or `null` | The return value of the method: a Google Drive model object, such as the File of drive-files/create and drive-files/get or the FileList of drive-files/list; null for the methods without a response, such as the deletes and drive-files/emptyTrash. The content of a file is an InputStream: the exported content of drive-files/export, and the content of drive-files/get and drive-revisions/get with the CamelGoogleDrive.alt header set to media. The stream holds the connection until it is read to the end or closed: stream caching reads it before the next step of a route. The model classes are GenericJson, which is also a Map of the JSON fields. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-> **Note**
-> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details. The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` of the Google API are never set on the request from options or headers: the client always calls the API with the credential of the endpoint.
-
-## Usage
-
-The endpoint is the API name and the method name, such as `drive-files/list`. The parameters of the method are endpoint options or headers with the `CamelGoogleDrive.` prefix. The following route lists the files that the credentials give access to:
-
-```yaml
-- route:
-    from:
-      uri: timer:drive
-      parameters:
-        repeatCount: 1
-      steps:
-        - to:
-            uri: google-drive:drive-files/list
-            parameters:
-              clientId: "{{google.clientId}}"
-              clientSecret: "{{google.clientSecret}}"
-              refreshToken: "{{google.refreshToken}}"
-              applicationName: camel-example
-        - log:
-            message: "Found ${body.files.size()} files"
-```
-
-### Downloading the content of a file
-
-The methods return a model object, such as the `File` of `drive-files/get`, which holds the metadata of a file and not its content. These methods give the content of a file as the body:
-
--   `drive-files/export` exports a Google Workspace document, such as a Google Docs document, to the MIME type of the `mimeType` option, such as `text/plain` or `application/pdf`.
-    
--   `drive-files/get` and `drive-revisions/get` download the content of a file that is stored in Drive, when the `CamelGoogleDrive.alt` header is set to `media`.
-    
-
-The body is then an `InputStream`, which holds the connection to Google Drive until it is read to the end or closed. In a route, stream caching (enabled by default) reads it into the stream cache before the next step: if nothing follows the google-drive step, read or close the body yourself. The consumer closes it when the exchange is done. The caller of a `ProducerTemplate` gets the stream and must close it.
-
-The following route exports a Google Docs document as text and writes it to a file:
-
-```yaml
-- route:
-    from:
-      uri: timer:export
-      parameters:
-        repeatCount: 1
-      steps:
-        - to:
-            uri: google-drive:drive-files/export
-            parameters:
-              fileId: "{{google.documentId}}"
-              mimeType: text/plain
-              clientId: "{{google.clientId}}"
-              clientSecret: "{{google.clientSecret}}"
-              refreshToken: "{{google.refreshToken}}"
-              applicationName: camel-example
-        - to:
-            uri: file:target/export
-            parameters:
-              fileName: document.txt
-```
-
-And the following downloads a file that is stored in Drive:
-
-```yaml
-- route:
-    from:
-      uri: timer:download
-      parameters:
-        repeatCount: 1
-      steps:
-        - setHeader:
-            name: CamelGoogleDrive.alt
-            expression:
-              constant:
-                expression: media
-        - to:
-            uri: google-drive:drive-files/get
-            parameters:
-              fileId: "{{google.fileId}}"
-              clientId: "{{google.clientId}}"
-              clientSecret: "{{google.clientSecret}}"
-              refreshToken: "{{google.refreshToken}}"
-              applicationName: camel-example
-        - to:
-            uri: file:target/download
-            parameters:
-              fileName: report.pdf
-```
-
-### Uploading a file
-
-`drive-files/create` uploads a file. Convert the body of a file consumer to the Drive model class `com.google.api.services.drive.model.File`: the body is then the metadata of the new file, with the name of the file, and the `CamelGoogleDrive.mediaContent` header holds its content. The following route uploads the files of a directory:
-
-```yaml
-- route:
-    from:
-      uri: file:outbox
-      steps:
-        - convertBodyTo:
-            type: com.google.api.services.drive.model.File
-        - to:
-            uri: google-drive:drive-files/create
-            parameters:
-              inBody: content
-              clientId: "{{google.clientId}}"
-              clientSecret: "{{google.clientSecret}}"
-              refreshToken: "{{google.refreshToken}}"
-              applicationName: camel-example
-```
-
-To upload into a folder, set the `parents` of the metadata to the id of the folder before the google-drive step, for example in a processor:
-
-```java
-exchange.getMessage().getBody(com.google.api.services.drive.model.File.class).setParents(List.of(folderId));
-```
-
-The folder must exist. A folder is a file with the MIME type `application/vnd.google-apps.folder`, which you can create with `drive-files/create` as well.
-
-## More Information
-
-For more information on the endpoints and options see API documentation at: [https://developers.google.com/drive/api/reference/rest/v3](https://developers.google.com/drive/api/reference/rest/v3)

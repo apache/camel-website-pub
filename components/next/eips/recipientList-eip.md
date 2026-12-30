@@ -4,7 +4,7 @@ Camel supports the [Recipient List](https://www.enterpriseintegrationpatterns.co
 
 How do we route a message to a list of dynamically specified recipients?
 
-![image](_images/eip/RecipientList.gif)
+![A recipient list sends a copy of the message to A, B and D, and not to C](_images/eip/RecipientList.gif)
 
 Define a channel for each recipient. Then use a Recipient List to inspect an incoming message, determine the list of desired recipients, and forward the message to all channels associated with the recipients in the list.
 

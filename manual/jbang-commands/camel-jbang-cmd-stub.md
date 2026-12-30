@@ -2,10 +2,26 @@
 
 Browse stub endpoints
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel cmd stub [options]
+camel cmd stub [options] [<name>]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of running Camel integration |
+
+## Examples
+
+```bash
+camel cmd stub
+camel cmd stub --browse
 ```
 
 ## Options
@@ -31,3 +47,11 @@ camel cmd stub [options]
 | `--top` | Whether to browse top (latest) messages queued in the stub endpoints | true | boolean |
 | `--watch` | Execute periodically and showing output fullscreen |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel cmd](camel-jbang-cmd.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

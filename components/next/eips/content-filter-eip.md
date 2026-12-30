@@ -2,7 +2,7 @@
 
 Camel supports the [Content Filter](http://www.enterpriseintegrationpatterns.com/ContentFilter.html) from the [EIP patterns](enterprise-integration-patterns.md) using one of the following mechanisms in the routing logic to transform content from the inbound message.
 
-![image](_images/eip/ContentFilter.gif)
+![A content filter receives a message with three parts and sends on a message with only one of them](_images/eip/ContentFilter.gif)
 
 -   Using a [Message Translator](message-translator.md)
     

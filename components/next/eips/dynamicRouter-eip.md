@@ -2,7 +2,7 @@
 
 The [Dynamic Router](http://www.enterpriseintegrationpatterns.com/DynamicRouter.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to route messages while avoiding the dependency of the router on all possible destinations while maintaining its efficiency.
 
-![image](_images/eip/DynamicRouter.gif)
+![A dynamic router sends each message to one of the output channels A, B and C, by the rules in its rule base; the receivers change the rules over a control channel](_images/eip/DynamicRouter.gif)
 
 ## Options
 

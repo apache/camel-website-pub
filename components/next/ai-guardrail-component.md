@@ -24,167 +24,6 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 ai-guardrail:name?type=input|output&tags=tag1,tag2\[&order=10\]\[&implicitSuccess=true\]\[&timeout=30000\]
 ai-guardrail:name?configuration=#bean
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The AI Guardrail component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **configuration** (consumer) | The configuration that every endpoint starts from. The endpoint copies it, and the options of the endpoint URI replace its values. Setting it merges: the options already set on the component, and a configuration set before, win over the values of the given configuration, so the result does not depend on the order they are bound in (such as from camel.component.ai-guardrail.\* properties). The given configuration is copied, so a shared bean is never modified. |  | AiGuardrailConfiguration |
-| **implicitSuccess** (consumer) | When true, a route that ends without the CamelAiGuardrailOutcome header passes the text, unless the route failed (an exception it handled, a recovered redelivery, an unsuccessful circuit breaker). By default the outcome is required and a route without one rejects the text (fatal). | false | boolean |
-| **order** (consumer) | The guardrails of a tag run by ascending order, then by name. | 0 | int |
-| **tags** (consumer) | **Required** Comma-separated tags. CamelRouteInputGuardrail and CamelRouteOutputGuardrail of camel-langchain4j-core, and the guardrailTags option of langchain4j-agent, run the guardrails of their tags. |  | String |
-| **timeout** (consumer) | How long a call waits for the route, time in the queue included, in milliseconds or as a duration such as 30s. A timeout rejects the text (fatal). | 30000 | long |
-| **type** (consumer) | 
-**Required** What the guardrail checks: input (the user text, before the model) or output (the answer of the model).
-
-Enum values:
-
--   input
-    
--   output
-    
-
-
-
-
-
- |  | AiGuardrailType |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **concurrency** (advanced) | Number of calls the route runs in parallel. | 4 | int |
-| **queueCapacity** (advanced) | Number of calls that may wait for a free thread. Beyond it a call is rejected (fatal). | 64 | int |
-
-## Endpoint Options
-
-The AI Guardrail endpoint is configured using URI syntax:
-
-ai-guardrail:name
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **name** (consumer) | **Required** The name of the guardrail, unique per tag. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **implicitSuccess** (consumer) | When true, a route that ends without the CamelAiGuardrailOutcome header passes the text, unless the route failed (an exception it handled, a recovered redelivery, an unsuccessful circuit breaker). By default the outcome is required and a route without one rejects the text (fatal). | false | boolean |
-| **order** (consumer) | The guardrails of a tag run by ascending order, then by name. | 0 | int |
-| **tags** (consumer) | **Required** Comma-separated tags. CamelRouteInputGuardrail and CamelRouteOutputGuardrail of camel-langchain4j-core, and the guardrailTags option of langchain4j-agent, run the guardrails of their tags. |  | String |
-| **timeout** (consumer) | How long a call waits for the route, time in the queue included, in milliseconds or as a duration such as 30s. A timeout rejects the text (fatal). | 30000 | long |
-| **type** (consumer) | 
-**Required** What the guardrail checks: input (the user text, before the model) or output (the answer of the model).
-
-Enum values:
-
--   input
-    
--   output
-    
-
-
-
-
-
- |  | AiGuardrailType |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **concurrency** (advanced) | Number of calls the route runs in parallel. | 4 | int |
-| **configuration** (advanced) | A configuration bean (#bean) for this endpoint: its values replace the ones of the component, and the options of the endpoint URI replace its values. |  | AiGuardrailConfiguration |
-| **queueCapacity** (advanced) | Number of calls that may wait for a free thread. Beyond it a call is rejected (fatal). | 64 | int |
-
-## Message Headers
-
-The AI Guardrail component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelAiGuardrailOutcome** (consumer) Constant: [`OUTCOME`](https://javadoc.io/doc/org.apache.camel/camel-ai-guardrail/latest/org/apache/camel/component/ai/guardrail/AiGuardrailConstants.html#OUTCOME) | The outcome the guardrail route returns: success, rewrite, failure, fatal, or (output guardrails only) retry or reprompt. Required: absent is fatal, unless the endpoint sets implicitSuccess=true (then absent means success, unless the route failed). A blank or unknown value is always fatal. The body is the new text only with rewrite, and is ignored otherwise. A failure lets the other guardrails of the chain run; fatal stops the chain. Retry and reprompt stop the chain too, and the AI framework calls the model again, up to its max retries. |  | String |
-| **CamelAiGuardrailMessage** (consumer) Constant: [`MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-ai-guardrail/latest/org/apache/camel/component/ai/guardrail/AiGuardrailConstants.html#MESSAGE) | The message of a failure, fatal, retry or reprompt outcome. The messages of all failures of a chain are joined by '; '. |  | String |
-| **CamelAiGuardrailReprompt** (consumer) Constant: [`REPROMPT`](https://javadoc.io/doc/org.apache.camel/camel-ai-guardrail/latest/org/apache/camel/component/ai/guardrail/AiGuardrailConstants.html#REPROMPT) | The new prompt of a reprompt outcome, sent to the model as a user message for the next attempt. Required with reprompt: absent or blank is fatal. Never put secrets in it. |  | String |
-
-## Message Body
-
-The message body at each side of the AI Guardrail component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `text` | The text to check: the user text (input) or the answer of the model (output). The context of the call is in exchange properties. |
-| **Consumer reply** | `any` | The new text, converted to a String, when the route sets the outcome header to rewrite (no body is fatal then). Ignored with any other outcome. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 A guardrail route gets the text to check as the body: the user text (`input`) or the answer of the model (`output`). The context is in exchange properties: `CamelAiGuardrailType`, `CamelAiGuardrailName`, `CamelAiGuardrailMemoryId`, `CamelAiGuardrailUserMessage` (`output` only) and `CamelAiGuardrailInvocationParameters`. The route returns its verdict in the `CamelAiGuardrailOutcome` header (trimmed, case-insensitive):
@@ -365,3 +204,128 @@ The component cannot detect these, and the text passes:
 -   a fallback, `doCatch` or `continued(true)` that returns a valid-looking default with an explicit outcome;
     
 -   a masking route ordered before a blocking route hides the text from the blocker: give the blocker the lower `order`.
+    
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The AI Guardrail endpoint is configured using URI syntax:
+
+ai-guardrail:name
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **name** (consumer) | **Required** The name of the guardrail, unique per tag. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **implicitSuccess** (consumer) | When true, a route that ends without the CamelAiGuardrailOutcome header passes the text, unless the route failed (an exception it handled, a recovered redelivery, an unsuccessful circuit breaker). By default the outcome is required and a route without one rejects the text (fatal). | false | boolean |
+| **order** (consumer) | The guardrails of a tag run by ascending order, then by name. | 0 | int |
+| **tags** (consumer) | **Required** Comma-separated tags. CamelRouteInputGuardrail and CamelRouteOutputGuardrail of camel-langchain4j-core, and the guardrailTags option of langchain4j-agent, run the guardrails of their tags. |  | String |
+| **timeout** (consumer) | How long a call waits for the route, time in the queue included, in milliseconds or as a duration such as 30s. A timeout rejects the text (fatal). | 30000 | long |
+| **type** (consumer) | 
+**Required** What the guardrail checks: input (the user text, before the model) or output (the answer of the model).
+
+Enum values:
+
+-   input
+    
+-   output
+    
+
+
+
+
+
+ |  | AiGuardrailType |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **concurrency** (advanced) | Number of calls the route runs in parallel. | 4 | int |
+| **configuration** (advanced) | A configuration bean (#bean) for this endpoint: its values replace the ones of the component, and the options of the endpoint URI replace its values. |  | AiGuardrailConfiguration |
+| **queueCapacity** (advanced) | Number of calls that may wait for a free thread. Beyond it a call is rejected (fatal). | 64 | int |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.ai-guardrail.`
+
+All 10 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **configuration** (consumer) | The configuration that every endpoint starts from. The endpoint copies it, and the options of the endpoint URI replace its values. Setting it merges: the options already set on the component, and a configuration set before, win over the values of the given configuration, so the result does not depend on the order they are bound in (such as from camel.component.ai-guardrail.\* properties). The given configuration is copied, so a shared bean is never modified. |  | AiGuardrailConfiguration |
+| **implicitSuccess** (consumer) | When true, a route that ends without the CamelAiGuardrailOutcome header passes the text, unless the route failed (an exception it handled, a recovered redelivery, an unsuccessful circuit breaker). By default the outcome is required and a route without one rejects the text (fatal). | false | boolean |
+| **order** (consumer) | The guardrails of a tag run by ascending order, then by name. | 0 | int |
+| **tags** (consumer) | **Required** Comma-separated tags. CamelRouteInputGuardrail and CamelRouteOutputGuardrail of camel-langchain4j-core, and the guardrailTags option of langchain4j-agent, run the guardrails of their tags. |  | String |
+| **timeout** (consumer) | How long a call waits for the route, time in the queue included, in milliseconds or as a duration such as 30s. A timeout rejects the text (fatal). | 30000 | long |
+| **type** (consumer) | 
+**Required** What the guardrail checks: input (the user text, before the model) or output (the answer of the model).
+
+Enum values:
+
+-   input
+    
+-   output
+    
+
+
+
+
+
+ |  | AiGuardrailType |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **concurrency** (advanced) | Number of calls the route runs in parallel. | 4 | int |
+| **queueCapacity** (advanced) | Number of calls that may wait for a free thread. Beyond it a call is rejected (fatal). | 64 | int |
+
+## Message Headers
+
+The AI Guardrail component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelAiGuardrailOutcome** (consumer) Constant: [`OUTCOME`](https://javadoc.io/doc/org.apache.camel/camel-ai-guardrail/latest/org/apache/camel/component/ai/guardrail/AiGuardrailConstants.html#OUTCOME) | The outcome the guardrail route returns: success, rewrite, failure, fatal, or (output guardrails only) retry or reprompt. Required: absent is fatal, unless the endpoint sets implicitSuccess=true (then absent means success, unless the route failed). A blank or unknown value is always fatal. The body is the new text only with rewrite, and is ignored otherwise. A failure lets the other guardrails of the chain run; fatal stops the chain. Retry and reprompt stop the chain too, and the AI framework calls the model again, up to its max retries. |  | String |
+| **CamelAiGuardrailMessage** (consumer) Constant: [`MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-ai-guardrail/latest/org/apache/camel/component/ai/guardrail/AiGuardrailConstants.html#MESSAGE) | The message of a failure, fatal, retry or reprompt outcome. The messages of all failures of a chain are joined by '; '. |  | String |
+| **CamelAiGuardrailReprompt** (consumer) Constant: [`REPROMPT`](https://javadoc.io/doc/org.apache.camel/camel-ai-guardrail/latest/org/apache/camel/component/ai/guardrail/AiGuardrailConstants.html#REPROMPT) | The new prompt of a reprompt outcome, sent to the model as a user message for the next attempt. Required with reprompt: absent or blank is fatal. Never put secrets in it. |  | String |
+
+## Message Body
+
+The message body at each side of the AI Guardrail component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `text` | The text to check: the user text (input) or the answer of the model (output). The context of the call is in exchange properties. |
+| **Consumer reply** | `any` | The new text, converted to a String, when the route sets the outcome header to rewrite (no body is fatal then). Ignored with any other outcome. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

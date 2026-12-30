@@ -12,7 +12,3 @@ The BatchConfig eip supports the following options which are listed below.
 | **allowDuplicates** | Whether to allow duplicates. | false | Boolean |
 | **reverse** | Whether to reverse the ordering. | false | Boolean |
 | **ignoreInvalidExchanges** | Whether to ignore invalid exchanges. | false | Boolean |
-
-## Exchange properties
-
-The BatchConfig eip has no exchange properties.

@@ -23,157 +23,6 @@ event:\*                               <-- all events
 event:RouteStarted,RouteStopped       <-- specific events
 event:Route\*,Exchange\*                <-- combine wildcards
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Event component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-
-## Endpoint Options
-
-The Event endpoint is configured using URI syntax:
-
-event:events
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **events** (consumer) | **Required** A comma-separated list of the event types to consume, as names of the CamelEvent.Type enum, ignoring case, for example RouteStarted,ExchangeFailed. A name that ends with \* matches every type that starts with the text before it: Route\* matches RouteStarted and also RoutesStarted, and \* matches all types. An unknown name fails the creation of the endpoint. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **async** (consumer) | Whether to put the events in a bounded queue that a pool of threads routes, so the thread that fires an event does not wait for the route. If false, the event is routed on the thread that fires it. | false | boolean |
-| **asyncPoolSize** (consumer) | The number of threads that take the events from the queue and route them. Only used when async is true. | 10 | int |
-| **asyncQueueSize** (consumer) | The capacity of the bounded event queue used when async is enabled. When the queue is full, the backpressure policy determines the behavior. Only used when the async option is enabled. | 1000 | int |
-| **backpressurePolicy** (consumer) | 
-What happens to an event when the async queue is full. Block makes the thread that fires the event wait for space, Drop discards the event with a DEBUG log, and Fail discards the event and passes an IllegalStateException to the exception handler of the consumer, which logs it at WARN by default, or with bridgeErrorHandler=true hands it to the error handler of the route.
-
-Enum values:
-
--   Block
-    
--   Drop
-    
--   Fail
-    
-
-
-
-
-
- | Block | BackpressurePolicy |
-| **batchSize** (consumer) | The number of events to collect into one exchange, whose body is a java.util.List of the events. A batch is sent when it is full, and every batchTimeout with the events collected so far. With 0 or 1, each event is its own exchange, with the event as the body. | 0 | int |
-| **batchTimeout** (consumer) | The interval in milliseconds at which a timer sends the events collected so far, even if the batch is not full. Only used when batchSize is greater than 1. | 1000 | long |
-| **customEventClass** (consumer) | The fully qualified name of an event class. The consumer drops an event that is not an instance of this class, in addition to the event types of the path. Use it with the Custom event type to consume only your own events of this class. |  | String |
-| **exclude** (consumer) | A comma-separated list of route IDs. The consumer drops a route event of one of these routes, and an exchange event of an exchange that one of these routes created. It applies after the include option, and does not affect events without a route. |  | String |
-| **include** (consumer) | A comma-separated list of route IDs. The consumer drops a route event of another route, and an exchange event of an exchange that another route created. Events without a route, such as CamelContext and service events, are always consumed. |  | String |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-
-## Message Headers
-
-The Event component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelEventType** (consumer) Constant: [`HEADER_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_TYPE) | The name of the event type, such as RouteStarted or ExchangeCompleted. For a batch, the type of the first event in the List. |  | String |
-| **CamelEventTimestamp** (consumer) Constant: [`HEADER_EVENT_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_TIMESTAMP) | The time of the event in milliseconds since the epoch. Only set when the event factory of the CamelContext records timestamps, for example with camel.main.camelEventsTimestampEnabled=true. |  | Long |
-| **CamelEventRouteId** (consumer) Constant: [`HEADER_EVENT_ROUTE_ID`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_ROUTE_ID) | The route ID. For route events, the route that triggered the event. For exchange events, the route the exchange originated from. |  | String |
-| **CamelEventExchangeId** (consumer) Constant: [`HEADER_EVENT_EXCHANGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_EXCHANGE_ID) | The exchange ID (for exchange events). |  | String |
-| **CamelEventEndpointUri** (consumer) Constant: [`HEADER_EVENT_ENDPOINT_URI`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_ENDPOINT_URI) | The endpoint URI. For ExchangeSent/ExchangeSending events, the target endpoint. For other exchange events, the from endpoint of the exchange. |  | String |
-| **CamelEventException** (consumer) Constant: [`HEADER_EVENT_EXCEPTION`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_EXCEPTION) | The exception message from FailureEvent.getCause() (for failure events such as ExchangeFailed, RouteRestartingFailure, ServiceStartupFailure, etc.). |  | String |
-| **CamelEventDuration** (consumer) Constant: [`HEADER_EVENT_DURATION`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_DURATION) | The time taken in milliseconds for ExchangeSent events. |  | Long |
-| **CamelEventStepId** (consumer) Constant: [`HEADER_EVENT_STEP_ID`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_STEP_ID) | The step ID (for step events such as StepStarted, StepCompleted, StepFailed). |  | String |
-| **CamelEventRedeliveryAttempt** (consumer) Constant: [`HEADER_EVENT_REDELIVERY_ATTEMPT`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_REDELIVERY_ATTEMPT) | The redelivery attempt number (for ExchangeRedelivery events). |  | Integer |
-| **CamelEventBatchSize** (consumer) Constant: [`HEADER_EVENT_BATCH_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_BATCH_SIZE) | The number of events in the List body. Only set on a batch, when batchSize is greater than 1. |  | Integer |
-
-## Message Body
-
-The message body at each side of the Event component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `pojo` (`org.apache.camel.spi.CamelEvent`) | The event, such as a RouteStartedEvent or an ExchangeCompletedEvent. With a batchSize above 1, a List of the events.
-Not known when `batchSize` is set.
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Event Types
 
 The following event types are available (corresponding to `org.apache.camel.spi.CamelEvent.Type`):
@@ -956,3 +805,117 @@ from("kafka:camel-events")
 ```
 
 This approach is transport-agnostic — you can use Kafka, JMS, AMQP, NATS, or any other Camel messaging component. It gives you full control over event serialization, filtering, and routing logic.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Event endpoint is configured using URI syntax:
+
+event:events
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **events** (consumer) | **Required** A comma-separated list of the event types to consume, as names of the CamelEvent.Type enum, ignoring case, for example RouteStarted,ExchangeFailed. A name that ends with \* matches every type that starts with the text before it: Route\* matches RouteStarted and also RoutesStarted, and \* matches all types. An unknown name fails the creation of the endpoint. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **async** (consumer) | Whether to put the events in a bounded queue that a pool of threads routes, so the thread that fires an event does not wait for the route. If false, the event is routed on the thread that fires it. | false | boolean |
+| **asyncPoolSize** (consumer) | The number of threads that take the events from the queue and route them. Only used when async is true. | 10 | int |
+| **asyncQueueSize** (consumer) | The capacity of the bounded event queue used when async is enabled. When the queue is full, the backpressure policy determines the behavior. Only used when the async option is enabled. | 1000 | int |
+| **backpressurePolicy** (consumer) | 
+What happens to an event when the async queue is full. Block makes the thread that fires the event wait for space, Drop discards the event with a DEBUG log, and Fail discards the event and passes an IllegalStateException to the exception handler of the consumer, which logs it at WARN by default, or with bridgeErrorHandler=true hands it to the error handler of the route.
+
+Enum values:
+
+-   Block
+    
+-   Drop
+    
+-   Fail
+    
+
+
+
+
+
+ | Block | BackpressurePolicy |
+| **batchSize** (consumer) | The number of events to collect into one exchange, whose body is a java.util.List of the events. A batch is sent when it is full, and every batchTimeout with the events collected so far. With 0 or 1, each event is its own exchange, with the event as the body. | 0 | int |
+| **batchTimeout** (consumer) | The interval in milliseconds at which a timer sends the events collected so far, even if the batch is not full. Only used when batchSize is greater than 1. | 1000 | long |
+| **customEventClass** (consumer) | The fully qualified name of an event class. The consumer drops an event that is not an instance of this class, in addition to the event types of the path. Use it with the Custom event type to consume only your own events of this class. |  | String |
+| **exclude** (consumer) | A comma-separated list of route IDs. The consumer drops a route event of one of these routes, and an exchange event of an exchange that one of these routes created. It applies after the include option, and does not affect events without a route. |  | String |
+| **include** (consumer) | A comma-separated list of route IDs. The consumer drops a route event of another route, and an exchange event of an exchange that another route created. Events without a route, such as CamelContext and service events, are always consumed. |  | String |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.event.`
+
+All 2 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+
+## Message Headers
+
+The Event component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelEventType** (consumer) Constant: [`HEADER_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_TYPE) | The name of the event type, such as RouteStarted or ExchangeCompleted. For a batch, the type of the first event in the List. |  | String |
+| **CamelEventTimestamp** (consumer) Constant: [`HEADER_EVENT_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_TIMESTAMP) | The time of the event in milliseconds since the epoch. Only set when the event factory of the CamelContext records timestamps, for example with camel.main.camelEventsTimestampEnabled=true. |  | Long |
+| **CamelEventRouteId** (consumer) Constant: [`HEADER_EVENT_ROUTE_ID`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_ROUTE_ID) | The route ID. For route events, the route that triggered the event. For exchange events, the route the exchange originated from. |  | String |
+| **CamelEventExchangeId** (consumer) Constant: [`HEADER_EVENT_EXCHANGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_EXCHANGE_ID) | The exchange ID (for exchange events). |  | String |
+| **CamelEventEndpointUri** (consumer) Constant: [`HEADER_EVENT_ENDPOINT_URI`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_ENDPOINT_URI) | The endpoint URI. For ExchangeSent/ExchangeSending events, the target endpoint. For other exchange events, the from endpoint of the exchange. |  | String |
+| **CamelEventException** (consumer) Constant: [`HEADER_EVENT_EXCEPTION`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_EXCEPTION) | The exception message from FailureEvent.getCause() (for failure events such as ExchangeFailed, RouteRestartingFailure, ServiceStartupFailure, etc.). |  | String |
+| **CamelEventDuration** (consumer) Constant: [`HEADER_EVENT_DURATION`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_DURATION) | The time taken in milliseconds for ExchangeSent events. |  | Long |
+| **CamelEventStepId** (consumer) Constant: [`HEADER_EVENT_STEP_ID`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_STEP_ID) | The step ID (for step events such as StepStarted, StepCompleted, StepFailed). |  | String |
+| **CamelEventRedeliveryAttempt** (consumer) Constant: [`HEADER_EVENT_REDELIVERY_ATTEMPT`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_REDELIVERY_ATTEMPT) | The redelivery attempt number (for ExchangeRedelivery events). |  | Integer |
+| **CamelEventBatchSize** (consumer) Constant: [`HEADER_EVENT_BATCH_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_BATCH_SIZE) | The number of events in the List body. Only set on a batch, when batchSize is greater than 1. |  | Integer |
+
+## Message Body
+
+The message body at each side of the Event component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `pojo` (`org.apache.camel.spi.CamelEvent`) | The event, such as a RouteStartedEvent or an ExchangeCompletedEvent. With a batchSize above 1, a List of the events.
+Not known when `batchSize` is set.
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

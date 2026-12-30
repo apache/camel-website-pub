@@ -2,10 +2,28 @@
 
 Tail logs from running Camel integrations
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel log [options]
+camel log [options] [<name>]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of running Camel integration, or of the run that ended with --previous. (default selects all) |
+
+## Examples
+
+```bash
+camel log hello
+camel log *
+camel log hello --tail=50
+camel log hello --previous
 ```
 
 ## Options
@@ -25,3 +43,9 @@ camel log [options]
 | `--tail` | The number of lines from the end of the logs to show. Use -1 to read from the beginning. Use 0 to read only new lines. Defaults to showing all logs from beginning. | \-1 | int |
 | `--timestamp` | Print timestamp. | true | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

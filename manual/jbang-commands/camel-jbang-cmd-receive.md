@@ -2,10 +2,26 @@
 
 Receive and dump messages from remote endpoints
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel cmd receive [options]
+camel cmd receive [options] [<name>]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | To use an existing running Camel integration for receiving the message (name or pid) |
+
+## Examples
+
+```bash
+camel cmd receive --endpoint=seda:foo
+camel cmd receive --endpoint=seda:foo --timeout=30000
 ```
 
 ## Options
@@ -42,3 +58,11 @@ camel cmd receive [options]
 | `--timeout` | Timeout waiting for message to be received, in millis or as a duration such as 30s | 20000 | long |
 | `--wide-uri` | List endpoint URI in full details |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel cmd](camel-jbang-cmd.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

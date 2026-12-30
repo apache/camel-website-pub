@@ -2,10 +2,26 @@
 
 Dump Camel route structure
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel cmd route-structure [options]
+camel cmd route-structure [options] [<name>]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Source file name, or name/pid of a running Camel integration |
+
+## Examples
+
+```bash
+camel cmd route-structure
+camel cmd route-structure --filter=myRoute
 ```
 
 ## Options
@@ -24,3 +40,11 @@ camel cmd route-structure [options]
 | `--timeout` | How long to wait for the integration to answer, in millis or as a duration such as 30s | 10000 | long |
 | `--varied` | To show only the steps that have been reached with more than one body type or format, as the running integration has seen them (the message history records them, such as with camel run --dev) |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel cmd](camel-jbang-cmd.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

@@ -2,10 +2,12 @@
 
 Get and set user configuration values
 
+Guide: [Camel CLI - Configuration](../camel-jbang-configuration.md)
+
 ## Usage
 
 ```bash
-camel config [options]
+camel config <subcommand>
 ```
 
 ## Subcommands
@@ -24,3 +26,9 @@ camel config [options]
 | Option | Description | Default | Type |
 | --- | --- | --- | --- |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

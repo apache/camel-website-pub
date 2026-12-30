@@ -2,10 +2,20 @@
 
 List running Camel integrations
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
 camel ps [options]
+```
+
+## Examples
+
+```bash
+camel ps
+camel ps --sort=name
+camel ps --watch
 ```
 
 ## Options
@@ -20,3 +30,9 @@ camel ps [options]
 | `--sort` | Sort by pid, name or age | pid | String |
 | `--watch` | Execute periodically and showing output fullscreen |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

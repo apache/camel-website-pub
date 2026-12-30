@@ -25,192 +25,6 @@ opa:policyPath\[?options\]
 
 Where `policyPath` is the path of the Rego rule head to evaluate, relative to the OPA data document. For a rule named `allow` in a policy declaring `package authz.orders`, the path is `authz/orders/allow`, which OPA serves at `/v1/data/authz/orders/allow`.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The OPA component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **allowKey** (producer) | Where to read the allow or deny verdict when the policy decision is a JSON object rather than a boolean: the name of a top-level key, or a dotted path such as result.allow for a verdict nested in the object. A decision that is a boolean is the verdict itself. Only a JSON boolean counts as a verdict: when the key is missing or holds another value, the message is denied (CamelOpaDecisionAllow=false) and a warning is logged once. | allow | String |
-| **batch** (producer) | Whether to evaluate the elements of a List body in one call: one input document per element, with the element as input.body and the same headers and properties for all. The verdicts are set in the CamelOpaBatchDecision header, a List of Boolean in the order of the body, and the details in CamelOpaBatchOutcomes; CamelOpaDecisionAllow is not set. An element whose evaluation failed is denied, unless failOpen is set and its decision point was unavailable. Uses the OPA batch API (/v1/batch/data), and one request per element when the server answers 404 to it. A body that is not a List fails the exchange. Only for rest mode: with evaluationMode=wasm the endpoint fails to start. | false | boolean |
-| **configuration** (producer) | The component configuration. |  | OpaConfiguration |
-| **entrypoint** (producer) | The entrypoint of the WebAssembly module to evaluate in wasm mode, as named with opa build -e when the bundle was built, such as authz/orders/allow. Defaults to the policy path, which is the name opa build gives it. |  | String |
-| **evaluationMode** (producer) | 
-How the policy is evaluated. rest sends each decision request to an OPA server over its REST Data API. wasm evaluates the policy compiled to WebAssembly (policyBundle) in-process, with no server: serverUrl, bearerToken, opaClient, connectionTimeout, requestTimeout, sslContextParameters and healthCheckBundles are not used, failOpen only applies to borrowTimeout, and batch is not supported (the endpoint fails to start).
-
-Enum values:
-
--   rest
-    
--   wasm
-    
-
-
-
-
-
- | rest | String |
-| **includeBody** (producer) | Whether to send the message body to OPA in input.body of the input document. A string, number, boolean, Map or List is sent as it is, any other body as its string form. A stream body is read for this, so enable stream caching to keep it readable for the rest of the route. In batch mode each element of the List body is always sent as input.body, whatever this option. Not used when inputExpression is set. | false | boolean |
-| **includeHeaders** (producer) | Comma-separated list of the message header names (case-insensitive) to send to OPA in input.headers of the input document. The default \* sends every header except Authorization, Proxy-Authorization, Cookie and Set-Cookie, which carry a caller credential and are sent only when named in the list. The CamelOpa decision headers are never sent. A value that is not a string, number, boolean, Map or List is sent as its string form. Not used when inputExpression is set. | \* | String |
-| **includeProperties** (producer) | Comma-separated list of the exchange property names (case-insensitive) to send to OPA in input.properties of the input document, or \* for all custom exchange properties; the internal properties of Camel are never sent. Not set by default, so no properties are sent. Use it to give the policy the identity that an earlier authentication step stored as an exchange property, such as CamelKeycloakTokenSubject, rather than a header that the caller can set. Not used when inputExpression is set. |  | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **policyBundle** (producer) | The policy compiled to WebAssembly, for wasm mode: the location of the bundle.tar.gz that opa build -t wasm produces, or of a bare .wasm module, with a file:, classpath: (the default when there is no prefix), http: or https: prefix. Required when evaluationMode=wasm. A bundle also carries its data.json, which the policy reads as data; a bare module has no data. |  | String |
-| **serverUrl** (producer) | The base URL of the OPA server, without the /v1/data suffix. Each policy decision is requested with a POST to this URL followed by /v1/data/ and the policy path, and the readiness check probes /health on it. Only used in rest mode, and not used when opaClient is set. | [http://localhost:8181](http://localhost:8181) | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **borrowTimeout** (advanced) | How long, in milliseconds, an evaluation in wasm mode waits for a free WebAssembly policy instance (see poolSize). When none is free in time, the evaluation fails with OpaPolicyEvaluationException, or the message proceeds when failOpen is set. | 30000 | long |
-| **connectionTimeout** (advanced) | How long, in milliseconds, to wait for the connection to the OPA server to be established, in rest mode. When it runs out, the evaluation fails with OpaPolicyEvaluationException, or the message proceeds when failOpen is set. Not used when opaClient is set. | 10000 | long |
-| **healthCheckBundles** (advanced) | Whether the readiness check of the OPA server also requires that OPA has activated its configured bundles: it probes /health?bundles=true instead of /health. It does not enable the health check, change the policy evaluation or ensure a particular policy revision. Not used in wasm mode or when opaClient is set. | false | boolean |
-| **inputExpression** (advanced) | An expression that builds the complete OPA input document, in place of the default one (headers, properties, body, exchangeId and routeId), so includeHeaders, includeProperties and includeBody are not used. The result must convert to a JSON object: a Map, a JSON object node or a POJO. Any other result (null, a scalar, an array or a stream) fails the evaluation with OpaPolicyEvaluationException, also when failOpen is set. In batch mode the expression is evaluated once per element, on a copy of the exchange with the element as the body. |  | Expression |
-| **opaClient** (advanced) | **Autowired** An OPAClient of the OPA Java SDK to send the policy decision requests with, in place of the client the endpoint creates. When set, serverUrl, bearerToken, connectionTimeout, requestTimeout and sslContextParameters are not used, and no readiness check is registered. When a single OPAClient is in the registry, it is used automatically. Not used in wasm mode. |  | OPAClient |
-| **policyReloadInterval** (advanced) | How often, in milliseconds, to read the policyBundle again in wasm mode, to pick up a changed policy or data. When the content changed, the new policy is loaded and replaces the active one; when it fails to load, the active policy stays. 0 disables the reload. | 0 | long |
-| **poolSize** (advanced) | How many WebAssembly policy instances to pool in wasm mode. An instance is not thread-safe, so each evaluation borrows one: this limits how many messages are evaluated at the same time. Must be at least 1. | 8 | int |
-| **requestTimeout** (advanced) | How long, in milliseconds, to wait for the complete response of the OPA server to a decision request, in rest mode. When it runs out, the evaluation fails with OpaPolicyEvaluationException, or the message proceeds when failOpen is set. Not used when opaClient is set. | 30000 | long |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **bearerToken** (security) | The bearer token for an OPA server that has API authentication enabled. It is sent in the Authorization header, after Bearer, with each policy decision request and with the readiness check. Only used in rest mode, and not used when opaClient is set. |  | String |
-| **failOpen** (security) | Whether to let the message proceed when the policy decision point is unavailable: in rest mode the OPA server cannot be reached, connectionTimeout or requestTimeout runs out, or the server (or a gateway in front of it) answers 429, 502, 503 or 504; in wasm mode no policy instance is free within borrowTimeout. The message then proceeds with CamelOpaDecisionAllow=true and CamelOpaDecisionFailedOpen=true. It never applies when the decision point answered, nor to an input document that cannot be built: an undefined decision, a rejected request (400, or another 4xx such as for a wrong bearer token) and an error evaluating the policy (500) always fail the evaluation with OpaPolicyEvaluationException. Disabled by default, so an unavailable decision point fails the evaluation too. Do not enable this in production. | false | boolean |
-| **sslContextParameters** (security) | TLS configuration for the HTTPS connection to the OPA server in rest mode, for example to trust a server certificate from a private CA, or to present a client certificate to a server that requires mutual TLS. Also used by the readiness check. When not set, the global SSL context parameters are used if useGlobalSslContextParameters is enabled, otherwise the JVM default. Not used when opaClient is set. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext for the connection to the OPA server, for an endpoint that has no sslContextParameters. Only used in rest mode. | false | boolean |
-
-## Endpoint Options
-
-The OPA endpoint is configured using URI syntax:
-
-opa:policyPath
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **policyPath** (producer) | **Required** Path of the policy decision to evaluate, relative to the OPA data document: the package path and the rule name, separated by slashes. For a rule named allow in a policy with package authz.orders, this is authz/orders/allow; a leading slash is ignored. It is set on the endpoint only and never taken from a message header, so a message cannot choose the policy that judges it. In wasm mode it is also the default entrypoint. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **allowKey** (producer) | Where to read the allow or deny verdict when the policy decision is a JSON object rather than a boolean: the name of a top-level key, or a dotted path such as result.allow for a verdict nested in the object. A decision that is a boolean is the verdict itself. Only a JSON boolean counts as a verdict: when the key is missing or holds another value, the message is denied (CamelOpaDecisionAllow=false) and a warning is logged once. | allow | String |
-| **batch** (producer) | Whether to evaluate the elements of a List body in one call: one input document per element, with the element as input.body and the same headers and properties for all. The verdicts are set in the CamelOpaBatchDecision header, a List of Boolean in the order of the body, and the details in CamelOpaBatchOutcomes; CamelOpaDecisionAllow is not set. An element whose evaluation failed is denied, unless failOpen is set and its decision point was unavailable. Uses the OPA batch API (/v1/batch/data), and one request per element when the server answers 404 to it. A body that is not a List fails the exchange. Only for rest mode: with evaluationMode=wasm the endpoint fails to start. | false | boolean |
-| **entrypoint** (producer) | The entrypoint of the WebAssembly module to evaluate in wasm mode, as named with opa build -e when the bundle was built, such as authz/orders/allow. Defaults to the policy path, which is the name opa build gives it. |  | String |
-| **evaluationMode** (producer) | 
-How the policy is evaluated. rest sends each decision request to an OPA server over its REST Data API. wasm evaluates the policy compiled to WebAssembly (policyBundle) in-process, with no server: serverUrl, bearerToken, opaClient, connectionTimeout, requestTimeout, sslContextParameters and healthCheckBundles are not used, failOpen only applies to borrowTimeout, and batch is not supported (the endpoint fails to start).
-
-Enum values:
-
--   rest
-    
--   wasm
-    
-
-
-
-
-
- | rest | String |
-| **includeBody** (producer) | Whether to send the message body to OPA in input.body of the input document. A string, number, boolean, Map or List is sent as it is, any other body as its string form. A stream body is read for this, so enable stream caching to keep it readable for the rest of the route. In batch mode each element of the List body is always sent as input.body, whatever this option. Not used when inputExpression is set. | false | boolean |
-| **includeHeaders** (producer) | Comma-separated list of the message header names (case-insensitive) to send to OPA in input.headers of the input document. The default \* sends every header except Authorization, Proxy-Authorization, Cookie and Set-Cookie, which carry a caller credential and are sent only when named in the list. The CamelOpa decision headers are never sent. A value that is not a string, number, boolean, Map or List is sent as its string form. Not used when inputExpression is set. | \* | String |
-| **includeProperties** (producer) | Comma-separated list of the exchange property names (case-insensitive) to send to OPA in input.properties of the input document, or \* for all custom exchange properties; the internal properties of Camel are never sent. Not set by default, so no properties are sent. Use it to give the policy the identity that an earlier authentication step stored as an exchange property, such as CamelKeycloakTokenSubject, rather than a header that the caller can set. Not used when inputExpression is set. |  | String |
-| **policyBundle** (producer) | The policy compiled to WebAssembly, for wasm mode: the location of the bundle.tar.gz that opa build -t wasm produces, or of a bare .wasm module, with a file:, classpath: (the default when there is no prefix), http: or https: prefix. Required when evaluationMode=wasm. A bundle also carries its data.json, which the policy reads as data; a bare module has no data. |  | String |
-| **serverUrl** (producer) | The base URL of the OPA server, without the /v1/data suffix. Each policy decision is requested with a POST to this URL followed by /v1/data/ and the policy path, and the readiness check probes /health on it. Only used in rest mode, and not used when opaClient is set. | [http://localhost:8181](http://localhost:8181) | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **borrowTimeout** (advanced) | How long, in milliseconds, an evaluation in wasm mode waits for a free WebAssembly policy instance (see poolSize). When none is free in time, the evaluation fails with OpaPolicyEvaluationException, or the message proceeds when failOpen is set. | 30000 | long |
-| **connectionTimeout** (advanced) | How long, in milliseconds, to wait for the connection to the OPA server to be established, in rest mode. When it runs out, the evaluation fails with OpaPolicyEvaluationException, or the message proceeds when failOpen is set. Not used when opaClient is set. | 10000 | long |
-| **healthCheckBundles** (advanced) | Whether the readiness check of the OPA server also requires that OPA has activated its configured bundles: it probes /health?bundles=true instead of /health. It does not enable the health check, change the policy evaluation or ensure a particular policy revision. Not used in wasm mode or when opaClient is set. | false | boolean |
-| **inputExpression** (advanced) | An expression that builds the complete OPA input document, in place of the default one (headers, properties, body, exchangeId and routeId), so includeHeaders, includeProperties and includeBody are not used. The result must convert to a JSON object: a Map, a JSON object node or a POJO. Any other result (null, a scalar, an array or a stream) fails the evaluation with OpaPolicyEvaluationException, also when failOpen is set. In batch mode the expression is evaluated once per element, on a copy of the exchange with the element as the body. |  | Expression |
-| **opaClient** (advanced) | **Autowired** An OPAClient of the OPA Java SDK to send the policy decision requests with, in place of the client the endpoint creates. When set, serverUrl, bearerToken, connectionTimeout, requestTimeout and sslContextParameters are not used, and no readiness check is registered. When a single OPAClient is in the registry, it is used automatically. Not used in wasm mode. |  | OPAClient |
-| **policyReloadInterval** (advanced) | How often, in milliseconds, to read the policyBundle again in wasm mode, to pick up a changed policy or data. When the content changed, the new policy is loaded and replaces the active one; when it fails to load, the active policy stays. 0 disables the reload. | 0 | long |
-| **poolSize** (advanced) | How many WebAssembly policy instances to pool in wasm mode. An instance is not thread-safe, so each evaluation borrows one: this limits how many messages are evaluated at the same time. Must be at least 1. | 8 | int |
-| **requestTimeout** (advanced) | How long, in milliseconds, to wait for the complete response of the OPA server to a decision request, in rest mode. When it runs out, the evaluation fails with OpaPolicyEvaluationException, or the message proceeds when failOpen is set. Not used when opaClient is set. | 30000 | long |
-| **bearerToken** (security) | The bearer token for an OPA server that has API authentication enabled. It is sent in the Authorization header, after Bearer, with each policy decision request and with the readiness check. Only used in rest mode, and not used when opaClient is set. |  | String |
-| **failOpen** (security) | Whether to let the message proceed when the policy decision point is unavailable: in rest mode the OPA server cannot be reached, connectionTimeout or requestTimeout runs out, or the server (or a gateway in front of it) answers 429, 502, 503 or 504; in wasm mode no policy instance is free within borrowTimeout. The message then proceeds with CamelOpaDecisionAllow=true and CamelOpaDecisionFailedOpen=true. It never applies when the decision point answered, nor to an input document that cannot be built: an undefined decision, a rejected request (400, or another 4xx such as for a wrong bearer token) and an error evaluating the policy (500) always fail the evaluation with OpaPolicyEvaluationException. Disabled by default, so an unavailable decision point fails the evaluation too. Do not enable this in production. | false | boolean |
-| **sslContextParameters** (security) | TLS configuration for the HTTPS connection to the OPA server in rest mode, for example to trust a server certificate from a private CA, or to present a client certificate to a server that requires mutual TLS. Also used by the readiness check. When not set, the global SSL context parameters are used if useGlobalSslContextParameters is enabled, otherwise the JVM default. Not used when opaClient is set. |  | SSLContextParameters |
-
-## Message Headers
-
-The OPA component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelOpaDecisionAllow** (producer) Constant: [`DECISION_ALLOW`](https://javadoc.io/doc/org.apache.camel/camel-opa/latest/org/apache/camel/component/opa/OpaConstants.html#DECISION_ALLOW) | The verdict of the policy evaluation: true when the policy allowed the message, or when it proceeded because of failOpen; false when the policy denied it, or when the decision has no boolean verdict at allowKey. A value the incoming message carries is removed before the evaluation, and the header is not set when the evaluation fails, nor in batch mode. |  | Boolean |
-| **CamelOpaDecision** (producer) Constant: [`DECISION`](https://javadoc.io/doc/org.apache.camel/camel-opa/latest/org/apache/camel/component/opa/OpaConstants.html#DECISION) | The policy decision as OPA returned it (the value of the rule, such as a Boolean or a Map), for policies that return more than a verdict, such as deny reasons, obligations or row filters. Null when the message proceeded because of failOpen. Not set in batch mode. |  | Object |
-| **CamelOpaPolicyPath** (producer) Constant: [`POLICY_PATH`](https://javadoc.io/doc/org.apache.camel/camel-opa/latest/org/apache/camel/component/opa/OpaConstants.html#POLICY_PATH) | The policy path that was evaluated. Set by the component for observability; it is not read as an input and cannot be used to select a different policy. |  | String |
-| **CamelOpaDecisionFailedOpen** (producer) Constant: [`DECISION_FAILED_OPEN`](https://javadoc.io/doc/org.apache.camel/camel-opa/latest/org/apache/camel/component/opa/OpaConstants.html#DECISION_FAILED_OPEN) | Set to true only when the exchange proceeded because failOpen is enabled and the policy could not be evaluated - nothing authorized it. Absent on every decision an actual policy made, so a route or an audit trail can tell the two apart rather than seeing the same CamelOpaDecisionAllow=true for both. For a batch, set when any element proceeded because failOpen was enabled; CamelOpaBatchOutcomes identifies the elements. |  | Boolean |
-| **CamelOpaBatchDecision** (producer) Constant: [`BATCH_DECISION`](https://javadoc.io/doc/org.apache.camel/camel-opa/latest/org/apache/camel/component/opa/OpaConstants.html#BATCH_DECISION) | The verdicts of a batch evaluation (batch=true): a List of Boolean with one verdict per element of the List body, in the same order. An element whose evaluation failed is false, unless failOpen is set and its decision point was unavailable. A value the incoming message carries is removed before the evaluation. |  | List |
-| **CamelOpaBatchOutcomes** (producer) Constant: [`BATCH_OUTCOMES`](https://javadoc.io/doc/org.apache.camel/camel-opa/latest/org/apache/camel/component/opa/OpaConstants.html#BATCH_OUTCOMES) | The outcome of each element of a batch evaluation (batch=true): an immutable List of OpaBatchOutcome in the order of the List body, each with allowed (the verdict that applies), decision (the Boolean verdict of the policy, or null when none was obtained), failureCategory (NONE, UNAVAILABLE, EVALUATION\_ERROR, MISSING\_RESULT or INTERRUPTED) and failedOpen. Holds no exception or error message. |  | List |
-| **CamelAuthenticationFailurePolicyId** (producer) Constant: [`AUTHENTICATION_FAILURE_POLICY_ID`](https://javadoc.io/doc/org.apache.camel/camel-opa/latest/org/apache/camel/component/opa/OpaConstants.html#AUTHENTICATION_FAILURE_POLICY_ID) | The simple class name of the OpaSecurityPolicy that denied the message, or that could not evaluate the policy. The OpaSecurityPolicy sets it before it throws a CamelAuthorizationException, so an onException handler can read it; the opa endpoint does not set it. |  | String |
-
-## Message Body
-
-The message body at each side of the OPA component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `any` | 
-Not read unless includeBody=true: then a String, number, boolean, Map or List goes into the input document as it is, and another body as its string form (a POJO as its toString). With batch=true a List, one input document per element: another body fails.
-
--   With `batch=true`: `list`
-    
-
-
-
-
-
- |
-| **Producer output** | `unchanged` | The body is kept: the verdict is in the CamelOpaDecisionAllow header and the decision document in CamelOpaDecision, or with batch=true a List of Boolean per element in CamelOpaBatchDecision. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 The component is used in one of two ways, depending on whether a denied message should be filtered out or should stop the route.
@@ -813,3 +627,152 @@ WASM evaluation is in-process CPU work; moving it to another thread does not mak
 ## Authorization observations
 
 See [Authorization observations](../../manual/authorization-observability.md) for optional decision events, low-cardinality metrics and verified-identity composition examples. Observations preserve the component’s existing decision headers and error handling.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The OPA endpoint is configured using URI syntax:
+
+opa:policyPath
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **policyPath** (producer) | **Required** Path of the policy decision to evaluate, relative to the OPA data document: the package path and the rule name, separated by slashes. For a rule named allow in a policy with package authz.orders, this is authz/orders/allow; a leading slash is ignored. It is set on the endpoint only and never taken from a message header, so a message cannot choose the policy that judges it. In wasm mode it is also the default entrypoint. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **allowKey** (producer) | Where to read the allow or deny verdict when the policy decision is a JSON object rather than a boolean: the name of a top-level key, or a dotted path such as result.allow for a verdict nested in the object. A decision that is a boolean is the verdict itself. Only a JSON boolean counts as a verdict: when the key is missing or holds another value, the message is denied (CamelOpaDecisionAllow=false) and a warning is logged once. | allow | String |
+| **batch** (producer) | Whether to evaluate the elements of a List body in one call: one input document per element, with the element as input.body and the same headers and properties for all. The verdicts are set in the CamelOpaBatchDecision header, a List of Boolean in the order of the body, and the details in CamelOpaBatchOutcomes; CamelOpaDecisionAllow is not set. An element whose evaluation failed is denied, unless failOpen is set and its decision point was unavailable. Uses the OPA batch API (/v1/batch/data), and one request per element when the server answers 404 to it. A body that is not a List fails the exchange. Only for rest mode: with evaluationMode=wasm the endpoint fails to start. | false | boolean |
+| **entrypoint** (producer) | The entrypoint of the WebAssembly module to evaluate in wasm mode, as named with opa build -e when the bundle was built, such as authz/orders/allow. Defaults to the policy path, which is the name opa build gives it. |  | String |
+| **evaluationMode** (producer) | 
+How the policy is evaluated. rest sends each decision request to an OPA server over its REST Data API. wasm evaluates the policy compiled to WebAssembly (policyBundle) in-process, with no server: serverUrl, bearerToken, opaClient, connectionTimeout, requestTimeout, sslContextParameters and healthCheckBundles are not used, failOpen only applies to borrowTimeout, and batch is not supported (the endpoint fails to start).
+
+Enum values:
+
+-   rest
+    
+-   wasm
+    
+
+
+
+
+
+ | rest | String |
+| **includeBody** (producer) | Whether to send the message body to OPA in input.body of the input document. A string, number, boolean, Map or List is sent as it is, any other body as its string form. A stream body is read for this, so enable stream caching to keep it readable for the rest of the route. In batch mode each element of the List body is always sent as input.body, whatever this option. Not used when inputExpression is set. | false | boolean |
+| **includeHeaders** (producer) | Comma-separated list of the message header names (case-insensitive) to send to OPA in input.headers of the input document. The default \* sends every header except Authorization, Proxy-Authorization, Cookie and Set-Cookie, which carry a caller credential and are sent only when named in the list. The CamelOpa decision headers are never sent. A value that is not a string, number, boolean, Map or List is sent as its string form. Not used when inputExpression is set. | \* | String |
+| **includeProperties** (producer) | Comma-separated list of the exchange property names (case-insensitive) to send to OPA in input.properties of the input document, or \* for all custom exchange properties; the internal properties of Camel are never sent. Not set by default, so no properties are sent. Use it to give the policy the identity that an earlier authentication step stored as an exchange property, such as CamelKeycloakTokenSubject, rather than a header that the caller can set. Not used when inputExpression is set. |  | String |
+| **policyBundle** (producer) | The policy compiled to WebAssembly, for wasm mode: the location of the bundle.tar.gz that opa build -t wasm produces, or of a bare .wasm module, with a file:, classpath: (the default when there is no prefix), http: or https: prefix. Required when evaluationMode=wasm. A bundle also carries its data.json, which the policy reads as data; a bare module has no data. |  | String |
+| **serverUrl** (producer) | The base URL of the OPA server, without the /v1/data suffix. Each policy decision is requested with a POST to this URL followed by /v1/data/ and the policy path, and the readiness check probes /health on it. Only used in rest mode, and not used when opaClient is set. | [http://localhost:8181](http://localhost:8181) | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **borrowTimeout** (advanced) | How long, in milliseconds, an evaluation in wasm mode waits for a free WebAssembly policy instance (see poolSize). When none is free in time, the evaluation fails with OpaPolicyEvaluationException, or the message proceeds when failOpen is set. | 30000 | long |
+| **connectionTimeout** (advanced) | How long, in milliseconds, to wait for the connection to the OPA server to be established, in rest mode. When it runs out, the evaluation fails with OpaPolicyEvaluationException, or the message proceeds when failOpen is set. Not used when opaClient is set. | 10000 | long |
+| **healthCheckBundles** (advanced) | Whether the readiness check of the OPA server also requires that OPA has activated its configured bundles: it probes /health?bundles=true instead of /health. It does not enable the health check, change the policy evaluation or ensure a particular policy revision. Not used in wasm mode or when opaClient is set. | false | boolean |
+| **inputExpression** (advanced) | An expression that builds the complete OPA input document, in place of the default one (headers, properties, body, exchangeId and routeId), so includeHeaders, includeProperties and includeBody are not used. The result must convert to a JSON object: a Map, a JSON object node or a POJO. Any other result (null, a scalar, an array or a stream) fails the evaluation with OpaPolicyEvaluationException, also when failOpen is set. In batch mode the expression is evaluated once per element, on a copy of the exchange with the element as the body. |  | Expression |
+| **opaClient** (advanced) | **Autowired** An OPAClient of the OPA Java SDK to send the policy decision requests with, in place of the client the endpoint creates. When set, serverUrl, bearerToken, connectionTimeout, requestTimeout and sslContextParameters are not used, and no readiness check is registered. When a single OPAClient is in the registry, it is used automatically. Not used in wasm mode. |  | OPAClient |
+| **policyReloadInterval** (advanced) | How often, in milliseconds, to read the policyBundle again in wasm mode, to pick up a changed policy or data. When the content changed, the new policy is loaded and replaces the active one; when it fails to load, the active policy stays. 0 disables the reload. | 0 | long |
+| **poolSize** (advanced) | How many WebAssembly policy instances to pool in wasm mode. An instance is not thread-safe, so each evaluation borrows one: this limits how many messages are evaluated at the same time. Must be at least 1. | 8 | int |
+| **requestTimeout** (advanced) | How long, in milliseconds, to wait for the complete response of the OPA server to a decision request, in rest mode. When it runs out, the evaluation fails with OpaPolicyEvaluationException, or the message proceeds when failOpen is set. Not used when opaClient is set. | 30000 | long |
+| **bearerToken** (security) | The bearer token for an OPA server that has API authentication enabled. It is sent in the Authorization header, after Bearer, with each policy decision request and with the readiness check. Only used in rest mode, and not used when opaClient is set. |  | String |
+| **failOpen** (security) | Whether to let the message proceed when the policy decision point is unavailable: in rest mode the OPA server cannot be reached, connectionTimeout or requestTimeout runs out, or the server (or a gateway in front of it) answers 429, 502, 503 or 504; in wasm mode no policy instance is free within borrowTimeout. The message then proceeds with CamelOpaDecisionAllow=true and CamelOpaDecisionFailedOpen=true. It never applies when the decision point answered, nor to an input document that cannot be built: an undefined decision, a rejected request (400, or another 4xx such as for a wrong bearer token) and an error evaluating the policy (500) always fail the evaluation with OpaPolicyEvaluationException. Disabled by default, so an unavailable decision point fails the evaluation too. Do not enable this in production. | false | boolean |
+| **sslContextParameters** (security) | TLS configuration for the HTTPS connection to the OPA server in rest mode, for example to trust a server certificate from a private CA, or to present a client certificate to a server that requires mutual TLS. Also used by the readiness check. When not set, the global SSL context parameters are used if useGlobalSslContextParameters is enabled, otherwise the JVM default. Not used when opaClient is set. |  | SSLContextParameters |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.opa.`
+
+All 26 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **allowKey** (producer) | Where to read the allow or deny verdict when the policy decision is a JSON object rather than a boolean: the name of a top-level key, or a dotted path such as result.allow for a verdict nested in the object. A decision that is a boolean is the verdict itself. Only a JSON boolean counts as a verdict: when the key is missing or holds another value, the message is denied (CamelOpaDecisionAllow=false) and a warning is logged once. | allow | String |
+| **batch** (producer) | Whether to evaluate the elements of a List body in one call: one input document per element, with the element as input.body and the same headers and properties for all. The verdicts are set in the CamelOpaBatchDecision header, a List of Boolean in the order of the body, and the details in CamelOpaBatchOutcomes; CamelOpaDecisionAllow is not set. An element whose evaluation failed is denied, unless failOpen is set and its decision point was unavailable. Uses the OPA batch API (/v1/batch/data), and one request per element when the server answers 404 to it. A body that is not a List fails the exchange. Only for rest mode: with evaluationMode=wasm the endpoint fails to start. | false | boolean |
+| **configuration** (producer) | The component configuration. |  | OpaConfiguration |
+| **entrypoint** (producer) | The entrypoint of the WebAssembly module to evaluate in wasm mode, as named with opa build -e when the bundle was built, such as authz/orders/allow. Defaults to the policy path, which is the name opa build gives it. |  | String |
+| **evaluationMode** (producer) | 
+How the policy is evaluated. rest sends each decision request to an OPA server over its REST Data API. wasm evaluates the policy compiled to WebAssembly (policyBundle) in-process, with no server: serverUrl, bearerToken, opaClient, connectionTimeout, requestTimeout, sslContextParameters and healthCheckBundles are not used, failOpen only applies to borrowTimeout, and batch is not supported (the endpoint fails to start).
+
+Enum values:
+
+-   rest
+    
+-   wasm
+    
+
+
+
+
+
+ | rest | String |
+| **includeBody** (producer) | Whether to send the message body to OPA in input.body of the input document. A string, number, boolean, Map or List is sent as it is, any other body as its string form. A stream body is read for this, so enable stream caching to keep it readable for the rest of the route. In batch mode each element of the List body is always sent as input.body, whatever this option. Not used when inputExpression is set. | false | boolean |
+| **includeHeaders** (producer) | Comma-separated list of the message header names (case-insensitive) to send to OPA in input.headers of the input document. The default \* sends every header except Authorization, Proxy-Authorization, Cookie and Set-Cookie, which carry a caller credential and are sent only when named in the list. The CamelOpa decision headers are never sent. A value that is not a string, number, boolean, Map or List is sent as its string form. Not used when inputExpression is set. | \* | String |
+| **includeProperties** (producer) | Comma-separated list of the exchange property names (case-insensitive) to send to OPA in input.properties of the input document, or \* for all custom exchange properties; the internal properties of Camel are never sent. Not set by default, so no properties are sent. Use it to give the policy the identity that an earlier authentication step stored as an exchange property, such as CamelKeycloakTokenSubject, rather than a header that the caller can set. Not used when inputExpression is set. |  | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **policyBundle** (producer) | The policy compiled to WebAssembly, for wasm mode: the location of the bundle.tar.gz that opa build -t wasm produces, or of a bare .wasm module, with a file:, classpath: (the default when there is no prefix), http: or https: prefix. Required when evaluationMode=wasm. A bundle also carries its data.json, which the policy reads as data; a bare module has no data. |  | String |
+| **serverUrl** (producer) | The base URL of the OPA server, without the /v1/data suffix. Each policy decision is requested with a POST to this URL followed by /v1/data/ and the policy path, and the readiness check probes /health on it. Only used in rest mode, and not used when opaClient is set. | [http://localhost:8181](http://localhost:8181) | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **borrowTimeout** (advanced) | How long, in milliseconds, an evaluation in wasm mode waits for a free WebAssembly policy instance (see poolSize). When none is free in time, the evaluation fails with OpaPolicyEvaluationException, or the message proceeds when failOpen is set. | 30000 | long |
+| **connectionTimeout** (advanced) | How long, in milliseconds, to wait for the connection to the OPA server to be established, in rest mode. When it runs out, the evaluation fails with OpaPolicyEvaluationException, or the message proceeds when failOpen is set. Not used when opaClient is set. | 10000 | long |
+| **healthCheckBundles** (advanced) | Whether the readiness check of the OPA server also requires that OPA has activated its configured bundles: it probes /health?bundles=true instead of /health. It does not enable the health check, change the policy evaluation or ensure a particular policy revision. Not used in wasm mode or when opaClient is set. | false | boolean |
+| **inputExpression** (advanced) | An expression that builds the complete OPA input document, in place of the default one (headers, properties, body, exchangeId and routeId), so includeHeaders, includeProperties and includeBody are not used. The result must convert to a JSON object: a Map, a JSON object node or a POJO. Any other result (null, a scalar, an array or a stream) fails the evaluation with OpaPolicyEvaluationException, also when failOpen is set. In batch mode the expression is evaluated once per element, on a copy of the exchange with the element as the body. |  | Expression |
+| **opaClient** (advanced) | **Autowired** An OPAClient of the OPA Java SDK to send the policy decision requests with, in place of the client the endpoint creates. When set, serverUrl, bearerToken, connectionTimeout, requestTimeout and sslContextParameters are not used, and no readiness check is registered. When a single OPAClient is in the registry, it is used automatically. Not used in wasm mode. |  | OPAClient |
+| **policyReloadInterval** (advanced) | How often, in milliseconds, to read the policyBundle again in wasm mode, to pick up a changed policy or data. When the content changed, the new policy is loaded and replaces the active one; when it fails to load, the active policy stays. 0 disables the reload. | 0 | long |
+| **poolSize** (advanced) | How many WebAssembly policy instances to pool in wasm mode. An instance is not thread-safe, so each evaluation borrows one: this limits how many messages are evaluated at the same time. Must be at least 1. | 8 | int |
+| **requestTimeout** (advanced) | How long, in milliseconds, to wait for the complete response of the OPA server to a decision request, in rest mode. When it runs out, the evaluation fails with OpaPolicyEvaluationException, or the message proceeds when failOpen is set. Not used when opaClient is set. | 30000 | long |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **bearerToken** (security) | The bearer token for an OPA server that has API authentication enabled. It is sent in the Authorization header, after Bearer, with each policy decision request and with the readiness check. Only used in rest mode, and not used when opaClient is set. |  | String |
+| **failOpen** (security) | Whether to let the message proceed when the policy decision point is unavailable: in rest mode the OPA server cannot be reached, connectionTimeout or requestTimeout runs out, or the server (or a gateway in front of it) answers 429, 502, 503 or 504; in wasm mode no policy instance is free within borrowTimeout. The message then proceeds with CamelOpaDecisionAllow=true and CamelOpaDecisionFailedOpen=true. It never applies when the decision point answered, nor to an input document that cannot be built: an undefined decision, a rejected request (400, or another 4xx such as for a wrong bearer token) and an error evaluating the policy (500) always fail the evaluation with OpaPolicyEvaluationException. Disabled by default, so an unavailable decision point fails the evaluation too. Do not enable this in production. | false | boolean |
+| **sslContextParameters** (security) | TLS configuration for the HTTPS connection to the OPA server in rest mode, for example to trust a server certificate from a private CA, or to present a client certificate to a server that requires mutual TLS. Also used by the readiness check. When not set, the global SSL context parameters are used if useGlobalSslContextParameters is enabled, otherwise the JVM default. Not used when opaClient is set. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext for the connection to the OPA server, for an endpoint that has no sslContextParameters. Only used in rest mode. | false | boolean |
+
+## Message Headers
+
+The OPA component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelOpaDecisionAllow** (producer) Constant: [`DECISION_ALLOW`](https://javadoc.io/doc/org.apache.camel/camel-opa/latest/org/apache/camel/component/opa/OpaConstants.html#DECISION_ALLOW) | The verdict of the policy evaluation: true when the policy allowed the message, or when it proceeded because of failOpen; false when the policy denied it, or when the decision has no boolean verdict at allowKey. A value the incoming message carries is removed before the evaluation, and the header is not set when the evaluation fails, nor in batch mode. |  | Boolean |
+| **CamelOpaDecision** (producer) Constant: [`DECISION`](https://javadoc.io/doc/org.apache.camel/camel-opa/latest/org/apache/camel/component/opa/OpaConstants.html#DECISION) | The policy decision as OPA returned it (the value of the rule, such as a Boolean or a Map), for policies that return more than a verdict, such as deny reasons, obligations or row filters. Null when the message proceeded because of failOpen. Not set in batch mode. |  | Object |
+| **CamelOpaPolicyPath** (producer) Constant: [`POLICY_PATH`](https://javadoc.io/doc/org.apache.camel/camel-opa/latest/org/apache/camel/component/opa/OpaConstants.html#POLICY_PATH) | The policy path that was evaluated. Set by the component for observability; it is not read as an input and cannot be used to select a different policy. |  | String |
+| **CamelOpaDecisionFailedOpen** (producer) Constant: [`DECISION_FAILED_OPEN`](https://javadoc.io/doc/org.apache.camel/camel-opa/latest/org/apache/camel/component/opa/OpaConstants.html#DECISION_FAILED_OPEN) | Set to true only when the exchange proceeded because failOpen is enabled and the policy could not be evaluated - nothing authorized it. Absent on every decision an actual policy made, so a route or an audit trail can tell the two apart rather than seeing the same CamelOpaDecisionAllow=true for both. For a batch, set when any element proceeded because failOpen was enabled; CamelOpaBatchOutcomes identifies the elements. |  | Boolean |
+| **CamelOpaBatchDecision** (producer) Constant: [`BATCH_DECISION`](https://javadoc.io/doc/org.apache.camel/camel-opa/latest/org/apache/camel/component/opa/OpaConstants.html#BATCH_DECISION) | The verdicts of a batch evaluation (batch=true): a List of Boolean with one verdict per element of the List body, in the same order. An element whose evaluation failed is false, unless failOpen is set and its decision point was unavailable. A value the incoming message carries is removed before the evaluation. |  | List |
+| **CamelOpaBatchOutcomes** (producer) Constant: [`BATCH_OUTCOMES`](https://javadoc.io/doc/org.apache.camel/camel-opa/latest/org/apache/camel/component/opa/OpaConstants.html#BATCH_OUTCOMES) | The outcome of each element of a batch evaluation (batch=true): an immutable List of OpaBatchOutcome in the order of the List body, each with allowed (the verdict that applies), decision (the Boolean verdict of the policy, or null when none was obtained), failureCategory (NONE, UNAVAILABLE, EVALUATION\_ERROR, MISSING\_RESULT or INTERRUPTED) and failedOpen. Holds no exception or error message. |  | List |
+| **CamelAuthenticationFailurePolicyId** (producer) Constant: [`AUTHENTICATION_FAILURE_POLICY_ID`](https://javadoc.io/doc/org.apache.camel/camel-opa/latest/org/apache/camel/component/opa/OpaConstants.html#AUTHENTICATION_FAILURE_POLICY_ID) | The simple class name of the OpaSecurityPolicy that denied the message, or that could not evaluate the policy. The OpaSecurityPolicy sets it before it throws a CamelAuthorizationException, so an onException handler can read it; the opa endpoint does not set it. |  | String |
+
+## Message Body
+
+The message body at each side of the OPA component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `any` | 
+Not read unless includeBody=true: then a String, number, boolean, Map or List goes into the input document as it is, and another body as its string form (a POJO as its toString). With batch=true a List, one input document per element: another body fails.
+
+-   With `batch=true`: `list`
+    
+
+
+
+
+
+ |
+| **Producer output** | `unchanged` | The body is kept: the verdict is in the CamelOpaDecisionAllow header and the decision document in CamelOpaDecision, or with batch=true a List of Boolean per element in CamelOpaBatchDecision. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

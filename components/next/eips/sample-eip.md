@@ -2,7 +2,7 @@
 
 A sampling throttler allows you to extract a sample of the exchanges from the traffic through a route.
 
-![image](_images/eip/Sample.png)
+![The sampling throttler receives messages 1, 2 and 3, and lets only message 3 through](_images/eip/Sample.png)
 
 The Sample EIP selects a single message in a given time period or every nth message. This selected message is allowed to pass through, and all other messages are stopped.
 
@@ -29,10 +29,6 @@ The message body at each side of the Sample EIP: _EIP input_ is the body it need
 | **EIP output** | `unchanged` | Lets one message in a period through and stops the others: the body stays as it was. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Sample eip has no exchange properties.
 
 ## Using Sample EIP
 

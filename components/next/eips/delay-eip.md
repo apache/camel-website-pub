@@ -31,10 +31,6 @@ The message body at each side of the Delay EIP: _EIP input_ is the body it needs
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
 
-## Exchange properties
-
-The Delay eip has no exchange properties.
-
 ## Example
 
 The example below will delay all messages received on **seda:b** 1 second before sending them to **mock:result**.

@@ -4,7 +4,7 @@ Camel supports the [Channel Adapter](https://www.enterpriseintegrationpatterns.c
 
 How can you connect an application to the messaging system so that it can send and receive messages?
 
-![image](_images/eip/ChannelAdapterSolution.gif)
+![A channel adapter between an application and a message channel turns the data of the application into messages, and messages into its data](_images/eip/ChannelAdapterSolution.gif)
 
 Use a Channel Adapter that can access the application’s API or data and publish messages on a channel based on this data, and that likewise can receive messages and invoke functionality inside the application.
 

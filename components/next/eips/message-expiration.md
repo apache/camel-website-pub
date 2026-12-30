@@ -4,7 +4,7 @@ Camel supports the [Message Expiration](https://www.enterpriseintegrationpattern
 
 How can a sender indicate when a message should be considered stale and thus should not be processed?
 
-![image](_images/eip/MessageExpirationSolution.gif)
+![A message is not delivered before it expires, and is not given to its intended receiver; it can be rerouted to a dead letter channel](_images/eip/MessageExpirationSolution.gif)
 
 Set the Message Expiration to specify a time limit how long the message is viable.
 

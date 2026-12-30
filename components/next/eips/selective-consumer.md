@@ -4,7 +4,7 @@ Camel supports the [Selective Consumer](https://www.enterpriseintegrationpattern
 
 How can a message consumer select which messages it wishes to receive?
 
-![image](_images/eip/MessageSelectorSolution.gif)
+![A producer sends messages with different selection values, and the selective consumer of the receiver takes only the one with the value it wants](_images/eip/MessageSelectorSolution.gif)
 
 Make the consumer a Selective Consumer, one that filteres the messages delivered by its channel so that it only receives the ones that match its criteria.
 

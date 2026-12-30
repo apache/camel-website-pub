@@ -12,101 +12,6 @@ mapstruct:className\[?options\]
 
 Where `className` is the fully qualified class name of the POJO to convert to.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The MapStruct component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **mapperPackageName** (producer) | **Required** The packages (separated by comma, sub packages included) that Camel scans on startup for MapStruct mappers: only the interfaces and abstract classes whose name ends with Mapper are used. For each one, Camel gets the generated implementation with Mappers.getMapper and registers every public mapping method with one parameter and a non-primitive return type as a Camel type converter from the parameter type to the return type. |  | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **mapStructConverter** (advanced) | **Autowired** A custom MapStructMapperFinder that finds the MapStruct mappers and registers their mapping methods as Camel type converters, for example for a runtime where classpath scanning does not work. When set, the component does not create the default finder, and passes the mapperPackageName option on to the custom finder when it has no package name of its own. |  | MapStructMapperFinder |
-
-## Endpoint Options
-
-The MapStruct endpoint is configured using URI syntax:
-
-mapstruct:className
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **className** (producer) | **Required** The fully qualified class name of the type to convert the message body to. The class is loaded when the endpoint is created. The body is converted with the Camel type converters, which include a converter for each mapping method of the MapStruct mappers that the component found; a body that already is of this type is left as it is. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **mandatory** (producer) | Whether the message body must be converted. When true, a body that no type converter can convert to the className type fails the exchange with an InvalidPayloadException. When false, such a body is replaced with null. A null body is never converted. | true | boolean |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-
-## Message Body
-
-The message body at each side of the MapStruct component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `pojo` or `null` | A POJO that a mapper of the mapperPackageName packages maps to the className type; a body of that type already is left as it is. Any other body fails with an InvalidPayloadException, unless mandatory is false. |
-| **Producer output** | `pojo` or `null` | The object of the className type the mapper returns, or null when there is no body. With mandatory=false, a body that no mapper converts becomes null.
-With `className` set: an object of the class it names, or null.
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### Setting up MapStruct
@@ -201,3 +106,61 @@ from("direct:foo")
 
 > **Warning**
 > If you define multiple mapping methods for the same from / to types, then the implementation chosen by Camel to do its type conversion is potentially non-deterministic.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The MapStruct endpoint is configured using URI syntax:
+
+mapstruct:className
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **className** (producer) | **Required** The fully qualified class name of the type to convert the message body to. The class is loaded when the endpoint is created. The body is converted with the Camel type converters, which include a converter for each mapping method of the MapStruct mappers that the component found; a body that already is of this type is left as it is. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **mandatory** (producer) | Whether the message body must be converted. When true, a body that no type converter can convert to the className type fails the exchange with an InvalidPayloadException. When false, such a body is replaced with null. A null body is never converted. | true | boolean |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.mapstruct.`
+
+All 4 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **mapperPackageName** (producer) | **Required** The packages (separated by comma, sub packages included) that Camel scans on startup for MapStruct mappers: only the interfaces and abstract classes whose name ends with Mapper are used. For each one, Camel gets the generated implementation with Mappers.getMapper and registers every public mapping method with one parameter and a non-primitive return type as a Camel type converter from the parameter type to the return type. |  | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **mapStructConverter** (advanced) | **Autowired** A custom MapStructMapperFinder that finds the MapStruct mappers and registers their mapping methods as Camel type converters, for example for a runtime where classpath scanning does not work. When set, the component does not create the default finder, and passes the mapperPackageName option on to the custom finder when it has no package name of its own. |  | MapStructMapperFinder |
+
+## Message Body
+
+The message body at each side of the MapStruct component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `pojo` or `null` | A POJO that a mapper of the mapperPackageName packages maps to the className type; a body of that type already is left as it is. Any other body fails with an InvalidPayloadException, unless mandatory is false. |
+| **Producer output** | `pojo` or `null` | The object of the className type the mapper returns, or null when there is no body. With mandatory=false, a body that no mapper converts becomes null.
+With `className` set: an object of the class it names, or null.
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

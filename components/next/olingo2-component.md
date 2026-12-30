@@ -33,76 +33,138 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 olingo2://endpoint/<resource-path>?\[options\]
 
+> **Note**
+> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
+
+## Usage
+
+### Endpoint HTTP Headers
+
+The component level configuration property **httpHeaders** supplies static HTTP header information. However, some systems require dynamic header information to be passed to and received from the endpoint. A sample use case would be systems that require dynamic security tokens. The **endpointHttpHeaders** and **responseHttpHeaders** endpoint properties provide this capability. Set headers that need to be passed to the endpoint in the **`CamelOlingo2.endpointHttpHeaders`** property and the response headers will be returned in a **`CamelOlingo2.responseHttpHeaders`** property. Both properties are of the type `java.util.Map<String, String>`.
+
+### OData Resource Type Mapping
+
+The result of **read** endpoint and data type of **data** option depends on the OData resource being queried, created or modified.
+
+  
+| OData Resource Type | Resource URI from resourcePath and keyPredicate | In or Out Body Type |
+| --- | --- | --- |
+| Entity data model | $metadata | `org.apache.olingo.odata2.api.edm.Edm` |
+| Service document | / | `org.apache.olingo.odata2.api.servicedocument.ServiceDocument` |
+| OData feed | <entity-set> | `org.apache.olingo.odata2.api.ep.feed.ODataFeed` |
+| OData entry | <entity-set>(<key-predicate>) | `org.apache.olingo.odata2.api.ep.entry.ODataEntry` for Out body (response) `java.util.Map<String, Object>` for In body (request) |
+| Simple property | <entity-set>(<key-predicate>)/<simple-property> | The appropriate Java data type as described by Olingo EdmProperty |
+| Simple property value | <entity-set>(<key-predicate>)/<simple-property>/$value | The appropriate Java data type as described by Olingo EdmProperty |
+| Complex property | <entity-set>(<key-predicate>)/<complex-property> | java.util.Map<String, Object> |
+| Zero or one association link | <entity-set>(<key-predicate>/$link/<one-to-one-entity-set-property> | String for response `java.util.Map<String, Object>` with key property names and values for request |
+| Zero or many association links | <entity-set>(<key-predicate>/$link/<one-to-many-entity-set-property> | `java.util.List<String>` for response `java.util.List<java.util.Map<String, Object>>` containing a list of key property names and values for request |
+| Count | <resource-uri>/$count | java.lang.Long |
+
+### Reading data that does not match its metadata
+
+When reading, Olingo checks each value against the facets of its property in the metadata of the service, such as `Nullable` and `MaxLength`. A service that returns data that breaks its own metadata fails the read. To turn this check off, set the `entityProviderReadProperties` option to an `EntityProviderReadProperties` built with `isValidatingFacets(false)`:
+
+_Java-only: binds an Olingo `EntityProviderReadProperties` bean_
+
+```java
+context.getRegistry().bind("readProperties",
+        EntityProviderReadProperties.init().isValidatingFacets(false).build());
+
+from("direct:start")
+    .to("olingo2://read/Manufacturers?entityProviderReadProperties=#readProperties");
+```
+
+## Examples
+
+The following route reads top 5 entries from the Manufacturer feed ordered by ascending Name property.
+
+_Java-only: uses setHeader with Java constant_
+
+```java
+from("direct:...")
+    .setHeader("CamelOlingo2.$top", constant("5"))
+    .to("olingo2://read/Manufacturers?$orderby=Name%20asc");
+```
+
+The following route reads Manufacturer entry using the key property value in incoming **id** header.
+
+_Java-only: uses setHeader with header() expression_
+
+```java
+from("direct:...")
+    .setHeader("CamelOlingo2.keyPredicate", header("id"))
+    .to("olingo2://read/Manufacturers");
+```
+
+The following route creates Manufacturer entry using the `java.util.Map<String, Object>` in the body message.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:...")
+    .to("olingo2://create/Manufacturers");
+```
+
+```xml
+<route>
+    <from uri="direct:..."/>
+    <to uri="olingo2://create/Manufacturers"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:...
+      steps:
+        - to:
+            uri: olingo2://create/Manufacturers
+```
+
+The following route polls Manufacturer [delta feed](http://olingo.apache.org/doc/tutorials/deltaClient.html) every 30 seconds. The bean **blah** updates the bean **paramsBean** to add an updated **!deltatoken** property with the value returned in the **ODataDeltaFeed** result. Since the initial delta token is not known, the consumer endpoint will produce an **ODataFeed** value the first time, and **ODataDeltaFeed** on subsequent polls.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("olingo2://read/Manufacturers?queryParams=#paramsBean&timeUnit=SECONDS&delay=30")
+    .to("bean:blah");
+```
+
+```xml
+<route>
+    <from uri="olingo2://read/Manufacturers?queryParams=#paramsBean&amp;timeUnit=SECONDS&amp;delay=30"/>
+    <to uri="bean:blah"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: olingo2://read/Manufacturers
+      parameters:
+        queryParams: "#paramsBean"
+        timeUnit: SECONDS
+        delay: 30
+      steps:
+        - to:
+            uri: bean:blah
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Olingo2 component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (common) | The shared configuration of the endpoints: its options are the defaults of each endpoint of this component. |  | Olingo2Configuration |
-| **connectTimeout** (common) | The timeout in milliseconds to establish an HTTP connection. 0 means no timeout, and a negative value uses the system default. Not used when httpAsyncClientBuilder or httpClientBuilder is set. | 30000 | int |
-| **contentType** (common) | The content type of the entries, feeds, properties and links in the requests and the responses, sent in the Content-Type and Accept headers: application/json for JSON, or application/atom+xml for Atom (XML). The service document, $metadata, $value and $count use their own content type. | application/json;charset=utf-8 | String |
-| **entityProviderReadProperties** (common) | The Olingo EntityProviderReadProperties used to parse the feeds, entries, properties and function import results in the responses, batch responses included. |  | EntityProviderReadProperties |
-| **entityProviderWriteProperties** (common) | The Olingo EntityProviderWriteProperties used to write the request data of create, update, patch, merge and batch, for example to omit the JSON wrapper or to write only the content of an entry. The service root in them is replaced with serviceUri, and merge always writes only the properties that are in the data. |  | EntityProviderWriteProperties |
-| **filterAlreadySeen** (common) | Whether to leave out of the results the entries and values that this consumer or producer has already returned. An entry counts as returned before when its ID, URI and properties give the same hash code; the hash codes are kept in memory. | false | boolean |
-| **httpHeaders** (common) | The HTTP headers to add to each request, as a Map of header names to values, such as an Authorization header. A header of the same name in endpointHttpHeaders overrides it. |  | Map |
-| **proxy** (common) | The HTTP proxy to send the requests through, as an Apache HttpHost. Not used when httpAsyncClientBuilder or httpClientBuilder is set. |  | HttpHost |
-| **serviceUri** (common) | The base URI of the OData 2.0 service, such as [http://services.odata.org/OData/OData.svc](http://services.odata.org/OData/OData.svc). The resource paths are relative to it. It must be set, on the endpoint or on the component. |  | String |
-| **socketTimeout** (common) | The socket timeout (SO\_TIMEOUT) in milliseconds: the longest time without data between two packets while waiting for a response. 0 means no timeout, and a negative value uses the system default. Not used when httpAsyncClientBuilder or httpClientBuilder is set. | 30000 | int |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **splitResult** (consumer) | Whether the consumer sends each entry of a feed, or each element of a List result, as a message of its own. When false, the whole result is one message. | true | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **httpAsyncClientBuilder** (advanced) | A custom Apache HttpAsyncClientBuilder to create the HTTP client with. When set, connectTimeout, socketTimeout, proxy and sslContextParameters are not used, so set a socket timeout in the builder, otherwise a request can block forever. |  | HttpAsyncClientBuilder |
-| **httpClientBuilder** (advanced) | A custom Apache HttpClientBuilder. Used as a fallback when httpAsyncClientBuilder is not set. When set, connectTimeout, socketTimeout, proxy and sslContextParameters are not used. Requests run synchronously on the calling thread. The default HttpClientBuilder has no socket timeout, so set one in the builder, otherwise a request can block forever. |  | HttpClientBuilder |
-| **sslContextParameters** (security) | The SSL/TLS configuration of the HTTP client. When not set, the global SSL context parameters are used if useGlobalSslContextParameters is enabled on the component, else the JVM defaults. Not used when httpAsyncClientBuilder or httpClientBuilder is set. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext when sslContextParameters is not set. | false | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -234,6 +296,34 @@ Enum values:
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
 | **sslContextParameters** (security) | The SSL/TLS configuration of the HTTP client. When not set, the global SSL context parameters are used if useGlobalSslContextParameters is enabled on the component, else the JVM defaults. Not used when httpAsyncClientBuilder or httpClientBuilder is set. |  | SSLContextParameters |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.olingo2.`
+
+All 18 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (common) | The shared configuration of the endpoints: its options are the defaults of each endpoint of this component. |  | Olingo2Configuration |
+| **connectTimeout** (common) | The timeout in milliseconds to establish an HTTP connection. 0 means no timeout, and a negative value uses the system default. Not used when httpAsyncClientBuilder or httpClientBuilder is set. | 30000 | int |
+| **contentType** (common) | The content type of the entries, feeds, properties and links in the requests and the responses, sent in the Content-Type and Accept headers: application/json for JSON, or application/atom+xml for Atom (XML). The service document, $metadata, $value and $count use their own content type. | application/json;charset=utf-8 | String |
+| **entityProviderReadProperties** (common) | The Olingo EntityProviderReadProperties used to parse the feeds, entries, properties and function import results in the responses, batch responses included. |  | EntityProviderReadProperties |
+| **entityProviderWriteProperties** (common) | The Olingo EntityProviderWriteProperties used to write the request data of create, update, patch, merge and batch, for example to omit the JSON wrapper or to write only the content of an entry. The service root in them is replaced with serviceUri, and merge always writes only the properties that are in the data. |  | EntityProviderWriteProperties |
+| **filterAlreadySeen** (common) | Whether to leave out of the results the entries and values that this consumer or producer has already returned. An entry counts as returned before when its ID, URI and properties give the same hash code; the hash codes are kept in memory. | false | boolean |
+| **httpHeaders** (common) | The HTTP headers to add to each request, as a Map of header names to values, such as an Authorization header. A header of the same name in endpointHttpHeaders overrides it. |  | Map |
+| **proxy** (common) | The HTTP proxy to send the requests through, as an Apache HttpHost. Not used when httpAsyncClientBuilder or httpClientBuilder is set. |  | HttpHost |
+| **serviceUri** (common) | The base URI of the OData 2.0 service, such as [http://services.odata.org/OData/OData.svc](http://services.odata.org/OData/OData.svc). The resource paths are relative to it. It must be set, on the endpoint or on the component. |  | String |
+| **socketTimeout** (common) | The socket timeout (SO\_TIMEOUT) in milliseconds: the longest time without data between two packets while waiting for a response. 0 means no timeout, and a negative value uses the system default. Not used when httpAsyncClientBuilder or httpClientBuilder is set. | 30000 | int |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **splitResult** (consumer) | Whether the consumer sends each entry of a feed, or each element of a List result, as a message of its own. When false, the whole result is one message. | true | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **httpAsyncClientBuilder** (advanced) | A custom Apache HttpAsyncClientBuilder to create the HTTP client with. When set, connectTimeout, socketTimeout, proxy and sslContextParameters are not used, so set a socket timeout in the builder, otherwise a request can block forever. |  | HttpAsyncClientBuilder |
+| **httpClientBuilder** (advanced) | A custom Apache HttpClientBuilder. Used as a fallback when httpAsyncClientBuilder is not set. When set, connectTimeout, socketTimeout, proxy and sslContextParameters are not used. Requests run synchronously on the calling thread. The default HttpClientBuilder has no socket timeout, so set one in the builder, otherwise a request can block forever. |  | HttpClientBuilder |
+| **sslContextParameters** (security) | The SSL/TLS configuration of the HTTP client. When not set, the global SSL context parameters are used if useGlobalSslContextParameters is enabled on the component, else the JVM defaults. Not used when httpAsyncClientBuilder or httpClientBuilder is set. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext when sslContextParameters is not set. | false | boolean |
 
 ## API Parameters (1 APIs)
 
@@ -480,130 +570,3 @@ read gives the Olingo object of the resource: an ODataFeed, an ODataEntry, the E
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-> **Note**
-> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
-
-## Usage
-
-### Endpoint HTTP Headers
-
-The component level configuration property **httpHeaders** supplies static HTTP header information. However, some systems require dynamic header information to be passed to and received from the endpoint. A sample use case would be systems that require dynamic security tokens. The **endpointHttpHeaders** and **responseHttpHeaders** endpoint properties provide this capability. Set headers that need to be passed to the endpoint in the **`CamelOlingo2.endpointHttpHeaders`** property and the response headers will be returned in a **`CamelOlingo2.responseHttpHeaders`** property. Both properties are of the type `java.util.Map<String, String>`.
-
-### OData Resource Type Mapping
-
-The result of **read** endpoint and data type of **data** option depends on the OData resource being queried, created or modified.
-
-  
-| OData Resource Type | Resource URI from resourcePath and keyPredicate | In or Out Body Type |
-| --- | --- | --- |
-| Entity data model | $metadata | `org.apache.olingo.odata2.api.edm.Edm` |
-| Service document | / | `org.apache.olingo.odata2.api.servicedocument.ServiceDocument` |
-| OData feed | <entity-set> | `org.apache.olingo.odata2.api.ep.feed.ODataFeed` |
-| OData entry | <entity-set>(<key-predicate>) | `org.apache.olingo.odata2.api.ep.entry.ODataEntry` for Out body (response) `java.util.Map<String, Object>` for In body (request) |
-| Simple property | <entity-set>(<key-predicate>)/<simple-property> | The appropriate Java data type as described by Olingo EdmProperty |
-| Simple property value | <entity-set>(<key-predicate>)/<simple-property>/$value | The appropriate Java data type as described by Olingo EdmProperty |
-| Complex property | <entity-set>(<key-predicate>)/<complex-property> | java.util.Map<String, Object> |
-| Zero or one association link | <entity-set>(<key-predicate>/$link/<one-to-one-entity-set-property> | String for response `java.util.Map<String, Object>` with key property names and values for request |
-| Zero or many association links | <entity-set>(<key-predicate>/$link/<one-to-many-entity-set-property> | `java.util.List<String>` for response `java.util.List<java.util.Map<String, Object>>` containing a list of key property names and values for request |
-| Count | <resource-uri>/$count | java.lang.Long |
-
-### Reading data that does not match its metadata
-
-When reading, Olingo checks each value against the facets of its property in the metadata of the service, such as `Nullable` and `MaxLength`. A service that returns data that breaks its own metadata fails the read. To turn this check off, set the `entityProviderReadProperties` option to an `EntityProviderReadProperties` built with `isValidatingFacets(false)`:
-
-_Java-only: binds an Olingo `EntityProviderReadProperties` bean_
-
-```java
-context.getRegistry().bind("readProperties",
-        EntityProviderReadProperties.init().isValidatingFacets(false).build());
-
-from("direct:start")
-    .to("olingo2://read/Manufacturers?entityProviderReadProperties=#readProperties");
-```
-
-## Examples
-
-The following route reads top 5 entries from the Manufacturer feed ordered by ascending Name property.
-
-_Java-only: uses setHeader with Java constant_
-
-```java
-from("direct:...")
-    .setHeader("CamelOlingo2.$top", constant("5"))
-    .to("olingo2://read/Manufacturers?$orderby=Name%20asc");
-```
-
-The following route reads Manufacturer entry using the key property value in incoming **id** header.
-
-_Java-only: uses setHeader with header() expression_
-
-```java
-from("direct:...")
-    .setHeader("CamelOlingo2.keyPredicate", header("id"))
-    .to("olingo2://read/Manufacturers");
-```
-
-The following route creates Manufacturer entry using the `java.util.Map<String, Object>` in the body message.
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:...")
-    .to("olingo2://create/Manufacturers");
-```
-
-```xml
-<route>
-    <from uri="direct:..."/>
-    <to uri="olingo2://create/Manufacturers"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:...
-      steps:
-        - to:
-            uri: olingo2://create/Manufacturers
-```
-
-The following route polls Manufacturer [delta feed](http://olingo.apache.org/doc/tutorials/deltaClient.html) every 30 seconds. The bean **blah** updates the bean **paramsBean** to add an updated **!deltatoken** property with the value returned in the **ODataDeltaFeed** result. Since the initial delta token is not known, the consumer endpoint will produce an **ODataFeed** value the first time, and **ODataDeltaFeed** on subsequent polls.
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("olingo2://read/Manufacturers?queryParams=#paramsBean&timeUnit=SECONDS&delay=30")
-    .to("bean:blah");
-```
-
-```xml
-<route>
-    <from uri="olingo2://read/Manufacturers?queryParams=#paramsBean&amp;timeUnit=SECONDS&amp;delay=30"/>
-    <to uri="bean:blah"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: olingo2://read/Manufacturers
-      parameters:
-        queryParams: "#paramsBean"
-        timeUnit: SECONDS
-        delay: 30
-      steps:
-        - to:
-            uri: bean:blah
-```

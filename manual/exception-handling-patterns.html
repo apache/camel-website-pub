@@ -14,12 +14,14 @@ onException(MyFunctionalException.class)
         // So this is the end of this route.
     }
 }</code></pre> </div> </div> <div class="paragraph"> <p>Notice how we get the <strong>caused by</strong> exception using a property on the Exchange. This is where Camel stores any caught exception during processing. So you can fetch this property and check what the exception message and do what you want.</p> </div> </div> </div> <div class="sect1"> <h2 id="_marking_exceptions_as_handled"><a class="anchor" href="#_marking_exceptions_as_handled" aria-hidden="true" tabindex="-1"></a>Marking Exceptions as Handled</h2> <div class="sectionbody"> <div class="paragraph"> <p>See also the section <a href="#_handle_and_continue_exceptions">Handle and Continue Exceptions</a> below.</p> </div> <div class="paragraph"> <p><code>handled(true)</code> tells Camel: <em>don&#8217;t send the exception back to the caller — I&#8217;ll provide the response myself in this <code>onException</code> block, and then we&#8217;re done.</em></p> </div> <div class="paragraph"> <p>Three things to keep in mind:</p> </div> <div class="ulist"> <ul> <li> <p><strong>The original route stops</strong> — the exchange does not continue from where it failed in the main route. Only the steps in the <code>onException</code> block execute.</p> </li> <li> <p><strong>The response is whatever the <code>onException</code> block produces</strong> — use <code>transform</code>, <code>bean</code>, or <code>to</code> to build the response you want the caller to receive. If you don&#8217;t set a response, the caller gets the message as it was when the exception was thrown, not the exception.</p> </li> <li> <p><strong><code>exchange.getException()</code> is null</strong> inside the <code>onException</code> block — use <code>exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Exception.class)</code> to access the original exception.</p> </li> </ul> </div> <div class="paragraph"> <p>This is different from <code>continued(true)</code>, which also suppresses the exception but then <strong>resumes the original route</strong> from the point of failure as if the exception never happened. See <a href="#_what_is_the_difference_between_handled_and_continued">What is the Difference Between Handled and Continued?</a>.</p> </div> <div class="paragraph"> <p>Using <strong><code>onException</code></strong> to handle known exceptions is a very powerful feature in Camel. You can mark the exception as being handled with the <strong>handle</strong> DSL, so the caller will not receive the caused exception as a response. The handle is a <a href="predicate.html" class="xref page">Predicate</a> that is overloaded to accept three types of parameters:</p> </div> <div class="ulist"> <ul> <li> <p>Boolean</p> </li> <li> <p><a href="predicate.html" class="xref page">Predicate</a></p> </li> <li> <p><a href="expression.html" class="xref page">Expression</a> that will be evaluated as a <a href="predicate.html" class="xref page">Predicate</a> using this rule set: If the expression returns a Boolean, it is used directly. For any other response, it is regarded as <code>true</code> if the response is <code>not null</code>.</p> </li> </ul> </div> <div class="paragraph"> <p>For instance to mark all <strong><code>ValidationException</code></strong> as being handled we can do this:</p> </div> <div id="_tabs_1" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_1_java" class="tab"> <p>Java</p> </li> <li id="_tabs_1_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_1_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_1_java--panel" class="tabpanel" aria-labelledby="_tabs_1_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">onException(ValidationException.class)
-    .handled(true);</code></pre> </div> </div> </div> <div id="_tabs_1_xml--panel" class="tabpanel" aria-labelledby="_tabs_1_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;onException&gt;
-    &lt;exception&gt;org.apache.camel.ValidationException&lt;/exception&gt;
-    &lt;handled&gt;
-      &lt;constant&gt;true&lt;/constant&gt;
-    &lt;/handled&gt;
-&lt;/onException&gt;</code></pre> </div> </div> </div> <div id="_tabs_1_yaml--panel" class="tabpanel" aria-labelledby="_tabs_1_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
+    .handled(true);</code></pre> </div> </div> </div> <div id="_tabs_1_xml--panel" class="tabpanel" aria-labelledby="_tabs_1_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;routeConfiguration&gt;
+    &lt;onException&gt;
+        &lt;exception&gt;org.apache.camel.ValidationException&lt;/exception&gt;
+        &lt;handled&gt;
+          &lt;constant&gt;true&lt;/constant&gt;
+        &lt;/handled&gt;
+    &lt;/onException&gt;
+&lt;/routeConfiguration&gt;</code></pre> </div> </div> </div> <div id="_tabs_1_yaml--panel" class="tabpanel" aria-labelledby="_tabs_1_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
     exception:
       - org.apache.camel.ValidationException
     handled:
@@ -88,14 +90,14 @@ onException(MyFunctionalException.class)
 - errorHandler:
     deadLetterChannel:
       deadLetterUri: mock:error
+      redeliveryPolicy:
+        maximumRedeliveries: 1
 - onException:
     exception:
       - com.foo.OrderFailedException
     handled:
       constant:
         expression: "true"
-    redeliveryPolicy:
-      maximumRedeliveries: 1
     steps:
       - bean:
           ref: orderService
@@ -148,12 +150,14 @@ onException(MyFunctionalException.class)
 onException(MyFunctionalException.class)
   .handled(true)
   .transform().simple("Error reported: ${exception.message} - cannot process this message.");</code></pre> </div> </div> </div> </div> <div class="sect1"> <h2 id="_handle_and_continue_exceptions"><a class="anchor" href="#_handle_and_continue_exceptions" aria-hidden="true" tabindex="-1"></a>Handle and Continue Exceptions</h2> <div class="sectionbody"> <div class="paragraph"> <p>The option <code>continued</code> allows you to both <strong><code>handle</code></strong> and <strong><code>continue</code></strong> routing in the original route as if the exception did not occur.</p> </div> <div class="paragraph"> <p>For example: to ignore and continue when the <strong><code>IDontCareException</code></strong> was thrown we can do this:</p> </div> <div id="_tabs_2" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_2_java" class="tab"> <p>Java</p> </li> <li id="_tabs_2_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_2_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_2_java--panel" class="tabpanel" aria-labelledby="_tabs_2_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">onException(IDontCareException.class)
-    .continued(true);</code></pre> </div> </div> </div> <div id="_tabs_2_xml--panel" class="tabpanel" aria-labelledby="_tabs_2_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;onException&gt;
-    &lt;exception&gt;com.foo.IDontCareException&lt;/exception&gt;
-    &lt;continued&gt;
-      &lt;constant&gt;true&lt;/constant&gt;
-    &lt;/continued&gt;
-&lt;/onException&gt;</code></pre> </div> </div> </div> <div id="_tabs_2_yaml--panel" class="tabpanel" aria-labelledby="_tabs_2_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
+    .continued(true);</code></pre> </div> </div> </div> <div id="_tabs_2_xml--panel" class="tabpanel" aria-labelledby="_tabs_2_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;routeConfiguration&gt;
+    &lt;onException&gt;
+        &lt;exception&gt;com.foo.IDontCareException&lt;/exception&gt;
+        &lt;continued&gt;
+          &lt;constant&gt;true&lt;/constant&gt;
+        &lt;/continued&gt;
+    &lt;/onException&gt;
+&lt;/routeConfiguration&gt;</code></pre> </div> </div> </div> <div id="_tabs_2_yaml--panel" class="tabpanel" aria-labelledby="_tabs_2_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
     exception:
       - com.foo.IDontCareException
     continued:
@@ -163,18 +167,22 @@ onException(MyFunctionalException.class)
 from("direct:start")
   .to("mock:start")
   .throwException(new IllegalArgumentException("Forced"))
-  .to("mock:result");</code></pre> </div> </div> </div> <div id="_tabs_3_xml--panel" class="tabpanel" aria-labelledby="_tabs_3_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;onException&gt;
-    &lt;exception&gt;java.lang.IllegalArgumentException&lt;/exception&gt;
-    &lt;!-- tell Camel to handle and continue when this exception was thrown --&gt;
-    &lt;continued&gt;&lt;constant&gt;true&lt;/constant&gt;&lt;/continued&gt;
-&lt;/onException&gt;
+  .to("mock:result");</code></pre> </div> </div> </div> <div id="_tabs_3_xml--panel" class="tabpanel" aria-labelledby="_tabs_3_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;camel&gt;
+    &lt;routeConfiguration&gt;
+        &lt;onException&gt;
+            &lt;exception&gt;java.lang.IllegalArgumentException&lt;/exception&gt;
+            &lt;!-- tell Camel to handle and continue when this exception was thrown --&gt;
+            &lt;continued&gt;&lt;constant&gt;true&lt;/constant&gt;&lt;/continued&gt;
+        &lt;/onException&gt;
+    &lt;/routeConfiguration&gt;
 
-&lt;route&gt;
-    &lt;from uri="direct:start"/&gt;
-    &lt;to uri="mock:start"/&gt;
-    &lt;throwException message="Forced" exceptionType="java.lang.IllegalArgumentException"/&gt;
-    &lt;to uri="mock:result"/&gt;
-&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_3_yaml--panel" class="tabpanel" aria-labelledby="_tabs_3_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
+    &lt;route&gt;
+        &lt;from uri="direct:start"/&gt;
+        &lt;to uri="mock:start"/&gt;
+        &lt;throwException message="Forced" exceptionType="java.lang.IllegalArgumentException"/&gt;
+        &lt;to uri="mock:result"/&gt;
+    &lt;/route&gt;
+&lt;/camel&gt;</code></pre> </div> </div> </div> <div id="_tabs_3_yaml--panel" class="tabpanel" aria-labelledby="_tabs_3_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
     exception:
       - java.lang.IllegalArgumentException
     continued:
@@ -216,20 +224,24 @@ onException(MyOrderException.class)
 from("jms:queue:order:input")
     .to("bean:validateOrder")
     .to("bean:transformOrder")
-    .to("bean:handleOrder");</code></pre> </div> </div> </div> <div id="_tabs_5_xml--panel" class="tabpanel" aria-labelledby="_tabs_5_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;onException useOriginalMessage="true"&gt;
-    &lt;exception&gt;com.foo.MyOrderException&lt;/exception&gt;
-    &lt;handled&gt;
-        &lt;constant&gt;true&lt;/constant&gt;
-    &lt;/handled&gt;
-    &lt;to uri="jms:queue:order:failed"/&gt;
-&lt;/onException&gt;
+    .to("bean:handleOrder");</code></pre> </div> </div> </div> <div id="_tabs_5_xml--panel" class="tabpanel" aria-labelledby="_tabs_5_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;camel&gt;
+    &lt;routeConfiguration&gt;
+        &lt;onException useOriginalMessage="true"&gt;
+            &lt;exception&gt;com.foo.MyOrderException&lt;/exception&gt;
+            &lt;handled&gt;
+                &lt;constant&gt;true&lt;/constant&gt;
+            &lt;/handled&gt;
+            &lt;to uri="jms:queue:order:failed"/&gt;
+        &lt;/onException&gt;
+    &lt;/routeConfiguration&gt;
 
-&lt;route&gt;
-    &lt;from uri="jms:queue:order:input"/&gt;
-    &lt;to uri="bean:validateOrder"/&gt;
-    &lt;to uri="bean:transformOrder"/&gt;
-    &lt;to uri="bean:handleOrder"/&gt;
-&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_5_yaml--panel" class="tabpanel" aria-labelledby="_tabs_5_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
+    &lt;route&gt;
+        &lt;from uri="jms:queue:order:input"/&gt;
+        &lt;to uri="bean:validateOrder"/&gt;
+        &lt;to uri="bean:transformOrder"/&gt;
+        &lt;to uri="bean:handleOrder"/&gt;
+    &lt;/route&gt;
+&lt;/camel&gt;</code></pre> </div> </div> </div> <div id="_tabs_5_yaml--panel" class="tabpanel" aria-labelledby="_tabs_5_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
     useOriginalMessage: true
     exception:
       - com.foo.MyOrderException
@@ -258,23 +270,27 @@ from("jms:queue:order:input")
     .setHeader("application", constant("OrderApp"))
     .to("bean:validateOrder")
     .to("bean:transformOrder")
-    .to("bean:handleOrder");</code></pre> </div> </div> </div> <div id="_tabs_6_xml--panel" class="tabpanel" aria-labelledby="_tabs_6_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;onException useOriginalBody="true"&gt;
-    &lt;exception&gt;com.foo.MyOrderException&lt;/exception&gt;
-    &lt;handled&gt;
-        &lt;constant&gt;true&lt;/constant&gt;
-    &lt;/handled&gt;
-    &lt;to uri="jms:queue:order:failed"/&gt;
-&lt;/onException&gt;
+    .to("bean:handleOrder");</code></pre> </div> </div> </div> <div id="_tabs_6_xml--panel" class="tabpanel" aria-labelledby="_tabs_6_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;camel&gt;
+    &lt;routeConfiguration&gt;
+        &lt;onException useOriginalBody="true"&gt;
+            &lt;exception&gt;com.foo.MyOrderException&lt;/exception&gt;
+            &lt;handled&gt;
+                &lt;constant&gt;true&lt;/constant&gt;
+            &lt;/handled&gt;
+            &lt;to uri="jms:queue:order:failed"/&gt;
+        &lt;/onException&gt;
+    &lt;/routeConfiguration&gt;
 
-&lt;route&gt;
-    &lt;from uri="jms:queue:order:input"/&gt;
-    &lt;setHeader name="application"&gt;
-        &lt;constant&gt;OrderApp&lt;/constant&gt;
-    &lt;/setHeader&gt;
-    &lt;to uri="bean:validateOrder"/&gt;
-    &lt;to uri="bean:transformOrder"/&gt;
-    &lt;to uri="bean:handleOrder"/&gt;
-&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_6_yaml--panel" class="tabpanel" aria-labelledby="_tabs_6_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
+    &lt;route&gt;
+        &lt;from uri="jms:queue:order:input"/&gt;
+        &lt;setHeader name="application"&gt;
+            &lt;constant&gt;OrderApp&lt;/constant&gt;
+        &lt;/setHeader&gt;
+        &lt;to uri="bean:validateOrder"/&gt;
+        &lt;to uri="bean:transformOrder"/&gt;
+        &lt;to uri="bean:handleOrder"/&gt;
+    &lt;/route&gt;
+&lt;/camel&gt;</code></pre> </div> </div> </div> <div id="_tabs_6_yaml--panel" class="tabpanel" aria-labelledby="_tabs_6_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
     useOriginalBody: true
     exception:
       - com.foo.MyOrderException

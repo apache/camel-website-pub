@@ -1,8 +1,8 @@
 # Exception Clause
 
-You can use the _Exception Clause_ in the Java [DSL](dsl.md) to specify the error handling you require on a per exception type basis using the **`onException()`** method. To get started we give quick sample before digging into how it works.
+An _exception clause_ (`onException`) says what to do when a certain type of exception is thrown: how many times to try again, which steps to run, and whether the caller sees the exception.
 
-For example if you want to perform a specific piece of processing if a certain exception is raised you can do this simply via:
+This example sends a message that fails the validation to a queue of its own, for both routes:
 
 -   Java
     
@@ -17,7 +17,7 @@ onException(ValidationException.class)
     .to("activemq:validationFailed");
 
 from("seda:inputA")
-    .to("validation:foo/bar.xsd", "activemq:someQueue");
+    .to("validator:foo/bar.xsd", "activemq:someQueue");
 
 from("seda:inputB")
     .to("direct:foo")
@@ -25,26 +25,30 @@ from("seda:inputB")
 ```
 
 ```xml
-<onException>
-    <exception>org.apache.camel.ValidationException</exception>
-    <handled>
-        <constant>true</constant>
-    </handled>
-    <to uri="activemq:validationFailed"/>
-</onException>
+<camel>
+    <routeConfiguration>
+        <onException>
+            <exception>org.apache.camel.ValidationException</exception>
+            <handled>
+                <constant>true</constant>
+            </handled>
+            <to uri="activemq:validationFailed"/>
+        </onException>
+    </routeConfiguration>
 
-<route>
-    <from uri="seda:inputA"/>
-    <to uri="validation:foo/bar.xsd"/>
-    <to uri="activemq:someQueue"/>
-</route>
+    <route>
+        <from uri="seda:inputA"/>
+        <to uri="validator:foo/bar.xsd"/>
+        <to uri="activemq:someQueue"/>
+    </route>
 
-<route>
-    <from uri="seda:inputB"/>
-    <to uri="direct:foo"/>
-    <to uri="validator:mySchema.xsd"/>
-    <to uri="activemq:anotherQueue"/>
-</route>
+    <route>
+        <from uri="seda:inputB"/>
+        <to uri="direct:foo"/>
+        <to uri="validator:mySchema.xsd"/>
+        <to uri="activemq:anotherQueue"/>
+    </route>
+</camel>
 ```
 
 ```yaml
@@ -62,7 +66,7 @@ from("seda:inputB")
       uri: seda:inputA
       steps:
         - to:
-            uri: validation:foo/bar.xsd
+            uri: validator:foo/bar.xsd
         - to:
             uri: activemq:someQueue
 - route:
@@ -78,6 +82,9 @@ from("seda:inputB")
 ```
 
 Here if the processing of **`seda:inputA`** or **`seda:inputB`** cause a **`ValidationException`** to be thrown (such as due to the XSD validation of the [Validation](../components/4.22.x/validator-component.md) component), then the message will be sent to the **`activemq:validationFailed`** queue.
+
+> **Note**
+> In the XML DSL, an `onException` is either inside a `<routeConfiguration>`, for all the routes, or inside a `<route>`, for that route. A file with an `<onException>` beside the routes does not start.
 
 The `handled` option marks the exception as handled: the exchange ends after the steps of the **`onException`**, without an error. Without `handled` (or `continued`), the steps of the **`onException`** run, and then the exchange still fails with the exception: the caller gets the exception, and a consumer such as the [File](../components/4.22.x/file-component.md) component rolls back. With `continued`, the route goes on after the step that failed. See [the difference between handled and continued](exception-handling-patterns.md#_what_is_the_difference_between_handled_and_continued). The diagram in [How the error handler deals with a failure](error-handler.md#_how_the_error_handler_deals_with_a_failure) shows where the redelivery, the steps of the **`onException`**, `handled` and `continued` come in.
 
@@ -106,25 +113,29 @@ from("seda:order")
 ```
 
 ```xml
-<onException>
-    <exception>org.apache.camel.ValidationException</exception>
-    <handled>
-        <constant>true</constant>
-    </handled>
-    <to uri="activemq:validationFailed"/>
-</onException>
-<onException>
-    <exception>com.foo.ShipOrderException</exception>
-    <handled>
-        <constant>true</constant>
-    </handled>
-    <to uri="activemq:shipFailed"/>
-</onException>
+<camel>
+    <routeConfiguration>
+        <onException>
+            <exception>org.apache.camel.ValidationException</exception>
+            <handled>
+                <constant>true</constant>
+            </handled>
+            <to uri="activemq:validationFailed"/>
+        </onException>
+        <onException>
+            <exception>com.foo.ShipOrderException</exception>
+            <handled>
+                <constant>true</constant>
+            </handled>
+            <to uri="activemq:shipFailed"/>
+        </onException>
+    </routeConfiguration>
 
-<route>
-    <from uri="seda:order"/>
-    <to uri="bean:processOrder"/>
-</route>
+    <route>
+        <from uri="seda:order"/>
+        <to uri="bean:processOrder"/>
+    </route>
+</camel>
 ```
 
 ```yaml

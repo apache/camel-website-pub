@@ -31,74 +31,118 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 olingo4://<method-name>/<resource-path>?\[options\]
 
+> **Note**
+> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
+
+## Usage
+
+### Endpoint HTTP Headers
+
+The component level configuration property **httpHeaders** supplies static HTTP header information. However, some systems require dynamic header information to be passed to and received from the endpoint. A sample use case would be systems that require dynamic security tokens. The **endpointHttpHeaders** and **responseHttpHeaders** endpoint properties provide this capability. Set headers that need to be passed to the endpoint in the **`CamelOlingo4.endpointHttpHeaders`** property and the response headers will be returned in a **`CamelOlingo4.responseHttpHeaders`** property. Both properties are of the type **`java.util.Map<String, String>`**.
+
+### OData Resource Type Mapping
+
+The result of **read** endpoint and data type of **data** option depends on the OData resource being queried, created or modified.
+
+  
+| OData Resource Type | Resource URI from resourcePath and keyPredicate | In or Out Body Type |
+| --- | --- | --- |
+| Entity data model | $metadata | `org.apache.olingo.commons.api.edm.Edm` |
+| Service document | / | `org.apache.olingo.client.api.domain.ClientServiceDocument` |
+| OData entity set | <entity-set> | `org.apache.olingo.client.api.domain.ClientEntitySet` |
+| OData entity | <entity-set>(<key-predicate>) | `org.apache.olingo.client.api.domain.ClientEntity` for Out body (response) `org.apache.olingo.client.api.domain.ClientEntity`, or the entity as JSON `String`, for In body (request) |
+| Simple property | <entity-set>(<key-predicate>)/<simple-property> | `org.apache.olingo.client.api.domain.ClientPrimitiveValue` |
+| Simple property value | <entity-set>(<key-predicate>)/<simple-property>/$value | `org.apache.olingo.client.api.domain.ClientPrimitiveValue` |
+| Complex property | <entity-set>(<key-predicate>)/<complex-property> | `org.apache.olingo.client.api.domain.ClientComplexValue` |
+| Count | <resource-uri>/$count | `java.lang.Long` |
+
+## Examples
+
+The following route reads top 5 entries from the People entity ordered by ascending FirstName property.
+
+_Java-only: uses setHeader with Java constant_
+
+```java
+from("direct:...")
+    .setHeader("CamelOlingo4.$top", constant("5"))
+    .to("olingo4://read/People?$orderby=FirstName%20asc");
+```
+
+The following route reads Airports entity using the key property value in incoming **id** header.
+
+_Java-only: uses setHeader with header() expression_
+
+```java
+from("direct:...")
+    .setHeader("CamelOlingo4.keyPredicate", header("id"))
+    .to("olingo4://read/Airports");
+```
+
+The following route creates People entity using the **ClientEntity** in body message.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:...")
+    .to("olingo4://create/People");
+```
+
+```xml
+<route>
+    <from uri="direct:..."/>
+    <to uri="olingo4://create/People"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:...
+      steps:
+        - to:
+            uri: olingo4://create/People
+```
+
+The following route calls an odata action using the **ClientEntity** in the body message. The body message may be null for actions that don’t expect an input.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:...")
+    .to("olingo4://action/People");
+```
+
+```xml
+<route>
+    <from uri="direct:..."/>
+    <to uri="olingo4://action/People"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:...
+      steps:
+        - to:
+            uri: olingo4://action/People
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Olingo4 component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (common) | The configuration shared by the endpoints of this component. |  | Olingo4Configuration |
-| **connectTimeout** (common) | The timeout in milliseconds to establish the HTTP connection to the service. 0 means no timeout. Not used when httpAsyncClientBuilder is set. | 30000 | int |
-| **contentType** (common) | The content type of the OData payloads: application/json or an XML type such as application/atom+xml. It sets the Accept header of the requests and the format of the request bodies made from a ClientEntity, and the responses of read are parsed in this format. A JSON String body is always sent as application/json, and $metadata, the service document, $count and $value use their own content types. | application/json;charset=utf-8 | String |
-| **filterAlreadySeen** (common) | Whether to leave out the results that this consumer or producer has already returned: a result counts as seen when an earlier one had the same hash code, which Olingo computes from the content. The hash codes are kept in memory. For an entity set or a collection, only the entities or values not seen before are kept; a single result seen before is dropped (the producer returns null). | false | boolean |
-| **httpHeaders** (common) | HTTP headers to add to every request to the service, for example an Authorization header. They replace the headers of the same name that the component sets. |  | Map |
-| **proxy** (common) | The HTTP proxy to send the requests through, as an org.apache.http.HttpHost. Not used when httpAsyncClientBuilder is set. |  | HttpHost |
-| **serviceUri** (common) | The base URI of the OData service, for example [https://services.odata.org/TripPinRESTierService](https://services.odata.org/TripPinRESTierService). The resource paths are relative to it. |  | String |
-| **socketTimeout** (common) | The socket timeout (SO\_TIMEOUT) in milliseconds: the longest time to wait for data from the service between two packets. 0 means no timeout. Not used when httpAsyncClientBuilder is set. | 30000 | int |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **splitResult** (consumer) | Whether the consumer sends one message per entity of an entity set, or per value of a collection, instead of one message with the whole result. | true | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **httpAsyncClientBuilder** (advanced) | A custom Apache HttpAsyncClient builder to create the HTTP client with. When set, connectTimeout, socketTimeout, proxy and sslContextParameters are not used. Set a socket timeout on the builder, otherwise a request can wait forever for the response. |  | HttpAsyncClientBuilder |
-| **httpClientBuilder** (advanced) | A custom Apache HttpClient builder for a synchronous HTTP client. Currently not used: the component always creates an asynchronous client, from httpAsyncClientBuilder or from connectTimeout, socketTimeout, proxy and sslContextParameters. |  | HttpClientBuilder |
-| **sslContextParameters** (security) | The SSL/TLS configuration for HTTPS connections to the service. When not set, the global SSL context parameters are used if useGlobalSslContextParameters is enabled, otherwise the default SSL context of the JVM. Not used when httpAsyncClientBuilder is set. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext when sslContextParameters is not set. | false | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -228,6 +272,32 @@ Enum values:
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
 | **sslContextParameters** (security) | The SSL/TLS configuration for HTTPS connections to the service. When not set, the global SSL context parameters are used if useGlobalSslContextParameters is enabled, otherwise the default SSL context of the JVM. Not used when httpAsyncClientBuilder is set. |  | SSLContextParameters |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.olingo4.`
+
+All 16 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (common) | The configuration shared by the endpoints of this component. |  | Olingo4Configuration |
+| **connectTimeout** (common) | The timeout in milliseconds to establish the HTTP connection to the service. 0 means no timeout. Not used when httpAsyncClientBuilder is set. | 30000 | int |
+| **contentType** (common) | The content type of the OData payloads: application/json or an XML type such as application/atom+xml. It sets the Accept header of the requests and the format of the request bodies made from a ClientEntity, and the responses of read are parsed in this format. A JSON String body is always sent as application/json, and $metadata, the service document, $count and $value use their own content types. | application/json;charset=utf-8 | String |
+| **filterAlreadySeen** (common) | Whether to leave out the results that this consumer or producer has already returned: a result counts as seen when an earlier one had the same hash code, which Olingo computes from the content. The hash codes are kept in memory. For an entity set or a collection, only the entities or values not seen before are kept; a single result seen before is dropped (the producer returns null). | false | boolean |
+| **httpHeaders** (common) | HTTP headers to add to every request to the service, for example an Authorization header. They replace the headers of the same name that the component sets. |  | Map |
+| **proxy** (common) | The HTTP proxy to send the requests through, as an org.apache.http.HttpHost. Not used when httpAsyncClientBuilder is set. |  | HttpHost |
+| **serviceUri** (common) | The base URI of the OData service, for example [https://services.odata.org/TripPinRESTierService](https://services.odata.org/TripPinRESTierService). The resource paths are relative to it. |  | String |
+| **socketTimeout** (common) | The socket timeout (SO\_TIMEOUT) in milliseconds: the longest time to wait for data from the service between two packets. 0 means no timeout. Not used when httpAsyncClientBuilder is set. | 30000 | int |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **splitResult** (consumer) | Whether the consumer sends one message per entity of an entity set, or per value of a collection, instead of one message with the whole result. | true | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **httpAsyncClientBuilder** (advanced) | A custom Apache HttpAsyncClient builder to create the HTTP client with. When set, connectTimeout, socketTimeout, proxy and sslContextParameters are not used. Set a socket timeout on the builder, otherwise a request can wait forever for the response. |  | HttpAsyncClientBuilder |
+| **httpClientBuilder** (advanced) | A custom Apache HttpClient builder for a synchronous HTTP client. Currently not used: the component always creates an asynchronous client, from httpAsyncClientBuilder or from connectTimeout, socketTimeout, proxy and sslContextParameters. |  | HttpClientBuilder |
+| **sslContextParameters** (security) | The SSL/TLS configuration for HTTPS connections to the service. When not set, the global SSL context parameters are used if useGlobalSslContextParameters is enabled, otherwise the default SSL context of the JVM. Not used when httpAsyncClientBuilder is set. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext when sslContextParameters is not set. | false | boolean |
 
 ## API Parameters (1 APIs)
 
@@ -495,110 +565,3 @@ read gives the Olingo client object of the resource: a ClientEntitySet, a Client
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-> **Note**
-> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
-
-## Usage
-
-### Endpoint HTTP Headers
-
-The component level configuration property **httpHeaders** supplies static HTTP header information. However, some systems require dynamic header information to be passed to and received from the endpoint. A sample use case would be systems that require dynamic security tokens. The **endpointHttpHeaders** and **responseHttpHeaders** endpoint properties provide this capability. Set headers that need to be passed to the endpoint in the **`CamelOlingo4.endpointHttpHeaders`** property and the response headers will be returned in a **`CamelOlingo4.responseHttpHeaders`** property. Both properties are of the type **`java.util.Map<String, String>`**.
-
-### OData Resource Type Mapping
-
-The result of **read** endpoint and data type of **data** option depends on the OData resource being queried, created or modified.
-
-  
-| OData Resource Type | Resource URI from resourcePath and keyPredicate | In or Out Body Type |
-| --- | --- | --- |
-| Entity data model | $metadata | `org.apache.olingo.commons.api.edm.Edm` |
-| Service document | / | `org.apache.olingo.client.api.domain.ClientServiceDocument` |
-| OData entity set | <entity-set> | `org.apache.olingo.client.api.domain.ClientEntitySet` |
-| OData entity | <entity-set>(<key-predicate>) | `org.apache.olingo.client.api.domain.ClientEntity` for Out body (response) `org.apache.olingo.client.api.domain.ClientEntity`, or the entity as JSON `String`, for In body (request) |
-| Simple property | <entity-set>(<key-predicate>)/<simple-property> | `org.apache.olingo.client.api.domain.ClientPrimitiveValue` |
-| Simple property value | <entity-set>(<key-predicate>)/<simple-property>/$value | `org.apache.olingo.client.api.domain.ClientPrimitiveValue` |
-| Complex property | <entity-set>(<key-predicate>)/<complex-property> | `org.apache.olingo.client.api.domain.ClientComplexValue` |
-| Count | <resource-uri>/$count | `java.lang.Long` |
-
-## Examples
-
-The following route reads top 5 entries from the People entity ordered by ascending FirstName property.
-
-_Java-only: uses setHeader with Java constant_
-
-```java
-from("direct:...")
-    .setHeader("CamelOlingo4.$top", constant("5"))
-    .to("olingo4://read/People?$orderby=FirstName%20asc");
-```
-
-The following route reads Airports entity using the key property value in incoming **id** header.
-
-_Java-only: uses setHeader with header() expression_
-
-```java
-from("direct:...")
-    .setHeader("CamelOlingo4.keyPredicate", header("id"))
-    .to("olingo4://read/Airports");
-```
-
-The following route creates People entity using the **ClientEntity** in body message.
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:...")
-    .to("olingo4://create/People");
-```
-
-```xml
-<route>
-    <from uri="direct:..."/>
-    <to uri="olingo4://create/People"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:...
-      steps:
-        - to:
-            uri: olingo4://create/People
-```
-
-The following route calls an odata action using the **ClientEntity** in the body message. The body message may be null for actions that don’t expect an input.
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:...")
-    .to("olingo4://action/People");
-```
-
-```xml
-<route>
-    <from uri="direct:..."/>
-    <to uri="olingo4://action/People"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:...
-      steps:
-        - to:
-            uri: olingo4://action/People
-```

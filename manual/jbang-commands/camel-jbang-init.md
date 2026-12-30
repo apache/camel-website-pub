@@ -2,10 +2,28 @@
 
 Creates a new Camel integration
 
+Guide: [Camel CLI - Getting Started](../camel-jbang-getting-started.md)
+
 ## Usage
 
 ```bash
-camel init [options]
+camel init [options] [<file>]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<file>` | Name of integration file (or a github link) |
+
+## Examples
+
+```bash
+camel init hello.java
+camel init hello.yaml
+camel init hello.xml
+camel init --list
 ```
 
 ## Options
@@ -21,3 +39,9 @@ camel init [options]
 | `--list` | List available templates |  | boolean |
 | `--repo,--repos` | Additional maven repositories (Use commas to separate multiple repositories) |  | String |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

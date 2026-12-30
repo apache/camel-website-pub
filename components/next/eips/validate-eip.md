@@ -2,7 +2,7 @@
 
 The Validate EIP uses an [Expression](../../../manual/expression.md) or a [Predicate](../../../manual/predicate.md) to validate the contents of a message.
 
-![image](_images/eip/MessageSelectorIcon.gif)
+![Selective consumer icon: a consumer that checks a message before it takes it](_images/eip/MessageSelectorIcon.gif)
 
 This is useful for ensuring that messages are valid before attempting to process them.
 
@@ -31,10 +31,6 @@ The message body at each side of the Validate EIP: _EIP input_ is the body it ne
 | **EIP output** | `unchanged` | Fails the exchange when the predicate does not match: the body stays as it was. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Validate eip has no exchange properties.
 
 ## Using Validate EIP
 

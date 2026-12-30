@@ -54,218 +54,6 @@ Currently, the component supports the following applications.
 | `tabular/linear_regression` (custom model only) | Any body: the input type of the translator | The output type of the translator |
 | `tabular/softmax_regression` (custom model only) | Any body: the input type of the translator | The output type of the translator |
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Deep Java Library component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-
-## Endpoint Options
-
-The Deep Java Library endpoint is configured using URI syntax:
-
-djl:application
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **application** (producer) | **Required** The DJL application, the kind of task the model performs, as its path: cv/image\_classification, cv/object\_detection, cv/semantic\_segmentation, cv/instance\_segmentation, cv/pose\_estimation, cv/action\_recognition, cv/word\_recognition, cv/image\_generation, cv/image\_enhancement, nlp/fill\_mask, nlp/question\_answer, nlp/text\_classification, nlp/sentiment\_analysis, nlp/token\_classification, nlp/word\_embedding, nlp/text\_generation, nlp/machine\_translation, nlp/multiple\_choice, nlp/text\_embedding, audio, timeseries/forecasting, tabular/linear\_regression or tabular/softmax\_regression. It sets the input and output types of the prediction and, with a model zoo model, the application in the DJL Criteria. nlp/word\_embedding and the tabular applications need a custom model. Any other value fails when the producer is created. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **artifactId** (producer) | The artifact ID of a pre-trained model in a DJL model zoo, as artifactId or groupId:artifactId, such as ai.djl.pytorch:resnet. The groupId selects the model zoo (ai.djl.zoo, ai.djl.pytorch, ai.djl.tensorflow, ai.djl.mxnet and so on); without it all model zoos on the classpath are searched. A version after a second colon is ignored. The model zoo and its engine must be on the classpath. The model is found with a DJL Criteria of the application and this artifact ID, downloaded to the DJL cache if needed and loaded when the producer is created, and closed when the producer stops. When set, the model and translator options are ignored. |  | String |
-| **model** (producer) | The name of the ai.djl.Model bean in the registry to use as a custom model, together with translator. Used, and required, when artifactId is not set. The bean is looked up at the first message, a new Predictor is created from it for each message, and Camel does not close the model. |  | String |
-| **showProgress** (producer) | Whether to print a DJL progress bar to standard output while the model zoo model is downloaded. Only used with artifactId. The DJL\_DISABLE\_PROGRESS\_BAR environment variable or the disableProgressBar system property set to true hides it even when this option is true. | false | boolean |
-| **translator** (producer) | The name of the ai.djl.translate.Translator bean in the registry that the Predictor of the custom model uses to turn the input into an NDList and the model output into the result. Its input and output types must match the application, such as Image and Classifications for cv/image\_classification, or String and NDList for nlp/word\_embedding. Used, and required, when artifactId is not set. |  | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-
-## Message Headers
-
-The Deep Java Library component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelDjlInput** (producer) Constant: [`INPUT`](https://javadoc.io/doc/org.apache.camel/camel-djl/latest/org/apache/camel/component/djl/DJLConstants.html#INPUT) | The input that the model took for the prediction, set by the producer: the DJL Image or Audio, the String, the QAInput, the int\[\] of seeds, the TimeSeriesData or, for the tabular applications, the body. The type converter that turns a DetectedObject into an Image crops it from the Image in this header. |  |  |
-| **CamelDjlFileType** (producer) Constant: [`FILE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-djl/latest/org/apache/camel/component/djl/DJLConstants.html#FILE_TYPE) | The image format, such as png or jpg, that the type converter writes when it converts a DJL Image (such as the result of cv/image\_enhancement, or one element of the Image\[\] of cv/image\_generation) to bytes. The conversion fails without this header. With the DJL BufferedImageFactory (used when the DJL OpenCV extension is not on the classpath) it is a javax.imageio format name, and the conversion fails when no ImageIO writer can encode the image in that format. |  |  |
-
-## Message Body
-
-The message body at each side of the Deep Java Library component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `bytes`, `stream`, `file`, `pojo`, `text` or `list` | 
-Depends on the application. The cv applications and audio take an image or audio clip as bytes, a stream, a File or a Path, or a DJL Image or Audio (a BufferedImage or a file name as text is not converted); cv/image\_generation an int\[\] of seeds. The nlp applications take text: a String, bytes or a stream, nlp/question\_answer a QAInput or a String\[\] of the question and the paragraph, timeseries/forecasting a TimeSeriesData. No body fails.
-
--   With `application=cv/image_classification`: `bytes`, `stream`, `file` or `pojo`
-    
--   With `application=cv/object_detection`: `bytes`, `stream`, `file` or `pojo`
-    
--   With `application=cv/semantic_segmentation`: `bytes`, `stream`, `file` or `pojo`
-    
--   With `application=cv/instance_segmentation`: `bytes`, `stream`, `file` or `pojo`
-    
--   With `application=cv/pose_estimation`: `bytes`, `stream`, `file` or `pojo`
-    
--   With `application=cv/action_recognition`: `bytes`, `stream`, `file` or `pojo`
-    
--   With `application=cv/word_recognition`: `bytes`, `stream`, `file` or `pojo`
-    
--   With `application=cv/image_enhancement`: `bytes`, `stream`, `file` or `pojo`
-    
--   With `application=cv/image_generation`: `list` (`int[]`)
-    
--   With `application=nlp/fill_mask`: `text`, `bytes` or `stream`
-    
--   With `application=nlp/text_classification`: `text`, `bytes` or `stream`
-    
--   With `application=nlp/sentiment_analysis`: `text`, `bytes` or `stream`
-    
--   With `application=nlp/token_classification`: `text`, `bytes` or `stream`
-    
--   With `application=nlp/word_embedding`: `text`, `bytes` or `stream`
-    
--   With `application=nlp/text_generation`: `text`, `bytes` or `stream`
-    
--   With `application=nlp/machine_translation`: `text`, `bytes` or `stream`
-    
--   With `application=nlp/multiple_choice`: `text`, `bytes` or `stream`
-    
--   With `application=nlp/text_embedding`: `text`, `bytes` or `stream`
-    
--   With `application=nlp/question_answer`: `pojo` or `list`
-    
--   With `application=audio`: `bytes`, `stream`, `file` or `pojo`
-    
--   With `application=timeseries/forecasting`: `pojo` (`ai.djl.timeseries.TimeSeriesData`)
-    
--   With `application=tabular/linear_regression`: `any`
-    
--   With `application=tabular/softmax_regression`: `any`
-    
-
-
-
-
-
- |
-| **Producer output** | `pojo`, `text`, `list` or `bytes` | 
-
-The prediction of the model, as a DJL object: Classifications, DetectedObjects, CategoryMask, Joints, an Image, an NDArray or a Forecast, or text for word\_recognition, question\_answer, text\_generation, machine\_translation, multiple\_choice and audio; nlp/word\_embedding gives the encoded NDList as bytes. With a custom model, it is what its translator returns. The input the model took, such as the Image, is in the CamelDjlInput header.
-
--   With `application=cv/image_classification`: `pojo` (`ai.djl.modality.Classifications`)
-    
--   With `application=cv/object_detection`: `pojo` (`ai.djl.modality.cv.output.DetectedObjects`)
-    
--   With `application=cv/semantic_segmentation`: `pojo` (`ai.djl.modality.cv.output.CategoryMask`)
-    
--   With `application=cv/instance_segmentation`: `pojo` (`ai.djl.modality.cv.output.DetectedObjects`)
-    
--   With `application=cv/pose_estimation`: `pojo` (`ai.djl.modality.cv.output.Joints`)
-    
--   With `application=cv/action_recognition`: `pojo` (`ai.djl.modality.Classifications`)
-    
--   With `application=cv/word_recognition`: `text` (`java.lang.String`)
-    
--   With `application=cv/image_generation`: `list` (`ai.djl.modality.cv.Image[]`)
-    
--   With `application=cv/image_enhancement`: `pojo` (`ai.djl.modality.cv.Image`)
-    
--   With `application=nlp/fill_mask`: `list` (`java.lang.String[]`)
-    
--   With `application=nlp/question_answer`: `text` (`java.lang.String`)
-    
--   With `application=nlp/text_classification`: `pojo` (`ai.djl.modality.Classifications`)
-    
--   With `application=nlp/sentiment_analysis`: `pojo` (`ai.djl.modality.Classifications`)
-    
--   With `application=nlp/token_classification`: `pojo` (`ai.djl.modality.Classifications`)
-    
--   With `application=nlp/word_embedding`: `bytes` (`byte[]`)
-    
--   With `application=nlp/text_generation`: `text` (`java.lang.String`)
-    
--   With `application=nlp/machine_translation`: `text` (`java.lang.String`)
-    
--   With `application=nlp/multiple_choice`: `text` (`java.lang.String`)
-    
--   With `application=nlp/text_embedding`: `pojo` (`ai.djl.ndarray.NDArray`)
-    
--   With `application=audio`: `text` (`java.lang.String`)
-    
--   With `application=timeseries/forecasting`: `pojo` (`ai.djl.timeseries.Forecast`)
-    
--   With `application=tabular/linear_regression`: `unknown`
-    
--   With `application=tabular/softmax_regression`: `unknown`
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### Model Zoo
@@ -597,3 +385,178 @@ from("file:/data/mnist/0/10.png")
 ```
 
 The `model` and `translator` beans are looked up in the registry once, at the first message, and are kept until the route is stopped. A missing bean fails the message with a `NoSuchBeanException` that names the bean.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Deep Java Library endpoint is configured using URI syntax:
+
+djl:application
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **application** (producer) | **Required** The DJL application, the kind of task the model performs, as its path: cv/image\_classification, cv/object\_detection, cv/semantic\_segmentation, cv/instance\_segmentation, cv/pose\_estimation, cv/action\_recognition, cv/word\_recognition, cv/image\_generation, cv/image\_enhancement, nlp/fill\_mask, nlp/question\_answer, nlp/text\_classification, nlp/sentiment\_analysis, nlp/token\_classification, nlp/word\_embedding, nlp/text\_generation, nlp/machine\_translation, nlp/multiple\_choice, nlp/text\_embedding, audio, timeseries/forecasting, tabular/linear\_regression or tabular/softmax\_regression. It sets the input and output types of the prediction and, with a model zoo model, the application in the DJL Criteria. nlp/word\_embedding and the tabular applications need a custom model. Any other value fails when the producer is created. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **artifactId** (producer) | The artifact ID of a pre-trained model in a DJL model zoo, as artifactId or groupId:artifactId, such as ai.djl.pytorch:resnet. The groupId selects the model zoo (ai.djl.zoo, ai.djl.pytorch, ai.djl.tensorflow, ai.djl.mxnet and so on); without it all model zoos on the classpath are searched. A version after a second colon is ignored. The model zoo and its engine must be on the classpath. The model is found with a DJL Criteria of the application and this artifact ID, downloaded to the DJL cache if needed and loaded when the producer is created, and closed when the producer stops. When set, the model and translator options are ignored. |  | String |
+| **model** (producer) | The name of the ai.djl.Model bean in the registry to use as a custom model, together with translator. Used, and required, when artifactId is not set. The bean is looked up at the first message, a new Predictor is created from it for each message, and Camel does not close the model. |  | String |
+| **showProgress** (producer) | Whether to print a DJL progress bar to standard output while the model zoo model is downloaded. Only used with artifactId. The DJL\_DISABLE\_PROGRESS\_BAR environment variable or the disableProgressBar system property set to true hides it even when this option is true. | false | boolean |
+| **translator** (producer) | The name of the ai.djl.translate.Translator bean in the registry that the Predictor of the custom model uses to turn the input into an NDList and the model output into the result. Its input and output types must match the application, such as Image and Classifications for cv/image\_classification, or String and NDList for nlp/word\_embedding. Used, and required, when artifactId is not set. |  | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.djl.`
+
+All 2 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+
+## Message Headers
+
+The Deep Java Library component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelDjlInput** (producer) Constant: [`INPUT`](https://javadoc.io/doc/org.apache.camel/camel-djl/latest/org/apache/camel/component/djl/DJLConstants.html#INPUT) | The input that the model took for the prediction, set by the producer: the DJL Image or Audio, the String, the QAInput, the int\[\] of seeds, the TimeSeriesData or, for the tabular applications, the body. The type converter that turns a DetectedObject into an Image crops it from the Image in this header. |  |  |
+| **CamelDjlFileType** (producer) Constant: [`FILE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-djl/latest/org/apache/camel/component/djl/DJLConstants.html#FILE_TYPE) | The image format, such as png or jpg, that the type converter writes when it converts a DJL Image (such as the result of cv/image\_enhancement, or one element of the Image\[\] of cv/image\_generation) to bytes. The conversion fails without this header. With the DJL BufferedImageFactory (used when the DJL OpenCV extension is not on the classpath) it is a javax.imageio format name, and the conversion fails when no ImageIO writer can encode the image in that format. |  |  |
+
+## Message Body
+
+The message body at each side of the Deep Java Library component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `bytes`, `stream`, `file`, `pojo`, `text` or `list` | 
+Depends on the application. The cv applications and audio take an image or audio clip as bytes, a stream, a File or a Path, or a DJL Image or Audio (a BufferedImage or a file name as text is not converted); cv/image\_generation an int\[\] of seeds. The nlp applications take text: a String, bytes or a stream, nlp/question\_answer a QAInput or a String\[\] of the question and the paragraph, timeseries/forecasting a TimeSeriesData. No body fails.
+
+-   With `application=cv/image_classification`: `bytes`, `stream`, `file` or `pojo`
+    
+-   With `application=cv/object_detection`: `bytes`, `stream`, `file` or `pojo`
+    
+-   With `application=cv/semantic_segmentation`: `bytes`, `stream`, `file` or `pojo`
+    
+-   With `application=cv/instance_segmentation`: `bytes`, `stream`, `file` or `pojo`
+    
+-   With `application=cv/pose_estimation`: `bytes`, `stream`, `file` or `pojo`
+    
+-   With `application=cv/action_recognition`: `bytes`, `stream`, `file` or `pojo`
+    
+-   With `application=cv/word_recognition`: `bytes`, `stream`, `file` or `pojo`
+    
+-   With `application=cv/image_enhancement`: `bytes`, `stream`, `file` or `pojo`
+    
+-   With `application=cv/image_generation`: `list` (`int[]`)
+    
+-   With `application=nlp/fill_mask`: `text`, `bytes` or `stream`
+    
+-   With `application=nlp/text_classification`: `text`, `bytes` or `stream`
+    
+-   With `application=nlp/sentiment_analysis`: `text`, `bytes` or `stream`
+    
+-   With `application=nlp/token_classification`: `text`, `bytes` or `stream`
+    
+-   With `application=nlp/word_embedding`: `text`, `bytes` or `stream`
+    
+-   With `application=nlp/text_generation`: `text`, `bytes` or `stream`
+    
+-   With `application=nlp/machine_translation`: `text`, `bytes` or `stream`
+    
+-   With `application=nlp/multiple_choice`: `text`, `bytes` or `stream`
+    
+-   With `application=nlp/text_embedding`: `text`, `bytes` or `stream`
+    
+-   With `application=nlp/question_answer`: `pojo` or `list`
+    
+-   With `application=audio`: `bytes`, `stream`, `file` or `pojo`
+    
+-   With `application=timeseries/forecasting`: `pojo` (`ai.djl.timeseries.TimeSeriesData`)
+    
+-   With `application=tabular/linear_regression`: `any`
+    
+-   With `application=tabular/softmax_regression`: `any`
+    
+
+
+
+
+
+ |
+| **Producer output** | `pojo`, `text`, `list` or `bytes` | 
+
+The prediction of the model, as a DJL object: Classifications, DetectedObjects, CategoryMask, Joints, an Image, an NDArray or a Forecast, or text for word\_recognition, question\_answer, text\_generation, machine\_translation, multiple\_choice and audio; nlp/word\_embedding gives the encoded NDList as bytes. With a custom model, it is what its translator returns. The input the model took, such as the Image, is in the CamelDjlInput header.
+
+-   With `application=cv/image_classification`: `pojo` (`ai.djl.modality.Classifications`)
+    
+-   With `application=cv/object_detection`: `pojo` (`ai.djl.modality.cv.output.DetectedObjects`)
+    
+-   With `application=cv/semantic_segmentation`: `pojo` (`ai.djl.modality.cv.output.CategoryMask`)
+    
+-   With `application=cv/instance_segmentation`: `pojo` (`ai.djl.modality.cv.output.DetectedObjects`)
+    
+-   With `application=cv/pose_estimation`: `pojo` (`ai.djl.modality.cv.output.Joints`)
+    
+-   With `application=cv/action_recognition`: `pojo` (`ai.djl.modality.Classifications`)
+    
+-   With `application=cv/word_recognition`: `text` (`java.lang.String`)
+    
+-   With `application=cv/image_generation`: `list` (`ai.djl.modality.cv.Image[]`)
+    
+-   With `application=cv/image_enhancement`: `pojo` (`ai.djl.modality.cv.Image`)
+    
+-   With `application=nlp/fill_mask`: `list` (`java.lang.String[]`)
+    
+-   With `application=nlp/question_answer`: `text` (`java.lang.String`)
+    
+-   With `application=nlp/text_classification`: `pojo` (`ai.djl.modality.Classifications`)
+    
+-   With `application=nlp/sentiment_analysis`: `pojo` (`ai.djl.modality.Classifications`)
+    
+-   With `application=nlp/token_classification`: `pojo` (`ai.djl.modality.Classifications`)
+    
+-   With `application=nlp/word_embedding`: `bytes` (`byte[]`)
+    
+-   With `application=nlp/text_generation`: `text` (`java.lang.String`)
+    
+-   With `application=nlp/machine_translation`: `text` (`java.lang.String`)
+    
+-   With `application=nlp/multiple_choice`: `text` (`java.lang.String`)
+    
+-   With `application=nlp/text_embedding`: `pojo` (`ai.djl.ndarray.NDArray`)
+    
+-   With `application=audio`: `text` (`java.lang.String`)
+    
+-   With `application=timeseries/forecasting`: `pojo` (`ai.djl.timeseries.Forecast`)
+    
+-   With `application=tabular/linear_regression`: `unknown`
+    
+-   With `application=tabular/softmax_regression`: `unknown`
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

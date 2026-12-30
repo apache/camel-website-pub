@@ -2,10 +2,26 @@
 
 Evaluate a semantic definition or expert operation
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel semantic eval [options]
+camel semantic eval [options] [<name>]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of a running Camel integration |
+
+## Examples
+
+```bash
+camel semantic eval my-app --evaluation=safe --body='Sample message' --json
+camel semantic eval my-app --expert=guard --operation=detect --input='Sample message'
 ```
 
 ## Options
@@ -25,3 +41,11 @@ camel semantic eval [options]
 | `--timeout` | Timeout waiting for the integration, in millis or as a duration such as 30s | 60000 | long |
 | `--variable` | Sample exchange-local variable (key=value; use json: for a typed value) |  | List |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel semantic](camel-jbang-semantic.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

@@ -25,275 +25,6 @@ For sending to the endpoint, the _entityClassName_ is optional. If specified, it
 
 For consuming, the _entityClassName_ is mandatory.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The JPA component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **aliases** (common) | Maps an alias to a JPA entity class. The alias can then be used in the endpoint URI (instead of the fully qualified class name). |  | Map |
-| **entityManagerFactory** (common) | **Autowired** The EntityManagerFactory that the endpoints use. If not set, each endpoint creates its own EntityManagerFactory from its persistenceUnit, so configuring one is strongly recommended. |  | EntityManagerFactory |
-| **joinTransaction** (common) | Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before each operation. Turn it off only together with sharedEntityManager=true, for example for a RESOURCE\_LOCAL EntityManagerFactory that was not built by Spring: otherwise the EntityManager has no transaction. This sets the default of all endpoints. | true | boolean |
-| **sharedEntityManager** (common) | Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the EntityManager of the current Spring-managed transaction, instead of creating an EntityManager. In most cases set joinTransaction to false with it, as it is not an EXTENDED EntityManager. | false | boolean |
-| **transactionStrategy** (common) | **Autowired** The TransactionStrategy that runs the operations in a transaction. If not set, the single TransactionStrategy in the registry is used (when autowiring is enabled), otherwise a Spring based DefaultTransactionStrategy. |  | TransactionStrategy |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-
-## Endpoint Options
-
-The JPA endpoint is configured using URI syntax:
-
-jpa:entityType
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **entityType** (common) | The entity class: its fully qualified class name, or an alias from the aliases component option. The consumer polls the entities of this class when no query is set, the producer converts the message body to it, and findEntity finds an entity of this class. |  | Class |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **entityManagerFactory** (common) | The EntityManagerFactory to use. If not set, the one of the component is used, and otherwise the endpoint creates one from the persistenceUnit. |  | EntityManagerFactory |
-| **joinTransaction** (common) | Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before each operation. Turn it off only together with sharedEntityManager=true, for example for a RESOURCE\_LOCAL EntityManagerFactory that was not built by Spring: otherwise the EntityManager has no transaction. The component option sets the default of its endpoints. | true | boolean |
-| **maximumResults** (common) | The maximum number of results that a query retrieves (Query.setMaxResults()), for the consumer and the producer. The default -1 (or 0) sets no limit. In the producer the CamelJpaMaximumResults header overrides it. | \-1 | int |
-| **namedQuery** (common) | The name of a named query to run instead of query, such as one defined with @NamedQuery on an entity class. It takes precedence over nativeQuery. The producer runs an UPDATE or DELETE named query only with useExecuteUpdate=true. |  | String |
-| **nativeQuery** (common) | The native SQL query to run instead of query or namedQuery. Each result is an Object array (or the value, with one column), unless resultClass is set. |  | String |
-| **persistenceUnit** (common) | The name of the persistence unit from which the endpoint creates its own EntityManagerFactory when neither the endpoint nor the component has one. | camel | String |
-| **query** (common) | The JPQL query to run. The consumer polls with it, and the producer runs it instead of storing the message body. It takes precedence over namedQuery and nativeQuery. |  | String |
-| **resultClass** (common) | The class of the results of a nativeQuery (EntityManager.createNativeQuery(nativeQuery, resultClass)), usually an entity class. Without it, each result is an Object array (or the value, with one column). Only used with nativeQuery, by the consumer and the producer. |  | Class |
-| **consumeDelete** (consumer) | Whether the consumer deletes each entity (EntityManager.remove()) after it has routed it successfully. Not used when the entity class has a method annotated with @Consumed, or when a deleteHandler is set. | true | boolean |
-| **consumeLockEntity** (consumer) | Whether the consumer locks each entity (EntityManager.lock() with the lockModeType) before it routes it, and holds the lock until the poll commits. | true | boolean |
-| **deleteHandler** (consumer) | A custom DeleteHandler that the consumer calls for each entity it has routed successfully, instead of deleting it (consumeDelete) or calling its @Consumed method. |  | DeleteHandler |
-| **lockModeType** (consumer) | 
-The lock mode with which the consumer locks the entities (see consumeLockEntity).
-
-Enum values:
-
--   READ
-    
--   WRITE
-    
--   OPTIMISTIC
-    
--   OPTIMISTIC\_FORCE\_INCREMENT
-    
--   PESSIMISTIC\_READ
-    
--   PESSIMISTIC\_WRITE
-    
--   PESSIMISTIC\_FORCE\_INCREMENT
-    
--   NONE
-    
-
-
-
-
-
- | PESSIMISTIC\_WRITE | LockModeType |
-| **lockTimeout** (consumer) | How long the consumer waits for the lock of an entity (see consumeLockEntity) that another transaction holds. It is given to the JPA provider as the jakarta.persistence.lock.timeout hint, which the provider applies if the database supports it: for example Hibernate on PostgreSQL sets lock\_timeout for the lock. The default 0 sets no timeout: the lock waits as long as the database lets it, which on PostgreSQL is until the other transaction ends. On PostgreSQL a lock that times out rolls back the poll: the entities that the poll routed before the locked one are routed again by each poll, for as long as the other transaction holds the lock, so the route must be idempotent. Not used with skipLockedEntity. The value is in millis, and must not be negative. | 0 | long |
-| **maxMessagesPerPoll** (consumer) | The maximum number of entities that the consumer routes per poll; the query still reads all its results (maximumResults limits the query). The default 0 (or a negative value) sets no limit. |  | int |
-| **preDeleteHandler** (consumer) | A custom DeleteHandler that the consumer calls for each entity after locking it and before routing it, instead of calling its @PreConsumed method. |  | DeleteHandler |
-| **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **skipLockedEntity** (consumer) | To configure whether to skip an entity that another transaction has locked, instead of waiting for its lock, so that several consumers can share a table. With Hibernate and a pessimistic lockModeType, the consumer locks the entity with SKIP LOCKED, where the database supports it: an entity that another transaction holds, or that is no longer in the database, is skipped, and the poll goes on, also on PostgreSQL. Otherwise the consumer gives the lock the timeout 0 (NOWAIT, if the JPA provider applies it), and a lock that fails is handled as one that times out with lockTimeout. | false | boolean |
-| **transacted** (consumer) | Whether the consumer rolls back the whole poll when a message fails or is marked rollback only, so that none of the entities of the poll is consumed. When false (the default), the entities routed successfully are consumed, and the failed entity is not, so a later poll routes it again. | false | boolean |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. In other words the error occurred while the polling was gathering information, for instance access to a file network failed so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it. |  | PollingConsumerPollStrategy |
-| **findEntity** (producer) | Whether the producer finds one entity with EntityManager.find(), using the message body as the primary key and entityType as the entity class, instead of running a query. The result is the entity, or null when there is none. | false | boolean |
-| **firstResult** (producer) | The position of the first result that a query of the producer retrieves (Query.setFirstResult()), counting from 0. The default -1 (or 0) starts at the first result. The CamelJpaFirstResult header overrides it. | \-1 | int |
-| **flushOnSend** (producer) | Whether the producer flushes the EntityManager (EntityManager.flush()) after each operation: storing or removing entities, running a query or finding an entity. | true | boolean |
-| **outputTarget** (producer) | The name of the header to put the result of a query or a find in, instead of the body. With the prefix property:, the result goes into the exchange property of that name. |  | String |
-| **remove** (producer) | Whether the producer removes the entities in the message body (EntityManager.remove()) instead of storing them. An entity that is not managed is merged first. | false | boolean |
-| **singleResult** (producer) | Whether a query or findEntity must give exactly one result. A query then gives that result instead of a List (Query.getSingleResult()), and fails with NoResultException when there is none, or NonUniqueResultException when there are several. findEntity fails with NoResultException when no entity is found. Not used with useExecuteUpdate. | false | boolean |
-| **useExecuteUpdate** (producer) | Whether the producer runs the query with Query.executeUpdate(), for an UPDATE, DELETE or INSERT statement; the result is the number of updated or deleted entities, as an Integer. When not set, it is used for a query or nativeQuery that starts with INSERT, UPDATE or DELETE; a namedQuery needs it set to true. |  | Boolean |
-| **usePersist** (producer) | Whether the producer stores the entity with EntityManager.persist() instead of EntityManager.merge(). persist() only inserts a new entity, and fails for a detached entity (one that needs an UPDATE). With persist() the body is left as sent; with merge() it is replaced by the managed entity that merge() returns. | false | boolean |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **usePassedInEntityManager** (producer (advanced)) | Whether the producer uses the EntityManager in the CamelEntityManager header, such as the one a JPA consumer sets, instead of getting one from the EntityManagerFactory. | false | boolean |
-| **entityManagerProperties** (advanced) | Properties given to the JPA provider when the endpoint creates its own EntityManagerFactory from the persistenceUnit (Persistence.createEntityManagerFactory()). When not set, the JVM system properties are given. This is a multi-value option with prefix: emf. |  | Map |
-| **parameters** (advanced) | The parameters of the query: a Map of the names of the named parameters of the query to their values. The producer evaluates a String value as a Simple expression, so a value can come from the message body or headers; the consumer uses the values as they are. This is a multi-value option with prefix: parameters. |  | Map |
-| **sharedEntityManager** (advanced) | Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the EntityManager of the current Spring-managed transaction, instead of creating an EntityManager. In most cases set joinTransaction to false with it, as it is not an EXTENDED EntityManager. | false | boolean |
-| **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
-| **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
-| **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
-| **delay** (scheduler) | Milliseconds before the next poll. | 500 | long |
-| **greedy** (scheduler) | If greedy is enabled, then the ScheduledPollConsumer will run immediately again, if the previous run polled 1 or more messages. | false | boolean |
-| **healthCheckMaxPollDuration** (scheduler) | How long a poll may run before the health check of the consumer reports DOWN. The health check is otherwise based on the polls that are done, so it stays UP while a poll hangs, for example on a read without timeout from a connection that went silent. A poll includes routing the messages it polled, so set this above the longest poll you expect. The poll is not interrupted. The value is in millis (not affected by timeUnit). The default 0 turns this off. | 0 | long |
-| **initialDelay** (scheduler) | Milliseconds before the first poll starts. | 1000 | long |
-| **repeatCount** (scheduler) | Specifies a maximum limit of number of fires. So if you set it to 1, the scheduler will only fire once. If you set it to 5, it will only fire five times. A value of zero or negative means fire forever. | 0 | long |
-| **runLoggingLevel** (scheduler) | 
-
-The consumer logs a start/complete log line when it polls. This option allows you to configure the logging level for that.
-
-Enum values:
-
--   TRACE
-    
--   DEBUG
-    
--   INFO
-    
--   WARN
-    
--   ERROR
-    
--   OFF
-    
-
-
-
-
-
- | TRACE | LoggingLevel |
-| **scheduledExecutorService** (scheduler) | Allows for configuring a custom/shared thread pool to use for the consumer. By default each consumer has its own single threaded thread pool. This option allows you to share a thread pool among multiple consumers. |  | ScheduledExecutorService |
-| **scheduler** (scheduler) | The scheduler that fires the polls of the consumer: none (the default) uses the built-in scheduler of the consumer, spring or quartz uses the scheduler of camel-spring or camel-quartz, and a reference such as #myScheduler uses a custom org.apache.camel.spi.ScheduledPollConsumerScheduler from the registry. With a scheduler other than none, the options initialDelay, useFixedDelay, timeUnit and scheduledExecutorService may not be in use. | none | Object |
-| **schedulerProperties** (scheduler) | To configure additional properties when using a custom scheduler or any of the Quartz, Spring based scheduler. This is a multi-value option with prefix: scheduler. |  | Map |
-| **startScheduler** (scheduler) | Whether the scheduler should be auto started. | true | boolean |
-| **timeUnit** (scheduler) | 
-
-Time unit for initialDelay and delay options.
-
-Enum values:
-
--   NANOSECONDS
-    
--   MICROSECONDS
-    
--   MILLISECONDS
-    
--   SECONDS
-    
--   MINUTES
-    
--   HOURS
-    
--   DAYS
-    
-
-
-
-
-
- | MILLISECONDS | TimeUnit |
-| **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-
-## Message Headers
-
-The JPA component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelEntityManager** (common) Constant: [`ENTITY_MANAGER`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#ENTITY_MANAGER) | The EntityManager of the consumer that read the entity. The producer uses the EntityManager of this header when usePassedInEntityManager is enabled. |  | EntityManager |
-| **CamelJpaParameters** (producer) Constant: [`JPA_PARAMETERS_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_PARAMETERS_HEADER) | Alternative way for passing query parameters as an Exchange header. The parameter values are used as-is without expression evaluation. The header is ignored when the parameters option is set on the endpoint. |  | Map |
-| **CamelJpaMaximumResults** (producer) Constant: [`JPA_MAXIMUM_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_MAXIMUM_RESULTS) | Defines the maximum number of results to retrieve on the query; takes precedence over the value set on the endpoint, if any. |  | Integer |
-| **CamelJpaFirstResult** (producer) Constant: [`JPA_FIRST_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_FIRST_RESULT) | Defines the position of the first result to retrieve; takes precedence over the value set on the endpoint, if any. |  | Integer |
-
-## Message Body
-
-The message body at each side of the JPA component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `pojo` | One entity of the entityType class per message. A query that selects columns gives one row per message: an Object array, or the value of a single column; a nativeQuery gives an Object array unless resultClass is set.
-With `entityType` set: an object of the class it names, or null.
-
-Not known when `query` or `namedQuery` or `nativeQuery` is set.
-
- |
-| **Producer input** | `pojo` or `list` | The entity to persist, merge or remove, converted to the entityType class; a List or an array of entities needs entityType java.util.List (or java.lang.Object). Text, bytes or a Map fail. With findEntity, the primary key. With a query the body is not read: the parameters come from the parameters option or the CamelJpaParameters header.
-
--   With `findEntity=true`: `value` or `text`
-    
-
-Not known when `query` or `namedQuery` or `nativeQuery` is set.
-
- |
-| **Producer output** | `pojo` or `list` | The managed entity that merge returns, or a List or array of them; usePersist leaves the body as sent. findEntity gives the entity, or null when there is none. A query gives the List of its results (entities, Object arrays or values), the one result with singleResult, or the count of an update or delete as an Integer; with outputTarget the result goes to that header (or property:name) and the body is unchanged.
-
--   With `usePersist=true`: `unchanged`
-    
--   With `findEntity=true`: `pojo` or `null`, or an object of the class `entityType` names when it is set
-    
-
-Not known when `query` or `namedQuery` or `nativeQuery` or `outputTarget` is set.
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### Sending to the endpoint
@@ -945,3 +676,235 @@ but the following listed types were not enhanced at build time or at class load 
 The problem here is that the source has been compiled or recompiled through your IDE and not through Maven, which would [enhance the byte-code at build time](https://github.com/apache/camel/blob/main/components/camel-jpa/pom.xml). To overcome this, you need to enable [dynamic byte-code enhancement of OpenJPA](http://openjpa.apache.org/entity-enhancement.html#dynamic-enhancement). For example, assuming the current OpenJPA version being used in Camel is 4.1.1, to run the tests inside your IDE, you would need to pass the following argument to the JVM:
 
 \-javaagent:<path\_to\_your\_local\_m2\_cache>/org/apache/openjpa/openjpa/4.1.1/openjpa-4.1.1.jar
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The JPA endpoint is configured using URI syntax:
+
+jpa:entityType
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **entityType** (common) | The entity class: its fully qualified class name, or an alias from the aliases component option. The consumer polls the entities of this class when no query is set, the producer converts the message body to it, and findEntity finds an entity of this class. |  | Class |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **entityManagerFactory** (common) | The EntityManagerFactory to use. If not set, the one of the component is used, and otherwise the endpoint creates one from the persistenceUnit. |  | EntityManagerFactory |
+| **joinTransaction** (common) | Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before each operation. Turn it off only together with sharedEntityManager=true, for example for a RESOURCE\_LOCAL EntityManagerFactory that was not built by Spring: otherwise the EntityManager has no transaction. The component option sets the default of its endpoints. | true | boolean |
+| **maximumResults** (common) | The maximum number of results that a query retrieves (Query.setMaxResults()), for the consumer and the producer. The default -1 (or 0) sets no limit. In the producer the CamelJpaMaximumResults header overrides it. | \-1 | int |
+| **namedQuery** (common) | The name of a named query to run instead of query, such as one defined with @NamedQuery on an entity class. It takes precedence over nativeQuery. The producer runs an UPDATE or DELETE named query only with useExecuteUpdate=true. |  | String |
+| **nativeQuery** (common) | The native SQL query to run instead of query or namedQuery. Each result is an Object array (or the value, with one column), unless resultClass is set. |  | String |
+| **persistenceUnit** (common) | The name of the persistence unit from which the endpoint creates its own EntityManagerFactory when neither the endpoint nor the component has one. | camel | String |
+| **query** (common) | The JPQL query to run. The consumer polls with it, and the producer runs it instead of storing the message body. It takes precedence over namedQuery and nativeQuery. |  | String |
+| **resultClass** (common) | The class of the results of a nativeQuery (EntityManager.createNativeQuery(nativeQuery, resultClass)), usually an entity class. Without it, each result is an Object array (or the value, with one column). Only used with nativeQuery, by the consumer and the producer. |  | Class |
+| **consumeDelete** (consumer) | Whether the consumer deletes each entity (EntityManager.remove()) after it has routed it successfully. Not used when the entity class has a method annotated with @Consumed, or when a deleteHandler is set. | true | boolean |
+| **consumeLockEntity** (consumer) | Whether the consumer locks each entity (EntityManager.lock() with the lockModeType) before it routes it, and holds the lock until the poll commits. | true | boolean |
+| **deleteHandler** (consumer) | A custom DeleteHandler that the consumer calls for each entity it has routed successfully, instead of deleting it (consumeDelete) or calling its @Consumed method. |  | DeleteHandler |
+| **lockModeType** (consumer) | 
+The lock mode with which the consumer locks the entities (see consumeLockEntity).
+
+Enum values:
+
+-   READ
+    
+-   WRITE
+    
+-   OPTIMISTIC
+    
+-   OPTIMISTIC\_FORCE\_INCREMENT
+    
+-   PESSIMISTIC\_READ
+    
+-   PESSIMISTIC\_WRITE
+    
+-   PESSIMISTIC\_FORCE\_INCREMENT
+    
+-   NONE
+    
+
+
+
+
+
+ | PESSIMISTIC\_WRITE | LockModeType |
+| **lockTimeout** (consumer) | How long the consumer waits for the lock of an entity (see consumeLockEntity) that another transaction holds. It is given to the JPA provider as the jakarta.persistence.lock.timeout hint, which the provider applies if the database supports it: for example Hibernate on PostgreSQL sets lock\_timeout for the lock. The default 0 sets no timeout: the lock waits as long as the database lets it, which on PostgreSQL is until the other transaction ends. On PostgreSQL a lock that times out rolls back the poll: the entities that the poll routed before the locked one are routed again by each poll, for as long as the other transaction holds the lock, so the route must be idempotent. Not used with skipLockedEntity. The value is in millis, and must not be negative. | 0 | long |
+| **maxMessagesPerPoll** (consumer) | The maximum number of entities that the consumer routes per poll; the query still reads all its results (maximumResults limits the query). The default 0 (or a negative value) sets no limit. |  | int |
+| **preDeleteHandler** (consumer) | A custom DeleteHandler that the consumer calls for each entity after locking it and before routing it, instead of calling its @PreConsumed method. |  | DeleteHandler |
+| **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
+| **skipLockedEntity** (consumer) | To configure whether to skip an entity that another transaction has locked, instead of waiting for its lock, so that several consumers can share a table. With Hibernate and a pessimistic lockModeType, the consumer locks the entity with SKIP LOCKED, where the database supports it: an entity that another transaction holds, or that is no longer in the database, is skipped, and the poll goes on, also on PostgreSQL. Otherwise the consumer gives the lock the timeout 0 (NOWAIT, if the JPA provider applies it), and a lock that fails is handled as one that times out with lockTimeout. | false | boolean |
+| **transacted** (consumer) | Whether the consumer rolls back the whole poll when a message fails or is marked rollback only, so that none of the entities of the poll is consumed. When false (the default), the entities routed successfully are consumed, and the failed entity is not, so a later poll routes it again. | false | boolean |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. In other words the error occurred while the polling was gathering information, for instance access to a file network failed so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it. |  | PollingConsumerPollStrategy |
+| **findEntity** (producer) | Whether the producer finds one entity with EntityManager.find(), using the message body as the primary key and entityType as the entity class, instead of running a query. The result is the entity, or null when there is none. | false | boolean |
+| **firstResult** (producer) | The position of the first result that a query of the producer retrieves (Query.setFirstResult()), counting from 0. The default -1 (or 0) starts at the first result. The CamelJpaFirstResult header overrides it. | \-1 | int |
+| **flushOnSend** (producer) | Whether the producer flushes the EntityManager (EntityManager.flush()) after each operation: storing or removing entities, running a query or finding an entity. | true | boolean |
+| **outputTarget** (producer) | The name of the header to put the result of a query or a find in, instead of the body. With the prefix property:, the result goes into the exchange property of that name. |  | String |
+| **remove** (producer) | Whether the producer removes the entities in the message body (EntityManager.remove()) instead of storing them. An entity that is not managed is merged first. | false | boolean |
+| **singleResult** (producer) | Whether a query or findEntity must give exactly one result. A query then gives that result instead of a List (Query.getSingleResult()), and fails with NoResultException when there is none, or NonUniqueResultException when there are several. findEntity fails with NoResultException when no entity is found. Not used with useExecuteUpdate. | false | boolean |
+| **useExecuteUpdate** (producer) | Whether the producer runs the query with Query.executeUpdate(), for an UPDATE, DELETE or INSERT statement; the result is the number of updated or deleted entities, as an Integer. When not set, it is used for a query or nativeQuery that starts with INSERT, UPDATE or DELETE; a namedQuery needs it set to true. |  | Boolean |
+| **usePersist** (producer) | Whether the producer stores the entity with EntityManager.persist() instead of EntityManager.merge(). persist() only inserts a new entity, and fails for a detached entity (one that needs an UPDATE). With persist() the body is left as sent; with merge() it is replaced by the managed entity that merge() returns. | false | boolean |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **usePassedInEntityManager** (producer (advanced)) | Whether the producer uses the EntityManager in the CamelEntityManager header, such as the one a JPA consumer sets, instead of getting one from the EntityManagerFactory. | false | boolean |
+| **entityManagerProperties** (advanced) | Properties given to the JPA provider when the endpoint creates its own EntityManagerFactory from the persistenceUnit (Persistence.createEntityManagerFactory()). When not set, the JVM system properties are given. This is a multi-value option with prefix: emf. |  | Map |
+| **parameters** (advanced) | The parameters of the query: a Map of the names of the named parameters of the query to their values. The producer evaluates a String value as a Simple expression, so a value can come from the message body or headers; the consumer uses the values as they are. This is a multi-value option with prefix: parameters. |  | Map |
+| **sharedEntityManager** (advanced) | Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the EntityManager of the current Spring-managed transaction, instead of creating an EntityManager. In most cases set joinTransaction to false with it, as it is not an EXTENDED EntityManager. | false | boolean |
+| **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
+| **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
+| **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
+| **delay** (scheduler) | Milliseconds before the next poll. | 500 | long |
+| **greedy** (scheduler) | If greedy is enabled, then the ScheduledPollConsumer will run immediately again, if the previous run polled 1 or more messages. | false | boolean |
+| **healthCheckMaxPollDuration** (scheduler) | How long a poll may run before the health check of the consumer reports DOWN. The health check is otherwise based on the polls that are done, so it stays UP while a poll hangs, for example on a read without timeout from a connection that went silent. A poll includes routing the messages it polled, so set this above the longest poll you expect. The poll is not interrupted. The value is in millis (not affected by timeUnit). The default 0 turns this off. | 0 | long |
+| **initialDelay** (scheduler) | Milliseconds before the first poll starts. | 1000 | long |
+| **repeatCount** (scheduler) | Specifies a maximum limit of number of fires. So if you set it to 1, the scheduler will only fire once. If you set it to 5, it will only fire five times. A value of zero or negative means fire forever. | 0 | long |
+| **runLoggingLevel** (scheduler) | 
+
+The consumer logs a start/complete log line when it polls. This option allows you to configure the logging level for that.
+
+Enum values:
+
+-   TRACE
+    
+-   DEBUG
+    
+-   INFO
+    
+-   WARN
+    
+-   ERROR
+    
+-   OFF
+    
+
+
+
+
+
+ | TRACE | LoggingLevel |
+| **scheduledExecutorService** (scheduler) | Allows for configuring a custom/shared thread pool to use for the consumer. By default each consumer has its own single threaded thread pool. This option allows you to share a thread pool among multiple consumers. |  | ScheduledExecutorService |
+| **scheduler** (scheduler) | The scheduler that fires the polls of the consumer: none (the default) uses the built-in scheduler of the consumer, spring or quartz uses the scheduler of camel-spring or camel-quartz, and a reference such as #myScheduler uses a custom org.apache.camel.spi.ScheduledPollConsumerScheduler from the registry. With a scheduler other than none, the options initialDelay, useFixedDelay, timeUnit and scheduledExecutorService may not be in use. | none | Object |
+| **schedulerProperties** (scheduler) | To configure additional properties when using a custom scheduler or any of the Quartz, Spring based scheduler. This is a multi-value option with prefix: scheduler. |  | Map |
+| **startScheduler** (scheduler) | Whether the scheduler should be auto started. | true | boolean |
+| **timeUnit** (scheduler) | 
+
+Time unit for initialDelay and delay options.
+
+Enum values:
+
+-   NANOSECONDS
+    
+-   MICROSECONDS
+    
+-   MILLISECONDS
+    
+-   SECONDS
+    
+-   MINUTES
+    
+-   HOURS
+    
+-   DAYS
+    
+
+
+
+
+
+ | MILLISECONDS | TimeUnit |
+| **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.jpa.`
+
+All 10 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **aliases** (common) | Maps an alias to a JPA entity class. The alias can then be used in the endpoint URI (instead of the fully qualified class name). |  | Map |
+| **entityManagerFactory** (common) | **Autowired** The EntityManagerFactory that the endpoints use. If not set, each endpoint creates its own EntityManagerFactory from its persistenceUnit, so configuring one is strongly recommended. |  | EntityManagerFactory |
+| **joinTransaction** (common) | Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before each operation. Turn it off only together with sharedEntityManager=true, for example for a RESOURCE\_LOCAL EntityManagerFactory that was not built by Spring: otherwise the EntityManager has no transaction. This sets the default of all endpoints. | true | boolean |
+| **sharedEntityManager** (common) | Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the EntityManager of the current Spring-managed transaction, instead of creating an EntityManager. In most cases set joinTransaction to false with it, as it is not an EXTENDED EntityManager. | false | boolean |
+| **transactionStrategy** (common) | **Autowired** The TransactionStrategy that runs the operations in a transaction. If not set, the single TransactionStrategy in the registry is used (when autowiring is enabled), otherwise a Spring based DefaultTransactionStrategy. |  | TransactionStrategy |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+
+## Message Headers
+
+The JPA component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelEntityManager** (common) Constant: [`ENTITY_MANAGER`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#ENTITY_MANAGER) | The EntityManager of the consumer that read the entity. The producer uses the EntityManager of this header when usePassedInEntityManager is enabled. |  | EntityManager |
+| **CamelJpaParameters** (producer) Constant: [`JPA_PARAMETERS_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_PARAMETERS_HEADER) | Alternative way for passing query parameters as an Exchange header. The parameter values are used as-is without expression evaluation. The header is ignored when the parameters option is set on the endpoint. |  | Map |
+| **CamelJpaMaximumResults** (producer) Constant: [`JPA_MAXIMUM_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_MAXIMUM_RESULTS) | Defines the maximum number of results to retrieve on the query; takes precedence over the value set on the endpoint, if any. |  | Integer |
+| **CamelJpaFirstResult** (producer) Constant: [`JPA_FIRST_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_FIRST_RESULT) | Defines the position of the first result to retrieve; takes precedence over the value set on the endpoint, if any. |  | Integer |
+
+## Message Body
+
+The message body at each side of the JPA component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `pojo` | One entity of the entityType class per message. A query that selects columns gives one row per message: an Object array, or the value of a single column; a nativeQuery gives an Object array unless resultClass is set.
+With `entityType` set: an object of the class it names, or null.
+
+Not known when `query` or `namedQuery` or `nativeQuery` is set.
+
+ |
+| **Producer input** | `pojo` or `list` | The entity to persist, merge or remove, converted to the entityType class; a List or an array of entities needs entityType java.util.List (or java.lang.Object). Text, bytes or a Map fail. With findEntity, the primary key. With a query the body is not read: the parameters come from the parameters option or the CamelJpaParameters header.
+
+-   With `findEntity=true`: `value` or `text`
+    
+
+Not known when `query` or `namedQuery` or `nativeQuery` is set.
+
+ |
+| **Producer output** | `pojo` or `list` | The managed entity that merge returns, or a List or array of them; usePersist leaves the body as sent. findEntity gives the entity, or null when there is none. A query gives the List of its results (entities, Object arrays or values), the one result with singleResult, or the count of an update or delete as an Integer; with outputTarget the result goes to that header (or property:name) and the body is unchanged.
+
+-   With `usePersist=true`: `unchanged`
+    
+-   With `findEntity=true`: `pojo` or `null`, or an object of the class `entityType` names when it is set
+    
+
+Not known when `query` or `namedQuery` or `nativeQuery` or `outputTarget` is set.
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

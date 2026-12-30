@@ -27,113 +27,6 @@ The `module` is the location of the `.wasm` file, loaded as a resource: from the
 > **Warning**
 > Use a static URI. With a dynamic one, such as `toD("wasm:${header.module}")`, data of the message chooses the program that runs, including a module downloaded from an `http:` location, and the module is loaded and parsed again for every new URI (0.2 to 0.4 seconds for a Go program). To choose between known modules, use a [Choice](eips/choice-eip.md) with one static `wasm` endpoint per module.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Wasm component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-
-## Endpoint Options
-
-The Wasm endpoint is configured using URI syntax:
-
-wasm:module
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **module** (producer) | **Required** The WASI Preview 1 command module to run, as a resource: by default from the classpath, or with a prefix such as classpath:, file: or http:. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **args** (producer) | The command line arguments passed to the module, separated by whitespace. Use double quotes around an argument that contains whitespace. The module receives the file name of the module (for example upper.wasm, without scheme, directories or query) as argument zero, followed by these arguments. The arguments are fixed by the route: they cannot be set from message headers. |  | String |
-| **compile** (producer) | Whether to compile the module to JVM bytecode, with the runtime compiler of Endive, instead of interpreting it. The module is compiled once per endpoint, when the first producer of the endpoint is initialized (with the route, or at the first message with lazyStartProducer), which takes time for a large module; every exchange then runs the compiled code, which is much faster than the interpreter. Stopping and starting the route does not compile the module again. A function that is too large for a JVM method is left to the interpreter, which is logged once at WARN. All other options work the same way. The compiler generates classes at run time, so this option cannot be used in a GraalVM native image. | false | boolean |
-| **environment** (producer) | Environment variables for the module, for example environment.LOG\_LEVEL=debug. The module sees no environment variables other than these and the headers listed in environmentHeaders; the environment of the JVM is never passed on. This is a multi-value option with prefix: environment. |  | Map |
-| **environmentHeaders** (producer) | A comma separated allow-list of message headers whose values are passed to the module as environment variables of the same name. Headers usually come from whoever sent the message, so no header reaches the module unless it is listed here. A listed header that is not on the message is left unset. Camel matches header names ignoring case, so listing TENANT also passes a header named tenant, as the variable TENANT. A name may not be listed here and also be configured with environment. |  | String |
-| **failOnNonZeroExit** (producer) | Whether a module that exits with a non-zero exit code fails the exchange with a WasmExitCodeException. No new body is set then, but a body that is a stream has been read by the module: it can be read again when handling the failure if stream caching is on (the default). When false, the standard output of the module replaces the message body whatever the exit code, which is available in the CamelWasmExitCode header. | true | boolean |
-| **maxMemoryPages** (producer) | The maximum size the memory of the module may grow to, in WebAssembly pages of 64 KiB. It can only lower the maximum that the module declares. Rust and Go programs declare no maximum by default, so their memory can grow to 65536 pages (4 GiB) of JVM heap. When the limit is reached, growing the memory fails inside the module, which then usually traps or exits with an error. The value must not be lower than the initial size the module declares, otherwise the producer fails to start. 0 (the default) keeps the maximum declared by the module. |  | int |
-| **maxOutputSize** (producer) | The maximum number of bytes the module may write to its standard output, and separately to its standard error, which are buffered in memory. A module that writes more is stopped and the exchange fails. 0 (the default) means no limit: a module that keeps writing then fills the heap of the JVM, so set a limit for modules whose output size is not known. |  | int |
-| **timeout** (producer) | The maximum time the module may run for one exchange, in milliseconds. When it is exceeded the module is interrupted and the exchange fails with an ExchangeTimedOutException. When a timeout is set, the module runs on a separate thread while the calling thread waits, and the message body is read into memory before the module starts, instead of being streamed to it. The time to read the body does not count. 0 (the default) means no timeout. |  | long |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-
-## Message Headers
-
-The Wasm component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelWasmExitCode** (producer) Constant: [`EXIT_CODE`](https://javadoc.io/doc/org.apache.camel/camel-wasm/latest/org/apache/camel/wasm/Wasm$Headers.html#EXIT_CODE) | The exit code of the module: 0 when it returned from its \_start function, otherwise the value it passed to proc\_exit. Not set when the module trapped, timed out or exceeded maxOutputSize. |  | Integer |
-| **CamelWasmStderr** (producer) Constant: [`STDERR`](https://javadoc.io/doc/org.apache.camel/camel-wasm/latest/org/apache/camel/wasm/Wasm$Headers.html#STDERR) | What the module wrote to its standard error, decoded as UTF-8. Not set when the module wrote nothing or timed out. |  | String |
-
-## Message Body
-
-The message body at each side of the Wasm component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `null`, `text`, `bytes`, `stream` or `file` | The standard input of the module: text, bytes, a stream or a file; no body is an empty input. A Map, a List or a POJO fails: marshal it first. |
-| **Producer output** | `bytes` (`byte[]`) | The standard output of the module, with the exit code in the CamelWasmExitCode header. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### Writing a module
@@ -359,3 +252,73 @@ from("kafka:orders")
         - to:
             uri: kafka:normalized-orders
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Wasm endpoint is configured using URI syntax:
+
+wasm:module
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **module** (producer) | **Required** The WASI Preview 1 command module to run, as a resource: by default from the classpath, or with a prefix such as classpath:, file: or http:. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **args** (producer) | The command line arguments passed to the module, separated by whitespace. Use double quotes around an argument that contains whitespace. The module receives the file name of the module (for example upper.wasm, without scheme, directories or query) as argument zero, followed by these arguments. The arguments are fixed by the route: they cannot be set from message headers. |  | String |
+| **compile** (producer) | Whether to compile the module to JVM bytecode, with the runtime compiler of Endive, instead of interpreting it. The module is compiled once per endpoint, when the first producer of the endpoint is initialized (with the route, or at the first message with lazyStartProducer), which takes time for a large module; every exchange then runs the compiled code, which is much faster than the interpreter. Stopping and starting the route does not compile the module again. A function that is too large for a JVM method is left to the interpreter, which is logged once at WARN. All other options work the same way. The compiler generates classes at run time, so this option cannot be used in a GraalVM native image. | false | boolean |
+| **environment** (producer) | Environment variables for the module, for example environment.LOG\_LEVEL=debug. The module sees no environment variables other than these and the headers listed in environmentHeaders; the environment of the JVM is never passed on. This is a multi-value option with prefix: environment. |  | Map |
+| **environmentHeaders** (producer) | A comma separated allow-list of message headers whose values are passed to the module as environment variables of the same name. Headers usually come from whoever sent the message, so no header reaches the module unless it is listed here. A listed header that is not on the message is left unset. Camel matches header names ignoring case, so listing TENANT also passes a header named tenant, as the variable TENANT. A name may not be listed here and also be configured with environment. |  | String |
+| **failOnNonZeroExit** (producer) | Whether a module that exits with a non-zero exit code fails the exchange with a WasmExitCodeException. No new body is set then, but a body that is a stream has been read by the module: it can be read again when handling the failure if stream caching is on (the default). When false, the standard output of the module replaces the message body whatever the exit code, which is available in the CamelWasmExitCode header. | true | boolean |
+| **maxMemoryPages** (producer) | The maximum size the memory of the module may grow to, in WebAssembly pages of 64 KiB. It can only lower the maximum that the module declares. Rust and Go programs declare no maximum by default, so their memory can grow to 65536 pages (4 GiB) of JVM heap. When the limit is reached, growing the memory fails inside the module, which then usually traps or exits with an error. The value must not be lower than the initial size the module declares, otherwise the producer fails to start. 0 (the default) keeps the maximum declared by the module. |  | int |
+| **maxOutputSize** (producer) | The maximum number of bytes the module may write to its standard output, and separately to its standard error, which are buffered in memory. A module that writes more is stopped and the exchange fails. 0 (the default) means no limit: a module that keeps writing then fills the heap of the JVM, so set a limit for modules whose output size is not known. |  | int |
+| **timeout** (producer) | The maximum time the module may run for one exchange, in milliseconds. When it is exceeded the module is interrupted and the exchange fails with an ExchangeTimedOutException. When a timeout is set, the module runs on a separate thread while the calling thread waits, and the message body is read into memory before the module starts, instead of being streamed to it. The time to read the body does not count. 0 (the default) means no timeout. |  | long |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.wasm.`
+
+All 2 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+
+## Message Headers
+
+The Wasm component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelWasmExitCode** (producer) Constant: [`EXIT_CODE`](https://javadoc.io/doc/org.apache.camel/camel-wasm/latest/org/apache/camel/wasm/Wasm$Headers.html#EXIT_CODE) | The exit code of the module: 0 when it returned from its \_start function, otherwise the value it passed to proc\_exit. Not set when the module trapped, timed out or exceeded maxOutputSize. |  | Integer |
+| **CamelWasmStderr** (producer) Constant: [`STDERR`](https://javadoc.io/doc/org.apache.camel/camel-wasm/latest/org/apache/camel/wasm/Wasm$Headers.html#STDERR) | What the module wrote to its standard error, decoded as UTF-8. Not set when the module wrote nothing or timed out. |  | String |
+
+## Message Body
+
+The message body at each side of the Wasm component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `null`, `text`, `bytes`, `stream` or `file` | The standard input of the module: text, bytes, a stream or a file; no body is an empty input. A Map, a List or a POJO fails: marshal it first. |
+| **Producer output** | `bytes` (`byte[]`) | The standard output of the module, with the exit code in the CamelWasmExitCode header. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

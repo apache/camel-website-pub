@@ -23,178 +23,6 @@ You can append query options to the URI in the following format:
 
 `?option1=value&option2=value&…​`
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The IBM Watson Language component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **analyzeCategories** (producer) | Whether to request the categories of the content in a hierarchical taxonomy, by default the top three. The CamelIBMWatsonLanguageAnalyzeCategories header replaces this option. | false | boolean |
-| **analyzeConcepts** (producer) | Whether to request the high-level concepts of the content, which can include concepts that the text does not name. The CamelIBMWatsonLanguageAnalyzeConcepts header replaces this option. | false | boolean |
-| **analyzeEmotion** (producer) | Whether to request the emotions of the whole document: a score from 0 to 1 for anger, disgust, fear, joy and sadness. The service supports it for English only. The CamelIBMWatsonLanguageAnalyzeEmotion header replaces this option. | false | boolean |
-| **analyzeEntities** (producer) | Whether to request the entities, such as people, cities and organizations, that the content mentions. The CamelIBMWatsonLanguageAnalyzeEntities header replaces this option. | true | boolean |
-| **analyzeKeywords** (producer) | Whether to request the important keywords of the content. The CamelIBMWatsonLanguageAnalyzeKeywords header replaces this option. | true | boolean |
-| **analyzeSentiment** (producer) | Whether to request the sentiment of the whole document. The producer then sets the CamelIBMWatsonLanguageSentimentScore and CamelIBMWatsonLanguageSentimentLabel headers. The CamelIBMWatsonLanguageAnalyzeSentiment header replaces this option. | true | boolean |
-| **configuration** (producer) | The configuration shared by the endpoints. Each endpoint starts from a copy of it, and its endpoint options replace single values. |  | WatsonLanguageConfiguration |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **operation** (producer) | 
-The operation that the producer performs: analyzeText analyzes the given text, and analyzeUrl the web page at the given URL, which the service retrieves. The CamelIBMWatsonLanguageOperation header replaces this option. The producer fails if neither is set.
-
-Enum values:
-
--   analyzeText
-    
--   analyzeUrl
-    
-
-
-
-
-
- |  | WatsonLanguageOperations |
-| **serviceUrl** (producer) | The URL of the Natural Language Understanding service instance, as given in its service credentials. If not set, the SDK uses [https://api.us-south.natural-language-understanding.watson.cloud.ibm.com](https://api.us-south.natural-language-understanding.watson.cloud.ibm.com) (Dallas). |  | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | **Deprecated** Used for enabling or disabling all consumer based health checks from this component. Deprecation note: Has no effect: this component has no consumer and no health checks. | true | boolean |
-| **healthCheckProducerEnabled** (health) | **Deprecated** Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. Deprecation note: Has no effect: the producer of this component has no health check. | true | boolean |
-| **apiKey** (security) | **Required** The IBM Cloud API key of the Natural Language Understanding service instance. The IBM Cloud IAM authenticator of the SDK exchanges it for an access token. The endpoint fails to start if it is not set. |  | String |
-
-## Endpoint Options
-
-The IBM Watson Language endpoint is configured using URI syntax:
-
-ibm-watson-language:label
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **label** (producer) | **Required** A name of your choice for the endpoint. The component does not use it. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **analyzeCategories** (producer) | Whether to request the categories of the content in a hierarchical taxonomy, by default the top three. The CamelIBMWatsonLanguageAnalyzeCategories header replaces this option. | false | boolean |
-| **analyzeConcepts** (producer) | Whether to request the high-level concepts of the content, which can include concepts that the text does not name. The CamelIBMWatsonLanguageAnalyzeConcepts header replaces this option. | false | boolean |
-| **analyzeEmotion** (producer) | Whether to request the emotions of the whole document: a score from 0 to 1 for anger, disgust, fear, joy and sadness. The service supports it for English only. The CamelIBMWatsonLanguageAnalyzeEmotion header replaces this option. | false | boolean |
-| **analyzeEntities** (producer) | Whether to request the entities, such as people, cities and organizations, that the content mentions. The CamelIBMWatsonLanguageAnalyzeEntities header replaces this option. | true | boolean |
-| **analyzeKeywords** (producer) | Whether to request the important keywords of the content. The CamelIBMWatsonLanguageAnalyzeKeywords header replaces this option. | true | boolean |
-| **analyzeSentiment** (producer) | Whether to request the sentiment of the whole document. The producer then sets the CamelIBMWatsonLanguageSentimentScore and CamelIBMWatsonLanguageSentimentLabel headers. The CamelIBMWatsonLanguageAnalyzeSentiment header replaces this option. | true | boolean |
-| **operation** (producer) | 
-The operation that the producer performs: analyzeText analyzes the given text, and analyzeUrl the web page at the given URL, which the service retrieves. The CamelIBMWatsonLanguageOperation header replaces this option. The producer fails if neither is set.
-
-Enum values:
-
--   analyzeText
-    
--   analyzeUrl
-    
-
-
-
-
-
- |  | WatsonLanguageOperations |
-| **serviceUrl** (producer) | The URL of the Natural Language Understanding service instance, as given in its service credentials. If not set, the SDK uses [https://api.us-south.natural-language-understanding.watson.cloud.ibm.com](https://api.us-south.natural-language-understanding.watson.cloud.ibm.com) (Dallas). |  | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **apiKey** (security) | **Required** The IBM Cloud API key of the Natural Language Understanding service instance. The IBM Cloud IAM authenticator of the SDK exchanges it for an access token. The endpoint fails to start if it is not set. |  | String |
-
-## Message Headers
-
-The IBM Watson Language component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelIBMWatsonLanguageOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#OPERATION) | 
-The operation to perform, analyzeText or analyzeUrl. It replaces the operation option.
-
-Enum values:
-
--   analyzeText
-    
--   analyzeUrl
-    
-
-
-
-
-
- |  | WatsonLanguageOperations |
-| **CamelIBMWatsonLanguageText** (producer) Constant: [`TEXT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#TEXT) | The text to analyze for analyzeText. If not set, the producer analyzes the message body. |  | String |
-| **CamelIBMWatsonLanguageUrl** (producer) Constant: [`URL`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#URL) | The URL of the web page to analyze for analyzeUrl, which the service retrieves. If not set, the producer reads the URL from the message body. |  | String |
-| **CamelIBMWatsonLanguageAnalyzeSentiment** (producer) Constant: [`ANALYZE_SENTIMENT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#ANALYZE_SENTIMENT) | Whether to request the sentiment of the document. It replaces the analyzeSentiment option. |  | Boolean |
-| **CamelIBMWatsonLanguageAnalyzeEmotion** (producer) Constant: [`ANALYZE_EMOTION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#ANALYZE_EMOTION) | Whether to request the emotions of the document. It replaces the analyzeEmotion option. |  | Boolean |
-| **CamelIBMWatsonLanguageAnalyzeEntities** (producer) Constant: [`ANALYZE_ENTITIES`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#ANALYZE_ENTITIES) | Whether to request the entities of the content. It replaces the analyzeEntities option. |  | Boolean |
-| **CamelIBMWatsonLanguageAnalyzeKeywords** (producer) Constant: [`ANALYZE_KEYWORDS`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#ANALYZE_KEYWORDS) | Whether to request the keywords of the content. It replaces the analyzeKeywords option. |  | Boolean |
-| **CamelIBMWatsonLanguageAnalyzeConcepts** (producer) Constant: [`ANALYZE_CONCEPTS`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#ANALYZE_CONCEPTS) | Whether to request the concepts of the content. It replaces the analyzeConcepts option. |  | Boolean |
-| **CamelIBMWatsonLanguageAnalyzeCategories** (producer) Constant: [`ANALYZE_CATEGORIES`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#ANALYZE_CATEGORIES) | Whether to request the categories of the content. It replaces the analyzeCategories option. |  | Boolean |
-| **CamelIBMWatsonLanguageLanguage** (producer) Constant: [`LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#LANGUAGE) | The ISO 639-1 code of the language that the service detected and used for the analysis, for example en. The producer sets it after each analysis. |  | String |
-| **CamelIBMWatsonLanguageSentimentScore** (producer) Constant: [`SENTIMENT_SCORE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#SENTIMENT_SCORE) | The sentiment score of the whole document, from -1 (negative) to 1 (positive). The producer sets it when sentiment is requested. |  | Double |
-| **CamelIBMWatsonLanguageSentimentLabel** (producer) Constant: [`SENTIMENT_LABEL`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#SENTIMENT_LABEL) | The sentiment label of the whole document: positive, neutral or negative. The producer sets it when sentiment is requested. |  | String |
-
-## Message Body
-
-The message body at each side of the IBM Watson Language component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `any` | The text to analyze for analyzeText, or the URL of the page for analyzeUrl, read as text, unless the CamelIBMWatsonLanguageText or CamelIBMWatsonLanguageUrl header gives it. Without the header, no body or a blank one fails, and a Map or a POJO is analyzed as its toString(): marshal it first. |
-| **Producer output** | `pojo` (`com.ibm.watson.natural_language_understanding.v1.model.AnalysisResults`) | The results of the features enabled (sentiment, entities, keywords and so on), with the sentiment score and label and the language in headers too. Converted to text, it is the JSON of the results. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 Required IBM Watson Language component options
 
 You must provide the `apiKey` for authentication and optionally the `serviceUrl` for your Watson service instance.
@@ -485,3 +313,138 @@ Maven users will need to add the following dependency to their `pom.xml`.
 ```
 
 where `x.x.x` is the version number of Camel.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The IBM Watson Language endpoint is configured using URI syntax:
+
+ibm-watson-language:label
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **label** (producer) | **Required** A name of your choice for the endpoint. The component does not use it. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **analyzeCategories** (producer) | Whether to request the categories of the content in a hierarchical taxonomy, by default the top three. The CamelIBMWatsonLanguageAnalyzeCategories header replaces this option. | false | boolean |
+| **analyzeConcepts** (producer) | Whether to request the high-level concepts of the content, which can include concepts that the text does not name. The CamelIBMWatsonLanguageAnalyzeConcepts header replaces this option. | false | boolean |
+| **analyzeEmotion** (producer) | Whether to request the emotions of the whole document: a score from 0 to 1 for anger, disgust, fear, joy and sadness. The service supports it for English only. The CamelIBMWatsonLanguageAnalyzeEmotion header replaces this option. | false | boolean |
+| **analyzeEntities** (producer) | Whether to request the entities, such as people, cities and organizations, that the content mentions. The CamelIBMWatsonLanguageAnalyzeEntities header replaces this option. | true | boolean |
+| **analyzeKeywords** (producer) | Whether to request the important keywords of the content. The CamelIBMWatsonLanguageAnalyzeKeywords header replaces this option. | true | boolean |
+| **analyzeSentiment** (producer) | Whether to request the sentiment of the whole document. The producer then sets the CamelIBMWatsonLanguageSentimentScore and CamelIBMWatsonLanguageSentimentLabel headers. The CamelIBMWatsonLanguageAnalyzeSentiment header replaces this option. | true | boolean |
+| **operation** (producer) | 
+The operation that the producer performs: analyzeText analyzes the given text, and analyzeUrl the web page at the given URL, which the service retrieves. The CamelIBMWatsonLanguageOperation header replaces this option. The producer fails if neither is set.
+
+Enum values:
+
+-   analyzeText
+    
+-   analyzeUrl
+    
+
+
+
+
+
+ |  | WatsonLanguageOperations |
+| **serviceUrl** (producer) | The URL of the Natural Language Understanding service instance, as given in its service credentials. If not set, the SDK uses [https://api.us-south.natural-language-understanding.watson.cloud.ibm.com](https://api.us-south.natural-language-understanding.watson.cloud.ibm.com) (Dallas). |  | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **apiKey** (security) | **Required** The IBM Cloud API key of the Natural Language Understanding service instance. The IBM Cloud IAM authenticator of the SDK exchanges it for an access token. The endpoint fails to start if it is not set. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.ibm-watson-language.`
+
+All 14 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **analyzeCategories** (producer) | Whether to request the categories of the content in a hierarchical taxonomy, by default the top three. The CamelIBMWatsonLanguageAnalyzeCategories header replaces this option. | false | boolean |
+| **analyzeConcepts** (producer) | Whether to request the high-level concepts of the content, which can include concepts that the text does not name. The CamelIBMWatsonLanguageAnalyzeConcepts header replaces this option. | false | boolean |
+| **analyzeEmotion** (producer) | Whether to request the emotions of the whole document: a score from 0 to 1 for anger, disgust, fear, joy and sadness. The service supports it for English only. The CamelIBMWatsonLanguageAnalyzeEmotion header replaces this option. | false | boolean |
+| **analyzeEntities** (producer) | Whether to request the entities, such as people, cities and organizations, that the content mentions. The CamelIBMWatsonLanguageAnalyzeEntities header replaces this option. | true | boolean |
+| **analyzeKeywords** (producer) | Whether to request the important keywords of the content. The CamelIBMWatsonLanguageAnalyzeKeywords header replaces this option. | true | boolean |
+| **analyzeSentiment** (producer) | Whether to request the sentiment of the whole document. The producer then sets the CamelIBMWatsonLanguageSentimentScore and CamelIBMWatsonLanguageSentimentLabel headers. The CamelIBMWatsonLanguageAnalyzeSentiment header replaces this option. | true | boolean |
+| **configuration** (producer) | The configuration shared by the endpoints. Each endpoint starts from a copy of it, and its endpoint options replace single values. |  | WatsonLanguageConfiguration |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **operation** (producer) | 
+The operation that the producer performs: analyzeText analyzes the given text, and analyzeUrl the web page at the given URL, which the service retrieves. The CamelIBMWatsonLanguageOperation header replaces this option. The producer fails if neither is set.
+
+Enum values:
+
+-   analyzeText
+    
+-   analyzeUrl
+    
+
+
+
+
+
+ |  | WatsonLanguageOperations |
+| **serviceUrl** (producer) | The URL of the Natural Language Understanding service instance, as given in its service credentials. If not set, the SDK uses [https://api.us-south.natural-language-understanding.watson.cloud.ibm.com](https://api.us-south.natural-language-understanding.watson.cloud.ibm.com) (Dallas). |  | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | **Deprecated** Used for enabling or disabling all consumer based health checks from this component. Deprecation note: Has no effect: this component has no consumer and no health checks. | true | boolean |
+| **healthCheckProducerEnabled** (health) | **Deprecated** Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. Deprecation note: Has no effect: the producer of this component has no health check. | true | boolean |
+| **apiKey** (security) | **Required** The IBM Cloud API key of the Natural Language Understanding service instance. The IBM Cloud IAM authenticator of the SDK exchanges it for an access token. The endpoint fails to start if it is not set. |  | String |
+
+## Message Headers
+
+The IBM Watson Language component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelIBMWatsonLanguageOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#OPERATION) | 
+The operation to perform, analyzeText or analyzeUrl. It replaces the operation option.
+
+Enum values:
+
+-   analyzeText
+    
+-   analyzeUrl
+    
+
+
+
+
+
+ |  | WatsonLanguageOperations |
+| **CamelIBMWatsonLanguageText** (producer) Constant: [`TEXT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#TEXT) | The text to analyze for analyzeText. If not set, the producer analyzes the message body. |  | String |
+| **CamelIBMWatsonLanguageUrl** (producer) Constant: [`URL`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#URL) | The URL of the web page to analyze for analyzeUrl, which the service retrieves. If not set, the producer reads the URL from the message body. |  | String |
+| **CamelIBMWatsonLanguageAnalyzeSentiment** (producer) Constant: [`ANALYZE_SENTIMENT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#ANALYZE_SENTIMENT) | Whether to request the sentiment of the document. It replaces the analyzeSentiment option. |  | Boolean |
+| **CamelIBMWatsonLanguageAnalyzeEmotion** (producer) Constant: [`ANALYZE_EMOTION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#ANALYZE_EMOTION) | Whether to request the emotions of the document. It replaces the analyzeEmotion option. |  | Boolean |
+| **CamelIBMWatsonLanguageAnalyzeEntities** (producer) Constant: [`ANALYZE_ENTITIES`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#ANALYZE_ENTITIES) | Whether to request the entities of the content. It replaces the analyzeEntities option. |  | Boolean |
+| **CamelIBMWatsonLanguageAnalyzeKeywords** (producer) Constant: [`ANALYZE_KEYWORDS`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#ANALYZE_KEYWORDS) | Whether to request the keywords of the content. It replaces the analyzeKeywords option. |  | Boolean |
+| **CamelIBMWatsonLanguageAnalyzeConcepts** (producer) Constant: [`ANALYZE_CONCEPTS`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#ANALYZE_CONCEPTS) | Whether to request the concepts of the content. It replaces the analyzeConcepts option. |  | Boolean |
+| **CamelIBMWatsonLanguageAnalyzeCategories** (producer) Constant: [`ANALYZE_CATEGORIES`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#ANALYZE_CATEGORIES) | Whether to request the categories of the content. It replaces the analyzeCategories option. |  | Boolean |
+| **CamelIBMWatsonLanguageLanguage** (producer) Constant: [`LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#LANGUAGE) | The ISO 639-1 code of the language that the service detected and used for the analysis, for example en. The producer sets it after each analysis. |  | String |
+| **CamelIBMWatsonLanguageSentimentScore** (producer) Constant: [`SENTIMENT_SCORE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#SENTIMENT_SCORE) | The sentiment score of the whole document, from -1 (negative) to 1 (positive). The producer sets it when sentiment is requested. |  | Double |
+| **CamelIBMWatsonLanguageSentimentLabel** (producer) Constant: [`SENTIMENT_LABEL`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-language/latest/org/apache/camel/component/ibm/watson/language/WatsonLanguageConstants.html#SENTIMENT_LABEL) | The sentiment label of the whole document: positive, neutral or negative. The producer sets it when sentiment is requested. |  | String |
+
+## Message Body
+
+The message body at each side of the IBM Watson Language component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `any` | The text to analyze for analyzeText, or the URL of the page for analyzeUrl, read as text, unless the CamelIBMWatsonLanguageText or CamelIBMWatsonLanguageUrl header gives it. Without the header, no body or a blank one fails, and a Map or a POJO is analyzed as its toString(): marshal it first. |
+| **Producer output** | `pojo` (`com.ibm.watson.natural_language_understanding.v1.model.AnalysisResults`) | The results of the features enabled (sentiment, entities, keywords and so on), with the sentiment score and label and the language in headers too. Converted to text, it is the JSON of the results. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

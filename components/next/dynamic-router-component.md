@@ -45,129 +45,6 @@ The `channel` is the routing channel that allows messaging to be logically separ
 
 These messages will be described in greater detail below, with examples.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Dynamic Router component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-
-## Endpoint Options
-
-The Dynamic Router endpoint is configured using URI syntax:
-
-dynamic-router:channel
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **channel** (producer) | The name of the channel. An exchange sent to this endpoint goes to the subscriptions made on this channel (the subscribeChannel of the dynamic-router-control endpoint), and channels keep their subscriptions apart. Only one endpoint URI per channel can be in use at a time, so that URI sets the options of the channel. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **aggregationStrategy** (common) | The name of the bean in the registry that combines the replies of the recipients into the outgoing message: an AggregationStrategy, a BiFunction that takes the old and the new exchange, or a POJO with an aggregate method (see aggregationStrategyMethodName). By default the reply of the last recipient is used. |  | String |
-| **aggregationStrategyBean** (common) | The AggregationStrategy that combines the replies of the recipients into the outgoing message, instead of aggregationStrategy. By default the reply of the last recipient is used. |  | AggregationStrategy |
-| **aggregationStrategyMethodAllowNull** (common) | Whether the aggregate method of a POJO or BiFunction aggregationStrategy is also called when the old exchange (for the first reply) or the new exchange is null. When disabled, the other exchange is used as the result without calling the method. | false | boolean |
-| **aggregationStrategyMethodName** (common) | The name of the method that aggregates the replies, when the aggregationStrategy bean is a POJO. When not set, Camel selects the method. |  | String |
-| **cacheSize** (common) | The maximum number of producers to cache and reuse for the destination URIs of the subscriptions. Use 0 for the default maximum cache size of the CamelContext, or -1 to turn the cache off. | 100 | int |
-| **executorService** (common) | The thread pool for parallelProcessing: the name of an ExecutorService bean in the registry, or else the ID of a thread pool profile to create one from. It is only used when parallelProcessing is enabled. By default a thread pool of the default thread pool profile is created. |  | String |
-| **executorServiceBean** (common) | The ExecutorService to use as the thread pool for parallelProcessing, instead of executorService. It is only used when parallelProcessing is enabled. |  | ExecutorService |
-| **ignoreInvalidEndpoints** (common) | Whether to skip a recipient whose destination URI cannot be resolved to an endpoint, such as one with an unknown component scheme, instead of failing the exchange. | false | boolean |
-| **onPrepare** (common) | The name of a Processor bean in the registry to call with the copy of the exchange for each recipient before it is sent, for example to deep-clone the message body. |  | String |
-| **onPrepareProcessor** (common) | A Processor to call with the copy of the exchange for each recipient before it is sent. It takes precedence over onPrepare. |  | Processor |
-| **parallelAggregate** (common) | Whether the aggregate method of the AggregationStrategy may be called concurrently for several replies, which requires a thread-safe AggregationStrategy. By default Camel calls it for one reply at a time. | false | boolean |
-| **parallelProcessing** (common) | Whether to send the exchange to the recipients concurrently, in a thread pool (see executorService). The route continues when all recipients are done, on the thread of the last reply unless synchronous is enabled. Only matters with recipientMode allMatch, where an exchange can have several recipients. | false | boolean |
-| **recipientMode** (common) | 
-How many subscriptions receive an exchange. firstMatch sends it to the first subscription whose predicate matches, evaluating the subscriptions in order of priority (the lowest number first). allMatch sends it to every subscription whose predicate matches, in order of priority.
-
-Enum values:
-
--   firstMatch
-    
--   allMatch
-    
-
-
-
-
-
- | firstMatch | String |
-| **shareUnitOfWork** (common) | Whether the copies of the exchange sent to the recipients share the unit of work of the original exchange. By default each copy has its own unit of work. | false | boolean |
-| **stopOnException** (common) | Whether to stop sending the exchange to further recipients as soon as a recipient fails, also when the error handler handled the exception (such as with onException), and fail the exchange with that exception. By default all recipients get the exchange. | false | boolean |
-| **streaming** (common) | Whether to aggregate the replies in the order they come back, instead of the order of the recipients. Only has an effect with parallelProcessing. | false | boolean |
-| **synchronous** (common) | Whether to process the exchange synchronously: the calling thread waits until all recipients have processed the exchange and then continues the route, also with parallelProcessing enabled. | false | boolean |
-| **timeout** (common) | The total time in milliseconds to wait for the replies of all recipients, which requires parallelProcessing (otherwise the endpoint fails to start). When it expires, the Dynamic Router calls the timeout method of the AggregationStrategy and continues with the replies aggregated so far, while the recipients that are still running are not stopped. 0 or less means no timeout. | \-1 | long |
-| **warnDroppedMessage** (common) | Whether to log at WARN level, instead of DEBUG, when no subscription on the channel matches an exchange. Such an exchange goes to a log endpoint, with its body replaced by a text that says so and the original body in the originalBody header. | false | boolean |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **allowedSchemes** (security) | Sets an optional comma-separated allow-list of component schemes that a subscription destination may resolve to (e.g. http,https). When set, a subscription whose destination URI uses a scheme that is not in the list is rejected. By default (unset) any scheme is allowed. |  | String |
-
-## Message Body
-
-The message body at each side of the Dynamic Router component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `any` | The message to route: the predicates of the subscriptions on the channel decide where it goes. |
-| **Producer output** | `unknown` | The body the recipient ends with; with allMatch, the one of the last recipient unless an aggregationStrategy is set. When no subscription matches, a text that says so, with the body in the originalBody header. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
@@ -574,3 +451,89 @@ Map<String, List<PrioritizedFilterStatistics>> getSubscriptionsStatisticsMap()
 ```
 
 This operation provides the ability to get the subscriptions statistics map. The map is keyed by channel name, and the values are a list of prioritized filter statistics, including the number of messages that have matched the filter, and had the exchange sent to the destination URI.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Dynamic Router endpoint is configured using URI syntax:
+
+dynamic-router:channel
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **channel** (producer) | The name of the channel. An exchange sent to this endpoint goes to the subscriptions made on this channel (the subscribeChannel of the dynamic-router-control endpoint), and channels keep their subscriptions apart. Only one endpoint URI per channel can be in use at a time, so that URI sets the options of the channel. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **aggregationStrategy** (common) | The name of the bean in the registry that combines the replies of the recipients into the outgoing message: an AggregationStrategy, a BiFunction that takes the old and the new exchange, or a POJO with an aggregate method (see aggregationStrategyMethodName). By default the reply of the last recipient is used. |  | String |
+| **aggregationStrategyBean** (common) | The AggregationStrategy that combines the replies of the recipients into the outgoing message, instead of aggregationStrategy. By default the reply of the last recipient is used. |  | AggregationStrategy |
+| **aggregationStrategyMethodAllowNull** (common) | Whether the aggregate method of a POJO or BiFunction aggregationStrategy is also called when the old exchange (for the first reply) or the new exchange is null. When disabled, the other exchange is used as the result without calling the method. | false | boolean |
+| **aggregationStrategyMethodName** (common) | The name of the method that aggregates the replies, when the aggregationStrategy bean is a POJO. When not set, Camel selects the method. |  | String |
+| **cacheSize** (common) | The maximum number of producers to cache and reuse for the destination URIs of the subscriptions. Use 0 for the default maximum cache size of the CamelContext, or -1 to turn the cache off. | 100 | int |
+| **executorService** (common) | The thread pool for parallelProcessing: the name of an ExecutorService bean in the registry, or else the ID of a thread pool profile to create one from. It is only used when parallelProcessing is enabled. By default a thread pool of the default thread pool profile is created. |  | String |
+| **executorServiceBean** (common) | The ExecutorService to use as the thread pool for parallelProcessing, instead of executorService. It is only used when parallelProcessing is enabled. |  | ExecutorService |
+| **ignoreInvalidEndpoints** (common) | Whether to skip a recipient whose destination URI cannot be resolved to an endpoint, such as one with an unknown component scheme, instead of failing the exchange. | false | boolean |
+| **onPrepare** (common) | The name of a Processor bean in the registry to call with the copy of the exchange for each recipient before it is sent, for example to deep-clone the message body. |  | String |
+| **onPrepareProcessor** (common) | A Processor to call with the copy of the exchange for each recipient before it is sent. It takes precedence over onPrepare. |  | Processor |
+| **parallelAggregate** (common) | Whether the aggregate method of the AggregationStrategy may be called concurrently for several replies, which requires a thread-safe AggregationStrategy. By default Camel calls it for one reply at a time. | false | boolean |
+| **parallelProcessing** (common) | Whether to send the exchange to the recipients concurrently, in a thread pool (see executorService). The route continues when all recipients are done, on the thread of the last reply unless synchronous is enabled. Only matters with recipientMode allMatch, where an exchange can have several recipients. | false | boolean |
+| **recipientMode** (common) | 
+How many subscriptions receive an exchange. firstMatch sends it to the first subscription whose predicate matches, evaluating the subscriptions in order of priority (the lowest number first). allMatch sends it to every subscription whose predicate matches, in order of priority.
+
+Enum values:
+
+-   firstMatch
+    
+-   allMatch
+    
+
+
+
+
+
+ | firstMatch | String |
+| **shareUnitOfWork** (common) | Whether the copies of the exchange sent to the recipients share the unit of work of the original exchange. By default each copy has its own unit of work. | false | boolean |
+| **stopOnException** (common) | Whether to stop sending the exchange to further recipients as soon as a recipient fails, also when the error handler handled the exception (such as with onException), and fail the exchange with that exception. By default all recipients get the exchange. | false | boolean |
+| **streaming** (common) | Whether to aggregate the replies in the order they come back, instead of the order of the recipients. Only has an effect with parallelProcessing. | false | boolean |
+| **synchronous** (common) | Whether to process the exchange synchronously: the calling thread waits until all recipients have processed the exchange and then continues the route, also with parallelProcessing enabled. | false | boolean |
+| **timeout** (common) | The total time in milliseconds to wait for the replies of all recipients, which requires parallelProcessing (otherwise the endpoint fails to start). When it expires, the Dynamic Router calls the timeout method of the AggregationStrategy and continues with the replies aggregated so far, while the recipients that are still running are not stopped. 0 or less means no timeout. | \-1 | long |
+| **warnDroppedMessage** (common) | Whether to log at WARN level, instead of DEBUG, when no subscription on the channel matches an exchange. Such an exchange goes to a log endpoint, with its body replaced by a text that says so and the original body in the originalBody header. | false | boolean |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **allowedSchemes** (security) | Sets an optional comma-separated allow-list of component schemes that a subscription destination may resolve to (e.g. http,https). When set, a subscription whose destination URI uses a scheme that is not in the list is rejected. By default (unset) any scheme is allowed. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.dynamic-router.`
+
+All 2 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+
+## Message Body
+
+The message body at each side of the Dynamic Router component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `any` | The message to route: the predicates of the subscriptions on the channel decide where it goes. |
+| **Producer output** | `unknown` | The body the recipient ends with; with allMatch, the one of the last recipient unless an aggregationStrategy is set. When no subscription matches, a text that says so, with the body in the originalBody header. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

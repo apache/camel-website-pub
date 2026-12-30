@@ -72,177 +72,6 @@ from("direct:test")
               operation: createSecret
 ```
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Google Secret Manager component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-
-## Endpoint Options
-
-The Google Secret Manager endpoint is configured using URI syntax:
-
-google-secret-manager:project
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **project** (common) | **Required** The ID or number of the Google Cloud project that holds the secrets. The producer builds the resource names, such as projects/{project}/secrets/{secret}, from it and the CamelGoogleSecretManagerSecretId header. Not used when pojoRequest=true, where the request object names the project. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **serviceAccountKey** (common) | The service account key file (JSON) used to create the SecretManagerServiceClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is looked up on the classpath and then in the file system. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used when the client option is set. |  | String |
-| **operation** (producer) | 
-The operation that the producer performs. createSecret creates a secret with automatic replication and adds the message body as its first version, getSecretVersion returns the value of a version of a secret as text, deleteSecret deletes a secret with all its versions, and listSecrets lists the secrets of the project. When not set, createSecret is used. The CamelGoogleSecretManagerOperation header overrides this option.
-
-Enum values:
-
--   createSecret
-    
--   getSecretVersion
-    
--   deleteSecret
-    
--   listSecrets
-    
-
-
-
-
-
- |  | GoogleSecretManagerOperations |
-| **pojoRequest** (producer) | Whether the message body is the request object of the Google Cloud SDK for the operation, which is sent as it is: for createSecret a CreateSecretRequest, which creates the secret without a version, or an AddSecretVersionRequest, which adds a version to a secret that exists; an AccessSecretVersionRequest for getSecretVersion, a DeleteSecretRequest for deleteSecret and a ListSecretsRequest for listSecrets. The project option and the CamelGoogleSecretManagerSecretId and CamelGoogleSecretManagerVersionId headers are then not used. | false | boolean |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **client** (advanced) | **Autowired** The SecretManagerServiceClient to use for the calls. When not set, a single SecretManagerServiceClient in the registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint. |  | SecretManagerServiceClient |
-
-## Message Headers
-
-The Google Secret Manager component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelGoogleSecretManagerOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-google-secret-manager/latest/org/apache/camel/component/google/secret/manager/GoogleSecretManagerConstants.html#OPERATION) | 
-The operation that the producer performs. It overrides the operation option.
-
-Enum values:
-
--   createSecret
-    
--   getSecretVersion
-    
--   deleteSecret
-    
--   listSecrets
-    
-
-
-
-
-
- |  | GoogleSecretManagerOperations |
-| **CamelGoogleSecretManagerSecretId** (producer) Constant: [`SECRET_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-secret-manager/latest/org/apache/camel/component/google/secret/manager/GoogleSecretManagerConstants.html#SECRET_ID) | The ID of the secret, such as my-secret, without the projects/{project}/secrets/ prefix. createSecret, getSecretVersion and deleteSecret need it, unless pojoRequest=true. An ID has at most 255 characters: letters, digits, hyphens and underscores. createSecret fails if a secret with this ID exists already. |  | String |
-| **CamelGoogleSecretManagerVersionId** (producer) Constant: [`VERSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-secret-manager/latest/org/apache/camel/component/google/secret/manager/GoogleSecretManagerConstants.html#VERSION_ID) | The version of the secret that getSecretVersion reads: a version number, such as 1, or the latest alias, which is the most recently created version. Not used when pojoRequest=true. | latest | String |
-
-## Message Body
-
-The message body at each side of the Google Secret Manager component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `text`, `bytes`, `stream` or `file` | 
-The value of the secret for createSecret, the default operation, as text: bytes, a stream or a file are read as text, a Map or a POJO is stored as its toString(), so marshal it first, and no body fails before the secret is created. The other operations take the secret id from the CamelGoogleSecretManagerSecretId header. With pojoRequest=true the body is the request of the Google SDK for the operation: for createSecret a CreateSecretRequest, which creates the secret without a version, or an AddSecretVersionRequest, which adds a version to a secret that exists.
-
--   With `operation=getSecretVersion`: `any`
-    
--   With `operation=deleteSecret`: `any`
-    
--   With `operation=listSecrets`: `any`
-    
--   With `pojoRequest=true`: `pojo`
-    
-
-
-
-
-
- |
-| **Producer output** | `pojo` | 
-
-The SecretVersion of the Google SDK that createSecret added, or with pojoRequest=true and a CreateSecretRequest the Secret it created. The value of the secret as text for getSecretVersion: unmarshal a JSON secret to read its fields. A ListSecretsPagedResponse for listSecrets, whose iterateAll() gives the Secrets; deleteSecret leaves the body unchanged.
-
--   With `operation=getSecretVersion`: `text` (`java.lang.String`)
-    
--   With `operation=deleteSecret`: `unchanged`
-    
--   With `operation=listSecrets`: `pojo`
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ### Using GCP Secret Manager Property Function
 
 To use GCP Secret Manager, you need to provide `serviceAccountKey` file and GCP `projectId`. This can be done using environmental variables before starting the application:
@@ -915,3 +744,137 @@ camel.vault.gcp.useDefaultInstance=true
 ```
 
 Then you’ll need to export the environment variable `GOOGLE_APPLICATION_CREDENTIALS` and make it point to your service account key file.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Google Secret Manager endpoint is configured using URI syntax:
+
+google-secret-manager:project
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **project** (common) | **Required** The ID or number of the Google Cloud project that holds the secrets. The producer builds the resource names, such as projects/{project}/secrets/{secret}, from it and the CamelGoogleSecretManagerSecretId header. Not used when pojoRequest=true, where the request object names the project. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **serviceAccountKey** (common) | The service account key file (JSON) used to create the SecretManagerServiceClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is looked up on the classpath and then in the file system. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used when the client option is set. |  | String |
+| **operation** (producer) | 
+The operation that the producer performs. createSecret creates a secret with automatic replication and adds the message body as its first version, getSecretVersion returns the value of a version of a secret as text, deleteSecret deletes a secret with all its versions, and listSecrets lists the secrets of the project. When not set, createSecret is used. The CamelGoogleSecretManagerOperation header overrides this option.
+
+Enum values:
+
+-   createSecret
+    
+-   getSecretVersion
+    
+-   deleteSecret
+    
+-   listSecrets
+    
+
+
+
+
+
+ |  | GoogleSecretManagerOperations |
+| **pojoRequest** (producer) | Whether the message body is the request object of the Google Cloud SDK for the operation, which is sent as it is: for createSecret a CreateSecretRequest, which creates the secret without a version, or an AddSecretVersionRequest, which adds a version to a secret that exists; an AccessSecretVersionRequest for getSecretVersion, a DeleteSecretRequest for deleteSecret and a ListSecretsRequest for listSecrets. The project option and the CamelGoogleSecretManagerSecretId and CamelGoogleSecretManagerVersionId headers are then not used. | false | boolean |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **client** (advanced) | **Autowired** The SecretManagerServiceClient to use for the calls. When not set, a single SecretManagerServiceClient in the registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint. |  | SecretManagerServiceClient |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.google-secret-manager.`
+
+All 2 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+
+## Message Headers
+
+The Google Secret Manager component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelGoogleSecretManagerOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-google-secret-manager/latest/org/apache/camel/component/google/secret/manager/GoogleSecretManagerConstants.html#OPERATION) | 
+The operation that the producer performs. It overrides the operation option.
+
+Enum values:
+
+-   createSecret
+    
+-   getSecretVersion
+    
+-   deleteSecret
+    
+-   listSecrets
+    
+
+
+
+
+
+ |  | GoogleSecretManagerOperations |
+| **CamelGoogleSecretManagerSecretId** (producer) Constant: [`SECRET_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-secret-manager/latest/org/apache/camel/component/google/secret/manager/GoogleSecretManagerConstants.html#SECRET_ID) | The ID of the secret, such as my-secret, without the projects/{project}/secrets/ prefix. createSecret, getSecretVersion and deleteSecret need it, unless pojoRequest=true. An ID has at most 255 characters: letters, digits, hyphens and underscores. createSecret fails if a secret with this ID exists already. |  | String |
+| **CamelGoogleSecretManagerVersionId** (producer) Constant: [`VERSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-secret-manager/latest/org/apache/camel/component/google/secret/manager/GoogleSecretManagerConstants.html#VERSION_ID) | The version of the secret that getSecretVersion reads: a version number, such as 1, or the latest alias, which is the most recently created version. Not used when pojoRequest=true. | latest | String |
+
+## Message Body
+
+The message body at each side of the Google Secret Manager component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `text`, `bytes`, `stream` or `file` | 
+The value of the secret for createSecret, the default operation, as text: bytes, a stream or a file are read as text, a Map or a POJO is stored as its toString(), so marshal it first, and no body fails before the secret is created. The other operations take the secret id from the CamelGoogleSecretManagerSecretId header. With pojoRequest=true the body is the request of the Google SDK for the operation: for createSecret a CreateSecretRequest, which creates the secret without a version, or an AddSecretVersionRequest, which adds a version to a secret that exists.
+
+-   With `operation=getSecretVersion`: `any`
+    
+-   With `operation=deleteSecret`: `any`
+    
+-   With `operation=listSecrets`: `any`
+    
+-   With `pojoRequest=true`: `pojo`
+    
+
+
+
+
+
+ |
+| **Producer output** | `pojo` | 
+
+The SecretVersion of the Google SDK that createSecret added, or with pojoRequest=true and a CreateSecretRequest the Secret it created. The value of the secret as text for getSecretVersion: unmarshal a JSON secret to read its fields. A ListSecretsPagedResponse for listSecrets, whose iterateAll() gives the Secrets; deleteSecret leaves the body unchanged.
+
+-   With `operation=getSecretVersion`: `text` (`java.lang.String`)
+    
+-   With `operation=deleteSecret`: `unchanged`
+    
+-   With `operation=listSecrets`: `pojo`
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

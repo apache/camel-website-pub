@@ -21,64 +21,40 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&…​`
 
-## Configuring Options
+Required Redshift Data component options
 
-Camel components are configured on two separate levels:
+You have to provide the awsRedshiftDataClient in the Registry or your accessKey and secretKey to access the [AWS Redshift](https://aws.amazon.com/redshift/) service.
 
--   component level
+## Usage
+
+### Static credentials, Default Credential Provider and Profile Credentials Provider
+
+You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
+
+The order of evaluation for Default Credentials Provider is the following:
+
+-   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`
     
--   endpoint level
+-   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
     
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
+-   Web Identity Token from AWS STS.
     
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
+-   The shared credentials and config files.
     
--   directly in the Java code.
+-   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
     
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
+-   Amazon EC2 Instance profile credentials.
     
 
-The following two sections list all the options, firstly for the component followed by the endpoint.
+You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
 
-## Component Options
+Only one of static, default and profile credentials could be used at the same time.
 
-The AWS RedshiftData component supports the following options which are listed below.
+For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
 
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (producer) | The configuration that the component copies to each endpoint that it creates, so that the endpoints share its values. |  | RedshiftData2Configuration |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **operation** (producer) | 
-The operation that the producer performs. The CamelAwsRedshiftDataOperation header replaces this option. If neither is set, the exchange fails.
+### Redshift Producer operations
 
-Enum values:
+Camel-AWS Redshift Data component provides the following operation on the producer side:
 
 -   listDatabases
     
@@ -101,140 +77,79 @@ Enum values:
 -   getStatementResult
     
 
+## Examples
 
+### Producer Examples
 
-
-
- |  | RedshiftData2Operations |
-| **overrideEndpoint** (producer) | Whether the client sends its requests to the URI of uriEndpointOverride instead of the endpoint of the AWS region. Without uriEndpointOverride this option has no effect. | false | boolean |
-| **pojoRequest** (producer) | Whether the message body is the request of the AWS SDK for the operation, such as an ExecuteStatementRequest for executeStatement, which the producer sends as it is. If true, the headers are not used and a body of another type fails the exchange. | false | boolean |
-| **profileCredentialsName** (producer) | The name of the profile that the client loads when useProfileCredentialsProvider is true. If not set, the AWS SDK uses the profile that the AWS\_PROFILE environment variable or the aws.profile system property names, or else the profile named default. |  | String |
-| **region** (producer) | 
-
-The AWS region of the Redshift Data API, as a lowercase region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, such as the aws.region system property or the AWS\_REGION environment variable.
-
-Enum values:
-
--   ap-south-2
-    
--   ap-south-1
-    
--   eu-south-1
-    
--   eu-south-2
-    
--   us-gov-east-1
-    
--   me-central-1
-    
--   il-central-1
-    
--   ca-central-1
-    
--   eu-central-1
-    
--   us-iso-west-1
-    
--   eu-central-2
-    
--   eu-isoe-west-1
-    
--   us-west-1
-    
--   us-west-2
-    
--   af-south-1
-    
--   eu-north-1
-    
--   eu-west-3
-    
--   eu-west-2
-    
--   eu-west-1
-    
--   ap-northeast-3
-    
--   ap-northeast-2
-    
--   ap-northeast-1
-    
--   me-south-1
-    
--   sa-east-1
-    
--   ap-east-1
-    
--   cn-north-1
-    
--   ca-west-1
-    
--   us-gov-west-1
-    
--   ap-southeast-1
-    
--   ap-southeast-2
-    
--   us-iso-east-1
-    
--   ap-southeast-3
-    
--   ap-southeast-4
-    
--   us-east-1
-    
--   us-east-2
-    
--   cn-northwest-1
-    
--   us-isob-east-1
-    
--   aws-global
-    
--   aws-cn-global
-    
--   aws-us-gov-global
-    
--   aws-iso-global
-    
--   aws-iso-b-global
+-   listDatabases: this operation will list redshift databases
     
 
-
-
-
-
- |  | String |
-| **trustAllCertificates** (producer) | Whether the HTTP client trusts all TLS certificates without validating them. It applies to every connection of the client, also when the endpoint is not overridden. | false | boolean |
-| **uriEndpointOverride** (producer) | The URI that the client sends its requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
-| **useDefaultCredentialsProvider** (producer) | Whether the client loads the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the profile files, and the container and instance metadata. It takes precedence over the other credentials options. | false | boolean |
-| **useProfileCredentialsProvider** (producer) | Whether the client loads the credentials from a profile of the AWS config and credentials files, the one that profileCredentialsName names. It takes precedence over useSessionCredentials, accessKey and secretKey, but not over useDefaultCredentialsProvider. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **awsRedshiftDataClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.redshiftdata.RedshiftDataClient. When this option is set or autowired, the endpoint does not build a client of its own, so the credentials, region, proxy and endpoint override options are not used. The endpoint does not close a client that is set or autowired. |  | RedshiftDataClient |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | The host name of the proxy that the client sends its requests through. The proxy is used only when proxyPort is set as well. |  | String |
-| **proxyPort** (proxy) | The port of the proxy that the client sends its requests through. The proxy is used only when proxyHost is set as well. |  | Integer |
-| **proxyProtocol** (proxy) | 
-
-The protocol that the client uses to connect to the proxy. It is used only when proxyHost and proxyPort are set.
-
-Enum values:
-
--   HTTP
+-   Java
     
--   HTTPS
+-   XML
+    
+-   YAML
     
 
+```java
+from("direct:listDatabases")
+    .to("aws2-redshift-data://test?awsRedshiftDataClient=#awsRedshiftDataClient&operation=listDatabases");
+```
 
+```xml
+<route>
+  <from uri="direct:listDatabases"/>
+  <to uri="aws2-redshift-data://test?awsRedshiftDataClient=#awsRedshiftDataClient&amp;operation=listDatabases"/>
+</route>
+```
 
+```yaml
+- route:
+    from:
+      uri: direct:listDatabases
+      steps:
+        - to:
+            uri: aws2-redshift-data://test
+            parameters:
+              awsRedshiftDataClient: "#awsRedshiftDataClient"
+              operation: listDatabases
+```
 
+### Using a POJO as body
 
- | HTTPS | Protocol |
-| **accessKey** (security) | The access key ID of the AWS credentials. The client uses it with secretKey as static credentials, or with secretKey and sessionToken when useSessionCredentials is true. |  | String |
-| **secretKey** (security) | The secret access key of the AWS credentials, which the client uses together with accessKey. |  | String |
-| **sessionToken** (security) | The session token of temporary AWS credentials, for example from assuming an IAM role. The client uses it only when useSessionCredentials is true, together with accessKey and secretKey. |  | String |
-| **useSessionCredentials** (security) | Whether the client uses temporary session credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. All three are required: if one of the three is missing, creating the client fails. | false | boolean |
+Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as body. In AWS Redshift Data there are multiple operations you can submit, as an example for List Databases request, you can do something like:
+
+_Java-only: using a POJO request body with the AWS SDK builder_
+
+```java
+from("direct:start")
+  .setBody(ListDatabases.builder().database("database1").build())
+  .to("aws2-redshift-data://test?awsRedshiftDataClient=#awsRedshiftDataClient&operation=listDatabases&pojoRequest=true")
+```
+
+In this way you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
+
+## Dependencies
+
+Maven users will need to add the following dependency to their pom.xml.
+
+**pom.xml**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws2-redshift</artifactId>
+    <version>${camel-version}</version>
+</dependency>
+```
+
+where `${camel-version}` must be replaced by the actual version of Camel.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -415,6 +330,178 @@ Enum values:
 | **sessionToken** (security) | The session token of temporary AWS credentials, for example from assuming an IAM role. The client uses it only when useSessionCredentials is true, together with accessKey and secretKey. |  | String |
 | **useSessionCredentials** (security) | Whether the client uses temporary session credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. All three are required: if one of the three is missing, creating the client fails. | false | boolean |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.aws2-redshift-data.`
+
+All 22 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (producer) | The configuration that the component copies to each endpoint that it creates, so that the endpoints share its values. |  | RedshiftData2Configuration |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **operation** (producer) | 
+The operation that the producer performs. The CamelAwsRedshiftDataOperation header replaces this option. If neither is set, the exchange fails.
+
+Enum values:
+
+-   listDatabases
+    
+-   listSchemas
+    
+-   listStatements
+    
+-   listTables
+    
+-   describeTable
+    
+-   executeStatement
+    
+-   batchExecuteStatement
+    
+-   cancelStatement
+    
+-   describeStatement
+    
+-   getStatementResult
+    
+
+
+
+
+
+ |  | RedshiftData2Operations |
+| **overrideEndpoint** (producer) | Whether the client sends its requests to the URI of uriEndpointOverride instead of the endpoint of the AWS region. Without uriEndpointOverride this option has no effect. | false | boolean |
+| **pojoRequest** (producer) | Whether the message body is the request of the AWS SDK for the operation, such as an ExecuteStatementRequest for executeStatement, which the producer sends as it is. If true, the headers are not used and a body of another type fails the exchange. | false | boolean |
+| **profileCredentialsName** (producer) | The name of the profile that the client loads when useProfileCredentialsProvider is true. If not set, the AWS SDK uses the profile that the AWS\_PROFILE environment variable or the aws.profile system property names, or else the profile named default. |  | String |
+| **region** (producer) | 
+
+The AWS region of the Redshift Data API, as a lowercase region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, such as the aws.region system property or the AWS\_REGION environment variable.
+
+Enum values:
+
+-   ap-south-2
+    
+-   ap-south-1
+    
+-   eu-south-1
+    
+-   eu-south-2
+    
+-   us-gov-east-1
+    
+-   me-central-1
+    
+-   il-central-1
+    
+-   ca-central-1
+    
+-   eu-central-1
+    
+-   us-iso-west-1
+    
+-   eu-central-2
+    
+-   eu-isoe-west-1
+    
+-   us-west-1
+    
+-   us-west-2
+    
+-   af-south-1
+    
+-   eu-north-1
+    
+-   eu-west-3
+    
+-   eu-west-2
+    
+-   eu-west-1
+    
+-   ap-northeast-3
+    
+-   ap-northeast-2
+    
+-   ap-northeast-1
+    
+-   me-south-1
+    
+-   sa-east-1
+    
+-   ap-east-1
+    
+-   cn-north-1
+    
+-   ca-west-1
+    
+-   us-gov-west-1
+    
+-   ap-southeast-1
+    
+-   ap-southeast-2
+    
+-   us-iso-east-1
+    
+-   ap-southeast-3
+    
+-   ap-southeast-4
+    
+-   us-east-1
+    
+-   us-east-2
+    
+-   cn-northwest-1
+    
+-   us-isob-east-1
+    
+-   aws-global
+    
+-   aws-cn-global
+    
+-   aws-us-gov-global
+    
+-   aws-iso-global
+    
+-   aws-iso-b-global
+    
+
+
+
+
+
+ |  | String |
+| **trustAllCertificates** (producer) | Whether the HTTP client trusts all TLS certificates without validating them. It applies to every connection of the client, also when the endpoint is not overridden. | false | boolean |
+| **uriEndpointOverride** (producer) | The URI that the client sends its requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **useDefaultCredentialsProvider** (producer) | Whether the client loads the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the profile files, and the container and instance metadata. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (producer) | Whether the client loads the credentials from a profile of the AWS config and credentials files, the one that profileCredentialsName names. It takes precedence over useSessionCredentials, accessKey and secretKey, but not over useDefaultCredentialsProvider. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **awsRedshiftDataClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.redshiftdata.RedshiftDataClient. When this option is set or autowired, the endpoint does not build a client of its own, so the credentials, region, proxy and endpoint override options are not used. The endpoint does not close a client that is set or autowired. |  | RedshiftDataClient |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **proxyHost** (proxy) | The host name of the proxy that the client sends its requests through. The proxy is used only when proxyPort is set as well. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the client sends its requests through. The proxy is used only when proxyHost is set as well. |  | Integer |
+| **proxyProtocol** (proxy) | 
+
+The protocol that the client uses to connect to the proxy. It is used only when proxyHost and proxyPort are set.
+
+Enum values:
+
+-   HTTP
+    
+-   HTTPS
+    
+
+
+
+
+
+ | HTTPS | Protocol |
+| **accessKey** (security) | The access key ID of the AWS credentials. The client uses it with secretKey as static credentials, or with secretKey and sessionToken when useSessionCredentials is true. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, which the client uses together with accessKey. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example from assuming an IAM role. The client uses it only when useSessionCredentials is true, together with accessKey and secretKey. |  | String |
+| **useSessionCredentials** (security) | Whether the client uses temporary session credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. All three are required: if one of the three is missing, creating the client fails. | false | boolean |
+
 ## Message Headers
 
 The AWS RedshiftData component supports the following message header(s), which is/are listed below:
@@ -505,127 +592,3 @@ Not used: the operations take their input from headers, such as the SQL of execu
 | **Producer output** | `pojo` | The response of the AWS SDK for the operation, such as the ExecuteStatementResponse of executeStatement, which does not wait for the statement, or the GetStatementResultResponse of getStatementResult with one page of records. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-Required Redshift Data component options
-
-You have to provide the awsRedshiftDataClient in the Registry or your accessKey and secretKey to access the [AWS Redshift](https://aws.amazon.com/redshift/) service.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Redshift Producer operations
-
-Camel-AWS Redshift Data component provides the following operation on the producer side:
-
--   listDatabases
-    
--   listSchemas
-    
--   listStatements
-    
--   listTables
-    
--   describeTable
-    
--   executeStatement
-    
--   batchExecuteStatement
-    
--   cancelStatement
-    
--   describeStatement
-    
--   getStatementResult
-    
-
-## Examples
-
-### Producer Examples
-
--   listDatabases: this operation will list redshift databases
-    
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:listDatabases")
-    .to("aws2-redshift-data://test?awsRedshiftDataClient=#awsRedshiftDataClient&operation=listDatabases");
-```
-
-```xml
-<route>
-  <from uri="direct:listDatabases"/>
-  <to uri="aws2-redshift-data://test?awsRedshiftDataClient=#awsRedshiftDataClient&amp;operation=listDatabases"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:listDatabases
-      steps:
-        - to:
-            uri: aws2-redshift-data://test
-            parameters:
-              awsRedshiftDataClient: "#awsRedshiftDataClient"
-              operation: listDatabases
-```
-
-### Using a POJO as body
-
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as body. In AWS Redshift Data there are multiple operations you can submit, as an example for List Databases request, you can do something like:
-
-_Java-only: using a POJO request body with the AWS SDK builder_
-
-```java
-from("direct:start")
-  .setBody(ListDatabases.builder().database("database1").build())
-  .to("aws2-redshift-data://test?awsRedshiftDataClient=#awsRedshiftDataClient&operation=listDatabases&pojoRequest=true")
-```
-
-In this way you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-redshift</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version}` must be replaced by the actual version of Camel.

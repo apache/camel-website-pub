@@ -17,174 +17,6 @@ Every written segment carries two metadata entries, so retrieval can cite where 
 
 langchain4j-ingest:pipelineName\[?options\]
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The LangChain4j Ingest component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (producer) | The configuration that the endpoints start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | LangChain4jIngestConfiguration |
-| **contentType** (producer) | MIME type of a media body, such as audio/wav or image/png, handed to the embedding model; matched case-insensitively, parameters after a semicolon are dropped. When not set, it is derived from the document id’s file extension through Camel’s own MIME table (the x- audio variants rewritten to their registered form): wav, mp3, flac, ogg, opus, m4a, aac, aiff, png, jpg, gif, webp, mp4, mov, webm (video), pdf and every other extension the table knows. A document whose type cannot be determined is answered with a filtered result; one whose type is no medium (text/plain, say), or whose medium the model does not declare, fails the exchange. Both happen before the dedup claim and before the body is read. Only valid with modality=media - with modality=text the endpoint refuses to start, the option being a sign that modality=media was forgotten. |  | String |
-| **documentIdHeader** (producer) | Name of the header carrying the document id, such as CamelAwsS3Key for an S3 consumer or CamelKafkaKey for a Kafka one. The CamelLangChain4jIngestDocumentId exchange property, when set, takes precedence - a route that parses documents captures the id into that property before the parse, so a document cannot forge its own identity. An exchange without an id fails. | CamelLangChain4jIngestDocumentId | String |
-| **embeddingBatchSize** (producer) | How many segments are passed to the EmbeddingModel in one embedAll call. All the segments of a document are embedded first and then added to the EmbeddingStore in one call. A provider with generous request limits ingests large documents faster with a bigger batch; with the default splitter a batch carries at most embeddingBatchSize x maxSegmentSize characters, so tune the two together against the provider’s token limits. Must be positive. Not used with modality=media. | 32 | int |
-| **embeddingModel** (producer) | **Autowired** The LangChain4j EmbeddingModel that embeds the segments, or with modality=media the whole body. When not set, the single bean of that type in the registry is used; zero or several beans fail the start of the route with an error naming this option. |  | EmbeddingModel |
-| **embeddingStore** (producer) | **Autowired** The LangChain4j EmbeddingStore that the embeddings and their segments are added to. When not set, the single bean of that type in the registry is used; zero or several beans fail the start of the route with an error naming this option. |  | EmbeddingStore |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxOverlapSize** (producer) | Maximum size, in characters, of the end of a segment that the next segment repeats, for the default recursive DocumentSplitter. LangChain4j repeats only whole sentences: as many of the last ones as fit. A last sentence longer than this value gives no overlap; 0 turns the overlap off. Must be smaller than maxSegmentSize. Not used when documentSplitter is set or with modality=media. | 50 | int |
-| **maxSegmentSize** (producer) | Maximum size of one segment, in characters, for the default recursive DocumentSplitter of LangChain4j, which splits by paragraphs, then lines, sentences and words until the parts fit. Must be greater than maxOverlapSize. Not used when documentSplitter is set or with modality=media. | 500 | int |
-| **modality** (producer) | 
-What the message body is. text, the default, is read as a String, split into segments and embedded segment by segment. media is read as bytes and embedded whole, as one vector: audio, an image, video or a PDF, told apart by the MIME type, each needing an EmbeddingModel whose supportedContentTypes() include the matching type - the route fails to start with a text-only model, or with a model that has EmbeddingModelListeners attached. In media mode the splitter options and embeddingBatchSize do not apply, documentSplitter must not be set, and maxDocumentSize and minDocumentSize count bytes.
-
-Enum values:
-
--   TEXT
-    
--   MEDIA
-    
-
-
-
-
-
- | TEXT | IngestModality |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **documentSplitter** (advanced) | The LangChain4j DocumentSplitter that splits the text into segments, instead of the default recursive splitter that maxSegmentSize and maxOverlapSize configure (both are then ignored). Referenced as #bean:name; it is not looked up by type, as an application may hold unrelated splitters. A segment returned without the camel\_ingest\_document\_id metadata gets the pipeline and document id metadata added, so retrieval can still cite it. Setting it with modality=media fails the start of the route. |  | DocumentSplitter |
-| **idempotentRepository** (advanced) | The IdempotentRepository remembering already ingested document ids, referenced as #bean:name. When set, a delivery whose id was already written is answered with a skipped result instead of being re-ingested: first write wins per id. A delivery that writes nothing (a blank or filtered document) or fails releases its claim, so a later delivery under the same id still ingests. The claim is eager: a duplicate racing an in-flight first delivery is answered skipped even if that delivery then fails - with an at-least-once source the skipped duplicate is acknowledged and the failed original may be the only other copy, so pair eager deduplication with a source that redelivers on failure. Not looked up by type on purpose - an application may hold unrelated idempotent repositories. The repository is started but never stopped by the endpoint (it may be shared); a persistent repository’s lifecycle belongs to whoever created it. |  | IdempotentRepository |
-| **maxDocumentSize** (advanced) | Maximum size of one document: characters of its text before splitting, or bytes of the body with modality=media; 0 means no limit. A larger document fails the exchange and, with an idempotentRepository, releases its claim on the id. A body not yet held as a String (text) or byte array (media), such as a file or a stream, is read only one character or byte past the limit, and with modality=media the CamelFileLength header of a file consumer is checked before the body is read. The whole document is held in memory, so set a limit when untrusted senders feed the route. | 0 | int |
-| **documentFilter** (filter) | A Predicate deciding whether a delivery is ingested, referenced as #bean:name and evaluated with the message body available. A rejected delivery is answered with a filtered result and releases its dedup claim. Runs after the id patterns and after the dedup claim, so a duplicate is answered skipped without the filter being evaluated. The body is still as the consumer delivered it, a file or stream say, not yet read as text or bytes. Not looked up by type on purpose - an application may hold unrelated predicates. |  | Predicate |
-| **excludeId** (filter) | Comma-separated list of Ant-style patterns for document ids to skip. Exclusion wins over includeId. A matching delivery is answered with a filtered result, before the dedup claim and without reading the body. Matching is case-sensitive, and a pattern only matches an id that agrees with it on a leading path separator. See the component documentation for pattern examples. |  | String |
-| **includeId** (filter) | Comma-separated list of Ant-style patterns the document id must match to be ingested. A non-matching delivery is answered with a filtered result, before the dedup claim and without reading the body. When not set, every id is accepted. Matching is case-sensitive, and a pattern only matches an id that agrees with it on a leading path separator - an id derived from an absolute path needs a pattern starting with one. See the component documentation for pattern examples. |  | String |
-| **minDocumentSize** (filter) | Minimum size of one document in characters (bytes with modality=media); 0, the default, means no minimum. A shorter document - boilerplate too small to carry retrievable content - is answered with a filtered result instead of being written, and releases its dedup claim like a blank one. | 0 | int |
-
-## Endpoint Options
-
-The LangChain4j Ingest endpoint is configured using URI syntax:
-
-langchain4j-ingest:pipelineName
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **pipelineName** (producer) | **Required** The pipeline name, stamped on every written segment as the camel\_ingest\_pipeline metadata and used in error messages. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **contentType** (producer) | MIME type of a media body, such as audio/wav or image/png, handed to the embedding model; matched case-insensitively, parameters after a semicolon are dropped. When not set, it is derived from the document id’s file extension through Camel’s own MIME table (the x- audio variants rewritten to their registered form): wav, mp3, flac, ogg, opus, m4a, aac, aiff, png, jpg, gif, webp, mp4, mov, webm (video), pdf and every other extension the table knows. A document whose type cannot be determined is answered with a filtered result; one whose type is no medium (text/plain, say), or whose medium the model does not declare, fails the exchange. Both happen before the dedup claim and before the body is read. Only valid with modality=media - with modality=text the endpoint refuses to start, the option being a sign that modality=media was forgotten. |  | String |
-| **documentIdHeader** (producer) | Name of the header carrying the document id, such as CamelAwsS3Key for an S3 consumer or CamelKafkaKey for a Kafka one. The CamelLangChain4jIngestDocumentId exchange property, when set, takes precedence - a route that parses documents captures the id into that property before the parse, so a document cannot forge its own identity. An exchange without an id fails. | CamelLangChain4jIngestDocumentId | String |
-| **embeddingBatchSize** (producer) | How many segments are passed to the EmbeddingModel in one embedAll call. All the segments of a document are embedded first and then added to the EmbeddingStore in one call. A provider with generous request limits ingests large documents faster with a bigger batch; with the default splitter a batch carries at most embeddingBatchSize x maxSegmentSize characters, so tune the two together against the provider’s token limits. Must be positive. Not used with modality=media. | 32 | int |
-| **embeddingModel** (producer) | **Autowired** The LangChain4j EmbeddingModel that embeds the segments, or with modality=media the whole body. When not set, the single bean of that type in the registry is used; zero or several beans fail the start of the route with an error naming this option. |  | EmbeddingModel |
-| **embeddingStore** (producer) | **Autowired** The LangChain4j EmbeddingStore that the embeddings and their segments are added to. When not set, the single bean of that type in the registry is used; zero or several beans fail the start of the route with an error naming this option. |  | EmbeddingStore |
-| **maxOverlapSize** (producer) | Maximum size, in characters, of the end of a segment that the next segment repeats, for the default recursive DocumentSplitter. LangChain4j repeats only whole sentences: as many of the last ones as fit. A last sentence longer than this value gives no overlap; 0 turns the overlap off. Must be smaller than maxSegmentSize. Not used when documentSplitter is set or with modality=media. | 50 | int |
-| **maxSegmentSize** (producer) | Maximum size of one segment, in characters, for the default recursive DocumentSplitter of LangChain4j, which splits by paragraphs, then lines, sentences and words until the parts fit. Must be greater than maxOverlapSize. Not used when documentSplitter is set or with modality=media. | 500 | int |
-| **modality** (producer) | 
-What the message body is. text, the default, is read as a String, split into segments and embedded segment by segment. media is read as bytes and embedded whole, as one vector: audio, an image, video or a PDF, told apart by the MIME type, each needing an EmbeddingModel whose supportedContentTypes() include the matching type - the route fails to start with a text-only model, or with a model that has EmbeddingModelListeners attached. In media mode the splitter options and embeddingBatchSize do not apply, documentSplitter must not be set, and maxDocumentSize and minDocumentSize count bytes.
-
-Enum values:
-
--   TEXT
-    
--   MEDIA
-    
-
-
-
-
-
- | TEXT | IngestModality |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **documentSplitter** (advanced) | The LangChain4j DocumentSplitter that splits the text into segments, instead of the default recursive splitter that maxSegmentSize and maxOverlapSize configure (both are then ignored). Referenced as #bean:name; it is not looked up by type, as an application may hold unrelated splitters. A segment returned without the camel\_ingest\_document\_id metadata gets the pipeline and document id metadata added, so retrieval can still cite it. Setting it with modality=media fails the start of the route. |  | DocumentSplitter |
-| **idempotentRepository** (advanced) | The IdempotentRepository remembering already ingested document ids, referenced as #bean:name. When set, a delivery whose id was already written is answered with a skipped result instead of being re-ingested: first write wins per id. A delivery that writes nothing (a blank or filtered document) or fails releases its claim, so a later delivery under the same id still ingests. The claim is eager: a duplicate racing an in-flight first delivery is answered skipped even if that delivery then fails - with an at-least-once source the skipped duplicate is acknowledged and the failed original may be the only other copy, so pair eager deduplication with a source that redelivers on failure. Not looked up by type on purpose - an application may hold unrelated idempotent repositories. The repository is started but never stopped by the endpoint (it may be shared); a persistent repository’s lifecycle belongs to whoever created it. |  | IdempotentRepository |
-| **maxDocumentSize** (advanced) | Maximum size of one document: characters of its text before splitting, or bytes of the body with modality=media; 0 means no limit. A larger document fails the exchange and, with an idempotentRepository, releases its claim on the id. A body not yet held as a String (text) or byte array (media), such as a file or a stream, is read only one character or byte past the limit, and with modality=media the CamelFileLength header of a file consumer is checked before the body is read. The whole document is held in memory, so set a limit when untrusted senders feed the route. | 0 | int |
-| **documentFilter** (filter) | A Predicate deciding whether a delivery is ingested, referenced as #bean:name and evaluated with the message body available. A rejected delivery is answered with a filtered result and releases its dedup claim. Runs after the id patterns and after the dedup claim, so a duplicate is answered skipped without the filter being evaluated. The body is still as the consumer delivered it, a file or stream say, not yet read as text or bytes. Not looked up by type on purpose - an application may hold unrelated predicates. |  | Predicate |
-| **excludeId** (filter) | Comma-separated list of Ant-style patterns for document ids to skip. Exclusion wins over includeId. A matching delivery is answered with a filtered result, before the dedup claim and without reading the body. Matching is case-sensitive, and a pattern only matches an id that agrees with it on a leading path separator. See the component documentation for pattern examples. |  | String |
-| **includeId** (filter) | Comma-separated list of Ant-style patterns the document id must match to be ingested. A non-matching delivery is answered with a filtered result, before the dedup claim and without reading the body. When not set, every id is accepted. Matching is case-sensitive, and a pattern only matches an id that agrees with it on a leading path separator - an id derived from an absolute path needs a pattern starting with one. See the component documentation for pattern examples. |  | String |
-| **minDocumentSize** (filter) | Minimum size of one document in characters (bytes with modality=media); 0, the default, means no minimum. A shorter document - boilerplate too small to carry retrievable content - is answered with a filtered result instead of being written, and releases its dedup claim like a blank one. | 0 | int |
-
-## Message Headers
-
-The LangChain4j Ingest component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelLangChain4jIngestDocumentId** (producer) Constant: [`DOCUMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-ingest/latest/org/apache/camel/component/langchain4j/ingest/LangChain4jIngestHeaders.html#DOCUMENT_ID) | The stable document id of the ingested payload, read when the documentIdHeader endpoint option does not name another header. The CamelLangChain4jIngestDocumentId exchange property, when set, takes precedence over any header. An exchange without an id fails, as update and delete are built on it. |  | String |
-| **CamelFileLength** (producer) Constant: [`FILE_LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-ingest/latest/org/apache/camel/component/langchain4j/ingest/LangChain4jIngestHeaders.html#FILE_LENGTH) | The size of the file in bytes, as a file consumer sets it. With modality=media and a maxDocumentSize, a larger file is refused before its body is read. |  | Long |
-
-## Message Body
-
-The message body at each side of the LangChain4j Ingest component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `text`, `bytes`, `stream`, `file`, `list` or `null` | 
-The document read as text, then split and embedded; a LangChain4j TextSegment or Document gives its text, a List of TextSegments is a document already split, embedded as it is with the metadata of each segment, and another body, such as a Map, a POJO or a List of anything else, fails. With modality=MEDIA it is read as bytes and embedded whole, and a Map or a POJO fails. No body, a blank one or an empty List writes nothing. The document id comes from the CamelLangChain4jIngestDocumentId header or exchange property.
-
--   With `modality=MEDIA`: `bytes`, `stream`, `file` or `null`
-    
-
-
-
-
-
- |
-| **Producer output** | `pojo` (`org.apache.camel.component.langchain4j.ingest.IngestResult`) | An IngestResult with the pipeline, the document id, the number of segments written and the outcome: INGESTED, EMPTY, SKIPPED or FILTERED. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### Ingesting a directory
@@ -492,3 +324,134 @@ Several LangChain4j providers embed images (Jina, Voyage AI, Cohere, Google Gemi
 ### When ingestion fails
 
 A failure while splitting, embedding or storing — a rate-limited model, an unreachable store — propagates to the consumer, and a claimed document id is released. For a file consumer the file stays where it is and is retried on the next poll; a permanently failing file is retried forever, loudly, on every poll, so remove or fix such a file, or use the file consumer’s `moveFailed` option to quarantine failures. For other consumers the component’s own error handling applies: a request-reply caller receives the exception, while a Kafka consumer with default settings logs the failure and commits the offset, so the record is dropped.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The LangChain4j Ingest endpoint is configured using URI syntax:
+
+langchain4j-ingest:pipelineName
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **pipelineName** (producer) | **Required** The pipeline name, stamped on every written segment as the camel\_ingest\_pipeline metadata and used in error messages. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **contentType** (producer) | MIME type of a media body, such as audio/wav or image/png, handed to the embedding model; matched case-insensitively, parameters after a semicolon are dropped. When not set, it is derived from the document id’s file extension through Camel’s own MIME table (the x- audio variants rewritten to their registered form): wav, mp3, flac, ogg, opus, m4a, aac, aiff, png, jpg, gif, webp, mp4, mov, webm (video), pdf and every other extension the table knows. A document whose type cannot be determined is answered with a filtered result; one whose type is no medium (text/plain, say), or whose medium the model does not declare, fails the exchange. Both happen before the dedup claim and before the body is read. Only valid with modality=media - with modality=text the endpoint refuses to start, the option being a sign that modality=media was forgotten. |  | String |
+| **documentIdHeader** (producer) | Name of the header carrying the document id, such as CamelAwsS3Key for an S3 consumer or CamelKafkaKey for a Kafka one. The CamelLangChain4jIngestDocumentId exchange property, when set, takes precedence - a route that parses documents captures the id into that property before the parse, so a document cannot forge its own identity. An exchange without an id fails. | CamelLangChain4jIngestDocumentId | String |
+| **embeddingBatchSize** (producer) | How many segments are passed to the EmbeddingModel in one embedAll call. All the segments of a document are embedded first and then added to the EmbeddingStore in one call. A provider with generous request limits ingests large documents faster with a bigger batch; with the default splitter a batch carries at most embeddingBatchSize x maxSegmentSize characters, so tune the two together against the provider’s token limits. Must be positive. Not used with modality=media. | 32 | int |
+| **embeddingModel** (producer) | **Autowired** The LangChain4j EmbeddingModel that embeds the segments, or with modality=media the whole body. When not set, the single bean of that type in the registry is used; zero or several beans fail the start of the route with an error naming this option. |  | EmbeddingModel |
+| **embeddingStore** (producer) | **Autowired** The LangChain4j EmbeddingStore that the embeddings and their segments are added to. When not set, the single bean of that type in the registry is used; zero or several beans fail the start of the route with an error naming this option. |  | EmbeddingStore |
+| **maxOverlapSize** (producer) | Maximum size, in characters, of the end of a segment that the next segment repeats, for the default recursive DocumentSplitter. LangChain4j repeats only whole sentences: as many of the last ones as fit. A last sentence longer than this value gives no overlap; 0 turns the overlap off. Must be smaller than maxSegmentSize. Not used when documentSplitter is set or with modality=media. | 50 | int |
+| **maxSegmentSize** (producer) | Maximum size of one segment, in characters, for the default recursive DocumentSplitter of LangChain4j, which splits by paragraphs, then lines, sentences and words until the parts fit. Must be greater than maxOverlapSize. Not used when documentSplitter is set or with modality=media. | 500 | int |
+| **modality** (producer) | 
+What the message body is. text, the default, is read as a String, split into segments and embedded segment by segment. media is read as bytes and embedded whole, as one vector: audio, an image, video or a PDF, told apart by the MIME type, each needing an EmbeddingModel whose supportedContentTypes() include the matching type - the route fails to start with a text-only model, or with a model that has EmbeddingModelListeners attached. In media mode the splitter options and embeddingBatchSize do not apply, documentSplitter must not be set, and maxDocumentSize and minDocumentSize count bytes.
+
+Enum values:
+
+-   TEXT
+    
+-   MEDIA
+    
+
+
+
+
+
+ | TEXT | IngestModality |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **documentSplitter** (advanced) | The LangChain4j DocumentSplitter that splits the text into segments, instead of the default recursive splitter that maxSegmentSize and maxOverlapSize configure (both are then ignored). Referenced as #bean:name; it is not looked up by type, as an application may hold unrelated splitters. A segment returned without the camel\_ingest\_document\_id metadata gets the pipeline and document id metadata added, so retrieval can still cite it. Setting it with modality=media fails the start of the route. |  | DocumentSplitter |
+| **idempotentRepository** (advanced) | The IdempotentRepository remembering already ingested document ids, referenced as #bean:name. When set, a delivery whose id was already written is answered with a skipped result instead of being re-ingested: first write wins per id. A delivery that writes nothing (a blank or filtered document) or fails releases its claim, so a later delivery under the same id still ingests. The claim is eager: a duplicate racing an in-flight first delivery is answered skipped even if that delivery then fails - with an at-least-once source the skipped duplicate is acknowledged and the failed original may be the only other copy, so pair eager deduplication with a source that redelivers on failure. Not looked up by type on purpose - an application may hold unrelated idempotent repositories. The repository is started but never stopped by the endpoint (it may be shared); a persistent repository’s lifecycle belongs to whoever created it. |  | IdempotentRepository |
+| **maxDocumentSize** (advanced) | Maximum size of one document: characters of its text before splitting, or bytes of the body with modality=media; 0 means no limit. A larger document fails the exchange and, with an idempotentRepository, releases its claim on the id. A body not yet held as a String (text) or byte array (media), such as a file or a stream, is read only one character or byte past the limit, and with modality=media the CamelFileLength header of a file consumer is checked before the body is read. The whole document is held in memory, so set a limit when untrusted senders feed the route. | 0 | int |
+| **documentFilter** (filter) | A Predicate deciding whether a delivery is ingested, referenced as #bean:name and evaluated with the message body available. A rejected delivery is answered with a filtered result and releases its dedup claim. Runs after the id patterns and after the dedup claim, so a duplicate is answered skipped without the filter being evaluated. The body is still as the consumer delivered it, a file or stream say, not yet read as text or bytes. Not looked up by type on purpose - an application may hold unrelated predicates. |  | Predicate |
+| **excludeId** (filter) | Comma-separated list of Ant-style patterns for document ids to skip. Exclusion wins over includeId. A matching delivery is answered with a filtered result, before the dedup claim and without reading the body. Matching is case-sensitive, and a pattern only matches an id that agrees with it on a leading path separator. See the component documentation for pattern examples. |  | String |
+| **includeId** (filter) | Comma-separated list of Ant-style patterns the document id must match to be ingested. A non-matching delivery is answered with a filtered result, before the dedup claim and without reading the body. When not set, every id is accepted. Matching is case-sensitive, and a pattern only matches an id that agrees with it on a leading path separator - an id derived from an absolute path needs a pattern starting with one. See the component documentation for pattern examples. |  | String |
+| **minDocumentSize** (filter) | Minimum size of one document in characters (bytes with modality=media); 0, the default, means no minimum. A shorter document - boilerplate too small to carry retrievable content - is answered with a filtered result instead of being written, and releases its dedup claim like a blank one. | 0 | int |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.langchain4j-ingest.`
+
+All 18 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (producer) | The configuration that the endpoints start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | LangChain4jIngestConfiguration |
+| **contentType** (producer) | MIME type of a media body, such as audio/wav or image/png, handed to the embedding model; matched case-insensitively, parameters after a semicolon are dropped. When not set, it is derived from the document id’s file extension through Camel’s own MIME table (the x- audio variants rewritten to their registered form): wav, mp3, flac, ogg, opus, m4a, aac, aiff, png, jpg, gif, webp, mp4, mov, webm (video), pdf and every other extension the table knows. A document whose type cannot be determined is answered with a filtered result; one whose type is no medium (text/plain, say), or whose medium the model does not declare, fails the exchange. Both happen before the dedup claim and before the body is read. Only valid with modality=media - with modality=text the endpoint refuses to start, the option being a sign that modality=media was forgotten. |  | String |
+| **documentIdHeader** (producer) | Name of the header carrying the document id, such as CamelAwsS3Key for an S3 consumer or CamelKafkaKey for a Kafka one. The CamelLangChain4jIngestDocumentId exchange property, when set, takes precedence - a route that parses documents captures the id into that property before the parse, so a document cannot forge its own identity. An exchange without an id fails. | CamelLangChain4jIngestDocumentId | String |
+| **embeddingBatchSize** (producer) | How many segments are passed to the EmbeddingModel in one embedAll call. All the segments of a document are embedded first and then added to the EmbeddingStore in one call. A provider with generous request limits ingests large documents faster with a bigger batch; with the default splitter a batch carries at most embeddingBatchSize x maxSegmentSize characters, so tune the two together against the provider’s token limits. Must be positive. Not used with modality=media. | 32 | int |
+| **embeddingModel** (producer) | **Autowired** The LangChain4j EmbeddingModel that embeds the segments, or with modality=media the whole body. When not set, the single bean of that type in the registry is used; zero or several beans fail the start of the route with an error naming this option. |  | EmbeddingModel |
+| **embeddingStore** (producer) | **Autowired** The LangChain4j EmbeddingStore that the embeddings and their segments are added to. When not set, the single bean of that type in the registry is used; zero or several beans fail the start of the route with an error naming this option. |  | EmbeddingStore |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **maxOverlapSize** (producer) | Maximum size, in characters, of the end of a segment that the next segment repeats, for the default recursive DocumentSplitter. LangChain4j repeats only whole sentences: as many of the last ones as fit. A last sentence longer than this value gives no overlap; 0 turns the overlap off. Must be smaller than maxSegmentSize. Not used when documentSplitter is set or with modality=media. | 50 | int |
+| **maxSegmentSize** (producer) | Maximum size of one segment, in characters, for the default recursive DocumentSplitter of LangChain4j, which splits by paragraphs, then lines, sentences and words until the parts fit. Must be greater than maxOverlapSize. Not used when documentSplitter is set or with modality=media. | 500 | int |
+| **modality** (producer) | 
+What the message body is. text, the default, is read as a String, split into segments and embedded segment by segment. media is read as bytes and embedded whole, as one vector: audio, an image, video or a PDF, told apart by the MIME type, each needing an EmbeddingModel whose supportedContentTypes() include the matching type - the route fails to start with a text-only model, or with a model that has EmbeddingModelListeners attached. In media mode the splitter options and embeddingBatchSize do not apply, documentSplitter must not be set, and maxDocumentSize and minDocumentSize count bytes.
+
+Enum values:
+
+-   TEXT
+    
+-   MEDIA
+    
+
+
+
+
+
+ | TEXT | IngestModality |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **documentSplitter** (advanced) | The LangChain4j DocumentSplitter that splits the text into segments, instead of the default recursive splitter that maxSegmentSize and maxOverlapSize configure (both are then ignored). Referenced as #bean:name; it is not looked up by type, as an application may hold unrelated splitters. A segment returned without the camel\_ingest\_document\_id metadata gets the pipeline and document id metadata added, so retrieval can still cite it. Setting it with modality=media fails the start of the route. |  | DocumentSplitter |
+| **idempotentRepository** (advanced) | The IdempotentRepository remembering already ingested document ids, referenced as #bean:name. When set, a delivery whose id was already written is answered with a skipped result instead of being re-ingested: first write wins per id. A delivery that writes nothing (a blank or filtered document) or fails releases its claim, so a later delivery under the same id still ingests. The claim is eager: a duplicate racing an in-flight first delivery is answered skipped even if that delivery then fails - with an at-least-once source the skipped duplicate is acknowledged and the failed original may be the only other copy, so pair eager deduplication with a source that redelivers on failure. Not looked up by type on purpose - an application may hold unrelated idempotent repositories. The repository is started but never stopped by the endpoint (it may be shared); a persistent repository’s lifecycle belongs to whoever created it. |  | IdempotentRepository |
+| **maxDocumentSize** (advanced) | Maximum size of one document: characters of its text before splitting, or bytes of the body with modality=media; 0 means no limit. A larger document fails the exchange and, with an idempotentRepository, releases its claim on the id. A body not yet held as a String (text) or byte array (media), such as a file or a stream, is read only one character or byte past the limit, and with modality=media the CamelFileLength header of a file consumer is checked before the body is read. The whole document is held in memory, so set a limit when untrusted senders feed the route. | 0 | int |
+| **documentFilter** (filter) | A Predicate deciding whether a delivery is ingested, referenced as #bean:name and evaluated with the message body available. A rejected delivery is answered with a filtered result and releases its dedup claim. Runs after the id patterns and after the dedup claim, so a duplicate is answered skipped without the filter being evaluated. The body is still as the consumer delivered it, a file or stream say, not yet read as text or bytes. Not looked up by type on purpose - an application may hold unrelated predicates. |  | Predicate |
+| **excludeId** (filter) | Comma-separated list of Ant-style patterns for document ids to skip. Exclusion wins over includeId. A matching delivery is answered with a filtered result, before the dedup claim and without reading the body. Matching is case-sensitive, and a pattern only matches an id that agrees with it on a leading path separator. See the component documentation for pattern examples. |  | String |
+| **includeId** (filter) | Comma-separated list of Ant-style patterns the document id must match to be ingested. A non-matching delivery is answered with a filtered result, before the dedup claim and without reading the body. When not set, every id is accepted. Matching is case-sensitive, and a pattern only matches an id that agrees with it on a leading path separator - an id derived from an absolute path needs a pattern starting with one. See the component documentation for pattern examples. |  | String |
+| **minDocumentSize** (filter) | Minimum size of one document in characters (bytes with modality=media); 0, the default, means no minimum. A shorter document - boilerplate too small to carry retrievable content - is answered with a filtered result instead of being written, and releases its dedup claim like a blank one. | 0 | int |
+
+## Message Headers
+
+The LangChain4j Ingest component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelLangChain4jIngestDocumentId** (producer) Constant: [`DOCUMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-ingest/latest/org/apache/camel/component/langchain4j/ingest/LangChain4jIngestHeaders.html#DOCUMENT_ID) | The stable document id of the ingested payload, read when the documentIdHeader endpoint option does not name another header. The CamelLangChain4jIngestDocumentId exchange property, when set, takes precedence over any header. An exchange without an id fails, as update and delete are built on it. |  | String |
+| **CamelFileLength** (producer) Constant: [`FILE_LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-ingest/latest/org/apache/camel/component/langchain4j/ingest/LangChain4jIngestHeaders.html#FILE_LENGTH) | The size of the file in bytes, as a file consumer sets it. With modality=media and a maxDocumentSize, a larger file is refused before its body is read. |  | Long |
+
+## Message Body
+
+The message body at each side of the LangChain4j Ingest component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `text`, `bytes`, `stream`, `file`, `list` or `null` | 
+The document read as text, then split and embedded; a LangChain4j TextSegment or Document gives its text, a List of TextSegments is a document already split, embedded as it is with the metadata of each segment, and another body, such as a Map, a POJO or a List of anything else, fails. With modality=MEDIA it is read as bytes and embedded whole, and a Map or a POJO fails. No body, a blank one or an empty List writes nothing. The document id comes from the CamelLangChain4jIngestDocumentId header or exchange property.
+
+-   With `modality=MEDIA`: `bytes`, `stream`, `file` or `null`
+    
+
+
+
+
+
+ |
+| **Producer output** | `pojo` (`org.apache.camel.component.langchain4j.ingest.IngestResult`) | An IngestResult with the pipeline, the document id, the number of segments written and the outcome: INGESTED, EMPTY, SKIPPED or FILTERED. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

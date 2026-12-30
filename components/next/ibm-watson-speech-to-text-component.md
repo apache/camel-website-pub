@@ -18,226 +18,6 @@ You can append query options to the URI in the following format:
 
 `?option=value&option2=value&…​`
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The IBM Watson Speech to Text component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (producer) | The shared configuration of the endpoints. Each endpoint starts from a copy of it, and its endpoint options override the values. |  | WatsonSpeechToTextConfiguration |
-| **contentType** (producer) | The format (MIME type) of the audio for recognize, for example audio/wav, audio/flac, audio/mp3, audio/ogg or audio/webm. audio/l16, audio/alaw and audio/mulaw also need the sampling rate, as in audio/l16;rate=16000, and application/octet-stream lets the service detect the format. The CamelIBMWatsonSTTContentType header replaces this option. | audio/wav | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **model** (producer) | The speech model that recognize uses, for example en-US\_Multimedia or en-GB\_Telephony. The sampling rate of the audio must be at least 16 kHz for a broadband or multimedia model and 8 kHz for a narrowband or telephony model. The CamelIBMWatsonSTTModel header replaces this option. | en-US\_BroadbandModel | String |
-| **operation** (producer) | 
-The operation that the producer performs: recognize transcribes audio, listModels and getModel return the speech models, and listCustomModels and getCustomModel the custom language models. The CamelIBMWatsonSTTOperation header replaces this option, and the producer fails if neither is set.
-
-Enum values:
-
--   recognize
-    
--   listModels
-    
--   getModel
-    
--   listCustomModels
-    
--   getCustomModel
-    
-
-
-
-
-
- |  | WatsonSpeechToTextOperations |
-| **serviceUrl** (producer) | The URL of the Speech to Text service instance, for example [https://api.eu-de.speech-to-text.watson.cloud.ibm.com](https://api.eu-de.speech-to-text.watson.cloud.ibm.com). If not set, the IBM Watson SDK uses [https://api.us-south.speech-to-text.watson.cloud.ibm.com](https://api.us-south.speech-to-text.watson.cloud.ibm.com), unless its external configuration, such as the SPEECH\_TO\_TEXT\_URL environment variable, gives a URL. |  | String |
-| **speakerLabels** (producer) | Whether recognize returns labels that identify which speaker spoke which words. The service then also returns the timestamps of the words, whatever the timestamps option is. The CamelIBMWatsonSTTSpeakerLabels header replaces this option. | false | boolean |
-| **timestamps** (producer) | Whether recognize returns the start and end time of each word, in seconds. The CamelIBMWatsonSTTTimestamps header replaces this option. | false | boolean |
-| **wordConfidence** (producer) | Whether recognize returns a confidence score from 0.0 to 1.0 for each word. The CamelIBMWatsonSTTWordConfidence header replaces this option. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **apiKey** (security) | **Required** The IBM Cloud API key of the Speech to Text service instance. The client gets IAM access tokens with it. The endpoint fails to start without it. |  | String |
-
-## Endpoint Options
-
-The IBM Watson Speech to Text endpoint is configured using URI syntax:
-
-ibm-watson-speech-to-text:label
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **label** (producer) | **Required** A logical name for the endpoint, for example to tell endpoints apart. The component does not use it. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **contentType** (producer) | The format (MIME type) of the audio for recognize, for example audio/wav, audio/flac, audio/mp3, audio/ogg or audio/webm. audio/l16, audio/alaw and audio/mulaw also need the sampling rate, as in audio/l16;rate=16000, and application/octet-stream lets the service detect the format. The CamelIBMWatsonSTTContentType header replaces this option. | audio/wav | String |
-| **model** (producer) | The speech model that recognize uses, for example en-US\_Multimedia or en-GB\_Telephony. The sampling rate of the audio must be at least 16 kHz for a broadband or multimedia model and 8 kHz for a narrowband or telephony model. The CamelIBMWatsonSTTModel header replaces this option. | en-US\_BroadbandModel | String |
-| **operation** (producer) | 
-The operation that the producer performs: recognize transcribes audio, listModels and getModel return the speech models, and listCustomModels and getCustomModel the custom language models. The CamelIBMWatsonSTTOperation header replaces this option, and the producer fails if neither is set.
-
-Enum values:
-
--   recognize
-    
--   listModels
-    
--   getModel
-    
--   listCustomModels
-    
--   getCustomModel
-    
-
-
-
-
-
- |  | WatsonSpeechToTextOperations |
-| **serviceUrl** (producer) | The URL of the Speech to Text service instance, for example [https://api.eu-de.speech-to-text.watson.cloud.ibm.com](https://api.eu-de.speech-to-text.watson.cloud.ibm.com). If not set, the IBM Watson SDK uses [https://api.us-south.speech-to-text.watson.cloud.ibm.com](https://api.us-south.speech-to-text.watson.cloud.ibm.com), unless its external configuration, such as the SPEECH\_TO\_TEXT\_URL environment variable, gives a URL. |  | String |
-| **speakerLabels** (producer) | Whether recognize returns labels that identify which speaker spoke which words. The service then also returns the timestamps of the words, whatever the timestamps option is. The CamelIBMWatsonSTTSpeakerLabels header replaces this option. | false | boolean |
-| **timestamps** (producer) | Whether recognize returns the start and end time of each word, in seconds. The CamelIBMWatsonSTTTimestamps header replaces this option. | false | boolean |
-| **wordConfidence** (producer) | Whether recognize returns a confidence score from 0.0 to 1.0 for each word. The CamelIBMWatsonSTTWordConfidence header replaces this option. | false | boolean |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **apiKey** (security) | **Required** The IBM Cloud API key of the Speech to Text service instance. The client gets IAM access tokens with it. The endpoint fails to start without it. |  | String |
-
-## Message Headers
-
-The IBM Watson Speech to Text component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelIBMWatsonSTTOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#OPERATION) | 
-The operation that the producer performs. It replaces the operation option.
-
-Enum values:
-
--   recognize
-    
--   listModels
-    
--   getModel
-    
--   listCustomModels
-    
--   getCustomModel
-    
-
-
-
-
-
- |  | WatsonSpeechToTextOperations |
-| **CamelIBMWatsonSTTAudioFile** (producer) Constant: [`AUDIO_FILE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#AUDIO_FILE) | The audio file that recognize transcribes. If set, the producer sends this file instead of the message body. |  | File |
-| **CamelIBMWatsonSTTModel** (producer) Constant: [`MODEL`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#MODEL) | The speech model that recognize uses. It replaces the model option. The producer sets it on the result to the model it used. |  | String |
-| **CamelIBMWatsonSTTContentType** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#CONTENT_TYPE) | The format (MIME type) of the audio for recognize. It replaces the contentType option. The producer sets it on the result to the format it sent. |  | String |
-| **CamelIBMWatsonSTTTimestamps** (producer) Constant: [`TIMESTAMPS`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#TIMESTAMPS) | Whether recognize returns the start and end time of each word. It replaces the timestamps option. |  | Boolean |
-| **CamelIBMWatsonSTTWordConfidence** (producer) Constant: [`WORD_CONFIDENCE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#WORD_CONFIDENCE) | Whether recognize returns a confidence score for each word. It replaces the wordConfidence option. |  | Boolean |
-| **CamelIBMWatsonSTTSpeakerLabels** (producer) Constant: [`SPEAKER_LABELS`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#SPEAKER_LABELS) | Whether recognize returns labels that identify the speaker of each word. It replaces the speakerLabels option. |  | Boolean |
-| **CamelIBMWatsonSTTModelName** (producer) Constant: [`MODEL_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#MODEL_NAME) | The name of the speech model for getModel. getCustomModel reads it as the customization ID of the custom language model when the CamelIBMWatsonSTTCustomizationId header is not set. If not set, the producer reads it from the message body. |  | String |
-| **CamelIBMWatsonSTTCustomizationId** (producer) Constant: [`CUSTOMIZATION_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#CUSTOMIZATION_ID) | The customization ID (a GUID) of the custom language model for getCustomModel. It comes before the CamelIBMWatsonSTTModelName header and the message body. |  | String |
-| **CamelIBMWatsonSTTLanguage** (producer) Constant: [`LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#LANGUAGE) | The language for listCustomModels, for example en-US, to list only the custom language models of that language. If not set, all custom language models of the service instance are listed. |  | String |
-| **CamelIBMWatsonSTTTranscript** (producer) Constant: [`TRANSCRIPT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#TRANSCRIPT) | The transcript that recognize sets: the text of the first alternative of each result, joined in order. |  | String |
-
-## Message Body
-
-The message body at each side of the IBM Watson Speech to Text component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `bytes`, `stream` or `file` | 
-The audio to recognize in the format of contentType (audio/wav by default), as bytes, a stream or a file, unless the CamelIBMWatsonSTTAudioFile header gives a file. No body or a Map fails, and text is sent as its bytes. getModel reads the model name as text unless the CamelIBMWatsonSTTModelName header gives it, and getCustomModel the customization ID unless the CamelIBMWatsonSTTCustomizationId or CamelIBMWatsonSTTModelName header gives it.
-
--   With `operation=listModels`: `any`
-    
--   With `operation=getModel`: `text`
-    
--   With `operation=listCustomModels`: `any`
-    
--   With `operation=getCustomModel`: `text`
-    
-
-
-
-
-
- |
-| **Producer output** | `pojo` (`com.ibm.watson.speech_to_text.v1.model.SpeechRecognitionResults`) | 
-
-recognize gives the SpeechRecognitionResults of the IBM Watson SDK, with the transcript as text in the CamelIBMWatsonSTTTranscript header. Converted to text, it is the JSON of the results. listModels gives a List of SpeechModel and listCustomModels a List of LanguageModel.
-
--   With `operation=listModels`: `list`
-    
--   With `operation=getModel`: `pojo` (`com.ibm.watson.speech_to_text.v1.model.SpeechModel`)
-    
--   With `operation=listCustomModels`: `list`
-    
--   With `operation=getCustomModel`: `pojo` (`com.ibm.watson.speech_to_text.v1.model.LanguageModel`)
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 Required Watson Speech to Text component options
 
 You must provide the `apiKey` to access IBM Watson Speech to Text. Optionally, you can specify a custom `serviceUrl` if you’re using a dedicated or private instance.
@@ -797,3 +577,186 @@ Maven users will need to add the following dependency to their `pom.xml`.
 ```
 
 where `x.x.x` is the version number of Camel.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The IBM Watson Speech to Text endpoint is configured using URI syntax:
+
+ibm-watson-speech-to-text:label
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **label** (producer) | **Required** A logical name for the endpoint, for example to tell endpoints apart. The component does not use it. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **contentType** (producer) | The format (MIME type) of the audio for recognize, for example audio/wav, audio/flac, audio/mp3, audio/ogg or audio/webm. audio/l16, audio/alaw and audio/mulaw also need the sampling rate, as in audio/l16;rate=16000, and application/octet-stream lets the service detect the format. The CamelIBMWatsonSTTContentType header replaces this option. | audio/wav | String |
+| **model** (producer) | The speech model that recognize uses, for example en-US\_Multimedia or en-GB\_Telephony. The sampling rate of the audio must be at least 16 kHz for a broadband or multimedia model and 8 kHz for a narrowband or telephony model. The CamelIBMWatsonSTTModel header replaces this option. | en-US\_BroadbandModel | String |
+| **operation** (producer) | 
+The operation that the producer performs: recognize transcribes audio, listModels and getModel return the speech models, and listCustomModels and getCustomModel the custom language models. The CamelIBMWatsonSTTOperation header replaces this option, and the producer fails if neither is set.
+
+Enum values:
+
+-   recognize
+    
+-   listModels
+    
+-   getModel
+    
+-   listCustomModels
+    
+-   getCustomModel
+    
+
+
+
+
+
+ |  | WatsonSpeechToTextOperations |
+| **serviceUrl** (producer) | The URL of the Speech to Text service instance, for example [https://api.eu-de.speech-to-text.watson.cloud.ibm.com](https://api.eu-de.speech-to-text.watson.cloud.ibm.com). If not set, the IBM Watson SDK uses [https://api.us-south.speech-to-text.watson.cloud.ibm.com](https://api.us-south.speech-to-text.watson.cloud.ibm.com), unless its external configuration, such as the SPEECH\_TO\_TEXT\_URL environment variable, gives a URL. |  | String |
+| **speakerLabels** (producer) | Whether recognize returns labels that identify which speaker spoke which words. The service then also returns the timestamps of the words, whatever the timestamps option is. The CamelIBMWatsonSTTSpeakerLabels header replaces this option. | false | boolean |
+| **timestamps** (producer) | Whether recognize returns the start and end time of each word, in seconds. The CamelIBMWatsonSTTTimestamps header replaces this option. | false | boolean |
+| **wordConfidence** (producer) | Whether recognize returns a confidence score from 0.0 to 1.0 for each word. The CamelIBMWatsonSTTWordConfidence header replaces this option. | false | boolean |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **apiKey** (security) | **Required** The IBM Cloud API key of the Speech to Text service instance. The client gets IAM access tokens with it. The endpoint fails to start without it. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.ibm-watson-speech-to-text.`
+
+All 13 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (producer) | The shared configuration of the endpoints. Each endpoint starts from a copy of it, and its endpoint options override the values. |  | WatsonSpeechToTextConfiguration |
+| **contentType** (producer) | The format (MIME type) of the audio for recognize, for example audio/wav, audio/flac, audio/mp3, audio/ogg or audio/webm. audio/l16, audio/alaw and audio/mulaw also need the sampling rate, as in audio/l16;rate=16000, and application/octet-stream lets the service detect the format. The CamelIBMWatsonSTTContentType header replaces this option. | audio/wav | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **model** (producer) | The speech model that recognize uses, for example en-US\_Multimedia or en-GB\_Telephony. The sampling rate of the audio must be at least 16 kHz for a broadband or multimedia model and 8 kHz for a narrowband or telephony model. The CamelIBMWatsonSTTModel header replaces this option. | en-US\_BroadbandModel | String |
+| **operation** (producer) | 
+The operation that the producer performs: recognize transcribes audio, listModels and getModel return the speech models, and listCustomModels and getCustomModel the custom language models. The CamelIBMWatsonSTTOperation header replaces this option, and the producer fails if neither is set.
+
+Enum values:
+
+-   recognize
+    
+-   listModels
+    
+-   getModel
+    
+-   listCustomModels
+    
+-   getCustomModel
+    
+
+
+
+
+
+ |  | WatsonSpeechToTextOperations |
+| **serviceUrl** (producer) | The URL of the Speech to Text service instance, for example [https://api.eu-de.speech-to-text.watson.cloud.ibm.com](https://api.eu-de.speech-to-text.watson.cloud.ibm.com). If not set, the IBM Watson SDK uses [https://api.us-south.speech-to-text.watson.cloud.ibm.com](https://api.us-south.speech-to-text.watson.cloud.ibm.com), unless its external configuration, such as the SPEECH\_TO\_TEXT\_URL environment variable, gives a URL. |  | String |
+| **speakerLabels** (producer) | Whether recognize returns labels that identify which speaker spoke which words. The service then also returns the timestamps of the words, whatever the timestamps option is. The CamelIBMWatsonSTTSpeakerLabels header replaces this option. | false | boolean |
+| **timestamps** (producer) | Whether recognize returns the start and end time of each word, in seconds. The CamelIBMWatsonSTTTimestamps header replaces this option. | false | boolean |
+| **wordConfidence** (producer) | Whether recognize returns a confidence score from 0.0 to 1.0 for each word. The CamelIBMWatsonSTTWordConfidence header replaces this option. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **apiKey** (security) | **Required** The IBM Cloud API key of the Speech to Text service instance. The client gets IAM access tokens with it. The endpoint fails to start without it. |  | String |
+
+## Message Headers
+
+The IBM Watson Speech to Text component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelIBMWatsonSTTOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#OPERATION) | 
+The operation that the producer performs. It replaces the operation option.
+
+Enum values:
+
+-   recognize
+    
+-   listModels
+    
+-   getModel
+    
+-   listCustomModels
+    
+-   getCustomModel
+    
+
+
+
+
+
+ |  | WatsonSpeechToTextOperations |
+| **CamelIBMWatsonSTTAudioFile** (producer) Constant: [`AUDIO_FILE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#AUDIO_FILE) | The audio file that recognize transcribes. If set, the producer sends this file instead of the message body. |  | File |
+| **CamelIBMWatsonSTTModel** (producer) Constant: [`MODEL`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#MODEL) | The speech model that recognize uses. It replaces the model option. The producer sets it on the result to the model it used. |  | String |
+| **CamelIBMWatsonSTTContentType** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#CONTENT_TYPE) | The format (MIME type) of the audio for recognize. It replaces the contentType option. The producer sets it on the result to the format it sent. |  | String |
+| **CamelIBMWatsonSTTTimestamps** (producer) Constant: [`TIMESTAMPS`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#TIMESTAMPS) | Whether recognize returns the start and end time of each word. It replaces the timestamps option. |  | Boolean |
+| **CamelIBMWatsonSTTWordConfidence** (producer) Constant: [`WORD_CONFIDENCE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#WORD_CONFIDENCE) | Whether recognize returns a confidence score for each word. It replaces the wordConfidence option. |  | Boolean |
+| **CamelIBMWatsonSTTSpeakerLabels** (producer) Constant: [`SPEAKER_LABELS`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#SPEAKER_LABELS) | Whether recognize returns labels that identify the speaker of each word. It replaces the speakerLabels option. |  | Boolean |
+| **CamelIBMWatsonSTTModelName** (producer) Constant: [`MODEL_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#MODEL_NAME) | The name of the speech model for getModel. getCustomModel reads it as the customization ID of the custom language model when the CamelIBMWatsonSTTCustomizationId header is not set. If not set, the producer reads it from the message body. |  | String |
+| **CamelIBMWatsonSTTCustomizationId** (producer) Constant: [`CUSTOMIZATION_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#CUSTOMIZATION_ID) | The customization ID (a GUID) of the custom language model for getCustomModel. It comes before the CamelIBMWatsonSTTModelName header and the message body. |  | String |
+| **CamelIBMWatsonSTTLanguage** (producer) Constant: [`LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#LANGUAGE) | The language for listCustomModels, for example en-US, to list only the custom language models of that language. If not set, all custom language models of the service instance are listed. |  | String |
+| **CamelIBMWatsonSTTTranscript** (producer) Constant: [`TRANSCRIPT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#TRANSCRIPT) | The transcript that recognize sets: the text of the first alternative of each result, joined in order. |  | String |
+
+## Message Body
+
+The message body at each side of the IBM Watson Speech to Text component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `bytes`, `stream` or `file` | 
+The audio to recognize in the format of contentType (audio/wav by default), as bytes, a stream or a file, unless the CamelIBMWatsonSTTAudioFile header gives a file. No body or a Map fails, and text is sent as its bytes. getModel reads the model name as text unless the CamelIBMWatsonSTTModelName header gives it, and getCustomModel the customization ID unless the CamelIBMWatsonSTTCustomizationId or CamelIBMWatsonSTTModelName header gives it.
+
+-   With `operation=listModels`: `any`
+    
+-   With `operation=getModel`: `text`
+    
+-   With `operation=listCustomModels`: `any`
+    
+-   With `operation=getCustomModel`: `text`
+    
+
+
+
+
+
+ |
+| **Producer output** | `pojo` (`com.ibm.watson.speech_to_text.v1.model.SpeechRecognitionResults`) | 
+
+recognize gives the SpeechRecognitionResults of the IBM Watson SDK, with the transcript as text in the CamelIBMWatsonSTTTranscript header. Converted to text, it is the JSON of the results. listModels gives a List of SpeechModel and listCustomModels a List of LanguageModel.
+
+-   With `operation=listModels`: `list`
+    
+-   With `operation=getModel`: `pojo` (`com.ibm.watson.speech_to_text.v1.model.SpeechModel`)
+    
+-   With `operation=listCustomModels`: `list`
+    
+-   With `operation=getCustomModel`: `pojo` (`com.ibm.watson.speech_to_text.v1.model.LanguageModel`)
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

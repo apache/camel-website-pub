@@ -2,10 +2,12 @@
 
 Performs commands in the running Camel integrations, such as start/stop route, or change logging levels.
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel cmd [options]
+camel cmd <subcommand>
 ```
 
 ## Subcommands
@@ -58,3 +60,9 @@ camel cmd [options]
 | Option | Description | Default | Type |
 | --- | --- | --- | --- |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

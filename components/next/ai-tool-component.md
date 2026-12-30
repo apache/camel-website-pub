@@ -23,168 +23,6 @@ ai-tool:toolName\[?options\]
 
 Where **toolName** is the name the LLM sees and uses to invoke the tool.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The AI Tool component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **argSchema** (consumer) | The JSON Schema of the tool input, inline or loaded from a resource such as classpath:schema.json or file:schema.json, for input that the parameter options cannot describe, such as nested objects, arrays and oneOf. The root must be an object schema with at least one property, and the route receives each top-level argument as a header. When the schema does not set additionalProperties, Camel adds additionalProperties: false, so a client that validates the input (such as the MCP server) refuses an undeclared argument. Cannot be combined with the parameter options. |  | String |
-| **argumentsAsBody** (consumer) | Whether the route also receives the arguments of the call as a JSON object in the message body, as a String. The body holds the same arguments as the headers, so undeclared arguments and names that start with camel are left out. When false, the route starts without a body. | false | boolean |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **configuration** (consumer) | The configuration that every endpoint starts from. The endpoint copies it, and the options of the endpoint URI replace its values. Setting it merges: the options already set on the component win over the values of the given configuration, so the result does not depend on the order they are bound in (such as from camel.component.ai-tool.\* properties), and an option such as authorizationPolicy is never dropped. |  | AiToolConfiguration |
-| **description** (consumer) | The description of what the tool does, which the model reads as is to decide when to call the tool, and which MCP clients see in tools/list. If not set or blank, the tool name is used. |  | String |
-| **destructiveHint** (consumer) | MCP hint that the tool may perform destructive or irreversible updates. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
-| **idempotentHint** (consumer) | MCP hint that repeating the tool call with the same arguments has no additional effect. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
-| **openWorldHint** (consumer) | MCP hint that the tool interacts with external systems outside the application’s control. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
-| **outputParameters** (consumer) | The fields of the structured output of the tool, set as outputParameter.NAME=TYPE, outputParameter.NAME.description=TEXT, outputParameter.NAME.required=true or false and outputParameter.NAME.enum=VALUE1,VALUE2, from which Camel builds the output JSON Schema that MCP clients see in tools/list. TYPE is string, integer, number or boolean, and string when not set or not known (a TYPE that is not known is logged at WARN). The outputParameter options of the endpoint are added to those set on the component, as for the parameter options. When set, the route must reply with a JSON body, which the MCP server returns as structured content. Cannot be combined with outputSchema. This is a multi-value option with prefix: outputParameter. |  | Map |
-| **outputSchema** (consumer) | The JSON Schema of the structured output of the tool, inline or loaded from a resource such as classpath:result.json, which MCP clients see in tools/list. When set, the route must reply with a JSON body, which the MCP server returns as structured content. Cannot be combined with the outputParameter options. |  | String |
-| **parameters** (consumer) | The input parameters of the tool, set as parameter.NAME=TYPE, parameter.NAME.description=TEXT, parameter.NAME.required=true or false and parameter.NAME.enum=VALUE1,VALUE2, from which Camel builds the JSON Schema of the tool input. TYPE is string, integer, number or boolean, and string when not set or not known (a TYPE that is not known is logged at WARN). The parameters set on the component are the parameters of every tool, and the parameter options of the endpoint are added to them. The route receives each argument as a header named NAME, and a call without a required argument is refused before the route runs. Cannot be combined with argSchema. This is a multi-value option with prefix: parameter. |  | Map |
-| **readOnlyHint** (consumer) | MCP hint that the tool only reads data and does not modify state. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
-| **returnDirect** (consumer) | Whether the openai producer ends its tool loop with the result of this tool as the reply, without sending the result back to the model. It does so only when every tool that the model called in that turn sets returnDirect. The other AI producers ignore it, and some MCP server engines publish it to clients as a tool annotation. |  | Boolean |
-| **schemaValidationEnabled** (consumer) | Whether to validate tool arguments and structured results against their declared JSON Schemas. | true | Boolean |
-| **searchable** (consumer) | When true, this route tool is eligible for tool search and is omitted from the initial model request while the producer has tool search enabled. When false, the tool stays directly visible to the model. Searchability is a visibility policy, not an authorization policy, and has no effect when tool search is disabled. | false | boolean |
-| **tags** (consumer) | A comma-separated list of tags to register the tool under. An AI producer (such as openai, langchain4j-agent or spring-ai-chat) offers the model the tools of the tags in its own tags option, and the MCP server exposes the tools whose tags match its tag patterns. Without tags, the tool goes into a default pool that is added to every tag a producer selects, and that the MCP server never exposes. |  | String |
-| **title** (consumer) | The human-readable title of the tool, which MCP clients can show in tools/list instead of the name. The AI producers do not send it to the model. If not set, the tool has no title. |  | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **allowedRoles** (security) | Comma-separated list of the roles a caller needs to call the tool, for example finance,controlling. Any one of them is enough unless allRolesRequired is set. The roles are checked before the route runs, against the caller’s roles in the exchange property CamelAiToolSecurityPrincipalRoles: a call without that property is refused. A value that is set but names no role refuses every call. Set it on the component as the default of every tool route, or per endpoint to replace it. |  | String |
-| **allRolesRequired** (security) | Whether the caller needs all the roles in allowedRoles, rather than any one of them. Has no effect when allowedRoles is not set. | false | boolean |
-| **authorizationPolicy** (security) | Reference to an org.apache.camel.spi.AuthorizationPolicy used to authorize tool calls before the route runs. Set it on the component to guard every tool route by construction, or per endpoint to override. The policy authorizes on trustworthy input only: the tool name comes from the route (never from model output), and the caller identity is carried as an exchange property set before the agent ran (for example by camel-spiffe or camel-keycloak), which the model cannot set. Authorize on exchange properties or validated tokens only, never on message headers (on a tool route the headers carry the model-controlled tool arguments). A denied call surfaces to the model as a short refusal rather than a stack trace. |  | AuthorizationPolicy |
-
-## Endpoint Options
-
-The AI Tool endpoint is configured using URI syntax:
-
-ai-tool:toolName
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **toolName** (consumer) | **Required** The name of the tool, which the model sees and uses to call it, and which MCP clients see in tools/list. It must not contain a slash. A route whose tool name is already registered under one of its tags, or in the pool of tools without tags, fails to start. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **argSchema** (consumer) | The JSON Schema of the tool input, inline or loaded from a resource such as classpath:schema.json or file:schema.json, for input that the parameter options cannot describe, such as nested objects, arrays and oneOf. The root must be an object schema with at least one property, and the route receives each top-level argument as a header. When the schema does not set additionalProperties, Camel adds additionalProperties: false, so a client that validates the input (such as the MCP server) refuses an undeclared argument. Cannot be combined with the parameter options. |  | String |
-| **argumentsAsBody** (consumer) | Whether the route also receives the arguments of the call as a JSON object in the message body, as a String. The body holds the same arguments as the headers, so undeclared arguments and names that start with camel are left out. When false, the route starts without a body. | false | boolean |
-| **description** (consumer) | The description of what the tool does, which the model reads as is to decide when to call the tool, and which MCP clients see in tools/list. If not set or blank, the tool name is used. |  | String |
-| **destructiveHint** (consumer) | MCP hint that the tool may perform destructive or irreversible updates. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
-| **idempotentHint** (consumer) | MCP hint that repeating the tool call with the same arguments has no additional effect. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
-| **openWorldHint** (consumer) | MCP hint that the tool interacts with external systems outside the application’s control. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
-| **outputParameters** (consumer) | The fields of the structured output of the tool, set as outputParameter.NAME=TYPE, outputParameter.NAME.description=TEXT, outputParameter.NAME.required=true or false and outputParameter.NAME.enum=VALUE1,VALUE2, from which Camel builds the output JSON Schema that MCP clients see in tools/list. TYPE is string, integer, number or boolean, and string when not set or not known (a TYPE that is not known is logged at WARN). The outputParameter options of the endpoint are added to those set on the component, as for the parameter options. When set, the route must reply with a JSON body, which the MCP server returns as structured content. Cannot be combined with outputSchema. This is a multi-value option with prefix: outputParameter. |  | Map |
-| **outputSchema** (consumer) | The JSON Schema of the structured output of the tool, inline or loaded from a resource such as classpath:result.json, which MCP clients see in tools/list. When set, the route must reply with a JSON body, which the MCP server returns as structured content. Cannot be combined with the outputParameter options. |  | String |
-| **parameters** (consumer) | The input parameters of the tool, set as parameter.NAME=TYPE, parameter.NAME.description=TEXT, parameter.NAME.required=true or false and parameter.NAME.enum=VALUE1,VALUE2, from which Camel builds the JSON Schema of the tool input. TYPE is string, integer, number or boolean, and string when not set or not known (a TYPE that is not known is logged at WARN). The parameters set on the component are the parameters of every tool, and the parameter options of the endpoint are added to them. The route receives each argument as a header named NAME, and a call without a required argument is refused before the route runs. Cannot be combined with argSchema. This is a multi-value option with prefix: parameter. |  | Map |
-| **readOnlyHint** (consumer) | MCP hint that the tool only reads data and does not modify state. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
-| **returnDirect** (consumer) | Whether the openai producer ends its tool loop with the result of this tool as the reply, without sending the result back to the model. It does so only when every tool that the model called in that turn sets returnDirect. The other AI producers ignore it, and some MCP server engines publish it to clients as a tool annotation. |  | Boolean |
-| **schemaValidationEnabled** (consumer) | Whether to validate tool arguments and structured results against their declared JSON Schemas. | true | Boolean |
-| **searchable** (consumer) | When true, this route tool is eligible for tool search and is omitted from the initial model request while the producer has tool search enabled. When false, the tool stays directly visible to the model. Searchability is a visibility policy, not an authorization policy, and has no effect when tool search is disabled. | false | boolean |
-| **tags** (consumer) | A comma-separated list of tags to register the tool under. An AI producer (such as openai, langchain4j-agent or spring-ai-chat) offers the model the tools of the tags in its own tags option, and the MCP server exposes the tools whose tags match its tag patterns. Without tags, the tool goes into a default pool that is added to every tag a producer selects, and that the MCP server never exposes. |  | String |
-| **title** (consumer) | The human-readable title of the tool, which MCP clients can show in tools/list instead of the name. The AI producers do not send it to the model. If not set, the tool has no title. |  | String |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **allowedRoles** (security) | Comma-separated list of the roles a caller needs to call the tool, for example finance,controlling. Any one of them is enough unless allRolesRequired is set. The roles are checked before the route runs, against the caller’s roles in the exchange property CamelAiToolSecurityPrincipalRoles: a call without that property is refused. A value that is set but names no role refuses every call. Set it on the component as the default of every tool route, or per endpoint to replace it. |  | String |
-| **allRolesRequired** (security) | Whether the caller needs all the roles in allowedRoles, rather than any one of them. Has no effect when allowedRoles is not set. | false | boolean |
-| **authorizationPolicy** (security) | Reference to an org.apache.camel.spi.AuthorizationPolicy used to authorize tool calls before the route runs. Set it on the component to guard every tool route by construction, or per endpoint to override. The policy authorizes on trustworthy input only: the tool name comes from the route (never from model output), and the caller identity is carried as an exchange property set before the agent ran (for example by camel-spiffe or camel-keycloak), which the model cannot set. Authorize on exchange properties or validated tokens only, never on message headers (on a tool route the headers carry the model-controlled tool arguments). A denied call surfaces to the model as a short refusal rather than a stack trace. |  | AuthorizationPolicy |
-
-## Message Headers
-
-The AI Tool component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelAiToolCallId** (consumer) Constant: [`TOOL_CALL_ID`](https://javadoc.io/doc/org.apache.camel/camel-ai-tool/latest/org/apache/camel/component/ai/tool/AiToolConstants.html#TOOL_CALL_ID) | The tool invocation identifier supplied by the calling framework. Set when an in-process producer (such as openai or langchain4j-agent) calls the tool. Absent when the framework does not supply one, such as for a call over MCP, where the bridge has no tool call id. |  | String |
-| **CamelAiToolConversationId** (consumer) Constant: [`CONVERSATION_ID`](https://javadoc.io/doc/org.apache.camel/camel-ai-tool/latest/org/apache/camel/component/ai/tool/AiToolConstants.html#CONVERSATION_ID) | The conversation identifier supplied by the calling framework. Absent when the framework does not supply one. |  | String |
-
-## Message Body
-
-The message body at each side of the AI Tool component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `null` | No body: each argument of the tool call is a header named as its parameter, a Map or a List for a nested JSON value. Undeclared arguments and names starting with camel are dropped. With argumentsAsBody=true the body is also set: the same arguments as a JSON object, as a String.
--   With `argumentsAsBody=true`: `text` (`java.lang.String`)
-    
-
-Not known when `argumentsAsBody` is set.
-
- |
-| **Consumer reply** | `any` | The tool result, as text: the body converted to a String, so a Map, a List or a POJO is sent as its toString(): marshal it to JSON first. No body gives No result. With outputSchema or outputParameter.NAME options the body must be JSON: a JSON String, a Map, a List, a number or a boolean, and bytes, a stream or another object fail the call.
-
-Not known when `outputSchema` or `outputParameters` is set.
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### Basic Tool Definition
@@ -727,3 +565,129 @@ Searchability is a visibility policy. It does not authorize the call. The `allow
 -   [Spring AI Chat Component](spring-ai-chat-component.md) — discovers ai-tool tools via the `tags` option
     
 -   [MCP Server](others/mcp-server.md) — exposes ai-tool routes as MCP tools over streamable HTTP
+    
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The AI Tool endpoint is configured using URI syntax:
+
+ai-tool:toolName
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **toolName** (consumer) | **Required** The name of the tool, which the model sees and uses to call it, and which MCP clients see in tools/list. It must not contain a slash. A route whose tool name is already registered under one of its tags, or in the pool of tools without tags, fails to start. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **argSchema** (consumer) | The JSON Schema of the tool input, inline or loaded from a resource such as classpath:schema.json or file:schema.json, for input that the parameter options cannot describe, such as nested objects, arrays and oneOf. The root must be an object schema with at least one property, and the route receives each top-level argument as a header. When the schema does not set additionalProperties, Camel adds additionalProperties: false, so a client that validates the input (such as the MCP server) refuses an undeclared argument. Cannot be combined with the parameter options. |  | String |
+| **argumentsAsBody** (consumer) | Whether the route also receives the arguments of the call as a JSON object in the message body, as a String. The body holds the same arguments as the headers, so undeclared arguments and names that start with camel are left out. When false, the route starts without a body. | false | boolean |
+| **description** (consumer) | The description of what the tool does, which the model reads as is to decide when to call the tool, and which MCP clients see in tools/list. If not set or blank, the tool name is used. |  | String |
+| **destructiveHint** (consumer) | MCP hint that the tool may perform destructive or irreversible updates. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
+| **idempotentHint** (consumer) | MCP hint that repeating the tool call with the same arguments has no additional effect. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
+| **openWorldHint** (consumer) | MCP hint that the tool interacts with external systems outside the application’s control. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
+| **outputParameters** (consumer) | The fields of the structured output of the tool, set as outputParameter.NAME=TYPE, outputParameter.NAME.description=TEXT, outputParameter.NAME.required=true or false and outputParameter.NAME.enum=VALUE1,VALUE2, from which Camel builds the output JSON Schema that MCP clients see in tools/list. TYPE is string, integer, number or boolean, and string when not set or not known (a TYPE that is not known is logged at WARN). The outputParameter options of the endpoint are added to those set on the component, as for the parameter options. When set, the route must reply with a JSON body, which the MCP server returns as structured content. Cannot be combined with outputSchema. This is a multi-value option with prefix: outputParameter. |  | Map |
+| **outputSchema** (consumer) | The JSON Schema of the structured output of the tool, inline or loaded from a resource such as classpath:result.json, which MCP clients see in tools/list. When set, the route must reply with a JSON body, which the MCP server returns as structured content. Cannot be combined with the outputParameter options. |  | String |
+| **parameters** (consumer) | The input parameters of the tool, set as parameter.NAME=TYPE, parameter.NAME.description=TEXT, parameter.NAME.required=true or false and parameter.NAME.enum=VALUE1,VALUE2, from which Camel builds the JSON Schema of the tool input. TYPE is string, integer, number or boolean, and string when not set or not known (a TYPE that is not known is logged at WARN). The parameters set on the component are the parameters of every tool, and the parameter options of the endpoint are added to them. The route receives each argument as a header named NAME, and a call without a required argument is refused before the route runs. Cannot be combined with argSchema. This is a multi-value option with prefix: parameter. |  | Map |
+| **readOnlyHint** (consumer) | MCP hint that the tool only reads data and does not modify state. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
+| **returnDirect** (consumer) | Whether the openai producer ends its tool loop with the result of this tool as the reply, without sending the result back to the model. It does so only when every tool that the model called in that turn sets returnDirect. The other AI producers ignore it, and some MCP server engines publish it to clients as a tool annotation. |  | Boolean |
+| **schemaValidationEnabled** (consumer) | Whether to validate tool arguments and structured results against their declared JSON Schemas. | true | Boolean |
+| **searchable** (consumer) | When true, this route tool is eligible for tool search and is omitted from the initial model request while the producer has tool search enabled. When false, the tool stays directly visible to the model. Searchability is a visibility policy, not an authorization policy, and has no effect when tool search is disabled. | false | boolean |
+| **tags** (consumer) | A comma-separated list of tags to register the tool under. An AI producer (such as openai, langchain4j-agent or spring-ai-chat) offers the model the tools of the tags in its own tags option, and the MCP server exposes the tools whose tags match its tag patterns. Without tags, the tool goes into a default pool that is added to every tag a producer selects, and that the MCP server never exposes. |  | String |
+| **title** (consumer) | The human-readable title of the tool, which MCP clients can show in tools/list instead of the name. The AI producers do not send it to the model. If not set, the tool has no title. |  | String |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **allowedRoles** (security) | Comma-separated list of the roles a caller needs to call the tool, for example finance,controlling. Any one of them is enough unless allRolesRequired is set. The roles are checked before the route runs, against the caller’s roles in the exchange property CamelAiToolSecurityPrincipalRoles: a call without that property is refused. A value that is set but names no role refuses every call. Set it on the component as the default of every tool route, or per endpoint to replace it. |  | String |
+| **allRolesRequired** (security) | Whether the caller needs all the roles in allowedRoles, rather than any one of them. Has no effect when allowedRoles is not set. | false | boolean |
+| **authorizationPolicy** (security) | Reference to an org.apache.camel.spi.AuthorizationPolicy used to authorize tool calls before the route runs. Set it on the component to guard every tool route by construction, or per endpoint to override. The policy authorizes on trustworthy input only: the tool name comes from the route (never from model output), and the caller identity is carried as an exchange property set before the agent ran (for example by camel-spiffe or camel-keycloak), which the model cannot set. Authorize on exchange properties or validated tokens only, never on message headers (on a tool route the headers carry the model-controlled tool arguments). A denied call surfaces to the model as a short refusal rather than a stack trace. |  | AuthorizationPolicy |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.ai-tool.`
+
+All 21 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **argSchema** (consumer) | The JSON Schema of the tool input, inline or loaded from a resource such as classpath:schema.json or file:schema.json, for input that the parameter options cannot describe, such as nested objects, arrays and oneOf. The root must be an object schema with at least one property, and the route receives each top-level argument as a header. When the schema does not set additionalProperties, Camel adds additionalProperties: false, so a client that validates the input (such as the MCP server) refuses an undeclared argument. Cannot be combined with the parameter options. |  | String |
+| **argumentsAsBody** (consumer) | Whether the route also receives the arguments of the call as a JSON object in the message body, as a String. The body holds the same arguments as the headers, so undeclared arguments and names that start with camel are left out. When false, the route starts without a body. | false | boolean |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **configuration** (consumer) | The configuration that every endpoint starts from. The endpoint copies it, and the options of the endpoint URI replace its values. Setting it merges: the options already set on the component win over the values of the given configuration, so the result does not depend on the order they are bound in (such as from camel.component.ai-tool.\* properties), and an option such as authorizationPolicy is never dropped. |  | AiToolConfiguration |
+| **description** (consumer) | The description of what the tool does, which the model reads as is to decide when to call the tool, and which MCP clients see in tools/list. If not set or blank, the tool name is used. |  | String |
+| **destructiveHint** (consumer) | MCP hint that the tool may perform destructive or irreversible updates. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
+| **idempotentHint** (consumer) | MCP hint that repeating the tool call with the same arguments has no additional effect. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
+| **openWorldHint** (consumer) | MCP hint that the tool interacts with external systems outside the application’s control. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
+| **outputParameters** (consumer) | The fields of the structured output of the tool, set as outputParameter.NAME=TYPE, outputParameter.NAME.description=TEXT, outputParameter.NAME.required=true or false and outputParameter.NAME.enum=VALUE1,VALUE2, from which Camel builds the output JSON Schema that MCP clients see in tools/list. TYPE is string, integer, number or boolean, and string when not set or not known (a TYPE that is not known is logged at WARN). The outputParameter options of the endpoint are added to those set on the component, as for the parameter options. When set, the route must reply with a JSON body, which the MCP server returns as structured content. Cannot be combined with outputSchema. This is a multi-value option with prefix: outputParameter. |  | Map |
+| **outputSchema** (consumer) | The JSON Schema of the structured output of the tool, inline or loaded from a resource such as classpath:result.json, which MCP clients see in tools/list. When set, the route must reply with a JSON body, which the MCP server returns as structured content. Cannot be combined with the outputParameter options. |  | String |
+| **parameters** (consumer) | The input parameters of the tool, set as parameter.NAME=TYPE, parameter.NAME.description=TEXT, parameter.NAME.required=true or false and parameter.NAME.enum=VALUE1,VALUE2, from which Camel builds the JSON Schema of the tool input. TYPE is string, integer, number or boolean, and string when not set or not known (a TYPE that is not known is logged at WARN). The parameters set on the component are the parameters of every tool, and the parameter options of the endpoint are added to them. The route receives each argument as a header named NAME, and a call without a required argument is refused before the route runs. Cannot be combined with argSchema. This is a multi-value option with prefix: parameter. |  | Map |
+| **readOnlyHint** (consumer) | MCP hint that the tool only reads data and does not modify state. Advisory for MCP clients; not enforced by Camel. |  | Boolean |
+| **returnDirect** (consumer) | Whether the openai producer ends its tool loop with the result of this tool as the reply, without sending the result back to the model. It does so only when every tool that the model called in that turn sets returnDirect. The other AI producers ignore it, and some MCP server engines publish it to clients as a tool annotation. |  | Boolean |
+| **schemaValidationEnabled** (consumer) | Whether to validate tool arguments and structured results against their declared JSON Schemas. | true | Boolean |
+| **searchable** (consumer) | When true, this route tool is eligible for tool search and is omitted from the initial model request while the producer has tool search enabled. When false, the tool stays directly visible to the model. Searchability is a visibility policy, not an authorization policy, and has no effect when tool search is disabled. | false | boolean |
+| **tags** (consumer) | A comma-separated list of tags to register the tool under. An AI producer (such as openai, langchain4j-agent or spring-ai-chat) offers the model the tools of the tags in its own tags option, and the MCP server exposes the tools whose tags match its tag patterns. Without tags, the tool goes into a default pool that is added to every tag a producer selects, and that the MCP server never exposes. |  | String |
+| **title** (consumer) | The human-readable title of the tool, which MCP clients can show in tools/list instead of the name. The AI producers do not send it to the model. If not set, the tool has no title. |  | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **allowedRoles** (security) | Comma-separated list of the roles a caller needs to call the tool, for example finance,controlling. Any one of them is enough unless allRolesRequired is set. The roles are checked before the route runs, against the caller’s roles in the exchange property CamelAiToolSecurityPrincipalRoles: a call without that property is refused. A value that is set but names no role refuses every call. Set it on the component as the default of every tool route, or per endpoint to replace it. |  | String |
+| **allRolesRequired** (security) | Whether the caller needs all the roles in allowedRoles, rather than any one of them. Has no effect when allowedRoles is not set. | false | boolean |
+| **authorizationPolicy** (security) | Reference to an org.apache.camel.spi.AuthorizationPolicy used to authorize tool calls before the route runs. Set it on the component to guard every tool route by construction, or per endpoint to override. The policy authorizes on trustworthy input only: the tool name comes from the route (never from model output), and the caller identity is carried as an exchange property set before the agent ran (for example by camel-spiffe or camel-keycloak), which the model cannot set. Authorize on exchange properties or validated tokens only, never on message headers (on a tool route the headers carry the model-controlled tool arguments). A denied call surfaces to the model as a short refusal rather than a stack trace. |  | AuthorizationPolicy |
+
+## Message Headers
+
+The AI Tool component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelAiToolCallId** (consumer) Constant: [`TOOL_CALL_ID`](https://javadoc.io/doc/org.apache.camel/camel-ai-tool/latest/org/apache/camel/component/ai/tool/AiToolConstants.html#TOOL_CALL_ID) | The tool invocation identifier supplied by the calling framework. Set when an in-process producer (such as openai or langchain4j-agent) calls the tool. Absent when the framework does not supply one, such as for a call over MCP, where the bridge has no tool call id. |  | String |
+| **CamelAiToolConversationId** (consumer) Constant: [`CONVERSATION_ID`](https://javadoc.io/doc/org.apache.camel/camel-ai-tool/latest/org/apache/camel/component/ai/tool/AiToolConstants.html#CONVERSATION_ID) | The conversation identifier supplied by the calling framework. Absent when the framework does not supply one. |  | String |
+
+## Message Body
+
+The message body at each side of the AI Tool component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `null` | No body: each argument of the tool call is a header named as its parameter, a Map or a List for a nested JSON value. Undeclared arguments and names starting with camel are dropped. With argumentsAsBody=true the body is also set: the same arguments as a JSON object, as a String.
+-   With `argumentsAsBody=true`: `text` (`java.lang.String`)
+    
+
+Not known when `argumentsAsBody` is set.
+
+ |
+| **Consumer reply** | `any` | The tool result, as text: the body converted to a String, so a Map, a List or a POJO is sent as its toString(): marshal it to JSON first. No body gives No result. With outputSchema or outputParameter.NAME options the body must be JSON: a JSON String, a Map, a List, a number or a boolean, and bytes, a stream or another object fail the call.
+
+Not known when `outputSchema` or `outputParameters` is set.
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

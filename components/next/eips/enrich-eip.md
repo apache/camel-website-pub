@@ -2,7 +2,7 @@
 
 Camel supports the [Content Enricher](http://www.enterpriseintegrationpatterns.com/DataEnricher.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
-![image](_images/eip/DataEnricher.gif)
+![An enricher receives a basic message, gets the missing data from a resource, and sends on the enriched message](_images/eip/DataEnricher.gif)
 
 In Camel the Content Enricher can be done in several ways:
 

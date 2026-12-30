@@ -2,7 +2,7 @@
 
 How can I decouple the continued routing of a message from the current thread?
 
-![image](_images/eip/MessagingAdapterIcon.gif)
+![Service activator icon: a message that starts a service](_images/eip/MessagingAdapterIcon.gif)
 
 Submit the message to a thread pool, which then is responsible for the continued routing of the message.
 
@@ -80,10 +80,6 @@ The message body at each side of the Threads EIP: _EIP input_ is the body it nee
 | **EIP output** | `unchanged` | Continues the routing on another thread: the body stays as it was. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Threads eip has no exchange properties.
 
 ## Using Threads EIP
 

@@ -2,11 +2,21 @@
 
 List semantic definitions and expert contracts
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel semantic [options]
+camel semantic [options] [<name>]
+camel semantic <subcommand>
 ```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of a running Camel integration |
 
 ## Subcommands
 
@@ -18,6 +28,15 @@ camel semantic [options]
 | [get](camel-jbang-semantic-get.md) | List semantic definitions and expert contracts |
 | [monitoring](camel-jbang-semantic-monitoring.md) | Read current semantic measurements |
 
+## Examples
+
+```bash
+camel semantic my-app
+camel semantic get my-app --expert=guard
+camel semantic eval my-app --evaluation=safe --body='Sample message' --json
+camel semantic audit my-app --category=evaluation --json
+```
+
 ## Options
 
    
@@ -27,3 +46,9 @@ camel semantic [options]
 | `--json` | Output a single JSON document |  | boolean |
 | `--timeout` | Timeout waiting for the integration, in millis or as a duration such as 30s | 60000 | long |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

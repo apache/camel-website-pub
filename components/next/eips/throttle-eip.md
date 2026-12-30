@@ -2,7 +2,7 @@
 
 How can I throttle messages to ensure that a specific endpoint does not get overloaded, or we don’t exceed an agreed SLA with some external service?
 
-![image](_images/eip/MessagingAdapterIcon.gif)
+![Service activator icon: a message that starts a service](_images/eip/MessagingAdapterIcon.gif)
 
 Use a Throttler that controls the rate of how many or fast messages are flowing to the endpoint.
 
@@ -18,7 +18,7 @@ The Throttle eip supports the following options which are listed below.
 | **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
 | **expression** | **Required** The expression to set the maximum request count (for TotalRequests mode) or the maximum number of concurrent requests (for ConcurrentRequests mode). |  | ExpressionDefinition |
 | **mode** | 
-Sets the throttling mode. TotalRequests limits the total number of requests within a time period. ConcurrentRequests uses a leaky-bucket algorithm to limit the number of concurrent requests being processed at the same time.
+Sets the throttling mode. TotalRequests limits the total number of requests within a time period. ConcurrentRequests limits the number of requests being processed at the same time.
 
 Enum values:
 
@@ -49,10 +49,6 @@ The message body at each side of the Throttle EIP: _EIP input_ is the body it ne
 | **EIP output** | `unchanged` | Waits when the limit is reached: the body stays as it was. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Throttle eip has no exchange properties.
 
 ## Using Throttle
 
@@ -380,9 +376,9 @@ These modes address different aspects of request handling:
 
 Throttles requests based on the total number of requests made within a defined unit of time. It regulates the overall traffic flow to prevent overwhelming the system with an excessive number of requests.
 
-**Concurrent Connections Mode**
+**Concurrent Requests Mode**
 
-Throttles requests by managing concurrent connections using a [leaky bucket algorithm.](https://en.wikipedia.org/wiki/Leaky_bucket) This algorithm controls the rate at which requests are processed simultaneously, preventing system overload.
+Limits the number of requests that are processed at the same time. A new request waits until one of them is done. There is no time period: short requests give a higher rate than long ones.
 
 ### Default Mode
 
@@ -398,7 +394,7 @@ Users can choose their preferred throttling mode using different approaches:
 
 -   `totalRequestsMode()`: Sets the total requests mode.
     
--   `concurrentRequestsMode()`: Sets the concurrent connections mode.
+-   `concurrentRequestsMode()`: Sets the concurrent requests mode.
     
 
 **Mode DSL Method**
@@ -406,7 +402,7 @@ Users can choose their preferred throttling mode using different approaches:
 -   `mode(String)`: Users can specify the throttling mode by passing either `TotalRequests` or `ConcurrentRequests` as an argument.
     
 
-For example, `mode("ConcurrentRequests")` sets the throttling mode based on concurrent connections.
+For example, `mode("ConcurrentRequests")` limits the number of concurrent requests.
 
 These options provide users with fine-grained control over how Camel manages the flow of requests, allowing them to choose the mode that best aligns with their specific application requirements.
 

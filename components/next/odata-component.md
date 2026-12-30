@@ -42,184 +42,6 @@ The OData query options can alternatively be configured on the endpoint or suppl
 
 The component uses Camel HTTP for the underlying HTTP transport.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The OData component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-
-## Endpoint Options
-
-The OData endpoint is configured using URI syntax:
-
-odata:httpUri
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **httpUri** (producer) | **Required** The URL of the OData entity set or resource, such as [http://localhost:8080/odata/Products](http://localhost:8080/odata/Products). For READ\_ENTRY, UPDATE and DELETE the key of the CamelODataKey header is appended to it in parentheses. Its scheme (http or https) selects the Camel HTTP component that sends the requests. |  | URI |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **count** (producer) | Whether to send the $count query option, which asks the service to return the total number of matching entities (true) or not (false). The component sets the returned count in the CamelODataCount header. When not set, $count is not sent. The CamelODataIncludeCount header overrides this option. |  | Boolean |
-| **expand** (producer) | The $expand query option: a comma-separated list of the navigation properties whose related entities to include in the response, such as Category. The CamelODataExpand header overrides this option. |  | String |
-| **filter** (producer) | The $filter query option: an expression that selects the entities to return, such as Name eq 'Laptop'. The CamelODataFilter header overrides this option. |  | String |
-| **operation** (producer) | 
-The OData operation to perform: READ\_SET reads a collection of entities (GET), READ\_ENTRY reads one entity (GET), CREATE creates an entity from the message body (POST), UPDATE changes the properties of an entity that are in the message body (PATCH) and DELETE deletes an entity (DELETE). READ\_ENTRY, UPDATE and DELETE take the key of the entity from the CamelODataKey header. The CamelODataOperation header overrides this option.
-
-Enum values:
-
--   READ\_SET
-    
--   READ\_ENTRY
-    
--   CREATE
-    
--   UPDATE
-    
--   DELETE
-    
-
-
-
-
-
- | READ\_SET | ODataOperation |
-| **orderBy** (producer) | The $orderby query option: a comma-separated list of the properties to sort by, each optionally followed by asc or desc, such as Name desc. The CamelODataOrderBy header overrides this option. |  | String |
-| **select** (producer) | The $select query option: a comma-separated list of the properties to return, such as ID,Name. The CamelODataSelect header overrides this option. |  | String |
-| **skip** (producer) | The $skip query option: the number of entities to skip before the first one returned. The CamelODataSkip header overrides this option. |  | Integer |
-| **top** (producer) | The $top query option: the maximum number of entities to return. The CamelODataTop header overrides this option. |  | Integer |
-| **cookieHandler** (producer (advanced)) | To use a custom CookieHandler for the HTTP session cookies of the OData service. By default each producer keeps the cookies of every exchange it sends. With org.apache.camel.http.base.cookie.ExchangeCookieHandler the cookies belong to the exchange, so a CSRF token fetched through one OData endpoint can be sent with a write through another. |  | CookieHandler |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **authBearerToken** (security) | Bearer token for Bearer authentication. |  | String |
-| **authMethod** (security) | Authentication method to use (e.g., Basic, Bearer). |  | String |
-| **authPassword** (security) | Password for Basic authentication. |  | String |
-| **authUsername** (security) | Username for Basic authentication. |  | String |
-| **sslContextParameters** (security) | The SSL/TLS configuration (SSLContextParameters) of the connections to the OData service, passed to the Camel HTTP endpoint that sends the requests. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext when sslContextParameters is not set. | false | boolean |
-
-## Message Headers
-
-The OData component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelODataOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#OPERATION) | 
-The OData operation to perform, overriding the operation option.
-
-Enum values:
-
--   READ\_SET
-    
--   READ\_ENTRY
-    
--   CREATE
-    
--   UPDATE
-    
--   DELETE
-    
-
-
-
-
-
- |  | ODataOperation |
-| **CamelODataKey** (producer) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#KEY) | The key of the entity for READ\_ENTRY, UPDATE and DELETE, appended to the endpoint URI in parentheses, such as 101 or 'ABC-123'. The value is used as it is, so a string key needs its quotes; only a ? or # in it is percent-encoded. |  | String |
-| **CamelODataETag** (producer) Constant: [`ETAG`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#ETAG) | The ETag of the entity. When set, it is sent in the If-Match request header, so that the service applies the request only if the entity still has this ETag. After the call, the ETag of the response, from its ETag header or its odata.etag control information. |  | String |
-| **CamelODataNextLink** (producer) Constant: [`NEXT_LINK`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#NEXT_LINK) | The URL of the next page of results, from the odata.nextLink control information of the response. |  | String |
-| **CamelODataIncludeCount** (producer) Constant: [`INCLUDE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#INCLUDE_COUNT) | Whether to send the $count query option, overriding the count option. |  | Boolean |
-| **CamelODataCount** (producer) Constant: [`COUNT`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#COUNT) | The total number of matching entities, from the odata.count control information of the response. |  | Long |
-| **CamelODataFilter** (producer) Constant: [`FILTER`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#FILTER) | The $filter query option, overriding the filter option. |  | String |
-| **CamelODataSelect** (producer) Constant: [`SELECT`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#SELECT) | The $select query option, overriding the select option. |  | String |
-| **CamelODataExpand** (producer) Constant: [`EXPAND`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#EXPAND) | The $expand query option, overriding the expand option. |  | String |
-| **CamelODataOrderBy** (producer) Constant: [`ORDER_BY`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#ORDER_BY) | The $orderby query option, overriding the orderBy option. |  | String |
-| **CamelODataTop** (producer) Constant: [`TOP`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#TOP) | The $top query option, overriding the top option. |  | Integer |
-| **CamelODataSkip** (producer) Constant: [`SKIP`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#SKIP) | The $skip query option, overriding the skip option. |  | Integer |
-| **Authorization** (producer) Constant: [`AUTHORIZATION`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#AUTHORIZATION) | The Authorization header of the HTTP request to the OData service. When it is set, it is sent as it is and takes precedence over the authentication configured on the endpoint (authMethod, authBearerToken). |  | String |
-| **CamelHttpResponseCode** (producer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the response of the OData service. |  | Integer |
-
-## Message Body
-
-The message body at each side of the OData component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `any` | 
-The body is not read by READ\_SET, READ\_ENTRY and DELETE. CREATE and UPDATE send JSON text as a String, bytes, a stream or a file as the JSON payload as it is, and serialize a Map or a List to JSON; a POJO fails, and so does an empty body (use {} for an empty JSON object). The operation can also be set with the CamelODataOperation header.
-
--   With `operation=CREATE`: `text`, `bytes`, `stream`, `file`, `map` or `list`
-    
--   With `operation=UPDATE`: `text`, `bytes`, `stream`, `file`, `map` or `list`
-    
-
-
-
-
-
- |
-| **Producer output** | `map`, `list`, `value`, `text` or `null` | The JSON object of the response parsed into a Map (a JsonObject); for READ\_SET the entities are in its value entry. A JSON array is parsed into a List (a JsonArray), and a plain value into a number, a String or a boolean. No body for a 204 or an empty response, such as of a DELETE. The response code, the ETag, the count and the next link are in headers. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 > **Note**
 > This is a producer-only component. Per-message options can be supplied through `CamelOData` headers in addition to endpoint options.
 
@@ -880,3 +702,144 @@ The component currently supports producer operations only.
 The `$batch` operation is not currently supported.
 
 The component supports OData V4 JSON representations only.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The OData endpoint is configured using URI syntax:
+
+odata:httpUri
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **httpUri** (producer) | **Required** The URL of the OData entity set or resource, such as [http://localhost:8080/odata/Products](http://localhost:8080/odata/Products). For READ\_ENTRY, UPDATE and DELETE the key of the CamelODataKey header is appended to it in parentheses. Its scheme (http or https) selects the Camel HTTP component that sends the requests. |  | URI |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **count** (producer) | Whether to send the $count query option, which asks the service to return the total number of matching entities (true) or not (false). The component sets the returned count in the CamelODataCount header. When not set, $count is not sent. The CamelODataIncludeCount header overrides this option. |  | Boolean |
+| **expand** (producer) | The $expand query option: a comma-separated list of the navigation properties whose related entities to include in the response, such as Category. The CamelODataExpand header overrides this option. |  | String |
+| **filter** (producer) | The $filter query option: an expression that selects the entities to return, such as Name eq 'Laptop'. The CamelODataFilter header overrides this option. |  | String |
+| **operation** (producer) | 
+The OData operation to perform: READ\_SET reads a collection of entities (GET), READ\_ENTRY reads one entity (GET), CREATE creates an entity from the message body (POST), UPDATE changes the properties of an entity that are in the message body (PATCH) and DELETE deletes an entity (DELETE). READ\_ENTRY, UPDATE and DELETE take the key of the entity from the CamelODataKey header. The CamelODataOperation header overrides this option.
+
+Enum values:
+
+-   READ\_SET
+    
+-   READ\_ENTRY
+    
+-   CREATE
+    
+-   UPDATE
+    
+-   DELETE
+    
+
+
+
+
+
+ | READ\_SET | ODataOperation |
+| **orderBy** (producer) | The $orderby query option: a comma-separated list of the properties to sort by, each optionally followed by asc or desc, such as Name desc. The CamelODataOrderBy header overrides this option. |  | String |
+| **select** (producer) | The $select query option: a comma-separated list of the properties to return, such as ID,Name. The CamelODataSelect header overrides this option. |  | String |
+| **skip** (producer) | The $skip query option: the number of entities to skip before the first one returned. The CamelODataSkip header overrides this option. |  | Integer |
+| **top** (producer) | The $top query option: the maximum number of entities to return. The CamelODataTop header overrides this option. |  | Integer |
+| **cookieHandler** (producer (advanced)) | To use a custom CookieHandler for the HTTP session cookies of the OData service. By default each producer keeps the cookies of every exchange it sends. With org.apache.camel.http.base.cookie.ExchangeCookieHandler the cookies belong to the exchange, so a CSRF token fetched through one OData endpoint can be sent with a write through another. |  | CookieHandler |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **authBearerToken** (security) | Bearer token for Bearer authentication. |  | String |
+| **authMethod** (security) | Authentication method to use (e.g., Basic, Bearer). |  | String |
+| **authPassword** (security) | Password for Basic authentication. |  | String |
+| **authUsername** (security) | Username for Basic authentication. |  | String |
+| **sslContextParameters** (security) | The SSL/TLS configuration (SSLContextParameters) of the connections to the OData service, passed to the Camel HTTP endpoint that sends the requests. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext when sslContextParameters is not set. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.odata.`
+
+All 2 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+
+## Message Headers
+
+The OData component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelODataOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#OPERATION) | 
+The OData operation to perform, overriding the operation option.
+
+Enum values:
+
+-   READ\_SET
+    
+-   READ\_ENTRY
+    
+-   CREATE
+    
+-   UPDATE
+    
+-   DELETE
+    
+
+
+
+
+
+ |  | ODataOperation |
+| **CamelODataKey** (producer) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#KEY) | The key of the entity for READ\_ENTRY, UPDATE and DELETE, appended to the endpoint URI in parentheses, such as 101 or 'ABC-123'. The value is used as it is, so a string key needs its quotes; only a ? or # in it is percent-encoded. |  | String |
+| **CamelODataETag** (producer) Constant: [`ETAG`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#ETAG) | The ETag of the entity. When set, it is sent in the If-Match request header, so that the service applies the request only if the entity still has this ETag. After the call, the ETag of the response, from its ETag header or its odata.etag control information. |  | String |
+| **CamelODataNextLink** (producer) Constant: [`NEXT_LINK`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#NEXT_LINK) | The URL of the next page of results, from the odata.nextLink control information of the response. |  | String |
+| **CamelODataIncludeCount** (producer) Constant: [`INCLUDE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#INCLUDE_COUNT) | Whether to send the $count query option, overriding the count option. |  | Boolean |
+| **CamelODataCount** (producer) Constant: [`COUNT`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#COUNT) | The total number of matching entities, from the odata.count control information of the response. |  | Long |
+| **CamelODataFilter** (producer) Constant: [`FILTER`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#FILTER) | The $filter query option, overriding the filter option. |  | String |
+| **CamelODataSelect** (producer) Constant: [`SELECT`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#SELECT) | The $select query option, overriding the select option. |  | String |
+| **CamelODataExpand** (producer) Constant: [`EXPAND`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#EXPAND) | The $expand query option, overriding the expand option. |  | String |
+| **CamelODataOrderBy** (producer) Constant: [`ORDER_BY`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#ORDER_BY) | The $orderby query option, overriding the orderBy option. |  | String |
+| **CamelODataTop** (producer) Constant: [`TOP`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#TOP) | The $top query option, overriding the top option. |  | Integer |
+| **CamelODataSkip** (producer) Constant: [`SKIP`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#SKIP) | The $skip query option, overriding the skip option. |  | Integer |
+| **Authorization** (producer) Constant: [`AUTHORIZATION`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#AUTHORIZATION) | The Authorization header of the HTTP request to the OData service. When it is set, it is sent as it is and takes precedence over the authentication configured on the endpoint (authMethod, authBearerToken). |  | String |
+| **CamelHttpResponseCode** (producer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the response of the OData service. |  | Integer |
+
+## Message Body
+
+The message body at each side of the OData component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `any` | 
+The body is not read by READ\_SET, READ\_ENTRY and DELETE. CREATE and UPDATE send JSON text as a String, bytes, a stream or a file as the JSON payload as it is, and serialize a Map or a List to JSON; a POJO fails, and so does an empty body (use {} for an empty JSON object). The operation can also be set with the CamelODataOperation header.
+
+-   With `operation=CREATE`: `text`, `bytes`, `stream`, `file`, `map` or `list`
+    
+-   With `operation=UPDATE`: `text`, `bytes`, `stream`, `file`, `map` or `list`
+    
+
+
+
+
+
+ |
+| **Producer output** | `map`, `list`, `value`, `text` or `null` | The JSON object of the response parsed into a Map (a JsonObject); for READ\_SET the entities are in its value entry. A JSON array is parsed into a List (a JsonArray), and a plain value into a number, a String or a boolean. No body for a 204 or an empty response, such as of a DELETE. The response code, the ETag, the count and the next link are in headers. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

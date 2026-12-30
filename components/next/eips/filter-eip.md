@@ -37,10 +37,6 @@ The message body at each side of the Filter EIP: _EIP input_ is the body it need
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
 
-## Exchange properties
-
-The Filter eip has no exchange properties.
-
 ## Example
 
 The Camel [Simple](../languages/simple-language.md) language is great to use with the Filter EIP when routing is based on the content of the message, such as checking message headers.

@@ -51,160 +51,69 @@ Endpoint prefix can be one of:
 -   validate
     
 
+> **Note**
+> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
+
+## Usage
+
+The URI names the API and its method, such as `fhir://read/resourceById`. The parameters of the method are endpoint options, or headers that start with `CamelFhir.`, such as `CamelFhir.stringId`. The routes below create a patient from JSON, read a patient by its id, and search patients by family name:
+
+```yaml
+- route:
+    from:
+      uri: direct:createPatient
+      steps:
+        - to:
+            uri: fhir://create/resource
+            parameters:
+              serverUrl: http://localhost:8080/fhir
+              fhirVersion: R4
+              inBody: resourceAsString
+        - log:
+            message: "Created ${body.id.value}"
+- route:
+    from:
+      uri: direct:readPatient
+      steps:
+        - setHeader:
+            name: CamelFhir.stringId
+            expression:
+              simple:
+                expression: "${body}"
+        - to:
+            uri: fhir://read/resourceById
+            parameters:
+              serverUrl: http://localhost:8080/fhir
+              fhirVersion: R4
+              resourceClass: Patient
+        - marshal:
+            fhirJson:
+              fhirVersion: R4
+        - log:
+            message: "${body}"
+- route:
+    from:
+      uri: direct:searchPatients
+      steps:
+        - to:
+            uri: fhir://search/searchByUrl
+            parameters:
+              serverUrl: http://localhost:8080/fhir
+              fhirVersion: R4
+              url: "Patient?family=Simpson"
+        - log:
+            message: "Found ${body.total} patients"
+```
+
+The `inBody` option names the parameter of the method that the message body is, such as `resourceAsString` in the first route. The body is converted to the type of that parameter, so a byte array, a stream or a file works for a parameter of type String. A body that cannot be converted fails the exchange before the call, with an error that names the parameter. Without `inBody` the body is not used.
+
+After the call the message body is the result of the method: a `MethodOutcome` for create, update, patch, delete and validate, and a HAPI FHIR model object for the others, such as the `Bundle` of a search or the resource of a read. Marshal a resource or a `Bundle` with `fhirJson` or `fhirXml` to get text.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The FHIR component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **encoding** (common) | 
-The encoding of the request bodies and of the responses that the client asks the server for, with the Accept header and, on GET requests, the \_format parameter. When not set, the requests are encoded as JSON.
-
-Enum values:
-
--   JSON
-    
--   XML
-    
-
-
-
-
-
- |  | String |
-| **fhirVersion** (common) | 
-
-The FHIR version of the server and of the HAPI FHIR model classes, used to create the FhirContext. Not used when fhirContext or client is set.
-
-Enum values:
-
--   DSTU2
-    
--   DSTU2\_HL7ORG
-    
--   DSTU2\_1
-    
--   DSTU3
-    
--   R4
-    
--   R4B
-    
--   R5
-    
-
-
-
-
-
- | R4 | String |
-| **log** (common) | Whether to log the summary, headers and body of each request and response, with the HAPI FHIR LoggingInterceptor. | false | boolean |
-| **prettyPrint** (common) | Whether to pretty-print the request bodies and to ask the server for pretty-printed responses with the \_pretty=true parameter. | false | boolean |
-| **serverUrl** (common) | The base URL of the FHIR server, such as [http://localhost:8080/fhir](http://localhost:8080/fhir). Required unless client is set. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **client** (advanced) | The HAPI FHIR IGenericClient to use. When set, the endpoint uses it as is and the options that configure the client, such as serverUrl, the timeouts and the authentication, are not used. |  | IGenericClient |
-| **clientFactory** (advanced) | The HAPI FHIR IRestfulClientFactory that the FhirContext uses to create the HTTP client. The timeout, proxy and validationMode options are applied to it. |  | IRestfulClientFactory |
-| **compress** (advanced) | Whether to compress the request bodies (of POST, PUT and PATCH requests) with GZIP, and set the Content-Encoding: gzip header. | false | boolean |
-| **configuration** (advanced) | The shared configuration of the endpoints: the options set in it apply to every endpoint, unless the endpoint sets them. |  | FhirConfiguration |
-| **connectionTimeout** (advanced) | The timeout in milliseconds to establish the TCP connection to the server. | 10000 | Integer |
-| **deferModelScanning** (advanced) | Whether the FhirContext scans a model class for its children only when they are first accessed, rather than up front. This makes the startup faster. Not applied when fhirContext is set. | false | boolean |
-| **fhirContext** (advanced) | The HAPI FHIR FhirContext to use. A FhirContext is expensive to create, so set it to share one between endpoints. When set, fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context’s client factory, so endpoints sharing one context also share those settings. |  | FhirContext |
-| **forceConformanceCheck** (advanced) | Whether to fetch and check the capability statement of the server when the endpoint creates its client, whatever validationMode is set to. | false | boolean |
-| **sessionCookie** (advanced) | The value of the Cookie header to add to each request, such as name=value for an HTTP session cookie. |  | String |
-| **socketTimeout** (advanced) | The socket timeout in milliseconds: the longest time to wait for data from the server. | 10000 | Integer |
-| **summary** (advanced) | 
-
-Asks the server to return a summary of the resources with the \_summary parameter on each request: COUNT (only the count of matches), TEXT (only the text, id, meta and mandatory elements), DATA (all elements but the text), TRUE (only the elements marked as summary) or FALSE (all elements).
-
-Enum values:
-
--   COUNT
-    
--   TEXT
-    
--   DATA
-    
--   TRUE
-    
--   FALSE
-    
-
-
-
-
-
- |  | String |
-| **validationMode** (advanced) | 
-
-Whether the client fetches the capability statement (metadata) of the server and checks its FHIR version before the first request to that server: ONCE does it once for each server base URL, NEVER does not.
-
-Enum values:
-
--   NEVER
-    
--   ONCE
-    
-
-
-
-
-
- | ONCE | String |
-| **proxyHost** (proxy) | The host of the HTTP proxy to connect through. Used only together with proxyPort. |  | String |
-| **proxyPassword** (proxy) | The password to authenticate to the HTTP proxy with, used when proxyUser is set. |  | String |
-| **proxyPort** (proxy) | The port of the HTTP proxy to connect through. Used only together with proxyHost. |  | Integer |
-| **proxyUser** (proxy) | The user name to authenticate to the HTTP proxy with. |  | String |
-| **accessToken** (security) | The access token sent as a bearer token in the Authorization header of each request, such as an OAuth 2.0 access token. |  | String |
-| **password** (security) | The password for HTTP basic authentication, used when username is set. Not used when accessToken is set. |  | String |
-| **username** (security) | The user name for HTTP basic authentication. The password option is used with it. Not used when accessToken is set. |  | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -443,6 +352,118 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
+| **accessToken** (security) | The access token sent as a bearer token in the Authorization header of each request, such as an OAuth 2.0 access token. |  | String |
+| **password** (security) | The password for HTTP basic authentication, used when username is set. Not used when accessToken is set. |  | String |
+| **username** (security) | The user name for HTTP basic authentication. The password option is used with it. Not used when accessToken is set. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.fhir.`
+
+All 27 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **encoding** (common) | 
+The encoding of the request bodies and of the responses that the client asks the server for, with the Accept header and, on GET requests, the \_format parameter. When not set, the requests are encoded as JSON.
+
+Enum values:
+
+-   JSON
+    
+-   XML
+    
+
+
+
+
+
+ |  | String |
+| **fhirVersion** (common) | 
+
+The FHIR version of the server and of the HAPI FHIR model classes, used to create the FhirContext. Not used when fhirContext or client is set.
+
+Enum values:
+
+-   DSTU2
+    
+-   DSTU2\_HL7ORG
+    
+-   DSTU2\_1
+    
+-   DSTU3
+    
+-   R4
+    
+-   R4B
+    
+-   R5
+    
+
+
+
+
+
+ | R4 | String |
+| **log** (common) | Whether to log the summary, headers and body of each request and response, with the HAPI FHIR LoggingInterceptor. | false | boolean |
+| **prettyPrint** (common) | Whether to pretty-print the request bodies and to ask the server for pretty-printed responses with the \_pretty=true parameter. | false | boolean |
+| **serverUrl** (common) | The base URL of the FHIR server, such as [http://localhost:8080/fhir](http://localhost:8080/fhir). Required unless client is set. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **client** (advanced) | The HAPI FHIR IGenericClient to use. When set, the endpoint uses it as is and the options that configure the client, such as serverUrl, the timeouts and the authentication, are not used. |  | IGenericClient |
+| **clientFactory** (advanced) | The HAPI FHIR IRestfulClientFactory that the FhirContext uses to create the HTTP client. The timeout, proxy and validationMode options are applied to it. |  | IRestfulClientFactory |
+| **compress** (advanced) | Whether to compress the request bodies (of POST, PUT and PATCH requests) with GZIP, and set the Content-Encoding: gzip header. | false | boolean |
+| **configuration** (advanced) | The shared configuration of the endpoints: the options set in it apply to every endpoint, unless the endpoint sets them. |  | FhirConfiguration |
+| **connectionTimeout** (advanced) | The timeout in milliseconds to establish the TCP connection to the server. | 10000 | Integer |
+| **deferModelScanning** (advanced) | Whether the FhirContext scans a model class for its children only when they are first accessed, rather than up front. This makes the startup faster. Not applied when fhirContext is set. | false | boolean |
+| **fhirContext** (advanced) | The HAPI FHIR FhirContext to use. A FhirContext is expensive to create, so set it to share one between endpoints. When set, fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context’s client factory, so endpoints sharing one context also share those settings. |  | FhirContext |
+| **forceConformanceCheck** (advanced) | Whether to fetch and check the capability statement of the server when the endpoint creates its client, whatever validationMode is set to. | false | boolean |
+| **sessionCookie** (advanced) | The value of the Cookie header to add to each request, such as name=value for an HTTP session cookie. |  | String |
+| **socketTimeout** (advanced) | The socket timeout in milliseconds: the longest time to wait for data from the server. | 10000 | Integer |
+| **summary** (advanced) | 
+
+Asks the server to return a summary of the resources with the \_summary parameter on each request: COUNT (only the count of matches), TEXT (only the text, id, meta and mandatory elements), DATA (all elements but the text), TRUE (only the elements marked as summary) or FALSE (all elements).
+
+Enum values:
+
+-   COUNT
+    
+-   TEXT
+    
+-   DATA
+    
+-   TRUE
+    
+-   FALSE
+    
+
+
+
+
+
+ |  | String |
+| **validationMode** (advanced) | 
+
+Whether the client fetches the capability statement (metadata) of the server and checks its FHIR version before the first request to that server: ONCE does it once for each server base URL, NEVER does not.
+
+Enum values:
+
+-   NEVER
+    
+-   ONCE
+    
+
+
+
+
+
+ | ONCE | String |
+| **proxyHost** (proxy) | The host of the HTTP proxy to connect through. Used only together with proxyPort. |  | String |
+| **proxyPassword** (proxy) | The password to authenticate to the HTTP proxy with, used when proxyUser is set. |  | String |
+| **proxyPort** (proxy) | The port of the HTTP proxy to connect through. Used only together with proxyHost. |  | Integer |
+| **proxyUser** (proxy) | The user name to authenticate to the HTTP proxy with. |  | String |
 | **accessToken** (security) | The access token sent as a bearer token in the Authorization header of each request, such as an OAuth 2.0 access token. |  | String |
 | **password** (security) | The password for HTTP basic authentication, used when username is set. Not used when accessToken is set. |  | String |
 | **username** (security) | The user name for HTTP basic authentication. The password option is used with it. Not used when accessToken is set. |  | String |
@@ -1401,61 +1422,3 @@ The return value of the method: a MethodOutcome for create, update, patch, delet
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-> **Note**
-> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
-
-## Usage
-
-The URI names the API and its method, such as `fhir://read/resourceById`. The parameters of the method are endpoint options, or headers that start with `CamelFhir.`, such as `CamelFhir.stringId`. The routes below create a patient from JSON, read a patient by its id, and search patients by family name:
-
-```yaml
-- route:
-    from:
-      uri: direct:createPatient
-      steps:
-        - to:
-            uri: fhir://create/resource
-            parameters:
-              serverUrl: http://localhost:8080/fhir
-              fhirVersion: R4
-              inBody: resourceAsString
-        - log:
-            message: "Created ${body.id.value}"
-- route:
-    from:
-      uri: direct:readPatient
-      steps:
-        - setHeader:
-            name: CamelFhir.stringId
-            expression:
-              simple:
-                expression: "${body}"
-        - to:
-            uri: fhir://read/resourceById
-            parameters:
-              serverUrl: http://localhost:8080/fhir
-              fhirVersion: R4
-              resourceClass: Patient
-        - marshal:
-            fhirJson:
-              fhirVersion: R4
-        - log:
-            message: "${body}"
-- route:
-    from:
-      uri: direct:searchPatients
-      steps:
-        - to:
-            uri: fhir://search/searchByUrl
-            parameters:
-              serverUrl: http://localhost:8080/fhir
-              fhirVersion: R4
-              url: "Patient?family=Simpson"
-        - log:
-            message: "Found ${body.total} patients"
-```
-
-The `inBody` option names the parameter of the method that the message body is, such as `resourceAsString` in the first route. The body is converted to the type of that parameter, so a byte array, a stream or a file works for a parameter of type String. A body that cannot be converted fails the exchange before the call, with an error that names the parameter. Without `inBody` the body is not used.
-
-After the call the message body is the result of the method: a `MethodOutcome` for create, update, patch, delete and validate, and a HAPI FHIR model object for the others, such as the `Bundle` of a search or the resource of a read. Marshal a resource or a `Bundle` with `fhirJson` or `fhirXml` to get text.

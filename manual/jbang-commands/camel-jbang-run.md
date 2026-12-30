@@ -2,10 +2,50 @@
 
 Run as local Camel integration
 
+Guide: [Camel CLI - Running Camel](../camel-jbang-running.md)
+
 ## Usage
 
 ```bash
-camel run [options]
+camel run [options] [<files>...]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<files>` | The Camel file(s) to run. If no files specified then application.properties is used as source for which files to run. A Citrus test is run with camel test run. |
+
+## Examples
+
+```bash
+camel run hello.java
+camel run hello.yaml
+camel run *
+camel run hello.java --dev
+camel run hello.java --port=8080
+camel run https://gist.github.com/user/123456
+camel run --example
+camel run --example=timer-log
+```
+
+Run with additional dependencies:
+
+```bash
+camel run hello.java --dep=camel-jackson
+```
+
+Run with custom JVM memory settings (init and max heap):
+
+```bash
+camel run hello.java --jvm-args="-Xms128m -Xmx256m"
+```
+
+Run with max heap only:
+
+```bash
+camel run hello.java --jvm-args="-Xmx512m"
 ```
 
 ## Options
@@ -89,40 +129,8 @@ camel run [options]
 | `--verbose` | Verbose output of startup activity (dependency resolution and downloading | false | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
 
-## Examples
+## See also
 
-Run a simple Java DSL route:
-
-```bash
-camel run hello.java
-```
-
-Run with live reload enabled (dev mode):
-
-```bash
-camel run hello.java --dev
-```
-
-Run a YAML route:
-
-```bash
-camel run my-route.yaml
-```
-
-Run with additional dependencies:
-
-```bash
-camel run hello.java --dep=camel-jackson
-```
-
-Run with custom JVM memory settings (init and max heap):
-
-```bash
-camel run hello.java --jvm-args="-Xms128m -Xmx256m"
-```
-
-Run with max heap only:
-
-```bash
-camel run hello.java --jvm-args="-Xmx512m"
-```
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

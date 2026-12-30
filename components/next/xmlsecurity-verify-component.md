@@ -35,144 +35,6 @@ xmlsecurity-verify:name\[?options\]
 -   The `name` part in the URI can be chosen by the user to distinguish between different signer/verifier endpoints within the camel context.
     
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The XML Security Verify component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **baseUri** (producer) | The base URI that relative URIs of the references are resolved against, set on the XMLSignContext of the signer and the XMLValidateContext of the verifier (XMLCryptoContext.setBaseURI). |  | String |
-| **clearHeaders** (producer) | Whether to remove the CamelXmlSignature headers of this component from the message after signing or verifying. The CamelCharsetName header is kept. | true | Boolean |
-| **cryptoContextProperties** (producer) | Properties that are set on the XMLSignContext of the signer and the XMLValidateContext of the verifier, see XMLCryptoContext.setProperty and the properties that the XML signature provider supports. The verifier sets javax.xml.crypto.dsig.cacheReference and org.jcp.xml.dsig.validateManifests to true itself; these properties are set after that, so a value given here replaces the value that the verifier sets for the same property. |  | Map |
-| **disallowDoctypeDecl** (producer) | Whether the parser rejects a message body that contains a DOCTYPE declaration. If false, a DOCTYPE declaration is allowed; external entities stay disabled either way. | true | Boolean |
-| **keySelector** (producer) | The javax.xml.crypto.KeySelector that provides the key to validate each Signature element with. Required: the verifier fails without it. DefaultKeySelector of the package org.apache.camel.component.xmlsecurity.api returns the public key of the certificate of an alias in a java.security.KeyStore, regardless of the KeyInfo of the signature. |  | KeySelector |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **omitXmlDeclaration** (producer) | Whether to leave out the XML declaration of the output body. Has no effect when the output of the verifier is text. The CamelXmlSignatureOmitXmlDeclaration header replaces this option. | false | Boolean |
-| **outputNodeSearch** (producer) | The value that the output node search of outputNodeSearchType uses: for ElementName a String in the form {namespace}localName, or localName for an element without a namespace, and for XPath a javax.xml.crypto.dsig.spec.XPathFilterParameterSpec. The search must find exactly one node. Not used by the Default search. |  | Object |
-| **outputNodeSearchType** (producer) | How the default xmlSignature2Message finds the node that becomes the output body: Default, ElementName (the element that outputNodeSearch names) or XPath (the element, text or document node that the XPath of outputNodeSearch selects). Default returns the content of the single referenced Object element of an enveloping signature, and the whole document without its Signature elements for an enveloped or detached signature. | Default | String |
-| **outputXmlEncoding** (producer) | The character encoding of the output body. If not set, UTF-8 is used. If set, the CamelCharsetName header is also set to it; for the verifier, the default xmlSignature2Message does this. |  | String |
-| **removeSignatureElements** (producer) | Whether the default xmlSignature2Message removes all Signature elements of the namespace [http://www.w3.org/2000/09/xmldsig#](http://www.w3.org/2000/09/xmldsig#) from the document before the output node is serialized. For the ElementName and XPath searches of an enveloped signature; the Default search always removes them for an enveloped or detached signature. | false | Boolean |
-| **schemaResourceUri** (producer) | The XML schema that the message body is validated against while it is parsed, loaded as a resource from the classpath by default. The schema also declares which attributes are of type ID, so it is required for a detached signature and when a reference URI points to an ID. The CamelXmlSignatureSchemaResourceUri header replaces this option when allowSchemaFromHeader is enabled. |  | String |
-| **secureValidation** (producer) | **Deprecated** Whether the verifier sets the properties org.apache.jcp.xml.dsig.secureValidation and org.jcp.xml.dsig.secureValidation to true, which makes the XML signature provider reject, for example, MD5 algorithms, more than 30 references and more than 5 transforms per reference. If false, the verifier does not set them and the default of the provider applies, which for the Apache Santuario provider is also secure validation. Deprecation note: Secure validation is always enabled, the option has no effect. | true | Boolean |
-| **validationFailedHandler** (producer) | Called when the core validation of a signature fails or throws an XMLSignatureException. The default DefaultValidationFailedHandler throws an XmlSignatureInvalidValueException when the signature value is invalid, an XmlSignatureInvalidContentHashException when the digest of a reference or of a manifest reference does not match, and an XmlSignatureInvalidKeyException or XmlSignatureException for an XMLSignatureException. If a custom handler returns true from ignoreCoreValidationFailure, the verifier treats the signature as valid. |  | ValidationFailedHandler |
-| **xmlSignature2Message** (producer) | Maps the verified document to the body of the output message. The default DefaultXmlSignature2Message selects the output node with outputNodeSearchType, outputNodeSearch and removeSignatureElements. Its Default search returns the content of the single referenced Object element of an enveloping signature, and the whole document without its Signature elements for an enveloped or detached signature, which can contain content that no reference covers unless its enforceReferenceCoverage is set. |  | XmlSignature2Message |
-| **xmlSignatureChecker** (producer) | A bean that implements org.apache.camel.component.xmlsecurity.api.XmlSignatureChecker, which the verifier calls for each Signature element before its core validation, to check that the signature covers the content that the route expects (see [http://www.w3.org/TR/xmldsig-bestpractices/#check-what-is-signed](http://www.w3.org/TR/xmldsig-bestpractices/#check-what-is-signed)). An exception that it throws fails the exchange. If not set, no such check is done. |  | XmlSignatureChecker |
-| **allowSchemaFromHeader** (advanced) | Whether a message can replace the schema of the endpoint with the CamelXmlSignatureSchemaResourceUri header. The header value is loaded from the classpath when it has no scheme, and may use only the classpath:, file:, http: and https: schemes. An empty header value is ignored. Enable it only when the route sets this header, not when it is taken from incoming messages. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **uriDereferencer** (advanced) | To use a custom javax.xml.crypto.URIDereferencer that resolves the URIs of the references, for example to control which resources can be read. If not set, the dereferencer of the XML signature provider is used; the Apache Santuario provider, which the component uses, resolves only same-document URIs (fragments and XPointer) by default. |  | URIDereferencer |
-| **verifierConfiguration** (advanced) | A shared XmlVerifierConfiguration that the endpoints of the component start from: the component copies it for each new endpoint and then sets the options of the endpoint URI on the copy. |  | XmlVerifierConfiguration |
-
-## Endpoint Options
-
-The XML Security Verify endpoint is configured using URI syntax:
-
-xmlsecurity-verify:name
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **name** (producer) | **Required** The name of the endpoint, chosen freely to tell endpoints apart. The component does not use it otherwise. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **baseUri** (producer) | The base URI that relative URIs of the references are resolved against, set on the XMLSignContext of the signer and the XMLValidateContext of the verifier (XMLCryptoContext.setBaseURI). |  | String |
-| **clearHeaders** (producer) | Whether to remove the CamelXmlSignature headers of this component from the message after signing or verifying. The CamelCharsetName header is kept. | true | Boolean |
-| **cryptoContextProperties** (producer) | Properties that are set on the XMLSignContext of the signer and the XMLValidateContext of the verifier, see XMLCryptoContext.setProperty and the properties that the XML signature provider supports. The verifier sets javax.xml.crypto.dsig.cacheReference and org.jcp.xml.dsig.validateManifests to true itself; these properties are set after that, so a value given here replaces the value that the verifier sets for the same property. |  | Map |
-| **disallowDoctypeDecl** (producer) | Whether the parser rejects a message body that contains a DOCTYPE declaration. If false, a DOCTYPE declaration is allowed; external entities stay disabled either way. | true | Boolean |
-| **keySelector** (producer) | The javax.xml.crypto.KeySelector that provides the key to validate each Signature element with. Required: the verifier fails without it. DefaultKeySelector of the package org.apache.camel.component.xmlsecurity.api returns the public key of the certificate of an alias in a java.security.KeyStore, regardless of the KeyInfo of the signature. |  | KeySelector |
-| **omitXmlDeclaration** (producer) | Whether to leave out the XML declaration of the output body. Has no effect when the output of the verifier is text. The CamelXmlSignatureOmitXmlDeclaration header replaces this option. | false | Boolean |
-| **outputNodeSearch** (producer) | The value that the output node search of outputNodeSearchType uses: for ElementName a String in the form {namespace}localName, or localName for an element without a namespace, and for XPath a javax.xml.crypto.dsig.spec.XPathFilterParameterSpec. The search must find exactly one node. Not used by the Default search. |  | Object |
-| **outputNodeSearchType** (producer) | How the default xmlSignature2Message finds the node that becomes the output body: Default, ElementName (the element that outputNodeSearch names) or XPath (the element, text or document node that the XPath of outputNodeSearch selects). Default returns the content of the single referenced Object element of an enveloping signature, and the whole document without its Signature elements for an enveloped or detached signature. | Default | String |
-| **outputXmlEncoding** (producer) | The character encoding of the output body. If not set, UTF-8 is used. If set, the CamelCharsetName header is also set to it; for the verifier, the default xmlSignature2Message does this. |  | String |
-| **removeSignatureElements** (producer) | Whether the default xmlSignature2Message removes all Signature elements of the namespace [http://www.w3.org/2000/09/xmldsig#](http://www.w3.org/2000/09/xmldsig#) from the document before the output node is serialized. For the ElementName and XPath searches of an enveloped signature; the Default search always removes them for an enveloped or detached signature. | false | Boolean |
-| **schemaResourceUri** (producer) | The XML schema that the message body is validated against while it is parsed, loaded as a resource from the classpath by default. The schema also declares which attributes are of type ID, so it is required for a detached signature and when a reference URI points to an ID. The CamelXmlSignatureSchemaResourceUri header replaces this option when allowSchemaFromHeader is enabled. |  | String |
-| **secureValidation** (producer) | **Deprecated** Whether the verifier sets the properties org.apache.jcp.xml.dsig.secureValidation and org.jcp.xml.dsig.secureValidation to true, which makes the XML signature provider reject, for example, MD5 algorithms, more than 30 references and more than 5 transforms per reference. If false, the verifier does not set them and the default of the provider applies, which for the Apache Santuario provider is also secure validation. Deprecation note: Secure validation is always enabled, the option has no effect. | true | Boolean |
-| **validationFailedHandler** (producer) | Called when the core validation of a signature fails or throws an XMLSignatureException. The default DefaultValidationFailedHandler throws an XmlSignatureInvalidValueException when the signature value is invalid, an XmlSignatureInvalidContentHashException when the digest of a reference or of a manifest reference does not match, and an XmlSignatureInvalidKeyException or XmlSignatureException for an XMLSignatureException. If a custom handler returns true from ignoreCoreValidationFailure, the verifier treats the signature as valid. |  | ValidationFailedHandler |
-| **xmlSignature2Message** (producer) | Maps the verified document to the body of the output message. The default DefaultXmlSignature2Message selects the output node with outputNodeSearchType, outputNodeSearch and removeSignatureElements. Its Default search returns the content of the single referenced Object element of an enveloping signature, and the whole document without its Signature elements for an enveloped or detached signature, which can contain content that no reference covers unless its enforceReferenceCoverage is set. |  | XmlSignature2Message |
-| **xmlSignatureChecker** (producer) | A bean that implements org.apache.camel.component.xmlsecurity.api.XmlSignatureChecker, which the verifier calls for each Signature element before its core validation, to check that the signature covers the content that the route expects (see [http://www.w3.org/TR/xmldsig-bestpractices/#check-what-is-signed](http://www.w3.org/TR/xmldsig-bestpractices/#check-what-is-signed)). An exception that it throws fails the exchange. If not set, no such check is done. |  | XmlSignatureChecker |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **allowSchemaFromHeader** (advanced) | Whether a message can replace the schema of the endpoint with the CamelXmlSignatureSchemaResourceUri header. The header value is loaded from the classpath when it has no scheme, and may use only the classpath:, file:, http: and https: schemes. An empty header value is ignored. Enable it only when the route sets this header, not when it is taken from incoming messages. | false | boolean |
-| **uriDereferencer** (advanced) | To use a custom javax.xml.crypto.URIDereferencer that resolves the URIs of the references, for example to control which resources can be read. If not set, the dereferencer of the XML signature provider is used; the Apache Santuario provider, which the component uses, resolves only same-document URIs (fragments and XPointer) by default. |  | URIDereferencer |
-
-## Message Headers
-
-The XML Security Verify component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelXmlSignatureOmitXmlDeclaration** (producer) Constant: [`HEADER_OMIT_XML_DECLARATION`](https://javadoc.io/doc/org.apache.camel/camel-xmlsecurity/latest/org/apache/camel/component/xmlsecurity/api/XmlSignatureConstants.html#HEADER_OMIT_XML_DECLARATION) | Whether to leave out the XML declaration of the output body. Replaces the omitXmlDeclaration option. The verifier reads it through the default xmlSignature2Message, and it has no effect when the output of the verifier is text. |  | Boolean |
-| **CamelXmlSignatureSchemaResourceUri** (producer) Constant: [`HEADER_SCHEMA_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-xmlsecurity/latest/org/apache/camel/component/xmlsecurity/api/XmlSignatureConstants.html#HEADER_SCHEMA_RESOURCE_URI) | The XML schema that the message body is validated against while it is parsed. Replaces the schemaResourceUri option. Used only when the allowSchemaFromHeader option is enabled. |  | String |
-| **CamelCharsetName** (producer) Constant: [`CHARSET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-xmlsecurity/latest/org/apache/camel/component/xmlsecurity/api/XmlSignatureConstants.html#CHARSET_NAME) | The character encoding of the output body, which the signer and the default xmlSignature2Message of the verifier set when outputXmlEncoding is set. Not removed by clearHeaders. |  | String |
-
-## Message Body
-
-The message body at each side of the XML Security Verify component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Producer input** | `text`, `bytes`, `stream`, `file` or `pojo`, as xml | The signed XML document: text, bytes, a stream, a file or a DOM Document. A document without a Signature element, a body that is not XML or no body fails. |
-| **Producer output** | `bytes` (`byte[]`) | The verified content as bytes, in the outputXmlEncoding when set: by default the document without its Signature for an enveloped or detached signature, and the content of the Object for an enveloping one, which is the plain text when it was signed with plainText; outputNodeSearchType picks another node. A signature that does not verify fails the exchange.
-Not known when `xmlSignature2Message` is set.
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## XML Signature Wrapping Modes
 
 XML Signature differs between enveloped, enveloping, and detached XML signature. In the [enveloped](http://www.w3.org/TR/xmldsig-core1/#def-SignatureEnveloped) XML signature case, the XML Signature is wrapped by the signed XML Document; which means that the XML signature element is a child element of a parent element, which belongs to the signed XML Document. In the [enveloping](http://www.w3.org/TR/xmldsig-core1/#def-SignatureEnveloping) XML signature case, the XML Signature contains the signed content. All other cases are called [detached](http://www.w3.org/TR/xmldsig-core1/#def-SignatureDetached) XML signatures.
@@ -631,3 +493,105 @@ _XML-only: Spring bean configuration for XAdES signature properties_
 -   The `AllDataObjectsTimeStamp` element is not supported
     
 -   The `IndividualDataObjectsTimeStamp` element is not supported
+    
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The XML Security Verify endpoint is configured using URI syntax:
+
+xmlsecurity-verify:name
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **name** (producer) | **Required** The name of the endpoint, chosen freely to tell endpoints apart. The component does not use it otherwise. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **baseUri** (producer) | The base URI that relative URIs of the references are resolved against, set on the XMLSignContext of the signer and the XMLValidateContext of the verifier (XMLCryptoContext.setBaseURI). |  | String |
+| **clearHeaders** (producer) | Whether to remove the CamelXmlSignature headers of this component from the message after signing or verifying. The CamelCharsetName header is kept. | true | Boolean |
+| **cryptoContextProperties** (producer) | Properties that are set on the XMLSignContext of the signer and the XMLValidateContext of the verifier, see XMLCryptoContext.setProperty and the properties that the XML signature provider supports. The verifier sets javax.xml.crypto.dsig.cacheReference and org.jcp.xml.dsig.validateManifests to true itself; these properties are set after that, so a value given here replaces the value that the verifier sets for the same property. |  | Map |
+| **disallowDoctypeDecl** (producer) | Whether the parser rejects a message body that contains a DOCTYPE declaration. If false, a DOCTYPE declaration is allowed; external entities stay disabled either way. | true | Boolean |
+| **keySelector** (producer) | The javax.xml.crypto.KeySelector that provides the key to validate each Signature element with. Required: the verifier fails without it. DefaultKeySelector of the package org.apache.camel.component.xmlsecurity.api returns the public key of the certificate of an alias in a java.security.KeyStore, regardless of the KeyInfo of the signature. |  | KeySelector |
+| **omitXmlDeclaration** (producer) | Whether to leave out the XML declaration of the output body. Has no effect when the output of the verifier is text. The CamelXmlSignatureOmitXmlDeclaration header replaces this option. | false | Boolean |
+| **outputNodeSearch** (producer) | The value that the output node search of outputNodeSearchType uses: for ElementName a String in the form {namespace}localName, or localName for an element without a namespace, and for XPath a javax.xml.crypto.dsig.spec.XPathFilterParameterSpec. The search must find exactly one node. Not used by the Default search. |  | Object |
+| **outputNodeSearchType** (producer) | How the default xmlSignature2Message finds the node that becomes the output body: Default, ElementName (the element that outputNodeSearch names) or XPath (the element, text or document node that the XPath of outputNodeSearch selects). Default returns the content of the single referenced Object element of an enveloping signature, and the whole document without its Signature elements for an enveloped or detached signature. | Default | String |
+| **outputXmlEncoding** (producer) | The character encoding of the output body. If not set, UTF-8 is used. If set, the CamelCharsetName header is also set to it; for the verifier, the default xmlSignature2Message does this. |  | String |
+| **removeSignatureElements** (producer) | Whether the default xmlSignature2Message removes all Signature elements of the namespace [http://www.w3.org/2000/09/xmldsig#](http://www.w3.org/2000/09/xmldsig#) from the document before the output node is serialized. For the ElementName and XPath searches of an enveloped signature; the Default search always removes them for an enveloped or detached signature. | false | Boolean |
+| **schemaResourceUri** (producer) | The XML schema that the message body is validated against while it is parsed, loaded as a resource from the classpath by default. The schema also declares which attributes are of type ID, so it is required for a detached signature and when a reference URI points to an ID. The CamelXmlSignatureSchemaResourceUri header replaces this option when allowSchemaFromHeader is enabled. |  | String |
+| **secureValidation** (producer) | **Deprecated** Whether the verifier sets the properties org.apache.jcp.xml.dsig.secureValidation and org.jcp.xml.dsig.secureValidation to true, which makes the XML signature provider reject, for example, MD5 algorithms, more than 30 references and more than 5 transforms per reference. If false, the verifier does not set them and the default of the provider applies, which for the Apache Santuario provider is also secure validation. Deprecation note: Secure validation is always enabled, the option has no effect. | true | Boolean |
+| **validationFailedHandler** (producer) | Called when the core validation of a signature fails or throws an XMLSignatureException. The default DefaultValidationFailedHandler throws an XmlSignatureInvalidValueException when the signature value is invalid, an XmlSignatureInvalidContentHashException when the digest of a reference or of a manifest reference does not match, and an XmlSignatureInvalidKeyException or XmlSignatureException for an XMLSignatureException. If a custom handler returns true from ignoreCoreValidationFailure, the verifier treats the signature as valid. |  | ValidationFailedHandler |
+| **xmlSignature2Message** (producer) | Maps the verified document to the body of the output message. The default DefaultXmlSignature2Message selects the output node with outputNodeSearchType, outputNodeSearch and removeSignatureElements. Its Default search returns the content of the single referenced Object element of an enveloping signature, and the whole document without its Signature elements for an enveloped or detached signature, which can contain content that no reference covers unless its enforceReferenceCoverage is set. |  | XmlSignature2Message |
+| **xmlSignatureChecker** (producer) | A bean that implements org.apache.camel.component.xmlsecurity.api.XmlSignatureChecker, which the verifier calls for each Signature element before its core validation, to check that the signature covers the content that the route expects (see [http://www.w3.org/TR/xmldsig-bestpractices/#check-what-is-signed](http://www.w3.org/TR/xmldsig-bestpractices/#check-what-is-signed)). An exception that it throws fails the exchange. If not set, no such check is done. |  | XmlSignatureChecker |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **allowSchemaFromHeader** (advanced) | Whether a message can replace the schema of the endpoint with the CamelXmlSignatureSchemaResourceUri header. The header value is loaded from the classpath when it has no scheme, and may use only the classpath:, file:, http: and https: schemes. An empty header value is ignored. Enable it only when the route sets this header, not when it is taken from incoming messages. | false | boolean |
+| **uriDereferencer** (advanced) | To use a custom javax.xml.crypto.URIDereferencer that resolves the URIs of the references, for example to control which resources can be read. If not set, the dereferencer of the XML signature provider is used; the Apache Santuario provider, which the component uses, resolves only same-document URIs (fragments and XPointer) by default. |  | URIDereferencer |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.xmlsecurity-verify.`
+
+All 20 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **baseUri** (producer) | The base URI that relative URIs of the references are resolved against, set on the XMLSignContext of the signer and the XMLValidateContext of the verifier (XMLCryptoContext.setBaseURI). |  | String |
+| **clearHeaders** (producer) | Whether to remove the CamelXmlSignature headers of this component from the message after signing or verifying. The CamelCharsetName header is kept. | true | Boolean |
+| **cryptoContextProperties** (producer) | Properties that are set on the XMLSignContext of the signer and the XMLValidateContext of the verifier, see XMLCryptoContext.setProperty and the properties that the XML signature provider supports. The verifier sets javax.xml.crypto.dsig.cacheReference and org.jcp.xml.dsig.validateManifests to true itself; these properties are set after that, so a value given here replaces the value that the verifier sets for the same property. |  | Map |
+| **disallowDoctypeDecl** (producer) | Whether the parser rejects a message body that contains a DOCTYPE declaration. If false, a DOCTYPE declaration is allowed; external entities stay disabled either way. | true | Boolean |
+| **keySelector** (producer) | The javax.xml.crypto.KeySelector that provides the key to validate each Signature element with. Required: the verifier fails without it. DefaultKeySelector of the package org.apache.camel.component.xmlsecurity.api returns the public key of the certificate of an alias in a java.security.KeyStore, regardless of the KeyInfo of the signature. |  | KeySelector |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **omitXmlDeclaration** (producer) | Whether to leave out the XML declaration of the output body. Has no effect when the output of the verifier is text. The CamelXmlSignatureOmitXmlDeclaration header replaces this option. | false | Boolean |
+| **outputNodeSearch** (producer) | The value that the output node search of outputNodeSearchType uses: for ElementName a String in the form {namespace}localName, or localName for an element without a namespace, and for XPath a javax.xml.crypto.dsig.spec.XPathFilterParameterSpec. The search must find exactly one node. Not used by the Default search. |  | Object |
+| **outputNodeSearchType** (producer) | How the default xmlSignature2Message finds the node that becomes the output body: Default, ElementName (the element that outputNodeSearch names) or XPath (the element, text or document node that the XPath of outputNodeSearch selects). Default returns the content of the single referenced Object element of an enveloping signature, and the whole document without its Signature elements for an enveloped or detached signature. | Default | String |
+| **outputXmlEncoding** (producer) | The character encoding of the output body. If not set, UTF-8 is used. If set, the CamelCharsetName header is also set to it; for the verifier, the default xmlSignature2Message does this. |  | String |
+| **removeSignatureElements** (producer) | Whether the default xmlSignature2Message removes all Signature elements of the namespace [http://www.w3.org/2000/09/xmldsig#](http://www.w3.org/2000/09/xmldsig#) from the document before the output node is serialized. For the ElementName and XPath searches of an enveloped signature; the Default search always removes them for an enveloped or detached signature. | false | Boolean |
+| **schemaResourceUri** (producer) | The XML schema that the message body is validated against while it is parsed, loaded as a resource from the classpath by default. The schema also declares which attributes are of type ID, so it is required for a detached signature and when a reference URI points to an ID. The CamelXmlSignatureSchemaResourceUri header replaces this option when allowSchemaFromHeader is enabled. |  | String |
+| **secureValidation** (producer) | **Deprecated** Whether the verifier sets the properties org.apache.jcp.xml.dsig.secureValidation and org.jcp.xml.dsig.secureValidation to true, which makes the XML signature provider reject, for example, MD5 algorithms, more than 30 references and more than 5 transforms per reference. If false, the verifier does not set them and the default of the provider applies, which for the Apache Santuario provider is also secure validation. Deprecation note: Secure validation is always enabled, the option has no effect. | true | Boolean |
+| **validationFailedHandler** (producer) | Called when the core validation of a signature fails or throws an XMLSignatureException. The default DefaultValidationFailedHandler throws an XmlSignatureInvalidValueException when the signature value is invalid, an XmlSignatureInvalidContentHashException when the digest of a reference or of a manifest reference does not match, and an XmlSignatureInvalidKeyException or XmlSignatureException for an XMLSignatureException. If a custom handler returns true from ignoreCoreValidationFailure, the verifier treats the signature as valid. |  | ValidationFailedHandler |
+| **xmlSignature2Message** (producer) | Maps the verified document to the body of the output message. The default DefaultXmlSignature2Message selects the output node with outputNodeSearchType, outputNodeSearch and removeSignatureElements. Its Default search returns the content of the single referenced Object element of an enveloping signature, and the whole document without its Signature elements for an enveloped or detached signature, which can contain content that no reference covers unless its enforceReferenceCoverage is set. |  | XmlSignature2Message |
+| **xmlSignatureChecker** (producer) | A bean that implements org.apache.camel.component.xmlsecurity.api.XmlSignatureChecker, which the verifier calls for each Signature element before its core validation, to check that the signature covers the content that the route expects (see [http://www.w3.org/TR/xmldsig-bestpractices/#check-what-is-signed](http://www.w3.org/TR/xmldsig-bestpractices/#check-what-is-signed)). An exception that it throws fails the exchange. If not set, no such check is done. |  | XmlSignatureChecker |
+| **allowSchemaFromHeader** (advanced) | Whether a message can replace the schema of the endpoint with the CamelXmlSignatureSchemaResourceUri header. The header value is loaded from the classpath when it has no scheme, and may use only the classpath:, file:, http: and https: schemes. An empty header value is ignored. Enable it only when the route sets this header, not when it is taken from incoming messages. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **uriDereferencer** (advanced) | To use a custom javax.xml.crypto.URIDereferencer that resolves the URIs of the references, for example to control which resources can be read. If not set, the dereferencer of the XML signature provider is used; the Apache Santuario provider, which the component uses, resolves only same-document URIs (fragments and XPointer) by default. |  | URIDereferencer |
+| **verifierConfiguration** (advanced) | A shared XmlVerifierConfiguration that the endpoints of the component start from: the component copies it for each new endpoint and then sets the options of the endpoint URI on the copy. |  | XmlVerifierConfiguration |
+
+## Message Headers
+
+The XML Security Verify component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelXmlSignatureOmitXmlDeclaration** (producer) Constant: [`HEADER_OMIT_XML_DECLARATION`](https://javadoc.io/doc/org.apache.camel/camel-xmlsecurity/latest/org/apache/camel/component/xmlsecurity/api/XmlSignatureConstants.html#HEADER_OMIT_XML_DECLARATION) | Whether to leave out the XML declaration of the output body. Replaces the omitXmlDeclaration option. The verifier reads it through the default xmlSignature2Message, and it has no effect when the output of the verifier is text. |  | Boolean |
+| **CamelXmlSignatureSchemaResourceUri** (producer) Constant: [`HEADER_SCHEMA_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-xmlsecurity/latest/org/apache/camel/component/xmlsecurity/api/XmlSignatureConstants.html#HEADER_SCHEMA_RESOURCE_URI) | The XML schema that the message body is validated against while it is parsed. Replaces the schemaResourceUri option. Used only when the allowSchemaFromHeader option is enabled. |  | String |
+| **CamelCharsetName** (producer) Constant: [`CHARSET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-xmlsecurity/latest/org/apache/camel/component/xmlsecurity/api/XmlSignatureConstants.html#CHARSET_NAME) | The character encoding of the output body, which the signer and the default xmlSignature2Message of the verifier set when outputXmlEncoding is set. Not removed by clearHeaders. |  | String |
+
+## Message Body
+
+The message body at each side of the XML Security Verify component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Producer input** | `text`, `bytes`, `stream`, `file` or `pojo`, as xml | The signed XML document: text, bytes, a stream, a file or a DOM Document. A document without a Signature element, a body that is not XML or no body fails. |
+| **Producer output** | `bytes` (`byte[]`) | The verified content as bytes, in the outputXmlEncoding when set: by default the document without its Signature for an enveloped or detached signature, and the content of the Object for an enveloping one, which is the plain text when it was signed with plainText; outputNodeSearchType picks another node. A signature that does not verify fails the exchange.
+Not known when `xmlSignature2Message` is set.
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

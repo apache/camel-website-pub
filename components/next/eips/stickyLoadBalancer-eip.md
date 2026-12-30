@@ -13,10 +13,6 @@ The Sticky Load Balancer eip supports the following options which are listed bel
 | --- | --- | --- | --- |
 | **correlationExpression** | **Required** The correlation expression to use to calculate the correlation key. |  | ExpressionSubElementDefinition |
 
-## Exchange properties
-
-The Sticky Load Balancer eip has no exchange properties.
-
 ## Examples
 
 In this case, we are using the header myKey as correlation expression:

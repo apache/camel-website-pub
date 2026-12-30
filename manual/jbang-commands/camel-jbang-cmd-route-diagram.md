@@ -2,10 +2,27 @@
 
 Display Camel route diagram in the terminal
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel cmd route-diagram [options]
+camel cmd route-diagram [options] [<files>...]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<files>` | Source file name(s) (shell-expanded wildcards), or name/pid of a running Camel integration |
+
+## Examples
+
+```bash
+camel cmd route-diagram
+camel cmd route-diagram hello.yaml
+camel cmd route-diagram hello.yaml bye.yaml
 ```
 
 ## Options
@@ -35,3 +52,11 @@ camel cmd route-diagram [options]
 | `--width` | Image width in pixels (0 = auto) | 0 | int |
 | `--zoom` | How much room a step takes, as in the diagram of camel tui: detailed (a box or card per step, with the detail below the title), compact (a box or card with one line of text), bare (no boxes, each step a mark and its text on one row), overview (each step a cell, to see the shape of a large route) or fit (the most detailed level in which each route of a text diagram fits the rows of --rows, or the image fits the height of --height) | detailed | String |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel cmd](camel-jbang-cmd.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

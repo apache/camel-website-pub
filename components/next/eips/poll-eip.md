@@ -2,7 +2,7 @@
 
 Camel supports the [Content Enricher](http://www.enterpriseintegrationpatterns.com/DataEnricher.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
-![image](_images/eip/DataEnricher.gif)
+![An enricher receives a basic message, gets the missing data from a resource, and sends on the enriched message](_images/eip/DataEnricher.gif)
 
 In Camel the Content Enricher can be done in several ways:
 
@@ -58,10 +58,6 @@ The message the consumer of the endpoint receives, or null when none came before
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Poll eip has no exchange properties.
 
 ## Polling a message using Poll EIP
 

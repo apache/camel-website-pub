@@ -17,21 +17,25 @@
 
 from("jetty:http://localhost/myservice/order")
   .to("bean:validateOrder")
-  .to("jms:queue:order");</code></pre> </div> </div> </div> <div id="_tabs_2_xml--panel" class="tabpanel" aria-labelledby="_tabs_2_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;onException&gt;
-    &lt;exception&gt;org.apache.camel.ValidationException&lt;/exception&gt;
-    &lt;handled&gt;
-        &lt;constant&gt;true&lt;/constant&gt;
-    &lt;/handled&gt;
-    &lt;transform&gt;
-        &lt;constant&gt;INVALID ORDER&lt;/constant&gt;
-    &lt;/transform&gt;
-&lt;/onException&gt;
+  .to("jms:queue:order");</code></pre> </div> </div> </div> <div id="_tabs_2_xml--panel" class="tabpanel" aria-labelledby="_tabs_2_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;camel&gt;
+    &lt;routeConfiguration&gt;
+        &lt;onException&gt;
+            &lt;exception&gt;org.apache.camel.ValidationException&lt;/exception&gt;
+            &lt;handled&gt;
+                &lt;constant&gt;true&lt;/constant&gt;
+            &lt;/handled&gt;
+            &lt;transform&gt;
+                &lt;constant&gt;INVALID ORDER&lt;/constant&gt;
+            &lt;/transform&gt;
+        &lt;/onException&gt;
+    &lt;/routeConfiguration&gt;
 
-&lt;route&gt;
-    &lt;from uri="jetty:http://localhost/myservice/order"/&gt;
-    &lt;to uri="bean:validateOrder"/&gt;
-    &lt;to uri="jms:queue:order"/&gt;
-&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_2_yaml--panel" class="tabpanel" aria-labelledby="_tabs_2_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
+    &lt;route&gt;
+        &lt;from uri="jetty:http://localhost/myservice/order"/&gt;
+        &lt;to uri="bean:validateOrder"/&gt;
+        &lt;to uri="jms:queue:order"/&gt;
+    &lt;/route&gt;
+&lt;/camel&gt;</code></pre> </div> </div> </div> <div id="_tabs_2_yaml--panel" class="tabpanel" aria-labelledby="_tabs_2_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
     exception:
       - org.apache.camel.ValidationException
     handled:

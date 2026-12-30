@@ -2,10 +2,29 @@
 
 Ask a question about a running Camel application using AI
 
+Guide: [Camel CLI - AI Tools](../camel-jbang-ai.md)
+
 ## Usage
 
 ```bash
-camel ask [options]
+camel ask [options] [<question>...]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<question>` | Question to ask (omit for interactive chat mode) |
+
+## Examples
+
+```bash
+camel ask "what routes are running?"
+camel ask "why is my route failing?" --name=myApp
+camel ask "show me the route structure" --api-type=anthropic
+camel ask "are there any blocked exchanges?" --model=gpt-4
+camel ask   # interactive chat
 ```
 
 ## Options
@@ -26,3 +45,9 @@ camel ask [options]
 | `--verbose` | Print debug information: HTTP requests, responses, and parsed results |  | boolean |
 | `--yes` | Run the calls that ask first without asking: file writes, messages to endpoints the integration does not have, SQL that changes data, code expressions, stopping the integration, and camel commands that change something. For scripts, where there is no terminal to ask on |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

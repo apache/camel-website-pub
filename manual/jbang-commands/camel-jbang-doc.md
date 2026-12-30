@@ -2,10 +2,32 @@
 
 Shows documentation for kamelet, component, EIP, and other Camel resources
 
+Guide: [Camel CLI - Getting Started](../camel-jbang-getting-started.md)
+
 ## Usage
 
 ```bash
-camel doc [options]
+camel doc [options] <name>
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` _(required)_ | Name of kamelet, component, dataformat, language, EIP, or other Camel resource (prefix with eip: for an EIP with the name of a component, such as eip:log) |
+
+## Examples
+
+```bash
+camel doc kafka
+camel doc timer
+camel doc aws-s3-source
+camel doc jsonpath
+camel doc split
+camel doc kafka --example
+camel doc split --example
+camel doc jsonpath --example --json
 ```
 
 ## Options
@@ -30,3 +52,9 @@ camel doc [options]
 | `--runtime` | Runtime (camel-main, spring-boot, quarkus) |  | RuntimeType |
 | `--url` | Prints the link to the online documentation on the Camel website | false | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

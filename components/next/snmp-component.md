@@ -31,63 +31,121 @@ The response body type is `org.apache.camel.component.snmp.SnmpMessage` (a list 
 
 Without a port in the endpoint, the default port is 162 for `type=TRAP` and 161 otherwise.
 
+## Usage
+
+### The result of a poll
+
+Given the situation, that I poll for the following OIDs:
+
+**OIDs**
+
+1.3.6.1.2.1.1.3.0
+1.3.6.1.2.1.25.3.2.1.5.1
+1.3.6.1.2.1.25.3.5.1.1.1
+1.3.6.1.2.1.43.5.1.1.11.1
+
+The body is the result as XML text, written on one line without an XML declaration (indented here):
+
+```xml
+<snmp>
+  <entry>
+    <oid>1.3.6.1.2.1.1.3.0</oid>
+    <value>6 days, 21:14:28.00</value>
+  </entry>
+  <entry>
+    <oid>1.3.6.1.2.1.25.3.2.1.5.1</oid>
+    <value>2</value>
+  </entry>
+  <entry>
+    <oid>1.3.6.1.2.1.25.3.5.1.1.1</oid>
+    <value>3</value>
+  </entry>
+  <entry>
+    <oid>1.3.6.1.2.1.43.5.1.1.11.1</oid>
+    <value>6</value>
+  </entry>
+  <entry>
+    <oid>1.3.6.1.2.1.1.1.0</oid>
+    <value>My Very Special Printer Of Brand Unknown</value>
+  </entry>
+</snmp>
+```
+
+As you maybe recognized, there is one more result than requested: `…​.1.3.6.1.2.1.1.1.0`. The device fills in this one automatically in this special case. So it may absolutely happen that you receive more than you requested. Be prepared.
+
+**OID starting with dot representation**
+
+.1.3.6.1.4.1.6527.3.1.2.21.2.1.50
+
+As you may notice, default `snmpVersion` is 0, which means `version1` in the endpoint if it is not set explicitly. Make sure you explicitly set `snmpVersion` which is not default value, in a case of where you are able to query SNMP tables with different versions. Other possible values are 1, which means `version2c`, and 3, which means `version3`.
+
+## Examples
+
+Polling a remote device:
+
+snmp:192.168.178.23:161?protocol=udp&type=POLL&oids=1.3.6.1.2.1.1.5.0
+
+Setting up a trap receiver (**Note that no OID info is needed here!**):
+
+snmp:127.0.0.1:162?protocol=udp&type=TRAP
+
+You can get the community of SNMP TRAP with message header `securityName` (an `org.snmp4j.smi.OctetString`), peer address of the SNMP TRAP with message header `peerAddress` (an `org.snmp4j.smi.Address`).
+
+The trap receiver receives only the traps of its `snmpVersion`:
+
+-   With `snmpVersion` 0 (the default) or 1, it receives SNMPv1 and SNMPv2c traps, whatever their community. The route can check the community in the `securityName` header.
+    
+-   With `snmpVersion` 3, it receives only the SNMPv3 traps of the user set in `securityName`, with at least the `securityLevel` of the endpoint (the default is 3, authentication and privacy). The traps are checked and decrypted with the `authenticationProtocol`, `authenticationPassphrase`, `privacyProtocol` and `privacyPassphrase` of the endpoint. SNMP4J registers the SHA-2 authentication protocols (`HMAC128SHA224`, `HMAC192SHA256`, `HMAC256SHA384` and `HMAC384SHA512`) and the privacy protocols by default. The `MD5` and `SHA1` authentication protocols must be registered in the `org.snmp4j.security.SecurityProtocols` of SNMP4J, for example with `SecurityProtocols.getInstance().addAuthenticationProtocol(new AuthSHA())`.
+    
+
+Each SNMPv3 endpoint (producer, `POLL` consumer and `TRAP` consumer) has a USM of its own that holds only the user of the endpoint, so several SNMPv3 endpoints with different users can be used side by side.
+
+snmp:0.0.0.0:162?protocol=udp&type=TRAP&snmpVersion=3&securityName=camel&securityLevel=3
+    &authenticationProtocol=SHA1&authenticationPassphrase=RAW(...)&privacyProtocol=AES128&privacyPassphrase=RAW(...)
+
+Routing example in Java: (the body of the consumer is the SNMP PDU as XML text)
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("snmp:192.168.178.23:161?protocol=udp&type=POLL&oids=1.3.6.1.2.1.1.5.0")
+    .convertBodyTo(String.class)
+    .to("activemq:snmp.states");
+```
+
+```xml
+<route>
+  <from uri="snmp:192.168.178.23:161?protocol=udp&amp;type=POLL&amp;oids=1.3.6.1.2.1.1.5.0"/>
+  <convertBodyTo type="String"/>
+  <to uri="activemq:snmp.states"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: snmp:192.168.178.23:161
+      parameters:
+        protocol: udp
+        type: POLL
+        oids: "1.3.6.1.2.1.1.5.0"
+      steps:
+        - convertBodyTo:
+            type: String
+        - to:
+            uri: activemq:snmp.states
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The SNMP component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -299,6 +357,21 @@ Enum values:
  | 3 | int |
 | **securityName** (security) | The SNMPv3 security name (the user of the USM) of the requests and traps. Required with snmpVersion 3, where the TRAP consumer receives only the traps of this user. |  | String |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.snmp.`
+
+All 5 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+
 ## Message Headers
 
 The SNMP component supports the following message header(s), which is/are listed below:
@@ -344,113 +417,3 @@ The response of a POLL, or of a producer without type, as an SnmpMessage, a Came
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Usage
-
-### The result of a poll
-
-Given the situation, that I poll for the following OIDs:
-
-**OIDs**
-
-1.3.6.1.2.1.1.3.0
-1.3.6.1.2.1.25.3.2.1.5.1
-1.3.6.1.2.1.25.3.5.1.1.1
-1.3.6.1.2.1.43.5.1.1.11.1
-
-The body is the result as XML text, written on one line without an XML declaration (indented here):
-
-```xml
-<snmp>
-  <entry>
-    <oid>1.3.6.1.2.1.1.3.0</oid>
-    <value>6 days, 21:14:28.00</value>
-  </entry>
-  <entry>
-    <oid>1.3.6.1.2.1.25.3.2.1.5.1</oid>
-    <value>2</value>
-  </entry>
-  <entry>
-    <oid>1.3.6.1.2.1.25.3.5.1.1.1</oid>
-    <value>3</value>
-  </entry>
-  <entry>
-    <oid>1.3.6.1.2.1.43.5.1.1.11.1</oid>
-    <value>6</value>
-  </entry>
-  <entry>
-    <oid>1.3.6.1.2.1.1.1.0</oid>
-    <value>My Very Special Printer Of Brand Unknown</value>
-  </entry>
-</snmp>
-```
-
-As you maybe recognized, there is one more result than requested: `…​.1.3.6.1.2.1.1.1.0`. The device fills in this one automatically in this special case. So it may absolutely happen that you receive more than you requested. Be prepared.
-
-**OID starting with dot representation**
-
-.1.3.6.1.4.1.6527.3.1.2.21.2.1.50
-
-As you may notice, default `snmpVersion` is 0, which means `version1` in the endpoint if it is not set explicitly. Make sure you explicitly set `snmpVersion` which is not default value, in a case of where you are able to query SNMP tables with different versions. Other possible values are 1, which means `version2c`, and 3, which means `version3`.
-
-## Examples
-
-Polling a remote device:
-
-snmp:192.168.178.23:161?protocol=udp&type=POLL&oids=1.3.6.1.2.1.1.5.0
-
-Setting up a trap receiver (**Note that no OID info is needed here!**):
-
-snmp:127.0.0.1:162?protocol=udp&type=TRAP
-
-You can get the community of SNMP TRAP with message header `securityName` (an `org.snmp4j.smi.OctetString`), peer address of the SNMP TRAP with message header `peerAddress` (an `org.snmp4j.smi.Address`).
-
-The trap receiver receives only the traps of its `snmpVersion`:
-
--   With `snmpVersion` 0 (the default) or 1, it receives SNMPv1 and SNMPv2c traps, whatever their community. The route can check the community in the `securityName` header.
-    
--   With `snmpVersion` 3, it receives only the SNMPv3 traps of the user set in `securityName`, with at least the `securityLevel` of the endpoint (the default is 3, authentication and privacy). The traps are checked and decrypted with the `authenticationProtocol`, `authenticationPassphrase`, `privacyProtocol` and `privacyPassphrase` of the endpoint. SNMP4J registers the SHA-2 authentication protocols (`HMAC128SHA224`, `HMAC192SHA256`, `HMAC256SHA384` and `HMAC384SHA512`) and the privacy protocols by default. The `MD5` and `SHA1` authentication protocols must be registered in the `org.snmp4j.security.SecurityProtocols` of SNMP4J, for example with `SecurityProtocols.getInstance().addAuthenticationProtocol(new AuthSHA())`.
-    
-
-Each SNMPv3 endpoint (producer, `POLL` consumer and `TRAP` consumer) has a USM of its own that holds only the user of the endpoint, so several SNMPv3 endpoints with different users can be used side by side.
-
-snmp:0.0.0.0:162?protocol=udp&type=TRAP&snmpVersion=3&securityName=camel&securityLevel=3
-    &authenticationProtocol=SHA1&authenticationPassphrase=RAW(...)&privacyProtocol=AES128&privacyPassphrase=RAW(...)
-
-Routing example in Java: (the body of the consumer is the SNMP PDU as XML text)
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("snmp:192.168.178.23:161?protocol=udp&type=POLL&oids=1.3.6.1.2.1.1.5.0")
-    .convertBodyTo(String.class)
-    .to("activemq:snmp.states");
-```
-
-```xml
-<route>
-  <from uri="snmp:192.168.178.23:161?protocol=udp&amp;type=POLL&amp;oids=1.3.6.1.2.1.1.5.0"/>
-  <convertBodyTo type="String"/>
-  <to uri="activemq:snmp.states"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: snmp:192.168.178.23:161
-      parameters:
-        protocol: udp
-        type: POLL
-        oids: "1.3.6.1.2.1.1.5.0"
-      steps:
-        - convertBodyTo:
-            type: String
-        - to:
-            uri: activemq:snmp.states
-```

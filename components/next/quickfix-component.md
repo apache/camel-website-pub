@@ -48,157 +48,6 @@ FIX sessions are endpoints for the quickfix component. An endpoint URI may speci
 
 When a consumer does not include a session ID in the endpoint URI, it will receive exchanges for all sessions managed by the FIX engine associated with the configuration file specified in the URI. If a producer does not specify a session in the endpoint URI, then it must include the session-related fields in the FIX message being sent. If a session is specified in the URI, then the component will automatically inject the session-related fields into the FIX message.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The QuickFix component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **eagerStopEngines** (common) | Whether to stop the QuickFIX/J engine of a configuration, which logs out its sessions, as soon as no consumer or producer uses it any more, for example when its routes are stopped. The engine starts again when a consumer or producer that uses it starts. When false, the engines are stopped only when the component stops, such as when Camel shuts down. | true | boolean |
-| **lazyCreateEngines** (common) | Whether to create and start the QuickFIX/J engines only when they are used: when a consumer that uses the engine starts, or when the first message is sent, instead of when the endpoint is created. The lazyCreateEngine option of an endpoint overrides it for the engine of that endpoint. | false | boolean |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **logFactory** (advanced) | The QuickFIX/J LogFactory that creates the session logs (session events and incoming and outgoing messages) of the engines. It replaces the log factory that the component picks from the settings file (ScreenLogShowEvents, ScreenLogShowIncoming, ScreenLogShowOutgoing, FileLogPath, SLF4J\* or the JDBC log settings), which is a ScreenLogFactory (logging to standard output) when the settings name none. |  | LogFactory |
-| **messageFactory** (advanced) | The QuickFIX/J MessageFactory that creates the message objects of the received FIX messages, such as a quickfix.fix44.ExecutionReport, from their BeginString and MsgType. By default the engines use the DefaultMessageFactory. |  | MessageFactory |
-| **messageStoreFactory** (advanced) | The QuickFIX/J MessageStoreFactory that creates the message store of each session (the sequence numbers and the sent messages kept for resend requests) of the engines. It replaces the store that the component picks from the settings file (FileStorePath, JdbcDriver or JdbcDataSourceName, SleepycatDatabaseDir), which is a MemoryStoreFactory (lost on restart) when the settings name none. |  | MessageStoreFactory |
-
-## Endpoint Options
-
-The QuickFix endpoint is configured using URI syntax:
-
-quickfix:configurationName
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configurationName** (common) | **Required** The QuickFIX/J settings file that defines the sessions of the engine, loaded from the classpath by default. Prefix it with file:, http:, ref: (a lookup in the registry) or bean: (the result of a bean method, such as bean:myBean.myMethod) to load it from elsewhere. When the name is a key of the configurations map of the component, that QuickfixjConfiguration is used instead of a file. All endpoints with the same configurationName share one engine, with the initiator and acceptor that the settings define. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyCreateEngine** (common) | Whether to create and start the QuickFIX/J engine of the configuration only when it is used: when a consumer that uses it starts, or when the first message is sent (or a producer starts after CamelContext has started). When false, the engine is created, and its settings checked, when the endpoint is created, and it is started when CamelContext has started. Only the endpoint that creates the engine of a configurationName applies the option; when it is not set, the lazyCreateEngines option of the component is used. | false | boolean |
-| **sessionID** (common) | The SessionID of the FIX session to use, in the format BeginString:SenderCompID\[/SenderSubID\[/SenderLocationID\]\]→TargetCompID\[/TargetSubID\[/TargetLocationID\]\], with an optional :SessionQualifier at the end, such as FIX.4.2:TRADER→MARKET. A consumer receives only the events of the sessions that match: a part set to \* or a sub or location ID left out matches any value. Without the option, a consumer receives the events of all the sessions of the engine. A producer sends on this session, which must exist in the settings, and cannot use \*. Without the option, a producer sends on the session named by the BeginString, SenderCompID and TargetCompID (and sub and location ID) header fields of the FIX message. |  | String |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-
-## Message Headers
-
-The QuickFix component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **EventCategory** (common) Constant: [`EVENT_CATEGORY_KEY`](https://javadoc.io/doc/org.apache.camel/camel-quickfix/latest/org/apache/camel/component/quickfixj/QuickfixjEndpoint.html#EVENT_CATEGORY_KEY) | 
-The kind of QuickFIX/J event the consumer received: AppMessageReceived, AppMessageSent, AdminMessageReceived or AdminMessageSent for an application or session-level (admin) message received or sent (the fromApp, toApp, fromAdmin and toAdmin callbacks of the QuickFIX/J Application), or SessionCreated, SessionLogon or SessionLogoff for a session that was created, logged on or logged out, with no body.
-
-Enum values:
-
--   AppMessageReceived
-    
--   AppMessageSent
-    
--   AdminMessageReceived
-    
--   AdminMessageSent
-    
--   SessionCreated
-    
--   SessionLogon
-    
--   SessionLogoff
-    
-
-
-
-
-
- |  | QuickfixjEventCategory |
-| **SessionID** (common) Constant: [`SESSION_ID_KEY`](https://javadoc.io/doc/org.apache.camel/camel-quickfix/latest/org/apache/camel/component/quickfixj/QuickfixjEndpoint.html#SESSION_ID_KEY) | The SessionID of the FIX session the event belongs to. A consumer with exchangePattern=InOut sends the reply on this session, as it was before routing. The producer does not use this header to choose the session (it uses the sessionID option or the header fields of the FIX message), only to find the data dictionary of the session when it parses a text or bytes body. |  | SessionID |
-| **MessageType** (common) Constant: [`MESSAGE_TYPE_KEY`](https://javadoc.io/doc/org.apache.camel/camel-quickfix/latest/org/apache/camel/component/quickfixj/QuickfixjEndpoint.html#MESSAGE_TYPE_KEY) | The MsgType (tag 35) of the FIX message the consumer received or sent, such as D for a NewOrderSingle or 8 for an ExecutionReport. Not set for the SessionCreated, SessionLogon and SessionLogoff events. |  | String |
-
-## Message Body
-
-The message body at each side of the QuickFix component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `pojo` or `null` | The FIX message: a quickfix.Message, such as a quickfix.fix44.Email, with the kind of event in the EventCategory header and the MsgType in the MessageType header. SessionCreated, SessionLogon and SessionLogoff events have no body. |
-| **Consumer reply** | `pojo`, `text` or `bytes` | With exchangePattern=InOut, the reply sent back on the session of the request: a quickfix.Message, or the FIX message as text or bytes. Only an application message received (AppMessageReceived) is answered, with the body the route ends with: a new message or the received message changed in place. A route that does not change the body sends back the message it received, and a null body sends no reply. A reply that is not a FIX message, such as a Map, goes to the exception handler. |
-| **Producer input** | `pojo`, `text` or `bytes` | The FIX message to send: a quickfix.Message, or the FIX message as text or bytes, parsed with the DataDictionary exchange property or the data dictionary of the session. A stream, a Map or no body fails. |
-| **Producer output** | `unchanged` or `pojo` | The body is left as it was. An InOut exchange waits for the reply that matches the CorrelationCriteria exchange property, and the reply quickfix.Message is the body. An InOut exchange without the property fails before the message is sent. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 The `DataDictionary` exchange property is useful if string messages are being received and need to be parsed in a route. QuickFIX/J requires a data dictionary to parse certain types of messages (with repeating groups, for example). By setting the `DataDictionary` exchange property (`QuickfixjEndpoint.DATA_DICTIONARY_KEY`) in the route after receiving a message string, the FIX engine can properly parse the data. The property can hold a `quickfix.DataDictionary` instance or the name of a data dictionary resource, such as `FIX44.xml`. When the property is not set, the data dictionary of the session identified by the `SessionID` header is used, if that session exists.
@@ -525,3 +374,117 @@ The type of an ExecutionReport is `8`.
 ### Additional Examples
 
 The source code contains an example called `RequestReplyExample` that demonstrates the InOut exchanges for a consumer and producer. This example creates a simple HTTP server endpoint that accepts order status requests. The HTTP request is converted to a FIX `OrderStatusRequestMessage`, is augmented with a correlation criteria, and is then routed to a quickfix endpoint. The response is then converted to a JSON-formatted string and sent back to the HTTP server endpoint to be provided as the web response.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The QuickFix endpoint is configured using URI syntax:
+
+quickfix:configurationName
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configurationName** (common) | **Required** The QuickFIX/J settings file that defines the sessions of the engine, loaded from the classpath by default. Prefix it with file:, http:, ref: (a lookup in the registry) or bean: (the result of a bean method, such as bean:myBean.myMethod) to load it from elsewhere. When the name is a key of the configurations map of the component, that QuickfixjConfiguration is used instead of a file. All endpoints with the same configurationName share one engine, with the initiator and acceptor that the settings define. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyCreateEngine** (common) | Whether to create and start the QuickFIX/J engine of the configuration only when it is used: when a consumer that uses it starts, or when the first message is sent (or a producer starts after CamelContext has started). When false, the engine is created, and its settings checked, when the endpoint is created, and it is started when CamelContext has started. Only the endpoint that creates the engine of a configurationName applies the option; when it is not set, the lazyCreateEngines option of the component is used. | false | boolean |
+| **sessionID** (common) | The SessionID of the FIX session to use, in the format BeginString:SenderCompID\[/SenderSubID\[/SenderLocationID\]\]→TargetCompID\[/TargetSubID\[/TargetLocationID\]\], with an optional :SessionQualifier at the end, such as FIX.4.2:TRADER→MARKET. A consumer receives only the events of the sessions that match: a part set to \* or a sub or location ID left out matches any value. Without the option, a consumer receives the events of all the sessions of the engine. A producer sends on this session, which must exist in the settings, and cannot use \*. Without the option, a producer sends on the session named by the BeginString, SenderCompID and TargetCompID (and sub and location ID) header fields of the FIX message. |  | String |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.quickfix.`
+
+All 8 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **eagerStopEngines** (common) | Whether to stop the QuickFIX/J engine of a configuration, which logs out its sessions, as soon as no consumer or producer uses it any more, for example when its routes are stopped. The engine starts again when a consumer or producer that uses it starts. When false, the engines are stopped only when the component stops, such as when Camel shuts down. | true | boolean |
+| **lazyCreateEngines** (common) | Whether to create and start the QuickFIX/J engines only when they are used: when a consumer that uses the engine starts, or when the first message is sent, instead of when the endpoint is created. The lazyCreateEngine option of an endpoint overrides it for the engine of that endpoint. | false | boolean |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **logFactory** (advanced) | The QuickFIX/J LogFactory that creates the session logs (session events and incoming and outgoing messages) of the engines. It replaces the log factory that the component picks from the settings file (ScreenLogShowEvents, ScreenLogShowIncoming, ScreenLogShowOutgoing, FileLogPath, SLF4J\* or the JDBC log settings), which is a ScreenLogFactory (logging to standard output) when the settings name none. |  | LogFactory |
+| **messageFactory** (advanced) | The QuickFIX/J MessageFactory that creates the message objects of the received FIX messages, such as a quickfix.fix44.ExecutionReport, from their BeginString and MsgType. By default the engines use the DefaultMessageFactory. |  | MessageFactory |
+| **messageStoreFactory** (advanced) | The QuickFIX/J MessageStoreFactory that creates the message store of each session (the sequence numbers and the sent messages kept for resend requests) of the engines. It replaces the store that the component picks from the settings file (FileStorePath, JdbcDriver or JdbcDataSourceName, SleepycatDatabaseDir), which is a MemoryStoreFactory (lost on restart) when the settings name none. |  | MessageStoreFactory |
+
+## Message Headers
+
+The QuickFix component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **EventCategory** (common) Constant: [`EVENT_CATEGORY_KEY`](https://javadoc.io/doc/org.apache.camel/camel-quickfix/latest/org/apache/camel/component/quickfixj/QuickfixjEndpoint.html#EVENT_CATEGORY_KEY) | 
+The kind of QuickFIX/J event the consumer received: AppMessageReceived, AppMessageSent, AdminMessageReceived or AdminMessageSent for an application or session-level (admin) message received or sent (the fromApp, toApp, fromAdmin and toAdmin callbacks of the QuickFIX/J Application), or SessionCreated, SessionLogon or SessionLogoff for a session that was created, logged on or logged out, with no body.
+
+Enum values:
+
+-   AppMessageReceived
+    
+-   AppMessageSent
+    
+-   AdminMessageReceived
+    
+-   AdminMessageSent
+    
+-   SessionCreated
+    
+-   SessionLogon
+    
+-   SessionLogoff
+    
+
+
+
+
+
+ |  | QuickfixjEventCategory |
+| **SessionID** (common) Constant: [`SESSION_ID_KEY`](https://javadoc.io/doc/org.apache.camel/camel-quickfix/latest/org/apache/camel/component/quickfixj/QuickfixjEndpoint.html#SESSION_ID_KEY) | The SessionID of the FIX session the event belongs to. A consumer with exchangePattern=InOut sends the reply on this session, as it was before routing. The producer does not use this header to choose the session (it uses the sessionID option or the header fields of the FIX message), only to find the data dictionary of the session when it parses a text or bytes body. |  | SessionID |
+| **MessageType** (common) Constant: [`MESSAGE_TYPE_KEY`](https://javadoc.io/doc/org.apache.camel/camel-quickfix/latest/org/apache/camel/component/quickfixj/QuickfixjEndpoint.html#MESSAGE_TYPE_KEY) | The MsgType (tag 35) of the FIX message the consumer received or sent, such as D for a NewOrderSingle or 8 for an ExecutionReport. Not set for the SessionCreated, SessionLogon and SessionLogoff events. |  | String |
+
+## Message Body
+
+The message body at each side of the QuickFix component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `pojo` or `null` | The FIX message: a quickfix.Message, such as a quickfix.fix44.Email, with the kind of event in the EventCategory header and the MsgType in the MessageType header. SessionCreated, SessionLogon and SessionLogoff events have no body. |
+| **Consumer reply** | `pojo`, `text` or `bytes` | With exchangePattern=InOut, the reply sent back on the session of the request: a quickfix.Message, or the FIX message as text or bytes. Only an application message received (AppMessageReceived) is answered, with the body the route ends with: a new message or the received message changed in place. A route that does not change the body sends back the message it received, and a null body sends no reply. A reply that is not a FIX message, such as a Map, goes to the exception handler. |
+| **Producer input** | `pojo`, `text` or `bytes` | The FIX message to send: a quickfix.Message, or the FIX message as text or bytes, parsed with the DataDictionary exchange property or the data dictionary of the session. A stream, a Map or no body fails. |
+| **Producer output** | `unchanged` or `pojo` | The body is left as it was. An InOut exchange waits for the reply that matches the CorrelationCriteria exchange property, and the reply quickfix.Message is the body. An InOut exchange without the property fails before the message is sent. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

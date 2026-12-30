@@ -4,7 +4,7 @@ Camel supports the [Messaging Bridge](https://www.enterpriseintegrationpatterns.
 
 How can multiple messaging systems be connected so that messages available on one are also available on the others?
 
-![image](_images/eip/MessagingBridge.gif)
+![A messaging bridge between two messaging systems passes the messages of each system to the other, in both directions](_images/eip/MessagingBridge.gif)
 
 Use a Messaging Bridge, a connection between messaging systems, to replicate messages between systems.
 

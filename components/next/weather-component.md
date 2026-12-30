@@ -23,63 +23,140 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 weather://<unused name>\[?options\]
 
+## Usage
+
+### Exchange data format
+
+Camel will deliver the body as a json formatted `java.lang.String` (see the `mode` option above).
+
+## Examples
+
+In this sample we find the 7-day weather forecast for Madrid, Spain:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("weather:foo?location=Madrid,Spain&period=7 days&appid=APIKEY&geolocationAccessKey=IPSTACK_ACCESS_KEY&geolocationRequestHostIP=LOCAL_IP")
+    .to("jms:queue:weather");
+```
+
+```xml
+<route>
+  <from uri="weather:foo?location=Madrid,Spain&amp;period=7 days&amp;appid=APIKEY&amp;geolocationAccessKey=IPSTACK_ACCESS_KEY&amp;geolocationRequestHostIP=LOCAL_IP"/>
+  <to uri="jms:queue:weather"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: weather:foo
+      parameters:
+        location: "Madrid,Spain"
+        period: "7 days"
+        appid: APIKEY
+        geolocationAccessKey: IPSTACK_ACCESS_KEY
+        geolocationRequestHostIP: LOCAL_IP
+      steps:
+        - to:
+            uri: jms:queue:weather
+```
+
+To just find the current weather for your current location, you can use this:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("weather:foo?appid=APIKEY&geolocationAccessKey=IPSTACK_ACCESS_KEY&geolocationRequestHostIP=LOCAL_IP")
+    .to("jms:queue:weather");
+```
+
+```xml
+<route>
+  <from uri="weather:foo?appid=APIKEY&amp;geolocationAccessKey=IPSTACK_ACCESS_KEY&amp;geolocationRequestHostIP=LOCAL_IP"/>
+  <to uri="jms:queue:weather"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: weather:foo
+      parameters:
+        appid: APIKEY
+        geolocationAccessKey: IPSTACK_ACCESS_KEY
+        geolocationRequestHostIP: LOCAL_IP
+      steps:
+        - to:
+            uri: jms:queue:weather
+```
+
+And to find the weather using the producer, we do:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+  .to("weather:foo?location=Madrid,Spain&appid=APIKEY&geolocationAccessKey=IPSTACK_ACCESS_KEY&geolocationRequestHostIP=LOCAL_IP");
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <to uri="weather:foo?location=Madrid,Spain&amp;appid=APIKEY&amp;geolocationAccessKey=IPSTACK_ACCESS_KEY&amp;geolocationRequestHostIP=LOCAL_IP"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: weather:foo
+            parameters:
+              location: "Madrid,Spain"
+              appid: APIKEY
+              geolocationAccessKey: IPSTACK_ACCESS_KEY
+              geolocationRequestHostIP: LOCAL_IP
+```
+
+And we can send in a message with a header to get the weather for any location as shown:
+
+_Java-only: ProducerTemplate API usage_
+
+```java
+String json = template.requestBodyAndHeader("direct:start", "", "CamelWeatherLocation", "Paris,France&appid=APIKEY", String.class);
+```
+
+And to get the weather at the current location, then:
+
+_Java-only: ProducerTemplate API usage_
+
+```java
+String json = template.requestBodyAndHeader("direct:start", "", "CamelWeatherLocation", "current&appid=APIKEY", String.class);
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Weather component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -313,6 +390,21 @@ Enum values:
 | **geolocationAccessKey** (security) | The access key of the ipstack API, which the default geoLocationProvider uses. It is needed only when the location is looked up: location is empty or current, and none of lat and lon, zip or ids is set. |  | String |
 | **geolocationRequestHostIP** (security) | The IP address that the default geoLocationProvider looks up with the ipstack API to find the latitude and longitude of the location. It is needed only when the location is looked up, as for geolocationAccessKey. |  | String |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.weather.`
+
+All 5 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+
 ## Message Headers
 
 The Weather component supports the following message header(s), which is/are listed below:
@@ -342,132 +434,3 @@ Not known when `mode` or `headerName` is set.
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Usage
-
-### Exchange data format
-
-Camel will deliver the body as a json formatted `java.lang.String` (see the `mode` option above).
-
-## Examples
-
-In this sample we find the 7-day weather forecast for Madrid, Spain:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("weather:foo?location=Madrid,Spain&period=7 days&appid=APIKEY&geolocationAccessKey=IPSTACK_ACCESS_KEY&geolocationRequestHostIP=LOCAL_IP")
-    .to("jms:queue:weather");
-```
-
-```xml
-<route>
-  <from uri="weather:foo?location=Madrid,Spain&amp;period=7 days&amp;appid=APIKEY&amp;geolocationAccessKey=IPSTACK_ACCESS_KEY&amp;geolocationRequestHostIP=LOCAL_IP"/>
-  <to uri="jms:queue:weather"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: weather:foo
-      parameters:
-        location: "Madrid,Spain"
-        period: "7 days"
-        appid: APIKEY
-        geolocationAccessKey: IPSTACK_ACCESS_KEY
-        geolocationRequestHostIP: LOCAL_IP
-      steps:
-        - to:
-            uri: jms:queue:weather
-```
-
-To just find the current weather for your current location, you can use this:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("weather:foo?appid=APIKEY&geolocationAccessKey=IPSTACK_ACCESS_KEY&geolocationRequestHostIP=LOCAL_IP")
-    .to("jms:queue:weather");
-```
-
-```xml
-<route>
-  <from uri="weather:foo?appid=APIKEY&amp;geolocationAccessKey=IPSTACK_ACCESS_KEY&amp;geolocationRequestHostIP=LOCAL_IP"/>
-  <to uri="jms:queue:weather"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: weather:foo
-      parameters:
-        appid: APIKEY
-        geolocationAccessKey: IPSTACK_ACCESS_KEY
-        geolocationRequestHostIP: LOCAL_IP
-      steps:
-        - to:
-            uri: jms:queue:weather
-```
-
-And to find the weather using the producer, we do:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:start")
-  .to("weather:foo?location=Madrid,Spain&appid=APIKEY&geolocationAccessKey=IPSTACK_ACCESS_KEY&geolocationRequestHostIP=LOCAL_IP");
-```
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="weather:foo?location=Madrid,Spain&amp;appid=APIKEY&amp;geolocationAccessKey=IPSTACK_ACCESS_KEY&amp;geolocationRequestHostIP=LOCAL_IP"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: weather:foo
-            parameters:
-              location: "Madrid,Spain"
-              appid: APIKEY
-              geolocationAccessKey: IPSTACK_ACCESS_KEY
-              geolocationRequestHostIP: LOCAL_IP
-```
-
-And we can send in a message with a header to get the weather for any location as shown:
-
-_Java-only: ProducerTemplate API usage_
-
-```java
-String json = template.requestBodyAndHeader("direct:start", "", "CamelWeatherLocation", "Paris,France&appid=APIKEY", String.class);
-```
-
-And to get the weather at the current location, then:
-
-_Java-only: ProducerTemplate API usage_
-
-```java
-String json = template.requestBodyAndHeader("direct:start", "", "CamelWeatherLocation", "current&appid=APIKEY", String.class);
-```

@@ -22,93 +22,6 @@ cedar:authorize[?options]
 
 `policiesResource` and `schemaResource` are required `classpath:` or `file:` resource URIs containing Cedar policy text and Cedar schema text. `entitiesResource` optionally supplies static Cedar entity JSON through the same local resource schemes. Remote resource schemes are rejected; this preview does not manage HTTP resource-fetch deadlines. `principal`, `action` and `resource` are required configured `Expression` references returning an SDK `EntityUID` or a canonical UID string, for example `Action::"read"`. An optional `context` expression explicitly selects a POJO or map; nothing implicitly reads the body or forwards headers. Expression references use normal registry binding, for example `principal=#bean:workloadPrincipal`. Policy selection and input expressions are fixed by configuration; there are no dispatch headers.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Cedar component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-
-## Endpoint Options
-
-The Cedar endpoint is configured using URI syntax:
-
-cedar:operation
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **operation** (producer) | **Required** The operation to perform. Only authorize is supported: it evaluates the Cedar authorization request of the message against the policy set and stores the result (outcome ALLOW, DENY or ERROR, the engine decision, the determining policies, the diagnostics and the policy revision) in the CamelCedarAuthorizationResult exchange property. It does not change the message body and does not stop the message on a DENY or ERROR outcome: the route decides, or use the CedarSecurityPolicy to enforce the decision. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **action** (producer) | **Required** The action of the Cedar authorization request, that is what the principal wants to do. A reference to an Expression evaluated for each message, such as a CedarEntityUidExpression, that yields a Cedar EntityUID or a String with an entity UID in Cedar syntax (the entity type, two colons and the identifier in double quotes), usually of the entity type Action. The schema must declare the action. Any other result, a String that is not an entity UID, or a failing expression gives the ERROR outcome. |  | Expression |
-| **context** (producer) | The context of the Cedar authorization request: more request data that the policies read as context, such as the source IP address or the time. A reference to an Expression evaluated for each message that yields a Map or a POJO, which is converted to a Cedar record with the JSON mapping of Cedar Java: a String is a string, a whole number a Long, a Collection a set, a nested Map or POJO a record, and a Cedar Java value such as an EntityUID, IpAddress or Decimal an entity reference or extension value of that type. Cedar has no floating-point numbers, so a number with a fractional part gives the ERROR outcome rather than being truncated to a whole number: use a whole number or a Decimal. When not set, the context is empty; the body and the headers are never added on their own. A null result, a result that cannot be converted, a context larger than maxResourceSize, or a context that does not match the type the schema declares for the action gives the ERROR outcome. |  | Expression |
-| **entitiesResource** (producer) | The location of the static Cedar entities that the policies can read, such as the attributes and parents of users and resources, in the Cedar entities JSON format (an array of entities, each with uid, attrs and parents, and optionally tags), with a classpath: or file: prefix; other prefixes are rejected. They are loaded and validated against the schema together with the policies and the schema, as one revision: a failed load fails the start, and a failed reload keeps the active revision. Cedar has no floating-point numbers, so a number with a fractional part in the entities fails the load rather than being truncated to a whole number: use a whole number or a Decimal. When not set, there are no static entities. |  | String |
-| **entityProvider** (producer) | A CedarEntityProvider that returns, for each message, the Cedar entities JSON (the format of entitiesResource) of the entities this request needs in addition to the static entities, such as the attributes and parents of the principal or the resource loaded from a store. They are added to the static entities for this message only and validated against the schema. A provider that throws an exception, or returns null, more than maxResourceSize bytes, JSON that is malformed, carries a number with a fractional part, or does not match the schema, or an entity UID that is already defined gives the ERROR outcome. The provider owns its I/O timeouts and caching: Camel neither limits how long it runs nor checks how current its data is. |  | CedarEntityProvider |
-| **maxResourceSize** (producer) | The maximum size, in bytes, of each of the policies, schema and entities resources, of the context (measured as Cedar JSON) and of the entities JSON that the entityProvider returns for one message. A larger resource fails the start, or fails a reload, which keeps the active revision; a larger context or provider result gives the ERROR outcome. Must be between 1 and 2147483646, otherwise the start fails. | 1048576 | int |
-| **policiesResource** (producer) | **Required** The location of the Cedar policies, as text in the Cedar policy language (permit and forbid policies, not the JSON policy format), with a classpath: or file: prefix; other prefixes are rejected. It is read as UTF-8, parsed and validated against the schema when the endpoint or policy bean starts and on an explicit reload. A missing resource, or a policy that fails to parse or validate, fails the start; a failed reload keeps the active policy set. Cedar denies by default: a request that no permit policy matches, also with an empty policy set, gives the DENY outcome, and a matching forbid policy overrides every permit. |  | String |
-| **principal** (producer) | **Required** The principal of the Cedar authorization request, that is who asks for access. A reference to an Expression evaluated for each message, such as a CedarEntityUidExpression, that yields a Cedar EntityUID or a String with an entity UID in Cedar syntax (the entity type, two colons and the identifier in double quotes). Any other result, a String that is not an entity UID, or a failing expression gives the ERROR outcome. Use an exchange property set by an authentication step, not a header the caller can set. |  | Expression |
-| **resource** (producer) | **Required** The resource of the Cedar authorization request, that is what the principal wants to act on. A reference to an Expression evaluated for each message, such as a CedarEntityUidExpression, that yields a Cedar EntityUID or a String with an entity UID in Cedar syntax (the entity type, two colons and the identifier in double quotes). Any other result, a String that is not an entity UID, or a failing expression gives the ERROR outcome. |  | Expression |
-| **schemaResource** (producer) | **Required** The location of the Cedar schema, in the Cedar schema format (the human-readable format, not the JSON schema format), with a classpath: or file: prefix; other prefixes are rejected. The schema declares the entity types, the actions and the principal, resource and context types each action applies to. The policies and the static entities are validated against it at start and on reload, which fails as described for policiesResource. For each message the authorization request (principal, action, resource and context) and the entities of the entityProvider are validated against it: a mismatch gives the ERROR outcome. |  | String |
-| **strict** (producer) | Whether a decision with evaluation errors gives the ERROR outcome. Cedar skips a policy whose evaluation fails (for example on an attribute that an entity does not have) and decides with the other policies, so an erroneous forbid policy can let a permit policy allow the request. When enabled (the default), any evaluation error gives the ERROR outcome, whatever the engine decision (allow or deny). When disabled, the engine decision is the outcome (ALLOW or DENY) and the errors are kept only as diagnostics in the result; disable it only when the skip-on-error semantics of Cedar are intended. A request that fails validation or cannot be evaluated gives the ERROR outcome in both cases. The CedarSecurityPolicy rejects ERROR like DENY. | true | boolean |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-
 ## Decision and enforcement
 
 The producer records an immutable `CedarAuthorizationResult` in the `CamelCedarAuthorizationResult` exchange property. The body, including stream bodies, remains unchanged unless an explicitly configured expression or provider consumes it. Every evaluation clears the previous result property and a same-named inbound header.
@@ -273,3 +186,53 @@ from("direct:verifiedWorkload")
 This preview uses Cedar Java 4.11.0’s `uber` classifier, including its native library. Execution is tested on Linux amd64 with glibc and Java 21. The artifact also packages Linux arm64 GNU/glibc, macOS amd64/arm64, and Windows amd64 libraries; packaging inspection is not runtime validation of those targets. Stock musl Linux, ppc64le and s390x have no matching bundled library. GraalVM native image is not validated or advertised by this component.
 
 Native extraction needs an appropriate writable, executable location. Use a tested glibc JVM image and verify startup in your deployment image; a read-only or `noexec` temporary filesystem requires an explicit native-loading configuration following the Cedar Java and JNE documentation. Startup errors name the exception class, the operating system and the architecture when the native library cannot be initialized, and the engine version when the SDK JAR declares one. Cedar uses Jackson 2 in its normal packages; it does not use Camel’s Jackson 3 serializer. The first implementation does not modify the SDK’s JVM-global native cache settings.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Cedar endpoint is configured using URI syntax:
+
+cedar:operation
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **operation** (producer) | **Required** The operation to perform. Only authorize is supported: it evaluates the Cedar authorization request of the message against the policy set and stores the result (outcome ALLOW, DENY or ERROR, the engine decision, the determining policies, the diagnostics and the policy revision) in the CamelCedarAuthorizationResult exchange property. It does not change the message body and does not stop the message on a DENY or ERROR outcome: the route decides, or use the CedarSecurityPolicy to enforce the decision. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **action** (producer) | **Required** The action of the Cedar authorization request, that is what the principal wants to do. A reference to an Expression evaluated for each message, such as a CedarEntityUidExpression, that yields a Cedar EntityUID or a String with an entity UID in Cedar syntax (the entity type, two colons and the identifier in double quotes), usually of the entity type Action. The schema must declare the action. Any other result, a String that is not an entity UID, or a failing expression gives the ERROR outcome. |  | Expression |
+| **context** (producer) | The context of the Cedar authorization request: more request data that the policies read as context, such as the source IP address or the time. A reference to an Expression evaluated for each message that yields a Map or a POJO, which is converted to a Cedar record with the JSON mapping of Cedar Java: a String is a string, a whole number a Long, a Collection a set, a nested Map or POJO a record, and a Cedar Java value such as an EntityUID, IpAddress or Decimal an entity reference or extension value of that type. Cedar has no floating-point numbers, so a number with a fractional part gives the ERROR outcome rather than being truncated to a whole number: use a whole number or a Decimal. When not set, the context is empty; the body and the headers are never added on their own. A null result, a result that cannot be converted, a context larger than maxResourceSize, or a context that does not match the type the schema declares for the action gives the ERROR outcome. |  | Expression |
+| **entitiesResource** (producer) | The location of the static Cedar entities that the policies can read, such as the attributes and parents of users and resources, in the Cedar entities JSON format (an array of entities, each with uid, attrs and parents, and optionally tags), with a classpath: or file: prefix; other prefixes are rejected. They are loaded and validated against the schema together with the policies and the schema, as one revision: a failed load fails the start, and a failed reload keeps the active revision. Cedar has no floating-point numbers, so a number with a fractional part in the entities fails the load rather than being truncated to a whole number: use a whole number or a Decimal. When not set, there are no static entities. |  | String |
+| **entityProvider** (producer) | A CedarEntityProvider that returns, for each message, the Cedar entities JSON (the format of entitiesResource) of the entities this request needs in addition to the static entities, such as the attributes and parents of the principal or the resource loaded from a store. They are added to the static entities for this message only and validated against the schema. A provider that throws an exception, or returns null, more than maxResourceSize bytes, JSON that is malformed, carries a number with a fractional part, or does not match the schema, or an entity UID that is already defined gives the ERROR outcome. The provider owns its I/O timeouts and caching: Camel neither limits how long it runs nor checks how current its data is. |  | CedarEntityProvider |
+| **maxResourceSize** (producer) | The maximum size, in bytes, of each of the policies, schema and entities resources, of the context (measured as Cedar JSON) and of the entities JSON that the entityProvider returns for one message. A larger resource fails the start, or fails a reload, which keeps the active revision; a larger context or provider result gives the ERROR outcome. Must be between 1 and 2147483646, otherwise the start fails. | 1048576 | int |
+| **policiesResource** (producer) | **Required** The location of the Cedar policies, as text in the Cedar policy language (permit and forbid policies, not the JSON policy format), with a classpath: or file: prefix; other prefixes are rejected. It is read as UTF-8, parsed and validated against the schema when the endpoint or policy bean starts and on an explicit reload. A missing resource, or a policy that fails to parse or validate, fails the start; a failed reload keeps the active policy set. Cedar denies by default: a request that no permit policy matches, also with an empty policy set, gives the DENY outcome, and a matching forbid policy overrides every permit. |  | String |
+| **principal** (producer) | **Required** The principal of the Cedar authorization request, that is who asks for access. A reference to an Expression evaluated for each message, such as a CedarEntityUidExpression, that yields a Cedar EntityUID or a String with an entity UID in Cedar syntax (the entity type, two colons and the identifier in double quotes). Any other result, a String that is not an entity UID, or a failing expression gives the ERROR outcome. Use an exchange property set by an authentication step, not a header the caller can set. |  | Expression |
+| **resource** (producer) | **Required** The resource of the Cedar authorization request, that is what the principal wants to act on. A reference to an Expression evaluated for each message, such as a CedarEntityUidExpression, that yields a Cedar EntityUID or a String with an entity UID in Cedar syntax (the entity type, two colons and the identifier in double quotes). Any other result, a String that is not an entity UID, or a failing expression gives the ERROR outcome. |  | Expression |
+| **schemaResource** (producer) | **Required** The location of the Cedar schema, in the Cedar schema format (the human-readable format, not the JSON schema format), with a classpath: or file: prefix; other prefixes are rejected. The schema declares the entity types, the actions and the principal, resource and context types each action applies to. The policies and the static entities are validated against it at start and on reload, which fails as described for policiesResource. For each message the authorization request (principal, action, resource and context) and the entities of the entityProvider are validated against it: a mismatch gives the ERROR outcome. |  | String |
+| **strict** (producer) | Whether a decision with evaluation errors gives the ERROR outcome. Cedar skips a policy whose evaluation fails (for example on an attribute that an entity does not have) and decides with the other policies, so an erroneous forbid policy can let a permit policy allow the request. When enabled (the default), any evaluation error gives the ERROR outcome, whatever the engine decision (allow or deny). When disabled, the engine decision is the outcome (ALLOW or DENY) and the errors are kept only as diagnostics in the result; disable it only when the skip-on-error semantics of Cedar are intended. A request that fails validation or cannot be evaluated gives the ERROR outcome in both cases. The CedarSecurityPolicy rejects ERROR like DENY. | true | boolean |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.cedar.`
+
+All 2 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |

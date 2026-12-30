@@ -35,235 +35,197 @@ In the case of a producer, it depends on the operation that is being requested, 
 
 The blob will be created if it does not already exist. You can append query options to the URI in the following format, `?options=value&option2=value&…​`
 
+**Required information options:**
+
+To use this component, you have multiple options to provide the required Azure authentication information:
+
+-   By providing your own [BlobServiceClient](https://azuresdkdocs.blob.core.windows.net/$web/java/azure-storage-blob/12.0.0/com/azure/storage/blob/BlobServiceClient.html) instance which can be injected into `serviceClient`. Note: You don’t need to create a specific client, e.g.: BlockBlobClient, the BlobServiceClient represents the upper level which can be used to retrieve lower level clients.
+    
+-   Via Azure Identity, when specifying `credentialType=AZURE_IDENTITY` and providing required [environment variables](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/identity/azure-identity#environment-variables). This enables service principal (e.g. app registration) authentication with secret/certificate as well as username password. Note that this is the default authentication strategy.
+    
+-   Via shared storage account key, when specifying `credentialType=SHARED_ACCOUNT_KEY` and providing `accountName` and `accessKey` for your Azure account, this is the simplest way to get started. The accessKey can be generated through your Azure portal.
+    
+-   Via shared storage account key, when specifying `credentialType=SHARED_KEY_CREDENTIAL` and providing a [StorageSharedKeyCredential](https://azuresdkartifacts.blob.core.windows.net/azure-sdk-for-java/staging/apidocs/com/azure/storage/common/StorageSharedKeyCredential.html) instance which can be injected into `credentials` option.
+    
+-   Via Azure SAS, when specifying `credentialType=AZURE_SAS` and providing a SAS Token parameter through the `sasToken` parameter.
+    
+
+## Usage
+
+For example, to download a blob content from the block blob `hello.txt` located on the `container1` in the `camelazure` storage account, use the following snippet:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("azure-storage-blob://camelazure/container1?blobName=hello.txt&credentialType=SHARED_ACCOUNT_KEY&accessKey=RAW(yourAccessKey)")
+    .to("file://blobdirectory");
+```
+
+```xml
+<route>
+    <from uri="azure-storage-blob://camelazure/container1?blobName=hello.txt&amp;credentialType=SHARED_ACCOUNT_KEY&amp;accessKey=RAW(yourAccessKey)"/>
+    <to uri="file://blobdirectory"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: azure-storage-blob://camelazure/container1
+      parameters:
+        blobName: hello.txt
+        credentialType: SHARED_ACCOUNT_KEY
+        accessKey: RAW(yourAccessKey)
+      steps:
+        - to:
+            uri: file://blobdirectory
+```
+
+### Advanced Azure Storage Blob configuration
+
+If your Camel Application is running behind a firewall or if you need to have more control over the `BlobServiceClient` instance configuration, you can create your own instance:
+
+_Java-only: programmatic BlobServiceClient setup_
+
+```java
+StorageSharedKeyCredential credential = new StorageSharedKeyCredential("yourAccountName", "yourAccessKey");
+String uri = String.format("https://%s.blob.core.windows.net", "yourAccountName");
+
+BlobServiceClient client = new BlobServiceClientBuilder()
+                          .endpoint(uri)
+                          .credential(credential)
+                          .buildClient();
+// This is camel context
+context.getRegistry().bind("client", client);
+```
+
+Then refer to this instance in your Camel `azure-storage-blob` component configuration:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("azure-storage-blob://cameldev/container1?blobName=myblob&serviceClient=#client")
+    .to("mock:result");
+```
+
+```xml
+<route>
+    <from uri="azure-storage-blob://cameldev/container1?blobName=myblob&amp;serviceClient=#client"/>
+    <to uri="mock:result"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: azure-storage-blob://cameldev/container1
+      parameters:
+        blobName: myblob
+        serviceClient: "#client"
+      steps:
+        - to:
+            uri: mock:result
+```
+
+### Automatic detection of BlobServiceClient client in registry
+
+The component is capable of detecting the presence of an BlobServiceClient bean into the registry. If it’s the only instance of that type, it will be used as the client, and you won’t have to define it as uri parameter, like the example above. This may be really useful for smarter configuration of the endpoint.
+
+### Azure Storage Blob Producer operations
+
+Camel Azure Storage Blob component provides a wide range of operations on the producer side:
+
+**Operations on the service level**
+
+For these operations, `accountName` is **required**.
+
+ 
+| Operation | Description |
+| --- | --- |
+| `listBlobContainers` | List the blob containers of the storage account, as a `List<BlobContainerItem>`. This is the default operation when `operation` is not set, so a producer without `operation` lists the containers and uploads nothing: set `operation=uploadBlockBlob` to upload the message body. |
+| `getChangeFeed` | Returns transaction logs of all the changes that occur to the blobs and the blob metadata in your storage account. The change feed provides ordered, guaranteed, durable, immutable, read-only log of these changes. |
+| `findBlobsByTags` | Returns a list of blobs across the storage account whose index tags match the SQL-like filter expression provided via the `CamelAzureStorageBlobTagFilter` header or the message body. Optionally honours `CamelAzureStorageBlobMaxResultsPerPage` and `CamelAzureStorageBlobTimeout`. The result body is a `List<TaggedBlobItem>`. |
+
+**Operations on the container level**
+
+For these operations, `accountName` and `containerName` are **required**.
+
+ 
+| Operation | Description |
+| --- | --- |
+| `createBlobContainer` | Create a new container within a storage account. If a container with the same name already exists, the operation fails. |
+| `deleteBlobContainer` | Delete the specified container in the storage account. If the container doesn’t exist, the operation fails. |
+| `listBlobs` | Returns a list of blobs in this container, with folder structures flattened. |
+| `listBlobVersions` | Returns a list of blobs and their versions in this container. Each `BlobItem` in the result carries its own `versionId` and `isCurrentVersion` flag, allowing the full version history of every blob to be inspected. Requires versioning to be enabled on the storage account. Honours the same `prefix`, `regex` and `maxResultsPerPage` filters as `listBlobs`. |
+
+**Operations on the blob level**
+
+For these operations, `accountName`, `containerName` and `blobName` are **required**.
+
+  
+| Operation | Blob Type | Description |
+| --- | --- | --- |
+| `getBlob` | Common | Get the content of the blob. You can restrict the output of this operation to a blob range. The content is written to the body when the body is an `OutputStream`; any other body is replaced by an `InputStream` of the content. |
+| `deleteBlob` | Common | Delete a blob. |
+| `downloadBlobToFile` | Common | Download the blob into a file of the `fileDir` directory, named after the blob. A file that already exists is replaced. |
+| `downloadLink` | Common | Generate the download link for the specified blob using shared access signatures (SAS). This by default only limits to 1hour of allowed access. However, you can override the default expiration duration through the headers. |
+| `uploadBlockBlob` | BlockBlob | Creates a new block blob, or updates the content of an existing block blob. Updating an existing block blob overwrites any existing metadata on the blob. Partial updates are not supported with PutBlob; the content of the existing blob is overwritten with the new content. Note: For larger files, use `uploadBlockBlobChunked`. |
+| `uploadBlockBlobChunked` | BlockBlob | Creates or updates a block blob with support for large files (up to several GB). Uses chunked parallel uploads for memory efficiency. Accepts File, Path, WrappedFile, or InputStream as body. Configure `blockSize` (default: 4MB) and `maxConcurrency` (default: 8) for performance tuning. Recommended for files larger than 256MB. |
+| `stageBlockBlobList` | `BlockBlob` | Uploads the specified block to the block blob’s "staging area" to be later committed by a call to commitBlobBlockList. However, in case header `CamelAzureStorageBlobCommitBlobBlockListLater` or config `commitBlockListLater` is set to false, this will commit the blocks immediately after staging the blocks. |
+| `commitBlobBlockList` | `BlockBlob` | Write a blob by specifying the list of block IDs that are to make up the blob. To be written as part of a blob, a block must have been successfully written to the server in a prior `stageBlockBlobList` operation. You can call `commitBlobBlockList` to update a blob by uploading only those blocks that have changed, then committing the new and existing blocks together. Any blocks not specified in the block list and permanently deleted. |
+| `getBlobBlockList` | `BlockBlob` | Returns the list of blocks that have been uploaded as part of a block blob using the specified blocklist filter. |
+| `createAppendBlob` | `AppendBlob` | Creates a 0-length append blob. Call commitAppendBlo\`b operation to append data to an append blob. |
+| `commitAppendBlob` | `AppendBlob` | Commits a new block of data to the end of the existing append blob. In case of header `CamelAzureStorageBlobCreateAppendBlob` or config `createAppendBlob` is set to true, it will attempt to create the appendBlob through internal call to `createAppendBlob` operation first before committing. |
+| `createPageBlob` | `PageBlob` | Creates a page blob of the specified length. Call `uploadPageBlob` operation to upload data to a page blob. |
+| `uploadPageBlob` | `PageBlob` | Write one or more pages to the page blob. The size must be a multiple of 512. In case of header `CamelAzureStorageBlobCreatePageBlob` or config `createPageBlob` is set to true, it will attempt to create the page blob through internal call to `createPageBlob` operation first before uploading. |
+| `resizePageBlob` | `PageBlob` | Resizes the page blob to the specified size, which must be a multiple of 512. |
+| `clearPageBlob` | `PageBlob` | Free the specified pages from the page blob. The size of the range must be a multiple of 512. |
+| `getPageBlobRanges` | `PageBlob` | Returns the list of valid page ranges for a page blob or snapshot of a page blob. |
+| `copyBlob` | `Common` | Copy a blob from one container to another one, even from different accounts. |
+| `createBlobSnapshot` | `Common` | Creates a read-only snapshot of a blob. The snapshot ID is returned in the `CamelAzureStorageBlobSnapshotId` header. |
+| `setBlobTags` | `Common` | Sets user-defined index tags on a blob. Tags are key-value pairs that can be used to filter and query blobs across containers. Tags can be provided via the `CamelAzureStorageBlobTags` header or as the message body (`Map<String, String>`). |
+| `getBlobTags` | `Common` | Retrieves user-defined index tags from a blob. The tags are returned as the message body (`Map<String, String>`) and also set in the `CamelAzureStorageBlobTags` header. |
+| `setBlobLegalHold` | `Common` | Sets a legal hold on a blob. The legal hold flag (`Boolean`) is provided via the `CamelAzureStorageBlobLegalHold` header or the message body. While a legal hold is set, the blob cannot be modified or deleted until the hold is explicitly cleared by calling the operation again with `false`. |
+| `setBlobImmutabilityPolicy` | `Common` | Sets a time-based immutability policy on a blob. The policy expiry time (`OffsetDateTime`) is read from the `CamelAzureStorageBlobImmutabilityPolicyExpiryTime` header and the policy mode (`BlobImmutabilityPolicyMode`, defaults to `UNLOCKED`) from `CamelAzureStorageBlobImmutabilityPolicyMode`. A pre-built `BlobImmutabilityPolicy` may also be supplied via the message body or `CamelAzureStorageBlobImmutabilityPolicy` header. |
+| `undeleteBlob` | `Common` | Restores the contents and metadata of a soft-deleted blob and any associated soft-deleted snapshots. Soft delete must be enabled on the storage account for this operation to succeed. |
+| `setBlobTier` | `Common` | Sets the access tier of an existing blob. The target tier (`AccessTier` such as `HOT`, `COOL`, `COLD`, or `ARCHIVE`) is read from the `CamelAzureStorageBlobAccessTier` header or the message body. When rehydrating a blob from `ARCHIVE`, the optional `CamelAzureStorageBlobRehydratePriority` header (`RehydratePriority`, `STANDARD` or `HIGH`) controls the rehydration priority. |
+
+Refer to the example section in this page to learn how to use these operations into your camel application.
+
+## Sub-Pages
+
+For more details on specific features, see:
+
+-   [Producer Operations](others/azure-storage-blob-operations.md) - All producer operation examples, blob snapshots/versions, and SAS token generation
+    
+-   [Consumer Examples](others/azure-storage-blob-consumer.md) - Consumer patterns including delete after read and move after read
+    
+
+## Important Development Notes
+
+All integration tests use [Testcontainers](https://www.testcontainers.org/) and run by default. Obtaining of Azure accessKey and accountName is needed to be able to run all integration tests using Azure services. In addition to the mocked unit tests, you **will need to run the integration tests with every change you make or even client upgrade as the Azure client can break things even on minor versions upgrade.** To run the integration tests, on this component directory, run the following maven command:
+
+```bash
+mvn verify -DaccountName=myacc -DaccessKey=mykey -DcredentialType=SHARED_ACCOUNT_KEY
+```
+
+Whereby `accountName` is your Azure account name and `accessKey` is the access key being generated from Azure portal.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Azure Storage Blob Service component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **blobName** (common) | The name of the blob. With it, the consumer reads only this blob, in each poll, and without it the consumer reads all the blobs of the container. The producer requires it for each operation on a blob, and the CamelAzureStorageBlobBlobName header replaces it. For copyBlob it is the name of both the source blob and the blob that the copy creates. |  | String |
-| **blobOffset** (common) | The position in bytes of the first byte to read from the blob, for the consumer and for getBlob, downloadBlobToFile and getPageBlobRanges. Must be 0 or more. | 0 | long |
-| **blobType** (common) | 
-The type of blob, which only changes the range that getBlob, downloadBlobToFile and getPageBlobRanges read: with pageblob, the CamelAzureStorageBlobPageBlobRange header, if set, gives the range instead of blobOffset and dataCount. The operation decides which type of blob it creates or writes.
-
-Enum values:
-
--   blockblob
-    
--   appendblob
-    
--   pageblob
-    
-
-
-
-
-
- | blockblob | BlobType |
-| **closeStreamAfterRead** (common) | Whether the consumer and getBlob close the stream of the blob content: the InputStream body when the exchange completes, or the OutputStream body that getBlob writes into once the download is done. If false, the route must close it. | true | boolean |
-| **configuration** (common) | The configuration that each endpoint of this component starts from, before the options of the endpoint are applied. |  | BlobConfiguration |
-| **credentials** (common) | **Autowired** To use a com.azure.storage.common.StorageSharedKeyCredential, which holds the account name and an account key of the storage account, when credentialType is SHARED\_KEY\_CREDENTIAL or SHARED\_ACCOUNT\_KEY. When it is set, its account name gives the address of the service, and the accountName and accessKey options are not used to authenticate. Not used when serviceClient is set. |  | StorageSharedKeyCredential |
-| **credentialType** (common) | 
-
-How the client authenticates when serviceClient is not set. SHARED\_ACCOUNT\_KEY uses accountName and accessKey, or the credentials option if it is set. SHARED\_KEY\_CREDENTIAL uses the credentials option. AZURE\_SAS uses sasToken. AZURE\_IDENTITY uses azureClientId, azureClientSecret and azureTenantId when all three are set, and otherwise the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED\_KEY\_CREDENTIAL is used when credentials is set, and otherwise AZURE\_IDENTITY. The endpoint fails to start with any other value.
-
-Enum values:
-
--   SHARED\_ACCOUNT\_KEY
-    
--   SHARED\_KEY\_CREDENTIAL
-    
--   AZURE\_IDENTITY
-    
--   AZURE\_SAS
-    
-
-
-
-
-
- | AZURE\_IDENTITY | CredentialType |
-| **dataCount** (common) | The number of bytes to read from the blob, from blobOffset, for the consumer and for getBlob, downloadBlobToFile and getPageBlobRanges. If not set, the range goes to the end of the blob. Must be 0 or more. |  | Long |
-| **fileDir** (common) | The directory to download blobs into. When it is set, the consumer downloads each blob into a file of this directory, named after the blob, and the body is that java.io.File instead of a stream. downloadBlobToFile requires it, and the CamelAzureStorageBlobFileDir header replaces it. A file that already exists is replaced. |  | String |
-| **leaseBlob** (common) | Whether the producer acquires a lease on the blob before uploadBlockBlob, uploadBlockBlobChunked, commitAppendBlob, createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and releases it afterwards, so that no other client writes the blob in the meantime. No lease is acquired when the CamelAzureStorageBlobRequestCondition header holds a lease ID. A blob that does not exist yet is written without a lease. The CamelAzureStorageBlobLeaseBlob header replaces this option. | false | boolean |
-| **leaseDurationInSeconds** (common) | The duration in seconds of the lease that leaseBlob acquires: from 15 to 60, or -1 for a lease that does not expire. The CamelAzureStorageBlobLeaseDurationInSeconds header replaces this option. | 60 | Integer |
-| **maxResultsPerPage** (common) | The number of blobs per page, at most 5000, that the service returns when the consumer, listBlobs, listBlobVersions or findBlobsByTags list blobs. The producer still returns the blobs of all pages. If not set, the service returns up to 5000 per page, and the consumer asks for maxMessagesPerPoll blobs per page when maxMessagesPerPoll is set and regex is not. The CamelAzureStorageBlobMaxResultsPerPage header replaces this option for the producer. |  | Integer |
-| **maxRetryRequests** (common) | How many more times the Azure SDK requests the rest of the blob, from where it stopped, when reading the content of a download fails: for getBlob with an OutputStream body, downloadBlobToFile and the consumer with fileDir. The default 0 turns these retries off, rather than the 5 retries of the SDK. Must be 0 or more. | 0 | int |
-| **prefix** (common) | List only the blobs whose names start with this prefix: the consumer, listBlobs and listBlobVersions. Not used when regex is set. With removePrefixOnMove, it is also the prefix that moveAfterRead removes. The CamelAzureStorageBlobPrefix header replaces this option for the producer. |  | String |
-| **regex** (common) | List only the blobs whose whole names match this Java regular expression: the consumer, listBlobs and listBlobVersions. The blobs are listed and then filtered on the client. When it is set, the prefix option is not used. The CamelAzureStorageBlobRegex header replaces this option for the producer. |  | String |
-| **serviceClient** (common) | **Autowired** To use a custom com.azure.storage.blob.BlobServiceClient for the requests to the Blob Storage service. When this option is set or autowired, the client brings the address and the authentication, and the accountName, credentialType, accessKey, credentials, sasToken, azureClientId, azureClientSecret and azureTenantId options are not used to connect. |  | BlobServiceClient |
-| **snapshotId** (common) | The ID of the blob snapshot to read instead of the blob itself, for the consumer and for getBlob, downloadBlobToFile and downloadLink. The CamelAzureStorageBlobSnapshotId header replaces this option for the producer. |  | String |
-| **timeout** (common) | The time, for example PT30S or 30s, within which each request to the Blob Storage service must complete, or it fails with an exception. If not set, only the timeouts of the HTTP client apply. It does not apply to reading the blob as a stream (getBlob without an OutputStream body, and the consumer without fileDir), to copyBlob and to getChangeFeed, nor to the delete of deleteAfterRead. For moveAfterRead it is how long the consumer waits for the copy, 5 minutes if not set. The CamelAzureStorageBlobTimeout header replaces this option for the producer. |  | Duration |
-| **versionId** (common) | The ID of the blob version to read instead of the current version, for the consumer and for getBlob, downloadBlobToFile and downloadLink. The storage account must have blob versioning enabled. The CamelAzureStorageBlobVersionId header replaces this option for the producer. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **deleteAfterRead** (consumer) | Delete each blob from the container once its exchange is complete. If the exchange fails, the blob is not deleted. If false and moveAfterRead is false, the consumer reads the same blobs again in each poll, so use the Idempotent Consumer EIP to filter out duplicates, for example on the CamelAzureStorageBlobBlobName header. | false | boolean |
-| **destinationBlobPrefix** (consumer) | The text that moveAfterRead puts before the name of the blob, to name the moved blob. |  | String |
-| **destinationBlobSuffix** (consumer) | The text that moveAfterRead appends to the name of the blob, to name the moved blob. |  | String |
-| **destinationContainer** (consumer) | The container that moveAfterRead moves the blobs to. Required when moveAfterRead is true. |  | String |
-| **maxMessagesPerPoll** (consumer) | Maximum number of blobs to retrieve during one consumer polling cycle. A value of 0 or less means unlimited. | 0 | int |
-| **moveAfterRead** (consumer) | Move each blob to destinationContainer, in the same storage account, once its exchange is complete: the blob is copied and then deleted from the container, also when deleteAfterRead is false. If the exchange or the copy fails, the blob stays where it is and is read again. | false | boolean |
-| **removePrefixOnMove** (consumer) | Remove the contents of the prefix configuration string from the new blob name before moving. For example, if prefix is set to 'notify/' and the destinationBlobPrefix is set to 'archive/', a blob with a name of 'notify/example.txt' will be moved to 'archive/example.txt', rather than the default behavior where the new name is 'archive/notify/example.txt'. Only applicable when moveAfterRead is true. | false | boolean |
-| **blobSequenceNumber** (producer) | The sequence number of the page blob that createPageBlob creates, a value of 0 or more that the application can use to track requests. The service uses 0 if not set. The CamelAzureStorageBlobSequenceNumber header replaces this option. | 0 | Long |
-| **blockListType** (producer) | 
-
-Which blocks of the block blob getBlobBlockList returns: COMMITTED, UNCOMMITTED or ALL. The CamelAzureStorageBlobBlockListType header replaces this option.
-
-Enum values:
-
--   committed
-    
--   uncommitted
-    
--   all
-    
-
-
-
-
-
- | committed | BlockListType |
-| **blockSize** (producer) | The size in bytes of each block that uploadBlockBlobChunked stages, from 1 byte to 4000 MiB, when the data is larger than maxSingleUploadSize. If not set, the Azure SDK uses 4 MiB, or 8 MiB for a file larger than 100 MiB. Not used when the CamelAzureStorageBlobParallelTransferOptions header is set. The CamelAzureStorageBlobBlockSize header replaces this option. |  | Long |
-| **changeFeedContext** (producer) | A com.azure.core.util.Context that getChangeFeed passes through the HTTP pipeline of the Azure SDK. Only used when changeFeedStartTime or changeFeedEndTime is set. The CamelAzureStorageBlobContext header replaces this option. |  | Context |
-| **changeFeedEndTime** (producer) | The time until which getChangeFeed returns the events of the change feed. The change feed is stored by the hour, so events of the next hour can also be returned, and events of this hour can be missing: round the end time up to the hour to get all of them. The CamelAzureStorageBlobChangeFeedEndTime header replaces this option. |  | OffsetDateTime |
-| **changeFeedStartTime** (producer) | The time from which getChangeFeed returns the events of the change feed. The change feed is stored by the hour, so events of the previous hour can also be returned, and events of this hour can be missing: round the start time down to the hour to get all of them. If neither this option nor changeFeedEndTime is set, getChangeFeed returns all events. The CamelAzureStorageBlobChangeFeedStartTime header replaces this option. |  | OffsetDateTime |
-| **closeStreamAfterWrite** (producer) | Whether uploadBlockBlob, uploadBlockBlobChunked, commitAppendBlob and uploadPageBlob close the input stream of the message body after the upload. A stream that they open themselves, such as for a file body, is always closed. | true | boolean |
-| **commitBlockListLater** (producer) | Whether stageBlockBlobList only stages the blocks, to be committed later with commitBlobBlockList. If false, stageBlockBlobList commits the staged blocks right away, so the blob then consists of these blocks only. The CamelAzureStorageBlobCommitBlobBlockListLater header replaces this option. | true | boolean |
-| **createAppendBlob** (producer) | Whether commitAppendBlob first creates the append blob if it does not exist. The CamelAzureStorageBlobCreateAppendBlob header replaces this option. | true | boolean |
-| **createPageBlob** (producer) | Whether uploadPageBlob first creates the page blob if it does not exist, as createPageBlob does. The CamelAzureStorageBlobCreatePageBlob header replaces this option. | true | boolean |
-| **downloadLinkExpiration** (producer) | How long, in milliseconds, the link that downloadLink generates stays valid. It is rounded down to whole seconds. If not set, the link is valid for 1 hour. The CamelAzureStorageBlobDownloadLinkExpiration header replaces this option. |  | Long |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxConcurrency** (producer) | The maximum number of requests that uploadBlockBlobChunked sends in parallel, 1 or more. If not set, the Azure SDK uses 8. Not used when the CamelAzureStorageBlobParallelTransferOptions header is set. The CamelAzureStorageBlobMaxConcurrency header replaces this option. |  | Integer |
-| **maxSingleUploadSize** (producer) | The size in bytes, from 1 byte to 5000 MiB, up to which uploadBlockBlobChunked uploads the data in a single request. Larger data is uploaded in blocks of blockSize. If not set, the Azure SDK uses 256 MiB. Not used when the CamelAzureStorageBlobParallelTransferOptions header is set. The CamelAzureStorageBlobMaxSingleUploadSize header replaces this option. |  | Long |
-| **operation** (producer) | 
-
-The operation that the producer performs. The CamelAzureStorageBlobOperation header replaces this option. If neither is set, the producer performs listBlobContainers.
-
-Enum values:
-
--   listBlobContainers
-    
--   findBlobsByTags
-    
--   createBlobContainer
-    
--   deleteBlobContainer
-    
--   listBlobs
-    
--   listBlobVersions
-    
--   getBlob
-    
--   deleteBlob
-    
--   downloadBlobToFile
-    
--   downloadLink
-    
--   uploadBlockBlob
-    
--   uploadBlockBlobChunked
-    
--   stageBlockBlobList
-    
--   commitBlobBlockList
-    
--   getBlobBlockList
-    
--   createAppendBlob
-    
--   commitAppendBlob
-    
--   createPageBlob
-    
--   uploadPageBlob
-    
--   resizePageBlob
-    
--   clearPageBlob
-    
--   getPageBlobRanges
-    
--   getChangeFeed
-    
--   copyBlob
-    
--   createBlobSnapshot
-    
--   setBlobTags
-    
--   getBlobTags
-    
--   setBlobLegalHold
-    
--   setBlobImmutabilityPolicy
-    
--   undeleteBlob
-    
--   setBlobTier
-    
-
-
-
-
-
- | listBlobContainers | BlobOperationsDefinition |
-| **pageBlobSize** (producer) | The size in bytes of the page blob that createPageBlob creates, or that resizePageBlob sets: a multiple of 512, up to 8 TiB. When the CamelAzureStorageBlobPageBlobRange header is set, the end of that range plus 1 is the size instead. The CamelAzureStorageBlobPageBlobSize header replaces this option. | 512 | Long |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **accessKey** (security) | The account key of the storage account, which authenticates the client together with accountName when credentialType is SHARED\_ACCOUNT\_KEY, for which it is required. Not used when the credentials option or the serviceClient option is set. |  | String |
-| **azureClientId** (security) | The client ID of the Microsoft Entra application that authenticates the client when credentialType is AZURE\_IDENTITY, together with azureClientSecret and azureTenantId: set all three, or none to use the DefaultAzureCredential. |  | String |
-| **azureClientSecret** (security) | The client secret of the Microsoft Entra application that authenticates the client when credentialType is AZURE\_IDENTITY, together with azureClientId and azureTenantId: set all three, or none to use the DefaultAzureCredential. |  | String |
-| **azureTenantId** (security) | The ID of the Microsoft Entra tenant of the application that authenticates the client when credentialType is AZURE\_IDENTITY, together with azureClientId and azureClientSecret: set all three, or none to use the DefaultAzureCredential. |  | String |
-| **sasToken** (security) | The shared access signature (SAS) token that authenticates the client when credentialType is AZURE\_SAS. Not used when serviceClient is set. |  | String |
-| **sourceBlobAccessKey** (security) | The account key of the storage account of the source blob of copyBlob, which signs a short-lived read-only SAS for the source blob. |  | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -536,6 +498,193 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
+| **accessKey** (security) | The account key of the storage account, which authenticates the client together with accountName when credentialType is SHARED\_ACCOUNT\_KEY, for which it is required. Not used when the credentials option or the serviceClient option is set. |  | String |
+| **azureClientId** (security) | The client ID of the Microsoft Entra application that authenticates the client when credentialType is AZURE\_IDENTITY, together with azureClientSecret and azureTenantId: set all three, or none to use the DefaultAzureCredential. |  | String |
+| **azureClientSecret** (security) | The client secret of the Microsoft Entra application that authenticates the client when credentialType is AZURE\_IDENTITY, together with azureClientId and azureTenantId: set all three, or none to use the DefaultAzureCredential. |  | String |
+| **azureTenantId** (security) | The ID of the Microsoft Entra tenant of the application that authenticates the client when credentialType is AZURE\_IDENTITY, together with azureClientId and azureClientSecret: set all three, or none to use the DefaultAzureCredential. |  | String |
+| **sasToken** (security) | The shared access signature (SAS) token that authenticates the client when credentialType is AZURE\_SAS. Not used when serviceClient is set. |  | String |
+| **sourceBlobAccessKey** (security) | The account key of the storage account of the source blob of copyBlob, which signs a short-lived read-only SAS for the source blob. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.azure-storage-blob.`
+
+All 52 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **blobName** (common) | The name of the blob. With it, the consumer reads only this blob, in each poll, and without it the consumer reads all the blobs of the container. The producer requires it for each operation on a blob, and the CamelAzureStorageBlobBlobName header replaces it. For copyBlob it is the name of both the source blob and the blob that the copy creates. |  | String |
+| **blobOffset** (common) | The position in bytes of the first byte to read from the blob, for the consumer and for getBlob, downloadBlobToFile and getPageBlobRanges. Must be 0 or more. | 0 | long |
+| **blobType** (common) | 
+The type of blob, which only changes the range that getBlob, downloadBlobToFile and getPageBlobRanges read: with pageblob, the CamelAzureStorageBlobPageBlobRange header, if set, gives the range instead of blobOffset and dataCount. The operation decides which type of blob it creates or writes.
+
+Enum values:
+
+-   blockblob
+    
+-   appendblob
+    
+-   pageblob
+    
+
+
+
+
+
+ | blockblob | BlobType |
+| **closeStreamAfterRead** (common) | Whether the consumer and getBlob close the stream of the blob content: the InputStream body when the exchange completes, or the OutputStream body that getBlob writes into once the download is done. If false, the route must close it. | true | boolean |
+| **configuration** (common) | The configuration that each endpoint of this component starts from, before the options of the endpoint are applied. |  | BlobConfiguration |
+| **credentials** (common) | **Autowired** To use a com.azure.storage.common.StorageSharedKeyCredential, which holds the account name and an account key of the storage account, when credentialType is SHARED\_KEY\_CREDENTIAL or SHARED\_ACCOUNT\_KEY. When it is set, its account name gives the address of the service, and the accountName and accessKey options are not used to authenticate. Not used when serviceClient is set. |  | StorageSharedKeyCredential |
+| **credentialType** (common) | 
+
+How the client authenticates when serviceClient is not set. SHARED\_ACCOUNT\_KEY uses accountName and accessKey, or the credentials option if it is set. SHARED\_KEY\_CREDENTIAL uses the credentials option. AZURE\_SAS uses sasToken. AZURE\_IDENTITY uses azureClientId, azureClientSecret and azureTenantId when all three are set, and otherwise the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED\_KEY\_CREDENTIAL is used when credentials is set, and otherwise AZURE\_IDENTITY. The endpoint fails to start with any other value.
+
+Enum values:
+
+-   SHARED\_ACCOUNT\_KEY
+    
+-   SHARED\_KEY\_CREDENTIAL
+    
+-   AZURE\_IDENTITY
+    
+-   AZURE\_SAS
+    
+
+
+
+
+
+ | AZURE\_IDENTITY | CredentialType |
+| **dataCount** (common) | The number of bytes to read from the blob, from blobOffset, for the consumer and for getBlob, downloadBlobToFile and getPageBlobRanges. If not set, the range goes to the end of the blob. Must be 0 or more. |  | Long |
+| **fileDir** (common) | The directory to download blobs into. When it is set, the consumer downloads each blob into a file of this directory, named after the blob, and the body is that java.io.File instead of a stream. downloadBlobToFile requires it, and the CamelAzureStorageBlobFileDir header replaces it. A file that already exists is replaced. |  | String |
+| **leaseBlob** (common) | Whether the producer acquires a lease on the blob before uploadBlockBlob, uploadBlockBlobChunked, commitAppendBlob, createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and releases it afterwards, so that no other client writes the blob in the meantime. No lease is acquired when the CamelAzureStorageBlobRequestCondition header holds a lease ID. A blob that does not exist yet is written without a lease. The CamelAzureStorageBlobLeaseBlob header replaces this option. | false | boolean |
+| **leaseDurationInSeconds** (common) | The duration in seconds of the lease that leaseBlob acquires: from 15 to 60, or -1 for a lease that does not expire. The CamelAzureStorageBlobLeaseDurationInSeconds header replaces this option. | 60 | Integer |
+| **maxResultsPerPage** (common) | The number of blobs per page, at most 5000, that the service returns when the consumer, listBlobs, listBlobVersions or findBlobsByTags list blobs. The producer still returns the blobs of all pages. If not set, the service returns up to 5000 per page, and the consumer asks for maxMessagesPerPoll blobs per page when maxMessagesPerPoll is set and regex is not. The CamelAzureStorageBlobMaxResultsPerPage header replaces this option for the producer. |  | Integer |
+| **maxRetryRequests** (common) | How many more times the Azure SDK requests the rest of the blob, from where it stopped, when reading the content of a download fails: for getBlob with an OutputStream body, downloadBlobToFile and the consumer with fileDir. The default 0 turns these retries off, rather than the 5 retries of the SDK. Must be 0 or more. | 0 | int |
+| **prefix** (common) | List only the blobs whose names start with this prefix: the consumer, listBlobs and listBlobVersions. Not used when regex is set. With removePrefixOnMove, it is also the prefix that moveAfterRead removes. The CamelAzureStorageBlobPrefix header replaces this option for the producer. |  | String |
+| **regex** (common) | List only the blobs whose whole names match this Java regular expression: the consumer, listBlobs and listBlobVersions. The blobs are listed and then filtered on the client. When it is set, the prefix option is not used. The CamelAzureStorageBlobRegex header replaces this option for the producer. |  | String |
+| **serviceClient** (common) | **Autowired** To use a custom com.azure.storage.blob.BlobServiceClient for the requests to the Blob Storage service. When this option is set or autowired, the client brings the address and the authentication, and the accountName, credentialType, accessKey, credentials, sasToken, azureClientId, azureClientSecret and azureTenantId options are not used to connect. |  | BlobServiceClient |
+| **snapshotId** (common) | The ID of the blob snapshot to read instead of the blob itself, for the consumer and for getBlob, downloadBlobToFile and downloadLink. The CamelAzureStorageBlobSnapshotId header replaces this option for the producer. |  | String |
+| **timeout** (common) | The time, for example PT30S or 30s, within which each request to the Blob Storage service must complete, or it fails with an exception. If not set, only the timeouts of the HTTP client apply. It does not apply to reading the blob as a stream (getBlob without an OutputStream body, and the consumer without fileDir), to copyBlob and to getChangeFeed, nor to the delete of deleteAfterRead. For moveAfterRead it is how long the consumer waits for the copy, 5 minutes if not set. The CamelAzureStorageBlobTimeout header replaces this option for the producer. |  | Duration |
+| **versionId** (common) | The ID of the blob version to read instead of the current version, for the consumer and for getBlob, downloadBlobToFile and downloadLink. The storage account must have blob versioning enabled. The CamelAzureStorageBlobVersionId header replaces this option for the producer. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **deleteAfterRead** (consumer) | Delete each blob from the container once its exchange is complete. If the exchange fails, the blob is not deleted. If false and moveAfterRead is false, the consumer reads the same blobs again in each poll, so use the Idempotent Consumer EIP to filter out duplicates, for example on the CamelAzureStorageBlobBlobName header. | false | boolean |
+| **destinationBlobPrefix** (consumer) | The text that moveAfterRead puts before the name of the blob, to name the moved blob. |  | String |
+| **destinationBlobSuffix** (consumer) | The text that moveAfterRead appends to the name of the blob, to name the moved blob. |  | String |
+| **destinationContainer** (consumer) | The container that moveAfterRead moves the blobs to. Required when moveAfterRead is true. |  | String |
+| **maxMessagesPerPoll** (consumer) | Maximum number of blobs to retrieve during one consumer polling cycle. A value of 0 or less means unlimited. | 0 | int |
+| **moveAfterRead** (consumer) | Move each blob to destinationContainer, in the same storage account, once its exchange is complete: the blob is copied and then deleted from the container, also when deleteAfterRead is false. If the exchange or the copy fails, the blob stays where it is and is read again. | false | boolean |
+| **removePrefixOnMove** (consumer) | Remove the contents of the prefix configuration string from the new blob name before moving. For example, if prefix is set to 'notify/' and the destinationBlobPrefix is set to 'archive/', a blob with a name of 'notify/example.txt' will be moved to 'archive/example.txt', rather than the default behavior where the new name is 'archive/notify/example.txt'. Only applicable when moveAfterRead is true. | false | boolean |
+| **blobSequenceNumber** (producer) | The sequence number of the page blob that createPageBlob creates, a value of 0 or more that the application can use to track requests. The service uses 0 if not set. The CamelAzureStorageBlobSequenceNumber header replaces this option. | 0 | Long |
+| **blockListType** (producer) | 
+
+Which blocks of the block blob getBlobBlockList returns: COMMITTED, UNCOMMITTED or ALL. The CamelAzureStorageBlobBlockListType header replaces this option.
+
+Enum values:
+
+-   committed
+    
+-   uncommitted
+    
+-   all
+    
+
+
+
+
+
+ | committed | BlockListType |
+| **blockSize** (producer) | The size in bytes of each block that uploadBlockBlobChunked stages, from 1 byte to 4000 MiB, when the data is larger than maxSingleUploadSize. If not set, the Azure SDK uses 4 MiB, or 8 MiB for a file larger than 100 MiB. Not used when the CamelAzureStorageBlobParallelTransferOptions header is set. The CamelAzureStorageBlobBlockSize header replaces this option. |  | Long |
+| **changeFeedContext** (producer) | A com.azure.core.util.Context that getChangeFeed passes through the HTTP pipeline of the Azure SDK. Only used when changeFeedStartTime or changeFeedEndTime is set. The CamelAzureStorageBlobContext header replaces this option. |  | Context |
+| **changeFeedEndTime** (producer) | The time until which getChangeFeed returns the events of the change feed. The change feed is stored by the hour, so events of the next hour can also be returned, and events of this hour can be missing: round the end time up to the hour to get all of them. The CamelAzureStorageBlobChangeFeedEndTime header replaces this option. |  | OffsetDateTime |
+| **changeFeedStartTime** (producer) | The time from which getChangeFeed returns the events of the change feed. The change feed is stored by the hour, so events of the previous hour can also be returned, and events of this hour can be missing: round the start time down to the hour to get all of them. If neither this option nor changeFeedEndTime is set, getChangeFeed returns all events. The CamelAzureStorageBlobChangeFeedStartTime header replaces this option. |  | OffsetDateTime |
+| **closeStreamAfterWrite** (producer) | Whether uploadBlockBlob, uploadBlockBlobChunked, commitAppendBlob and uploadPageBlob close the input stream of the message body after the upload. A stream that they open themselves, such as for a file body, is always closed. | true | boolean |
+| **commitBlockListLater** (producer) | Whether stageBlockBlobList only stages the blocks, to be committed later with commitBlobBlockList. If false, stageBlockBlobList commits the staged blocks right away, so the blob then consists of these blocks only. The CamelAzureStorageBlobCommitBlobBlockListLater header replaces this option. | true | boolean |
+| **createAppendBlob** (producer) | Whether commitAppendBlob first creates the append blob if it does not exist. The CamelAzureStorageBlobCreateAppendBlob header replaces this option. | true | boolean |
+| **createPageBlob** (producer) | Whether uploadPageBlob first creates the page blob if it does not exist, as createPageBlob does. The CamelAzureStorageBlobCreatePageBlob header replaces this option. | true | boolean |
+| **downloadLinkExpiration** (producer) | How long, in milliseconds, the link that downloadLink generates stays valid. It is rounded down to whole seconds. If not set, the link is valid for 1 hour. The CamelAzureStorageBlobDownloadLinkExpiration header replaces this option. |  | Long |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **maxConcurrency** (producer) | The maximum number of requests that uploadBlockBlobChunked sends in parallel, 1 or more. If not set, the Azure SDK uses 8. Not used when the CamelAzureStorageBlobParallelTransferOptions header is set. The CamelAzureStorageBlobMaxConcurrency header replaces this option. |  | Integer |
+| **maxSingleUploadSize** (producer) | The size in bytes, from 1 byte to 5000 MiB, up to which uploadBlockBlobChunked uploads the data in a single request. Larger data is uploaded in blocks of blockSize. If not set, the Azure SDK uses 256 MiB. Not used when the CamelAzureStorageBlobParallelTransferOptions header is set. The CamelAzureStorageBlobMaxSingleUploadSize header replaces this option. |  | Long |
+| **operation** (producer) | 
+
+The operation that the producer performs. The CamelAzureStorageBlobOperation header replaces this option. If neither is set, the producer performs listBlobContainers.
+
+Enum values:
+
+-   listBlobContainers
+    
+-   findBlobsByTags
+    
+-   createBlobContainer
+    
+-   deleteBlobContainer
+    
+-   listBlobs
+    
+-   listBlobVersions
+    
+-   getBlob
+    
+-   deleteBlob
+    
+-   downloadBlobToFile
+    
+-   downloadLink
+    
+-   uploadBlockBlob
+    
+-   uploadBlockBlobChunked
+    
+-   stageBlockBlobList
+    
+-   commitBlobBlockList
+    
+-   getBlobBlockList
+    
+-   createAppendBlob
+    
+-   commitAppendBlob
+    
+-   createPageBlob
+    
+-   uploadPageBlob
+    
+-   resizePageBlob
+    
+-   clearPageBlob
+    
+-   getPageBlobRanges
+    
+-   getChangeFeed
+    
+-   copyBlob
+    
+-   createBlobSnapshot
+    
+-   setBlobTags
+    
+-   getBlobTags
+    
+-   setBlobLegalHold
+    
+-   setBlobImmutabilityPolicy
+    
+-   undeleteBlob
+    
+-   setBlobTier
+    
+
+
+
+
+
+ | listBlobContainers | BlobOperationsDefinition |
+| **pageBlobSize** (producer) | The size in bytes of the page blob that createPageBlob creates, or that resizePageBlob sets: a multiple of 512, up to 8 TiB. When the CamelAzureStorageBlobPageBlobRange header is set, the end of that range plus 1 is the size instead. The CamelAzureStorageBlobPageBlobSize header replaces this option. | 512 | Long |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
 | **accessKey** (security) | The account key of the storage account, which authenticates the client together with accountName when credentialType is SHARED\_ACCOUNT\_KEY, for which it is required. Not used when the credentials option or the serviceClient option is set. |  | String |
 | **azureClientId** (security) | The client ID of the Microsoft Entra application that authenticates the client when credentialType is AZURE\_IDENTITY, together with azureClientSecret and azureTenantId: set all three, or none to use the DefaultAzureCredential. |  | String |
 | **azureClientSecret** (security) | The client secret of the Microsoft Entra application that authenticates the client when credentialType is AZURE\_IDENTITY, together with azureClientId and azureTenantId: set all three, or none to use the DefaultAzureCredential. |  | String |
@@ -933,189 +1082,3 @@ A List of the items of the SDK for listBlobContainers, the default, findBlobsByT
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-**Required information options:**
-
-To use this component, you have multiple options to provide the required Azure authentication information:
-
--   By providing your own [BlobServiceClient](https://azuresdkdocs.blob.core.windows.net/$web/java/azure-storage-blob/12.0.0/com/azure/storage/blob/BlobServiceClient.html) instance which can be injected into `serviceClient`. Note: You don’t need to create a specific client, e.g.: BlockBlobClient, the BlobServiceClient represents the upper level which can be used to retrieve lower level clients.
-    
--   Via Azure Identity, when specifying `credentialType=AZURE_IDENTITY` and providing required [environment variables](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/identity/azure-identity#environment-variables). This enables service principal (e.g. app registration) authentication with secret/certificate as well as username password. Note that this is the default authentication strategy.
-    
--   Via shared storage account key, when specifying `credentialType=SHARED_ACCOUNT_KEY` and providing `accountName` and `accessKey` for your Azure account, this is the simplest way to get started. The accessKey can be generated through your Azure portal.
-    
--   Via shared storage account key, when specifying `credentialType=SHARED_KEY_CREDENTIAL` and providing a [StorageSharedKeyCredential](https://azuresdkartifacts.blob.core.windows.net/azure-sdk-for-java/staging/apidocs/com/azure/storage/common/StorageSharedKeyCredential.html) instance which can be injected into `credentials` option.
-    
--   Via Azure SAS, when specifying `credentialType=AZURE_SAS` and providing a SAS Token parameter through the `sasToken` parameter.
-    
-
-## Usage
-
-For example, to download a blob content from the block blob `hello.txt` located on the `container1` in the `camelazure` storage account, use the following snippet:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("azure-storage-blob://camelazure/container1?blobName=hello.txt&credentialType=SHARED_ACCOUNT_KEY&accessKey=RAW(yourAccessKey)")
-    .to("file://blobdirectory");
-```
-
-```xml
-<route>
-    <from uri="azure-storage-blob://camelazure/container1?blobName=hello.txt&amp;credentialType=SHARED_ACCOUNT_KEY&amp;accessKey=RAW(yourAccessKey)"/>
-    <to uri="file://blobdirectory"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: azure-storage-blob://camelazure/container1
-      parameters:
-        blobName: hello.txt
-        credentialType: SHARED_ACCOUNT_KEY
-        accessKey: RAW(yourAccessKey)
-      steps:
-        - to:
-            uri: file://blobdirectory
-```
-
-### Advanced Azure Storage Blob configuration
-
-If your Camel Application is running behind a firewall or if you need to have more control over the `BlobServiceClient` instance configuration, you can create your own instance:
-
-_Java-only: programmatic BlobServiceClient setup_
-
-```java
-StorageSharedKeyCredential credential = new StorageSharedKeyCredential("yourAccountName", "yourAccessKey");
-String uri = String.format("https://%s.blob.core.windows.net", "yourAccountName");
-
-BlobServiceClient client = new BlobServiceClientBuilder()
-                          .endpoint(uri)
-                          .credential(credential)
-                          .buildClient();
-// This is camel context
-context.getRegistry().bind("client", client);
-```
-
-Then refer to this instance in your Camel `azure-storage-blob` component configuration:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("azure-storage-blob://cameldev/container1?blobName=myblob&serviceClient=#client")
-    .to("mock:result");
-```
-
-```xml
-<route>
-    <from uri="azure-storage-blob://cameldev/container1?blobName=myblob&amp;serviceClient=#client"/>
-    <to uri="mock:result"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: azure-storage-blob://cameldev/container1
-      parameters:
-        blobName: myblob
-        serviceClient: "#client"
-      steps:
-        - to:
-            uri: mock:result
-```
-
-### Automatic detection of BlobServiceClient client in registry
-
-The component is capable of detecting the presence of an BlobServiceClient bean into the registry. If it’s the only instance of that type, it will be used as the client, and you won’t have to define it as uri parameter, like the example above. This may be really useful for smarter configuration of the endpoint.
-
-### Azure Storage Blob Producer operations
-
-Camel Azure Storage Blob component provides a wide range of operations on the producer side:
-
-**Operations on the service level**
-
-For these operations, `accountName` is **required**.
-
- 
-| Operation | Description |
-| --- | --- |
-| `listBlobContainers` | List the blob containers of the storage account, as a `List<BlobContainerItem>`. This is the default operation when `operation` is not set, so a producer without `operation` lists the containers and uploads nothing: set `operation=uploadBlockBlob` to upload the message body. |
-| `getChangeFeed` | Returns transaction logs of all the changes that occur to the blobs and the blob metadata in your storage account. The change feed provides ordered, guaranteed, durable, immutable, read-only log of these changes. |
-| `findBlobsByTags` | Returns a list of blobs across the storage account whose index tags match the SQL-like filter expression provided via the `CamelAzureStorageBlobTagFilter` header or the message body. Optionally honours `CamelAzureStorageBlobMaxResultsPerPage` and `CamelAzureStorageBlobTimeout`. The result body is a `List<TaggedBlobItem>`. |
-
-**Operations on the container level**
-
-For these operations, `accountName` and `containerName` are **required**.
-
- 
-| Operation | Description |
-| --- | --- |
-| `createBlobContainer` | Create a new container within a storage account. If a container with the same name already exists, the operation fails. |
-| `deleteBlobContainer` | Delete the specified container in the storage account. If the container doesn’t exist, the operation fails. |
-| `listBlobs` | Returns a list of blobs in this container, with folder structures flattened. |
-| `listBlobVersions` | Returns a list of blobs and their versions in this container. Each `BlobItem` in the result carries its own `versionId` and `isCurrentVersion` flag, allowing the full version history of every blob to be inspected. Requires versioning to be enabled on the storage account. Honours the same `prefix`, `regex` and `maxResultsPerPage` filters as `listBlobs`. |
-
-**Operations on the blob level**
-
-For these operations, `accountName`, `containerName` and `blobName` are **required**.
-
-  
-| Operation | Blob Type | Description |
-| --- | --- | --- |
-| `getBlob` | Common | Get the content of the blob. You can restrict the output of this operation to a blob range. The content is written to the body when the body is an `OutputStream`; any other body is replaced by an `InputStream` of the content. |
-| `deleteBlob` | Common | Delete a blob. |
-| `downloadBlobToFile` | Common | Download the blob into a file of the `fileDir` directory, named after the blob. A file that already exists is replaced. |
-| `downloadLink` | Common | Generate the download link for the specified blob using shared access signatures (SAS). This by default only limits to 1hour of allowed access. However, you can override the default expiration duration through the headers. |
-| `uploadBlockBlob` | BlockBlob | Creates a new block blob, or updates the content of an existing block blob. Updating an existing block blob overwrites any existing metadata on the blob. Partial updates are not supported with PutBlob; the content of the existing blob is overwritten with the new content. Note: For larger files, use `uploadBlockBlobChunked`. |
-| `uploadBlockBlobChunked` | BlockBlob | Creates or updates a block blob with support for large files (up to several GB). Uses chunked parallel uploads for memory efficiency. Accepts File, Path, WrappedFile, or InputStream as body. Configure `blockSize` (default: 4MB) and `maxConcurrency` (default: 8) for performance tuning. Recommended for files larger than 256MB. |
-| `stageBlockBlobList` | `BlockBlob` | Uploads the specified block to the block blob’s "staging area" to be later committed by a call to commitBlobBlockList. However, in case header `CamelAzureStorageBlobCommitBlobBlockListLater` or config `commitBlockListLater` is set to false, this will commit the blocks immediately after staging the blocks. |
-| `commitBlobBlockList` | `BlockBlob` | Write a blob by specifying the list of block IDs that are to make up the blob. To be written as part of a blob, a block must have been successfully written to the server in a prior `stageBlockBlobList` operation. You can call `commitBlobBlockList` to update a blob by uploading only those blocks that have changed, then committing the new and existing blocks together. Any blocks not specified in the block list and permanently deleted. |
-| `getBlobBlockList` | `BlockBlob` | Returns the list of blocks that have been uploaded as part of a block blob using the specified blocklist filter. |
-| `createAppendBlob` | `AppendBlob` | Creates a 0-length append blob. Call commitAppendBlo\`b operation to append data to an append blob. |
-| `commitAppendBlob` | `AppendBlob` | Commits a new block of data to the end of the existing append blob. In case of header `CamelAzureStorageBlobCreateAppendBlob` or config `createAppendBlob` is set to true, it will attempt to create the appendBlob through internal call to `createAppendBlob` operation first before committing. |
-| `createPageBlob` | `PageBlob` | Creates a page blob of the specified length. Call `uploadPageBlob` operation to upload data to a page blob. |
-| `uploadPageBlob` | `PageBlob` | Write one or more pages to the page blob. The size must be a multiple of 512. In case of header `CamelAzureStorageBlobCreatePageBlob` or config `createPageBlob` is set to true, it will attempt to create the page blob through internal call to `createPageBlob` operation first before uploading. |
-| `resizePageBlob` | `PageBlob` | Resizes the page blob to the specified size, which must be a multiple of 512. |
-| `clearPageBlob` | `PageBlob` | Free the specified pages from the page blob. The size of the range must be a multiple of 512. |
-| `getPageBlobRanges` | `PageBlob` | Returns the list of valid page ranges for a page blob or snapshot of a page blob. |
-| `copyBlob` | `Common` | Copy a blob from one container to another one, even from different accounts. |
-| `createBlobSnapshot` | `Common` | Creates a read-only snapshot of a blob. The snapshot ID is returned in the `CamelAzureStorageBlobSnapshotId` header. |
-| `setBlobTags` | `Common` | Sets user-defined index tags on a blob. Tags are key-value pairs that can be used to filter and query blobs across containers. Tags can be provided via the `CamelAzureStorageBlobTags` header or as the message body (`Map<String, String>`). |
-| `getBlobTags` | `Common` | Retrieves user-defined index tags from a blob. The tags are returned as the message body (`Map<String, String>`) and also set in the `CamelAzureStorageBlobTags` header. |
-| `setBlobLegalHold` | `Common` | Sets a legal hold on a blob. The legal hold flag (`Boolean`) is provided via the `CamelAzureStorageBlobLegalHold` header or the message body. While a legal hold is set, the blob cannot be modified or deleted until the hold is explicitly cleared by calling the operation again with `false`. |
-| `setBlobImmutabilityPolicy` | `Common` | Sets a time-based immutability policy on a blob. The policy expiry time (`OffsetDateTime`) is read from the `CamelAzureStorageBlobImmutabilityPolicyExpiryTime` header and the policy mode (`BlobImmutabilityPolicyMode`, defaults to `UNLOCKED`) from `CamelAzureStorageBlobImmutabilityPolicyMode`. A pre-built `BlobImmutabilityPolicy` may also be supplied via the message body or `CamelAzureStorageBlobImmutabilityPolicy` header. |
-| `undeleteBlob` | `Common` | Restores the contents and metadata of a soft-deleted blob and any associated soft-deleted snapshots. Soft delete must be enabled on the storage account for this operation to succeed. |
-| `setBlobTier` | `Common` | Sets the access tier of an existing blob. The target tier (`AccessTier` such as `HOT`, `COOL`, `COLD`, or `ARCHIVE`) is read from the `CamelAzureStorageBlobAccessTier` header or the message body. When rehydrating a blob from `ARCHIVE`, the optional `CamelAzureStorageBlobRehydratePriority` header (`RehydratePriority`, `STANDARD` or `HIGH`) controls the rehydration priority. |
-
-Refer to the example section in this page to learn how to use these operations into your camel application.
-
-## Sub-Pages
-
-For more details on specific features, see:
-
--   [Producer Operations](others/azure-storage-blob-operations.md) - All producer operation examples, blob snapshots/versions, and SAS token generation
-    
--   [Consumer Examples](others/azure-storage-blob-consumer.md) - Consumer patterns including delete after read and move after read
-    
-
-## Important Development Notes
-
-All integration tests use [Testcontainers](https://www.testcontainers.org/) and run by default. Obtaining of Azure accessKey and accountName is needed to be able to run all integration tests using Azure services. In addition to the mocked unit tests, you **will need to run the integration tests with every change you make or even client upgrade as the Azure client can break things even on minor versions upgrade.** To run the integration tests, on this component directory, run the following maven command:
-
-```bash
-mvn verify -DaccountName=myacc -DaccessKey=mykey -DcredentialType=SHARED_ACCOUNT_KEY
-```
-
-Whereby `accountName` is your Azure account name and `accessKey` is the access key being generated from Azure portal.

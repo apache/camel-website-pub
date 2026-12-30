@@ -20,395 +20,6 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&…​`
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The IBM Cloud Object Storage component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **autoCreateBucket** (common) | Whether to create the bucket when the endpoint starts and the bucket does not exist. Not done when fileName is set. | false | boolean |
-| **configuration** (common) | The component configuration. |  | IBMCOSConfiguration |
-| **delimiter** (common) | The delimiter, such as /, that groups keys when the consumer lists the objects. The objects whose key contains the delimiter after the prefix are rolled up into common prefixes and are not consumed, so only the objects at the level of the prefix are consumed. Only used by the consumer: the listObjects operation takes its delimiter from the CamelIBMCOSDelimiter header. |  | String |
-| **endpointUrl** (common) | The URL of the IBM COS endpoint, such as [https://s3.us-south.cloud-object-storage.appdomain.cloud](https://s3.us-south.cloud-object-storage.appdomain.cloud). Required unless cosClient is set. Some operations, such as createBucket, need a regional endpoint instead of a cross-region one. |  | String |
-| **location** (common) | The location (region) of the bucket, such as us-south or eu-gb. Only reported in the service metadata of the endpoint (for example in the services dev console): the client is not configured with it, its region comes from endpointUrl. |  | String |
-| **prefix** (common) | Only consume the objects whose key starts with this prefix, such as inbox/. Only used by the consumer: the listObjects operation takes its prefix from the CamelIBMCOSPrefix header. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **deleteAfterRead** (consumer) | Whether to delete the object from the bucket after its exchange has been processed successfully. When the processing fails, the object is kept. When false, the object is consumed again by later polls. Not used when moveAfterRead is true. | true | boolean |
-| **destinationBucket** (consumer) | The bucket that moveAfterRead moves the objects to. Required when moveAfterRead is true. |  | String |
-| **destinationBucketPrefix** (consumer) | A prefix to add to the key of the object when moveAfterRead copies it to the destination bucket. |  | String |
-| **destinationBucketSuffix** (consumer) | A suffix to add to the key of the object when moveAfterRead copies it to the destination bucket. |  | String |
-| **fileName** (consumer) | The key of a single object to consume. The consumer then gets only this object on every poll (prefix, delimiter and maxMessagesPerPoll are not used), and the endpoint does not check or create the bucket when it starts. While the object does not exist, such as after deleteAfterRead or moveAfterRead removed it, a poll consumes nothing. |  | String |
-| **includeBody** (consumer) | Whether to set the content of the consumed object as the message body, as a stream. When false, the message has no body, the object is closed right away, and only the headers carry its key and metadata. | true | boolean |
-| **includeFolders** (consumer) | Whether the consumer also consumes folder markers: empty objects whose key ends with a slash. When false, they are skipped. | true | boolean |
-| **moveAfterRead** (consumer) | Whether to move the object to the destinationBucket after its exchange has been processed successfully: it is copied to that bucket and then deleted from this one. Takes precedence over deleteAfterRead. | false | boolean |
-| **autocloseBody** (consumer (advanced)) | Whether to close the content stream of the consumed object when its exchange is done. Only applies when includeBody is true. When false, the route must close the stream (the message body) itself, otherwise the HTTP connection is not released. | true | boolean |
-| **deleteAfterWrite** (producer) | Whether to delete the local file that is the message body (a java.io.File, or the file of the File component) after putObject uploaded it. Other bodies are not affected. | false | boolean |
-| **keyName** (producer) | The key of the object for the operations that work on one object (putObject, getObject, getObjectRange, deleteObject and copyObject). The CamelIBMCOSKey header overrides it. |  | String |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **multiPartUpload** (producer) | Whether putObject uploads through the TransferManager of the SDK, which sends a body larger than partSize as a multipart upload. A body of partSize or less is still uploaded in a single request. | false | boolean |
-| **operation** (producer) | 
-The operation to perform. The CamelIBMCOSOperation header overrides it. When neither is set, putObject is used.
-
-Enum values:
-
--   copyObject
-    
--   listObjects
-    
--   deleteObject
-    
--   deleteObjects
-    
--   deleteBucket
-    
--   listBuckets
-    
--   getObject
-    
--   getObjectRange
-    
--   headBucket
-    
--   createBucket
-    
--   putObject
-    
-
-
-
-
-
- |  | IBMCOSOperations |
-| **partSize** (producer) | The minimum size in bytes of each part of a multipart upload, and the size above which the upload is multipart, when multiPartUpload is true. The TransferManager uses larger parts when needed to stay within 10,000 parts. | 26214400 | long |
-| **storageClass** (producer) | The storage class to set on the objects that putObject uploads, sent in the x-amz-storage-class request header. |  | String |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **cosClient** (advanced) | **Autowired** The IBM COS client (com.ibm.cloud.objectstorage.services.s3.AmazonS3) to use. When set, the apiKey, serviceInstanceId and endpointUrl options are not used, and Camel does not shut the client down. |  | AmazonS3 |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **apiKey** (security) | The IBM Cloud API key that the client exchanges for an IBM Cloud IAM token to authenticate. Required unless cosClient is set. HMAC credentials (an access key and a secret key) are not supported here: use a cosClient configured with them instead. |  | String |
-| **serviceInstanceId** (security) | The ID of the IBM COS service instance (its resource instance ID, a CRN), sent in the ibm-service-instance-id request header. The createBucket and listBuckets operations, and autoCreateBucket, need it. |  | String |
-
-## Endpoint Options
-
-The IBM Cloud Object Storage endpoint is configured using URI syntax:
-
-ibm-cos:bucketName
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bucketName** (common) | **Required** The name of the bucket. The consumer consumes its objects, and the producer works on it unless the CamelIBMCOSOverrideBucketName header names another bucket. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **autoCreateBucket** (common) | Whether to create the bucket when the endpoint starts and the bucket does not exist. Not done when fileName is set. | false | boolean |
-| **delimiter** (common) | The delimiter, such as /, that groups keys when the consumer lists the objects. The objects whose key contains the delimiter after the prefix are rolled up into common prefixes and are not consumed, so only the objects at the level of the prefix are consumed. Only used by the consumer: the listObjects operation takes its delimiter from the CamelIBMCOSDelimiter header. |  | String |
-| **endpointUrl** (common) | The URL of the IBM COS endpoint, such as [https://s3.us-south.cloud-object-storage.appdomain.cloud](https://s3.us-south.cloud-object-storage.appdomain.cloud). Required unless cosClient is set. Some operations, such as createBucket, need a regional endpoint instead of a cross-region one. |  | String |
-| **location** (common) | The location (region) of the bucket, such as us-south or eu-gb. Only reported in the service metadata of the endpoint (for example in the services dev console): the client is not configured with it, its region comes from endpointUrl. |  | String |
-| **prefix** (common) | Only consume the objects whose key starts with this prefix, such as inbox/. Only used by the consumer: the listObjects operation takes its prefix from the CamelIBMCOSPrefix header. |  | String |
-| **deleteAfterRead** (consumer) | Whether to delete the object from the bucket after its exchange has been processed successfully. When the processing fails, the object is kept. When false, the object is consumed again by later polls. Not used when moveAfterRead is true. | true | boolean |
-| **destinationBucket** (consumer) | The bucket that moveAfterRead moves the objects to. Required when moveAfterRead is true. |  | String |
-| **destinationBucketPrefix** (consumer) | A prefix to add to the key of the object when moveAfterRead copies it to the destination bucket. |  | String |
-| **destinationBucketSuffix** (consumer) | A suffix to add to the key of the object when moveAfterRead copies it to the destination bucket. |  | String |
-| **fileName** (consumer) | The key of a single object to consume. The consumer then gets only this object on every poll (prefix, delimiter and maxMessagesPerPoll are not used), and the endpoint does not check or create the bucket when it starts. While the object does not exist, such as after deleteAfterRead or moveAfterRead removed it, a poll consumes nothing. |  | String |
-| **includeBody** (consumer) | Whether to set the content of the consumed object as the message body, as a stream. When false, the message has no body, the object is closed right away, and only the headers carry its key and metadata. | true | boolean |
-| **includeFolders** (consumer) | Whether the consumer also consumes folder markers: empty objects whose key ends with a slash. When false, they are skipped. | true | boolean |
-| **maxMessagesPerPoll** (consumer) | The maximum number of objects to list, and so to consume, in each poll. The next poll continues the listing where the previous one stopped. Set 0 or a negative value for no limit, in which case IBM COS lists up to 1,000 objects per poll. | 10 | int |
-| **moveAfterRead** (consumer) | Whether to move the object to the destinationBucket after its exchange has been processed successfully: it is copied to that bucket and then deleted from this one. Takes precedence over deleteAfterRead. | false | boolean |
-| **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **autocloseBody** (consumer (advanced)) | Whether to close the content stream of the consumed object when its exchange is done. Only applies when includeBody is true. When false, the route must close the stream (the message body) itself, otherwise the HTTP connection is not released. | true | boolean |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **inProgressRepository** (consumer (advanced)) | The repository that holds the keys of the objects being consumed, so a later poll does not consume an object again while its exchange is still in progress. A key is removed when its exchange is done. Defaults to an in-memory repository of up to 10,000 keys. |  | IdempotentRepository |
-| **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. In other words the error occurred while the polling was gathering information, for instance access to a file network failed so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it. |  | PollingConsumerPollStrategy |
-| **deleteAfterWrite** (producer) | Whether to delete the local file that is the message body (a java.io.File, or the file of the File component) after putObject uploaded it. Other bodies are not affected. | false | boolean |
-| **keyName** (producer) | The key of the object for the operations that work on one object (putObject, getObject, getObjectRange, deleteObject and copyObject). The CamelIBMCOSKey header overrides it. |  | String |
-| **multiPartUpload** (producer) | Whether putObject uploads through the TransferManager of the SDK, which sends a body larger than partSize as a multipart upload. A body of partSize or less is still uploaded in a single request. | false | boolean |
-| **operation** (producer) | 
-
-The operation to perform. The CamelIBMCOSOperation header overrides it. When neither is set, putObject is used.
-
-Enum values:
-
--   copyObject
-    
--   listObjects
-    
--   deleteObject
-    
--   deleteObjects
-    
--   deleteBucket
-    
--   listBuckets
-    
--   getObject
-    
--   getObjectRange
-    
--   headBucket
-    
--   createBucket
-    
--   putObject
-    
-
-
-
-
-
- |  | IBMCOSOperations |
-| **partSize** (producer) | The minimum size in bytes of each part of a multipart upload, and the size above which the upload is multipart, when multiPartUpload is true. The TransferManager uses larger parts when needed to stay within 10,000 parts. | 26214400 | long |
-| **storageClass** (producer) | The storage class to set on the objects that putObject uploads, sent in the x-amz-storage-class request header. |  | String |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **cosClient** (advanced) | **Autowired** The IBM COS client (com.ibm.cloud.objectstorage.services.s3.AmazonS3) to use. When set, the apiKey, serviceInstanceId and endpointUrl options are not used, and Camel does not shut the client down. |  | AmazonS3 |
-| **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
-| **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
-| **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
-| **delay** (scheduler) | Milliseconds before the next poll. | 500 | long |
-| **greedy** (scheduler) | If greedy is enabled, then the ScheduledPollConsumer will run immediately again, if the previous run polled 1 or more messages. | false | boolean |
-| **healthCheckMaxPollDuration** (scheduler) | How long a poll may run before the health check of the consumer reports DOWN. The health check is otherwise based on the polls that are done, so it stays UP while a poll hangs, for example on a read without timeout from a connection that went silent. A poll includes routing the messages it polled, so set this above the longest poll you expect. The poll is not interrupted. The value is in millis (not affected by timeUnit). The default 0 turns this off. | 0 | long |
-| **initialDelay** (scheduler) | Milliseconds before the first poll starts. | 1000 | long |
-| **repeatCount** (scheduler) | Specifies a maximum limit of number of fires. So if you set it to 1, the scheduler will only fire once. If you set it to 5, it will only fire five times. A value of zero or negative means fire forever. | 0 | long |
-| **runLoggingLevel** (scheduler) | 
-
-The consumer logs a start/complete log line when it polls. This option allows you to configure the logging level for that.
-
-Enum values:
-
--   TRACE
-    
--   DEBUG
-    
--   INFO
-    
--   WARN
-    
--   ERROR
-    
--   OFF
-    
-
-
-
-
-
- | TRACE | LoggingLevel |
-| **scheduledExecutorService** (scheduler) | Allows for configuring a custom/shared thread pool to use for the consumer. By default each consumer has its own single threaded thread pool. This option allows you to share a thread pool among multiple consumers. |  | ScheduledExecutorService |
-| **scheduler** (scheduler) | The scheduler that fires the polls of the consumer: none (the default) uses the built-in scheduler of the consumer, spring or quartz uses the scheduler of camel-spring or camel-quartz, and a reference such as #myScheduler uses a custom org.apache.camel.spi.ScheduledPollConsumerScheduler from the registry. With a scheduler other than none, the options initialDelay, useFixedDelay, timeUnit and scheduledExecutorService may not be in use. | none | Object |
-| **schedulerProperties** (scheduler) | To configure additional properties when using a custom scheduler or any of the Quartz, Spring based scheduler. This is a multi-value option with prefix: scheduler. |  | Map |
-| **startScheduler** (scheduler) | Whether the scheduler should be auto started. | true | boolean |
-| **timeUnit** (scheduler) | 
-
-Time unit for initialDelay and delay options.
-
-Enum values:
-
--   NANOSECONDS
-    
--   MICROSECONDS
-    
--   MILLISECONDS
-    
--   SECONDS
-    
--   MINUTES
-    
--   HOURS
-    
--   DAYS
-    
-
-
-
-
-
- | MILLISECONDS | TimeUnit |
-| **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **apiKey** (security) | The IBM Cloud API key that the client exchanges for an IBM Cloud IAM token to authenticate. Required unless cosClient is set. HMAC credentials (an access key and a secret key) are not supported here: use a cosClient configured with them instead. |  | String |
-| **serviceInstanceId** (security) | The ID of the IBM COS service instance (its resource instance ID, a CRN), sent in the ibm-service-instance-id request header. The createBucket and listBuckets operations, and autoCreateBucket, need it. |  | String |
-
-## Message Headers
-
-The IBM Cloud Object Storage component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelIBMCOSBucketName** (consumer) Constant: [`BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#BUCKET_NAME) | The name of the bucket the consumed object is contained in. |  | String |
-| **CamelIBMCOSBucketDestinationName** (producer) Constant: [`BUCKET_DESTINATION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#BUCKET_DESTINATION_NAME) | The bucket to copy the object to with the copyObject operation. |  | String |
-| **CamelIBMCOSCacheControl** (common) Constant: [`CACHE_CONTROL`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#CACHE_CONTROL) | The Cache-Control of the consumed object, which specifies its caching behavior. |  | String |
-| **CamelIBMCOSContentDisposition** (common) Constant: [`CONTENT_DISPOSITION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#CONTENT_DISPOSITION) | The Content-Disposition of the consumed object, such as the recommended file name. |  | String |
-| **CamelIBMCOSContentEncoding** (common) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#CONTENT_ENCODING) | The Content-Encoding of the consumed object: the content encodings applied to it. |  | String |
-| **CamelIBMCOSContentLength** (common) Constant: [`CONTENT_LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#CONTENT_LENGTH) | The Content-Length HTTP header indicating the size of the associated object in bytes. The putObject operation uses it only for a stream body of unknown length, and takes the length from the body otherwise. |  | Long |
-| **CamelIBMCOSContentMD5** (common) Constant: [`CONTENT_MD5`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#CONTENT_MD5) | The base64 encoded 128-bit MD5 digest of the object. Not used: the component does not set or read this header. |  | String |
-| **CamelIBMCOSContentType** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#CONTENT_TYPE) | The Content-Type of the object. The consumer and getObject set it, and putObject stores it with the object. |  | String |
-| **CamelIBMCOSETag** (common) Constant: [`E_TAG`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#E_TAG) | The ETag of the object. Set by the consumer, getObject and putObject. |  | String |
-| **CamelIBMCOSKey** (common) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#KEY) | The key of the object. The consumer sets it, and the producer uses it instead of the keyName option. |  | String |
-| **CamelIBMCOSDestinationKey** (producer) Constant: [`DESTINATION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#DESTINATION_KEY) | The key to copy the object to with the copyObject operation. |  | String |
-| **CamelIBMCOSLastModified** (common) Constant: [`LAST_MODIFIED`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#LAST_MODIFIED) | The date and time at which the object was last modified. Set by the consumer and getObject. |  | Date |
-| **CamelIBMCOSVersionId** (common) Constant: [`VERSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#VERSION_ID) | The version ID of the object, when versioning is enabled on the bucket. Set by the consumer and putObject. |  | String |
-| **CamelIBMCOSOperation** (common) Constant: [`COS_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#COS_OPERATION) | 
-The operation to perform, instead of the operation option.
-
-Enum values:
-
--   copyObject
-    
--   listObjects
-    
--   deleteObject
-    
--   deleteObjects
-    
--   deleteBucket
-    
--   listBuckets
-    
--   getObject
-    
--   getObjectRange
-    
--   headBucket
-    
--   createBucket
-    
--   putObject
-    
-
-
-
-
-
- |  | IBMCOSOperations |
-| **CamelIBMCOSPrefix** (common) Constant: [`PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#PREFIX) | Only list the objects whose key starts with this prefix, with the listObjects operation. The consumer uses the prefix option instead. |  | String |
-| **CamelIBMCOSDelimiter** (common) Constant: [`DELIMITER`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#DELIMITER) | The delimiter, such as /, that groups keys with the listObjects operation: the objects whose key contains it after the prefix are rolled up into common prefixes and are not listed. The consumer uses the delimiter option instead. |  | String |
-| **CamelIBMCOSKeysToDelete** (producer) Constant: [`KEYS_TO_DELETE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#KEYS_TO_DELETE) | The list of keys of the objects to delete with the deleteObjects operation. |  | List |
-| **CamelIBMCOSMetadata** (common) Constant: [`METADATA`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#METADATA) | The user metadata of the object, as a map. The consumer sets it, and putObject stores it with the object. |  | Map |
-| **CamelIBMCOSRangeStart** (producer) Constant: [`RANGE_START`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#RANGE_START) | The position of the first byte to get with the getObjectRange operation, counted from 0. |  | Long |
-| **CamelIBMCOSRangeEnd** (producer) Constant: [`RANGE_END`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#RANGE_END) | The position of the last byte to get with the getObjectRange operation, inclusive. |  | Long |
-| **CamelIBMCOSBucketExists** (producer) Constant: [`BUCKET_EXISTS`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#BUCKET_EXISTS) | Whether the bucket exists, set by the headBucket operation. Also true when the bucket exists but access to it is denied. |  | Boolean |
-| **CamelIBMCOSOverrideBucketName** (producer) Constant: [`OVERRIDE_BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#OVERRIDE_BUCKET_NAME) | The bucket name to use instead of the bucket of the endpoint, in which this object will be stored or which will be used for the current operation. |  | String |
-
-## Message Body
-
-The message body at each side of the IBM Cloud Object Storage component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `stream` | 
-The content of the object as a stream, one message per object, with its key and metadata in headers. No body with includeBody=false.
-
--   With `includeBody=false`: `null`
-    
-
-
-
-
-
- |
-| **Producer input** | `text`, `bytes`, `stream` or `file` | The content to upload with putObject, the default: text, bytes, a stream or a file. A Map, a List or no body fails: marshal it first. The other operations take their input from headers.
-
--   With `operation=putObject`: `text`, `bytes`, `stream` or `file`
-    
-
-Not known when `operation` is set.
-
- |
-| **Producer output** | `unchanged` | 
-
-Unchanged after putObject (with the ETag in a header), copyObject, deleteObject, createBucket and deleteBucket. getObject and getObjectRange give the content as a stream, listObjects a List of the first page of objects, listBuckets a List of Bucket, deleteObjects a List of the deleted objects and headBucket whether the bucket exists.
-
--   With `operation=getObject`: `stream`
-    
--   With `operation=getObjectRange`: `stream`
-    
--   With `operation=listObjects`: `list` (`java.util.List<com.ibm.cloud.objectstorage.services.s3.model.S3ObjectSummary>`)
-    
--   With `operation=listBuckets`: `list` (`java.util.List<com.ibm.cloud.objectstorage.services.s3.model.Bucket>`)
-    
--   With `operation=deleteObjects`: `list`
-    
--   With `operation=headBucket`: `value` (`java.lang.Boolean`)
-    
-
-
-
-
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 Required IBM COS component options
 
 You have to provide the `apiKey` and `serviceInstanceId` to access IBM Cloud Object Storage, along with the `endpointUrl` for your region.
@@ -1311,3 +922,355 @@ Maven users will need to add the following dependency to their `pom.xml`.
 ```
 
 where `x.x.x` is the version number of Camel.
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The IBM Cloud Object Storage endpoint is configured using URI syntax:
+
+ibm-cos:bucketName
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bucketName** (common) | **Required** The name of the bucket. The consumer consumes its objects, and the producer works on it unless the CamelIBMCOSOverrideBucketName header names another bucket. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **autoCreateBucket** (common) | Whether to create the bucket when the endpoint starts and the bucket does not exist. Not done when fileName is set. | false | boolean |
+| **delimiter** (common) | The delimiter, such as /, that groups keys when the consumer lists the objects. The objects whose key contains the delimiter after the prefix are rolled up into common prefixes and are not consumed, so only the objects at the level of the prefix are consumed. Only used by the consumer: the listObjects operation takes its delimiter from the CamelIBMCOSDelimiter header. |  | String |
+| **endpointUrl** (common) | The URL of the IBM COS endpoint, such as [https://s3.us-south.cloud-object-storage.appdomain.cloud](https://s3.us-south.cloud-object-storage.appdomain.cloud). Required unless cosClient is set. Some operations, such as createBucket, need a regional endpoint instead of a cross-region one. |  | String |
+| **location** (common) | The location (region) of the bucket, such as us-south or eu-gb. Only reported in the service metadata of the endpoint (for example in the services dev console): the client is not configured with it, its region comes from endpointUrl. |  | String |
+| **prefix** (common) | Only consume the objects whose key starts with this prefix, such as inbox/. Only used by the consumer: the listObjects operation takes its prefix from the CamelIBMCOSPrefix header. |  | String |
+| **deleteAfterRead** (consumer) | Whether to delete the object from the bucket after its exchange has been processed successfully. When the processing fails, the object is kept. When false, the object is consumed again by later polls. Not used when moveAfterRead is true. | true | boolean |
+| **destinationBucket** (consumer) | The bucket that moveAfterRead moves the objects to. Required when moveAfterRead is true. |  | String |
+| **destinationBucketPrefix** (consumer) | A prefix to add to the key of the object when moveAfterRead copies it to the destination bucket. |  | String |
+| **destinationBucketSuffix** (consumer) | A suffix to add to the key of the object when moveAfterRead copies it to the destination bucket. |  | String |
+| **fileName** (consumer) | The key of a single object to consume. The consumer then gets only this object on every poll (prefix, delimiter and maxMessagesPerPoll are not used), and the endpoint does not check or create the bucket when it starts. While the object does not exist, such as after deleteAfterRead or moveAfterRead removed it, a poll consumes nothing. |  | String |
+| **includeBody** (consumer) | Whether to set the content of the consumed object as the message body, as a stream. When false, the message has no body, the object is closed right away, and only the headers carry its key and metadata. | true | boolean |
+| **includeFolders** (consumer) | Whether the consumer also consumes folder markers: empty objects whose key ends with a slash. When false, they are skipped. | true | boolean |
+| **maxMessagesPerPoll** (consumer) | The maximum number of objects to list, and so to consume, in each poll. The next poll continues the listing where the previous one stopped. Set 0 or a negative value for no limit, in which case IBM COS lists up to 1,000 objects per poll. | 10 | int |
+| **moveAfterRead** (consumer) | Whether to move the object to the destinationBucket after its exchange has been processed successfully: it is copied to that bucket and then deleted from this one. Takes precedence over deleteAfterRead. | false | boolean |
+| **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
+| **autocloseBody** (consumer (advanced)) | Whether to close the content stream of the consumed object when its exchange is done. Only applies when includeBody is true. When false, the route must close the stream (the message body) itself, otherwise the HTTP connection is not released. | true | boolean |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **inProgressRepository** (consumer (advanced)) | The repository that holds the keys of the objects being consumed, so a later poll does not consume an object again while its exchange is still in progress. A key is removed when its exchange is done. Defaults to an in-memory repository of up to 10,000 keys. |  | IdempotentRepository |
+| **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. In other words the error occurred while the polling was gathering information, for instance access to a file network failed so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it. |  | PollingConsumerPollStrategy |
+| **deleteAfterWrite** (producer) | Whether to delete the local file that is the message body (a java.io.File, or the file of the File component) after putObject uploaded it. Other bodies are not affected. | false | boolean |
+| **keyName** (producer) | The key of the object for the operations that work on one object (putObject, getObject, getObjectRange, deleteObject and copyObject). The CamelIBMCOSKey header overrides it. |  | String |
+| **multiPartUpload** (producer) | Whether putObject uploads through the TransferManager of the SDK, which sends a body larger than partSize as a multipart upload. A body of partSize or less is still uploaded in a single request. | false | boolean |
+| **operation** (producer) | 
+
+The operation to perform. The CamelIBMCOSOperation header overrides it. When neither is set, putObject is used.
+
+Enum values:
+
+-   copyObject
+    
+-   listObjects
+    
+-   deleteObject
+    
+-   deleteObjects
+    
+-   deleteBucket
+    
+-   listBuckets
+    
+-   getObject
+    
+-   getObjectRange
+    
+-   headBucket
+    
+-   createBucket
+    
+-   putObject
+    
+
+
+
+
+
+ |  | IBMCOSOperations |
+| **partSize** (producer) | The minimum size in bytes of each part of a multipart upload, and the size above which the upload is multipart, when multiPartUpload is true. The TransferManager uses larger parts when needed to stay within 10,000 parts. | 26214400 | long |
+| **storageClass** (producer) | The storage class to set on the objects that putObject uploads, sent in the x-amz-storage-class request header. |  | String |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **cosClient** (advanced) | **Autowired** The IBM COS client (com.ibm.cloud.objectstorage.services.s3.AmazonS3) to use. When set, the apiKey, serviceInstanceId and endpointUrl options are not used, and Camel does not shut the client down. |  | AmazonS3 |
+| **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
+| **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
+| **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
+| **delay** (scheduler) | Milliseconds before the next poll. | 500 | long |
+| **greedy** (scheduler) | If greedy is enabled, then the ScheduledPollConsumer will run immediately again, if the previous run polled 1 or more messages. | false | boolean |
+| **healthCheckMaxPollDuration** (scheduler) | How long a poll may run before the health check of the consumer reports DOWN. The health check is otherwise based on the polls that are done, so it stays UP while a poll hangs, for example on a read without timeout from a connection that went silent. A poll includes routing the messages it polled, so set this above the longest poll you expect. The poll is not interrupted. The value is in millis (not affected by timeUnit). The default 0 turns this off. | 0 | long |
+| **initialDelay** (scheduler) | Milliseconds before the first poll starts. | 1000 | long |
+| **repeatCount** (scheduler) | Specifies a maximum limit of number of fires. So if you set it to 1, the scheduler will only fire once. If you set it to 5, it will only fire five times. A value of zero or negative means fire forever. | 0 | long |
+| **runLoggingLevel** (scheduler) | 
+
+The consumer logs a start/complete log line when it polls. This option allows you to configure the logging level for that.
+
+Enum values:
+
+-   TRACE
+    
+-   DEBUG
+    
+-   INFO
+    
+-   WARN
+    
+-   ERROR
+    
+-   OFF
+    
+
+
+
+
+
+ | TRACE | LoggingLevel |
+| **scheduledExecutorService** (scheduler) | Allows for configuring a custom/shared thread pool to use for the consumer. By default each consumer has its own single threaded thread pool. This option allows you to share a thread pool among multiple consumers. |  | ScheduledExecutorService |
+| **scheduler** (scheduler) | The scheduler that fires the polls of the consumer: none (the default) uses the built-in scheduler of the consumer, spring or quartz uses the scheduler of camel-spring or camel-quartz, and a reference such as #myScheduler uses a custom org.apache.camel.spi.ScheduledPollConsumerScheduler from the registry. With a scheduler other than none, the options initialDelay, useFixedDelay, timeUnit and scheduledExecutorService may not be in use. | none | Object |
+| **schedulerProperties** (scheduler) | To configure additional properties when using a custom scheduler or any of the Quartz, Spring based scheduler. This is a multi-value option with prefix: scheduler. |  | Map |
+| **startScheduler** (scheduler) | Whether the scheduler should be auto started. | true | boolean |
+| **timeUnit** (scheduler) | 
+
+Time unit for initialDelay and delay options.
+
+Enum values:
+
+-   NANOSECONDS
+    
+-   MICROSECONDS
+    
+-   MILLISECONDS
+    
+-   SECONDS
+    
+-   MINUTES
+    
+-   HOURS
+    
+-   DAYS
+    
+
+
+
+
+
+ | MILLISECONDS | TimeUnit |
+| **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
+| **apiKey** (security) | The IBM Cloud API key that the client exchanges for an IBM Cloud IAM token to authenticate. Required unless cosClient is set. HMAC credentials (an access key and a secret key) are not supported here: use a cosClient configured with them instead. |  | String |
+| **serviceInstanceId** (security) | The ID of the IBM COS service instance (its resource instance ID, a CRN), sent in the ibm-service-instance-id request header. The createBucket and listBuckets operations, and autoCreateBucket, need it. |  | String |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.ibm-cos.`
+
+All 29 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **autoCreateBucket** (common) | Whether to create the bucket when the endpoint starts and the bucket does not exist. Not done when fileName is set. | false | boolean |
+| **configuration** (common) | The component configuration. |  | IBMCOSConfiguration |
+| **delimiter** (common) | The delimiter, such as /, that groups keys when the consumer lists the objects. The objects whose key contains the delimiter after the prefix are rolled up into common prefixes and are not consumed, so only the objects at the level of the prefix are consumed. Only used by the consumer: the listObjects operation takes its delimiter from the CamelIBMCOSDelimiter header. |  | String |
+| **endpointUrl** (common) | The URL of the IBM COS endpoint, such as [https://s3.us-south.cloud-object-storage.appdomain.cloud](https://s3.us-south.cloud-object-storage.appdomain.cloud). Required unless cosClient is set. Some operations, such as createBucket, need a regional endpoint instead of a cross-region one. |  | String |
+| **location** (common) | The location (region) of the bucket, such as us-south or eu-gb. Only reported in the service metadata of the endpoint (for example in the services dev console): the client is not configured with it, its region comes from endpointUrl. |  | String |
+| **prefix** (common) | Only consume the objects whose key starts with this prefix, such as inbox/. Only used by the consumer: the listObjects operation takes its prefix from the CamelIBMCOSPrefix header. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **deleteAfterRead** (consumer) | Whether to delete the object from the bucket after its exchange has been processed successfully. When the processing fails, the object is kept. When false, the object is consumed again by later polls. Not used when moveAfterRead is true. | true | boolean |
+| **destinationBucket** (consumer) | The bucket that moveAfterRead moves the objects to. Required when moveAfterRead is true. |  | String |
+| **destinationBucketPrefix** (consumer) | A prefix to add to the key of the object when moveAfterRead copies it to the destination bucket. |  | String |
+| **destinationBucketSuffix** (consumer) | A suffix to add to the key of the object when moveAfterRead copies it to the destination bucket. |  | String |
+| **fileName** (consumer) | The key of a single object to consume. The consumer then gets only this object on every poll (prefix, delimiter and maxMessagesPerPoll are not used), and the endpoint does not check or create the bucket when it starts. While the object does not exist, such as after deleteAfterRead or moveAfterRead removed it, a poll consumes nothing. |  | String |
+| **includeBody** (consumer) | Whether to set the content of the consumed object as the message body, as a stream. When false, the message has no body, the object is closed right away, and only the headers carry its key and metadata. | true | boolean |
+| **includeFolders** (consumer) | Whether the consumer also consumes folder markers: empty objects whose key ends with a slash. When false, they are skipped. | true | boolean |
+| **moveAfterRead** (consumer) | Whether to move the object to the destinationBucket after its exchange has been processed successfully: it is copied to that bucket and then deleted from this one. Takes precedence over deleteAfterRead. | false | boolean |
+| **autocloseBody** (consumer (advanced)) | Whether to close the content stream of the consumed object when its exchange is done. Only applies when includeBody is true. When false, the route must close the stream (the message body) itself, otherwise the HTTP connection is not released. | true | boolean |
+| **deleteAfterWrite** (producer) | Whether to delete the local file that is the message body (a java.io.File, or the file of the File component) after putObject uploaded it. Other bodies are not affected. | false | boolean |
+| **keyName** (producer) | The key of the object for the operations that work on one object (putObject, getObject, getObjectRange, deleteObject and copyObject). The CamelIBMCOSKey header overrides it. |  | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **multiPartUpload** (producer) | Whether putObject uploads through the TransferManager of the SDK, which sends a body larger than partSize as a multipart upload. A body of partSize or less is still uploaded in a single request. | false | boolean |
+| **operation** (producer) | 
+The operation to perform. The CamelIBMCOSOperation header overrides it. When neither is set, putObject is used.
+
+Enum values:
+
+-   copyObject
+    
+-   listObjects
+    
+-   deleteObject
+    
+-   deleteObjects
+    
+-   deleteBucket
+    
+-   listBuckets
+    
+-   getObject
+    
+-   getObjectRange
+    
+-   headBucket
+    
+-   createBucket
+    
+-   putObject
+    
+
+
+
+
+
+ |  | IBMCOSOperations |
+| **partSize** (producer) | The minimum size in bytes of each part of a multipart upload, and the size above which the upload is multipart, when multiPartUpload is true. The TransferManager uses larger parts when needed to stay within 10,000 parts. | 26214400 | long |
+| **storageClass** (producer) | The storage class to set on the objects that putObject uploads, sent in the x-amz-storage-class request header. |  | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **cosClient** (advanced) | **Autowired** The IBM COS client (com.ibm.cloud.objectstorage.services.s3.AmazonS3) to use. When set, the apiKey, serviceInstanceId and endpointUrl options are not used, and Camel does not shut the client down. |  | AmazonS3 |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **apiKey** (security) | The IBM Cloud API key that the client exchanges for an IBM Cloud IAM token to authenticate. Required unless cosClient is set. HMAC credentials (an access key and a secret key) are not supported here: use a cosClient configured with them instead. |  | String |
+| **serviceInstanceId** (security) | The ID of the IBM COS service instance (its resource instance ID, a CRN), sent in the ibm-service-instance-id request header. The createBucket and listBuckets operations, and autoCreateBucket, need it. |  | String |
+
+## Message Headers
+
+The IBM Cloud Object Storage component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelIBMCOSBucketName** (consumer) Constant: [`BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#BUCKET_NAME) | The name of the bucket the consumed object is contained in. |  | String |
+| **CamelIBMCOSBucketDestinationName** (producer) Constant: [`BUCKET_DESTINATION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#BUCKET_DESTINATION_NAME) | The bucket to copy the object to with the copyObject operation. |  | String |
+| **CamelIBMCOSCacheControl** (common) Constant: [`CACHE_CONTROL`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#CACHE_CONTROL) | The Cache-Control of the consumed object, which specifies its caching behavior. |  | String |
+| **CamelIBMCOSContentDisposition** (common) Constant: [`CONTENT_DISPOSITION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#CONTENT_DISPOSITION) | The Content-Disposition of the consumed object, such as the recommended file name. |  | String |
+| **CamelIBMCOSContentEncoding** (common) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#CONTENT_ENCODING) | The Content-Encoding of the consumed object: the content encodings applied to it. |  | String |
+| **CamelIBMCOSContentLength** (common) Constant: [`CONTENT_LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#CONTENT_LENGTH) | The Content-Length HTTP header indicating the size of the associated object in bytes. The putObject operation uses it only for a stream body of unknown length, and takes the length from the body otherwise. |  | Long |
+| **CamelIBMCOSContentMD5** (common) Constant: [`CONTENT_MD5`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#CONTENT_MD5) | The base64 encoded 128-bit MD5 digest of the object. Not used: the component does not set or read this header. |  | String |
+| **CamelIBMCOSContentType** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#CONTENT_TYPE) | The Content-Type of the object. The consumer and getObject set it, and putObject stores it with the object. |  | String |
+| **CamelIBMCOSETag** (common) Constant: [`E_TAG`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#E_TAG) | The ETag of the object. Set by the consumer, getObject and putObject. |  | String |
+| **CamelIBMCOSKey** (common) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#KEY) | The key of the object. The consumer sets it, and the producer uses it instead of the keyName option. |  | String |
+| **CamelIBMCOSDestinationKey** (producer) Constant: [`DESTINATION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#DESTINATION_KEY) | The key to copy the object to with the copyObject operation. |  | String |
+| **CamelIBMCOSLastModified** (common) Constant: [`LAST_MODIFIED`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#LAST_MODIFIED) | The date and time at which the object was last modified. Set by the consumer and getObject. |  | Date |
+| **CamelIBMCOSVersionId** (common) Constant: [`VERSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#VERSION_ID) | The version ID of the object, when versioning is enabled on the bucket. Set by the consumer and putObject. |  | String |
+| **CamelIBMCOSOperation** (common) Constant: [`COS_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#COS_OPERATION) | 
+The operation to perform, instead of the operation option.
+
+Enum values:
+
+-   copyObject
+    
+-   listObjects
+    
+-   deleteObject
+    
+-   deleteObjects
+    
+-   deleteBucket
+    
+-   listBuckets
+    
+-   getObject
+    
+-   getObjectRange
+    
+-   headBucket
+    
+-   createBucket
+    
+-   putObject
+    
+
+
+
+
+
+ |  | IBMCOSOperations |
+| **CamelIBMCOSPrefix** (common) Constant: [`PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#PREFIX) | Only list the objects whose key starts with this prefix, with the listObjects operation. The consumer uses the prefix option instead. |  | String |
+| **CamelIBMCOSDelimiter** (common) Constant: [`DELIMITER`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#DELIMITER) | The delimiter, such as /, that groups keys with the listObjects operation: the objects whose key contains it after the prefix are rolled up into common prefixes and are not listed. The consumer uses the delimiter option instead. |  | String |
+| **CamelIBMCOSKeysToDelete** (producer) Constant: [`KEYS_TO_DELETE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#KEYS_TO_DELETE) | The list of keys of the objects to delete with the deleteObjects operation. |  | List |
+| **CamelIBMCOSMetadata** (common) Constant: [`METADATA`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#METADATA) | The user metadata of the object, as a map. The consumer sets it, and putObject stores it with the object. |  | Map |
+| **CamelIBMCOSRangeStart** (producer) Constant: [`RANGE_START`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#RANGE_START) | The position of the first byte to get with the getObjectRange operation, counted from 0. |  | Long |
+| **CamelIBMCOSRangeEnd** (producer) Constant: [`RANGE_END`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#RANGE_END) | The position of the last byte to get with the getObjectRange operation, inclusive. |  | Long |
+| **CamelIBMCOSBucketExists** (producer) Constant: [`BUCKET_EXISTS`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#BUCKET_EXISTS) | Whether the bucket exists, set by the headBucket operation. Also true when the bucket exists but access to it is denied. |  | Boolean |
+| **CamelIBMCOSOverrideBucketName** (producer) Constant: [`OVERRIDE_BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#OVERRIDE_BUCKET_NAME) | The bucket name to use instead of the bucket of the endpoint, in which this object will be stored or which will be used for the current operation. |  | String |
+
+## Message Body
+
+The message body at each side of the IBM Cloud Object Storage component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `stream` | 
+The content of the object as a stream, one message per object, with its key and metadata in headers. No body with includeBody=false.
+
+-   With `includeBody=false`: `null`
+    
+
+
+
+
+
+ |
+| **Producer input** | `text`, `bytes`, `stream` or `file` | The content to upload with putObject, the default: text, bytes, a stream or a file. A Map, a List or no body fails: marshal it first. The other operations take their input from headers.
+
+-   With `operation=putObject`: `text`, `bytes`, `stream` or `file`
+    
+
+Not known when `operation` is set.
+
+ |
+| **Producer output** | `unchanged` | 
+
+Unchanged after putObject (with the ETag in a header), copyObject, deleteObject, createBucket and deleteBucket. getObject and getObjectRange give the content as a stream, listObjects a List of the first page of objects, listBuckets a List of Bucket, deleteObjects a List of the deleted objects and headBucket whether the bucket exists.
+
+-   With `operation=getObject`: `stream`
+    
+-   With `operation=getObjectRange`: `stream`
+    
+-   With `operation=listObjects`: `list` (`java.util.List<com.ibm.cloud.objectstorage.services.s3.model.S3ObjectSummary>`)
+    
+-   With `operation=listBuckets`: `list` (`java.util.List<com.ibm.cloud.objectstorage.services.s3.model.Bucket>`)
+    
+-   With `operation=deleteObjects`: `list`
+    
+-   With `operation=headBucket`: `value` (`java.lang.Boolean`)
+    
+
+
+
+
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

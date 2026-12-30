@@ -10,10 +10,6 @@ The Topic Load Balancer eip supports the following options which are listed belo
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 
-## Exchange properties
-
-The Topic Load Balancer eip has no exchange properties.
-
 ## Examples
 
 In this example, we send the message to all three endpoints:

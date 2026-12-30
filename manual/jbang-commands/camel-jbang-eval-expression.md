@@ -2,10 +2,26 @@
 
 Evaluates Camel expression
 
+Guide: [Camel CLI - Data Transformation](../camel-jbang-transforming.md)
+
 ## Usage
 
 ```bash
-camel eval expression [options]
+camel eval expression [options] [<name>]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of running Camel integration |
+
+## Examples
+
+```bash
+camel eval expression --language=simple --template='${body}' --body='Hello World'
+camel eval expression myApp --language=simple --template='${header.foo}'
 ```
 
 ## Options
@@ -24,8 +40,16 @@ camel eval expression [options]
 | `--language` | Language to use | simple | String |
 | `--predicate` | Whether to force evaluating as predicate | false | boolean |
 | `--repo,--repos` | Additional maven repositories for download on-demand (Use commas to separate multiple repositories) |  | String |
-| `--template` | The template to use for evaluating (prefix with file: to refer to loading template from file) |  | String |
+| `--template` _(required)_ | The template to use for evaluating (prefix with file: to refer to loading template from file) |  | String |
 | `--timeout` | Timeout waiting for evaluation to be done, in millis or as a duration such as 30s | 10000 | long |
 | `--variable` | Exchange variable (key=value) |  | List |
 | `--watch` | Execute periodically and showing output fullscreen |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel eval](camel-jbang-eval.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

@@ -2,10 +2,28 @@
 
 Tail message traces from running Camel integrations
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel trace [options]
+camel trace [options] [<name>]
+```
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of running Camel integration. (default selects all) |
+
+## Examples
+
+```bash
+camel trace hello
+camel trace *
+camel trace hello --save=feeds/orders --route=orders --count=20 --mask
+camel trace hello --save=recordings/orders --route=orders --with-reply
 ```
 
 ## Options
@@ -44,3 +62,9 @@ camel trace [options]
 | `--timestamp` | Print timestamp. | true | boolean |
 | `--with-reply` | With --save, also save what the route answered to each message (001.reply.json), for camel cmd replay to compare with |  | boolean |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

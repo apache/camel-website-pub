@@ -2,10 +2,29 @@
 
 Send recorded messages to a route again and compare the answers, and what the route sends, with the recorded ones
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel cmd replay [options]
+camel cmd replay [options] [<name>]
+```
+
+Record the messages and the answers first: camel trace --save --with-reply. The replay really runs the route, so it refuses when the route calls external systems that are not stubbed. The exit code is 1 when a message is different, and 2 when it refuses. A route that starts from platform-http, or is one of the Rest DSL, gets the recorded request over HTTP. The stub of an external system gives the answer that was recorded, after the time the real system took (see --delay). What the route sends to these systems is compared as well.
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of running Camel integration |
+
+## Examples
+
+```bash
+camel trace shop --save=recordings/orders --route=orders --with-reply
+camel cmd replay shop --endpoint=orders --from=recordings/orders
+camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/createdAt,/items/*/id
 ```
 
 ## Options
@@ -15,9 +34,17 @@ camel cmd replay [options]
 | --- | --- | --- | --- |
 | `--allow-remote` | Replay also when the route calls external systems that are not stubbed, which are then called for real |  | boolean |
 | `--delay` | How long the stub of an external system waits before it gives the recorded answer: recorded (as long as the real system took), none, or a factor of that time such as 0.5 or 3 | recorded | String |
-| `--endpoint,--uri` | The route to send the messages to: its id, or the endpoint it starts from |  | String |
-| `--from` | The folder with the recorded messages and answers (see camel trace --save --with-reply) |  | String |
+| `--endpoint,--uri` _(required)_ | The route to send the messages to: its id, or the endpoint it starts from |  | String |
+| `--from` _(required)_ | The folder with the recorded messages and answers (see camel trace --save --with-reply) |  | String |
 | `--ignore` | What is different each time, separated by comma: the path of a value in JSON such as /createdAt or /items/\*/id, a header such as header:orderTime, or calls to compare the answers only |  | String |
 | `--json` | Output in JSON Format |  | boolean |
 | `--timeout` | Timeout waiting for the answer to a message, in millis or as a duration such as 30s | 20000 | long |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel cmd](camel-jbang-cmd.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI

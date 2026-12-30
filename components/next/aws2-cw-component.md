@@ -18,211 +18,156 @@ The metrics will be created if they don’t already exist.
 
 You can append query options to the URI in the following format: `?options=value&option2=value&…​`
 
+Required CW component options
+
+You have to provide the amazonCwClient in the Registry, your accessKey and secretKey, or set useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials to true, to access the [Amazon’s CloudWatch](https://aws.amazon.com/cloudwatch/).
+
+## Usage
+
+### Static credentials, Default Credential Provider and Profile Credentials Provider
+
+You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
+
+The order of evaluation for Default Credentials Provider is the following:
+
+-   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
+    
+-   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+    
+-   Web Identity Token from AWS STS.
+    
+-   The shared credentials and config files.
+    
+-   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
+    
+-   Amazon EC2 Instance profile credentials.
+    
+
+You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
+
+Only one of static, default and profile credentials could be used at the same time.
+
+For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
+
+### Advanced CloudWatchClient configuration
+
+If you need more control over the `CloudWatchClient` instance configuration you can create your own instance and refer to it from the URI:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .to("aws2-cw://namespace?amazonCwClient=#client");
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <to uri="aws2-cw://namespace?amazonCwClient=#client"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: aws2-cw://namespace
+            parameters:
+              amazonCwClient: "#client"
+```
+
+The `#client` refers to a `CloudWatchClient` in the Registry.
+
+## Dependencies
+
+Maven users will need to add the following dependency to their pom.xml.
+
+**pom.xml**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws2-cw</artifactId>
+    <version>${camel-version}</version>
+</dependency>
+```
+
+where `${camel-version`} must be replaced by the actual version of Camel.
+
+## Examples
+
+### Producer Example
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+  .to("aws2-cw://http://camel.apache.org/aws-cw");
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <to uri="aws2-cw://http://camel.apache.org/aws-cw"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: aws2-cw://http://camel.apache.org/aws-cw
+```
+
+and sends something like
+
+_Java-only: setting CloudWatch metric headers programmatically_
+
+```java
+exchange.getIn().setHeader(Cw2Constants.METRIC_NAME, "ExchangesCompleted");
+exchange.getIn().setHeader(Cw2Constants.METRIC_VALUE, "2.0");
+exchange.getIn().setHeader(Cw2Constants.METRIC_UNIT, "Count");
+```
+
+### The metric data of putMetricData
+
+The `putMetricData` operation sends the body when it is a `MetricDatum`, or a collection or an array of `MetricDatum` (each element must be a `MetricDatum`, otherwise the exchange fails; an empty collection or array fails the exchange too, as there is no metric to put). For any other body, the metric is built from the headers and the options: `CamelAwsCwMetricName` or the `name` option, `CamelAwsCwMetricValue` or the `value` option (1 by default), `CamelAwsCwMetricUnit` or the `unit` option (`Count` by default), and `CamelAwsCwMetricTimestamp` or the `timestamp` option.
+
+The unit is the name of a `StandardUnit` of the AWS SDK, such as `Count`, `Bytes` or `Kilobytes/Second`, in any case; an unknown unit fails the exchange. The timestamp header is an `Instant` or a `java.util.Date`.
+
+Amazon CloudWatch accepts at most 1000 `MetricDatum` in one `PutMetricData` call. A larger body fails the exchange locally, with a message that gives the size, instead of being rejected by the service after a full round trip; split the body first, for example with the split EIP.
+
+### Operations
+
+ 
+| Operation | Description |
+| --- | --- |
+| `putMetricData` | Puts the metric data of the body, or of the headers and options. See [The metric data of putMetricData](#_the_metric_data_of_putmetricdata). |
+| `listMetrics` | Lists the metrics, filtered by the `CamelAwsCwMetricNamespace` and `CamelAwsCwMetricName` headers (or the `namespace` and `name` options) and by the `CamelAwsCwMetricDimensions` header. The body is the `ListMetricsResponse`. The producer sets `CamelAwsCwNextToken` and `CamelAwsCwIsTruncated`; send the next token back in `CamelAwsCwNextToken` for the next page. |
+| `describeAlarms` | Describes the alarms. The body is the `DescribeAlarmsResponse`. |
+| `describeAlarmsForMetric` | Describes the alarms of one metric. The namespace and the metric name are required, from the headers or the options, and the `CamelAwsCwMetricDimensions` header narrows the metric further. The body is the `DescribeAlarmsForMetricResponse`. |
+
+The `CamelAwsCwMetricDimensions` header is a `Map`. Its keys and values are converted to `String`, so a map built with a Simple expression, which often carries numbers or booleans, works; an entry that cannot be converted fails the exchange with a message that names the header.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The AWS CloudWatch component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | Cw2Configuration |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **name** (producer) | The metric name. putMetricData uses it for the metric that it builds when the body is not a MetricDatum, listMetrics lists only the metrics with this name, and describeAlarmsForMetric, which requires a metric name, describes the alarms of this metric. The CamelAwsCwMetricName header replaces it. |  | String |
-| **operation** (producer) | 
-The operation that the producer performs: putMetricData puts metric data, listMetrics lists metrics, describeAlarms describes alarms, and describeAlarmsForMetric describes the alarms of one metric. The CamelAwsCwOperation header replaces this option.
-
-Enum values:
-
--   putMetricData
-    
--   listMetrics
-    
--   describeAlarms
-    
--   describeAlarmsForMetric
-    
-
-
-
-
-
- | putMetricData | Cw2Operations |
-| **overrideEndpoint** (producer) | Whether the CloudWatch client sends the requests to the URI of the uriEndpointOverride option instead of the CloudWatch endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
-| **region** (producer) | 
-
-The ID of the AWS region of CloudWatch, in lower case, for example eu-west-1 (the value of Region.EU\_WEST\_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS\_REGION environment variable.
-
-Enum values:
-
--   ap-south-2
-    
--   ap-south-1
-    
--   eu-south-1
-    
--   eu-south-2
-    
--   us-gov-east-1
-    
--   me-central-1
-    
--   il-central-1
-    
--   ca-central-1
-    
--   eu-central-1
-    
--   us-iso-west-1
-    
--   eu-central-2
-    
--   eu-isoe-west-1
-    
--   us-west-1
-    
--   us-west-2
-    
--   af-south-1
-    
--   eu-north-1
-    
--   eu-west-3
-    
--   eu-west-2
-    
--   eu-west-1
-    
--   ap-northeast-3
-    
--   ap-northeast-2
-    
--   ap-northeast-1
-    
--   me-south-1
-    
--   sa-east-1
-    
--   ap-east-1
-    
--   cn-north-1
-    
--   ca-west-1
-    
--   us-gov-west-1
-    
--   ap-southeast-1
-    
--   ap-southeast-2
-    
--   us-iso-east-1
-    
--   ap-southeast-3
-    
--   ap-southeast-4
-    
--   us-east-1
-    
--   us-east-2
-    
--   cn-northwest-1
-    
--   us-isob-east-1
-    
--   aws-global
-    
--   aws-cn-global
-    
--   aws-us-gov-global
-    
--   aws-iso-global
-    
--   aws-iso-b-global
-    
-
-
-
-
-
- |  | String |
-| **timestamp** (producer) | The timestamp of the metric that putMetricData builds when the body is not a MetricDatum, as an ISO-8601 instant such as 2026-11-18T22:00:00Z. The CamelAwsCwMetricTimestamp header replaces it. If neither is set, CloudWatch uses the time it receives the data. CloudWatch accepts timestamps from up to two weeks in the past to up to two hours in the future. |  | Instant |
-| **unit** (producer) | The unit of the metric that putMetricData builds when the body is not a MetricDatum: the name of a StandardUnit of CloudWatch, such as Count, Bytes, Percent or Kilobytes/Second, or its constant name, such as KILOBYTES\_SECOND, in any case. An unknown unit fails the exchange. The CamelAwsCwMetricUnit header replaces it, and the unit is Count when neither is set. |  | String |
-| **uriEndpointOverride** (producer) | The URI that the CloudWatch client sends the requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
-| **value** (producer) | The value of the metric that putMetricData builds when the body is not a MetricDatum. The CamelAwsCwMetricValue header replaces it, and the value is 1 when neither is set. CloudWatch rejects NaN, infinity, and values outside the range -2360 to 2360. |  | Double |
-| **amazonCwClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.cloudwatch.CloudWatchClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | CloudWatchClient |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | The host name of the proxy that the CloudWatch client uses. The client uses a proxy only when the proxyPort option is set too. |  | String |
-| **proxyPort** (proxy) | The port of the proxy that the CloudWatch client uses. The client uses a proxy only when the proxyHost option is set too. |  | Integer |
-| **proxyProtocol** (proxy) | 
-
-The protocol of the proxy that the CloudWatch client uses. It is used only when the proxyHost and proxyPort options are both set.
-
-Enum values:
-
--   HTTP
-    
--   HTTPS
-    
-
-
-
-
-
- | HTTPS | Protocol |
-| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless amazonCwClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
-| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
-| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless amazonCwClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
-| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
-| **trustAllCertificates** (security) | Whether the CloudWatch client accepts any TLS certificate of the server without checking it. It applies whether or not the endpoint is overridden. Use it only for tests, for example with a local emulator. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
-| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -394,6 +339,169 @@ Enum values:
 | **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
 | **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.aws2-cw.`
+
+All 25 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | Cw2Configuration |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **name** (producer) | The metric name. putMetricData uses it for the metric that it builds when the body is not a MetricDatum, listMetrics lists only the metrics with this name, and describeAlarmsForMetric, which requires a metric name, describes the alarms of this metric. The CamelAwsCwMetricName header replaces it. |  | String |
+| **operation** (producer) | 
+The operation that the producer performs: putMetricData puts metric data, listMetrics lists metrics, describeAlarms describes alarms, and describeAlarmsForMetric describes the alarms of one metric. The CamelAwsCwOperation header replaces this option.
+
+Enum values:
+
+-   putMetricData
+    
+-   listMetrics
+    
+-   describeAlarms
+    
+-   describeAlarmsForMetric
+    
+
+
+
+
+
+ | putMetricData | Cw2Operations |
+| **overrideEndpoint** (producer) | Whether the CloudWatch client sends the requests to the URI of the uriEndpointOverride option instead of the CloudWatch endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **region** (producer) | 
+
+The ID of the AWS region of CloudWatch, in lower case, for example eu-west-1 (the value of Region.EU\_WEST\_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS\_REGION environment variable.
+
+Enum values:
+
+-   ap-south-2
+    
+-   ap-south-1
+    
+-   eu-south-1
+    
+-   eu-south-2
+    
+-   us-gov-east-1
+    
+-   me-central-1
+    
+-   il-central-1
+    
+-   ca-central-1
+    
+-   eu-central-1
+    
+-   us-iso-west-1
+    
+-   eu-central-2
+    
+-   eu-isoe-west-1
+    
+-   us-west-1
+    
+-   us-west-2
+    
+-   af-south-1
+    
+-   eu-north-1
+    
+-   eu-west-3
+    
+-   eu-west-2
+    
+-   eu-west-1
+    
+-   ap-northeast-3
+    
+-   ap-northeast-2
+    
+-   ap-northeast-1
+    
+-   me-south-1
+    
+-   sa-east-1
+    
+-   ap-east-1
+    
+-   cn-north-1
+    
+-   ca-west-1
+    
+-   us-gov-west-1
+    
+-   ap-southeast-1
+    
+-   ap-southeast-2
+    
+-   us-iso-east-1
+    
+-   ap-southeast-3
+    
+-   ap-southeast-4
+    
+-   us-east-1
+    
+-   us-east-2
+    
+-   cn-northwest-1
+    
+-   us-isob-east-1
+    
+-   aws-global
+    
+-   aws-cn-global
+    
+-   aws-us-gov-global
+    
+-   aws-iso-global
+    
+-   aws-iso-b-global
+    
+
+
+
+
+
+ |  | String |
+| **timestamp** (producer) | The timestamp of the metric that putMetricData builds when the body is not a MetricDatum, as an ISO-8601 instant such as 2026-11-18T22:00:00Z. The CamelAwsCwMetricTimestamp header replaces it. If neither is set, CloudWatch uses the time it receives the data. CloudWatch accepts timestamps from up to two weeks in the past to up to two hours in the future. |  | Instant |
+| **unit** (producer) | The unit of the metric that putMetricData builds when the body is not a MetricDatum: the name of a StandardUnit of CloudWatch, such as Count, Bytes, Percent or Kilobytes/Second, or its constant name, such as KILOBYTES\_SECOND, in any case. An unknown unit fails the exchange. The CamelAwsCwMetricUnit header replaces it, and the unit is Count when neither is set. |  | String |
+| **uriEndpointOverride** (producer) | The URI that the CloudWatch client sends the requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **value** (producer) | The value of the metric that putMetricData builds when the body is not a MetricDatum. The CamelAwsCwMetricValue header replaces it, and the value is 1 when neither is set. CloudWatch rejects NaN, infinity, and values outside the range -2360 to 2360. |  | Double |
+| **amazonCwClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.cloudwatch.CloudWatchClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | CloudWatchClient |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **proxyHost** (proxy) | The host name of the proxy that the CloudWatch client uses. The client uses a proxy only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the CloudWatch client uses. The client uses a proxy only when the proxyHost option is set too. |  | Integer |
+| **proxyProtocol** (proxy) | 
+
+The protocol of the proxy that the CloudWatch client uses. It is used only when the proxyHost and proxyPort options are both set.
+
+Enum values:
+
+-   HTTP
+    
+-   HTTPS
+    
+
+
+
+
+
+ | HTTPS | Protocol |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless amazonCwClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless amazonCwClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the CloudWatch client accepts any TLS certificate of the server without checking it. It applies whether or not the endpoint is overridden. Use it only for tests, for example with a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+
 ## Message Headers
 
 The AWS CloudWatch component supports the following message header(s), which is/are listed below:
@@ -459,148 +567,3 @@ Unchanged after putMetricData, the default. The response of the AWS SDK for list
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-Required CW component options
-
-You have to provide the amazonCwClient in the Registry, your accessKey and secretKey, or set useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials to true, to access the [Amazon’s CloudWatch](https://aws.amazon.com/cloudwatch/).
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Advanced CloudWatchClient configuration
-
-If you need more control over the `CloudWatchClient` instance configuration you can create your own instance and refer to it from the URI:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:start")
-    .to("aws2-cw://namespace?amazonCwClient=#client");
-```
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="aws2-cw://namespace?amazonCwClient=#client"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: aws2-cw://namespace
-            parameters:
-              amazonCwClient: "#client"
-```
-
-The `#client` refers to a `CloudWatchClient` in the Registry.
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-cw</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version`} must be replaced by the actual version of Camel.
-
-## Examples
-
-### Producer Example
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:start")
-  .to("aws2-cw://http://camel.apache.org/aws-cw");
-```
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="aws2-cw://http://camel.apache.org/aws-cw"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: aws2-cw://http://camel.apache.org/aws-cw
-```
-
-and sends something like
-
-_Java-only: setting CloudWatch metric headers programmatically_
-
-```java
-exchange.getIn().setHeader(Cw2Constants.METRIC_NAME, "ExchangesCompleted");
-exchange.getIn().setHeader(Cw2Constants.METRIC_VALUE, "2.0");
-exchange.getIn().setHeader(Cw2Constants.METRIC_UNIT, "Count");
-```
-
-### The metric data of putMetricData
-
-The `putMetricData` operation sends the body when it is a `MetricDatum`, or a collection or an array of `MetricDatum` (each element must be a `MetricDatum`, otherwise the exchange fails; an empty collection or array fails the exchange too, as there is no metric to put). For any other body, the metric is built from the headers and the options: `CamelAwsCwMetricName` or the `name` option, `CamelAwsCwMetricValue` or the `value` option (1 by default), `CamelAwsCwMetricUnit` or the `unit` option (`Count` by default), and `CamelAwsCwMetricTimestamp` or the `timestamp` option.
-
-The unit is the name of a `StandardUnit` of the AWS SDK, such as `Count`, `Bytes` or `Kilobytes/Second`, in any case; an unknown unit fails the exchange. The timestamp header is an `Instant` or a `java.util.Date`.
-
-Amazon CloudWatch accepts at most 1000 `MetricDatum` in one `PutMetricData` call. A larger body fails the exchange locally, with a message that gives the size, instead of being rejected by the service after a full round trip; split the body first, for example with the split EIP.
-
-### Operations
-
- 
-| Operation | Description |
-| --- | --- |
-| `putMetricData` | Puts the metric data of the body, or of the headers and options. See [The metric data of putMetricData](#_the_metric_data_of_putmetricdata). |
-| `listMetrics` | Lists the metrics, filtered by the `CamelAwsCwMetricNamespace` and `CamelAwsCwMetricName` headers (or the `namespace` and `name` options) and by the `CamelAwsCwMetricDimensions` header. The body is the `ListMetricsResponse`. The producer sets `CamelAwsCwNextToken` and `CamelAwsCwIsTruncated`; send the next token back in `CamelAwsCwNextToken` for the next page. |
-| `describeAlarms` | Describes the alarms. The body is the `DescribeAlarmsResponse`. |
-| `describeAlarmsForMetric` | Describes the alarms of one metric. The namespace and the metric name are required, from the headers or the options, and the `CamelAwsCwMetricDimensions` header narrows the metric further. The body is the `DescribeAlarmsForMetricResponse`. |
-
-The `CamelAwsCwMetricDimensions` header is a `Map`. Its keys and values are converted to `String`, so a map built with a Simple expression, which often carries numbers or booleans, works; an entry that cannot be converted fails the exchange with a message that names the header.

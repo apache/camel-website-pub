@@ -39,180 +39,6 @@ To expose a web service **mapping-type** needs to be set to any of the following
 
 As a consumer, the **address** should contain a value relevant to the specified mapping-type (e.g. a SOAP action, XPath expression). As a producer, the address should be set to the URI of the web service your calling upon.
 
-## Configuring Options
-
-Camel components are configured on two separate levels:
-
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Spring WebService component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **observationRegistry** (producer (advanced)) | The io.micrometer.observation.ObservationRegistry for the requests that the producers send, for the endpoints that have no observationRegistry of their own. Spring-WS records each request as a soap.client.requests observation, from which Micrometer makes metrics and spans. If not set, nothing is recorded, also when there is an ObservationRegistry in the registry. Not used for an endpoint with the webServiceTemplate option, as that template has an ObservationRegistry of its own. |  | ObservationRegistry |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext for each endpoint that the component creates and that has no sslContextParameters. The producer uses them for the HTTPS requests that it sends, as described for the sslContextParameters option. The consumer does not use them. | false | boolean |
-
-## Endpoint Options
-
-The Spring WebService endpoint is configured using URI syntax:
-
-spring-ws:type:lookupKey:webServiceEndpointUri
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **type** (consumer) | 
-The endpoint mapping type, which names the part of a request that is compared with lookupKey to select the requests for the consumer. rootqname: the qualified name of the root element of the payload. soapaction: the SOAP action. uri: the URI of the request. uripath: the path of the URI of the request. xpathresult: the result of the XPath expression of the expression option for the request. action: the WS-Addressing Action header. to: the WS-Addressing To header. beanname: no part of the request, because lookupKey names a CamelEndpointDispatcher bean and an existing Spring-WS endpoint mapping maps requests to that bean. The endpoint URI ignores the case of the type.
-
-Enum values:
-
--   rootqname
-    
--   action
-    
--   to
-    
--   soapaction
-    
--   xpathresult
-    
--   uri
-    
--   uripath
-    
--   beanname
-    
-
-
-
-
-
- |  | EndpointMappingType |
-| **lookupKey** (consumer) | The value that is compared with the part of the request that type names. With rootqname, a QName in the form {namespaceURI}localPart, for example \\{http://example.com/}GetFoo. With uripath, a value that ends with \* matches each path that starts with the text before the \*. With action, the WS-Addressing Action can be followed by a colon and the To, and with to, the To can be followed by a colon and the Action. A consumer with such a combined value takes precedence over a consumer with the Action or the To alone. With beanname, the name of a CamelEndpointDispatcher bean in the registry. |  | String |
-| **webServiceEndpointUri** (producer) | The address that the producer sends requests to. Written in the path of the endpoint URI in place of type and lookupKey, for example spring-ws:http://foo.com/bar. The CamelSpringWebserviceEndpointUri header replaces this address for a request that the producer sends. Not used when the WebServiceTemplate of the webServiceTemplate option has a default URI. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **headerFilterStrategy** (common) | To use a custom HeaderFilterStrategy to filter headers mapped to and from the Camel message. By default the internal Camel and camel header namespace (case-insensitive) is filtered out from inbound SOAP headers, and the default message filter does not write it into outbound SOAP headers. |  | HeaderFilterStrategy |
-| **messageFilter** (common) | Option to provide a custom MessageFilter. For example when you want to process your headers or attachments on your own. |  | MessageFilter |
-| **messageIdStrategy** (common) | Option to provide a custom MessageIdStrategy to control generation of WS-Addressing unique message ids. |  | MessageIdStrategy |
-| **messageSender** (common) | To use a custom org.springframework.ws.transport.WebServiceMessageSender, for example to perform authentication or to use another transport. The producer sends its requests with it, in place of the message senders of the WebServiceTemplate. With a WSACamelEndpointMapping, Spring-WS sends the response of the consumer with it when the response goes to the WS-Addressing ReplyTo or FaultTo address of the request instead of the connection of the request. |  | WebServiceMessageSender |
-| **endpointDispatcher** (consumer) | The org.apache.camel.component.spring.ws.bean.CamelEndpointDispatcher that passes requests to the consumer. An existing Spring-WS endpoint mapping, such as a PayloadRootQNameEndpointMapping or a SoapActionEndpointMapping, maps requests to this bean. When type is beanname, the component sets this option to the CamelEndpointDispatcher bean in the registry whose name is lookupKey. |  | CamelEndpointDispatcher |
-| **endpointMapping** (consumer) | The org.apache.camel.component.spring.ws.bean.CamelSpringWSEndpointMapping bean that maps requests to the consumer. Required for every type except beanname. Use a CamelEndpointMapping for the types rootqname, soapaction, uri, uripath and xpathresult, and a WSACamelEndpointMapping for the types action and to. The consumer registers itself with the bean when it starts, so one bean can serve all consumers of its types. The MessageDispatcher of Spring-WS must use the same bean, which it does by default for each EndpointMapping bean in its ApplicationContext. |  | CamelSpringWSEndpointMapping |
-| **expression** (consumer) | The XPath expression to use when option type=xpathresult. Then this option is required to be configured. |  | String |
-| **faultAction** (consumer) | The WS-Addressing Action header of a SOAP fault that the consumer returns. Only used when endpointMapping is a WSACamelEndpointMapping. If not set, the Action header of the request followed by the faultActionSuffix of the WSACamelEndpointMapping is used, and that suffix is Fault by default. |  | URI |
-| **outputAction** (consumer) | The WS-Addressing Action header of the response that the consumer returns. Only used when endpointMapping is a WSACamelEndpointMapping. If not set, the Action header of the request followed by the outputActionSuffix of the WSACamelEndpointMapping is used, and that suffix is Response by default. |  | URI |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-Sets the exchange pattern when the consumer creates an exchange.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- |  | ExchangePattern |
-| **allowResponseAttachmentOverride** (producer) | Whether to copy the attachments of the response to the Camel message. If true, the producer adds each attachment of the response to the Camel message under its content id, where it replaces an attachment that the Camel message already has under that id. | false | boolean |
-| **allowResponseHeaderOverride** (producer) | Whether to copy the SOAP header of the response to the Camel message. If true, the producer sets the CamelSpringWebserviceSoapHeader header to the SOAP header of the response, and sets a Camel header for each attribute and each element of that SOAP header. The name of each of these Camel headers is the local part of the name of the attribute or element, and they replace Camel headers of the same name. The names of the SOAP response header attributes and elements are filtered using the headerFilterStrategy, which by default filters out the internal Camel and camel header namespace (case-insensitive). | false | boolean |
-| **faultTo** (producer) | The address of the WS-Addressing FaultTo header of the request that the producer sends. Only used when the wsAddressingAction option or the CamelSpringWebserviceAddressingAction header is set. The CamelSpringWebserviceAddressingFaultTo header replaces this option for a request that the producer sends. |  | URI |
-| **messageFactory** (producer) | Option to provide a custom WebServiceMessageFactory. |  | WebServiceMessageFactory |
-| **replyTo** (producer) | The address of the WS-Addressing ReplyTo header of the request that the producer sends. Only used when the wsAddressingAction option or the CamelSpringWebserviceAddressingAction header is set. The CamelSpringWebserviceAddressingReplyTo header replaces this option for a request that the producer sends. |  | URI |
-| **soapAction** (producer) | The SOAP action of the request that the producer sends. The CamelSpringWebserviceSoapAction header replaces this option for a request that the producer sends. |  | String |
-| **timeout** (producer) | The socket read timeout in milliseconds for the requests that the producer sends. Only applied to a message sender of the WebServiceTemplate whose class is exactly HttpUrlConnectionMessageSender, which is the default message sender, or exactly HttpComponentsMessageSender. For any other message sender, the producer logs a warning and does not apply it, so set the timeout on the message sender itself. If not set, the read timeout of the message sender applies. Use 0 for no timeout. |  | int |
-| **webServiceTemplate** (producer) | Option to provide a custom WebServiceTemplate. This allows for full control over client-side web services handling; like adding a custom interceptor or specifying a fault resolver, message sender or message factory. |  | WebServiceTemplate |
-| **wsAddressingAction** (producer) | The WS-Addressing 1.0 Action header of the request that the producer sends. If set, the producer also adds a MessageID header, a ReplyTo header when replyTo is set, and a FaultTo header when faultTo is set. The CamelSpringWebserviceAddressingAction header replaces this option for a request that the producer sends. If neither is set, the producer adds no WS-Addressing headers. |  | URI |
-| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **observationRegistry** (producer (advanced)) | The io.micrometer.observation.ObservationRegistry for the requests that the producer sends. Spring-WS records each request as a soap.client.requests observation, from which Micrometer makes metrics and spans. If not set, the observationRegistry of the component is used. Set it to ObservationRegistry.NOOP to record nothing when the component has one. Not used with the webServiceTemplate option, as that template has an ObservationRegistry of its own. |  | ObservationRegistry |
-| **sslContextParameters** (security) | To use a custom org.apache.camel.support.jsse.SSLContextParameters for the HTTPS requests that the producer sends. Only applied to a message sender of the WebServiceTemplate whose class is exactly HttpUrlConnectionMessageSender, which is the default message sender. For any other message sender, the producer logs a warning and does not apply it. If not set, the component sets it to the global SSL context parameters when it creates the endpoint and its own useGlobalSslContextParameters option is true. The consumer does not use it. |  | SSLContextParameters |
-
-## Message Headers
-
-The Spring WebService component supports the following message header(s), which is/are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelSpringWebserviceEndpointUri** (producer) Constant: [`SPRING_WS_ENDPOINT_URI`](https://javadoc.io/doc/org.apache.camel/camel-spring-ws/latest/org/apache/camel/component/spring/ws/SpringWebserviceConstants.html#SPRING_WS_ENDPOINT_URI) | The address that the producer sends the request to. This header replaces the webServiceEndpointUri option, and the default URI of the WebServiceTemplate of the webServiceTemplate option. |  | String |
-| **CamelSpringWebserviceSoapAction** (producer) Constant: [`SPRING_WS_SOAP_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-spring-ws/latest/org/apache/camel/component/spring/ws/SpringWebserviceConstants.html#SPRING_WS_SOAP_ACTION) | The SOAP action of the request that the producer sends. This header replaces the soapAction option. |  | String |
-| **CamelSpringWebserviceSoapHeader** (common) Constant: [`SPRING_WS_SOAP_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-spring-ws/latest/org/apache/camel/component/spring/ws/SpringWebserviceConstants.html#SPRING_WS_SOAP_HEADER) | The SOAP header as XML. The consumer sets it to the SOAP header of the request, as a javax.xml.transform.Source of the soap:Header element. The producer converts it to a Source and adds the XML to the content of the SOAP header of the request that it sends. When allowResponseHeaderOverride is true, the producer sets it to the SOAP header of the response. |  | Source |
-| **CamelSpringWebserviceAddressingAction** (producer) Constant: [`SPRING_WS_ADDRESSING_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-spring-ws/latest/org/apache/camel/component/spring/ws/SpringWebserviceConstants.html#SPRING_WS_ADDRESSING_ACTION) | The WS-Addressing 1.0 Action header of the request that the producer sends. This header replaces the wsAddressingAction option. |  | URI |
-| **CamelSpringWebserviceAddressingFaultTo** (producer) Constant: [`SPRING_WS_ADDRESSING_PRODUCER_FAULT_TO`](https://javadoc.io/doc/org.apache.camel/camel-spring-ws/latest/org/apache/camel/component/spring/ws/SpringWebserviceConstants.html#SPRING_WS_ADDRESSING_PRODUCER_FAULT_TO) | The address of the WS-Addressing FaultTo header of the request that the producer sends. Only used when the wsAddressingAction option or the CamelSpringWebserviceAddressingAction header is set. This header replaces the faultTo option. |  | URI |
-| **CamelSpringWebserviceAddressingReplyTo** (producer) Constant: [`SPRING_WS_ADDRESSING_PRODUCER_REPLY_TO`](https://javadoc.io/doc/org.apache.camel/camel-spring-ws/latest/org/apache/camel/component/spring/ws/SpringWebserviceConstants.html#SPRING_WS_ADDRESSING_PRODUCER_REPLY_TO) | The address of the WS-Addressing ReplyTo header of the request that the producer sends. Only used when the wsAddressingAction option or the CamelSpringWebserviceAddressingAction header is set. This header replaces the replyTo option. |  | URI |
-| **breadcrumbId** (consumer) Constant: [`BREADCRUMB_ID`](https://javadoc.io/doc/org.apache.camel/camel-spring-ws/latest/org/apache/camel/component/spring/ws/SpringWebserviceConstants.html#BREADCRUMB_ID) | The breadcrumb id of the request. The consumer sets it to the value of the breadcrumbId transport header of the request, for example an HTTP header, when breadcrumb is enabled on the CamelContext. |  | String |
-
-## Message Body
-
-The message body at each side of the Spring WebService component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **Consumer** | `pojo`, as xml | The payload of the SOAP body as a javax.xml.transform.Source (a DOMSource with the default SAAJ message factory); convertBodyTo String gives the XML. The SOAP header is in the CamelSpringWebserviceSoapHeader header. |
-| **Consumer reply** | `text`, `bytes`, `stream` or `pojo`, as xml | The response payload as XML: a String, bytes, a stream cache, a Source or a DOM Document. A body that does not convert to a Source, such as a Map, gives an empty SOAP body without an error. |
-| **Producer input** | `text`, `bytes`, `stream` or `pojo`, as xml | The request payload as XML: a String, bytes, a stream cache, a Source or a DOM Document. No body, a File, a Map or a number fails: read or marshal it to XML first. |
-| **Producer output** | `pojo` or `null`, as xml | The payload of the SOAP response as a javax.xml.transform.Source (a DOMSource with the default SAAJ message factory), null for an empty SOAP body; also with the InOnly pattern. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
 ## Usage
 
 ### Accessing web services
@@ -910,3 +736,140 @@ from("spring-ws:rootqname:{http://example.com/}GetFoo?endpointMapping=#endpointM
     .to("mock:example")
     .marshal(jaxb);
 ```
+
+## Configuring Options
+
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
+
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+
+## Endpoint Options
+
+The Spring WebService endpoint is configured using URI syntax:
+
+spring-ws:type:lookupKey:webServiceEndpointUri
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **type** (consumer) | 
+The endpoint mapping type, which names the part of a request that is compared with lookupKey to select the requests for the consumer. rootqname: the qualified name of the root element of the payload. soapaction: the SOAP action. uri: the URI of the request. uripath: the path of the URI of the request. xpathresult: the result of the XPath expression of the expression option for the request. action: the WS-Addressing Action header. to: the WS-Addressing To header. beanname: no part of the request, because lookupKey names a CamelEndpointDispatcher bean and an existing Spring-WS endpoint mapping maps requests to that bean. The endpoint URI ignores the case of the type.
+
+Enum values:
+
+-   rootqname
+    
+-   action
+    
+-   to
+    
+-   soapaction
+    
+-   xpathresult
+    
+-   uri
+    
+-   uripath
+    
+-   beanname
+    
+
+
+
+
+
+ |  | EndpointMappingType |
+| **lookupKey** (consumer) | The value that is compared with the part of the request that type names. With rootqname, a QName in the form {namespaceURI}localPart, for example \\{http://example.com/}GetFoo. With uripath, a value that ends with \* matches each path that starts with the text before the \*. With action, the WS-Addressing Action can be followed by a colon and the To, and with to, the To can be followed by a colon and the Action. A consumer with such a combined value takes precedence over a consumer with the Action or the To alone. With beanname, the name of a CamelEndpointDispatcher bean in the registry. |  | String |
+| **webServiceEndpointUri** (producer) | The address that the producer sends requests to. Written in the path of the endpoint URI in place of type and lookupKey, for example spring-ws:http://foo.com/bar. The CamelSpringWebserviceEndpointUri header replaces this address for a request that the producer sends. Not used when the WebServiceTemplate of the webServiceTemplate option has a default URI. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **headerFilterStrategy** (common) | To use a custom HeaderFilterStrategy to filter headers mapped to and from the Camel message. By default the internal Camel and camel header namespace (case-insensitive) is filtered out from inbound SOAP headers, and the default message filter does not write it into outbound SOAP headers. |  | HeaderFilterStrategy |
+| **messageFilter** (common) | Option to provide a custom MessageFilter. For example when you want to process your headers or attachments on your own. |  | MessageFilter |
+| **messageIdStrategy** (common) | Option to provide a custom MessageIdStrategy to control generation of WS-Addressing unique message ids. |  | MessageIdStrategy |
+| **messageSender** (common) | To use a custom org.springframework.ws.transport.WebServiceMessageSender, for example to perform authentication or to use another transport. The producer sends its requests with it, in place of the message senders of the WebServiceTemplate. With a WSACamelEndpointMapping, Spring-WS sends the response of the consumer with it when the response goes to the WS-Addressing ReplyTo or FaultTo address of the request instead of the connection of the request. |  | WebServiceMessageSender |
+| **endpointDispatcher** (consumer) | The org.apache.camel.component.spring.ws.bean.CamelEndpointDispatcher that passes requests to the consumer. An existing Spring-WS endpoint mapping, such as a PayloadRootQNameEndpointMapping or a SoapActionEndpointMapping, maps requests to this bean. When type is beanname, the component sets this option to the CamelEndpointDispatcher bean in the registry whose name is lookupKey. |  | CamelEndpointDispatcher |
+| **endpointMapping** (consumer) | The org.apache.camel.component.spring.ws.bean.CamelSpringWSEndpointMapping bean that maps requests to the consumer. Required for every type except beanname. Use a CamelEndpointMapping for the types rootqname, soapaction, uri, uripath and xpathresult, and a WSACamelEndpointMapping for the types action and to. The consumer registers itself with the bean when it starts, so one bean can serve all consumers of its types. The MessageDispatcher of Spring-WS must use the same bean, which it does by default for each EndpointMapping bean in its ApplicationContext. |  | CamelSpringWSEndpointMapping |
+| **expression** (consumer) | The XPath expression to use when option type=xpathresult. Then this option is required to be configured. |  | String |
+| **faultAction** (consumer) | The WS-Addressing Action header of a SOAP fault that the consumer returns. Only used when endpointMapping is a WSACamelEndpointMapping. If not set, the Action header of the request followed by the faultActionSuffix of the WSACamelEndpointMapping is used, and that suffix is Fault by default. |  | URI |
+| **outputAction** (consumer) | The WS-Addressing Action header of the response that the consumer returns. Only used when endpointMapping is a WSACamelEndpointMapping. If not set, the Action header of the request followed by the outputActionSuffix of the WSACamelEndpointMapping is used, and that suffix is Response by default. |  | URI |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
+| **exchangePattern** (consumer (advanced)) | 
+Sets the exchange pattern when the consumer creates an exchange.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ |  | ExchangePattern |
+| **allowResponseAttachmentOverride** (producer) | Whether to copy the attachments of the response to the Camel message. If true, the producer adds each attachment of the response to the Camel message under its content id, where it replaces an attachment that the Camel message already has under that id. | false | boolean |
+| **allowResponseHeaderOverride** (producer) | Whether to copy the SOAP header of the response to the Camel message. If true, the producer sets the CamelSpringWebserviceSoapHeader header to the SOAP header of the response, and sets a Camel header for each attribute and each element of that SOAP header. The name of each of these Camel headers is the local part of the name of the attribute or element, and they replace Camel headers of the same name. The names of the SOAP response header attributes and elements are filtered using the headerFilterStrategy, which by default filters out the internal Camel and camel header namespace (case-insensitive). | false | boolean |
+| **faultTo** (producer) | The address of the WS-Addressing FaultTo header of the request that the producer sends. Only used when the wsAddressingAction option or the CamelSpringWebserviceAddressingAction header is set. The CamelSpringWebserviceAddressingFaultTo header replaces this option for a request that the producer sends. |  | URI |
+| **messageFactory** (producer) | Option to provide a custom WebServiceMessageFactory. |  | WebServiceMessageFactory |
+| **replyTo** (producer) | The address of the WS-Addressing ReplyTo header of the request that the producer sends. Only used when the wsAddressingAction option or the CamelSpringWebserviceAddressingAction header is set. The CamelSpringWebserviceAddressingReplyTo header replaces this option for a request that the producer sends. |  | URI |
+| **soapAction** (producer) | The SOAP action of the request that the producer sends. The CamelSpringWebserviceSoapAction header replaces this option for a request that the producer sends. |  | String |
+| **timeout** (producer) | The socket read timeout in milliseconds for the requests that the producer sends. Only applied to a message sender of the WebServiceTemplate whose class is exactly HttpUrlConnectionMessageSender, which is the default message sender, or exactly HttpComponentsMessageSender. For any other message sender, the producer logs a warning and does not apply it, so set the timeout on the message sender itself. If not set, the read timeout of the message sender applies. Use 0 for no timeout. |  | int |
+| **webServiceTemplate** (producer) | Option to provide a custom WebServiceTemplate. This allows for full control over client-side web services handling; like adding a custom interceptor or specifying a fault resolver, message sender or message factory. |  | WebServiceTemplate |
+| **wsAddressingAction** (producer) | The WS-Addressing 1.0 Action header of the request that the producer sends. If set, the producer also adds a MessageID header, a ReplyTo header when replyTo is set, and a FaultTo header when faultTo is set. The CamelSpringWebserviceAddressingAction header replaces this option for a request that the producer sends. If neither is set, the producer adds no WS-Addressing headers. |  | URI |
+| **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **observationRegistry** (producer (advanced)) | The io.micrometer.observation.ObservationRegistry for the requests that the producer sends. Spring-WS records each request as a soap.client.requests observation, from which Micrometer makes metrics and spans. If not set, the observationRegistry of the component is used. Set it to ObservationRegistry.NOOP to record nothing when the component has one. Not used with the webServiceTemplate option, as that template has an ObservationRegistry of its own. |  | ObservationRegistry |
+| **sslContextParameters** (security) | To use a custom org.apache.camel.support.jsse.SSLContextParameters for the HTTPS requests that the producer sends. Only applied to a message sender of the WebServiceTemplate whose class is exactly HttpUrlConnectionMessageSender, which is the default message sender. For any other message sender, the producer logs a warning and does not apply it. If not set, the component sets it to the global SSL context parameters when it creates the endpoint and its own useGlobalSslContextParameters option is true. The consumer does not use it. |  | SSLContextParameters |
+
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.spring-ws.`
+
+All 5 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **observationRegistry** (producer (advanced)) | The io.micrometer.observation.ObservationRegistry for the requests that the producers send, for the endpoints that have no observationRegistry of their own. Spring-WS records each request as a soap.client.requests observation, from which Micrometer makes metrics and spans. If not set, nothing is recorded, also when there is an ObservationRegistry in the registry. Not used for an endpoint with the webServiceTemplate option, as that template has an ObservationRegistry of its own. |  | ObservationRegistry |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext for each endpoint that the component creates and that has no sslContextParameters. The producer uses them for the HTTPS requests that it sends, as described for the sslContextParameters option. The consumer does not use them. | false | boolean |
+
+## Message Headers
+
+The Spring WebService component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelSpringWebserviceEndpointUri** (producer) Constant: [`SPRING_WS_ENDPOINT_URI`](https://javadoc.io/doc/org.apache.camel/camel-spring-ws/latest/org/apache/camel/component/spring/ws/SpringWebserviceConstants.html#SPRING_WS_ENDPOINT_URI) | The address that the producer sends the request to. This header replaces the webServiceEndpointUri option, and the default URI of the WebServiceTemplate of the webServiceTemplate option. |  | String |
+| **CamelSpringWebserviceSoapAction** (producer) Constant: [`SPRING_WS_SOAP_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-spring-ws/latest/org/apache/camel/component/spring/ws/SpringWebserviceConstants.html#SPRING_WS_SOAP_ACTION) | The SOAP action of the request that the producer sends. This header replaces the soapAction option. |  | String |
+| **CamelSpringWebserviceSoapHeader** (common) Constant: [`SPRING_WS_SOAP_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-spring-ws/latest/org/apache/camel/component/spring/ws/SpringWebserviceConstants.html#SPRING_WS_SOAP_HEADER) | The SOAP header as XML. The consumer sets it to the SOAP header of the request, as a javax.xml.transform.Source of the soap:Header element. The producer converts it to a Source and adds the XML to the content of the SOAP header of the request that it sends. When allowResponseHeaderOverride is true, the producer sets it to the SOAP header of the response. |  | Source |
+| **CamelSpringWebserviceAddressingAction** (producer) Constant: [`SPRING_WS_ADDRESSING_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-spring-ws/latest/org/apache/camel/component/spring/ws/SpringWebserviceConstants.html#SPRING_WS_ADDRESSING_ACTION) | The WS-Addressing 1.0 Action header of the request that the producer sends. This header replaces the wsAddressingAction option. |  | URI |
+| **CamelSpringWebserviceAddressingFaultTo** (producer) Constant: [`SPRING_WS_ADDRESSING_PRODUCER_FAULT_TO`](https://javadoc.io/doc/org.apache.camel/camel-spring-ws/latest/org/apache/camel/component/spring/ws/SpringWebserviceConstants.html#SPRING_WS_ADDRESSING_PRODUCER_FAULT_TO) | The address of the WS-Addressing FaultTo header of the request that the producer sends. Only used when the wsAddressingAction option or the CamelSpringWebserviceAddressingAction header is set. This header replaces the faultTo option. |  | URI |
+| **CamelSpringWebserviceAddressingReplyTo** (producer) Constant: [`SPRING_WS_ADDRESSING_PRODUCER_REPLY_TO`](https://javadoc.io/doc/org.apache.camel/camel-spring-ws/latest/org/apache/camel/component/spring/ws/SpringWebserviceConstants.html#SPRING_WS_ADDRESSING_PRODUCER_REPLY_TO) | The address of the WS-Addressing ReplyTo header of the request that the producer sends. Only used when the wsAddressingAction option or the CamelSpringWebserviceAddressingAction header is set. This header replaces the replyTo option. |  | URI |
+| **breadcrumbId** (consumer) Constant: [`BREADCRUMB_ID`](https://javadoc.io/doc/org.apache.camel/camel-spring-ws/latest/org/apache/camel/component/spring/ws/SpringWebserviceConstants.html#BREADCRUMB_ID) | The breadcrumb id of the request. The consumer sets it to the value of the breadcrumbId transport header of the request, for example an HTTP header, when breadcrumb is enabled on the CamelContext. |  | String |
+
+## Message Body
+
+The message body at each side of the Spring WebService component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Consumer** | `pojo`, as xml | The payload of the SOAP body as a javax.xml.transform.Source (a DOMSource with the default SAAJ message factory); convertBodyTo String gives the XML. The SOAP header is in the CamelSpringWebserviceSoapHeader header. |
+| **Consumer reply** | `text`, `bytes`, `stream` or `pojo`, as xml | The response payload as XML: a String, bytes, a stream cache, a Source or a DOM Document. A body that does not convert to a Source, such as a Map, gives an empty SOAP body without an error. |
+| **Producer input** | `text`, `bytes`, `stream` or `pojo`, as xml | The request payload as XML: a String, bytes, a stream cache, a Source or a DOM Document. No body, a File, a Map or a number fails: read or marshal it to XML first. |
+| **Producer output** | `pojo` or `null`, as xml | The payload of the SOAP response as a javax.xml.transform.Source (a DOMSource with the default SAAJ message factory), null for an empty SOAP body; also with the InOnly pattern. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

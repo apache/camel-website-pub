@@ -4,7 +4,7 @@ Camel supports the [Resequencer](http://www.enterpriseintegrationpatterns.com/Re
 
 How can we get a stream of related but out-of-sequence messages back into the correct order?
 
-![image](_images/eip/Resequencer.gif)
+![A resequencer receives messages 3, 1 and 2 out of order, and sends them on in the order 1, 2, 3](_images/eip/Resequencer.gif)
 
 Use a stateful filter, a Resequencer, to collect and re-order messages so that they can be published to the output channel in a specified order.
 
@@ -43,10 +43,6 @@ The message body at each side of the Resequence EIP: _EIP input_ is the body it 
 | **Steps** | `unchanged` | Its steps get the messages, in the new order. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Resequence eip has no exchange properties.
 
 ## Batch Resequencing
 

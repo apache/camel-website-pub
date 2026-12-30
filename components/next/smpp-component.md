@@ -110,376 +110,143 @@ The certificate of the SMSC must also match the host Camel connects to, with the
 
 The handshake runs while the connection is being created, so a certificate that does not match makes the producer or consumer fail to start with an `IOException` caused by an `SSLHandshakeException: No subject alternative names matching IP address …​ found` (or `No subject alternative DNS name matching …​ found` for a host name). An IP address has to be listed as a subject alternative name of the certificate; a certificate issued for the host name alone does not match a connection made to its address.
 
+## Lazy session creation
+
+By default, the producer connects to the SMSC when it starts. With `lazySessionCreation=true`, it connects when it sends the first message instead, so the route can start while the SMSC is not available.
+
+The producer connects with the `systemId` and `password` of the endpoint. To connect with another system id and password chosen by the route, set `allowSystemIdAndPasswordFromHeaders=true` as well: the producer then takes them from the `CamelSmppSystemId` and `CamelSmppPassword` headers of the first message, when both are set, and keeps using them when it reconnects. Without this option, these headers are ignored.
+
+smpp://localhost:2775?lazySessionCreation=true&allowSystemIdAndPasswordFromHeaders=true
+
+Enable `allowSystemIdAndPasswordFromHeaders` only when the route sets these headers itself, and remove them from messages that come from elsewhere.
+
+## Exception handling
+
+This component supports the general Camel exception handling capabilities
+
+When an error occurs sending a message with SubmitSm (the default action), the org.apache.camel.component.smpp.SmppException is thrown with a nested exception, org.jsmpp.extra.NegativeResponseException. Call NegativeResponseException.getCommandStatus() to obtain the exact SMPP negative response code, the values are explained in the SMPP specification 3.4, section 5.1.3.  
+When the SMPP consumer receives a `DeliverSm` or `DataSm` short message and the processing of these messages fails, you can also throw a `ProcessRequestException` instead of handle the failure. In this case, this exception is forwarded to the underlying [JSMPP library](http://jsmpp.org) which will return the included error code to the SMSC. This feature is useful to e.g., instruct the SMSC to resend the short message at a later time. This could be done with the following lines of code:
+
+_Java-only: uses doTry/doCatch with Exception.class literal and ProcessRequestException constructor_
+
+```java
+from("smpp://smppclient@localhost:2775?password=password&enquireLinkTimer=3000&transactionTimer=5000&systemType=consumer")
+  .doTry()
+    .to("bean:dao?method=updateSmsState")
+  .doCatch(Exception.class)
+    .throwException(new ProcessRequestException("update of sms state failed", 100))
+  .end();
+```
+
+Please refer to the [SMPP specification](http://smsforum.net/SMPP_v3_4_Issue1_2.zip) for the complete list of error codes and their meanings.
+
+## Examples
+
+A route which sends an SMS:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .to("smpp://smppclient@localhost:2775?password=password&enquireLinkTimer=3000&transactionTimer=5000&systemType=producer");
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <to uri="smpp://smppclient@localhost:2775?password=password&amp;enquireLinkTimer=3000&amp;transactionTimer=5000&amp;systemType=producer"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: smpp://smppclient@localhost:2775
+            parameters:
+              password: password
+              enquireLinkTimer: 3000
+              transactionTimer: 5000
+              systemType: producer
+```
+
+A route which receives an SMS:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("smpp://smppclient@localhost:2775?password=password&enquireLinkTimer=3000&transactionTimer=5000&systemType=consumer")
+    .to("bean:foo");
+```
+
+```xml
+<route>
+  <from uri="smpp://smppclient@localhost:2775?password=password&amp;enquireLinkTimer=3000&amp;transactionTimer=5000&amp;systemType=consumer"/>
+  <to uri="bean:foo"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: smpp://smppclient@localhost:2775
+      parameters:
+        password: password
+        enquireLinkTimer: 3000
+        transactionTimer: 5000
+        systemType: consumer
+      steps:
+        - to:
+            uri: bean:foo
+```
+
+An example of using transceiver (TRX) binding type:
+
+_Java-only: multi-route definition with string concatenation and route id assignment_
+
+```java
+from("direct:start")
+        .to("smpp://j@localhost:8056?password=jpwd&systemType=producer" +
+            "&messageReceiverRouteId=sampleMessageReceiverRouteId");
+
+from("direct:messageReceiver").id("sampleMessageReceiverRouteId")
+        .to("bean:foo");
+```
+
+Please note that with TRX binding type, you wouldn’t define a corresponding redundant SMPP consumer. Camel will use the specified route by `messageReceiverRouteId` as the corresponding consumer. Internally, it uses one and same SmppSession as producer for the provided consumer.
+
+When the SMPP Server doesn’t support TRX, then you have to define separate producer (TX by default) and consumer (RX by default).
+
+> **Tip**
+> **SMSC simulator**
+>
+> If you need an SMSC simulator for your test, you can use the simulator provided by [JSMPP](https://github.com/opentelecoms-org/jsmpp/wiki/GettingStarted#running-smpp-server).
+
+## Debug logging
+
+This component has log level **DEBUG**, which can be helpful in debugging problems. If you use log4j, you can add the following line to your configuration:
+
+```properties
+log4j.logger.org.apache.camel.component.smpp=DEBUG
+```
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The SMPP component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **initialReconnectDelay** (common) | The delay in milliseconds before the first attempt to reconnect, after the consumer or producer lost its session to the SMSC (the connection was closed, or the SMSC unbound). A failed connect when the consumer or producer starts is not retried. | 5000 | long |
-| **maxReconnect** (common) | The maximum number of attempts to reconnect after the session to the SMSC was lost. When the last attempt fails, a consumer stays disconnected until it is restarted, and a producer fails its exchanges, unless lazySessionCreation is enabled, which connects again for the next exchange. | 2147483647 | int |
-| **reconnectDelay** (common) | The delay in milliseconds between two attempts to reconnect to the SMSC, after the first attempt failed. | 5000 | long |
-| **systemType** (common) | The system\_type of the bind request, which tells the SMSC the type of ESME (External Short Message Entity) that binds. SMPP 3.4 allows at most 13 octets, the NULL terminator included. Empty by default. |  | String |
-| **addressRange** (consumer) | The address\_range of the bind request of the consumer: the SME addresses that this ESME serves, as defined in section 5.2.7 of the SMPP 3.4 specification. The SMSC uses it to select the messages that it delivers to the consumer. Empty by default. |  | String |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **destAddr** (producer) | The destination address that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm, for example the phone number of the recipient of a mobile terminated message. The CamelSmppDestAddr header replaces it, with a list of addresses for SubmitMulti. | 1717 | String |
-| **destAddrNpi** (producer) | 
-The numbering plan indicator (NPI) of the destination address that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm, with the values of the sourceAddrNpi option. The CamelSmppDestAddrNpi header replaces it; the default is 0.
-
-Enum values:
-
--   0
-    
--   1
-    
--   2
-    
--   3
-    
--   6
-    
--   8
-    
--   9
-    
--   10
-    
--   13
-    
--   18
-    
-
-
-
-
-
- | 0 | byte |
-| **destAddrTon** (producer) | 
-
-The type of number (TON) of the destination address that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm, with the values of the sourceAddrTon option. The CamelSmppDestAddrTon header replaces it; the default is 0.
-
-Enum values:
-
--   0
-    
--   1
-    
--   2
-    
--   3
-    
--   4
-    
--   5
-    
--   6
-    
-
-
-
-
-
- | 0 | byte |
-| **lazySessionCreation** (producer) | Whether the producer connects to the SMSC when it sends its first exchange instead of when it starts, so that the route can start while the SMSC is not available. The producer binds with the systemId and password options, or with headers when allowSystemIdAndPasswordFromHeaders is enabled. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **messageReceiverRouteId** (producer) | The id of a route whose consumer receives the messages that the SMSC sends to this producer. The producer then binds as a transceiver (bind\_transceiver) instead of a transmitter, and hands each received deliver\_sm, data\_sm and alert\_notification to that route, so that no SMPP consumer is needed. Only tested with a route that starts from a direct endpoint; the route must exist when Camel starts. |  | String |
-| **numberingPlanIndicator** (producer) | 
-
-The numbering plan indicator (NPI) that the producer sends in the addr\_npi field of its bind request, with the values of the sourceAddrNpi option. The consumer binds with 0 (unknown). The default is 0.
-
-Enum values:
-
--   0
-    
--   1
-    
--   2
-    
--   3
-    
--   6
-    
--   8
-    
--   9
-    
--   10
-    
--   13
-    
--   18
-    
-
-
-
-
-
- | 0 | byte |
-| **priorityFlag** (producer) | 
-
-The priority\_flag that the producer sends with SubmitSm and SubmitMulti, from 0 (lowest) to 3 (highest). The CamelSmppPriorityFlag header replaces it; the default is 1.
-
-Enum values:
-
--   0
-    
--   1
-    
--   2
-    
--   3
-    
-
-
-
-
-
- | 1 | byte |
-| **protocolId** (producer) | The protocol\_id that the producer sends with SubmitSm and SubmitMulti, which for GSM is set as defined in GSM 03.40. The CamelSmppProtocolId header replaces it; the default is 0. | 0 | byte |
-| **registeredDelivery** (producer) | 
-
-The registered\_delivery that the producer sends with SubmitSm, SubmitMulti, ReplaceSm and DataSm: 0 requests no delivery receipt, 1 a delivery receipt for success and for failure, and 2 a delivery receipt for failure only. The CamelSmppRegisteredDelivery header replaces it; the default is 1.
-
-Enum values:
-
--   0
-    
--   1
-    
--   2
-    
-
-
-
-
-
- | 1 | byte |
-| **replaceIfPresentFlag** (producer) | 
-
-The replace\_if\_present\_flag that the producer sends with SubmitSm and SubmitMulti: 1 asks the SMSC to replace a message that is still pending delivery and has the same source address, destination address and service type, 0 does not. The CamelSmppReplaceIfPresentFlag header replaces it; the default is 0.
-
-Enum values:
-
--   0
-    
--   1
-    
-
-
-
-
-
- | 0 | byte |
-| **serviceType** (producer) | The service\_type that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm: the SMS application service of the message, such as CMT (cellular messaging), CPT (cellular paging), VMN (voice mail notification), VMA (voice mail alerting), WAP or USSD. Empty by default, for the default service of the SMSC. The CamelSmppServiceType header replaces it. |  | String |
-| **sourceAddr** (producer) | The source address that the producer sends with every command: the address of the SME (Short Message Entity) that sends the message, or, for ReplaceSm, QuerySm and CancelSm, the source address of the original message. The CamelSmppSourceAddr header replaces it. | 1616 | String |
-| **sourceAddrNpi** (producer) | 
-
-The numbering plan indicator (NPI) of the source address that the producer sends with every command: 0 unknown, 1 ISDN (E.163/E.164), 2 data (X.121), 3 telex (F.69), 6 land mobile (E.212), 8 national, 9 private, 10 ERMES, 13 Internet (IP) or 18 WAP client id. The CamelSmppSourceAddrNpi header replaces it; the default is 0.
-
-Enum values:
-
--   0
-    
--   1
-    
--   2
-    
--   3
-    
--   6
-    
--   8
-    
--   9
-    
--   10
-    
--   13
-    
--   18
-    
-
-
-
-
-
- | 0 | byte |
-| **sourceAddrTon** (producer) | 
-
-The type of number (TON) of the source address that the producer sends with every command: 0 unknown, 1 international, 2 national, 3 network specific, 4 subscriber number, 5 alphanumeric or 6 abbreviated. The CamelSmppSourceAddrTon header replaces it; the default is 0.
-
-Enum values:
-
--   0
-    
--   1
-    
--   2
-    
--   3
-    
--   4
-    
--   5
-    
--   6
-    
-
-
-
-
-
- | 0 | byte |
-| **splittingPolicy** (producer) | 
-
-What the producer does with a SubmitSm or SubmitMulti whose body does not fit in one short message: ALLOW sends it in several segments, TRUNCATE sends only its first part, and REJECT fails the exchange with an SmppException caused by a NegativeResponseException with status 1. Some carriers drop the segments after the first, which TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces it.
-
-Enum values:
-
--   ALLOW
-    
--   REJECT
-    
--   TRUNCATE
-    
-
-
-
-
-
- | ALLOW | SmppSplittingPolicy |
-| **typeOfNumber** (producer) | 
-
-The type of number (TON) that the producer sends in the addr\_ton field of its bind request, with the values of the sourceAddrTon option. The consumer binds with 0 (unknown). The default is 0.
-
-Enum values:
-
--   0
-    
--   1
-    
--   2
-    
--   3
-    
--   4
-    
--   5
-    
--   6
-    
-
-
-
-
-
- | 0 | byte |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **configuration** (advanced) | A shared SmppConfiguration as the base of the endpoints: each endpoint uses a copy of it, which the options of its URI change. |  | SmppConfiguration |
-| **enquireLinkTimer** (advanced) | The time in milliseconds without data from the SMSC after which the session sends an enquire\_link to check the connection, or 0 to send none. Camel also uses it as the timeout to connect to the SMSC or the HTTP proxy, and for the TLS handshake. | 60000 | Integer |
-| **interfaceVersion** (advanced) | 
-
-Defines the interface version to be used in the binding request with the SMSC. The following values are allowed, as defined in the SMPP protocol (and the underlying implementation using the jSMPP library, respectively): legacy (0x00), 3.3 (0x33), 3.4 (0x34), and 5.0 (0x50). The default (fallback) value is version 3.4.
-
-Enum values:
-
--   legacy
-    
--   3.3
-    
--   3.4
-    
--   5.0
-    
-
-
-
-
-
- | 3.4 | String |
-| **pduProcessorDegree** (advanced) | The number of threads of the SMPP session that process the received PDUs in parallel. | 3 | Integer |
-| **pduProcessorQueueCapacity** (advanced) | The number of received PDUs that can wait for a free processing thread. When the queue is full, the session answers a received request with the ESME\_RTHROTTLED error, so that the SMSC slows down. | 100 | Integer |
-| **sessionStateListener** (advanced) | An org.jsmpp.session.SessionStateListener that is notified when the state of the SMPP session of the consumer or producer changes, for example from BOUND\_RX to CLOSED. Camel still reconnects a lost session itself. |  | SessionStateListener |
-| **singleDLR** (advanced) | When true, the SMSC delivery receipt would be requested only for the last segment of a multi-segment (long) message. For short messages, with only 1 segment the behaviour is unchanged. | false | boolean |
-| **transactionTimer** (advanced) | The time in milliseconds that the session waits for the response of the SMSC to a request that it sent, such as a submit\_sm or an enquire\_link, before the request fails. The bind request waits 60 seconds instead. | 10000 | Integer |
-| **alphabet** (codec) | 
-
-The alphabet in which the producer encodes and splits the text of the short message for SubmitSm, SubmitMulti and ReplaceSm: 0 (the SMSC default alphabet) encodes it in the charset of the encoding option, 8 (UCS2) in UTF-16BE, and 4 (8-bit) sends a byte array body as it is. It does not set the data\_coding that is sent, which comes from the dataCoding option. The CamelSmppAlphabet header replaces it; the default is 0.
-
-Enum values:
-
--   0
-    
--   4
-    
--   8
-    
-
-
-
-
-
- | 0 | byte |
-| **dataCoding** (codec) | The data\_coding that the producer sends with SubmitSm, SubmitMulti and DataSm, as defined in section 5.2.19 of the SMPP 3.4 specification, for example 0 for the SMSC default alphabet, 3 for Latin 1, 4 for 8-bit binary data and 8 for UCS2. An 8-bit value sends a byte array body as it is; the alphabet and encoding options, not this option, select how a text body is encoded. The CamelSmppDataCoding and CamelSmppAlphabet headers replace it; the default is 0. | 0 | byte |
-| **encoding** (codec) | The charset in which the producer encodes the text of the short message for SubmitSm, SubmitMulti and ReplaceSm, unless the alphabet is UCS2, and in which the consumer decodes a received message in the SMSC default alphabet. The CamelSmppEncoding header replaces it for the producer. | ISO-8859-1 | String |
-| **httpProxyHost** (proxy) | The host name or IP address of an HTTP proxy through which Camel tunnels the SMPP connection, with an HTTP CONNECT request. When not set, Camel connects to the SMSC directly. |  | String |
-| **httpProxyPassword** (proxy) | The password for Basic authentication with the HTTP proxy. It is sent only together with the httpProxyUsername option. |  | String |
-| **httpProxyPort** (proxy) | The port of the HTTP proxy that the httpProxyHost option sets. | 3128 | Integer |
-| **httpProxyUsername** (proxy) | The user name for Basic authentication with the HTTP proxy. It is sent only together with the httpProxyPassword option. |  | String |
-| **proxyHeaders** (proxy) | Extra HTTP headers that Camel sends to the HTTP proxy with the CONNECT request. |  | Map |
-| **allowSystemIdAndPasswordFromHeaders** (security) | Whether a producer with lazySessionCreation=true may take the system id and the password, with which it connects to the SMSC, from the 'CamelSmppSystemId' and 'CamelSmppPassword' headers of the first exchange. When both headers are present, the producer connects with them in place of the systemId and password of the endpoint, and keeps using them when it reconnects. This is disabled by default, and the headers are then ignored. Enable this only when the route sets these headers itself. | false | boolean |
-| **hostnameVerification** (security) | Whether to check that the certificate of the SMSC matches the host Camel connects to, when SSL is used. When disabled, any certificate trusted by the JVM is accepted, whatever host it was issued for. | true | boolean |
-| **password** (security) | The password with which the consumer or producer binds to the SMSC. |  | String |
-| **sslContextParameters** (security) | The SSL context parameters used to configure TLS connections to the SMSC. This option does not enable TLS by itself; use the smpps scheme or set usingSSL=true. When not set, the JVM default SSL socket factory is used. |  | SSLContextParameters |
-| **systemId** (security) | The system\_id with which the consumer or producer binds to the SMSC: the user name that the SMSC authenticates. The user info of the URI, as in smpp://user@host, sets it too. | smppclient | String |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
-| **usingSSL** (security) | Whether to connect to the SMSC with TLS, which the smpps scheme enables. By default, the JVM default SSL socket factory is used; sslContextParameters can configure the SSL context instead. Through an HTTP proxy, TLS runs inside the tunnel. | false | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -835,6 +602,334 @@ Enum values:
 | **systemId** (security) | The system\_id with which the consumer or producer binds to the SMSC: the user name that the SMSC authenticates. The user info of the URI, as in smpp://user@host, sets it too. | smppclient | String |
 | **usingSSL** (security) | Whether to connect to the SMSC with TLS, which the smpps scheme enables. By default, the JVM default SSL socket factory is used; sslContextParameters can configure the SSL context instead. Through an HTTP proxy, TLS runs inside the tunnel. | false | boolean |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.smpp.`
+
+All 47 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **initialReconnectDelay** (common) | The delay in milliseconds before the first attempt to reconnect, after the consumer or producer lost its session to the SMSC (the connection was closed, or the SMSC unbound). A failed connect when the consumer or producer starts is not retried. | 5000 | long |
+| **maxReconnect** (common) | The maximum number of attempts to reconnect after the session to the SMSC was lost. When the last attempt fails, a consumer stays disconnected until it is restarted, and a producer fails its exchanges, unless lazySessionCreation is enabled, which connects again for the next exchange. | 2147483647 | int |
+| **reconnectDelay** (common) | The delay in milliseconds between two attempts to reconnect to the SMSC, after the first attempt failed. | 5000 | long |
+| **systemType** (common) | The system\_type of the bind request, which tells the SMSC the type of ESME (External Short Message Entity) that binds. SMPP 3.4 allows at most 13 octets, the NULL terminator included. Empty by default. |  | String |
+| **addressRange** (consumer) | The address\_range of the bind request of the consumer: the SME addresses that this ESME serves, as defined in section 5.2.7 of the SMPP 3.4 specification. The SMSC uses it to select the messages that it delivers to the consumer. Empty by default. |  | String |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **destAddr** (producer) | The destination address that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm, for example the phone number of the recipient of a mobile terminated message. The CamelSmppDestAddr header replaces it, with a list of addresses for SubmitMulti. | 1717 | String |
+| **destAddrNpi** (producer) | 
+The numbering plan indicator (NPI) of the destination address that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm, with the values of the sourceAddrNpi option. The CamelSmppDestAddrNpi header replaces it; the default is 0.
+
+Enum values:
+
+-   0
+    
+-   1
+    
+-   2
+    
+-   3
+    
+-   6
+    
+-   8
+    
+-   9
+    
+-   10
+    
+-   13
+    
+-   18
+    
+
+
+
+
+
+ | 0 | byte |
+| **destAddrTon** (producer) | 
+
+The type of number (TON) of the destination address that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm, with the values of the sourceAddrTon option. The CamelSmppDestAddrTon header replaces it; the default is 0.
+
+Enum values:
+
+-   0
+    
+-   1
+    
+-   2
+    
+-   3
+    
+-   4
+    
+-   5
+    
+-   6
+    
+
+
+
+
+
+ | 0 | byte |
+| **lazySessionCreation** (producer) | Whether the producer connects to the SMSC when it sends its first exchange instead of when it starts, so that the route can start while the SMSC is not available. The producer binds with the systemId and password options, or with headers when allowSystemIdAndPasswordFromHeaders is enabled. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **messageReceiverRouteId** (producer) | The id of a route whose consumer receives the messages that the SMSC sends to this producer. The producer then binds as a transceiver (bind\_transceiver) instead of a transmitter, and hands each received deliver\_sm, data\_sm and alert\_notification to that route, so that no SMPP consumer is needed. Only tested with a route that starts from a direct endpoint; the route must exist when Camel starts. |  | String |
+| **numberingPlanIndicator** (producer) | 
+
+The numbering plan indicator (NPI) that the producer sends in the addr\_npi field of its bind request, with the values of the sourceAddrNpi option. The consumer binds with 0 (unknown). The default is 0.
+
+Enum values:
+
+-   0
+    
+-   1
+    
+-   2
+    
+-   3
+    
+-   6
+    
+-   8
+    
+-   9
+    
+-   10
+    
+-   13
+    
+-   18
+    
+
+
+
+
+
+ | 0 | byte |
+| **priorityFlag** (producer) | 
+
+The priority\_flag that the producer sends with SubmitSm and SubmitMulti, from 0 (lowest) to 3 (highest). The CamelSmppPriorityFlag header replaces it; the default is 1.
+
+Enum values:
+
+-   0
+    
+-   1
+    
+-   2
+    
+-   3
+    
+
+
+
+
+
+ | 1 | byte |
+| **protocolId** (producer) | The protocol\_id that the producer sends with SubmitSm and SubmitMulti, which for GSM is set as defined in GSM 03.40. The CamelSmppProtocolId header replaces it; the default is 0. | 0 | byte |
+| **registeredDelivery** (producer) | 
+
+The registered\_delivery that the producer sends with SubmitSm, SubmitMulti, ReplaceSm and DataSm: 0 requests no delivery receipt, 1 a delivery receipt for success and for failure, and 2 a delivery receipt for failure only. The CamelSmppRegisteredDelivery header replaces it; the default is 1.
+
+Enum values:
+
+-   0
+    
+-   1
+    
+-   2
+    
+
+
+
+
+
+ | 1 | byte |
+| **replaceIfPresentFlag** (producer) | 
+
+The replace\_if\_present\_flag that the producer sends with SubmitSm and SubmitMulti: 1 asks the SMSC to replace a message that is still pending delivery and has the same source address, destination address and service type, 0 does not. The CamelSmppReplaceIfPresentFlag header replaces it; the default is 0.
+
+Enum values:
+
+-   0
+    
+-   1
+    
+
+
+
+
+
+ | 0 | byte |
+| **serviceType** (producer) | The service\_type that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm: the SMS application service of the message, such as CMT (cellular messaging), CPT (cellular paging), VMN (voice mail notification), VMA (voice mail alerting), WAP or USSD. Empty by default, for the default service of the SMSC. The CamelSmppServiceType header replaces it. |  | String |
+| **sourceAddr** (producer) | The source address that the producer sends with every command: the address of the SME (Short Message Entity) that sends the message, or, for ReplaceSm, QuerySm and CancelSm, the source address of the original message. The CamelSmppSourceAddr header replaces it. | 1616 | String |
+| **sourceAddrNpi** (producer) | 
+
+The numbering plan indicator (NPI) of the source address that the producer sends with every command: 0 unknown, 1 ISDN (E.163/E.164), 2 data (X.121), 3 telex (F.69), 6 land mobile (E.212), 8 national, 9 private, 10 ERMES, 13 Internet (IP) or 18 WAP client id. The CamelSmppSourceAddrNpi header replaces it; the default is 0.
+
+Enum values:
+
+-   0
+    
+-   1
+    
+-   2
+    
+-   3
+    
+-   6
+    
+-   8
+    
+-   9
+    
+-   10
+    
+-   13
+    
+-   18
+    
+
+
+
+
+
+ | 0 | byte |
+| **sourceAddrTon** (producer) | 
+
+The type of number (TON) of the source address that the producer sends with every command: 0 unknown, 1 international, 2 national, 3 network specific, 4 subscriber number, 5 alphanumeric or 6 abbreviated. The CamelSmppSourceAddrTon header replaces it; the default is 0.
+
+Enum values:
+
+-   0
+    
+-   1
+    
+-   2
+    
+-   3
+    
+-   4
+    
+-   5
+    
+-   6
+    
+
+
+
+
+
+ | 0 | byte |
+| **splittingPolicy** (producer) | 
+
+What the producer does with a SubmitSm or SubmitMulti whose body does not fit in one short message: ALLOW sends it in several segments, TRUNCATE sends only its first part, and REJECT fails the exchange with an SmppException caused by a NegativeResponseException with status 1. Some carriers drop the segments after the first, which TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces it.
+
+Enum values:
+
+-   ALLOW
+    
+-   REJECT
+    
+-   TRUNCATE
+    
+
+
+
+
+
+ | ALLOW | SmppSplittingPolicy |
+| **typeOfNumber** (producer) | 
+
+The type of number (TON) that the producer sends in the addr\_ton field of its bind request, with the values of the sourceAddrTon option. The consumer binds with 0 (unknown). The default is 0.
+
+Enum values:
+
+-   0
+    
+-   1
+    
+-   2
+    
+-   3
+    
+-   4
+    
+-   5
+    
+-   6
+    
+
+
+
+
+
+ | 0 | byte |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **configuration** (advanced) | A shared SmppConfiguration as the base of the endpoints: each endpoint uses a copy of it, which the options of its URI change. |  | SmppConfiguration |
+| **enquireLinkTimer** (advanced) | The time in milliseconds without data from the SMSC after which the session sends an enquire\_link to check the connection, or 0 to send none. Camel also uses it as the timeout to connect to the SMSC or the HTTP proxy, and for the TLS handshake. | 60000 | Integer |
+| **interfaceVersion** (advanced) | 
+
+Defines the interface version to be used in the binding request with the SMSC. The following values are allowed, as defined in the SMPP protocol (and the underlying implementation using the jSMPP library, respectively): legacy (0x00), 3.3 (0x33), 3.4 (0x34), and 5.0 (0x50). The default (fallback) value is version 3.4.
+
+Enum values:
+
+-   legacy
+    
+-   3.3
+    
+-   3.4
+    
+-   5.0
+    
+
+
+
+
+
+ | 3.4 | String |
+| **pduProcessorDegree** (advanced) | The number of threads of the SMPP session that process the received PDUs in parallel. | 3 | Integer |
+| **pduProcessorQueueCapacity** (advanced) | The number of received PDUs that can wait for a free processing thread. When the queue is full, the session answers a received request with the ESME\_RTHROTTLED error, so that the SMSC slows down. | 100 | Integer |
+| **sessionStateListener** (advanced) | An org.jsmpp.session.SessionStateListener that is notified when the state of the SMPP session of the consumer or producer changes, for example from BOUND\_RX to CLOSED. Camel still reconnects a lost session itself. |  | SessionStateListener |
+| **singleDLR** (advanced) | When true, the SMSC delivery receipt would be requested only for the last segment of a multi-segment (long) message. For short messages, with only 1 segment the behaviour is unchanged. | false | boolean |
+| **transactionTimer** (advanced) | The time in milliseconds that the session waits for the response of the SMSC to a request that it sent, such as a submit\_sm or an enquire\_link, before the request fails. The bind request waits 60 seconds instead. | 10000 | Integer |
+| **alphabet** (codec) | 
+
+The alphabet in which the producer encodes and splits the text of the short message for SubmitSm, SubmitMulti and ReplaceSm: 0 (the SMSC default alphabet) encodes it in the charset of the encoding option, 8 (UCS2) in UTF-16BE, and 4 (8-bit) sends a byte array body as it is. It does not set the data\_coding that is sent, which comes from the dataCoding option. The CamelSmppAlphabet header replaces it; the default is 0.
+
+Enum values:
+
+-   0
+    
+-   4
+    
+-   8
+    
+
+
+
+
+
+ | 0 | byte |
+| **dataCoding** (codec) | The data\_coding that the producer sends with SubmitSm, SubmitMulti and DataSm, as defined in section 5.2.19 of the SMPP 3.4 specification, for example 0 for the SMSC default alphabet, 3 for Latin 1, 4 for 8-bit binary data and 8 for UCS2. An 8-bit value sends a byte array body as it is; the alphabet and encoding options, not this option, select how a text body is encoded. The CamelSmppDataCoding and CamelSmppAlphabet headers replace it; the default is 0. | 0 | byte |
+| **encoding** (codec) | The charset in which the producer encodes the text of the short message for SubmitSm, SubmitMulti and ReplaceSm, unless the alphabet is UCS2, and in which the consumer decodes a received message in the SMSC default alphabet. The CamelSmppEncoding header replaces it for the producer. | ISO-8859-1 | String |
+| **httpProxyHost** (proxy) | The host name or IP address of an HTTP proxy through which Camel tunnels the SMPP connection, with an HTTP CONNECT request. When not set, Camel connects to the SMSC directly. |  | String |
+| **httpProxyPassword** (proxy) | The password for Basic authentication with the HTTP proxy. It is sent only together with the httpProxyUsername option. |  | String |
+| **httpProxyPort** (proxy) | The port of the HTTP proxy that the httpProxyHost option sets. | 3128 | Integer |
+| **httpProxyUsername** (proxy) | The user name for Basic authentication with the HTTP proxy. It is sent only together with the httpProxyPassword option. |  | String |
+| **proxyHeaders** (proxy) | Extra HTTP headers that Camel sends to the HTTP proxy with the CONNECT request. |  | Map |
+| **allowSystemIdAndPasswordFromHeaders** (security) | Whether a producer with lazySessionCreation=true may take the system id and the password, with which it connects to the SMSC, from the 'CamelSmppSystemId' and 'CamelSmppPassword' headers of the first exchange. When both headers are present, the producer connects with them in place of the systemId and password of the endpoint, and keeps using them when it reconnects. This is disabled by default, and the headers are then ignored. Enable this only when the route sets these headers itself. | false | boolean |
+| **hostnameVerification** (security) | Whether to check that the certificate of the SMSC matches the host Camel connects to, when SSL is used. When disabled, any certificate trusted by the JVM is accepted, whatever host it was issued for. | true | boolean |
+| **password** (security) | The password with which the consumer or producer binds to the SMSC. |  | String |
+| **sslContextParameters** (security) | The SSL context parameters used to configure TLS connections to the SMSC. This option does not enable TLS by itself; use the smpps scheme or set usingSSL=true. When not set, the JVM default SSL socket factory is used. |  | SSLContextParameters |
+| **systemId** (security) | The system\_id with which the consumer or producer binds to the SMSC: the user name that the SMSC authenticates. The user info of the URI, as in smpp://user@host, sets it too. | smppclient | String |
+| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+| **usingSSL** (security) | Whether to connect to the SMSC with TLS, which the smpps scheme enables. By default, the JVM default SSL socket factory is used; sslContextParameters can configure the SSL context instead. Through an HTTP proxy, TLS runs inside the tunnel. | false | boolean |
+
 ## Message Headers
 
 The SMPP component supports the following message header(s), which is/are listed below:
@@ -923,135 +1018,3 @@ The message body at each side of the SMPP component: _Consumer_ is the body of t
 | **Producer output** | `unchanged` | Unchanged, with the message ids in the CamelSmppId header, also when the exchange expects a reply (InOut). |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Lazy session creation
-
-By default, the producer connects to the SMSC when it starts. With `lazySessionCreation=true`, it connects when it sends the first message instead, so the route can start while the SMSC is not available.
-
-The producer connects with the `systemId` and `password` of the endpoint. To connect with another system id and password chosen by the route, set `allowSystemIdAndPasswordFromHeaders=true` as well: the producer then takes them from the `CamelSmppSystemId` and `CamelSmppPassword` headers of the first message, when both are set, and keeps using them when it reconnects. Without this option, these headers are ignored.
-
-smpp://localhost:2775?lazySessionCreation=true&allowSystemIdAndPasswordFromHeaders=true
-
-Enable `allowSystemIdAndPasswordFromHeaders` only when the route sets these headers itself, and remove them from messages that come from elsewhere.
-
-## Exception handling
-
-This component supports the general Camel exception handling capabilities
-
-When an error occurs sending a message with SubmitSm (the default action), the org.apache.camel.component.smpp.SmppException is thrown with a nested exception, org.jsmpp.extra.NegativeResponseException. Call NegativeResponseException.getCommandStatus() to obtain the exact SMPP negative response code, the values are explained in the SMPP specification 3.4, section 5.1.3.  
-When the SMPP consumer receives a `DeliverSm` or `DataSm` short message and the processing of these messages fails, you can also throw a `ProcessRequestException` instead of handle the failure. In this case, this exception is forwarded to the underlying [JSMPP library](http://jsmpp.org) which will return the included error code to the SMSC. This feature is useful to e.g., instruct the SMSC to resend the short message at a later time. This could be done with the following lines of code:
-
-_Java-only: uses doTry/doCatch with Exception.class literal and ProcessRequestException constructor_
-
-```java
-from("smpp://smppclient@localhost:2775?password=password&enquireLinkTimer=3000&transactionTimer=5000&systemType=consumer")
-  .doTry()
-    .to("bean:dao?method=updateSmsState")
-  .doCatch(Exception.class)
-    .throwException(new ProcessRequestException("update of sms state failed", 100))
-  .end();
-```
-
-Please refer to the [SMPP specification](http://smsforum.net/SMPP_v3_4_Issue1_2.zip) for the complete list of error codes and their meanings.
-
-## Examples
-
-A route which sends an SMS:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("direct:start")
-    .to("smpp://smppclient@localhost:2775?password=password&enquireLinkTimer=3000&transactionTimer=5000&systemType=producer");
-```
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="smpp://smppclient@localhost:2775?password=password&amp;enquireLinkTimer=3000&amp;transactionTimer=5000&amp;systemType=producer"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: smpp://smppclient@localhost:2775
-            parameters:
-              password: password
-              enquireLinkTimer: 3000
-              transactionTimer: 5000
-              systemType: producer
-```
-
-A route which receives an SMS:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("smpp://smppclient@localhost:2775?password=password&enquireLinkTimer=3000&transactionTimer=5000&systemType=consumer")
-    .to("bean:foo");
-```
-
-```xml
-<route>
-  <from uri="smpp://smppclient@localhost:2775?password=password&amp;enquireLinkTimer=3000&amp;transactionTimer=5000&amp;systemType=consumer"/>
-  <to uri="bean:foo"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: smpp://smppclient@localhost:2775
-      parameters:
-        password: password
-        enquireLinkTimer: 3000
-        transactionTimer: 5000
-        systemType: consumer
-      steps:
-        - to:
-            uri: bean:foo
-```
-
-An example of using transceiver (TRX) binding type:
-
-_Java-only: multi-route definition with string concatenation and route id assignment_
-
-```java
-from("direct:start")
-        .to("smpp://j@localhost:8056?password=jpwd&systemType=producer" +
-            "&messageReceiverRouteId=sampleMessageReceiverRouteId");
-
-from("direct:messageReceiver").id("sampleMessageReceiverRouteId")
-        .to("bean:foo");
-```
-
-Please note that with TRX binding type, you wouldn’t define a corresponding redundant SMPP consumer. Camel will use the specified route by `messageReceiverRouteId` as the corresponding consumer. Internally, it uses one and same SmppSession as producer for the provided consumer.
-
-When the SMPP Server doesn’t support TRX, then you have to define separate producer (TX by default) and consumer (RX by default).
-
-> **Tip**
-> **SMSC simulator**
->
-> If you need an SMSC simulator for your test, you can use the simulator provided by [JSMPP](https://github.com/opentelecoms-org/jsmpp/wiki/GettingStarted#running-smpp-server).
-
-## Debug logging
-
-This component has log level **DEBUG**, which can be helpful in debugging problems. If you use log4j, you can add the following line to your configuration:
-
-```properties
-log4j.logger.org.apache.camel.component.smpp=DEBUG
-```

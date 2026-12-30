@@ -2,7 +2,7 @@
 
 How can you sort the content of the message?
 
-![image](_images/eip/MessageTranslator.gif)
+![A translator receives an incoming message and sends on the same data in another format](_images/eip/MessageTranslator.gif)
 
 Use a special filter, a [Message Translator](message-translator.md), between other filters to sort the content of the message.
 
@@ -29,10 +29,6 @@ The message body at each side of the Sort EIP: _EIP input_ is the body it needs,
 | **EIP output** | `list` (`java.util.List`) | The sorted List. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Sort eip has no exchange properties.
 
 ## How sorting works
 

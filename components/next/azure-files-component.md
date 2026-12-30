@@ -45,63 +45,234 @@ To use this component, you have multiple options to provide the required Azure a
 -   Via Azure SAS, when specifying `credentialType=AZURE_SAS` and providing the parts of the SAS token as the options `sv`, `ss`, `srt`, `sp`, `se`, `st`, `spr`, `sig`, `si`, `sr`, `sdd` and `sip`. A SAS token copied from the Azure portal can be appended to the endpoint URI as it is, after `credentialType=AZURE_SAS`.
     
 
+### Endpoint URI Examples
+
+azure-files://camelazurefiles.file.core.windows.net/samples?credentialType=AZURE\_SAS&sv=2022-11-02&ss=f&srt=sco&sp=rwdlc&se=2023-06-18T22:29:13Z&st=2023-06-05T14:29:13Z&spr=https&sig=MPsMh8zci0v3To7IT9SKdaFGZV8ezno63m9C8s9bdVQ%3D
+
+azure-files://camelazurefiles/samples/inbox/spam?sharedKey=FAKE502UyuBD...3Z%2BASt9dCmJg%3D%3D&delete=true
+
+## Usage
+
+### Paths
+
+The path separator is `/`. The absolute paths start with the path separator. The absolute paths do not include the share name, and they are relative to the share root rather than to the endpoint starting directory.
+
+**NOTE:** At some places, namely logs of used libraries, OS-specific path separator appears, and the relative paths are relative to the share root (rather than to the current working directory or to the endpoint starting directory) so interpret them with a grain of salt.
+
+### Concurrency
+
+This component does not support concurrency on its endpoints.
+
+### More Information
+
+This component mimics the FTP component. So, there are more samples and details on the FTP component page.
+
+This component uses the Azure Java SDK libraries for the actual work.
+
+### Consuming Files
+
+The remote consumer will by default leave the consumed files untouched on the remote cloud files server. You have to configure it explicitly if you want it to delete the files or move them to another location. For example, you can use `delete=true` to delete the files, or use `move=.done` to move the files into `.done` sub directory.
+
+In Camel, the `.`\-prefixed folders are excluded from recursive polling.
+
+The regular File consumer is different as it will by default move files to a `.camel` sub directory. The reason Camel does **not** do this by default for the remote consumer is that it may lack permissions by default to be able to move or delete files.
+
+#### Body Type Options
+
+For each matching file, the consumer sends to the Camel exchange a message with a selected body type:
+
+-   `byte[]` by default
+    
+-   `java.io.InputStream` if `streamDownload=true` is configured
+    
+-   `java.io.File` if `localWorkDirectory` is configured
+    
+
+The body type configuration should be tuned to fit available resources, performance targets, route processors, caching, resuming, etc.
+
+#### Limitations
+
+The option **readLock** can be used to force Camel **not** to consume files that are currently in the progress of being written. However, this option is turned off by default, as it requires that the user has write access. See the endpoint options table for more details about read locks.  
+There are other solutions to avoid consuming files that are currently being written; for instance, you can write to a temporary destination and move the file after it has been written.
+
+For the `readLock=changed`, it relies only on the last modified; furthermore a precision finer than 5 seconds might be problematic.
+
+The azure-files consumer supports the read locks `none`, `rename` and `changed`. `readLock=false` and `readLock=off` mean `none`. Any other `readLock` value, such as the `markerFile`, `fileLock`, `idempotent`, `idempotent-changed` and `idempotent-rename` read locks of the [File](file-component.md) component, fails when the consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentException: ReadLock invalid`. The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy` is set, as it does not apply then.
+
+When moving files using `move` or `preMove` option, the files are restricted to the share. That prevents consumer from moving files outside the endpoint share.
+
+### Exchange Properties
+
+The consumer sets the following exchange properties
+
+ 
+| Header | Description |
+| --- | --- |
+| `CamelBatchIndex` | The current index out of total number of files being consumed in this batch. |
+| `CamelBatchSize` | The total number of files being consumed in this batch. |
+| `CamelBatchComplete` | True if there are no more files in this batch. |
+
+### Producing Files
+
+The Files producer is optimized for two body types:
+
+-   `java.io.InputStream` if `CamelFileLength` header is set
+    
+-   `byte[]`
+    
+
+In either case, the remote file size is allocated and then rewritten with body content. Any inconsistency between declared file length and stream length results in a corrupted remote file.
+
+The size is the length of the body when it is known without reading the body (a file, a `byte[]`, a cached stream). The `CamelFileLength` header is only used for a stream whose length is not known otherwise: a file consumer sets this header, and it is not updated when the route changes the body. Any other body is converted to `byte[]`.
+
+#### Limitations
+
+The underlying Azure Files service does not allow growing files. The file length must be known at its creation time, consequently:
+
+-   `CamelFileLength` header has an important meaning even for producers.
+    
+-   No appending mode is supported.
+    
+
+### About Timeouts
+
+You can use the `connectTimeout` option to set a timeout in millis to connect or disconnect.
+
+The `timeout` option only applies as the data timeout in millis.
+
+The meta-data operations timeout is minimum of: `readLockCheckInterval`, `timeout` and 20\_000 millis.
+
+For now, the file upload has no timeout. During the upload, the underlying library could log timeout warnings. They are recoverable and upload could continue.
+
+### Using Local Work Directory
+
+Camel supports consuming from remote files servers and downloading the files directly into a local work directory. This avoids reading the entire remote file content into memory as it is streamed directly into the local file using `FileOutputStream`.
+
+Camel will store to a local file with the same name as the remote file, though with `.inprogress` as an extension while the file is being downloaded. Afterward, the file is renamed to remove the `.inprogress` suffix. And finally, when the Exchange is complete, the local file is deleted.
+
+So if you want to download files from a remote files server and store it as local files, then you need to route to a file endpoint such as:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("azure-files://...&localWorkDirectory=/tmp").to("file://inbox");
+```
+
+```xml
+<route>
+  <from uri="azure-files://...&amp;localWorkDirectory=/tmp"/>
+  <to uri="file://inbox"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: azure-files://...
+      parameters:
+        localWorkDirectory: /tmp
+      steps:
+        - to:
+            uri: file://inbox
+```
+
+> **Tip**
+> The route above is ultra efficient as it avoids reading the entire file content into memory. It will download the remote file directly to a local file stream. The `java.io.File` handle is then used as the Exchange body. The file producer leverages this fact and can work directly on the work file `java.io.File` handle and perform a `java.io.File.rename` to the target filename. As Camel knows it’s a local work file, it can optimize and use a rename instead of a file copy, as the work file is meant to be deleted anyway.
+
+### Custom Filtering
+
+Camel supports pluggable filtering strategies. This strategy it to use the build in `org.apache.camel.component.file.GenericFileFilter` in Java. You can then configure the endpoint with such a filter to skip certain filters before being processed.
+
+In the sample, we have built our own filter that only accepts files starting with the report in the filename.
+
+And then we can configure our route using the **filter** attribute to reference our filter (using `#` notation) that we have defined in the spring XML file:
+
+The accept(file) file argument has properties:
+
+-   endpoint path: the share name such as `/samples`
+    
+-   relative path: a path to the file such as `subdir/a file`
+    
+-   directory: `true` if a directory
+    
+-   file length: if not a directory, then a length of the file in bytes
+    
+
+### Filtering using ANT path matcher
+
+The ANT path matcher is a filter shipped out-of-the-box with the file component: the `antInclude` and `antExclude` options need no other dependency. Use them for wildcards such as `*.txt`: the `fileName` option is a file name, not a pattern, and the `include` and `exclude` options are regular expressions.
+
+The file paths are matched with the following rules:
+
+-   `?` matches one character
+    
+-   `*` matches zero or more characters
+    
+-   `**` matches zero or more directories in a path
+    
+
+The sample below demonstrates how to use it:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("azure-files://...&antInclude=**/*.txt").to("...");
+```
+
+```xml
+<route>
+  <from uri="azure-files://...&amp;antInclude=**/*.txt"/>
+  <to uri="..."/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: azure-files://...
+      parameters:
+        antInclude: "**/*.txt"
+      steps:
+        - to:
+            uri: "..."
+```
+
+### Using a Proxy
+
+Consult the [underlying library](https://learn.microsoft.com/en-us/azure/developer/java/sdk/proxying) documentation.
+
+### Consuming a single file using a fixed name
+
+Unlike FTP component that features a special combination of options:
+
+-   `useList=false`
+    
+-   `fileName=myFileName.txt`
+    
+-   `ignoreFileNotFoundOrPermissionError=true`
+    
+
+to optimize _the single file using a fixed name_ use case, it is necessary to fall back to regular filters (i.e. the list permission is needed).
+
+### Debug logging
+
+This component has log level **TRACE** that can be helpful if you have problems.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Azure Files component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
-| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -432,6 +603,21 @@ Enum values:
 | **sortBy** (sort) | Sorts the files with File Language expressions, such as sortBy=file:name. Separate several groups with a semicolon to sort by the next group when the previous one is equal, such as sortBy=file:modified;file:name. Prefix a group with reverse: to sort it in reverse order, and with ignoreCase: to compare text ignoring the case (reverse: comes first when both are used). |  | String |
 | **sorter** (sort) | Pluggable sorter as a java.util.Comparator class that compares org.apache.camel.component.file.GenericFile objects. |  | Comparator |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.azure-files.`
+
+All 5 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+
 ## Message Headers
 
 The Azure Files component supports the following message header(s), which is/are listed below:
@@ -489,226 +675,3 @@ What converts to an InputStream or a byte array: text, bytes, a stream or a file
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-### Endpoint URI Examples
-
-azure-files://camelazurefiles.file.core.windows.net/samples?credentialType=AZURE\_SAS&sv=2022-11-02&ss=f&srt=sco&sp=rwdlc&se=2023-06-18T22:29:13Z&st=2023-06-05T14:29:13Z&spr=https&sig=MPsMh8zci0v3To7IT9SKdaFGZV8ezno63m9C8s9bdVQ%3D
-
-azure-files://camelazurefiles/samples/inbox/spam?sharedKey=FAKE502UyuBD...3Z%2BASt9dCmJg%3D%3D&delete=true
-
-## Usage
-
-### Paths
-
-The path separator is `/`. The absolute paths start with the path separator. The absolute paths do not include the share name, and they are relative to the share root rather than to the endpoint starting directory.
-
-**NOTE:** At some places, namely logs of used libraries, OS-specific path separator appears, and the relative paths are relative to the share root (rather than to the current working directory or to the endpoint starting directory) so interpret them with a grain of salt.
-
-### Concurrency
-
-This component does not support concurrency on its endpoints.
-
-### More Information
-
-This component mimics the FTP component. So, there are more samples and details on the FTP component page.
-
-This component uses the Azure Java SDK libraries for the actual work.
-
-### Consuming Files
-
-The remote consumer will by default leave the consumed files untouched on the remote cloud files server. You have to configure it explicitly if you want it to delete the files or move them to another location. For example, you can use `delete=true` to delete the files, or use `move=.done` to move the files into `.done` sub directory.
-
-In Camel, the `.`\-prefixed folders are excluded from recursive polling.
-
-The regular File consumer is different as it will by default move files to a `.camel` sub directory. The reason Camel does **not** do this by default for the remote consumer is that it may lack permissions by default to be able to move or delete files.
-
-#### Body Type Options
-
-For each matching file, the consumer sends to the Camel exchange a message with a selected body type:
-
--   `byte[]` by default
-    
--   `java.io.InputStream` if `streamDownload=true` is configured
-    
--   `java.io.File` if `localWorkDirectory` is configured
-    
-
-The body type configuration should be tuned to fit available resources, performance targets, route processors, caching, resuming, etc.
-
-#### Limitations
-
-The option **readLock** can be used to force Camel **not** to consume files that are currently in the progress of being written. However, this option is turned off by default, as it requires that the user has write access. See the endpoint options table for more details about read locks.  
-There are other solutions to avoid consuming files that are currently being written; for instance, you can write to a temporary destination and move the file after it has been written.
-
-For the `readLock=changed`, it relies only on the last modified; furthermore a precision finer than 5 seconds might be problematic.
-
-The azure-files consumer supports the read locks `none`, `rename` and `changed`. `readLock=false` and `readLock=off` mean `none`. Any other `readLock` value, such as the `markerFile`, `fileLock`, `idempotent`, `idempotent-changed` and `idempotent-rename` read locks of the [File](file-component.md) component, fails when the consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentException: ReadLock invalid`. The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy` is set, as it does not apply then.
-
-When moving files using `move` or `preMove` option, the files are restricted to the share. That prevents consumer from moving files outside the endpoint share.
-
-### Exchange Properties
-
-The consumer sets the following exchange properties
-
- 
-| Header | Description |
-| --- | --- |
-| `CamelBatchIndex` | The current index out of total number of files being consumed in this batch. |
-| `CamelBatchSize` | The total number of files being consumed in this batch. |
-| `CamelBatchComplete` | True if there are no more files in this batch. |
-
-### Producing Files
-
-The Files producer is optimized for two body types:
-
--   `java.io.InputStream` if `CamelFileLength` header is set
-    
--   `byte[]`
-    
-
-In either case, the remote file size is allocated and then rewritten with body content. Any inconsistency between declared file length and stream length results in a corrupted remote file.
-
-The size is the length of the body when it is known without reading the body (a file, a `byte[]`, a cached stream). The `CamelFileLength` header is only used for a stream whose length is not known otherwise: a file consumer sets this header, and it is not updated when the route changes the body. Any other body is converted to `byte[]`.
-
-#### Limitations
-
-The underlying Azure Files service does not allow growing files. The file length must be known at its creation time, consequently:
-
--   `CamelFileLength` header has an important meaning even for producers.
-    
--   No appending mode is supported.
-    
-
-### About Timeouts
-
-You can use the `connectTimeout` option to set a timeout in millis to connect or disconnect.
-
-The `timeout` option only applies as the data timeout in millis.
-
-The meta-data operations timeout is minimum of: `readLockCheckInterval`, `timeout` and 20\_000 millis.
-
-For now, the file upload has no timeout. During the upload, the underlying library could log timeout warnings. They are recoverable and upload could continue.
-
-### Using Local Work Directory
-
-Camel supports consuming from remote files servers and downloading the files directly into a local work directory. This avoids reading the entire remote file content into memory as it is streamed directly into the local file using `FileOutputStream`.
-
-Camel will store to a local file with the same name as the remote file, though with `.inprogress` as an extension while the file is being downloaded. Afterward, the file is renamed to remove the `.inprogress` suffix. And finally, when the Exchange is complete, the local file is deleted.
-
-So if you want to download files from a remote files server and store it as local files, then you need to route to a file endpoint such as:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("azure-files://...&localWorkDirectory=/tmp").to("file://inbox");
-```
-
-```xml
-<route>
-  <from uri="azure-files://...&amp;localWorkDirectory=/tmp"/>
-  <to uri="file://inbox"/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: azure-files://...
-      parameters:
-        localWorkDirectory: /tmp
-      steps:
-        - to:
-            uri: file://inbox
-```
-
-> **Tip**
-> The route above is ultra efficient as it avoids reading the entire file content into memory. It will download the remote file directly to a local file stream. The `java.io.File` handle is then used as the Exchange body. The file producer leverages this fact and can work directly on the work file `java.io.File` handle and perform a `java.io.File.rename` to the target filename. As Camel knows it’s a local work file, it can optimize and use a rename instead of a file copy, as the work file is meant to be deleted anyway.
-
-### Custom Filtering
-
-Camel supports pluggable filtering strategies. This strategy it to use the build in `org.apache.camel.component.file.GenericFileFilter` in Java. You can then configure the endpoint with such a filter to skip certain filters before being processed.
-
-In the sample, we have built our own filter that only accepts files starting with the report in the filename.
-
-And then we can configure our route using the **filter** attribute to reference our filter (using `#` notation) that we have defined in the spring XML file:
-
-The accept(file) file argument has properties:
-
--   endpoint path: the share name such as `/samples`
-    
--   relative path: a path to the file such as `subdir/a file`
-    
--   directory: `true` if a directory
-    
--   file length: if not a directory, then a length of the file in bytes
-    
-
-### Filtering using ANT path matcher
-
-The ANT path matcher is a filter shipped out-of-the-box with the file component: the `antInclude` and `antExclude` options need no other dependency. Use them for wildcards such as `*.txt`: the `fileName` option is a file name, not a pattern, and the `include` and `exclude` options are regular expressions.
-
-The file paths are matched with the following rules:
-
--   `?` matches one character
-    
--   `*` matches zero or more characters
-    
--   `**` matches zero or more directories in a path
-    
-
-The sample below demonstrates how to use it:
-
--   Java
-    
--   XML
-    
--   YAML
-    
-
-```java
-from("azure-files://...&antInclude=**/*.txt").to("...");
-```
-
-```xml
-<route>
-  <from uri="azure-files://...&amp;antInclude=**/*.txt"/>
-  <to uri="..."/>
-</route>
-```
-
-```yaml
-- route:
-    from:
-      uri: azure-files://...
-      parameters:
-        antInclude: "**/*.txt"
-      steps:
-        - to:
-            uri: "..."
-```
-
-### Using a Proxy
-
-Consult the [underlying library](https://learn.microsoft.com/en-us/azure/developer/java/sdk/proxying) documentation.
-
-### Consuming a single file using a fixed name
-
-Unlike FTP component that features a special combination of options:
-
--   `useList=false`
-    
--   `fileName=myFileName.txt`
-    
--   `ignoreFileNotFoundOrPermissionError=true`
-    
-
-to optimize _the single file using a fixed name_ use case, it is necessary to fall back to regular filters (i.e. the list permission is needed).
-
-### Debug logging
-
-This component has log level **TRACE** that can be helpful if you have problems.

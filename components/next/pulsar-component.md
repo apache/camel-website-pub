@@ -19,257 +19,92 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 pulsar:\[persistent|non-persistent\]://tenant/namespace/topic
 
+## Usage
+
+Set the service URL of the Pulsar cluster on the component, for example in `application.properties`:
+
+```properties
+camel.component.pulsar.service-url = pulsar://localhost:6650
+```
+
+The following routes send a message to the `orders` topic every five seconds, and consume the topic with the `order-processor` subscription:
+
+```yaml
+- route:
+    from:
+      uri: timer:orders
+      parameters:
+        period: 5000
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Order ${exchangeId}"
+        - to:
+            uri: pulsar:persistent://public/default/orders
+- route:
+    from:
+      uri: pulsar:persistent://public/default/orders
+      parameters:
+        subscriptionName: order-processor
+      steps:
+        - log:
+            message: "Received ${body}"
+```
+
+### Message body
+
+The producer sends the body as a byte array: text, bytes, a stream or a file are sent as their content. A body that does not convert to a byte array, such as a `Map`, a `List`, a number or a POJO, fails, and so does no body: marshal it first, for example to JSON with `marshal().json()`. The consumer gives the payload as a byte array, so convert or unmarshal it in the route.
+
+Before Camel 4.24 such a body was sent with Java serialization, which only a Java client that deserializes it can read. The deprecated `allowJavaSerializedObject` option turns this back on for compatibility, and will be removed.
+
+### Acknowledgement and redelivery
+
+The consumer acknowledges a message when the route completes. When the route fails, the consumer negatively acknowledges the message, and the message is redelivered after `negativeAckRedeliveryDelayMicros` (1 minute by default). Before Camel 4.23, a failed message was not acknowledged at all, and was redelivered when `ackTimeoutMillis` expired.
+
+A message that is not acknowledged within `ackTimeoutMillis` (10 seconds by default) is redelivered too. Set the option to 0 to turn this timeout off.
+
+To let the delay grow with the number of redeliveries, set `negativeAckRedeliveryBackoff` (and `ackTimeoutRedeliveryBackoff` for the acknowledgement timeout) to a Pulsar `RedeliveryBackoff`, such as a `MultiplierRedeliveryBackoff`.
+
+Set `maxRedeliverCount` to send a message to a dead letter topic after that many redeliveries, instead of redelivering it again. The `deadLetterTopic` option names that topic. If it is not set, the Pulsar client uses `<topic>-<subscription>-DLQ`. Without `maxRedeliverCount`, Camel creates no dead letter policy.
+
+```yaml
+- route:
+    from:
+      uri: pulsar:persistent://public/default/orders
+      parameters:
+        subscriptionName: order-processor
+        negativeAckRedeliveryDelayMicros: 5000000
+        maxRedeliverCount: 3
+        deadLetterTopic: persistent://public/default/orders-dlq
+      steps:
+        - to:
+            uri: bean:orderService
+```
+
+#### Manual acknowledgement
+
+With `allowManualAcknowledgement=true`, the consumer neither acknowledges nor negatively acknowledges the message after the route. It sets a `PulsarMessageReceipt` in the `message_receipt` header instead. The route calls `acknowledge()`, `acknowledgeAsync()`, `acknowledgeCumulative()` or `negativeAcknowledge()` on it. A message that the route does not acknowledge is redelivered when `ackTimeoutMillis` expires.
+
+```java
+from("pulsar:persistent://public/default/orders?subscriptionName=order-processor&allowManualAcknowledgement=true")
+    .to("bean:orderService")
+    .process(exchange -> {
+        PulsarMessageReceipt receipt = exchange.getMessage()
+                .getHeader(PulsarMessageHeaders.MESSAGE_RECEIPT, PulsarMessageReceipt.class);
+        receipt.acknowledge();
+    });
+```
+
+### Producer sequence ids and deduplication
+
+With a `producerName` and deduplication enabled on the broker, the producer continues the sequence ids after the last sequence id the broker stored for that producer name, also after a restart, so the broker does not drop the messages of the new run as duplicates. Set `initialSequenceId` only to start from a given sequence id: every start then begins after that value again, so with a `producerName` and deduplication the broker drops the messages until their sequence ids pass the last one it stored. Leave the option unset to let the client continue.
+
 ## Configuring Options
 
-Camel components are configured on two separate levels:
+Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
--   component level
-    
--   endpoint level
-    
-
-### Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints. It is the highest configuration level.
-
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
-
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
-
-You can configure components using:
-
--   the [Component DSL](../../manual/component-dsl.md).
-    
--   in a configuration file (`application.properties`, `*.yaml` files, etc).
-    
--   directly in the Java code.
-    
-
-### Configuring Endpoint Options
-
-You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
-
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
-
-A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
-
-Property placeholders provide a few benefits:
-
--   They help prevent using hardcoded urls, port numbers, sensitive information, and other settings.
-    
--   They allow externalizing the configuration from the code.
-    
--   They help the code to become more flexible and reusable.
-    
-
-The following two sections list all the options, firstly for the component followed by the endpoint.
-
-## Component Options
-
-The Pulsar component supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **authenticationClass** (common) | The fully qualified class name of the Pulsar authentication plugin, such as org.apache.pulsar.client.impl.auth.AuthenticationToken. Only used together with authenticationParams, and not when a pulsarClient is given. |  | String |
-| **authenticationParams** (common) | The parameters of the authentication plugin set in authenticationClass, as one string in the format that the plugin reads. Only used together with authenticationClass, and not when a pulsarClient is given. |  | String |
-| **configuration** (common) | Allows to pre-configure the Pulsar component with common options that the endpoints will reuse. |  | PulsarConfiguration |
-| **serviceUrl** (common) | The Pulsar service URL to connect to, such as pulsar://localhost:6650, or pulsar+ssl://host:6651 for TLS. Not used when a pulsarClient is given. |  | String |
-| **ackGroupTimeMillis** (consumer) | The time in milliseconds during which the consumer groups the acknowledgements before it sends them to the broker. 0 sends each acknowledgement at once. | 100 | long |
-| **ackTimeoutMillis** (consumer) | The time in milliseconds after which a message that is not acknowledged is redelivered. 0 turns the timeout off; any other value must be at least 1000. | 10000 | long |
-| **ackTimeoutRedeliveryBackoff** (consumer) | A RedeliveryBackoff, such as a MultiplierRedeliveryBackoff, that gives the delay before a message whose ackTimeoutMillis expired is redelivered, from the number of times it was redelivered. Only used when ackTimeoutMillis is not 0. |  | RedeliveryBackoff |
-| **allowManualAcknowledgement** (consumer) | Whether the route acknowledges the messages itself. When enabled, the consumer neither acknowledges nor negatively acknowledges a message after the route, and sets a PulsarMessageReceipt in the message\_receipt header instead, to acknowledge the message with before ackTimeoutMillis expires. | false | boolean |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **consumerName** (consumer) | The name of the consumer with the EXCLUSIVE subscription type. The name identifies the consumer, for example in the topic stats. | sole-consumer | String |
-| **consumerNamePrefix** (consumer) | The prefix of the consumer names with the SHARED, FAILOVER and KEY\_SHARED subscription types. Each consumer is named the prefix followed by its index, starting at 0. | cons | String |
-| **consumerQueueSize** (consumer) | The size of the receiver queue of each consumer: how many messages the consumer fetches from the broker ahead of processing them. 0 turns prefetching off. | 10 | int |
-| **deadLetterTopic** (consumer) | The name of the dead letter topic. Only used when maxRedeliverCount is set. If not set, the Pulsar client uses topicName-subscriptionName-DLQ. |  | String |
-| **enableBatchIndexAcknowledgment** (consumer) | When enabled, allows each individual message in a batch to be acknowledged independently. By default Pulsar redelivers the entire batch when any single message in the batch is not acknowledged. This option also requires the Pulsar broker to be configured with acknowledgmentAtBatchIndexLevelEnabled=true. | false | boolean |
-| **enableRetry** (consumer) | Whether to enable the retry letter topic mode of the Pulsar consumer: the consumer also subscribes to the retry letter topic, which receives the messages passed to Consumer.reconsumeLater. Camel itself negatively acknowledges a failed message and does not call reconsumeLater. If maxRedeliverCount is not set, the Pulsar client uses its default dead letter policy of 16 redeliveries. | false | boolean |
-| **keySharedPolicy** (consumer) | 
-The key shared policy of the consumers, for the KEY\_SHARED subscription type. AUTO\_SPLIT has the broker split the hash range of the message keys over the consumers. The STICKY policy of the Pulsar client needs hash ranges assigned to each consumer, which Camel does not set, so it is not supported.
-
-Enum values:
-
--   AUTO\_SPLIT
-    
-
-
-
-
-
- |  | String |
-| **maxRedeliverCount** (consumer) | The number of redeliveries after which a message is sent to the dead letter topic instead. Must be greater than 0. If not set, Camel creates no dead letter policy, and deadLetterTopic and retryLetterTopic are not used. |  | Integer |
-| **messageListener** (consumer) | Whether the Pulsar client delivers the messages to a message listener, on the listener threads of the client, or Camel receives them with a thread pool of its own of numberOfConsumerThreads threads for each consumer. | true | boolean |
-| **negativeAckRedeliveryBackoff** (consumer) | A RedeliveryBackoff, such as a MultiplierRedeliveryBackoff, that gives the delay before a negatively acknowledged message is redelivered, from the number of times it was redelivered. When set, negativeAckRedeliveryDelayMicros is not used. |  | RedeliveryBackoff |
-| **negativeAckRedeliveryDelayMicros** (consumer) | The delay in microseconds before a message that failed in the route (negatively acknowledged) is redelivered. The default is 1 minute. Not used when negativeAckRedeliveryBackoff is set. | 60000000 | long |
-| **numberOfConsumers** (consumer) | The number of Pulsar consumers to subscribe with the SHARED, FAILOVER and KEY\_SHARED subscription types. The EXCLUSIVE subscription type always uses one consumer. | 1 | int |
-| **numberOfConsumerThreads** (consumer) | The number of threads that receive and process the messages of each consumer, when messageListener is disabled. | 1 | int |
-| **readCompacted** (consumer) | Whether to read the compacted topic instead of its full backlog, so that up to the point of the last compaction only the latest message of each key is received. Only for persistent topics with the EXCLUSIVE or FAILOVER subscription type: with SHARED or KEY\_SHARED the subscribe fails. | false | boolean |
-| **retryLetterTopic** (consumer) | The name of the retry letter topic. Only used when enableRetry is enabled and maxRedeliverCount is set. If not set, the Pulsar client uses topicName-subscriptionName-RETRY. |  | String |
-| **subscriptionInitialPosition** (consumer) | 
-
-Where a new subscription starts: LATEST at the next message published, EARLIEST at the oldest message kept in the topic. Not used when the subscription already exists.
-
-Enum values:
-
--   EARLIEST
-    
--   LATEST
-    
-
-
-
-
-
- | LATEST | SubscriptionInitialPosition |
-| **subscriptionMode** (consumer) | 
-
-Determines the subscription mode for the consumer. Durable subscriptions persist the cursor position if the consumer disconnects while non-durable subscriptions do not.
-
-Enum values:
-
--   DURABLE
-    
--   NON\_DURABLE
-    
-
-
-
-
-
- | DURABLE | SubscriptionMode |
-| **subscriptionName** (consumer) | The name of the subscription. The broker creates the subscription when it does not exist yet. | subs | String |
-| **subscriptionTopicsMode** (consumer) | 
-
-Which topics a topicsPattern subscription covers: the persistent topics, the non-persistent topics, or all topics. Only used when topicsPattern is enabled.
-
-Enum values:
-
--   PersistentOnly
-    
--   NonPersistentOnly
-    
--   AllTopics
-    
-
-
-
-
-
- | PersistentOnly | RegexSubscriptionMode |
-| **subscriptionType** (consumer) | 
-
-The subscription type. EXCLUSIVE allows a single consumer on the subscription. SHARED spreads the messages over the consumers. FAILOVER delivers the messages to one active consumer, and the others take over when it disconnects. KEY\_SHARED spreads the messages over the consumers by key, the messages of a key going to the same consumer.
-
-Enum values:
-
--   EXCLUSIVE
-    
--   SHARED
-    
--   FAILOVER
-    
--   KEY\_SHARED
-    
-
-
-
-
-
- | EXCLUSIVE | SubscriptionType |
-| **topicsPattern** (consumer) | Whether the topic of the endpoint URI is a regular expression. The consumer then subscribes to all the topics of the namespace whose name matches it, also to the topics created later. | false | boolean |
-| **pulsarMessageReceiptFactory** (consumer (advanced)) | A factory that creates the PulsarMessageReceipt set in the message\_receipt header when allowManualAcknowledgement is enabled, to provide an implementation other than the default. |  | PulsarMessageReceiptFactory |
-| **batcherBuilder** (producer) | 
-
-Control batching method used by the producer. DEFAULT batches the messages together regardless of their key. KEY\_BASED batches the messages of each key separately, so that a Key\_Shared subscription spreads the keys over its consumers. A custom BatcherBuilder can be given as a bean reference.
-
-Enum values:
-
--   DEFAULT
-    
--   KEY\_BASED
-    
-
-
-
-
-
- | DEFAULT | BatcherBuilder |
-| **batchingEnabled** (producer) | Whether the producer groups the messages into batches. Must be disabled to use chunkingEnabled. | true | boolean |
-| **batchingMaxMessages** (producer) | The maximum number of messages in a batch, when batchingEnabled is true. | 1000 | int |
-| **batchingMaxPublishDelayMicros** (producer) | The maximum time in microseconds that the producer holds the messages to send them in one batch. Only used when batchingEnabled is true, and then it must be at least 1000 (1 millisecond). | 1000 | long |
-| **blockIfQueueFull** (producer) | Whether a send waits when the queue of pending messages (maxPendingMessages) is full, instead of failing with a ProducerQueueIsFullError. | false | boolean |
-| **chunkingEnabled** (producer) | Whether the producer splits a message that is larger than the maximum message size of the broker into chunks, which the consumer joins again. Requires batchingEnabled to be false, otherwise the producer fails to start. | false | boolean |
-| **compressionType** (producer) | 
-
-The compression type of the message payloads.
-
-Enum values:
-
--   NONE
-    
--   LZ4
-    
--   ZLIB
-    
--   ZSTD
-    
--   SNAPPY
-    
-
-
-
-
-
- | NONE | CompressionType |
-| **hashingScheme** (producer) | 
-
-The hash function of the message key that chooses the partition of a message with a key, with the RoundRobinPartition and SinglePartition routing modes.
-
-Enum values:
-
--   JavaStringHash
-    
--   Murmur3\_32Hash
-    
-
-
-
-
-
- | JavaStringHash | String |
-| **initialSequenceId** (producer) | The first message published will have a sequence Id of initialSequenceId plus one. The default -1 leaves it to the Pulsar client, which continues after the last sequence id the broker has for the producer name. | \-1 | long |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxPendingMessages** (producer) | The maximum number of sent messages that wait for the acknowledgement of the broker. When the queue is full, a send fails, unless blockIfQueueFull is enabled. 0 means no limit. Must not be greater than maxPendingMessagesAcrossPartitions. | 1000 | int |
-| **maxPendingMessagesAcrossPartitions** (producer) | **Deprecated** The maximum number of pending messages across all the partitions of a partitioned topic, each partition having its own queue of pending messages. The maxPendingMessages value is reduced if (number of partitions \* maxPendingMessages) exceeds this value. When it is lower than maxPendingMessages, maxPendingMessages is used. Deprecation note: The Pulsar client deprecates it, as it limits the memory used by the pending messages of all the producers of a client instead. | 50000 | int |
-| **messageRouter** (producer) | A custom MessageRouter that chooses the partition of a partitioned topic for each message. When set, messageRoutingMode is not used. |  | MessageRouter |
-| **messageRoutingMode** (producer) | 
-
-How the producer chooses the partition of a partitioned topic for a message without a key: RoundRobinPartition spreads the messages over all the partitions, SinglePartition sends them all to one partition picked at random, and CustomPartition uses the messageRouter, which it requires. A message with a key goes to the partition given by the hash of its key (hashingScheme). Not used when messageRouter is set.
-
-Enum values:
-
--   SinglePartition
-    
--   RoundRobinPartition
-    
--   CustomPartition
-    
-
-
-
-
-
- | RoundRobinPartition | MessageRoutingMode |
-| **producerName** (producer) | Name of the producer. If unset, lets Pulsar select a unique identifier. |  | String |
-| **sendTimeoutMs** (producer) | The time in milliseconds within which the broker must acknowledge a sent message, otherwise the send fails. 0 means no timeout. | 30000 | int |
-| **allowJavaSerializedObject** (producer (advanced)) | **Deprecated** Whether the producer sends a body that does not convert to a byte array (such as a Map, a List, a number or a POJO) with Java serialization, as Camel did before 4.24. Such a message can only be read by a Java client that deserializes it. By default the producer fails such a body: marshal it first, for example to JSON. Deprecation note: Java serialization of the body is kept only for compatibility, and will be removed: marshal the body before sending it. | false | boolean |
-| **autoConfiguration** (advanced) | An AutoConfiguration that, when an endpoint is created, creates its tenant and namespace with the Pulsar admin client if they do not exist yet. A failure is only logged. |  | AutoConfiguration |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **pulsarClient** (advanced) | **Autowired** The Pulsar client that all the endpoints use. When set, the endpoints do not create a client of their own, and serviceUrl, the authentication options and the TLS options are not used. |  | PulsarClient |
-| **hostnameVerification** (security) | Whether to check that the certificate of the broker matches the host Camel connects to, with pulsar+ssl://. When disabled, any certificate trusted by the client is accepted, whatever host it was issued for. Not used when a pulsarClient is given. | true | boolean |
-| **tlsTrustCertsFilePath** (security) | The path of a PEM file with the certificates of the certificate authorities to trust, for a broker on pulsar+ssl:// whose certificate is not signed by an authority that the JVM trusts. Not used when a pulsarClient is given. |  | String |
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
 
 ## Endpoint Options
 
@@ -520,6 +355,215 @@ Enum values:
 | **hostnameVerification** (security) | Whether to check that the certificate of the broker matches the host Camel connects to, with pulsar+ssl://. When disabled, any certificate trusted by the client is accepted, whatever host it was issued for. Not used when a pulsarClient is given. | true | boolean |
 | **tlsTrustCertsFilePath** (security) | The path of a PEM file with the certificates of the certificate authorities to trust, for a broker on pulsar+ssl:// whose certificate is not signed by an authority that the JVM trusts. Not used when a pulsarClient is given. |  | String |
 
+## Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them. In `application.properties` the name of an option starts with `camel.component.pulsar.`
+
+All 53 component options
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **authenticationClass** (common) | The fully qualified class name of the Pulsar authentication plugin, such as org.apache.pulsar.client.impl.auth.AuthenticationToken. Only used together with authenticationParams, and not when a pulsarClient is given. |  | String |
+| **authenticationParams** (common) | The parameters of the authentication plugin set in authenticationClass, as one string in the format that the plugin reads. Only used together with authenticationClass, and not when a pulsarClient is given. |  | String |
+| **configuration** (common) | Allows to pre-configure the Pulsar component with common options that the endpoints will reuse. |  | PulsarConfiguration |
+| **serviceUrl** (common) | The Pulsar service URL to connect to, such as pulsar://localhost:6650, or pulsar+ssl://host:6651 for TLS. Not used when a pulsarClient is given. |  | String |
+| **ackGroupTimeMillis** (consumer) | The time in milliseconds during which the consumer groups the acknowledgements before it sends them to the broker. 0 sends each acknowledgement at once. | 100 | long |
+| **ackTimeoutMillis** (consumer) | The time in milliseconds after which a message that is not acknowledged is redelivered. 0 turns the timeout off; any other value must be at least 1000. | 10000 | long |
+| **ackTimeoutRedeliveryBackoff** (consumer) | A RedeliveryBackoff, such as a MultiplierRedeliveryBackoff, that gives the delay before a message whose ackTimeoutMillis expired is redelivered, from the number of times it was redelivered. Only used when ackTimeoutMillis is not 0. |  | RedeliveryBackoff |
+| **allowManualAcknowledgement** (consumer) | Whether the route acknowledges the messages itself. When enabled, the consumer neither acknowledges nor negatively acknowledges a message after the route, and sets a PulsarMessageReceipt in the message\_receipt header instead, to acknowledge the message with before ackTimeoutMillis expires. | false | boolean |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **consumerName** (consumer) | The name of the consumer with the EXCLUSIVE subscription type. The name identifies the consumer, for example in the topic stats. | sole-consumer | String |
+| **consumerNamePrefix** (consumer) | The prefix of the consumer names with the SHARED, FAILOVER and KEY\_SHARED subscription types. Each consumer is named the prefix followed by its index, starting at 0. | cons | String |
+| **consumerQueueSize** (consumer) | The size of the receiver queue of each consumer: how many messages the consumer fetches from the broker ahead of processing them. 0 turns prefetching off. | 10 | int |
+| **deadLetterTopic** (consumer) | The name of the dead letter topic. Only used when maxRedeliverCount is set. If not set, the Pulsar client uses topicName-subscriptionName-DLQ. |  | String |
+| **enableBatchIndexAcknowledgment** (consumer) | When enabled, allows each individual message in a batch to be acknowledged independently. By default Pulsar redelivers the entire batch when any single message in the batch is not acknowledged. This option also requires the Pulsar broker to be configured with acknowledgmentAtBatchIndexLevelEnabled=true. | false | boolean |
+| **enableRetry** (consumer) | Whether to enable the retry letter topic mode of the Pulsar consumer: the consumer also subscribes to the retry letter topic, which receives the messages passed to Consumer.reconsumeLater. Camel itself negatively acknowledges a failed message and does not call reconsumeLater. If maxRedeliverCount is not set, the Pulsar client uses its default dead letter policy of 16 redeliveries. | false | boolean |
+| **keySharedPolicy** (consumer) | 
+The key shared policy of the consumers, for the KEY\_SHARED subscription type. AUTO\_SPLIT has the broker split the hash range of the message keys over the consumers. The STICKY policy of the Pulsar client needs hash ranges assigned to each consumer, which Camel does not set, so it is not supported.
+
+Enum values:
+
+-   AUTO\_SPLIT
+    
+
+
+
+
+
+ |  | String |
+| **maxRedeliverCount** (consumer) | The number of redeliveries after which a message is sent to the dead letter topic instead. Must be greater than 0. If not set, Camel creates no dead letter policy, and deadLetterTopic and retryLetterTopic are not used. |  | Integer |
+| **messageListener** (consumer) | Whether the Pulsar client delivers the messages to a message listener, on the listener threads of the client, or Camel receives them with a thread pool of its own of numberOfConsumerThreads threads for each consumer. | true | boolean |
+| **negativeAckRedeliveryBackoff** (consumer) | A RedeliveryBackoff, such as a MultiplierRedeliveryBackoff, that gives the delay before a negatively acknowledged message is redelivered, from the number of times it was redelivered. When set, negativeAckRedeliveryDelayMicros is not used. |  | RedeliveryBackoff |
+| **negativeAckRedeliveryDelayMicros** (consumer) | The delay in microseconds before a message that failed in the route (negatively acknowledged) is redelivered. The default is 1 minute. Not used when negativeAckRedeliveryBackoff is set. | 60000000 | long |
+| **numberOfConsumers** (consumer) | The number of Pulsar consumers to subscribe with the SHARED, FAILOVER and KEY\_SHARED subscription types. The EXCLUSIVE subscription type always uses one consumer. | 1 | int |
+| **numberOfConsumerThreads** (consumer) | The number of threads that receive and process the messages of each consumer, when messageListener is disabled. | 1 | int |
+| **readCompacted** (consumer) | Whether to read the compacted topic instead of its full backlog, so that up to the point of the last compaction only the latest message of each key is received. Only for persistent topics with the EXCLUSIVE or FAILOVER subscription type: with SHARED or KEY\_SHARED the subscribe fails. | false | boolean |
+| **retryLetterTopic** (consumer) | The name of the retry letter topic. Only used when enableRetry is enabled and maxRedeliverCount is set. If not set, the Pulsar client uses topicName-subscriptionName-RETRY. |  | String |
+| **subscriptionInitialPosition** (consumer) | 
+
+Where a new subscription starts: LATEST at the next message published, EARLIEST at the oldest message kept in the topic. Not used when the subscription already exists.
+
+Enum values:
+
+-   EARLIEST
+    
+-   LATEST
+    
+
+
+
+
+
+ | LATEST | SubscriptionInitialPosition |
+| **subscriptionMode** (consumer) | 
+
+Determines the subscription mode for the consumer. Durable subscriptions persist the cursor position if the consumer disconnects while non-durable subscriptions do not.
+
+Enum values:
+
+-   DURABLE
+    
+-   NON\_DURABLE
+    
+
+
+
+
+
+ | DURABLE | SubscriptionMode |
+| **subscriptionName** (consumer) | The name of the subscription. The broker creates the subscription when it does not exist yet. | subs | String |
+| **subscriptionTopicsMode** (consumer) | 
+
+Which topics a topicsPattern subscription covers: the persistent topics, the non-persistent topics, or all topics. Only used when topicsPattern is enabled.
+
+Enum values:
+
+-   PersistentOnly
+    
+-   NonPersistentOnly
+    
+-   AllTopics
+    
+
+
+
+
+
+ | PersistentOnly | RegexSubscriptionMode |
+| **subscriptionType** (consumer) | 
+
+The subscription type. EXCLUSIVE allows a single consumer on the subscription. SHARED spreads the messages over the consumers. FAILOVER delivers the messages to one active consumer, and the others take over when it disconnects. KEY\_SHARED spreads the messages over the consumers by key, the messages of a key going to the same consumer.
+
+Enum values:
+
+-   EXCLUSIVE
+    
+-   SHARED
+    
+-   FAILOVER
+    
+-   KEY\_SHARED
+    
+
+
+
+
+
+ | EXCLUSIVE | SubscriptionType |
+| **topicsPattern** (consumer) | Whether the topic of the endpoint URI is a regular expression. The consumer then subscribes to all the topics of the namespace whose name matches it, also to the topics created later. | false | boolean |
+| **pulsarMessageReceiptFactory** (consumer (advanced)) | A factory that creates the PulsarMessageReceipt set in the message\_receipt header when allowManualAcknowledgement is enabled, to provide an implementation other than the default. |  | PulsarMessageReceiptFactory |
+| **batcherBuilder** (producer) | 
+
+Control batching method used by the producer. DEFAULT batches the messages together regardless of their key. KEY\_BASED batches the messages of each key separately, so that a Key\_Shared subscription spreads the keys over its consumers. A custom BatcherBuilder can be given as a bean reference.
+
+Enum values:
+
+-   DEFAULT
+    
+-   KEY\_BASED
+    
+
+
+
+
+
+ | DEFAULT | BatcherBuilder |
+| **batchingEnabled** (producer) | Whether the producer groups the messages into batches. Must be disabled to use chunkingEnabled. | true | boolean |
+| **batchingMaxMessages** (producer) | The maximum number of messages in a batch, when batchingEnabled is true. | 1000 | int |
+| **batchingMaxPublishDelayMicros** (producer) | The maximum time in microseconds that the producer holds the messages to send them in one batch. Only used when batchingEnabled is true, and then it must be at least 1000 (1 millisecond). | 1000 | long |
+| **blockIfQueueFull** (producer) | Whether a send waits when the queue of pending messages (maxPendingMessages) is full, instead of failing with a ProducerQueueIsFullError. | false | boolean |
+| **chunkingEnabled** (producer) | Whether the producer splits a message that is larger than the maximum message size of the broker into chunks, which the consumer joins again. Requires batchingEnabled to be false, otherwise the producer fails to start. | false | boolean |
+| **compressionType** (producer) | 
+
+The compression type of the message payloads.
+
+Enum values:
+
+-   NONE
+    
+-   LZ4
+    
+-   ZLIB
+    
+-   ZSTD
+    
+-   SNAPPY
+    
+
+
+
+
+
+ | NONE | CompressionType |
+| **hashingScheme** (producer) | 
+
+The hash function of the message key that chooses the partition of a message with a key, with the RoundRobinPartition and SinglePartition routing modes.
+
+Enum values:
+
+-   JavaStringHash
+    
+-   Murmur3\_32Hash
+    
+
+
+
+
+
+ | JavaStringHash | String |
+| **initialSequenceId** (producer) | The first message published will have a sequence Id of initialSequenceId plus one. The default -1 leaves it to the Pulsar client, which continues after the last sequence id the broker has for the producer name. | \-1 | long |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **maxPendingMessages** (producer) | The maximum number of sent messages that wait for the acknowledgement of the broker. When the queue is full, a send fails, unless blockIfQueueFull is enabled. 0 means no limit. Must not be greater than maxPendingMessagesAcrossPartitions. | 1000 | int |
+| **maxPendingMessagesAcrossPartitions** (producer) | **Deprecated** The maximum number of pending messages across all the partitions of a partitioned topic, each partition having its own queue of pending messages. The maxPendingMessages value is reduced if (number of partitions \* maxPendingMessages) exceeds this value. When it is lower than maxPendingMessages, maxPendingMessages is used. Deprecation note: The Pulsar client deprecates it, as it limits the memory used by the pending messages of all the producers of a client instead. | 50000 | int |
+| **messageRouter** (producer) | A custom MessageRouter that chooses the partition of a partitioned topic for each message. When set, messageRoutingMode is not used. |  | MessageRouter |
+| **messageRoutingMode** (producer) | 
+
+How the producer chooses the partition of a partitioned topic for a message without a key: RoundRobinPartition spreads the messages over all the partitions, SinglePartition sends them all to one partition picked at random, and CustomPartition uses the messageRouter, which it requires. A message with a key goes to the partition given by the hash of its key (hashingScheme). Not used when messageRouter is set.
+
+Enum values:
+
+-   SinglePartition
+    
+-   RoundRobinPartition
+    
+-   CustomPartition
+    
+
+
+
+
+
+ | RoundRobinPartition | MessageRoutingMode |
+| **producerName** (producer) | Name of the producer. If unset, lets Pulsar select a unique identifier. |  | String |
+| **sendTimeoutMs** (producer) | The time in milliseconds within which the broker must acknowledge a sent message, otherwise the send fails. 0 means no timeout. | 30000 | int |
+| **allowJavaSerializedObject** (producer (advanced)) | **Deprecated** Whether the producer sends a body that does not convert to a byte array (such as a Map, a List, a number or a POJO) with Java serialization, as Camel did before 4.24. Such a message can only be read by a Java client that deserializes it. By default the producer fails such a body: marshal it first, for example to JSON. Deprecation note: Java serialization of the body is kept only for compatibility, and will be removed: marshal the body before sending it. | false | boolean |
+| **autoConfiguration** (advanced) | An AutoConfiguration that, when an endpoint is created, creates its tenant and namespace with the Pulsar admin client if they do not exist yet. A failure is only logged. |  | AutoConfiguration |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **pulsarClient** (advanced) | **Autowired** The Pulsar client that all the endpoints use. When set, the endpoints do not create a client of their own, and serviceUrl, the authentication options and the TLS options are not used. |  | PulsarClient |
+| **hostnameVerification** (security) | Whether to check that the certificate of the broker matches the host Camel connects to, with pulsar+ssl://. When disabled, any certificate trusted by the client is accepted, whatever host it was issued for. Not used when a pulsarClient is given. | true | boolean |
+| **tlsTrustCertsFilePath** (security) | The path of a PEM file with the certificates of the certificate authorities to trust, for a broker on pulsar+ssl:// whose certificate is not signed by an authority that the JVM trusts. Not used when a pulsarClient is given. |  | String |
+
 ## Message Headers
 
 The Pulsar component supports the following message header(s), which is/are listed below:
@@ -620,84 +664,3 @@ Tests: `PulsarConsumerDstTest`
  | [CAMEL-25869](https://issues.apache.org/jira/browse/CAMEL-25869) |
 
 The worlds and their tests are in the test sources of the component. How to run them, replay a seed and write a world is described in [Running the tests](others/test-dst.md#_running_the_tests) and [Writing a fake world](others/test-dst.md#_writing_a_fake_world_a_guide_for_ai_agents_and_humans).
-
-## Usage
-
-Set the service URL of the Pulsar cluster on the component, for example in `application.properties`:
-
-```properties
-camel.component.pulsar.service-url = pulsar://localhost:6650
-```
-
-The following routes send a message to the `orders` topic every five seconds, and consume the topic with the `order-processor` subscription:
-
-```yaml
-- route:
-    from:
-      uri: timer:orders
-      parameters:
-        period: 5000
-      steps:
-        - setBody:
-            expression:
-              simple:
-                expression: "Order ${exchangeId}"
-        - to:
-            uri: pulsar:persistent://public/default/orders
-- route:
-    from:
-      uri: pulsar:persistent://public/default/orders
-      parameters:
-        subscriptionName: order-processor
-      steps:
-        - log:
-            message: "Received ${body}"
-```
-
-### Message body
-
-The producer sends the body as a byte array: text, bytes, a stream or a file are sent as their content. A body that does not convert to a byte array, such as a `Map`, a `List`, a number or a POJO, fails, and so does no body: marshal it first, for example to JSON with `marshal().json()`. The consumer gives the payload as a byte array, so convert or unmarshal it in the route.
-
-Before Camel 4.24 such a body was sent with Java serialization, which only a Java client that deserializes it can read. The deprecated `allowJavaSerializedObject` option turns this back on for compatibility, and will be removed.
-
-### Acknowledgement and redelivery
-
-The consumer acknowledges a message when the route completes. When the route fails, the consumer negatively acknowledges the message, and the message is redelivered after `negativeAckRedeliveryDelayMicros` (1 minute by default). Before Camel 4.23, a failed message was not acknowledged at all, and was redelivered when `ackTimeoutMillis` expired.
-
-A message that is not acknowledged within `ackTimeoutMillis` (10 seconds by default) is redelivered too. Set the option to 0 to turn this timeout off.
-
-To let the delay grow with the number of redeliveries, set `negativeAckRedeliveryBackoff` (and `ackTimeoutRedeliveryBackoff` for the acknowledgement timeout) to a Pulsar `RedeliveryBackoff`, such as a `MultiplierRedeliveryBackoff`.
-
-Set `maxRedeliverCount` to send a message to a dead letter topic after that many redeliveries, instead of redelivering it again. The `deadLetterTopic` option names that topic. If it is not set, the Pulsar client uses `<topic>-<subscription>-DLQ`. Without `maxRedeliverCount`, Camel creates no dead letter policy.
-
-```yaml
-- route:
-    from:
-      uri: pulsar:persistent://public/default/orders
-      parameters:
-        subscriptionName: order-processor
-        negativeAckRedeliveryDelayMicros: 5000000
-        maxRedeliverCount: 3
-        deadLetterTopic: persistent://public/default/orders-dlq
-      steps:
-        - to:
-            uri: bean:orderService
-```
-
-#### Manual acknowledgement
-
-With `allowManualAcknowledgement=true`, the consumer neither acknowledges nor negatively acknowledges the message after the route. It sets a `PulsarMessageReceipt` in the `message_receipt` header instead. The route calls `acknowledge()`, `acknowledgeAsync()`, `acknowledgeCumulative()` or `negativeAcknowledge()` on it. A message that the route does not acknowledge is redelivered when `ackTimeoutMillis` expires.
-
-```java
-from("pulsar:persistent://public/default/orders?subscriptionName=order-processor&allowManualAcknowledgement=true")
-    .to("bean:orderService")
-    .process(exchange -> {
-        PulsarMessageReceipt receipt = exchange.getMessage()
-                .getHeader(PulsarMessageHeaders.MESSAGE_RECEIPT, PulsarMessageReceipt.class);
-        receipt.acknowledge();
-    });
-```
-
-### Producer sequence ids and deduplication
-
-With a `producerName` and deduplication enabled on the broker, the producer continues the sequence ids after the last sequence id the broker stored for that producer name, also after a restart, so the broker does not drop the messages of the new run as duplicates. Set `initialSequenceId` only to start from a given sequence id: every start then begins after that value again, so with a `producerName` and deduplication the broker drops the messages until their sequence ids pass the last one it stored. Leave the option unset to let the client continue.

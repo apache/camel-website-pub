@@ -2,10 +2,35 @@
 
 Run one chaos experiment in the exploration of a running integration: add its rules, send its traffic, wait for the verdict, and end it
 
+Guide: [Camel CLI - Managing Integrations](../camel-jbang-managing.md)
+
 ## Usage
 
 ```bash
-camel cmd chaos-experiment [options]
+camel cmd chaos-experiment [options] [<name>]
+```
+
+An experiment is part of an exploration (camel cmd chaos-explore-start). It tests a hypothesis with rules, one of them with an expectation (expect=) that decides it. The rules are added together, the messages of --feed are sent (as camel cmd send sends them, with --body, --header, --repeat and --interval), and then it waits until the expectations are decided, or --wait is up. The experiment is ended then, its rules are removed, and what came of it is printed: the verdict, the expectations, what the routes did, and the traffic. It stays in the journal of the exploration (camel get chaos --report).
+
+The verdict is FAIL when an expectation is unmet (exit code 1), PASS when all are met, and INCONCLUSIVE when it cannot tell: it ended before an expectation was decided (wait longer than the within= of the expectation), its faults never fired, or the route of a met expectation had no messages. --feed can be the id of a route, as the feed: line of camel cmd chaos-suggest has it.
+
+## Arguments
+
+ 
+| Argument | Description |
+| --- | --- |
+| `<name>` | Name or pid of the running Camel integration (must match one); without it, the only one running, or the only one with chaos switched on |
+
+## Examples
+
+```bash
+camel cmd chaos-experiment --hypothesis='a failed refund is read again' \
+    --rule='route=refunds error rate=every:5 expect=refunds:failed<=0 within=30s' \
+    --feed=refunds --body=file:test/chaos/refunds-fails/ --repeat=20 --interval=200ms
+camel cmd chaos-experiment myApp --hypothesis='orders survive a payment outage' \
+    --rule='endpoint=http:payment* error status=503 until=1m expect=orders:failed<=0 within=70s' \
+    --wait=90s
+camel cmd chaos-experiment --end --note='stopped by hand'
 ```
 
 ## Options
@@ -25,3 +50,11 @@ camel cmd chaos-experiment [options]
 | `--timeout` | How long to wait for the integration to answer, in millis or as a duration such as 30s | 10000 | long |
 | `--wait` | The longest wait for the verdict after the messages were sent, and at least the within= of the expectations (at most 10m) | 2m | String |
 | `-h,--help` | Display this help and exit |  | boolean |
+
+## See also
+
+-   [camel cmd](camel-jbang-cmd.md): the command that this command is part of
+    
+-   [Exit codes and output](../camel-jbang-exit-codes.md): how to tell from a script whether the command worked
+    
+-   [Command reference](camel-jbang-commands.md): all commands of the Camel CLI
