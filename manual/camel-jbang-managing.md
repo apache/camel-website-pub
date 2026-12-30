@@ -973,7 +973,7 @@ A stubbed system gives the answer that was recorded (see [Replaying the answers 
 
 #### What the replay is for
 
-The replay is made to run the same messages over and over again: to check a change or a migration, to repeat a problem on your own machine, and to let an AI agent work on it with the same data each time, without the real systems.
+The replay is made to run the same messages over and over again: to check a change or a migration, to repeat a problem on your own machine, and to let an AI agent work on it with the same data each time, without the real systems. An AI agent that is connected to the Camel CLI MCP server has tools for it (see [Recording and replaying messages](camel-jbang-mcp.md#_recording_and_replaying_messages)).
 
 It is not made to cover every route. It does not run the real components and connections, some calls cannot be recorded, and a route that depends on the time, on random values or on the order of messages can answer differently each time. The sections below list the limits. Use it next to your tests, and not in the place of an integration test.
 

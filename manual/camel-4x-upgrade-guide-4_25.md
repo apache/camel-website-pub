@@ -5,10 +5,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-505 entries in this guide:
+507 entries in this guide:
 
--   193 Breaking
--   277 Behavior change
+-   194 Breaking
+-   278 Behavior change
 -   22 Deprecation
 -   13 Good to know
 
@@ -630,6 +630,25 @@ The `state-store` component fails a `put` or `putIfAbsent` of a body that is not
 
 The default `replace` and `delete(key, expected)` of `KeyValueRepository` now match a stored `null` with an expected `null`, as the stores that override them do, and the default `putIfAbsent` no longer replaces a stored `null`.
 
+### camel-util - more values are shown as xxxxxx in a URI
+
+Behavior change
+
+Where Camel shows the URI of an endpoint, such as in the log, in JMX and in span attributes, these values are now shown as `xxxxxx`:
+
+-   the options flagged secret that only an endpoint has: `pass` (`camel-pgevent`), `sharedKey` and `sig` (`camel-azure-files`), `clientKeyData` (`camel-kubernetes`), `clientKey` (`camel-geocoder`), `appid` (`camel-weather`), `account` (`camel-ftp`), `additionalHeader.*` and `hostedMcpTools` (`camel-openai`), `keyPair` (`camel-ftp`, `camel-mina-sftp`), `plaintext` (`camel-alibaba-kms`) and `serviceKeys` (the Alibaba and Huawei Cloud components);
+    
+-   the query parameters `Signature`, `sig`, `X-Amz-Signature`, `X-Amz-Credential` and `X-Goog-Signature` of a signed URL;
+    
+-   a secret option whose name is percent-encoded, such as `api%5Fkey`;
+    
+-   the whole value of a secret option set with `RAW{…​}`, also when it has a `&`, where the brackets are percent-encoded (`RAW%7B…​%7D`), as they are in the URI of an endpoint;
+    
+-   the user of an `http` or `https` URL without a password, such as `[https://user@host](https://user@host)`.
+    
+
+The names are matched as a whole and in the URI of any component, so the `account` option of `camel-cyberark-vault` and the `keyPair` option of `camel-pqc` are shown as `xxxxxx` too. The endpoints work as before. As the name of an endpoint MBean has the URI, adapt the tools that look up such an endpoint by its full JMX name. Adapt also the tests that find a step by its text with one of these options, such as `weaveByToString("to[pgevent:…​?pass=xxxxxx]")`.
+
 ### camel-xml-io - the data formats of <camel><dataFormats> are in the XML schema
 
 Behavior change
@@ -851,6 +870,14 @@ Breaking
 When the agent card of the remote agent requires a security scheme, the producer now sends only the credential configured on the endpoint (`bearerToken`, `apiKey` or `oauthProfile`). Before, when no credential was configured for the scheme, the producer took the `Authorization` header, the `Cookie` header, or the header named by an `apiKey` scheme of the card, from the message and sent it to the remote agent. A header on the message no longer satisfies a security requirement of the card. When no alternative requirement of the card can be satisfied, the call fails with an exception that names the scheme.
 
 If a route relied on such a header on the message to authenticate to the remote agent, configure `bearerToken`, `apiKey` or `oauthProfile` on the endpoint instead. A custom `A2ASecuritySchemeHandler` now contributes only the credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are not added to the request.
+
+### camel-activemq, camel-activemq6 - useSingleConnection and usePooledConnection on an endpoint with credentials
+
+Breaking
+
+The options `useSingleConnection` and `usePooledConnection` in the URI of an endpoint, such as `activemq:queue:orders?useSingleConnection=true`, were ignored when `username` and `password` were set on the component or on the endpoint: the endpoint used the kind of connection that the component is configured with. They now take effect, as they already did without credentials. As before, they are not used when a `connectionFactory` is set.
+
+An endpoint that worked because the option was ignored can now fail: a consumer with a `clientId` and `useSingleConnection=true` cannot connect, and `usePooledConnection=true` needs the `org.messaginghub:pooled-jms` JAR on the classpath. Remove the option from the URI to keep the connection as it was.
 
 ### camel-ai-tool - enum values are written in the type of the parameter
 

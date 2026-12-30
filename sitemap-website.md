@@ -1,9 +1,11 @@
-urls[1032]{loc,lastmod}:
-  https://camel.apache.org/categories/AI/,2026-12-28T00:00:00+00:00
-  https://camel.apache.org/blog/,2026-12-28T00:00:00+00:00
+urls[1033]{loc,lastmod}:
+  https://camel.apache.org/categories/AI/,2026-12-30T00:00:00+00:00
+  https://camel.apache.org/blog/,2026-12-30T00:00:00+00:00
+  https://camel.apache.org/,2026-12-30T00:00:00+00:00
+  https://camel.apache.org/categories/Howtos/,2026-12-30T00:00:00+00:00
+  https://camel.apache.org/blog/2026/12/taming-camel-agents/,2026-12-30T00:00:00+00:00
   https://camel.apache.org/categories/Community/,2026-12-28T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/upgrade-guides-impact/,2026-12-28T00:00:00+00:00
-  https://camel.apache.org/,2026-12-28T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/stackoverflow-review/,2026-12-25T00:00:00+00:00
   https://camel.apache.org/releases/,2026-12-18T00:00:00+00:00
   https://camel.apache.org/releases/upgrade-recipes-4.24.0/,2026-12-18T00:00:00+00:00
@@ -116,7 +118,6 @@ urls[1032]{loc,lastmod}:
   https://camel.apache.org/security/CVE-2026-88900.md,2026-10-19T10:00:00+02:00
   https://camel.apache.org/blog/2026/10/camel-security-advisories-4.23.0/,2026-10-16T00:00:00+00:00
   https://camel.apache.org/blog/2026/10/camel-testing-pitfalls/,2026-10-16T00:00:00+00:00
-  https://camel.apache.org/categories/Howtos/,2026-10-16T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-78162.md,2026-10-15T10:00:00+02:00
   https://camel.apache.org/security/CVE-2026-78163.md,2026-10-15T10:00:00+02:00
   https://camel.apache.org/security/CVE-2026-78164.md,2026-10-15T10:00:00+02:00

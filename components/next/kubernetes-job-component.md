@@ -6,6 +6,17 @@
 
 The Kubernetes Job component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute kubernetes Job operations.
 
+Maven users will need to add the following dependency to their `pom.xml` for this component:
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-kubernetes</artifactId>
+    <version>x.x.x</version>
+    <!-- use the same version as your Camel core version -->
+</dependency>
+```
+
 ## Usage
 
 ### Supported producer operation

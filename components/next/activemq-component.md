@@ -58,6 +58,8 @@ By default, the component wraps the connection factory in a pool (`usePooledConn
 
 The options `usePooledConnection`, `useSingleConnection` and `trustAllPackages` apply only to the connection factory that the component creates. They are not used when you set a `connectionFactory` yourself, or when the component takes the single `ConnectionFactory` bean of the registry (`allowAutoWiredConnectionFactory`, enabled by default). When `brokerURL` is set on the component, and that connection factory is an `ActiveMQConnectionFactory` (also inside a Spring `CachingConnectionFactory`), the component writes the URL into it.
 
+The options `useSingleConnection` and `usePooledConnection` can also be set on an endpoint, such as `activemq:queue:orders?useSingleConnection=true`, with the same limits.
+
 The `username` and `password` options cannot be used with a Spring `CachingConnectionFactory` or `SingleConnectionFactory` that you set, or that is autowired: set the credentials on its target connection factory.
 
 ## Examples

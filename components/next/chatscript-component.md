@@ -9,6 +9,17 @@ The ChatScript component allows you to interact with [ChatScript Server](https:/
 > **Note**
 > Refer to the file [`ChatScriptMessage.java`](https://github.com/apache/camel/blob/main/components/camel-ai/camel-chatscript/src/main/java/org/apache/camel/component/chatscript/ChatScriptMessage.java) for details and samples.
 
+Maven users will need to add the following dependency to their `pom.xml` for this component:
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-chatscript</artifactId>
+    <version>x.x.x</version>
+    <!-- use the same version as your Camel core version -->
+</dependency>
+```
+
 ## Usage
 
 This component expects a `ChatScriptMessage`, or its JSON as a String with the following fields:

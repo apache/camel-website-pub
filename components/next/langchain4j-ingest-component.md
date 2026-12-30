@@ -13,6 +13,17 @@ Every written segment carries two metadata entries, so retrieval can cite where 
 -   `camel_ingest_document_id` — the stable document id of the ingested payload
     
 
+Maven users will need to add the following dependency to their `pom.xml` for this component:
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-langchain4j-ingest</artifactId>
+    <version>x.x.x</version>
+    <!-- use the same version as your Camel core version -->
+</dependency>
+```
+
 ## URI format
 
 ```

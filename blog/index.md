@@ -2,7 +2,8 @@
 
 Blog posts about Apache Camel and related topics.
 
-posts[283]{title,link,pubDate,description}:
+posts[284]{title,link,pubDate,description}:
+  Taming Camel Agents: See What Your AI Agent Really Did|https://camel.apache.org/blog/2026/12/taming-camel-agents/index.md|Wed, 30 Dec 2026 00:00:00 +0000|<p>An AI agent in Camel is a few lines of route: a model, a system prompt, and some routes the model can call as tools. When it misbehaves, by calling the wrong tool, looping, or claiming something it
   Finding your way in the Camel upgrade guides|https://camel.apache.org/blog/2026/12/upgrade-guides-impact/index.md|Mon, 28 Dec 2026 00:00:00 +0000|<p>The Camel upgrade guides have grown. The <a href="../manual/camel-4x-upgrade-guide-4_24.html">4.24 guide</a> has about 950 entries, and the 4.x guides together have close to 2,700. That is on purpo
   What 4,300 Stack Overflow questions taught us about Camel|https://camel.apache.org/blog/2026/12/stackoverflow-review/index.md|Fri, 25 Dec 2026 00:00:00 +0000|<p>Stack Overflow has more than 11,000 questions about Apache Camel, and each one is a place where a user got stuck. In November we checked 4,300 of them against the current Camel code, and used what 
   A new search on the Camel website|https://camel.apache.org/blog/2026/12/website-search/index.md|Tue, 15 Dec 2026 00:00:00 +0000|<p>The search box on camel.apache.org has a new engine. Until a few days ago every query went to Algolia DocSearch, which crawled the site on its own schedule. Now the site builds its own search index

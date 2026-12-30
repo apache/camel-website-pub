@@ -889,6 +889,9 @@ camel update check 4.24.0 --from=4.18.2
 | `--all` | Lists all the notes about Camel itself. By default only the breaking changes are listed, and the others are counted. |
 | `--details` | Prints the whole text of the notes, with a link to each of them. |
 | `--json` | Prints a JSON document with all the notes, for a script or an AI coding assistant. Add `--details` for their text. |
+| `--libraries` | Also compares the third-party libraries that the Camel components bring, see [Libraries and known vulnerabilities (CVEs)](#_libraries_and_known_vulnerabilities_cves). |
+| `--cves` | Only the known vulnerabilities (CVEs) before and after the upgrade, with the numbers of each release on the way. |
+| `--cve-id` | As `--cves`, for these CVEs only, separated by commas. |
 | `--fail-on` | Exits 1 when the version in use has a security advisory for what the project uses (`security`), is past its end of life (`eol`), or either of them (`any`), such as in a CI job. |
 
 Passing tests do not show that a note does not apply: many changes are in behavior that the tests of a project do not cover. Check each note against the routes, the code and the configuration.
@@ -896,6 +899,62 @@ Passing tests do not show that a note does not apply: many changes are in behavi
 The [Upgrade](camel-jbang-tui-observe.md#_upgrade) tab of the Camel TUI has the same report, for a running integration and for a project you open. An AI coding assistant gets it with the `camel_migration_check` tool of the [Camel MCP server](camel-jbang-mcp.md).
 
 What the upgrade brings comes from the catalog of the Camel CLI, so the check works offline when the project has its Camel version. Only for a Camel version that was released after the Camel CLI, the catalog of that version is downloaded. Use `camel dependency audit` to also check the other libraries of the project for known vulnerabilities.
+
+### Libraries and known vulnerabilities (CVEs)
+
+To see whether an upgrade fixes some CVEs, and from which release on, name them:
+
+```bash
+camel update check 4.18.6 --cve-id=CVE-2026-54512,CVE-2026-55831
+```
+
+Use `--cves` for all the known CVEs, of Camel itself and of the third-party libraries that its components bring, such as Kafka, Netty or Jackson. It has the numbers of the version in use, the newer releases of its line, the newest release of each later LTS line, and the target:
+
+```bash
+camel update check 4.18.6 --cves
+```
+
+For example, for a project with the Kafka, SQL, Jackson, Netty HTTP and FTP components:
+
+```text
+Known vulnerabilities from Camel 4.18.2 (property camel.version in pom.xml) to 4.18.6
+
+ RELEASE  CVES  CAMEL  LIBRARIES  CRITICAL  HIGH  MEDIUM  LOW
+ 4.18.2     73     17         56         4    30      37    2
+ 4.18.3     48     13         35         4    21      22    1
+ 4.18.4     48     13         35         4    21      22    1
+ 4.18.5     33      9         24         3    14      15    1
+ 4.18.6     24      0         24         2    10      11    1
+```
+
+Below the numbers it lists the CVEs that the upgrade fixes, each with the first of these releases that does not have it, and those that are left in the target. The numbers change over time, as new CVEs become known.
+
+To see which libraries take a major step, such as from Kafka 3 to 4, add `--libraries` to the report of the upgrade. It also counts the CVEs of the libraries that the upgrade fixes, and lists those that are left:
+
+```bash
+camel update check 4.24.0 --libraries
+```
+
+```text
+Libraries that Camel brings
+  46 in 4.24.0, 31 with another version than in 4.18.2, with a major step:
+ LIBRARY                                FROM    TO
+ org.apache.kafka:kafka-clients         3.9.2   4.4.0
+ org.springframework:spring-beans (+3)  6.2.17  7.1.0
+```
+
+These options need the network, and so cannot be used with `--download=false`: the libraries of each release come from the Maven repositories (only the POMs are downloaded, not the JARs), and their names and versions are sent to [OSV.dev](https://osv.dev) to look up the CVEs. `--fail-on` does not look at the CVEs of the libraries.
+
+The libraries are those that Camel brings, which are not always those of the project:
+
+-   A library that the `pom.xml` gives a version itself is left out, as an upgrade of Camel does not change it. The BOMs and parents of others that the project uses are named, as they can give the libraries another version.
+    
+-   Spring Boot and Quarkus give many libraries a version of their own. For these projects only the CVEs of Camel itself are compared.
+    
+
+Use `camel dependency audit` for the libraries that the project uses now, with the versions it has.
+
+An AI coding assistant can answer questions such as _"Which Camel release fixes CVE-2026-54512?"_ with the `camel_cve_check` tool of the [Camel MCP server](camel-jbang-mcp.md).
 
 ## Automated updates (OpenRewrite)
 

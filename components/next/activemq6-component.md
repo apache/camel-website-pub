@@ -123,6 +123,8 @@ camel.component.activemq6.connection-factory = #bean:pooledCF
 
 When the endpoints share one pool, they get the same connection, whose client id cannot be changed: give an endpoint with its own `clientId` (for example for a durable subscription) a `connectionFactory` of its own, otherwise its consumer cannot connect and keeps retrying. `useSingleConnection=true` cannot be combined with a `clientId`: the shared connection of the Spring `SingleConnectionFactory` refuses to set a client id.
 
+The options `useSingleConnection` and `usePooledConnection` can also be set on an endpoint, such as `activemq6:queue:orders?useSingleConnection=true`. They are not used when a `connectionFactory` is set.
+
 ## Spring Boot
 
 With Spring Boot, use the `camel-activemq6-starter`. When the application also uses `spring-boot-starter-activemq`, Spring Boot creates one `ConnectionFactory` bean from the `spring.activemq.*` properties. The component then uses that bean: when no `connectionFactory` is set, it takes the single `ConnectionFactory` of the registry (`allowAutoWiredConnectionFactory`, enabled by default).

@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Mon, 28 Dec 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Taming Camel Agents: See What Your AI Agent Really Did</title>
+				<link>https://camel.apache.org/blog/2026/12/taming-camel-agents/</link>
+				<pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/12/taming-camel-agents/</guid>
+				<description>&lt;p&gt;An AI agent in Camel is a few lines of route: a model, a system prompt, and some routes the model can call as tools.&#xA;When it misbehaves, by calling the wrong tool, looping, or claiming something it never did, token counts and latency&#xA;graphs do not tell you why. You need to see the run: what the model was asked, which tools it called with which&#xA;arguments, what they returned, and what it answered.&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>Finding your way in the Camel upgrade guides</title>
 				<link>https://camel.apache.org/blog/2026/12/upgrade-guides-impact/</link>

@@ -6,6 +6,17 @@
 
 The [Hazelcast](http://www.hazelcast.com/) Replicated Map component is one of Camel Hazelcast Components which allows you to access a Hazelcast replicated map. A replicated map is a weakly consistent, distributed key-value data structure with no data partition.
 
+Maven users will need to add the following dependency to their `pom.xml` for this component:
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-hazelcast</artifactId>
+    <version>x.x.x</version>
+    <!-- use the same version as your Camel core version -->
+</dependency>
+```
+
 ## replicatedmap cache producer
 
 The replicatedmap producer provides 6 operations:

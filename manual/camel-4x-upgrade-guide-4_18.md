@@ -5,9 +5,9 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-258 entries in this guide:
+259 entries in this guide:
 
--   146 Breaking
+-   147 Breaking
 -   101 Behavior change
 -   5 Deprecation
 -   6 Good to know
@@ -256,6 +256,14 @@ Behavior change
 The new option `minJwksRefreshInterval` is the minimum interval in seconds between two refresh attempts, `10` by default. A token with an unknown `kid` triggers a refresh only when no attempt was made within that interval. Otherwise the token is rejected, because its key is not in the cache, and the endpoint is contacted again only once the interval has elapsed. A failed attempt counts as an attempt.
 
 The cached keys are refreshed on a request once they are older than the new option `jwksRefreshInterval`, in seconds and `300` by default. There is no background refresh.
+
+### camel-keycloak - the CamelKeycloakOperation header needs the allowOperationHeader option
+
+Breaking
+
+The `CamelKeycloakOperation` header took the place of the `operation` of the `keycloak` endpoint, so a message could make the endpoint run another operation than the one it is configured with. The header is now ignored unless the endpoint sets the new `allowOperationHeader=true` option (disabled by default), and the endpoint runs its configured `operation`. A route that picks the operation with the header must set `allowOperationHeader=true` on the endpoint, or on the component (`camel.component.keycloak.allowOperationHeader=true`) for all its endpoints.
+
+An endpoint without an `operation`, which took the operation from the header, now fails with an `IllegalArgumentException` that asks for the operation, unless it sets `allowOperationHeader=true`.
 
 ### camel-netty-http - an ambiguous request path is rejected when a security constraint is configured
 

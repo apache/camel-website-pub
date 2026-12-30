@@ -852,6 +852,12 @@ The Keycloak producer supports administrative operations on Keycloak instances v
 > **Note**
 > The producer calls Keycloak with the credentials configured on the endpoint (see the Configuration section), the same for every message, and takes the target of each operation (such as the realm, user or client) from the message headers. Except for the `evaluatePermission` operation, which evaluates the permissions of the caller whose access token is in the `CamelKeycloakAccessToken` header, it does not take credentials from the message, and it does not check the permissions of the message sender. A route whose messages come from an untrusted source should authorize the incoming request before the `keycloak` endpoint, for example on the consumer that feeds it.
 
+### Choosing the operation with a header
+
+The endpoint runs its configured `operation`. The `CamelKeycloakOperation` header is ignored unless the endpoint sets `allowOperationHeader=true` (disabled by default). With that option the header takes the place of the endpoint’s `operation` for one message, so the message chooses what the endpoint does with its admin client, such as `deleteRealm` on an endpoint configured for `getUser`. Enable it only on routes that set the header themselves or whose messages come from a trusted source; it can also be set on the component for all its endpoints (`camel.component.keycloak.allowOperationHeader=true`).
+
+When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers, remove them with `removeHeaders("CamelKeycloak*")` before the `keycloak` endpoint.
+
 ### Configuration
 
 The Keycloak component supports four authentication methods:
@@ -2975,7 +2981,7 @@ public class BulkUserProvisioningRoute extends RouteBuilder {
 ### Complete Producer Example
 
 > **Warning**
-> `keycloak:admin` runs its operation with the admin credentials configured on the endpoint and does not authorize the message sender. A `rest:` or `http` route that feeds `keycloak:admin`, such as the user-management routes below, must authorize the incoming request first, for example with a `KeycloakSecurityPolicy` (`allowTokenFromHeader=false`, so the identity comes from the verified token and not from a message header) or transport-level authentication, and must never be exposed to untrusted input while the endpoint holds master-realm credentials. See the KeycloakSecurityPolicy section below.
+> `keycloak:admin` runs its operation with the admin credentials configured on the endpoint and does not authorize the message sender. A `rest:` or `http` route that feeds `keycloak:admin`, such as the user-management routes below, must authorize the incoming request first, for example with a `KeycloakSecurityPolicy` that verifies the caller’s access token and restricts access to an admin role with `requiredRoles` (see [Security Policies](#_security_policies)), or with transport-level authentication, and must never be exposed to untrusted input while the endpoint holds master-realm credentials.
 
 **Java**
 
@@ -3044,11 +3050,12 @@ public class KeycloakManagementRoutes extends RouteBuilder {
             .transform().constant("User environment setup completed successfully");
 
         // keycloak:admin acts with the endpoint's admin credentials and does not check the sender, so the REST
-        // routes below authorize the caller with a KeycloakSecurityPolicy first. allowTokenFromHeader=false keeps
-        // the identity from the verified bearer token, not from a message header.
+        // routes below authorize the caller with a KeycloakSecurityPolicy first: it verifies the access token the
+        // client presents (for example an Authorization: Bearer header) and requires an admin role, so only an
+        // administrator can reach keycloak:admin.
         KeycloakSecurityPolicy adminApiPolicy = new KeycloakSecurityPolicy(
                 "http://localhost:8080", "my-company", "my-app", "my-app-secret");
-        adminApiPolicy.setAllowTokenFromHeader(false);
+        adminApiPolicy.setRequiredRoles("admin");
 
         // User management API routes
         from("rest:post:/users")
@@ -3179,9 +3186,10 @@ public class KeycloakManagementRoutes extends RouteBuilder {
         - transform:
             constant: "User environment setup completed successfully"
 
-# REST API routes for user management.
-# Protect the direct: routes these call with a KeycloakSecurityPolicy (allowTokenFromHeader=false)
-# before they reach keycloak:admin; see the WARNING above and the KeycloakSecurityPolicy section below.
+# REST API routes for user management. As written these routes are UNPROTECTED: anyone who can reach them drives
+# keycloak:admin with the endpoint's admin credentials. Before using them, give the direct: routes a
+# KeycloakSecurityPolicy that verifies the caller's token and requires an admin role (see the Java tab above and
+# the Security Policies section).
 - rest:
     path: /users
     post:

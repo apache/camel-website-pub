@@ -8,6 +8,17 @@ The [Hazelcast](http://www.hazelcast.com/) PN Counter component is one of Camel 
 
 This component is not a direct replacement for the hazelcast-atomicvalue component that is available in Camel 2.7 → 4.19, but it does replicate most of the functionality (get / increment / decrement / getAndAdd / destroy) apart from the compare method.
 
+Maven users will need to add the following dependency to their `pom.xml` for this component:
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-hazelcast</artifactId>
+    <version>x.x.x</version>
+    <!-- use the same version as your Camel core version -->
+</dependency>
+```
+
 ## PN Counter producer - to("hazelcast-pncounter:foo")
 
 The operations for this producer are:
