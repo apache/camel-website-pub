@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1798576646419,
+  "generated": 1798586519182,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -37175,6 +37175,12 @@
               "path": "jbang-commands/camel-jbang-tui.adoc",
               "url": "/manual/jbang-commands/camel-jbang-tui.html",
               "title": "camel tui"
+            },
+            {
+              "module": "ROOT",
+              "path": "jbang-commands/camel-jbang-update-check.adoc",
+              "url": "/manual/jbang-commands/camel-jbang-update-check.html",
+              "title": "camel update check"
             },
             {
               "module": "ROOT",

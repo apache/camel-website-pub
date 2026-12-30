@@ -70,9 +70,13 @@ You can override the PGPDataFormat options by applying the below headers into me
 
 ## Encrypting with PGPDataFormat
 
-The following sample uses the popular PGP format for encrypting/decrypting files using the [Bouncy Castle Java libraries](http://www.bouncycastle.org/java.md):
+In this example Alice sends a file to Bob. She encrypts it, so that only Bob can read it, and signs it, so that Bob knows that it is from her. The data format uses the [Bouncy Castle](https://www.bouncycastle.org/) libraries.
 
-The following sample performs signing + encryption, and then signature verification + decryption. It uses the same keyring for both signing and encryption, but you can obviously use different keys:
+  
+|  | Alice: `marshal` | Bob: `unmarshal` |
+| --- | --- | --- |
+| Encryption | The public key of Bob: `keyFileName`, `keyUserid` | The private key of Bob: `keyFileName`, `password` |
+| Signature | The private key of Alice: `signatureKeyFileName`, `signatureKeyUserid`, `signaturePassword` | The public key of Alice: `signatureKeyFileName`, `signatureKeyUserid` |
 
 -   Java
     
@@ -83,16 +87,39 @@ The following sample performs signing + encryption, and then signature verificat
 
 ```java
 from("direct:pgp-encrypt")
-    .marshal().pgp("file:pubring.gpg", "alice@example.com")
-    .unmarshal().pgp("file:secring.gpg", "alice@example.com", "letmein");
+    .marshal(dataFormat().pgp()
+        .keyFileName("file:pubring.gpg").keyUserid("bob@example.com")
+        .signatureKeyFileName("file:alice-secret.gpg").signatureKeyUserid("alice@example.com")
+        .signaturePassword("{{alice.password}}")
+        .end());
+
+from("direct:pgp-decrypt")
+    .unmarshal(dataFormat().pgp()
+        .keyFileName("file:bob-secret.gpg").password("{{bob.password}}")
+        .signatureKeyFileName("file:pubring.gpg").signatureKeyUserid("alice@example.com")
+        .signatureVerificationOption("required")
+        .end());
 ```
 
 ```xml
-<route>
-  <from uri="direct:encrypt"/>
-  <marshal><pgp keyFileName="file:pubring.gpg" keyUserid="alice@example.com"/></marshal>
-  <unmarshal><pgp keyFileName="file:secring.gpg" keyUserid="alice@example.com" password="letmein"/></unmarshal>
-</route>
+<camel>
+  <route>
+    <from uri="direct:pgp-encrypt"/>
+    <marshal>
+      <pgp keyFileName="file:pubring.gpg" keyUserid="bob@example.com"
+           signatureKeyFileName="file:alice-secret.gpg" signatureKeyUserid="alice@example.com"
+           signaturePassword="{{alice.password}}"/>
+    </marshal>
+  </route>
+  <route>
+    <from uri="direct:pgp-decrypt"/>
+    <unmarshal>
+      <pgp keyFileName="file:bob-secret.gpg" password="{{bob.password}}"
+           signatureKeyFileName="file:pubring.gpg" signatureKeyUserid="alice@example.com"
+           signatureVerificationOption="required"/>
+    </unmarshal>
+  </route>
+</camel>
 ```
 
 ```yaml
@@ -103,21 +130,43 @@ from("direct:pgp-encrypt")
         - marshal:
             pgp:
               keyFileName: "file:pubring.gpg"
-              keyUserid: "alice@example.com"
+              keyUserid: "bob@example.com"
+              signatureKeyFileName: "file:alice-secret.gpg"
+              signatureKeyUserid: "alice@example.com"
+              signaturePassword: "{{alice.password}}"
+- route:
+    from:
+      uri: direct:pgp-decrypt
+      steps:
         - unmarshal:
             pgp:
-              keyFileName: "file:secring.gpg"
-              keyUserid: "alice@example.com"
-              password: letmein
+              keyFileName: "file:bob-secret.gpg"
+              password: "{{bob.password}}"
+              signatureKeyFileName: "file:pubring.gpg"
+              signatureKeyUserid: "alice@example.com"
+              signatureVerificationOption: required
 ```
+
+Without the `signature…​` options on `marshal` the message is encrypted, but not signed. The header `CamelPGPDataFormatNumberOfSigningKeys` has the number of signatures that were made.
+
+> **Warning**
+> By default `unmarshal` accepts a message without a signature. Set `signatureVerificationOption` to `required` when the sender must be known. Everybody who has the public key can encrypt a message.
+
+ 
+| `signatureVerificationOption` | What `unmarshal` does |
+| --- | --- |
+| `optional` (default) | Verifies the signature when there is one, and accepts a message without a signature |
+| `required` | Fails when there is no signature, or when none of the signatures can be verified |
+| `ignore` | Does not verify signatures |
+| `no_signature_allowed` | Fails when the message has a signature |
 
 ### Working with the previous example
 
--   A public keyring file which contains the public keys used to encrypt the data
+-   `pubring.gpg`, a keyring with the public keys of Alice and Bob
     
--   A private keyring file which contains the keys used to decrypt the data
+-   `alice-secret.gpg` and `bob-secret.gpg`, each with a private key. Only its owner has it.
     
--   The keyring password
+-   The password of each private key, here as [property placeholders](../../../manual/using-propertyplaceholder.md)
     
 
 The data format encrypts with public keys only. When decrypting, it accepts only messages encrypted for a public key. A message encrypted with a passphrase only (`gpg --symmetric`) fails with an `IllegalArgumentException` that says the message body has an invalid format.
@@ -158,7 +207,7 @@ To export the keys to the older format that can be used with PGP data format, yo
 
 ```bash
 gpg --export > pubring.gpg
-gpg --export-secret-keys > secring.gpg
+gpg --export-secret-keys alice@example.com > alice-secret.gpg
 ```
 
 ## PGP Decrypting/Verifying of Messages Encrypted/Signed by Different Private/Public Keys
@@ -172,14 +221,14 @@ Map<String, String> userId2Passphrase = new HashMap<String, String>(2);
 // add passphrases of several private keys whose corresponding public keys have been used to encrypt the messages
 userId2Passphrase.put("UserIdOfKey1","passphrase1"); // you must specify the exact User ID!
 userId2Passphrase.put("UserIdOfKey2","passphrase2");
-PGPPassphraseAccessor passphraseAccessor = new PGPPassphraseAccessorDefault(userId2Passphrase);
+PGPPassphraseAccessor passphraseAccessor = new DefaultPGPPassphraseAccessor(userId2Passphrase);
 
 PGPDataFormat pgpVerifyAndDecrypt = new PGPDataFormat();
 pgpVerifyAndDecrypt.setPassphraseAccessor(passphraseAccessor);
 // the method getSecKeyRing() provides the secret keyring as a byte array containing the private keys
 pgpVerifyAndDecrypt.setEncryptionKeyRing(getSecKeyRing()); // alternatively, you can use setKeyFileName(keyfileName)
 // the method getPublicKeyRing() provides the public keyring as a byte array containing the public keys
-pgpVerifyAndDecrypt.setSignatureKeyRing((getPublicKeyRing());  // alternatively, you can use setSignatureKeyFileName(signatgureKeyfileName)
+pgpVerifyAndDecrypt.setSignatureKeyRing(getPublicKeyRing());  // alternatively, you can use setSignatureKeyFileName(signatureKeyFileName)
 // it is not necessary to specify the encryption or signer User Id
 
 from("direct:start")
@@ -210,7 +259,8 @@ _Java-only: programmatic PGPDataFormat restricting signer identities for verific
  PGPDataFormat pgpVerifyWithSpecificKeysAndDecrypt = new PGPDataFormat();
  pgpVerifyWithSpecificKeysAndDecrypt.setPassword("my password"); // for decrypting with private key
  pgpVerifyWithSpecificKeysAndDecrypt.setKeyFileName(keyfileName);
- pgpVerifyWithSpecificKeysAndDecrypt.setSignatureKeyFileName(signatgureKeyfileName);
+ pgpVerifyWithSpecificKeysAndDecrypt.setSignatureKeyFileName(signatureKeyFileName);
+ pgpVerifyWithSpecificKeysAndDecrypt.setSignatureVerificationOption("required"); // otherwise a message without a signature is accepted
  pgpVerifyWithSpecificKeysAndDecrypt.setSignatureKeyUserids(expectedSigUserIds); // if you have only one signer identity, then you can also use setSignatureKeyUserid("expected Signer")
 
 from("direct:start")
@@ -219,6 +269,8 @@ from("direct:start")
         ...
 ```
 
+-   Set `signatureVerificationOption` to `required`. The default also accepts a message without any signature.
+    
 -   If the PGP content has several signatures, the verification is successful as soon as one signature can be verified.
     
 -   If you do not want to restrict the signer identities for verification, then do not specify the signature key User IDs. In this case, all public keys in the public keyring are taken into account.
@@ -236,7 +288,7 @@ _Java-only: programmatic PGPDataFormat with multiple signer keys_
  PGPDataFormat pgpSignAndEncryptSeveralSignerKeys = new PGPDataFormat();
  pgpSignAndEncryptSeveralSignerKeys.setKeyUserid(keyUserid); // for encrypting, you can also use setKeyUserids if you want to encrypt with several keys
  pgpSignAndEncryptSeveralSignerKeys.setKeyFileName(keyfileName);
- pgpSignAndEncryptSeveralSignerKeys.setSignatureKeyFileName(signatgureKeyfileName);
+ pgpSignAndEncryptSeveralSignerKeys.setSignatureKeyFileName(signatureKeyFileName);
  pgpSignAndEncryptSeveralSignerKeys.setSignaturePassword("sdude"); // here we assume that all private keys have the same password, if this is not the case, then you can use setPassphraseAccessor
 
  List<String> signerUserIds = new ArrayList<String>();
@@ -256,7 +308,7 @@ An [OpenPGP V4 key](https://tools.ietf.org/html/rfc4880#section-12.1) can have a
 
 ## Support for Custom Key Accessors
 
-You can implement custom key accessors for encryption/signing. The above PGPDataFormat class selects in a certain predefined way the keys which should be used for signing/encryption or verifying/decryption. If you have special requirements for how your keys should be selected, you should use the [PGPKeyAccessDataFormat](https://github.com/apache/camel/blob/main/components/camel-crypto/src/main/java/org/apache/camel/converter/crypto/PGPKeyAccessDataFormat.java) class instead and implement the interfaces [PGPPublicKeyAccessor](https://github.com/apache/camel/blob/main/components/camel-crypto/src/main/java/org/apache/camel/converter/crypto/PGPPublicKeyAccessor.java) and [PGPSecretKeyAccessor](https://github.com/apache/camel/blob/main/components/camel-crypto/src/main/java/org/apache/camel/converter/crypto/PGPSecretKeyAccessor.java) as beans. There are default implementations [DefaultPGPPublicKeyAccessor](https://github.com/apache/camel/blob/main/components/camel-crypto/src/main/java/org/apache/camel/converter/crypto/DefaultPGPPublicKeyAccessor.java) and [DefaultPGPSecretKeyAccessor](https://github.com/apache/camel/blob/main/components/camel-crypto/src/main/java/org/apache/camel/converter/crypto/DefaultPGPSecretKeyAccessor.java) which cache the keys, so that not every time the keyring is parsed when the processor is called.
+You can implement custom key accessors for encryption/signing. The above PGPDataFormat class selects in a certain predefined way the keys which should be used for signing/encryption or verifying/decryption. If you have special requirements for how your keys should be selected, you should use the [PGPKeyAccessDataFormat](https://github.com/apache/camel/blob/main/components/camel-crypto-pgp/src/main/java/org/apache/camel/converter/crypto/PGPKeyAccessDataFormat.java) class instead and implement the interfaces [PGPPublicKeyAccessor](https://github.com/apache/camel/blob/main/components/camel-crypto-pgp/src/main/java/org/apache/camel/converter/crypto/PGPPublicKeyAccessor.java) and [PGPSecretKeyAccessor](https://github.com/apache/camel/blob/main/components/camel-crypto-pgp/src/main/java/org/apache/camel/converter/crypto/PGPSecretKeyAccessor.java) as beans. There are default implementations [DefaultPGPPublicKeyAccessor](https://github.com/apache/camel/blob/main/components/camel-crypto-pgp/src/main/java/org/apache/camel/converter/crypto/DefaultPGPPublicKeyAccessor.java) and [DefaultPGPSecretKeyAccessor](https://github.com/apache/camel/blob/main/components/camel-crypto-pgp/src/main/java/org/apache/camel/converter/crypto/DefaultPGPSecretKeyAccessor.java) which cache the keys, so that not every time the keyring is parsed when the processor is called.
 
 PGPKeyAccessDataFormat has the same options as PGPDataFormat except password, keyFileName, encryptionKeyRing, signaturePassword, signatureKeyFileName, and signatureKeyRing.
 

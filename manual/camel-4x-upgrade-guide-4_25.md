@@ -5,9 +5,9 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-499 entries in this guide:
+500 entries in this guide:
 
--   189 Breaking
+-   190 Breaking
 -   275 Behavior change
 -   22 Deprecation
 -   13 Good to know
@@ -173,6 +173,23 @@ Behavior change
 A constructor or factory method argument of a bean (`constructors` in the YAML and XML DSL, or the arguments of a `#class:` value in property binding) that is a plain `#name` now refers to the bean of that name in the registry, as `#bean:name` does. Before, the text `#name` was passed on: an argument of another type than `String` got `null` (for example `#kvStore` for the repository of `KeyValueIdempotentRepository` failed with "repository must be specified"), and a `String` argument got the text `#name`. Now a `String` argument still gets the text when there is no bean of that name, and an argument of another type fails with `NoSuchBeanException` instead of getting `null`. Note that when a bean of that name exists in the registry, a `String` argument gets that bean (converted to a `String`) and not the text: there is no escape for the text `#name` when it is also the name of a bean, so rename the bean or change the text.
 
 A `factoryBean` that refers to an existing bean by its id can now use an instance (non-static) factory method of that bean; before, only static methods were called.
+
+### camel-core - the fallback of a circuit breaker is part of the route model, and a saga has its own name
+
+Breaking
+
+The `onFallback` of a Circuit Breaker EIP is now among the children of the circuit breaker, as `when` and `otherwise` are of a choice. So Camel no longer passes over the steps in it:
+
+-   A custom id in the fallback that repeats the id of another step is rejected with `Duplicate id detected`. Give such steps unique ids.
+    
+-   `adviceWith` also finds the steps in the fallback. If a test selects steps by type, uri or `toString`, check that it still selects the ones you want.
+    
+-   In the Java DSL an `id` after a step in the fallback is the id of that step. Before, it was given to the last step before `onFallback`.
+    
+-   The route structure and the route topology, and the diagrams made of them, have the fallback and its steps.
+    
+
+A Saga EIP is now called `saga` in the route structure, JMX and the developer consoles, and not `output`. So the id that Camel gives to a saga without an id of its own is, for example, `saga1` and not `output1`.
 
 ### camel-core - duplicate node ids inside transacted and saga are detected
 

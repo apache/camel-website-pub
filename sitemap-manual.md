@@ -1,4 +1,4 @@
-urls[431]{loc,lastmod}:
+urls[432]{loc,lastmod}:
   https://camel.apache.org/manual/advanced-configuration-of-camelcontext-using-spring.md,
   https://camel.apache.org/manual/advice-with.md,
   https://camel.apache.org/manual/ai.md,
@@ -341,6 +341,7 @@ urls[431]{loc,lastmod}:
   https://camel.apache.org/manual/jbang-commands/camel-jbang-transform.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-tui-monitor.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-tui.md,
+  https://camel.apache.org/manual/jbang-commands/camel-jbang-update-check.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-update-list.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-update-run.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-update.md,

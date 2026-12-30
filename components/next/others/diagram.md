@@ -14,7 +14,7 @@ The Diagram module provides route diagram rendering capabilities for Apache Came
     
 -   Scope boxes visually group branching and scoping EIPs
     
--   Multiple color themes: dark, light, transparent, or custom (PNG only)
+-   Multiple color themes: dark, light, colorful, transparent, or custom (PNG only)
     
 -   Highlight specific paths through routes (e.g., error paths or message traces) with colored arrows
     
@@ -129,8 +129,14 @@ The following built-in themes are available:
     
 -   `light` - light background, white cards
     
+-   `colorful` - white background, and each step in the color of its kind: for documentation and presentations
+    
 -   `transparent` - transparent background, white cards
     
+
+In the `colorful` theme the frame of an EIP with steps in it, such as a split, has the color of the EIP. A small icon in the top corner of an endpoint shows what it talks to: messaging, files, HTTP, a database, a cloud service, a timer, or another route.
+
+![Diagram in the colorful theme of a route from Kafka that splits an order: green for from](../_images/route-diagram-colorful.png)
 
 Custom colors can be specified using the format:
 
@@ -143,6 +149,8 @@ A custom spec is on top of the `dark` theme. The colors of the cards are set wit
 ```properties
 bg=#ffffff:card=#fafafa:cardBorder=#d0d7de:cardText=#1f2328:cardDetail=#59636e
 ```
+
+With `tint`, a percentage, the cards and frames get some of the color of the kind of step, and the endpoints get their icon, as in the `colorful` theme (`tint=12`).
 
 Color values can be `#hex` codes or ANSI color names (e.g., `seagreen`, `steelblue`).
 

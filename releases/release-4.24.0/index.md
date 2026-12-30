@@ -2514,7 +2514,7 @@ camel-debezium - Upgrade to Debezium 3.7.0.Final
 
 camel-spring-boot - Upgrade to SB 4.2.0
 
-### Improvement (279)
+### Improvement (278)
 
 [CAMEL-27747](https://issues.apache.org/jira/browse/CAMEL-27747)
 
@@ -3628,11 +3628,7 @@ camel-spring-ai-embeddings and camel-langchain4j-embeddings - embed bodies that 
 
 camel-kubernetes - custom-resources takes the namespace option before the header, unlike the other producers
 
-[CAMEL-26551](https://issues.apache.org/jira/browse/CAMEL-26551)
-
-camel-dapr - the secret store and key headers override the endpoint without an option to turn that off
-
-### New Feature (29)
+### New Feature (30)
 
 [CAMEL-27573](https://issues.apache.org/jira/browse/CAMEL-27573)
 
@@ -3745,6 +3741,10 @@ camel-jbang - chaos screen: explain with AI what a chaos rule did, its impact, a
 [CAMEL-26700](https://issues.apache.org/jira/browse/CAMEL-26700)
 
 camel-jbang - an About screen in the Overview: what an integration does, at a glance and without AI
+
+[CAMEL-26630](https://issues.apache.org/jira/browse/CAMEL-26630)
+
+camel-core - exchange sanitizer: dev-mode checks that each exchange's callback runs exactly once and each consumer commit runs once
 
 [CAMEL-26556](https://issues.apache.org/jira/browse/CAMEL-26556)
 

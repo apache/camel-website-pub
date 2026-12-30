@@ -115,6 +115,7 @@ A tab is listed only when the selected integration has what it shows:
 | Tests | a Citrus test was run from the run options form |
 | Type Converters | always |
 | Transformers | the integration has data type transformers |
+| Upgrade | always |
 
 See [Observing Integrations](camel-jbang-tui-observe.md) for what each tab shows, and its keys.
 

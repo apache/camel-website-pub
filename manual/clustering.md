@@ -121,9 +121,9 @@ For more information about NFS mount options, see [https://man7.org/linux/man-pa
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | leaseResourceType | Kubernetes resource type used to hold the leases | LeaseResourceType.Lease | LeaseResourceType |
-| kubernetesResourcesNamespace | Kubernetes namespace containing the pods and the ConfigMap used for locking |  | String |
-| kubernetesResourceName | Name of the resource used for locking (or prefix, in case multiple ones are used) | leaders | String |
-| groupName | Name of the lock group (or namespace according to the Camel cluster convention) within the chosen ConfigMap |  | String |
+| kubernetesResourcesNamespace | Kubernetes namespace of the pods and of the leases. When it is not set, the namespace of the Kubernetes client. |  | String |
+| kubernetesResourceName | Prefix of the names of the Lease resources (`leaders-<namespace>`), or the name of the ConfigMap | leaders | String |
+| groupName | Not used. The lock group is the namespace of the cluster view, such as the namespace of a `master` endpoint. |  | String |
 | podName | Name of the current pod (defaults to host name) |  | String |
 | clusterLabels | Labels used to identify the members of the cluster | empty map | Map |
 | jitterFactor | A jitter factor to apply in order to prevent all pods to call Kubernetes APIs in the same instant | 1.2 | double |
@@ -174,14 +174,122 @@ Leadership rests on these timings, not on fencing. A long JVM pause, such as a g
 
 ### Configuration examples:
 
--   **Spring Boot**, with the `camel-file-cluster-service-starter` dependency
+With Camel Main and with Spring Boot you set up a cluster service in `application.properties`. The options in the tables above are the names after `camel.cluster.<type>.`
+
+-   File
     
-    ```properties
-    camel.cluster.file.enabled = true
-    camel.cluster.file.id = ${random.uuid}
-    camel.cluster.file.root = ${java.io.tmpdir}
-    ```
+-   Kubernetes
     
+
+```properties
+camel.cluster.file.enabled = true
+camel.cluster.file.root = /mnt/shared/my-app-cluster
+```
+
+```properties
+camel.cluster.kubernetes.enabled = true
+camel.cluster.kubernetes.clusterLabels.app = my-app
+```
+
+Add the module of the cluster service (such as `camel-file` or `camel-kubernetes`) with Camel Main, and its cluster service starter with Spring Boot.
+
+> **Important**
+> The `root` of the file cluster service must be the same directory for all members, on storage that all the machines share. With a local directory, such as the temporary directory, each machine has a leader of its own, and the work is done more than once.
+
+A route that runs only on the leader, with the [Master](../components/4.22.x/master-component.md) component:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("master:cleanup:timer:cleanup?period=60000")
+    .log("Only the leader does this");
+```
+
+```xml
+<route>
+  <from uri="master:cleanup:timer:cleanup?period=60000"/>
+  <log message="Only the leader does this"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: master
+      parameters:
+        namespace: cleanup
+        delegateUri: "timer:cleanup?period=60000"
+      steps:
+        - log:
+            message: "Only the leader does this"
+```
+
+Start the application two times. Only one of them logs the message. Stop that one, and the other takes over.
+
+#### Permissions on Kubernetes
+
+The pods need permission to list the pods of the namespace, and to read and write the lease:
+
+```yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: my-app
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: my-app-leader-election
+rules:
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["get", "create", "update"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: my-app-leader-election
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: my-app-leader-election
+subjects:
+  - kind: ServiceAccount
+    name: my-app
+```
+
+The Deployment uses the service account, and has the labels of `clusterLabels` on its pods:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: my-app
+  template:
+    metadata:
+      labels:
+        app: my-app # the same as clusterLabels
+    spec:
+      serviceAccountName: my-app
+      containers:
+        - name: my-app
+          image: my-registry/my-app:1.0
+```
+
+Without the permission no pod becomes the leader, and the log has the warning `Unable to retrieve the current lease resource`. With `leaseResourceType=ConfigMap` the role needs the same verbs on `configmaps`, in the API group `""`, instead of `leases`.
 
 ## Cluster SPI Usage
 

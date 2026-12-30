@@ -457,7 +457,7 @@ You have to provide the mskClient in the Registry or your accessKey and secretKe
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
 
--   Java system properties - `aws.accessKeyId` and `aws.secretKey`.
+-   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
     
 -   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
     

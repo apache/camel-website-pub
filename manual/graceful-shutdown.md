@@ -137,7 +137,7 @@ The `ShutdownStrategy` is JMX aware, so you can manage it from a JMX console. Th
 
 ## Controlling ordering of routes
 
-You can configure the order in which routes should be started, and thus also the same order they are being shutdown. See more at [Configuring route startup ordering and autostartup](configuring-route-startup-ordering-and-autostartup.md).
+You can configure the order in which routes are started. They are shut down in the reverse order: the route that started last is stopped first. See more at [Configuring route startup ordering and autostartup](configuring-route-startup-ordering-and-autostartup.md).
 
 ## Fine grained configuration
 

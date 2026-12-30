@@ -13,6 +13,7 @@ camel update [options]
  
 | Subcommand | Description |
 | --- | --- |
+| [check](camel-jbang-update-check.md) | Check what an update of a Camel project to a newer version brings, without changing the project |
 | [list](camel-jbang-update-list.md) | List available update versions for Camel and its runtime variants |
 | [run](camel-jbang-update-run.md) | Update Camel project |
 

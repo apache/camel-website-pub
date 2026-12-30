@@ -424,18 +424,19 @@ In some cases, applications may want the polling process to have a long timeout 
 
 To properly do so, first make sure to have a max polling interval that is higher than the polling timeout (see: `maxPollIntervalMs`).
 
-Then, increase the shutdown timeout to ensure that committing, closing and other Kafka operations are not abruptly aborted. For instance:
+Then, make sure that the shutdown timeout is longer than the polling timeout, so that committing, closing and other Kafka operations are not abruptly aborted. The shutdown timeout is in **seconds**, and 45 by default. For instance, to wait up to 2 minutes:
 
 _Java-only: programmatic shutdown timeout configuration_
 
 ```java
-getCamelContext().getShutdownStrategy().setTimeout(10000);
+getCamelContext().getShutdownStrategy().setTimeout(120); // seconds
 ```
 
 Or using configuration properties:
 
 ```properties
-camel.main.shutdown-timeout=10000
+# seconds
+camel.main.shutdown-timeout=120
 ```
 
 ## The Kafka idempotent repository

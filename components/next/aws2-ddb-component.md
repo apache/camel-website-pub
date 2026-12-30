@@ -598,7 +598,7 @@ You have the possibility of avoiding the usage of explicit static credentials by
 
 The order of evaluation for Default Credentials Provider is the following:
 
--   Java system properties - `aws.accessKeyId` and `aws.secretKey`.
+-   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
     
 -   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
     

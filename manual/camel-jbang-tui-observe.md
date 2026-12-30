@@ -209,7 +209,7 @@ The Log tab has the same key. `Shift+F8` asks the AI about the ERROR on the scre
 
 ![Shift+F8 in the Log tab with two different ERRORs on the screen](_images/jbang/camel-tui-log-fix-with-ai-pick.png)
 
-The Routes, SQL Trace, Health, Circuit Breaker, Kafka and CVE Audit tabs have the key too:
+The Routes, SQL Trace, Health, Circuit Breaker, Kafka, CVE Audit and Upgrade tabs have the key too:
 
 -   **Routes**: `Shift+F8` on a route whose exchanges fail asks the AI to fix it, with the steps they fail at, their source lines and the last error of the route. On a route without failures, it asks the AI to explain where the time goes, with its slowest steps.
     
@@ -222,6 +222,8 @@ The Routes, SQL Trace, Health, Circuit Breaker, Kafka and CVE Audit tabs have th
 -   **Kafka**: `Shift+F8` asks the AI to fix the selected consumer when it has an error, or is not running or paused. The question has its state and last error, its endpoint and consumer group, where it last read (topic, partition, offset), the line of its route in the source and the last error of the route. The AI fixes the cause in the routes or configuration (brokers, topic, group, deserializers, security), or says how to fix it when it is outside the integration, such as a broker that is not running.
     
 -   **CVE Audit**: `Shift+F8` asks the AI to explain the selected vulnerability, or all the vulnerabilities of the selected artifact when the tab is grouped by artifact: the severity, the artifacts with the version that fixes each and the dependency chain that brings each in, whether the routes use them, the Apache Camel advisory and the description, with the change that fixes each (the fixed version to declare with `camel.jbang.dependencies`, or the Camel release to upgrade to). The AI tells whether the integration uses the vulnerable part of the library, offers the change, and changes no file unless you agree.
+    
+-   **Upgrade**: `Shift+F8` asks the AI to plan the upgrade to the target version, with what the integration uses and the notes that can stop it from working. The AI tells which of them apply and what to change, and changes no file unless you agree.
     
 
 ![A failed order: the path from checkout to payment-provider, and the onException handler that parked it](_images/jbang/camel-tui-observe-error-diagram.png)
@@ -440,6 +442,31 @@ Press `u` to look up the newer releases in the Maven repositories of your Maven 
 
 The same check is a command, `camel dependency outdated` (see [Checking for outdated dependencies](camel-jbang-projects.html#_checking_for_outdated_dependencies)).
 
+### Upgrade
+
+The Upgrade tab (under More > Project) tells what an upgrade of the selected integration to a newer Camel version brings, before you change anything. It only reads, and everything comes from the catalog of the Camel CLI, so it works offline.
+
+The summary has the release in use (whether it is an LTS release, its end of life, and the newer releases), the Java version the target needs when it is a newer one, and the numbers of what is in the table:
+
+-   The security advisories of Camel for the components in use, with the release that fixes each of them.
+    
+-   The components in use that are removed or deprecated.
+    
+-   The notes of the [upgrade guides](camel-4x-upgrade-guide.md) about what the integration uses, the breaking changes first.
+    
+-   The breaking changes in Camel itself. Press `a` to also list its other notes.
+    
+
+Select a row to read the whole note, or the advisory with its mitigation. A note about a component in use does not have to affect the integration, such as one about an option that it does not set.
+
+The title has the version in use and the target. The target is the version of the Camel CLI, or the newest release it knows. `t` goes to the next target and `T` to the previous one: the newest release of each line, such as `4.18.6`, `4.22.3` and `4.24.0`, so you can compare the next patch release with the next LTS release. Press `/` to filter the rows, such as `kafka`, `4.22` or `breaking`.
+
+![The Upgrade tab for an integration on Camel 4.18.2 and the target 4.24.0: the target needs Java 21 and fixes 12 security advisories, and the table has the breaking changes of camel-kafka, camel-ftp and camel-file, with the text of the selected one](_images/jbang/camel-tui-observe-upgrade.png)
+
+`Shift+F8` asks the AI to plan the upgrade: which of the notes apply to the routes and the configuration, and the changes to make. It changes no file unless you agree.
+
+For a project, the same check is a command, `camel update check` (see [Checking an update](camel-jbang-projects.html#_checking_an_update)), and `camel update run` does the upgrade.
+
 ### Tests
 
 The Tests tab (under More > Project) has the [Citrus tests](camel-jbang-test.md) run from the run options form, as the Chaos tab has the reports of chaos: each run with its outcome (passed, failed, error when no test ran, or timeout), how long it took and the action that failed. The tab is listed once a test was run, also next to Overview and Source of an opened project (key `0`).
@@ -571,7 +598,7 @@ Most of them are tables: `Up`/`Down` select a row, `PgUp`/`PgDn` and `Home`/`End
 | Type Converters | The type converters of the integration (from type, to type, kind). | `f` all, non-JDK, custom or core, `/` filter |
 | Transformers | The data type transformers of the integration, with their name and the types they convert from and to. |  |
 
-The tabs with their own sections are on this page: [Chaos](#_chaos), [Health](#_health), [HTTP](#_http_probe), [OTel Spans](#_opentelemetry_spans), [JFR](#_jfr_runtime_profiling), [Kafka](#_kafka), [SQL Query and SQL Trace](#_sql_query_and_sql_trace), [Transform](#_transform), [Memory Leak](#_memory_leak_detection), [Process](#_process_information), [Catalog](#_catalog), [CVE Audit](#_cve_audit), [Maven Dependencies](#_maven_dependencies), [Tests](#_tests) and [Semantic](#_semantic). The Ollama tab is on the [Local Models](camel-jbang-tui-local-models.html#_ollama_tab) page.
+The tabs with their own sections are on this page: [Chaos](#_chaos), [Health](#_health), [HTTP](#_http_probe), [OTel Spans](#_opentelemetry_spans), [JFR](#_jfr_runtime_profiling), [Kafka](#_kafka), [SQL Query and SQL Trace](#_sql_query_and_sql_trace), [Transform](#_transform), [Memory Leak](#_memory_leak_detection), [Process](#_process_information), [Catalog](#_catalog), [CVE Audit](#_cve_audit), [Maven Dependencies](#_maven_dependencies), [Upgrade](#_upgrade), [Tests](#_tests) and [Semantic](#_semantic). The Ollama tab is on the [Local Models](camel-jbang-tui-local-models.html#_ollama_tab) page.
 
 ## Keyboard Shortcuts
 

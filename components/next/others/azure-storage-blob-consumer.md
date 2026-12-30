@@ -4,6 +4,8 @@
 
 ## Consumer Examples
 
+The examples log in with the access key of the storage account. Set `credentialType=SHARED_ACCOUNT_KEY` for that, as by default the component logs in with Azure Identity and does not use the `accessKey`. See [Azure Storage Blob Component](../azure-storage-blob-component.md) for the other ways to log in.
+
 To consume a blob into a file using the file component, this can be done like this:
 
 -   Java
@@ -14,13 +16,13 @@ To consume a blob into a file using the file component, this can be done like th
     
 
 ```java
-from("azure-storage-blob://camelazure/container1?blobName=hello.txt&accountName=yourAccountName&accessKey=yourAccessKey")
+from("azure-storage-blob://camelazure/container1?blobName=hello.txt&accountName=yourAccountName&credentialType=SHARED_ACCOUNT_KEY&accessKey=yourAccessKey")
     .to("file://blobdirectory");
 ```
 
 ```xml
 <route>
-    <from uri="azure-storage-blob://camelazure/container1?blobName=hello.txt&amp;accountName=yourAccountName&amp;accessKey=yourAccessKey"/>
+    <from uri="azure-storage-blob://camelazure/container1?blobName=hello.txt&amp;accountName=yourAccountName&amp;credentialType=SHARED_ACCOUNT_KEY&amp;accessKey=yourAccessKey"/>
     <to uri="file://blobdirectory"/>
 </route>
 ```
@@ -32,6 +34,7 @@ from("azure-storage-blob://camelazure/container1?blobName=hello.txt&accountName=
       parameters:
         blobName: hello.txt
         accountName: yourAccountName
+        credentialType: SHARED_ACCOUNT_KEY
         accessKey: yourAccessKey
       steps:
         - to:
@@ -48,13 +51,13 @@ However, you can also write to file directly without using the file component, y
     
 
 ```java
-from("azure-storage-blob://camelazure/container1?blobName=hello.txt&accountName=yourAccountName&accessKey=yourAccessKey&fileDir=/var/to/awesome/dir")
+from("azure-storage-blob://camelazure/container1?blobName=hello.txt&accountName=yourAccountName&credentialType=SHARED_ACCOUNT_KEY&accessKey=yourAccessKey&fileDir=/var/to/awesome/dir")
     .to("mock:results");
 ```
 
 ```xml
 <route>
-    <from uri="azure-storage-blob://camelazure/container1?blobName=hello.txt&amp;accountName=yourAccountName&amp;accessKey=yourAccessKey&amp;fileDir=/var/to/awesome/dir"/>
+    <from uri="azure-storage-blob://camelazure/container1?blobName=hello.txt&amp;accountName=yourAccountName&amp;credentialType=SHARED_ACCOUNT_KEY&amp;accessKey=yourAccessKey&amp;fileDir=/var/to/awesome/dir"/>
     <to uri="mock:results"/>
 </route>
 ```
@@ -66,6 +69,7 @@ from("azure-storage-blob://camelazure/container1?blobName=hello.txt&accountName=
       parameters:
         blobName: hello.txt
         accountName: yourAccountName
+        credentialType: SHARED_ACCOUNT_KEY
         accessKey: yourAccessKey
         fileDir: /var/to/awesome/dir
       steps:
@@ -83,13 +87,13 @@ Also, the component supports batch consumer, hence you can consume multiple blob
     
 
 ```java
-from("azure-storage-blob://camelazure/container1?accountName=yourAccountName&accessKey=yourAccessKey&fileDir=/var/to/awesome/dir")
+from("azure-storage-blob://camelazure/container1?accountName=yourAccountName&credentialType=SHARED_ACCOUNT_KEY&accessKey=yourAccessKey&fileDir=/var/to/awesome/dir")
     .to("mock:results");
 ```
 
 ```xml
 <route>
-    <from uri="azure-storage-blob://camelazure/container1?accountName=yourAccountName&amp;accessKey=yourAccessKey&amp;fileDir=/var/to/awesome/dir"/>
+    <from uri="azure-storage-blob://camelazure/container1?accountName=yourAccountName&amp;credentialType=SHARED_ACCOUNT_KEY&amp;accessKey=yourAccessKey&amp;fileDir=/var/to/awesome/dir"/>
     <to uri="mock:results"/>
 </route>
 ```
@@ -100,6 +104,7 @@ from("azure-storage-blob://camelazure/container1?accountName=yourAccountName&acc
       uri: azure-storage-blob://camelazure/container1
       parameters:
         accountName: yourAccountName
+        credentialType: SHARED_ACCOUNT_KEY
         accessKey: yourAccessKey
         fileDir: /var/to/awesome/dir
       steps:
@@ -117,7 +122,7 @@ The consumer supports the `maxMessagesPerPoll` option to limit how many blobs ar
     
 
 ```java
-from("azure-storage-blob://camelazure/container1?maxMessagesPerPoll=10&accessKey=RAW(yourAccessKey)")
+from("azure-storage-blob://camelazure/container1?maxMessagesPerPoll=10&credentialType=SHARED_ACCOUNT_KEY&accessKey=RAW(yourAccessKey)")
     .to("direct:processBlob");
 ```
 
@@ -127,6 +132,7 @@ from("azure-storage-blob://camelazure/container1?maxMessagesPerPoll=10&accessKey
       uri: azure-storage-blob://camelazure/container1
       parameters:
         maxMessagesPerPoll: 10
+        credentialType: SHARED_ACCOUNT_KEY
         accessKey: "RAW(yourAccessKey)"
       steps:
         - to:
@@ -152,14 +158,14 @@ The consumer supports automatic deletion of blobs after they have been successfu
     
 
 ```java
-from("azure-storage-blob://camelazure/container1?deleteAfterRead=true&accessKey=RAW(yourAccessKey)")
+from("azure-storage-blob://camelazure/container1?deleteAfterRead=true&credentialType=SHARED_ACCOUNT_KEY&accessKey=RAW(yourAccessKey)")
     .log("Processing blob: ${header.CamelAzureStorageBlobBlobName}")
     .to("direct:processBlob");
 ```
 
 ```xml
 <route>
-  <from uri="azure-storage-blob://camelazure/container1?deleteAfterRead=true&amp;accessKey=RAW(yourAccessKey)"/>
+  <from uri="azure-storage-blob://camelazure/container1?deleteAfterRead=true&amp;credentialType=SHARED_ACCOUNT_KEY&amp;accessKey=RAW(yourAccessKey)"/>
   <log message="Processing blob: ${header.CamelAzureStorageBlobBlobName}"/>
   <to uri="direct:processBlob"/>
 </route>
@@ -171,6 +177,7 @@ from("azure-storage-blob://camelazure/container1?deleteAfterRead=true&accessKey=
       uri: azure-storage-blob://camelazure/container1
       parameters:
         deleteAfterRead: true
+        credentialType: SHARED_ACCOUNT_KEY
         accessKey: "RAW(yourAccessKey)"
       steps:
         - log:
@@ -200,14 +207,14 @@ The consumer can move blobs to a different container after successful processing
     
 
 ```java
-from("azure-storage-blob://camelazure/incoming?moveAfterRead=true&destinationContainer=archive&accessKey=RAW(yourAccessKey)")
+from("azure-storage-blob://camelazure/incoming?moveAfterRead=true&destinationContainer=archive&credentialType=SHARED_ACCOUNT_KEY&accessKey=RAW(yourAccessKey)")
     .log("Processing blob: ${header.CamelAzureStorageBlobBlobName}")
     .to("direct:processBlob");
 ```
 
 ```xml
 <route>
-  <from uri="azure-storage-blob://camelazure/incoming?moveAfterRead=true&amp;destinationContainer=archive&amp;accessKey=RAW(yourAccessKey)"/>
+  <from uri="azure-storage-blob://camelazure/incoming?moveAfterRead=true&amp;destinationContainer=archive&amp;credentialType=SHARED_ACCOUNT_KEY&amp;accessKey=RAW(yourAccessKey)"/>
   <log message="Processing blob: ${header.CamelAzureStorageBlobBlobName}"/>
   <to uri="direct:processBlob"/>
 </route>
@@ -220,6 +227,7 @@ from("azure-storage-blob://camelazure/incoming?moveAfterRead=true&destinationCon
       parameters:
         moveAfterRead: true
         destinationContainer: archive
+        credentialType: SHARED_ACCOUNT_KEY
         accessKey: "RAW(yourAccessKey)"
       steps:
         - log:
@@ -238,14 +246,14 @@ You can also customize the destination blob name by adding a prefix and/or suffi
     
 
 ```java
-from("azure-storage-blob://camelazure/source?moveAfterRead=true&destinationContainer=archive&prefix=incoming/&removePrefixOnMove=true&destinationBlobPrefix=processed/&destinationBlobSuffix=.done&accessKey=RAW(yourAccessKey)")
+from("azure-storage-blob://camelazure/source?moveAfterRead=true&destinationContainer=archive&prefix=incoming/&removePrefixOnMove=true&destinationBlobPrefix=processed/&destinationBlobSuffix=.done&credentialType=SHARED_ACCOUNT_KEY&accessKey=RAW(yourAccessKey)")
     .log("Processing: ${header.CamelAzureStorageBlobBlobName}")
     .to("direct:processBlob");
 ```
 
 ```xml
 <route>
-  <from uri="azure-storage-blob://camelazure/source?moveAfterRead=true&amp;destinationContainer=archive&amp;prefix=incoming/&amp;removePrefixOnMove=true&amp;destinationBlobPrefix=processed/&amp;destinationBlobSuffix=.done&amp;accessKey=RAW(yourAccessKey)"/>
+  <from uri="azure-storage-blob://camelazure/source?moveAfterRead=true&amp;destinationContainer=archive&amp;prefix=incoming/&amp;removePrefixOnMove=true&amp;destinationBlobPrefix=processed/&amp;destinationBlobSuffix=.done&amp;credentialType=SHARED_ACCOUNT_KEY&amp;accessKey=RAW(yourAccessKey)"/>
   <log message="Processing: ${header.CamelAzureStorageBlobBlobName}"/>
   <to uri="direct:processBlob"/>
 </route>
@@ -262,6 +270,7 @@ from("azure-storage-blob://camelazure/source?moveAfterRead=true&destinationConta
         removePrefixOnMove: true
         destinationBlobPrefix: "processed/"
         destinationBlobSuffix: ".done"
+        credentialType: SHARED_ACCOUNT_KEY
         accessKey: "RAW(yourAccessKey)"
       steps:
         - log:

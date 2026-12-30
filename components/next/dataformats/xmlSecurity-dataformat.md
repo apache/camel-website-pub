@@ -131,11 +131,21 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ### Key Cipher Algorithm
 
-The default Key Cipher Algorithm is now `XMLCipher.RSA_OAEP` instead of `XMLCipher.RSA_v1dot5`. Usage of `XMLCipher.RSA_v1dot5` is discouraged due to various attacks. Requests that use RSA v1.5 as the key cipher algorithm will be rejected unless it has been explicitly configured as the key cipher algorithm.
+To decrypt with a private key, `unmarshal` needs the `keyCipherAlgorithm`. Set it on both sides, to `RSA_OAEP`.
+
+When it is not set, `marshal` uses `RSA_OAEP` if there is a `recipientKeyAlias`, but `unmarshal` expects a `passPhrase` and fails with _A passphrase must be specified for encryption_.
+
+Do not use `RSA_v1dot5`, as there are known attacks on it. A message that uses it is rejected, unless it is set as the `keyCipherAlgorithm`.
 
 ### Data Cipher Algorithm
 
 The default data (payload) Cipher Algorithm is `XMLCipher.AES_256_GCM`. Usage of `XMLCipher.TRIPLEDES` (3DES) is discouraged as it is a legacy cipher; prefer an AES-GCM algorithm such as `XMLCipher.AES_256_GCM` (the default) or `XMLCipher.AES_128_GCM`. When an AES-GCM algorithm is configured (including the default `XMLCipher.AES_256_GCM`), unmarshalling rejects payloads encrypted with non-GCM algorithms unless a non-GCM `xmlCipherAlgorithm` is explicitly configured.
+
+### Pass Phrase
+
+The `passPhrase` is the key itself, and not a password that a key is made from. Its length must fit the `xmlCipherAlgorithm`: 32 bytes for `AES_256_GCM` (the default), 24 for `AES_192_GCM` and 16 for `AES_128_GCM`.
+
+The examples on this page use a readable text of 32 characters. For real data use random bytes, with `passPhraseByte` or as in [Full Payload encryption/decryption](#_full_payload_encryptiondecryption), or the key pair of [Asymmetric Key Encryption](#_asymmetric_key_encryption).
 
 ## Marshal
 
@@ -212,13 +222,11 @@ tsParameters.setResource("sender.truststore");
 
 from("direct:start")
     .marshal().xmlSecurity("//cust:cheesesites/italy", namespaces, true, "recipient",
-                            testCypherAlgorithm, XMLCipher.RSA_v1dot5, tsParameters)
+                            XMLCipher.AES_256_GCM, XMLCipher.RSA_OAEP, tsParameters)
     .to("mock:encrypted");
 ```
 
-Spring XML
-
-A namespace prefix defined as part of the `camelContext` definition can be re-used in context within the data format `secureTag` attribute of the `xmlSecurity` element.
+In XML, a prefix that is declared on the root element can be used in `secureTag`. In YAML, `namespace` refers to a bean with the prefixes, here made with a Groovy script (this needs `camel-groovy`).
 
 -   Java
     
@@ -228,26 +236,32 @@ A namespace prefix defined as part of the `camelContext` definition can be re-us
     
 
 ```java
+Map<String, String> namespaces = Map.of("cheese", "http://cheese.xmlsecurity.camel.apache.org/");
+
 from("direct:start")
-    .marshal().xmlSecurity("//cheese:cheesesites/italy", true, "Just another 32 Byte key for AES")
-    .to("...");
+    .marshal().xmlSecurity("//cheese:cheesesites/italy", namespaces, true, "Just another 32 Byte key for AES")
+    .to("mock:encrypted");
 ```
 
 ```xml
-<camelContext id="springXmlSecurityDataFormatTestCamelContext"
-              xmlns="http://camel.apache.org/schema/spring"
-              xmlns:cheese="http://cheese.xmlsecurity.camel.apache.org/">
-    <route>
-        <from uri="direct://start"/>
-            <marshal>
-                <xmlSecurity secureTag="//cheese:cheesesites/italy"
-                           secureTagContents="true"
-                           passPhrase="Just another 32 Byte key for AES"/>
-            </marshal>
-            ...
+<camel xmlns:cheese="http://cheese.xmlsecurity.camel.apache.org/">
+  <route>
+    <from uri="direct:start"/>
+    <marshal>
+      <xmlSecurity secureTag="//cheese:cheesesites/italy" secureTagContents="true"
+                   passPhrase="Just another 32 Byte key for AES"/>
+    </marshal>
+    <to uri="mock:encrypted"/>
+  </route>
+</camel>
 ```
 
 ```yaml
+- beans:
+    - name: cheeseNamespaces
+      type: java.util.Map
+      scriptLanguage: groovy
+      script: "[cheese: 'http://cheese.xmlsecurity.camel.apache.org/']"
 - route:
     from:
       uri: direct:start
@@ -256,12 +270,17 @@ from("direct:start")
             xmlSecurity:
               secureTag: "//cheese:cheesesites/italy"
               secureTagContents: true
+              namespace: "#cheeseNamespaces"
               passPhrase: "Just another 32 Byte key for AES"
+        - to:
+            uri: mock:encrypted
 ```
 
 ### Asymmetric Key Encryption
 
-Spring XML Sender
+The sender encrypts with the public key of the recipient, so only the recipient can decrypt the message.
+
+**The sender** has the public key (the certificate) of the recipient in a truststore:
 
 -   Java
     
@@ -271,33 +290,53 @@ Spring XML Sender
     
 
 ```java
+Map<String, String> namespaces = Map.of("cheese", "http://cheese.xmlsecurity.camel.apache.org/");
+KeyStoreParameters trustStoreParams = new KeyStoreParameters();
+trustStoreParams.setCamelContext(getContext());
+trustStoreParams.setResource("file:sender-truststore.p12");
+trustStoreParams.setType("PKCS12");
+trustStoreParams.setPassword("{{keystore.password}}");
+
 from("direct:start")
     .marshal().xmlSecurity("//cheese:cheesesites/italy", namespaces, true,
-            "recipient", XMLCipher.AES_128, XMLCipher.RSA_v1dot5, trustStoreParams)
-    .to("...");
+            "recipient", XMLCipher.AES_256_GCM, XMLCipher.RSA_OAEP, trustStoreParams)
+    .to("mock:encrypted");
 ```
 
 ```xml
-<!--  trust store configuration -->
-<camel:keyStoreParameters id="trustStoreParams" resource="./sender.truststore" password="password"/>
+<camel xmlns:cheese="http://cheese.xmlsecurity.camel.apache.org/">
+  <bean name="trustStoreParams" type="org.apache.camel.support.jsse.KeyStoreParameters">
+    <properties>
+      <property key="resource" value="file:sender-truststore.p12"/>
+      <property key="type" value="PKCS12"/>
+      <property key="password" value="{{keystore.password}}"/>
+    </properties>
+  </bean>
 
-<camelContext id="springXmlSecurityDataFormatTestCamelContext"
-              xmlns="http://camel.apache.org/schema/spring"
-              xmlns:cheese="http://cheese.xmlsecurity.camel.apache.org/">
-    <route>
-        <from uri="direct://start"/>
-            <marshal>
-                <xmlSecurity secureTag="//cheese:cheesesites/italy"
-                           secureTagContents="true"
-                           xmlCipherAlgorithm="AES_128"
-                           keyCipherAlgorithm="RSA_v1dot5"
-                           recipientKeyAlias="recipient"
-                           keyOrTrustStoreParameters="trustStoreParams"/>
-            </marshal>
-            ...
+  <route>
+    <from uri="direct:start"/>
+    <marshal>
+      <xmlSecurity secureTag="//cheese:cheesesites/italy" secureTagContents="true"
+                   keyCipherAlgorithm="RSA_OAEP" recipientKeyAlias="recipient"
+                   keyOrTrustStoreParameters="#trustStoreParams"/>
+    </marshal>
+    <to uri="mock:encrypted"/>
+  </route>
+</camel>
 ```
 
 ```yaml
+- beans:
+    - name: trustStoreParams
+      type: org.apache.camel.support.jsse.KeyStoreParameters
+      properties:
+        resource: "file:sender-truststore.p12"
+        type: PKCS12
+        password: "{{keystore.password}}"
+    - name: cheeseNamespaces
+      type: java.util.Map
+      scriptLanguage: groovy
+      script: "[cheese: 'http://cheese.xmlsecurity.camel.apache.org/']"
 - route:
     from:
       uri: direct:start
@@ -306,13 +345,15 @@ from("direct:start")
             xmlSecurity:
               secureTag: "//cheese:cheesesites/italy"
               secureTagContents: true
-              xmlCipherAlgorithm: AES_128
-              keyCipherAlgorithm: RSA_v1dot5
+              namespace: "#cheeseNamespaces"
+              keyCipherAlgorithm: RSA_OAEP
               recipientKeyAlias: recipient
               keyOrTrustStoreParameters: "#trustStoreParams"
+        - to:
+            uri: mock:encrypted
 ```
 
-Spring XML Recipient
+**The recipient** has its private key in a keystore. The `keyPassword` is the password of the private key:
 
 -   Java
     
@@ -322,34 +363,53 @@ Spring XML Recipient
     
 
 ```java
+Map<String, String> namespaces = Map.of("cheese", "http://cheese.xmlsecurity.camel.apache.org/");
+KeyStoreParameters keyStoreParams = new KeyStoreParameters();
+keyStoreParams.setCamelContext(getContext());
+keyStoreParams.setResource("file:recipient-keystore.p12");
+keyStoreParams.setType("PKCS12");
+keyStoreParams.setPassword("{{keystore.password}}");
+
 from("direct:encrypted")
     .unmarshal().xmlSecurity("//cheese:cheesesites/italy", namespaces, true,
-            "recipient", XMLCipher.AES_128, XMLCipher.RSA_v1dot5, keyStoreParams)
-    .to("...");
+            "recipient", XMLCipher.AES_256_GCM, XMLCipher.RSA_OAEP, keyStoreParams, "{{key.password}}")
+    .to("mock:decrypted");
 ```
 
 ```xml
-<!--  key store configuration -->
-<camel:keyStoreParameters id="keyStoreParams" resource="./recipient.keystore" password="password" />
+<camel xmlns:cheese="http://cheese.xmlsecurity.camel.apache.org/">
+  <bean name="keyStoreParams" type="org.apache.camel.support.jsse.KeyStoreParameters">
+    <properties>
+      <property key="resource" value="file:recipient-keystore.p12"/>
+      <property key="type" value="PKCS12"/>
+      <property key="password" value="{{keystore.password}}"/>
+    </properties>
+  </bean>
 
-<camelContext id="springXmlSecurityDataFormatTestCamelContext"
-              xmlns="http://camel.apache.org/schema/spring"
-              xmlns:cheese="http://cheese.xmlsecurity.camel.apache.org/">
-    <route>
-        <from uri="direct://encrypted"/>
-            <unmarshal>
-                <xmlSecurity secureTag="//cheese:cheesesites/italy"
-                           secureTagContents="true"
-                           xmlCipherAlgorithm="AES_128"
-                           keyCipherAlgorithm="RSA_v1dot5"
-                           recipientKeyAlias="recipient"
-                           keyOrTrustStoreParameters="keyStoreParams"
-                           keyPassword="privateKeyPassword" />
-            </unmarshal>
-            ...
+  <route>
+    <from uri="direct:encrypted"/>
+    <unmarshal>
+      <xmlSecurity secureTag="//cheese:cheesesites/italy" secureTagContents="true"
+                   keyCipherAlgorithm="RSA_OAEP" recipientKeyAlias="recipient"
+                   keyOrTrustStoreParameters="#keyStoreParams" keyPassword="{{key.password}}"/>
+    </unmarshal>
+    <to uri="mock:decrypted"/>
+  </route>
+</camel>
 ```
 
 ```yaml
+- beans:
+    - name: keyStoreParams
+      type: org.apache.camel.support.jsse.KeyStoreParameters
+      properties:
+        resource: "file:recipient-keystore.p12"
+        type: PKCS12
+        password: "{{keystore.password}}"
+    - name: cheeseNamespaces
+      type: java.util.Map
+      scriptLanguage: groovy
+      script: "[cheese: 'http://cheese.xmlsecurity.camel.apache.org/']"
 - route:
     from:
       uri: direct:encrypted
@@ -358,11 +418,13 @@ from("direct:encrypted")
             xmlSecurity:
               secureTag: "//cheese:cheesesites/italy"
               secureTagContents: true
-              xmlCipherAlgorithm: AES_128
-              keyCipherAlgorithm: RSA_v1dot5
+              namespace: "#cheeseNamespaces"
+              keyCipherAlgorithm: RSA_OAEP
               recipientKeyAlias: recipient
               keyOrTrustStoreParameters: "#keyStoreParams"
-              keyPassword: privateKeyPassword
+              keyPassword: "{{key.password}}"
+        - to:
+            uri: mock:decrypted
 ```
 
 ## Dependencies

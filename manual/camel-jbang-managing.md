@@ -888,7 +888,7 @@ Send them again: camel cmd send md-shop --endpoint=orders --body=file:feeds/orde
 WARN: The messages may hold personal data and secrets: do not commit feeds/orders (--mask hid the values of sensitive headers, not the data in a body)
 ```
 
-The folder has a file per message, in the order they came: `001.json` (or `.xml`, or `.txt` for any other body) with the body, and `001.properties` with its headers. The headers of Camel (`Camel*`) are left out, as they would change what a send does. `--mask` replaces the values of sensitive headers, such as `Authorization` or an API key, with `xxxxxx`. This includes any header whose name ends with a word such as `key` or `token`, for example `partitionKey`. To send such a message with a real value, edit it in the `.properties` file first.
+The folder has a file per message, in the order they came: `001.json` (or `.xml`, or `.txt` for any other body) with the body, and `001.properties` with its headers. A body that is a `Map` or a `List` is saved as JSON. The headers of Camel (`Camel*`) are left out, as they would change what a send does. `--mask` replaces the values of sensitive headers, such as `Authorization` or an API key, with `xxxxxx`. This includes any header whose name ends with a word such as `key` or `token`, for example `partitionKey`. To send such a message with a real value, edit it in the `.properties` file first.
 
 Of a message that came in over HTTP, to a route that starts from `platform-http` or is one of the Rest DSL, the folder also has the request: `001.request.properties` with the `method`, the `path` and the `query` that the client sent. Only `camel cmd replay` uses it.
 
@@ -912,16 +912,17 @@ Record what a route answers today, change the route, and check that it still ans
 First record the messages with their answers. `--with-reply` saves what the route answered next to each message: `001.reply.json` has the body and `001.reply.properties` the headers. When the route failed, `001.reply.properties` has the exception:
 
 ```bash
-camel run shop.camel.yaml --backlog-trace --stub=sql
+camel run shop.camel.yaml --backlog-trace
 camel trace shop --save=recordings/orders --route=orders --with-reply --mask
 Saved 3 messages of route orders in recordings/orders
 Send them again: camel cmd send shop --endpoint=orders --body=file:recordings/orders
 Compare the answers: camel cmd replay shop --endpoint=orders --from=recordings/orders
 ```
 
-Then change the route, run it again, and replay the messages:
+Then change the route, run it again with stubs in the place of the external systems that it calls, and replay the messages:
 
 ```bash
+camel run shop.camel.yaml --stub=sql
 camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/createdAt,/lines/*/id
 001  same
 002  same
@@ -959,12 +960,18 @@ How a message gets to the route depends on where the route starts from:
     
 -   `direct` and `seda`: the message is sent to the endpoint.
     
--   An external system, such as Kafka or a queue in the cloud: the message is not sent to that system. Start the integration with a stub in its place, such as `--stub=kafka`, and the message goes to the same route through the stub. The headers that the real system sets (`Camel*`) are not there, and the body is the recorded text: a route that reads those headers, or a row of a database as a `Map`, answers differently.
+-   An external system, such as Kafka or a queue in the cloud: the message is not sent to that system. Start the integration with a stub in its place, such as `--stub=kafka`, and the message goes to the same route through the stub (see [Replaying messages of external systems](#_replaying_messages_of_external_systems)).
     
 -   A timer makes its own messages, so there is nothing to replay: replay to a route that it calls.
     
 
-A stubbed system gives no data back, so a route whose answer comes from that system answers differently than with the real one: use the same stubs when you record and when you replay.
+A stubbed system gives the answer that was recorded (see [Replaying the answers of external systems](#_replaying_the_answers_of_external_systems)).
+
+#### What the replay is for
+
+The replay is made to run the same messages over and over again: to check a change or a migration, to repeat a problem on your own machine, and to let an AI agent work on it with the same data each time, without the real systems.
+
+It is not made to cover every route. It does not run the real components and connections, some calls cannot be recorded, and a route that depends on the time, on random values or on the order of messages can answer differently each time. The sections below list the limits. Use it next to your tests, and not in the place of an integration test.
 
 ### Replaying HTTP requests
 
@@ -994,6 +1001,113 @@ The status code, the `Content-Type` and the body of the response are compared. W
 -   A form is sent again with its fields. A multipart form, such as an upload, is skipped.
     
 -   You can edit the files, or write them yourself, for example with requests to the application you migrate from.
+    
+
+### Replaying messages of external systems
+
+Record from the real system, and replay without it. This works for a queue in the cloud, a broker, a database or a folder of files. Record while the route runs against the real system:
+
+```bash
+camel run shop.camel.yaml --backlog-trace
+camel trace shop --save=recordings/orders --route=orders --with-reply
+```
+
+Then run the integration with a stub in the place of that system, and replay:
+
+```bash
+camel run shop.camel.yaml --stub=aws2-sqs
+camel cmd replay shop --endpoint=orders --from=recordings/orders
+001  same
+002  same
+2 of 2 the same
+```
+
+The stub gives the route the message as the real component gave it. For this, `--with-reply` also saves `001.source.json`, with the headers of Camel, such as `CamelAwsSqsMessageId` or `CamelFileName`, and the Java types of the body and the headers. For a row of a database, with the columns in `001.json`, it is:
+
+```json
+{
+  "types": {
+    "body": "CaseInsensitiveMap",
+    "body/TOTAL": "java.math.BigDecimal",
+    "body/CREATED": "java.sql.Timestamp"
+  }
+}
+```
+
+The route then gets a `Map` with a `BigDecimal` and a `Timestamp` in it, and finds the columns in any case. The same happens for a route that starts from `direct` or `seda`.
+
+-   Text, numbers, booleans, dates and times, bytes, and a `Map` or a `List` of them are given back with their types. Any other object, such as the manual commit of Kafka, is given as its text, or left out when it has none. When the answer is different, the command lists these.
+    
+-   A `Map` or a `List` that holds other objects, such as the `ObjectId` of MongoDB, is given as text.
+    
+-   The connection to the real system is not tested, nor what its component does after the route, such as to delete the message from the queue or to move the file.
+    
+-   Exchange properties, such as `CamelBatchIndex`, are not recorded.
+    
+-   The integration must run with Camel 4.25 or newer. An older one gets the text of the message only.
+    
+
+### Replaying the answers of external systems
+
+A route often needs what another system answers, such as a customer from a database. `--with-reply` therefore also saves the calls that the route made for each message as `001.calls.json`: what was sent, what the system answered, or the exception, and how long it took in milliseconds:
+
+```json
+[
+  {
+    "step": "lookup",
+    "endpoint": "sql://select%20*%20from%20customer%20where%20id%20=%20:%23id",
+    "request": { "headers": { "id": "7" }, "body": "7" },
+    "elapsed": 38,
+    "answer": {
+      "headers": { "CamelSqlRowCount": 1 },
+      "body": [ { "ID": 7, "NAME": "Ann" } ],
+      "types": {
+        "header/CamelSqlRowCount": "java.lang.Integer",
+        "body": "List",
+        "body/*": "org.springframework.util.LinkedCaseInsensitiveMap"
+      }
+    }
+  }
+]
+```
+
+Run the integration with stubs in the place of these systems. When you replay, each stub waits as long as the real system took, and then gives its answer or throws its exception. A circuit breaker, a timeout or a `multicast` with parallel processing then acts as it did. `--delay` changes the time:
+
+```bash
+camel run shop.camel.yaml --stub=sql,http
+camel cmd replay shop --endpoint=orders --from=recordings/orders
+camel cmd replay shop --endpoint=orders --from=recordings/orders --delay=none
+camel cmd replay shop --endpoint=orders --from=recordings/orders --delay=3
+```
+
+With `none` the stubs do not wait, for a fast run. A number is a factor: with `3` every system is three times as slow, which shows how the route copes with it.
+
+The route can have changed since the recording:
+
+-   A stub gives the answer that was recorded for the same endpoint and the same message. When the route now sends something else to that endpoint, it gets the recorded answer, and the command tells that something else was sent.
+    
+-   When the route calls an endpoint that has no recorded answer, the message is reported as different:
+    
+
+```bash
+001  different (called sql://select%20*%20from%20address, which has no recorded answer)
+```
+
+You can edit the file, or write it yourself, for example to see what the route does when a system fails.
+
+The limits are:
+
+-   The calls of the steps that send are recorded, such as `to`, `toD`, `enrich`, `wireTap`, `multicast` and `recipientList`. A `poll` or `pollEnrich`, and what the code of a bean or a processor calls, are not.
+    
+-   A call that the route does not wait for, such as one after an `aggregate`, can be missing when the route was done before it.
+    
+-   An answer that the tracer did not read in full, such as a large one, is not recorded. The command says so when you record: raise `camel.trace.bodyMaxChars`.
+    
+-   An exception is thrown with its class when that class can be made of a message only, as most can, and else as the nearest class that it extends. When the message is then different, the command lists it.
+    
+-   Calls at the same time, with the same endpoint and the same message, can get the answer of each other.
+    
+-   Only passwords in an endpoint are hidden, and with `--mask` sensitive headers. The answers are real data of your systems: do not commit them.
     
 
 ### OpenTelemetry spans
