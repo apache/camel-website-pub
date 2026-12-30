@@ -1,12 +1,50 @@
 # Scheduler
 
-**Since Camel 2.15**
-
-**Only consumer is supported**
-
 The Scheduler component is used to generate message exchanges when a scheduler fires. This component is similar to the [Timer](timer-component.md) component, but it offers more functionality in terms of scheduling. Also, this component uses JDK `ScheduledExecutorService`, whereas the timer uses a JDK `Timer`.
 
 You can only consume events from this endpoint.
+
+-   **Category**: Core, Scheduling
+-   **Use it as**: Consumer only (`from`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 2.15
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/scheduler.md), [Quarkus](../../camel-quarkus/next/reference/extensions/scheduler.md) (JVM and native)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-scheduler</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-scheduler-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-scheduler</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-scheduler` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -14,13 +52,15 @@ You can only consume events from this endpoint.
 scheduler:name[?options]
 ```
 
+Jump to: [Endpoint Options](#_generated_endpoint) (24) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
+
 Where `name` is the name of the scheduler, which is created and shared across endpoints. So if you use the same name for all your scheduler endpoints, only one scheduler thread pool and thread will be used - but you can configure the thread pool to allow more concurrent threads.
 
 **Note:** The IN body of the generated exchange is `null`. So `exchange.getIn().getBody()` returns `null`.
 
 ## More information
 
-This component is a scheduler [Polling Consumer](http://camel.apache.org/polling-consumer.html) where you can find more information about the options above, and examples at the [Polling Consumer](http://camel.apache.org/polling-consumer.html) page.
+The scheduler has the same options for its schedule as the consumers that poll, such as `delay`, `greedy` and the backoff options. See [Scheduled Polling](../../manual/scheduled-polling.md) for how they work.
 
 ## Usage
 

@@ -1,21 +1,46 @@
 # Flink
 
-**Since Camel 2.18**
-
-**Only producer is supported**
-
 This documentation page covers the [Apache Flink](https://flink.apache.org) component for the Apache Camel. The **camel-flink** component provides a bridge between Camel components and Flink tasks. This component provides a way to route a message from various transports, dynamically choosing a flink task to execute, use an incoming message as input data for the task and finally deliver the results back to the Camel pipeline.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Transformation, Big Data
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.18
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/flink.md), [Quarkus](../../camel-quarkus/next/reference/extensions/flink.md) (JVM only)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-flink</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-flink-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-flink</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-flink` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -24,6 +49,8 @@ Currently, the Flink Component supports only Producers. One can create DataStrea
 ```
 flink:datastream?dataStream=#myDataStream&dataStreamCallback=#dataStreamCallback
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (12) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
 ## Examples
 

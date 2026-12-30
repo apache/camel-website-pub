@@ -1,16 +1,45 @@
 # Spring Event
 
-**Since Camel 1.4**
-
-**Both producer and consumer are supported**
-
 The Spring Event component provides access to the Spring `ApplicationEvent` objects. This allows you to publish `ApplicationEvent` objects to a Spring `ApplicationContext` or to consume them. You can then use [Enterprise Integration Patterns](eips/enterprise-integration-patterns.md) to process them, such as [Message Filter](eips/filter-eip.md).
+
+-   **Category**: Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 1.4
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/spring.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-spring</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-spring-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-spring` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 spring-event://default[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (5) | [Component Options](#_generated_component) (3) | [Message Body](#_generated_body)
 
 > **Note**
 > At the moment, there are no options for this component. That may change in future releases, so please check back.

@@ -1,9 +1,5 @@
 # Control Bus
 
-**Since Camel 2.11**
-
-**Only producer is supported**
-
 The [Control Bus](http://www.eaipatterns.com/ControlBus.html) from the EIP patterns allows for the integration system to be monitored and managed from within the framework.
 
 ![A control bus connected to each of the three steps of a message flow, to monitor and manage them while the messages pass](_images/control_bus.png)
@@ -30,6 +26,48 @@ controlbus:command[?options]
 ```
 
 Where `command` can be any string to identify which type of command to use.
+
+-   **Category**: Core, Monitoring
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.11
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/controlbus.md), [Quarkus](../../camel-quarkus/next/reference/extensions/controlbus.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-controlbus</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-controlbus-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-controlbus</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-controlbus` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (3) | [Message Body](#_generated_body)
 
 ## Commands
 

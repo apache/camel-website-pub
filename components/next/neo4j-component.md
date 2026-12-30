@@ -1,25 +1,48 @@
 # Neo4j
 
-**Since Camel 4.10**
-
-**Only producer is supported**
-
 The Neo4j component provides support for Neo4j graph database.
+
+-   **Category**: Database, AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.10
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/neo4j.md)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`token`](#_endpoint_query_option_token), [`kerberosAuthTicket`](#_endpoint_query_option_kerberosAuthTicket), [`realm`](#_endpoint_query_option_realm), [`username`](#_endpoint_query_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run neo4j` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-neo4j</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-neo4j-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-neo4j` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 neo4j:name[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (20) | [Message Headers](#_generated_headers) (12) | [Message Body](#_generated_body)
 
 Where **name** is the database name.
 

@@ -1,31 +1,50 @@
 # MTConnect
 
-**Since Camel 4.24**
-
-**Both producer and consumer are supported**
-
 The MTConnect component reads machine tools and other shop-floor equipment through the agent their vendor ships for the [MTConnect](https://www.mtconnect.org/) standard (ANSI/MTC1.4-2018, Part 1). An MTConnect agent is a read-only HTTP server that answers four requests with XML documents: `probe` (the device model), `current` (the latest value of every data item), `sample` (a range of observations, or an open stream of them) and `assets` (cutting tools, NC programs and other assets).
 
 The consumer runs that protocol against one agent and delivers every observation as its own message, the value as the body and the MTConnect metadata as `CamelMTConnect*` headers. It keeps the sequence cursor across outages, resynchronises when the agent’s buffer no longer holds the next observation, re-reads the device model when the agent restarts, and reports an unreachable agent once per data item with quality `Bad`. The producer sends one request per exchange and sets the answer as the body. Nothing is installed on the plant side: the vendor’s own agent is the source.
 
 The component uses the JDK’s HTTP client and has no third-party dependency.
 
-Maven users will need to add the following dependency to their `pom.xml`.
+-   **Category**: IoT
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Preview, since Camel 4.24
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/mtconnect.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-mtconnect</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-mtconnect-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-mtconnect` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 mtconnect:agentUrl[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (39) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (42)
 
 The `agentUrl` is the agent address: `http` or `https`, host, port and an optional base path, such as `[http://agent:5000](http://agent:5000)`. The `device` option selects one device by name or uuid; without it the consumer receives every device the agent serves.
 

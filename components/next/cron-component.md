@@ -1,9 +1,5 @@
 # Cron
 
-**Since Camel 3.1**
-
-**Only consumer is supported**
-
 The Cron component is a generic interface component that allows triggering events at a specific time interval specified using the Unix cron syntax (e.g. `0/2 * * * * ?` to trigger an event every two seconds).
 
 As an interface component, the Cron component does not contain a default implementation. Instead, it requires that the users plug the implementation of their choice.
@@ -17,16 +13,47 @@ The following standard Camel components support the Cron endpoints:
 
 The Cron component is also supported in **Camel K**, which can use the Kubernetes scheduler to trigger the routes when required by the cron expression. Camel K does not require additional libraries to be plugged when using cron expressions compatible with Kubernetes cron syntax.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Scheduling
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 3.1
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/cron.md), [Quarkus](../../camel-quarkus/next/reference/extensions/cron.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-cron</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-cron-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-cron</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-cron` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (5) | [Component Options](#_generated_component) (3) | [Message Body](#_generated_body)
 
 Additional libraries may be needed to plug a specific implementation.
 

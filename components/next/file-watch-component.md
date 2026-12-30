@@ -1,10 +1,48 @@
 # File Watch
 
-**Since Camel 3.0**
-
-**Only consumer is supported**
-
 This component can be used to watch file modification events in the folder. It is based on the project [directory-watcher](https://github.com/gmethvin/directory-watcher).
+
+-   **Category**: File
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 3.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/file-watch.md), [Quarkus](../../camel-quarkus/next/reference/extensions/file-watch.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-file-watch</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-file-watch-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-file-watch</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-file-watch` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (13) | [Component Options](#_generated_component) (7) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
 
 ## URI Options
 

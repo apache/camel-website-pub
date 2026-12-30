@@ -1,9 +1,5 @@
 # Infinispan Embedded
 
-**Since Camel 2.13**
-
-**Both producer and consumer are supported**
-
 This component allows you to interact with [Infinispan](http://infinispan.org/) distributed data grid / cache. Infinispan is an extremely scalable, highly available key/value data store and data grid platform written in Java.
 
 The `camel-infinispan-embedded` component includes the following features:
@@ -15,22 +11,44 @@ The `camel-infinispan-embedded` component includes the following features:
 
 The events are processed asynchronously.
 
-If you use Maven, you must add the following dependency to your `pom.xml`:
+-   **Category**: Cache, Clustering
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.13
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/infinispan-embedded.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-infinispan-embedded</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-infinispan-embedded-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-infinispan-embedded` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 infinispan-embedded://cacheName?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (21) | [Component Options](#_generated_component) (20) | [Message Headers](#_generated_headers) (22) | [Message Body](#_generated_body)
 
 The producer allows sending messages to a local infinispan cache. The consumer allows listening for events from local infinispan cache.
 

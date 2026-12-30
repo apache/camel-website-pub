@@ -1,16 +1,54 @@
 # Class
 
-**Since Camel 2.4**
-
-**Only producer is supported**
-
 The Class component binds beans to Camel message exchanges. It works in the same way as the [Bean](bean-component.md) component, but instead of looking up beans from a Registry, it creates the bean based on the class name.
+
+-   **Category**: Core, Script
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.4
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/bean.md), [Quarkus](../../camel-quarkus/next/reference/extensions/bean.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-bean</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-bean-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-bean</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-bean` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 class:className[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (5) | [Component Options](#_generated_component) (4) | [Message Body](#_generated_body)
 
 Where `className` is the fully qualified class name to create and use as bean.
 

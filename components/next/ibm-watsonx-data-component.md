@@ -1,12 +1,41 @@
 # IBM watsonx.data
 
-**Since Camel 4.19**
-
-**Only producer is supported**
-
 The IBM watsonx.data component provides integration with [IBM watsonx.data](https://www.ibm.com/products/watsonx-data), an open lakehouse platform for data analytics and AI workloads. It allows you to manage catalogs, schemas, tables, query engines, and storage registrations programmatically.
 
 This component is built on top of the [IBM watsonx.data Java SDK](https://github.com/IBM/watsonxdata-java-sdk).
+
+-   **Category**: Cloud, Database
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ibm-watsonx-data.md)
+-   **Secrets**: [`apiKey`](#_endpoint_query_option_apiKey)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-ibm-watsonx-data</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-ibm-watsonx-data-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-ibm-watsonx-data` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Prerequisites
 
@@ -24,6 +53,8 @@ To use this component, you need:
 ```
 ibm-watsonx-data:label[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (11) | [Message Headers](#_generated_headers) (14) | [Message Body](#_generated_body)
 
 Where `label` is a logical name for the endpoint.
 

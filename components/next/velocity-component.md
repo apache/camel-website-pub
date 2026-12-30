@@ -1,27 +1,54 @@
 # Velocity
 
-**Since Camel 1.2**
-
-**Only producer is supported**
-
 The Velocity component allows you to process a message using an [Apache Velocity](http://velocity.apache.org/) template. This can be ideal when using Templating to generate responses for requests.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 1.2
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/velocity.md), [Quarkus](../../camel-quarkus/next/reference/extensions/velocity.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-velocity</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-velocity-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-velocity</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-velocity` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 velocity:templateName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (e.g.: `file://folder/myfile.vm`).
 

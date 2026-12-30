@@ -1,10 +1,50 @@
 # Keycloak
 
-**Since Camel 4.15**
-
-**Both producer and consumer are supported**
-
 The Keycloak component supports running operations on Keycloak instance and policy enforcements.
+
+-   **Category**: Security, Management
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 4.15
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/keycloak.md), [Quarkus](../../camel-quarkus/next/reference/extensions/keycloak.md) (JVM and native)
+-   **Secrets**: [`accessToken`](#_endpoint_query_option_accessToken), [`clientSecret`](#_endpoint_query_option_clientSecret), [`password`](#_endpoint_query_option_password), [`username`](#_endpoint_query_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run keycloak` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-keycloak</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-keycloak-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-keycloak</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-keycloak` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Component Features
 
@@ -23,9 +63,7 @@ The Keycloak component provides three main functionalities:
 keycloak://label[?options]
 ```
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&…​`
+Jump to: [Endpoint Options](#_generated_endpoint) (52) | [Component Options](#_generated_component) (34) | [Message Headers](#_generated_headers) (67) | [Message Body](#_generated_body)
 
 ## Overview
 

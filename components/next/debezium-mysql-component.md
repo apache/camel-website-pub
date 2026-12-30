@@ -1,9 +1,5 @@
 # Debezium MySQL Connector
 
-**Since Camel 3.0**
-
-**Only consumer is supported**
-
 The Debezium MySQL component is wrapper around [Debezium](https://debezium.io/) using [Debezium Engine](https://debezium.io/documentation/reference/1.9/development/engine.html), which enables Change Data Capture from MySQL database using Debezium without the need for Kafka or Kafka Connect.
 
 > **Note**
@@ -17,22 +13,55 @@ The Debezium MySQL component is wrapper around [Debezium](https://debezium.io/) 
 >
 > Set `restartOnFailure=true` to start a new engine `restartDelay` (10 seconds by default) after such a failure. It continues from the stored offsets, so events since the last saved offset are received again. It is tried again after each failure until it runs, or the route is stopped. Each failure is reported to the exception handler, and the health check stays `DOWN` until the new engine polls. An error while the route starts still fails the start.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component.
+-   **Category**: Database
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 3.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/debezium-mysql.md), [Quarkus](../../camel-quarkus/next/reference/extensions/debezium-mysql.md) (JVM and native)
+-   **Secrets**: [`databasePassword`](#_endpoint_query_option_databasePassword), [`notificationHttpAuthorization`](#_endpoint_query_option_notificationHttpAuthorization), [`databaseSslKeystorePassword`](#_endpoint_query_option_databaseSslKeystorePassword), [`databaseSslTruststorePassword`](#_endpoint_query_option_databaseSslTruststorePassword)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-debezium-mysql</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-debezium-mysql-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-debezium-mysql</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-debezium-mysql` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 debezium-mysql:name[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (153) | [Component Options](#_generated_component) (152) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 > **Note**
 > Due to licensing issues, you will need to add the dependency for `mysql-connector-j` if you are using MySQL connector, add the following to your POM file:

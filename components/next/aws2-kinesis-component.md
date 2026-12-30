@@ -1,9 +1,5 @@
 # AWS Kinesis
 
-**Since Camel 3.2**
-
-**Both producer and consumer are supported**
-
 The AWS2 Kinesis component supports consuming messages from and producing messages to Amazon Kinesis service.
 
 The AWS2 Kinesis component also supports Synchronous and Asynchronous Client, which means you choose what fits best your requirements, so if you need the connection (client) to be async, there’s a property of 'asyncClient' (in DSL also can be found) needs to be turned true.
@@ -12,17 +8,60 @@ Prerequisites
 
 You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Kinesis. More information is available at [AWS Kinesis](https://aws.amazon.com/kinesis/)
 
+-   **Category**: Cloud, Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 3.2
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/aws2-kinesis.md), [Quarkus](../../camel-quarkus/next/reference/extensions/aws2-kinesis.md) (JVM and native)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey), [`sessionToken`](#_endpoint_query_option_sessionToken)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run aws kinesis` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws2-kinesis</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-aws2-kinesis-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-aws2-kinesis</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-aws2-kinesis` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
 ## URI Format
 
 ```
 aws2-kinesis://stream-name[?options]
 ```
 
+Jump to: [Endpoint Options](#_generated_endpoint) (54) | [Component Options](#_generated_component) (38) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
+
 The stream needs to be created prior to it being used.
-
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&…​`
 
 Required Kinesis component options
 
@@ -227,22 +266,6 @@ When producer health checks are enabled with `camel.health.producersEnabled=true
 `DescribeStreamSummary` needs the `kinesis:DescribeStreamSummary` permission on the stream, which `kinesis:PutRecord` and `kinesis:PutRecords` do not imply. With a policy that grants only the writing actions, the check is DOWN with an `AccessDenied` error although the route writes records. Either grant `kinesis:DescribeStreamSummary` as well, or disable the check on the component, for example with `camel.component.aws2-kinesis.healthCheckProducerEnabled=false`.
 
 `DescribeStreamSummary` has a quota of 20 calls per second for the AWS account, shared with every other client of the account. With many producers (each endpoint runs its own check), or a short interval between the checks, the probes can be throttled, and a throttled probe reports DOWN. Then disable the check, or check less often.
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-kinesis</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version}` must be replaced by the actual version of Camel.
 
 ## Configuring Options
 

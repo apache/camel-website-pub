@@ -1,9 +1,5 @@
 # GitHub2
 
-**Since Camel 4.18**
-
-**Both producer and consumer are supported**
-
 The GitHub2 component interacts with the GitHub API by encapsulating the [kohsuke github-api](https://github.com/hub4j/github-api) library. It currently provides polling for new pull requests, pull request comments, tags, commits, and events. It is also able to produce comments on pull requests, as well as close the pull request entirely.
 
 This component supports GitHub Enterprise by allowing you to specify a custom API URL.
@@ -19,20 +15,214 @@ Rather than webhooks, this endpoint relies on simple polling. Reasons include:
 
 Note that the GitHub API is fairly expansive. Therefore, this component could be easily expanded to provide additional interactions.
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: File, Cloud, API
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 4.18
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/github2.md), [Quarkus](../../camel-quarkus/next/reference/extensions/github2.md) (JVM and native)
+-   **Secrets**: [`oauthToken`](#_endpoint_query_option_oauthToken)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-github2</artifactId>
-    <version>${camel-version}</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-github2-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-github2</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-github2` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 github2://endpoint[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (34) | [Component Options](#_generated_component) (7) | [Message Headers](#_generated_headers) (10) | [Message Body](#_generated_body)
+
+## Usage
+
+### Configuring authentication
+
+The GitHub2 component requires to be configured with an authentication token on either the component or endpoint level.
+
+For example, to set it on the component:
+
+_Java-only: programmatic component configuration_
+
+```java
+GitHub2Component ghc = context.getComponent("github2", GitHub2Component.class);
+ghc.setOauthToken("mytoken");
+```
+
+### GitHub Enterprise
+
+To use with GitHub Enterprise, set the `apiUrl` parameter to your GitHub Enterprise API endpoint:
+
+**Java**
+
+```java
+from("github2:commit/main?repoOwner=myorg&repoName=myrepo&apiUrl=https://github.mycompany.com/api/v3")
+    .to("log:commits");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="github2:commit/main?repoOwner=myorg&amp;repoName=myrepo&amp;apiUrl=https://github.mycompany.com/api/v3"/>
+  <to uri="log:commits"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: github2:commit/main
+      parameters:
+        repoOwner: myorg
+        repoName: myrepo
+        apiUrl: "https://github.mycompany.com/api/v3"
+      steps:
+        - to:
+            uri: log:commits
+```
+
+### Consumer Endpoints
+
+  
+| Endpoint | Context | Body Type |
+| --- | --- | --- |
+| pullRequest | polling | `org.kohsuke.github.GHPullRequest` |
+| pullRequestComment | polling | `org.kohsuke.github.GHIssueComment` |
+| tag | polling | `org.kohsuke.github.GHTag` |
+| commit | polling | `org.kohsuke.github.GHCommit` or `String` with commit message and headers with some metadata. This can be configured by the `commitMessageAsBody` option. |
+| event | polling | `String` with the type of the event, such as `PUSH`, and the `org.kohsuke.github.GHEventInfo` in the `CamelGitHubEventPayload` header |
+
+The pullRequest, pullRequestComment, tag and event consumers route only the items that arrive after the consumer started: the open pull requests, their comments, the tags and the events that exist when the consumer starts are not routed. Set `startFromBeginning=true` to route them on the first poll. This applies again each time the consumer starts. The commit consumer uses the `startingSha` option instead.
+
+### Producer Endpoints
+
+  
+| Endpoint | Body | Message Headers |
+| --- | --- | --- |
+| pullRequestComment | String (comment text) | \- `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number. - `CamelGitHubInResponseTo` (long): The id of a review comment (a comment on the code) of the pull request. When set, the comment is a reply to that review comment, and the result is a `org.kohsuke.github.GHPullRequestReviewComment`. Otherwise the comment is added to the conversation of the pull request, and the result is a `org.kohsuke.github.GHIssueComment`. |
+| closePullRequest | none | \- `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number. |
+| createIssue | String (issue body text) | \- `CamelGitHubIssueTitle` (String) (REQUIRED): Issue Title. |
+| pullRequestState | String (description of the status) | \- `CamelGitHubPullRequestHeadCommitSha` (String) (REQUIRED): The sha of the commit to set the status on. Sets the commit status on a pull request. The `state` option (`error`, `failure`, `pending` or `success`) is required. |
+| pullRequestFiles | none | \- `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number. Returns the list of files changed in a pull request. |
+| getCommitFile | String (the path of the file, if the `CamelGitHubFilePath` header is not set) | \- `CamelGitHubCommitSha` (String) (REQUIRED): The commit id (40 hexadecimal characters; a branch or tag name is not accepted). - `CamelGitHubFilePath` (String): The path of the file in the repository, such as `docs/README.md`. If not set, the body is the path. Returns the content of the file in the tree of that commit, as a `String` (decoded with the `encoding` option, or the default charset of the JVM). |
+
+### Example: Consuming commits
+
+**Java**
+
+```java
+from("github2:commit/main?repoOwner=apache&repoName=camel&oauthToken=mytoken")
+    .log("New commit: ${header.CamelGitHubCommitSha} by ${header.CamelGitHubCommitAuthor}")
+    .to("direct:processCommit");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="github2:commit/main?repoOwner=apache&amp;repoName=camel&amp;oauthToken=mytoken"/>
+  <log message="New commit: ${header.CamelGitHubCommitSha} by ${header.CamelGitHubCommitAuthor}"/>
+  <to uri="direct:processCommit"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: github2:commit/main
+      parameters:
+        repoOwner: apache
+        repoName: camel
+        oauthToken: mytoken
+      steps:
+        - log:
+            message: "New commit: ${header.CamelGitHubCommitSha} by ${header.CamelGitHubCommitAuthor}"
+        - to:
+            uri: direct:processCommit
+```
+
+### Example: Creating an issue
+
+**Java**
+
+```java
+from("direct:createIssue")
+    .setHeader("CamelGitHubIssueTitle", constant("Bug Report"))
+    .setBody(constant("This is the issue description"))
+    .to("github2:createIssue?repoOwner=apache&repoName=camel&oauthToken=mytoken");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:createIssue"/>
+  <setHeader name="CamelGitHubIssueTitle">
+    <constant>Bug Report</constant>
+  </setHeader>
+  <setBody>
+    <constant>This is the issue description</constant>
+  </setBody>
+  <to uri="github2:createIssue?repoOwner=apache&amp;repoName=camel&amp;oauthToken=mytoken"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:createIssue
+      steps:
+        - setHeader:
+            name: CamelGitHubIssueTitle
+            constant: Bug Report
+        - setBody:
+            constant: This is the issue description
+        - to:
+            uri: github2:createIssue
+            parameters:
+              repoOwner: apache
+              repoName: camel
+              oauthToken: mytoken
 ```
 
 ## Configuring Options
@@ -309,161 +499,3 @@ The GHPullRequest as read before the close for closePullRequest, the GHIssueComm
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Usage
-
-### Configuring authentication
-
-The GitHub2 component requires to be configured with an authentication token on either the component or endpoint level.
-
-For example, to set it on the component:
-
-_Java-only: programmatic component configuration_
-
-```java
-GitHub2Component ghc = context.getComponent("github2", GitHub2Component.class);
-ghc.setOauthToken("mytoken");
-```
-
-### GitHub Enterprise
-
-To use with GitHub Enterprise, set the `apiUrl` parameter to your GitHub Enterprise API endpoint:
-
-**Java**
-
-```java
-from("github2:commit/main?repoOwner=myorg&repoName=myrepo&apiUrl=https://github.mycompany.com/api/v3")
-    .to("log:commits");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="github2:commit/main?repoOwner=myorg&amp;repoName=myrepo&amp;apiUrl=https://github.mycompany.com/api/v3"/>
-  <to uri="log:commits"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: github2:commit/main
-      parameters:
-        repoOwner: myorg
-        repoName: myrepo
-        apiUrl: "https://github.mycompany.com/api/v3"
-      steps:
-        - to:
-            uri: log:commits
-```
-
-### Consumer Endpoints
-
-  
-| Endpoint | Context | Body Type |
-| --- | --- | --- |
-| pullRequest | polling | `org.kohsuke.github.GHPullRequest` |
-| pullRequestComment | polling | `org.kohsuke.github.GHIssueComment` |
-| tag | polling | `org.kohsuke.github.GHTag` |
-| commit | polling | `org.kohsuke.github.GHCommit` or `String` with commit message and headers with some metadata. This can be configured by the `commitMessageAsBody` option. |
-| event | polling | `String` with the type of the event, such as `PUSH`, and the `org.kohsuke.github.GHEventInfo` in the `CamelGitHubEventPayload` header |
-
-The pullRequest, pullRequestComment, tag and event consumers route only the items that arrive after the consumer started: the open pull requests, their comments, the tags and the events that exist when the consumer starts are not routed. Set `startFromBeginning=true` to route them on the first poll. This applies again each time the consumer starts. The commit consumer uses the `startingSha` option instead.
-
-### Producer Endpoints
-
-  
-| Endpoint | Body | Message Headers |
-| --- | --- | --- |
-| pullRequestComment | String (comment text) | \- `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number. - `CamelGitHubInResponseTo` (long): The id of a review comment (a comment on the code) of the pull request. When set, the comment is a reply to that review comment, and the result is a `org.kohsuke.github.GHPullRequestReviewComment`. Otherwise the comment is added to the conversation of the pull request, and the result is a `org.kohsuke.github.GHIssueComment`. |
-| closePullRequest | none | \- `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number. |
-| createIssue | String (issue body text) | \- `CamelGitHubIssueTitle` (String) (REQUIRED): Issue Title. |
-| pullRequestState | String (description of the status) | \- `CamelGitHubPullRequestHeadCommitSha` (String) (REQUIRED): The sha of the commit to set the status on. Sets the commit status on a pull request. The `state` option (`error`, `failure`, `pending` or `success`) is required. |
-| pullRequestFiles | none | \- `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number. Returns the list of files changed in a pull request. |
-| getCommitFile | String (the path of the file, if the `CamelGitHubFilePath` header is not set) | \- `CamelGitHubCommitSha` (String) (REQUIRED): The commit id (40 hexadecimal characters; a branch or tag name is not accepted). - `CamelGitHubFilePath` (String): The path of the file in the repository, such as `docs/README.md`. If not set, the body is the path. Returns the content of the file in the tree of that commit, as a `String` (decoded with the `encoding` option, or the default charset of the JVM). |
-
-### Example: Consuming commits
-
-**Java**
-
-```java
-from("github2:commit/main?repoOwner=apache&repoName=camel&oauthToken=mytoken")
-    .log("New commit: ${header.CamelGitHubCommitSha} by ${header.CamelGitHubCommitAuthor}")
-    .to("direct:processCommit");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="github2:commit/main?repoOwner=apache&amp;repoName=camel&amp;oauthToken=mytoken"/>
-  <log message="New commit: ${header.CamelGitHubCommitSha} by ${header.CamelGitHubCommitAuthor}"/>
-  <to uri="direct:processCommit"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: github2:commit/main
-      parameters:
-        repoOwner: apache
-        repoName: camel
-        oauthToken: mytoken
-      steps:
-        - log:
-            message: "New commit: ${header.CamelGitHubCommitSha} by ${header.CamelGitHubCommitAuthor}"
-        - to:
-            uri: direct:processCommit
-```
-
-### Example: Creating an issue
-
-**Java**
-
-```java
-from("direct:createIssue")
-    .setHeader("CamelGitHubIssueTitle", constant("Bug Report"))
-    .setBody(constant("This is the issue description"))
-    .to("github2:createIssue?repoOwner=apache&repoName=camel&oauthToken=mytoken");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:createIssue"/>
-  <setHeader name="CamelGitHubIssueTitle">
-    <constant>Bug Report</constant>
-  </setHeader>
-  <setBody>
-    <constant>This is the issue description</constant>
-  </setBody>
-  <to uri="github2:createIssue?repoOwner=apache&amp;repoName=camel&amp;oauthToken=mytoken"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:createIssue
-      steps:
-        - setHeader:
-            name: CamelGitHubIssueTitle
-            constant: Bug Report
-        - setBody:
-            constant: This is the issue description
-        - to:
-            uri: github2:createIssue
-            parameters:
-              repoOwner: apache
-              repoName: camel
-              oauthToken: mytoken
-```

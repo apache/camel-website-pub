@@ -1,31 +1,51 @@
 # Azure IoT Hub
 
-**Since Camel 4.24**
-
-**Only producer is supported**
-
 The Azure IoT Hub component provides the capability to send device-to-cloud telemetry and to update device-twin reported properties on [Azure IoT Hub](https://azure.microsoft.com/services/iot-hub/), using the Azure IoT device SDK. Device connections are pooled and reused per connection string: a message only gets a pooled connection that was opened with the same connection string, including its key, so connection strings of the same device with different keys get their own connections.
 
 **Prerequisites**
 
 You must have a valid Microsoft Azure IoT Hub and a per-device connection string. More information is available at the [Azure IoT Hub Documentation](https://learn.microsoft.com/azure/iot-hub/).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud, IoT, Messaging
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Preview, since Camel 4.24
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/azure-iothub.md)
+-   **Secrets**: [`connectionString`](#_endpoint_query_option_connectionString)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-azure-iothub</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-azure-iothub-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-azure-iothub` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
 ```none
 azure-iothub:deviceId[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (11) | [Message Headers](#_generated_headers) (4)
 
 ## Usage
 

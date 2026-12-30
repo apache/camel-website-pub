@@ -1,23 +1,51 @@
 # OpenAI
 
-**Since Camel 4.17**
-
-**Both producer and consumer are supported**
-
 The LLM component provides integration with OpenAI and OpenAI-compatible APIs (Ollama, vLLM, LM Studio, OpenRouter, Azure OpenAI, and others) for chat completion, text embeddings, content moderation, audio transcription, audio translation, text-to-speech, and image generation and editing using the official openai-java SDK.
 
 The Maven artifact remains `camel-openai`. Routes may use either the `llm:` or the `openai:` scheme.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: AI
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 4.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/openai.md), [Quarkus](../../camel-quarkus/next/reference/extensions/openai.md) (JVM and native)
+-   **Secrets**: [`apiKey`](#_endpoint_query_option_apiKey), [`webhookSecret`](#_endpoint_query_option_webhookSecret), [`additionalHeader`](#_endpoint_query_option_additionalHeader), [`hostedMcpTools`](#_endpoint_query_option_hostedMcpTools) and [3 more](#_endpoint_options)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run ollama` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-openai</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-openai-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-openai</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-openai` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Decisions
 
@@ -47,6 +75,8 @@ For named Semantic evaluations, typed Boolean/Choice/Score mapping, and body ima
 ```none
 llm:operation[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (109) | [Component Options](#_generated_component) (9) | [Message Headers](#_generated_headers) (116) | [Message Body](#_generated_body)
 
 The `openai:` scheme is a supported alias (`openai:operation[?options]`) for existing routes.
 

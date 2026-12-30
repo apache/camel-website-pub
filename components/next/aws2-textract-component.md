@@ -1,14 +1,44 @@
 # AWS Textract
 
-**Since Camel 4.15**
-
-**Only producer is supported**
-
 The AWS2 Textract component supports extracting text and data from documents [AWS Textract](https://aws.amazon.com/textract/)
 
 Prerequisites
 
 You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Textract. More information is available at [Amazon Textract](https://aws.amazon.com/textract/).
+
+-   **Category**: Cloud, Document
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.15
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/aws2-textract.md)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey), [`sessionToken`](#_endpoint_query_option_sessionToken)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws2-textract</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-aws2-textract-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-aws2-textract` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -16,9 +46,7 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 aws2-textract://label[?options]
 ```
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&…​`
+Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (25) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
 Required Textract component options
 
@@ -119,22 +147,6 @@ The following route detects the text of an image in S3. Without `s3Bucket` and `
         - log:
             message: "${body}"
 ```
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-textract</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version}` must be replaced by the actual version of Camel.
 
 ## Configuring Options
 

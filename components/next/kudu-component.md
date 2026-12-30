@@ -1,21 +1,48 @@
 # Kudu
 
-**Since Camel 3.0**
-
-**Only producer is supported**
-
 The Kudu component supports storing and retrieving data from/to [Apache Kudu](https://kudu.apache.org/), a free and open source column-oriented data store of the Apache Hadoop ecosystem.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database, IoT, Cloud
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/kudu.md), [Quarkus](../../camel-quarkus/next/reference/extensions/kudu.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-kudu</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-kudu-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-kudu</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-kudu` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (5) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (5) | [Message Body](#_generated_body)
 
 ## Prerequisites
 

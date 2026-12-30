@@ -1,9 +1,5 @@
 # DataSet Test
 
-**Since Camel 1.3**
-
-**Only producer is supported**
-
 Testing of distributed and asynchronous processing is notoriously difficult. The [Mock](mock-component.md), [DataSet](dataset-component.md), and [DataSet Test](#) endpoints work great with the Camel Testing Framework to simplify your unit and integration testing using [Enterprise Integration Patterns](eips/enterprise-integration-patterns.md) and Camel’s large range of Components together with the powerful Bean Integration.
 
 The **dataset-test** component extends the [Mock](mock-component.md) component to support pulling messages from another endpoint on startup to set the expected message bodies on the underlying [Mock](mock-component.md) endpoint.
@@ -12,11 +8,53 @@ That is, you use the dataset test endpoint in a route and messages arriving at i
 
 So you can use, for example, an expected set of message bodies as files. This will then set up a properly configured [Mock](mock-component.md) endpoint, which is only valid if the received messages match the number of expected messages and their message payloads are equal.
 
+-   **Category**: Core, Testing
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 1.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/dataset.md), [Quarkus](../../camel-quarkus/next/reference/extensions/dataset.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-dataset</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-dataset-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-dataset</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-dataset` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
 ## URI format
 
 ```
 dataset-test:expectedMessagesEndpointUri
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (18) | [Component Options](#_generated_component) (4) | [Message Body](#_generated_body)
 
 Where **expectedMessagesEndpointUri** refers to some other Component URI that the expected message bodies are pulled from before starting the test.
 

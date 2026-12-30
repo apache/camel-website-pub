@@ -1,21 +1,47 @@
 # Knative
 
-**Since Camel 3.15**
-
-**Both producer and consumer are supported**
-
 The Knative component provides support for interacting with [Knative](https://knative.dev/).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component.
+-   **Category**: Cloud
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 3.15
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/knative.md), [Quarkus](../../camel-quarkus/next/reference/extensions/knative.md) (JVM and native)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-knative</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-knative-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-knative</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-knative` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -23,11 +49,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 knative:type/name[?options]
 ```
 
-You can append query options to the URI in the following format:
-
-```text
-?option=value&option=value&...
-```
+Jump to: [Endpoint Options](#_generated_endpoint) (20) | [Component Options](#_generated_component) (24) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
 ## Options
 

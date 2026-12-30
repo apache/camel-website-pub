@@ -1,25 +1,54 @@
 # Google Calendar Stream
 
-**Since Camel 2.23**
-
-**Only consumer is supported**
-
 The Google Calendar Stream component provides access to [Calendar](https://calendar.google.com) via the [Google Calendar Web APIs](https://developers.google.com/calendar/overview). This component provides the streaming feature for Calendar events.
 
 Google Calendar uses the [OAuth 2.0 protocol](https://developers.google.com/accounts/docs/OAuth2) for authenticating a Google account and authorizing access to user data. Before you can use this component, you will need to [create an account and generate OAuth credentials](https://developers.google.com/calendar/auth). Credentials consist of a `clientId`, `clientSecret`, and a `refreshToken`. A handy resource for generating a long-lived `refreshToken` is the [OAuth playground](https://developers.google.com/oauthplayground).
 
 In the case of a [service account](https://developers.google.com/identity/protocols/oauth2#serviceaccount), credentials consist of a JSON-file (serviceAccountKey). You can also use [delegation domain-wide authority](https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority) (delegate) and one, several, or all possible [Calendar API Auth Scopes](https://developers.google.com/calendar/api/guides/auth).
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: Cloud
+-   **Use it as**: Consumer only (`from`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 2.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/google-calendar.md), [Quarkus](../../camel-quarkus/next/reference/extensions/google-calendar.md) (JVM and native)
+-   **Secrets**: [`accessToken`](#_endpoint_query_option_accessToken), [`clientSecret`](#_endpoint_query_option_clientSecret), [`refreshToken`](#_endpoint_query_option_refreshToken), [`emailAddress`](#_endpoint_query_option_emailAddress) and [2 more](#_endpoint_options)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
-        <groupId>org.apache.camel</groupId>
-        <artifactId>camel-google-calendar</artifactId>
-        <!-- use the same version as your Camel core version -->
-        <version>x.x.x</version>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-google-calendar</artifactId>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-google-calendar-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-google-calendar</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-google-calendar` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -28,6 +57,8 @@ The Google Calendar Component uses the following URI format:
 ```
 google-calendar-stream://index?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (38) | [Component Options](#_generated_component) (23) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
 ## Usage
 

@@ -1,20 +1,51 @@
 # Twilio
 
-**Since Camel 2.20**
-
-**Both producer and consumer are supported**
-
 The Twilio component provides access to Version 2010-04-01 of Twilio REST APIs accessible using [Twilio Java SDK](https://github.com/twilio/twilio-java).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: API, Messaging, Cloud
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 2.20
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/twilio.md), [Quarkus](../../camel-quarkus/next/reference/extensions/twilio.md) (JVM and native)
+-   **Secrets**: [`password`](#_component_option_password), [`accountSid`](#_component_option_accountSid), [`username`](#_component_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-twilio</artifactId>
-    <version>${camel-version}</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-twilio-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-twilio</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-twilio` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (24) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 > **Note**
 > This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.

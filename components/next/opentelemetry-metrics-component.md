@@ -1,27 +1,45 @@
 # OpenTelemetry Metrics
 
-**Since Camel 4.17**
-
-**Only producer is supported**
-
 The OpenTelemetry Metrics component allows the collection of various metrics directly from Camel routes. Supported metric types are [counter](#OpenTelemetryComponent-counter), [summary](#OpenTelemetryComponent-summary), and [timer](#OpenTelemetryComponent-timer).
 
-To get started, Maven users need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Monitoring
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/opentelemetry-metrics.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-opentelemetry-metrics</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-opentelemetry-metrics-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-opentelemetry-metrics` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 opentelemetry-metrics:[ counter | summary | timer ]:metricname[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 ## Usage
 

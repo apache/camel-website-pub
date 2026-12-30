@@ -1,9 +1,5 @@
 # MongoDB
 
-**Since Camel 2.19**
-
-**Both producer and consumer are supported**
-
 According to Wikipedia: "NoSQL is a movement promoting a loosely defined class of non-relational data stores that break with a long history of relational databases and ACID guarantees." NoSQL solutions have grown in popularity in the last few years, and major extremely used sites and services such as Facebook, LinkedIn, Twitter, etc. are known to use them extensively to achieve scalability and agility.
 
 Basically, NoSQL solutions differ from traditional RDBMS (Relational Database Management Systems) in that they don’t use SQL as their query language and generally don’t offer ACID-like transactional behaviour nor relational data. Instead, they are designed around the concept of flexible data structures and schemas (meaning that the traditional concept of a database table with a fixed schema is dropped), extreme scalability on commodity hardware and blazing-fast processing.
@@ -15,16 +11,48 @@ MongoDB revolves around the concepts of documents (not as is office documents, b
 > **Note**
 > The MongoDB Camel component uses the MongoDB Java Driver 5.x.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/mongodb.md), [Quarkus](../../camel-quarkus/next/reference/extensions/mongodb.md) (JVM and native)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`connectionUriString`](#_endpoint_query_option_connectionUriString), [`username`](#_endpoint_query_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run mongodb` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-mongodb</artifactId>
-    <version>x.y.z</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-mongodb-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-mongodb</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-mongodb` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI formats
 
@@ -33,6 +61,8 @@ mongodb:connectionBean?database=databaseName&collection=collectionName&operation
 mongodb:dummy?hosts=hostnames&database=databaseName&collection=collectionName&operation=operationName[&moreOptions...]
 mongodb:dummy?connectionUriString=RAW(mongodb://host:port)&database=databaseName&collection=collectionName&operation=operationName[&moreOptions...]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (59) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (27) | [Message Body](#_generated_body)
 
 The endpoint uses the first client it finds in this order:
 

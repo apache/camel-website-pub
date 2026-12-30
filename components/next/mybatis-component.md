@@ -1,21 +1,48 @@
 # MyBatis
 
-**Since Camel 2.7**
-
-**Both producer and consumer are supported**
-
 The MyBatis component allows you to query, poll, insert, update and delete data in a relational database using [MyBatis](http://mybatis.org/).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 2.7
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/mybatis.md), [Quarkus](../../camel-quarkus/next/reference/extensions/mybatis.md) (JVM and native)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-mybatis</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-mybatis-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-mybatis</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-mybatis` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -23,9 +50,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 mybatis:statementName[?options]
 ```
 
-Where **statementName** is the statement name in the MyBatis XML mapping file which maps to the query, insert, update or delete operation you wish to evaluate.
+Jump to: [Endpoint Options](#_generated_endpoint) (32) | [Component Options](#_generated_component) (7) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
-You can append query options to the URI in the following format, `?option=value&option=value&…​`
+Where **statementName** is the statement name in the MyBatis XML mapping file which maps to the query, insert, update or delete operation you wish to evaluate.
 
 This component will by default load the MyBatis SqlMapConfig file from the root of the classpath with the expected name of `SqlMapConfig.xml`.  
 If the file is located in another location, you will need to configure the `configurationUri` option on the `MyBatisComponent` component.

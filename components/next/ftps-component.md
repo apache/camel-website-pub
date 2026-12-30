@@ -1,21 +1,53 @@
 # FTPS
 
-**Since Camel 2.2**
-
-**Both producer and consumer are supported**
-
 This component provides access to remote file systems over the FTP secure and SFTP protocols.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: File
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 2.2
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ftp.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ftp.md) (JVM and native)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`account`](#_endpoint_query_option_account), [`username`](#_endpoint_query_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run ftps` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-ftp</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-ftp-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-ftp</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-ftp` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (123) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (17) | [Message Body](#_generated_body)
 
 ## Usage
 

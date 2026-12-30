@@ -1,9 +1,5 @@
 # OpenFGA
 
-**Since Camel 4.23**
-
-**Both producer and consumer are supported**
-
 The OpenFGA component turns a Camel route into a Policy Enforcement Point (PEP) in front of [OpenFGA](https://openfga.dev), the CNCF authorization engine that implements Google’s Zanzibar model. Where a policy engine asks **what do the rules say**, OpenFGA answers a different question: **what is this subject’s relationship to this resource**.
 
 That distinction is the reason the component exists. Expressing "anne may read `document:budget` because she owns the folder it lives in" as policy-as-code means shipping the relationship graph into the policy input on every message, which does not scale past a handful of relationships. OpenFGA keeps the graph — a set of `(user, relation, object)` tuples — in the decision point, and the route asks it a question instead of handing it data.
@@ -12,22 +8,49 @@ The component is a companion to `camel-opa` and `camel-spiffe`, and deliberately
 
 <table class="tableblock frame-all grid-all stretch"><colgroup><col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top"><code>camel-spiffe</code></td><td class="tableblock halign-left valign-top">establishes <strong>who the caller is</strong> (workload identity, X.509-SVID / JWT-SVID)</td></tr><tr><td class="tableblock halign-left valign-top"><code>camel-opa</code></td><td class="tableblock halign-left valign-top">evaluates <strong>what the rules say</strong> (policy-as-code, Rego)</td></tr><tr><td class="tableblock halign-left valign-top">camel-openfga</td><td class="tableblock halign-left valign-top">answers <strong>what the caller’s relationship to the resource is</strong> (ReBAC, relationship tuples)</td></tr></tbody></table>
 
-Maven users will need to add the following dependency to their `pom.xml`.
+-   **Category**: Security
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/openfga.md)
+-   **Secrets**: [`apiToken`](#_endpoint_query_option_apiToken), [`clientSecret`](#_endpoint_query_option_clientSecret)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run openfga` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-openfga</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-openfga-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-openfga` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
 ```
 openfga:operation[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (61) | [Component Options](#_generated_component) (46) | [Message Headers](#_generated_headers) (10) | [Message Body](#_generated_body)
 
 Where `operation` is one of `check`, `batchCheck`, `listObjects`, `streamedListObjects`, `listRelations`, `listUsers`, `readTuples`, `readChanges`, `expand`, `writeTuples`, `deleteTuples` or `write`.
 

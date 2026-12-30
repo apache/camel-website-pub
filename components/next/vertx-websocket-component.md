@@ -1,27 +1,54 @@
 # Vert.x WebSocket
 
-**Since Camel 3.5**
-
-**Both producer and consumer are supported**
-
 The [Vert.x](http://vertx.io/) WebSocket component provides WebSocket capabilities as a WebSocket server, or as a client to connect to an existing WebSocket.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: HTTP, Networking
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 3.5
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/vertx-websocket.md), [Quarkus](../../camel-quarkus/next/reference/extensions/vertx-websocket.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-vertx-websocket</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-vertx-websocket-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-vertx-websocket</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-vertx-websocket` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 vertx-websocket://hostname[:port][/resourceUri][?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (26) | [Component Options](#_generated_component) (12) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
 ## Usage
 

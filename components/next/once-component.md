@@ -1,20 +1,58 @@
 # Once
 
-**Since Camel 4.17**
-
-**Only consumer is supported**
-
 The Once component is used to generate a message only once. For example to trigger a message after Camel has been started, or for development and testing purposes.
 
 This component is designed to be very basic and only a few options.
 
 You can find more features when using the [Timer](timer-component.md) component, which also can be configured to only trigger once with `repeatCount=1`.
 
+-   **Category**: Core, Scheduling
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 4.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/once.md), [Quarkus](../../camel-quarkus/next/reference/extensions/once.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-once</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-once-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-once</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-once` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
 ## URI format
 
 ```
 once:name[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (4) | [Message Body](#_generated_body)
 
 Where `name` is a logical name.
 

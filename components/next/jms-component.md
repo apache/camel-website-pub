@@ -1,21 +1,49 @@
 # JMS
 
-**Since Camel 1.0**
-
-**Both producer and consumer are supported**
-
 This component allows messages to be sent to (or consumed from) a [JMS](http://java.sun.com/products/jms/) Queue or Topic. It uses Spring’s JMS support for declarative transactions, including Spring’s `JmsTemplate` for sending and a `MessageListenerContainer` for consuming.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 1.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/jms.md), [Quarkus](../../camel-quarkus/next/reference/extensions/jms.md) (JVM and native)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`username`](#_endpoint_query_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run artemis` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-jms</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jms-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-jms</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-jms` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 > **Tip**
 > **Using ActiveMQ**
@@ -121,6 +149,8 @@ So when the credentials rotate, set them on the component or the endpoints, not 
 ```
 jms:[queue:|topic:]destinationName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (106) | [Component Options](#_generated_component) (109) | [Message Headers](#_generated_headers) (19) | [Message Body](#_generated_body)
 
 Where `destinationName` is a JMS queue or topic name. By default, the `destinationName` is interpreted as a queue name. For example, to connect to the queue, `FOO.BAR` use:
 

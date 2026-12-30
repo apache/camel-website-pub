@@ -1,29 +1,47 @@
 # DuckDB
 
-**Since Camel 4.22**
-
-**Only producer is supported**
-
 This component integrates with [DuckDB](https://duckdb.org/) using the official JDBC driver (`org.duckdb:duckdb_jdbc`). It focuses on embedded databases (`:memory:` or file paths), SQL `execute`/`query`, structured batch `insert`, file `copy` (CSV, Parquet, JSON), and `ping`.
 
 While DuckDB can be used through [JDBC](jdbc-component.md) and [SQL](sql-component.md), this component exposes DuckDB-oriented URI options and headers without hand-wiring JDBC URLs in every route.
 
-Maven users will need to add the following dependency to their `pom.xml`:
+-   **Category**: Database, Big Data
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.22
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/duckdb.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-duckdb</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-duckdb-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-duckdb` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 duckdb:databasePath?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (14) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 Configure `databasePath` as `:memory:` or a file path, either relative (`analytics.db`) or absolute (`/data/analytics.db`). The default table for `insert` and `copy` is set with the `table` option. Alternatively set `jdbcUrl=jdbc:duckdb:…​` to override the built URL, or autowire a shared `javax.sql.DataSource`.
 

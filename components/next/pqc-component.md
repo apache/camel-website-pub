@@ -1,10 +1,49 @@
 # PQC Algorithms
 
-**Since Camel 4.12**
-
-**Only producer is supported**
-
 The PQC component supports signing and verifying payload using Post Quantum Cryptography algorithms, as well as key lifecycle management for Post-Quantum cryptographic keys.
+
+-   **Category**: Security
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.12
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/pqc.md), [Quarkus](../../camel-quarkus/next/reference/extensions/pqc.md) (JVM and native)
+-   **Secrets**: [`keyStorePassword`](#_endpoint_query_option_keyStorePassword)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-pqc</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-pqc-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-pqc</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-pqc` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Features
 
@@ -27,9 +66,7 @@ Prerequisites
 pqc://label[?options]
 ```
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&…​`
+Jump to: [Endpoint Options](#_generated_endpoint) (25) | [Component Options](#_generated_component) (32) | [Message Headers](#_generated_headers) (24) | [Message Body](#_generated_body)
 
 ## Supported Algorithms
 

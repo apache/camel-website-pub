@@ -1,21 +1,47 @@
 # Google Pubsub
 
-**Since Camel 2.19**
-
-**Both producer and consumer are supported**
-
 The Google Pubsub component provides access to [Cloud Pub/Sub Infrastructure](https://cloud.google.com/pubsub/) via the [Google Cloud Java Client for Google Cloud Pub/Sub](https://github.com/googleapis/java-pubsub).
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: Cloud, Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/google-pubsub.md), [Quarkus](../../camel-quarkus/next/reference/extensions/google-pubsub.md) (JVM and native)
+-   **Run it locally**: `camel infra run google pub-sub` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-google-pubsub</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-google-pubsub-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-google-pubsub</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-google-pubsub` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -24,6 +50,8 @@ The Google Pubsub Component uses the following URI format:
 ```
 google-pubsub://project-id:destinationName?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (21) | [Component Options](#_generated_component) (11) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
 Destination Name can be either a topic or a subscription name.
 

@@ -1,25 +1,50 @@
 # XML Security Sign
 
-**Since Camel 2.12**
-
-**Only producer is supported**
-
 With this Apache Camel component, you can generate and validate XML signatures as described in the W3C standard [XML Signature Syntax and Processing](http://www.w3.org/TR/xmldsig-core/) or as described in the successor [version 1.1](http://www.w3.org/TR/xmldsig-core1/). For XML Encryption support, please refer to the XML Security [Data Format](../../manual/data-format.md).
 
 You can find an introduction to XML signature [here](http://www.oracle.com/technetwork/articles/javase/dig-signatures-141823.html). The implementation of the component is based on [JSR 105](http://docs.oracle.com/javase/6/docs/technotes/guides/security/xmldsig/overview.html), the Java API corresponding to the W3C standard and supports the Apache Santuario and the JDK provider for JSR 105. The implementation will first try to use the Apache Santuario provider; if it does not find the Santuario provider, it will use the JDK provider. Further, the implementation is DOM based.
 
 We also provide support for **XAdES-BES/EPES** for the signer endpoint; see subsection "XAdES-BES/EPES for the Signer Endpoint".
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Security, Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.12
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/xmlsecurity.md), [Quarkus](../../camel-quarkus/next/reference/extensions/xmlsecurity.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-xmlsecurity</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-xmlsecurity-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-xmlsecurity</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-xmlsecurity` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## XML Signature Wrapping Modes
 
@@ -116,6 +141,8 @@ The camel component consists of two endpoints which have the following URI forma
 xmlsecurity-sign:name[?options]
 xmlsecurity-verify:name[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (30) | [Message Headers](#_generated_headers) (15) | [Message Body](#_generated_body)
 
 -   With the signer endpoint, you can generate a XML signature for the body of the in-message which can be either a XML document or a plain text. The enveloped, enveloping, or detached (as of 12.14) XML signature(s) will be set to the body of the out-message.
     

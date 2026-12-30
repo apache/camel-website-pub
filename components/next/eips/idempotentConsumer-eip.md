@@ -98,6 +98,19 @@ The idempotent consumer calls `add` on the repository, and only the caller that 
 -   `KafkaIdempotentRepository` is eventually consistent. Two applications can both accept the same key before they see each other’s add, see [Kafka](../kafka-component.md).
     
 
+### When the application crashes
+
+With the default `eager=true`, the key is added before the message is processed. When the application crashes in between, a repository that survives a restart, such as a file or a database, still has the key. If the source delivers the message again, it is then skipped as a duplicate, although it was never processed. To avoid that:
+
+-   add the key in the same database transaction as the work, with a `JdbcMessageIdRepository` in a `transacted` route, or
+    
+-   set `eager=false`, which adds the key when the message is done. A crash just before that repeats the message, and two messages with the same key that are in progress at the same time are both processed, or
+    
+-   use the `JdbcOrphanLockAwareIdempotentRepository`, see [SQL](../sql-component.md).
+    
+
+See [Delivery Guarantees](../../../manual/delivery-guarantees.md) for an example with a queue, a database and Kafka.
+
 ### Managing the repository
 
 The `IdempotentRepository` API has `remove(key)` to forget one key, so a message with that key is processed again. `clear()` forgets all the keys.

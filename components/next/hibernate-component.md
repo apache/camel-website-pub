@@ -1,9 +1,5 @@
 # Hibernate
 
-**Since Camel 4.24**
-
-**Both producer and consumer are supported**
-
 The Hibernate component provides integration with relational databases using **Hibernate ORM 8**.
 
 The component uses Hibernate’s native `SessionFactory`, `Session`, `StatelessSession`, `SelectionQuery`, and `MutationQuery` APIs.
@@ -14,16 +10,39 @@ The component can either reuse an existing Hibernate `SessionFactory` or bootstr
 
 The component does not use Jakarta Persistence (JPA), `camel-jpa`, or Spring `PlatformTransactionManager`.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Preview, since Camel 4.24
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/hibernate.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-hibernate</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-hibernate-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-hibernate` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (33) | [Component Options](#_generated_component) (7) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 > **Warning**
 > When using Spring Boot, the component does not work with the Hibernate ORM and Jakarta Persistence versions managed by Spring Boot. See [Using with Spring Boot](#hibernate-spring-boot).

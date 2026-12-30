@@ -1,9 +1,5 @@
 # OPC UA Client
 
-**Since Camel 2.19**
-
-**Both producer and consumer are supported**
-
 The Milo Client component provides access to OPC UA servers using the [Eclipse Milo™](http://eclipse.org/milo) implementation.
 
 **Java 11+**: This component requires Java 11+ at runtime.
@@ -11,16 +7,47 @@ The Milo Client component provides access to OPC UA servers using the [Eclipse M
 > **Note**
 > This component uses Eclipse Milo 1.x. When migrating from earlier versions, be aware that the Milo API has undergone significant changes in the 1.0.x series.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: IoT
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/milo.md), [Quarkus](../../camel-quarkus/next/reference/extensions/milo.md) (JVM and native)
+-   **Secrets**: [`keyPassword`](#_endpoint_query_option_keyPassword), [`password`](#_endpoint_query_option_password), [`keyStorePassword`](#_endpoint_query_option_keyStorePassword)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-milo</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-milo-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-milo</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-milo` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -29,6 +56,8 @@ The URI syntax of the endpoint is:
 ```
 milo-client:opc.tcp://[user:password@]host:port/path/to/service?node=RAW(nsu=urn:foo:bar;s=item-1)
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (43) | [Component Options](#_generated_component) (32) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 If the server does not use a path, then it is possible to simply omit it:
 

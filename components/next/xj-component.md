@@ -1,27 +1,54 @@
 # XJ
 
-**Since Camel 3.0**
-
-**Only producer is supported**
-
 The XJ component allows you to convert XML and JSON documents directly forth and back without the need of intermediate java objects. You can even specify an XSLT stylesheet to convert directly to the target JSON / XML (domain) model.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/xj.md), [Quarkus](../../camel-quarkus/next/reference/extensions/xj.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-xj</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-xj-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-xj</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-xj` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 xj:templateName?transformDirection=XML2JSON|JSON2XML[&options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (23) | [Component Options](#_generated_component) (13) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 > **Tip**
 > **More documentation**

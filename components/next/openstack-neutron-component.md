@@ -3,33 +3,57 @@
 > **Warning**
 > **Deprecated:** This openstack-neutron is deprecated and may be removed in a future release.
 
-**Since Camel 2.19**
-
-**Only producer is supported**
-
 The Openstack Neutron component allows messages to be sent to an OpenStack network services.
 
-## Dependencies
+-   **Category**: Container
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, deprecated, since Camel 2.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/openstack.md), [Quarkus](../../camel-quarkus/next/reference/extensions/openstack.md) (JVM and native)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`username`](#_endpoint_query_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 
-Maven users will need to add the following dependency to their `pom.xml`.
+Add the component to your project:
 
-pom.xml
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-openstack</artifactId>
-    <version>${camel-version}</version>
 </dependency>
 ```
 
-where `${camel-version`} must be replaced by the actual version of Camel.
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-openstack-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-openstack</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-openstack` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
 ```
 openstack-neutron://hosturl[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (22) | [Message Body](#_generated_body)
 
 ## Usage
 

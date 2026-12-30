@@ -1,27 +1,57 @@
 # JPA
 
-**Since Camel 1.0**
-
-**Both producer and consumer are supported**
-
 The JPA component enables you to store and retrieve Java objects from persistent storage using EJB 3’s Java Persistence Architecture (JPA). JPA is a standard interface layer that wraps Object/Relational Mapping (ORM) products such as OpenJPA, Hibernate, TopLink, and so on.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 1.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/jpa.md), [Quarkus](../../camel-quarkus/next/reference/extensions/jpa.md) (JVM and native)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run postgres` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-jpa</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jpa-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-jpa</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-jpa` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 jpa:entityClassName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (51) | [Component Options](#_generated_component) (10) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
 For sending to the endpoint, the _entityClassName_ is optional. If specified, it helps the [Type Converter](../../manual/type-converter.md) to ensure the body is of the correct type.
 

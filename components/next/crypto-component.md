@@ -1,21 +1,48 @@
 # Crypto (JCE)
 
-**Since Camel 2.3**
-
-**Only producer is supported**
-
 With Camel cryptographic endpoints and Java’s Cryptographic extension, it is possible to create Digital Signatures for Exchanges. Camel provides a pair of flexible endpoints which get used in concert to create a signature for an exchange in one part of the exchange’s workflow and then verify the signature in a later part of the workflow.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Security, Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/crypto.md), [Quarkus](../../camel-quarkus/next/reference/extensions/crypto.md) (JVM and native)
+-   **Secrets**: [`privateKey`](#_endpoint_query_option_privateKey), [`password`](#_endpoint_query_option_password)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-crypto</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-crypto-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-crypto</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-crypto` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Introduction
 
@@ -38,6 +65,8 @@ As mentioned, Camel provides a pair of crypto endpoints to create and verify sig
 crypto:sign:name[?options]
 crypto:verify:name[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (21) | [Component Options](#_generated_component) (21) | [Message Headers](#_generated_headers) (5) | [Message Body](#_generated_body)
 
 -   `crypto:sign` creates the signature and stores it in the header `CamelDigitalSignature`.
     

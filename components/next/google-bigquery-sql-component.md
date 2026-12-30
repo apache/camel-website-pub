@@ -1,23 +1,49 @@
 # Google BigQuery Standard SQL
 
-**Since Camel 2.23**
-
-**Only producer is supported**
-
 The Google BigQuery SQL component provides access to [Cloud BigQuery Infrastructure](https://cloud.google.com/bigquery/) via the [Google Client Services API](https://developers.google.com/apis-explorer/#p/bigquery/v2/bigquery.jobs.query).
 
 The current implementation supports only standard SQL [DML queries](https://cloud.google.com/bigquery/docs/reference/standard-sql/dml-syntax).
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: Cloud, Messaging
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/google-bigquery.md), [Quarkus](../../camel-quarkus/next/reference/extensions/google-bigquery.md) (JVM and native)
+-   **Run it locally**: `camel infra run google bigquery` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-google-bigquery</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-google-bigquery-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-google-bigquery</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-google-bigquery` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Authentication Configuration
 
@@ -54,6 +80,8 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ```
 google-bigquery-sql://project-id:query?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
 Examples:
 

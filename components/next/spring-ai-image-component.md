@@ -1,26 +1,45 @@
 # Spring AI Image
 
-**Since Camel 4.19**
-
-**Only producer is supported**
-
 The Spring AI Image component generates images from text prompts using any image model supported by [Spring AI](https://docs.spring.io/spring-ai/reference/), including the OpenAI GPT image models, Stability AI, and local models via Ollama.
 
-Maven users will need to add the following dependency to their `pom.xml`:
+-   **Category**: AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/spring-ai-image.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-spring-ai-image</artifactId>
-    <version>x.x.x</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-spring-ai-image-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-spring-ai-image` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 spring-ai-image:imageId[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (10) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
 Where **imageId** can be any string to uniquely identify the endpoint.
 

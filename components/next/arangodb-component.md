@@ -1,27 +1,57 @@
 # ArangoDb
 
-**Since Camel 3.5**
-
-**Only producer is supported**
-
 The ArangoDb component is client for ArangoDb that uses the [arango java driver](https://github.com/arangodb/arangodb-java-driver) to perform queries on collections and graphs in the ArangoDb database.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.5
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/arangodb.md), [Quarkus](../../camel-quarkus/next/reference/extensions/arangodb.md) (JVM and native)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`user`](#_endpoint_query_option_user)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run arangodb` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-arangodb</artifactId>
-    <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-arangodb-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-arangodb</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-arangodb` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 arangodb:database[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (13) | [Component Options](#_generated_component) (14) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
 The `operation` option must be set, on the endpoint or on the component configuration: there is no default operation, and a route that sends to an arangodb endpoint without it fails to start.
 

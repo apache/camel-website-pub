@@ -1,26 +1,16 @@
 # Getting Started
 
-You can get started with Apache Camel in a variety of ways, such as:
+New to Camel? Install the Camel CLI with the steps below, and then build [Your First Integration](first-integration.md). It takes you from an empty folder to a tested service.
 
--   Using the Camel CLI (command line)
-    
--   Using an AI coding assistant
-    
--   Using online Project generators
-    
-
-And some more alternative methods:
-
--   Adding Camel to an existing project
-    
--   Using IDE tooling wizards
-    
--   Using UI tooling with visual designers
-    
--   Using Maven Archetypes
-    
--   Cloning an existing example to modify
-    
+ 
+| You want to | Start with |
+| --- | --- |
+| Try Camel, or learn it | [Getting Started from the command line (CLI)](#_getting_started_from_the_command_line_cli), then [Your First Integration](first-integration.md) |
+| Let an AI assistant write the routes | [Getting Started with an AI coding assistant](#_getting_started_with_an_ai_coding_assistant) |
+| Add Camel to an application that you have | [Adding Camel to an existing project](#_adding_camel_to_an_existing_project) |
+| Create a new Spring Boot or Quarkus project | [Using online Project generators](#_using_online_project_generators), or `camel export` from the Camel CLI |
+| Create a new Maven project, with routes in Java | [Your First Maven Project](first-maven-project.md) |
+| Draw routes in a visual designer | [Using UI tooling with visual designers](#_using_ui_tooling_with_visual_designers) |
 
 ## Getting Started from the command line (CLI)
 
@@ -57,6 +47,23 @@ Create your first Camel integration
 $ camel init hello.yaml
 ```
 
+This creates the file `hello.yaml`, with a route that makes a message every second, sets its content, and logs it:
+
+```yaml
+- route:
+    from:
+      uri: timer:yaml
+      parameters:
+        period: "1000"
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Hello Camel from ${routeId}"
+        - log:
+            message: "${body}"
+```
+
 > **Tip**
 > You can also use Java or XML instead of YAML. For example `camel init Hello.java`.
 
@@ -91,7 +98,7 @@ $ camel tui
 
 **Step 6**
 
-Continue with [Camel CLI - Getting Started](camel-jbang-getting-started.md), and check out the [Camel CLI](camel-jbang.md) documentation for more details on the powers of the Camel CLI. You will also find information how you can _export_ what you have built with the Camel CLI into a vanilla Camel Spring Boot or Camel Quarkus project.
+Continue with [Your First Integration](first-integration.md), which makes a decision, handles errors, has a test, and ends in a Spring Boot or Quarkus project. See also [Camel CLI - Getting Started](camel-jbang-getting-started.md), and check out the [Camel CLI](camel-jbang.md) documentation for more details on the powers of the Camel CLI. You will also find information how you can _export_ what you have built with the Camel CLI into a vanilla Camel Spring Boot or Camel Quarkus project.
 
 ## Getting Started with an AI coding assistant
 
@@ -188,6 +195,8 @@ There are tons of Camel examples hosted on GitHub that you can clone and modify,
 
 ## See Also
 
+-   [Your First Integration](first-integration.md): a tutorial, from an empty folder to a tested service.
+    
 -   [Your First Maven Project](first-maven-project.md): a longer guide, which explains the concepts from the code.
     
 -   [Core Concepts](architecture.md): the main concepts of Camel, and how they fit together.

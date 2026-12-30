@@ -2,6 +2,9 @@
 
 The JSSE Utility allows you to easily configure aspects of the [Java Secure Socket Extension](https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-jsse-reference-guide.html) (JSSE) API in order to greatly simplify the use of custom transport layer security (TLS) settings on Camel components.
 
+> **Tip**
+> To serve HTTPS, trust a private certificate authority or use mutual TLS, start with [TLS](tls.md). This page is the reference of all options.
+
 ## Supported JSSE Components
 
 A number of Camel components support this (such as but not limited to):
@@ -48,6 +51,10 @@ The JSSE configuration utility provides an easy-to-use builder for configuring t
 -   namedGroups (element)
     
 -   namedGroupsFilter (element)
+    
+-   signatureSchemes (element)
+    
+-   signatureSchemesFilter (element)
     
 -   keyManagers (element)
     
@@ -261,7 +268,7 @@ FilterParameters contain the following elements:
     
     exclude
     
-    This optional property represents zero or more regular expression patterns for which matching values should be included. The list of excludes takes precedence over the includes patterns.
+    This optional property represents zero or more regular expression patterns for which matching values should be excluded. The list of excludes takes precedence over the includes patterns.
     
 
 ### SecureRandomParameters
@@ -720,6 +727,11 @@ In this example, both the client and server sides share the same custom key stor
 ```text
 .*_NULL_.*
 .*_anon_.*
+.*_EXPORT_.*
+.*_DES_.*
+.*_3DES_.*
+.*MD5
+.*RC4.*
 ```
 
 ```java

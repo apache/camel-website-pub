@@ -1,26 +1,56 @@
 # Splunk HEC
 
-**Since Camel 3.3**
-
-**Only producer is supported**
-
 The Splunk HEC component allows sending data to Splunk using the [HTTP Event Collector](https://dev.splunk.com/enterprise/docs/dataapps/httpeventcollector/).
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: Monitoring
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/splunk-hec.md), [Quarkus](../../camel-quarkus/next/reference/extensions/splunk-hec.md) (JVM and native)
+-   **Secrets**: [`token`](#_endpoint_query_option_token)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-splunk-hec</artifactId>
-    <version>${camel-version}</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-splunk-hec-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-splunk-hec</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-splunk-hec` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 splunk-hec:[splunkURL]?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (14) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 ## Usage
 

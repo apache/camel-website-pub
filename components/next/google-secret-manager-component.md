@@ -1,21 +1,47 @@
 # Google Secret Manager
 
-**Since Camel 3.16**
-
-**Only producer is supported**
-
 The Google Secret Manager component provides access to [Google Cloud Secret Manager](https://cloud.google.com/secret-manager/)
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: Cloud
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.16
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/google-secret-manager.md), [Quarkus](../../camel-quarkus/next/reference/extensions/google-secret-manager.md) (JVM and native)
+-   **Run it locally**: `camel infra run google secret-manager` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-google-secret-manager</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-google-secret-manager-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-google-secret-manager</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-google-secret-manager` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Authentication Configuration
 
@@ -41,7 +67,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 google-secret-manager://project[?options]
 ```
 
-You can append query options to the URI in the following format, `?options=value&option2=value&…​`
+Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 For example, in order to create a secret in the project `myProject`, use the following snippet:
 

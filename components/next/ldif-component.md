@@ -1,9 +1,5 @@
 # LDIF
 
-**Since Camel 2.20**
-
-**Only producer is supported**
-
 The LDIF component allows you to do updates on an LDAP server from an LDIF body content.
 
 This component uses a basic URL syntax to access the server. It uses the Apache DS LDAP library to process the LDIF. After processing the LDIF, the response body will be a list of statuses for success/failure of each entry.
@@ -11,22 +7,54 @@ This component uses a basic URL syntax to access the server. It uses the Apache 
 > **Note**
 > The Apache LDAP API is very sensitive to LDIF syntax errors. If in doubt, refer to the unit tests to see an example of each change type.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database, Security
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.20
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ldif.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ldif.md) (JVM only)
+-   **Run it locally**: `camel infra run openldap` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-ldif</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-ldif-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-ldif</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-ldif` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 ldif:ldapConnectionName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (3) | [Component Options](#_generated_component) (2) | [Message Body](#_generated_body)
 
 The _ldapConnectionName_ portion of the URI is the name of a [LdapConnection](https://directory.apache.org/api/gen-docs/latest/apidocs/org/apache/directory/ldap/client/api/LdapConnection.html) bean in the registry. This should be constructed from a factory at the point of use to avoid connection timeouts. The LDIF component only supports producer endpoints, which means that an `ldif` URI cannot appear in the `from` at the start of a route.
 

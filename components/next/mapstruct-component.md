@@ -1,16 +1,54 @@
 # MapStruct
 
-**Since Camel 3.19**
-
-**Only producer is supported**
-
 The camel-mapstruct component is used for converting POJOs using [MapStruct](https://mapstruct.org/).
+
+-   **Category**: Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/mapstruct.md), [Quarkus](../../camel-quarkus/next/reference/extensions/mapstruct.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-mapstruct</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-mapstruct-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-mapstruct</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-mapstruct` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 mapstruct:className[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (3) | [Component Options](#_generated_component) (4) | [Message Body](#_generated_body)
 
 Where `className` is the fully qualified class name of the POJO to convert to.
 

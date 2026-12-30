@@ -1,24 +1,50 @@
 # JDBC
 
-**Since Camel 1.2**
-
-**Only producer is supported**
-
 The JDBC component enables you to access databases through JDBC, where SQL queries (SELECT) and operations (INSERT, UPDATE, etc.) are sent in the message body. This component uses the standard JDBC API, unlike the [SQL Component](sql-component.md), which uses spring-jdbc.
 
 > **Note**
 > When you use Spring and need to support Spring Transactions, use the [Spring JDBC Component](spring-jdbc-component.md) instead of this one.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 1.2
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/jdbc.md), [Quarkus](../../camel-quarkus/next/reference/extensions/jdbc.md) (JVM and native)
+-   **Run it locally**: `camel infra run postgres` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-jdbc</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jdbc-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-jdbc</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-jdbc` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 This component can only be used to define producer endpoints, which means that you cannot use the JDBC component in a `from()` statement.
 
@@ -27,6 +53,8 @@ This component can only be used to define producer endpoints, which means that y
 ```
 jdbc:dataSourceName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (15) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
 ## Usage
 

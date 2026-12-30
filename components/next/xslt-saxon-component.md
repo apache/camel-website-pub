@@ -1,16 +1,54 @@
 # XSLT Saxon
 
-**Since Camel 3.0**
-
-**Only producer is supported**
-
 The XSLT Saxon component allows you to process a message using an [XSLT](http://www.w3.org/TR/xslt) template using Saxon. This can be ideal when using Templating to generate responses for requests.
+
+-   **Category**: Core, Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/xslt-saxon.md), [Quarkus](../../camel-quarkus/next/reference/extensions/xslt-saxon.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-xslt-saxon</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-xslt-saxon-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-xslt-saxon</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-xslt-saxon` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 xslt-saxon:templateName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (23) | [Component Options](#_generated_component) (13) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 The URI format contains **templateName**, which can be one of the following:
 

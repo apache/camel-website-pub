@@ -1,27 +1,54 @@
 # JGroups
 
-**Since Camel 2.13**
-
-**Both producer and consumer are supported**
-
 [JGroups](http://www.jgroups.org) is a toolkit for reliable multicast communication. The **jgroups:** component provides exchange of messages between Camel infrastructure and [JGroups](http://jgroups.org) clusters.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component.
+-   **Category**: Clustering, Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.13
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/jgroups.md), [Quarkus](../../camel-quarkus/next/reference/extensions/jgroups.md) (JVM only)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-jgroups</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.y.z</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jgroups-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-jgroups</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-jgroups` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 jgroups:clusterName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
 Where **clusterName** represents the name of the JGroups cluster, the component should connect to.
 

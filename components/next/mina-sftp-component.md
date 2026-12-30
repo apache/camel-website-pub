@@ -1,18 +1,61 @@
 # MINA SFTP
 
-**Since Camel 4.18**
-
-**Both producer and consumer are supported**
-
 The MINA SFTP component provides access to remote file systems over the SFTP protocol using Apache MINA SSHD library.
 
 This component is designed as a near drop-in replacement for the JSch-based `sftp` component, requiring only a URI scheme change from `sftp://` to `mina-sftp://`. Most configuration options remain the same for supported features.
+
+-   **Category**: File
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 4.18
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/mina-sftp.md), [Quarkus](../../camel-quarkus/next/reference/extensions/mina-sftp.md) (JVM and native)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`privateKey`](#_endpoint_query_option_privateKey), [`keyPair`](#_endpoint_query_option_keyPair), [`knownHosts`](#_endpoint_query_option_knownHosts) and [7 more](#_endpoint_options)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run sftp` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-mina-sftp</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-mina-sftp-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-mina-sftp</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-mina-sftp` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 mina-sftp://[username@]host[:port]/directoryName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (133) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (17) | [Message Body](#_generated_body)
 
 Where **directoryName** represents the underlying directory. The directory name is a relative path.
 

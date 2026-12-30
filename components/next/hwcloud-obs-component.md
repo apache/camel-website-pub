@@ -1,27 +1,49 @@
 # Huawei Object Storage Service (OBS)
 
-**Since Camel 3.12**
-
-**Both producer and consumer are supported**
-
 Huawei Cloud Object Storage Service (OBS) component allows you to integrate with [OBS](https://www.huaweicloud.com/intl/en-us/product/obs.html) provided by Huawei Cloud.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 3.12
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/huaweicloud-obs.md)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey), [`serviceKeys`](#_endpoint_query_option_serviceKeys), [`proxyPassword`](#_endpoint_query_option_proxyPassword), [`proxyUser`](#_endpoint_query_option_proxyUser)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-huaweicloud-obs</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-huaweicloud-obs-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-huaweicloud-obs` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
 ```
 hwcloud-obs:operation[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (43) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
 ## Usage
 

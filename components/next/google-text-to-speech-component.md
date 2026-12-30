@@ -1,21 +1,37 @@
 # Google Cloud Text To Speech
 
-**Since Camel 4.19**
-
-**Only producer is supported**
-
 The Google Cloud Text-to-Speech component provides access to [Google Cloud Text-to-Speech API](https://cloud.google.com/text-to-speech) via the [Google Cloud Text-to-Speech Client for Java](https://github.com/googleapis/java-texttospeech).
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: Cloud, AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/google-text-to-speech.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-google-text-to-speech</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-google-text-to-speech-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-google-text-to-speech` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Authentication Configuration
 
@@ -41,7 +57,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 google-text-to-speech://operation[?options]
 ```
 
-You can append query options to the URI in the following format, `?options=value&option2=value&…​`
+Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
 For example, in order to synthesize speech from text, use the following snippet:
 

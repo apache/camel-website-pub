@@ -1,9 +1,5 @@
 # Jetty
 
-**Since Camel 1.2**
-
-**Only consumer is supported**
-
 The Jetty component provides HTTP-based endpoints for consuming and producing HTTP requests. That is, the Jetty component behaves as a simple Web server.
 
 > **Note**
@@ -13,22 +9,46 @@ The Jetty component provides HTTP-based endpoints for consuming and producing HT
 
 Jetty is stream-based, which means the input it receives is submitted to Camel as a stream. By default the consumer copies the request body into a stream cache, which can be read more than once. With `disableStreamCache=true` the body is the raw request stream, and you will only be able to read the content of the stream **once**. If you find a situation where the message body appears to be empty, or you need to access the body multiple times (e.g.: doing multicasting, or redelivery error handling), you should use Stream caching or convert the message body to a `String` which is safe to be re-read multiple times.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: HTTP
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 1.2
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/jetty.md)
+-   **Secrets**: [`sslKeyPassword`](#_component_option_sslKeyPassword), [`sslPassword`](#_component_option_sslPassword)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-jetty</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jetty-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-jetty` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 jetty:http://hostname[:port][/resourceUri][?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (40) | [Component Options](#_generated_component) (39) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 ## OAuth Bearer token validation
 

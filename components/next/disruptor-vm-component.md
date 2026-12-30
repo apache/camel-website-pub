@@ -1,9 +1,5 @@
 # Disruptor VM
 
-**Since Camel 2.12**
-
-**Both producer and consumer are supported**
-
 The Disruptor component provides asynchronous [SEDA](https://en.wikipedia.org/wiki/Staged_event-driven_architecture) behavior similarly to the standard SEDA component. However, it uses a [Disruptor](https://github.com/LMAX-Exchange/disruptor) instead of a [BlockingQueue](http://docs.oracle.com/javase/1.5.0/docs/api/java/util/concurrent/BlockingQueue.html) used by the standard [SEDA](seda-component.md).
 
 As with the SEDA component, buffers of the Disruptor endpoints are only visible within a **single** CamelContext and no support is provided for persistence or recovery. The buffers of the **disruptor-vm:** endpoints also provide support for communication across CamelContexts instances, so you can use this mechanism to communicate across web applications (as long as **camel-disruptor.jar** is on the **system/boot** classpath).
@@ -27,22 +23,53 @@ The Disruptor is implemented with the intention of mimicking the behavior and op
 -   When a producer blocks on a full Disruptor, it does not respond to thread interrupts.
     
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.12
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/disruptor.md), [Quarkus](../../camel-quarkus/next/reference/extensions/disruptor.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-disruptor</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-disruptor-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-disruptor</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-disruptor` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
  disruptor-vm:someId[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (13) | [Component Options](#_generated_component) (9) | [Message Body](#_generated_body)
 
 Where _someId_ can be any string that uniquely identifies the endpoint within the current CamelContext.
 

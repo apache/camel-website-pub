@@ -1,9 +1,5 @@
 # Netty HTTP
 
-**Since Camel 2.14**
-
-**Both producer and consumer are supported**
-
 The Netty HTTP component is an extension to [Netty](netty-component.md) component to simplify HTTP transport with [Netty](netty-component.md).
 
 > **Note**
@@ -15,16 +11,47 @@ The Netty HTTP component is an extension to [Netty](netty-component.md) componen
 >
 > On the consumer, the body of a chunked request is an `InputStream` only when the route runs on the executor service (`usingExecutorService=true`, the default), as the body cannot be received while the route waits for it on the I/O thread; otherwise the request is aggregated as any other. The stream is closed when the exchange is done, and the part of the body that the route did not read is discarded. When the reply is streamed (its body is an `InputStream`), the stream is closed once the reply is written instead, as the reply may read it (the request body sent back, as it is or in another stream); such a reply reads it on the I/O thread, so the body must be received already.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Networking, HTTP
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.14
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/netty-http.md), [Quarkus](../../camel-quarkus/next/reference/extensions/netty-http.md) (JVM and native)
+-   **Secrets**: [`passphrase`](#_endpoint_query_option_passphrase)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-netty-http</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-netty-http-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-netty-http</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-netty-http` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -33,6 +60,8 @@ The URI scheme for a netty component is as follows
 ```
 netty-http:http://0.0.0.0:8080[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (91) | [Component Options](#_generated_component) (79) | [Message Headers](#_generated_headers) (30) | [Message Body](#_generated_body)
 
 > **Note**
 > **Query parameters vs. endpoint options**

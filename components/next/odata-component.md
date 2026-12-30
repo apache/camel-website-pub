@@ -1,9 +1,5 @@
 # OData
 
-**Since Camel 4.23**
-
-**Only producer is supported**
-
 The OData component allows you to interact with OData V4 services using standard OData CRUD operations.
 
 The component provides OData-specific request and response handling while using Camel HTTP as the underlying HTTP transport.
@@ -12,16 +8,49 @@ The OData component is the successor to the deprecated `camel-olingo4` component
 
 The component supports OData V4 services using JSON representations.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: HTTP
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/odata.md), [Quarkus](../../camel-quarkus/next/reference/extensions/odata.md) (JVM and native)
+-   **Secrets**: [`authBearerToken`](#_endpoint_query_option_authBearerToken), [`authPassword`](#_endpoint_query_option_authPassword)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-odata</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-odata-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-odata</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-odata` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (14) | [Message Body](#_generated_body)
 
 ## URI Format
 

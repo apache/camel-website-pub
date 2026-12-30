@@ -1,30 +1,58 @@
 # Atom
 
-**Since Camel 1.2**
-
-**Only consumer is supported**
-
 The Atom component is used for polling Atom feeds.
 
 Camel will poll the feed every 500 milliseconds by default (the `delay` option).  
 **Note:** The component currently only supports polling (consuming) feeds.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Document
+-   **Use it as**: Consumer only (`from`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 1.2
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/atom.md), [Quarkus](../../camel-quarkus/next/reference/extensions/atom.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-atom</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-atom-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-atom</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-atom` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 atom://atomUri[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (28) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 Where **atomUri** is the URI to the Atom feed to poll.
 

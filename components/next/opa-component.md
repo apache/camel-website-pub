@@ -1,29 +1,51 @@
 # OPA
 
-**Since Camel 4.23**
-
-**Only producer is supported**
-
 The OPA component turns a Camel route into a Policy Enforcement Point (PEP) in front of [Open Policy Agent](https://www.openpolicyagent.org/), the CNCF policy engine whose policies are written in Rego. Camel builds an `input` document out of the Exchange, OPA evaluates the policy against it, and the resulting decision is recorded on the Exchange.
 
 This keeps authorization **out** of the route: the rules live in Rego and can be updated, versioned and tested independently of the integration, instead of being hand-coded in a processor.
 
-Maven users will need to add the following dependency to their `pom.xml`.
+-   **Category**: Security
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/opa.md)
+-   **Secrets**: [`bearerToken`](#_endpoint_query_option_bearerToken)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run opa` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-opa</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-opa-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-opa` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
 ```
 opa:policyPath[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (26) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 Where `policyPath` is the path of the Rego rule head to evaluate, relative to the OPA data document. For a rule named `allow` in a policy declaring `package authz.orders`, the path is `authz/orders/allow`, which OPA serves at `/v1/data/authz/orders/allow`.
 

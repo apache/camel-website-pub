@@ -1,16 +1,54 @@
 # Schematron
 
-**Since Camel 2.15**
-
-**Only producer is supported**
-
 [Schematron](http://www.schematron.com/index.html) is an XML-based language for validating XML instance documents. It is used to make assertions about data in an XML document, and it is also used to express operational and business rules. Schematron is an [ISO Standard](http://standards.iso.org/ittf/PubliclyAvailableStandards/index.html). The schematron component uses the leading [implementation](http://www.schematron.com/implementation.html) of ISO schematron. It is an XSLT based implementation. The schematron rules are run through [three XSLT pipelines](http://www.schematron.com/implementation.html), which generates a final XSLT which will be used as the basis for running the assertion against the XML document. The component is written in a way that Schematron rules are loaded at the start of the endpoint (only once) this is to minimize the overhead of instantiating a Java Templates object representing the rules.
+
+-   **Category**: Validation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.15
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/schematron.md), [Quarkus](../../camel-quarkus/next/reference/extensions/schematron.md) (JVM only)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-schematron</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-schematron-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-schematron</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-schematron` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 schematron://path?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (5) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
 ## Message body
 

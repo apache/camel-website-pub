@@ -3,15 +3,54 @@
 > **Warning**
 > **Deprecated:** This ibm-watson-language is deprecated and may be removed in a future release.
 
-**Since Camel 4.16**
-
-**Only producer is supported**
-
 The IBM Watson Language component provides natural language understanding capabilities using [IBM Watson Natural Language Understanding](https://www.ibm.com/cloud/watson-natural-language-understanding).
 
 Prerequisites
 
 You must have a valid IBM Cloud account and have provisioned a Watson Natural Language Understanding service instance.
+
+-   **Category**: AI, Cloud
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, deprecated, since Camel 4.16
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ibm-watson-language.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ibm-watson-language.md) (JVM and native)
+-   **Secrets**: [`apiKey`](#_endpoint_query_option_apiKey)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-ibm-watson-language</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-ibm-watson-language-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-ibm-watson-language</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-ibm-watson-language` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -19,11 +58,9 @@ You must have a valid IBM Cloud account and have provisioned a Watson Natural La
 ibm-watson-language:label[?options]
 ```
 
+Jump to: [Endpoint Options](#_generated_endpoint) (11) | [Component Options](#_generated_component) (14) | [Message Headers](#_generated_headers) (12) | [Message Body](#_generated_body)
+
 Where `label` is a logical name for the endpoint.
-
-You can append query options to the URI in the following format:
-
-`?option1=value&option2=value&…​`
 
 Required IBM Watson Language component options
 
@@ -292,23 +329,6 @@ from("direct:regional")
             serviceUrl: "https://api.us-south.natural-language-understanding.watson.cloud.ibm.com"
             operation: analyzeText
 ```
-
-## Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ibm-watson-language</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-```
-
-where `x.x.x` is the version number of Camel.
 
 ## Configuring Options
 

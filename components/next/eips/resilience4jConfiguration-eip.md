@@ -1,6 +1,6 @@
 # Resilience4j Configuration
 
-This page documents all the specific options for the [Resilience4j](resilience4j-eip.md) EIP.
+This page documents all the specific options for the [Resilience4j](resilience4j-eip.md) EIP. See [Tuning a Circuit Breaker](../../../manual/circuit-breaker-tuning.md) for how to choose the values.
 
 The Resilience4j Configuration eip supports the following options which are listed below.
 

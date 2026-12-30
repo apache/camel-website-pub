@@ -1,30 +1,54 @@
 # Exec
 
-**Since Camel 2.3**
-
-**Only producer is supported**
-
 The Exec component can be used to execute system commands.
 
-## Dependencies
+-   **Category**: Core
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/exec.md), [Quarkus](../../camel-quarkus/next/reference/extensions/exec.md) (JVM and native)
 
-Maven users need to add the following dependency to their `pom.xml`
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-exec</artifactId>
-  <version>${camel-version}</version>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-exec</artifactId>
 </dependency>
 ```
 
-Where `${camel-version`} must be replaced by the actual version of Camel.
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-exec-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-exec</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-exec` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 exec://executable[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (12) | [Component Options](#_generated_component) (7) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
 
 Where `executable` is the name, or file path, of the system command that will be executed. If executable name is used (e.g. `exec:java`), the executable must be in the system path.
 

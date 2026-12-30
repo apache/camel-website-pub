@@ -1,9 +1,5 @@
 # Azure Event Grid
 
-**Since Camel 4.17**
-
-**Only producer is supported**
-
 The Azure Event Grid component provides the capability to publish events to [Azure Event Grid](https://learn.microsoft.com/en-us/azure/event-grid/overview) topics using [CloudEvents](https://learn.microsoft.com/en-us/azure/event-grid/cloud-event-schema).
 
 Azure Event Grid is an eventing service for the cloud that enables event-driven architectures. It provides event routing from any source to any destination with rich filtering capabilities.
@@ -12,22 +8,47 @@ Azure Event Grid is an eventing service for the cloud that enables event-driven 
 
 You must have a valid Microsoft Azure account and an Event Grid topic. More information is available at the [Azure Event Grid documentation](https://learn.microsoft.com/en-us/azure/event-grid/).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud, Messaging
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/azure-eventgrid.md)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`tokenCredential`](#_endpoint_query_option_tokenCredential), [`azureKeyCredential`](#_endpoint_query_option_azureKeyCredential)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run azure event-grid` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-azure-eventgrid</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-azure-eventgrid-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-azure-eventgrid` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
 ```text
 azure-eventgrid:topicEndpoint
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (7) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
 ## Authentication
 

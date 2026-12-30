@@ -1,26 +1,45 @@
 # AI Prompt
 
-**Since Camel 4.24**
-
-**Only consumer is supported**
-
 The AI Prompt component exposes Camel routes as reusable prompt templates through an MCP server. Each prompt has a name, description, optional title and a set of string arguments. MCP clients discover the prompt with `prompts/list` and request the rendered messages with `prompts/get`.
 
-Maven users will need the following dependency:
+-   **Category**: AI
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Preview, since Camel 4.24
+-   **Runtimes**: Camel Main, [Quarkus](../../camel-quarkus/next/reference/extensions/ai-prompt.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-ai-prompt</artifactId>
-    <version>x.x.x</version>
 </dependency>
 ```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-ai-prompt</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-ai-prompt` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 ai-prompt:promptName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (7) | [Message Body](#_generated_body)
 
 The **promptName** is the stable identifier shown to MCP clients.
 

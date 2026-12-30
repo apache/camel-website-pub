@@ -1,27 +1,49 @@
 # Alibaba Object Storage Service (OSS)
 
-**Since Camel 4.23**
-
-**Both producer and consumer are supported**
-
 The Alibaba Cloud Object Storage Service (OSS) component allows you to integrate with [Alibaba Cloud OSS](https://www.alibabacloud.com/product/object-storage-service).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/alibaba-oss.md)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey), [`serviceKeys`](#_endpoint_query_option_serviceKeys)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-alibaba-oss</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-alibaba-oss-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-alibaba-oss` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
 ```
 alibaba-oss:bucketName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (35) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (22) | [Message Body](#_generated_body)
 
 The `operation` query parameter selects the OSS operation to perform (for example `putObject`, `getObject`, `listObjects`).
 

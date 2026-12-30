@@ -1,27 +1,54 @@
 # Deep Java Library
 
-**Since Camel 3.3**
-
-**Only producer is supported**
-
 The **Deep Java Library** component is used to infer deep learning models from message exchanges data. This component uses the [Deep Java Library](https://djl.ai/) as the underlying library.
 
-To use the DJL component, Maven users will need to add the following dependency to their `pom.xml`:
+-   **Category**: AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/djl.md), [Quarkus](../../camel-quarkus/next/reference/extensions/djl.md) (JVM only)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-djl</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-djl-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-djl</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-djl` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 djl:application
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
 Where `application` represents the [application](https://javadoc.io/doc/ai.djl/api/latest/ai/djl/Application.html) in the context of DJL, the common functional signature for a group of deep learning models.
 

@@ -1,18 +1,49 @@
 # Docker
 
-**Since Camel 2.15**
-
-**Both producer and consumer are supported**
-
 Camel component for communicating with Docker.
 
 The Docker Camel component leverages the [docker-java](https://github.com/docker-java/docker-java) via the [Docker Remote API](https://docs.docker.com/reference/api/docker_remote_api).
+
+-   **Category**: Cloud, Container
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.15
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/docker.md)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`username`](#_endpoint_query_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-docker</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-docker-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-docker` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 docker://[operation]?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (23) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (82) | [Message Body](#_generated_body)
 
 Where **operation** is the specific action to perform on Docker.
 
@@ -147,20 +178,6 @@ from("docker://info?host=192.168.59.103&port=2375").to("log:info");
       steps:
         - to:
             uri: log:info
-```
-
-## Dependencies
-
-To use Docker in your Camel routes, you need to add a dependency on **camel-docker**, which implements the component.
-
-If you use Maven, you can add the following to your pom.xml, substituting the version number for the latest and greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-docker</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ```
 
 ## Configuring Options

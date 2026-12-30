@@ -1,21 +1,50 @@
 # PostgreSQL Replication Slot
 
-**Since Camel 3.0**
-
-**Only consumer is supported**
-
 This is a component for Apache Camel that allows consuming from PostgreSQL replication slots. The component works with PostgreSQL 10 or later.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database
+-   **Use it as**: Consumer only (`from`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 3.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/pg-replication-slot.md), [Quarkus](../../camel-quarkus/next/reference/extensions/pg-replication-slot.md) (JVM and native)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`sslPassword`](#_endpoint_query_option_sslPassword)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-pg-replication-slot</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-pg-replication-slot-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-pg-replication-slot</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-pg-replication-slot` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -24,6 +53,8 @@ The pg-replication-slot component uses the following two styles of endpoint URI 
 ```
 pg-replication-slot://host:port/database/slot:plugin[?parameters]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (35) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 ## Usage
 

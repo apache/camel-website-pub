@@ -21,6 +21,9 @@ You can get hold of a `PollingConsumer` in several ways in Camel:
 -   Use the [ConsumerTemplate](../../../manual/consumertemplate.md) to poll on demand.
     
 
+> **Note**
+> A consumer that polls on a schedule at the start of a route, such as `from("file:inbox")`, is something else: see [Scheduled Polling](../../../manual/scheduled-polling.md).
+
 ## Using Polling Consumer
 
 If you need to use Polling Consumer from within a route, then the [Poll Enrich](pollEnrich-eip.md) EIP can be used.

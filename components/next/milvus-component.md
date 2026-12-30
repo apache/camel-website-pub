@@ -1,27 +1,57 @@
 # Milvus
 
-**Since Camel 4.5**
-
-**Only producer is supported**
-
 The Milvus Component provides support for interacting with the [Milvus Vector Database](https://milvus.io/).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database, AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.5
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/milvus.md), [Quarkus](../../camel-quarkus/next/reference/extensions/milvus.md) (JVM and native)
+-   **Secrets**: [`token`](#_endpoint_query_option_token)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run milvus` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-milvus</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-milvus-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-milvus</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-milvus` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 milvus:collection[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (14) | [Component Options](#_generated_component) (15) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
 Where **collection** represents a named set of points (vectors with a payload) defined in your database.
 

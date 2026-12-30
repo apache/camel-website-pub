@@ -1,16 +1,45 @@
 # Dynamic Router Control
 
-**Since Camel 4.4**
-
-**Only producer is supported**
-
 The Dynamic Router Control endpoint is a special type of endpoint in the Dynamic Router component where routing participants can subscribe or unsubscribe dynamically at runtime. By sending control messages to this endpoint, participants can specify their own routing rules and alter the dynamic rule base of the Dynamic Router component in real-time. Participants can choose between using URI query parameters, and sending a control message as the exchange message body.
+
+-   **Category**: Messaging
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.4
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/dynamic-router.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-dynamic-router</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-dynamic-router-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-dynamic-router` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 dynamic-router-control:controlAction[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
 ## Supplying the subscription predicate
 

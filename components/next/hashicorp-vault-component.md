@@ -1,21 +1,57 @@
 # HashiCorp Vault
 
-**Since Camel 3.18**
-
-**Only producer is supported**
-
 The hashicorp-vault component that integrates [HashiCorp Vault](https://www.vaultproject.io/).
 
-## URI Format
+-   **Category**: Cloud, Cloud
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.18
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/hashicorp-vault.md), [Quarkus](../../camel-quarkus/next/reference/extensions/hashicorp-vault.md) (JVM and native)
+-   **Secrets**: [`secretId`](#_endpoint_query_option_secretId), [`token`](#_endpoint_query_option_token), [`jwt`](#_endpoint_query_option_jwt), [`roleId`](#_endpoint_query_option_roleId) and [2 more](#_endpoint_options)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run hashicorp vault` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-hashicorp-vault</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-hashicorp-vault-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-hashicorp-vault</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-hashicorp-vault` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+## URI Format
+
+```
+hashicorp-vault:secretsEngine[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (30) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 ## Authentication and HashiCorp Vault on-premise vs HashiCorp Cloud
 

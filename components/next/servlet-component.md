@@ -1,21 +1,46 @@
 # Servlet
 
-**Since Camel 2.0**
-
-**Only consumer is supported**
-
 The Servlet component provides HTTP-based endpoints for consuming HTTP requests that arrive at an HTTP endpoint that is bound to a published Servlet.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: HTTP
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 2.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/servlet.md), [Quarkus](../../camel-quarkus/next/reference/extensions/servlet.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-servlet</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-servlet-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-servlet</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-servlet` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 > **Note**
 > **Stream**
@@ -27,6 +52,8 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 ```
 servlet://relative_path[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (25) | [Component Options](#_generated_component) (12) | [Message Headers](#_generated_headers) (12) | [Message Body](#_generated_body)
 
 ## OAuth Bearer token validation
 

@@ -1,28 +1,47 @@
 # JTE
 
-**Since Camel 4.4**
-
-**Only producer is supported**
-
 The **jte:** component allows for processing a message using a [JTE](https://jte.gg/) template. The JTE is a Java Template Engine, which means you write templates that resemble Java code, which in fact gets transformed into .java source files that gets compiled to have very fast performance.
 
 Only use this component if you are familiar with Java programming.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.4
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/jte.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-jte</artifactId>
-    <version>x.x.x</version> <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jte-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-jte` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 jte:templateName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (5) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (e.g.: `file://folder/myfile.jte`).
 

@@ -1,10 +1,37 @@
 # PLC4X
 
-**Since Camel 3.20**
-
-**Both producer and consumer are supported**
-
 The Camel Component for PLC4X allows you to create routes using the PLC4X API to read from a Programmable Logic Controllers (PLC) device or write to it.
+
+-   **Category**: IoT
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 3.20
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/plc4x.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-plc4x</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-plc4x-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-plc4x` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -12,23 +39,7 @@ The Camel Component for PLC4X allows you to create routes using the PLC4X API to
 plc4x://driver[?options]
 ```
 
-You can append query options to the URI in the following format: `?options=value&option2=value&…​`.
-
-## Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-plc4x</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version}` must be replaced by the actual version of Camel.
+Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (3) | [Message Body](#_generated_body)
 
 ## Usage
 

@@ -1,9 +1,5 @@
 # Debezium SQL Server Connector
 
-**Since Camel 3.0**
-
-**Only consumer is supported**
-
 The Debezium SQL Server component is wrapper around [Debezium](https://debezium.io/) using [Debezium Engine](https://debezium.io/documentation/reference/stable/development/engine.html), which enables Change Data Capture from SQL Server database using Debezium without the need for Kafka or Kafka Connect.
 
 > **Note**
@@ -19,22 +15,55 @@ The Debezium SQL Server component is wrapper around [Debezium](https://debezium.
 >
 > Set `restartOnFailure=true` to start a new engine `restartDelay` (10 seconds by default) after such a failure. It continues from the stored offsets, so events since the last saved offset are received again. It is tried again after each failure until it runs, or the route is stopped. Each failure is reported to the exception handler, and the health check stays `DOWN` until the new engine polls. An error while the route starts still fails the start.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component.
+-   **Category**: Database
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 3.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/debezium-sqlserver.md), [Quarkus](../../camel-quarkus/next/reference/extensions/debezium-sqlserver.md) (JVM and native)
+-   **Secrets**: [`databasePassword`](#_endpoint_query_option_databasePassword), [`notificationHttpAuthorization`](#_endpoint_query_option_notificationHttpAuthorization)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-debezium-sqlserver</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-debezium-sqlserver-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-debezium-sqlserver</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-debezium-sqlserver` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 debezium-sqlserver:name[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (125) | [Component Options](#_generated_component) (124) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 For more information about configuration: [Debezium engine properties](https://debezium.io/documentation/reference/stable/development/engine.html#engine-properties) [Debezium SQL Server connector properties](https://debezium.io/documentation/reference/stable/connectors/sqlserver.html#sqlserver-connector-properties)
 

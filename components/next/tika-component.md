@@ -1,23 +1,48 @@
 # Tika
 
-**Since Camel 2.19**
-
-**Only producer is supported**
-
 The Tika component provides the ability to detect and parse documents with Apache Tika. This component uses [Apache Tika](https://tika.apache.org/) as the underlying library to work with documents.
 
-To use the Tika component, Maven users will need to add the following dependency to their `pom.xml`:
+-   **Category**: Document, Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/tika.md), [Quarkus](../../camel-quarkus/next/reference/extensions/tika.md) (JVM and native)
 
-**pom.xml**
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-tika</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-tika-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-tika</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-tika` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (2) | [Message Body](#_generated_body)
 
 ## Usage
 

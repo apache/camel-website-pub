@@ -1,18 +1,56 @@
 # REST
 
-**Since Camel 2.14**
-
-**Both producer and consumer are supported**
-
 The REST component allows defining REST endpoints (consumer) using the Rest DSL and plugin to other Camel components as the REST transport.
 
 The REST component can also be used as a client (producer) to call REST services.
+
+-   **Category**: Core, REST
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.14
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/rest.md), [Quarkus](../../camel-quarkus/next/reference/extensions/rest.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-rest</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-rest-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-rest</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-rest` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 rest://method:path[:uriTemplate]?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 ## Supported REST components
 

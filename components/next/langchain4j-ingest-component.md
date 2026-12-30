@@ -1,9 +1,5 @@
 # LangChain4j Ingest
 
-**Since Camel 4.23**
-
-**Only producer is supported**
-
 The LangChain4j Ingest component feeds documents into a [LangChain4j](https://github.com/langchain4j/langchain4j) `EmbeddingStore`: the message body is split into overlapping segments, embedded in batches and written to the store. It is the ingestion half of a Retrieval-Augmented Generation (RAG) setup — retrieval is served by the [LangChain4j Embedding Store](langchain4j-embeddingstore-component.md) component or a LangChain4j retriever over the same store.
 
 Every written segment carries two metadata entries, so retrieval can cite where an answer came from and a future synchronising engine can find a document’s vectors again:
@@ -13,22 +9,54 @@ Every written segment carries two metadata entries, so retrieval can cite where 
 -   `camel_ingest_document_id` — the stable document id of the ingested payload
     
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/langchain4j-ingest.md), [Quarkus](../../camel-quarkus/next/reference/extensions/langchain4j-ingest.md) (JVM and native)
+-   **Run it locally**: `camel infra run qdrant` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-langchain4j-ingest</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-langchain4j-ingest-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-langchain4j-ingest</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-langchain4j-ingest` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 langchain4j-ingest:pipelineName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (18) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
 ## Usage
 

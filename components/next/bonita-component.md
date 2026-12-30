@@ -1,16 +1,56 @@
 # Bonita
 
-**Since Camel 2.19**
-
-**Only producer is supported**
-
 Used for communicating with a remote Bonita BPM process engine.
+
+-   **Category**: Workflow
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/bonita.md), [Quarkus](../../camel-quarkus/next/reference/extensions/bonita.md) (JVM only)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`username`](#_endpoint_query_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-bonita</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-bonita-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-bonita</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-bonita` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 bonita://[operation]?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (11) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 Where **operation** is the specific action to perform on Bonita.
 
@@ -68,20 +108,6 @@ from("direct:start").to("bonita:startCase?hostname=localhost&port=8080&processNa
               processName: TestProcess
               username: install
               password: install
-```
-
-## Dependencies
-
-To use Bonita in your Camel routes, you need to add a dependency on **camel-bonita**, which implements the component.
-
-If you use Maven, you can add the following to your pom.xml, substituting the version number for the latest and greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-bonita</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ```
 
 ## Configuring Options

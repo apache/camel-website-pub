@@ -1,16 +1,45 @@
 # Dapr
 
-**Since Camel 4.12**
-
-**Both producer and consumer are supported**
-
 The Dapr Component provides support for interacting with the [Dapr Building Blocks](https://docs.dapr.io/developing-applications/building-blocks/).
+
+-   **Category**: Cloud, SaaS
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 4.12
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/dapr.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-dapr</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-dapr-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-dapr` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 dapr:operation[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (43) | [Component Options](#_generated_component) (42) | [Message Headers](#_generated_headers) (58) | [Message Body](#_generated_body)
 
 Where **operation** indicates the specific Dapr building block to interact with.
 

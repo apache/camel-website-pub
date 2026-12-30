@@ -1,9 +1,5 @@
 # AWS Eventbridge
 
-**Since Camel 3.6**
-
-**Both producer and consumer are supported**
-
 The AWS2 Eventbridge component manages the rules and targets of an [AWS Eventbridge](https://aws.amazon.com/eventbridge/) event bus, sends events to it, and consumes its events.
 
 Prerequisites
@@ -13,17 +9,60 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 > **Note**
 > To create a rule that triggers on an action by an AWS service that does not emit events, you can base the rule on API calls made by that service. The API calls are recorded by AWS CloudTrail, so you’ll need to have CloudTrail enabled. For more information, check [Services Supported by CloudTrail Event History](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html).
 
+-   **Category**: Cloud, Management
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 3.6
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/aws2-eventbridge.md), [Quarkus](../../camel-quarkus/next/reference/extensions/aws2-eventbridge.md) (JVM and native)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey), [`sessionToken`](#_endpoint_query_option_sessionToken)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run aws event-bridge` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws2-eventbridge</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-aws2-eventbridge-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-aws2-eventbridge</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-aws2-eventbridge` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
 ## URI Format
 
 ```
 aws2-eventbridge://eventbusNameOrArn[?options]
 ```
 
+Jump to: [Endpoint Options](#_generated_endpoint) (48) | [Component Options](#_generated_component) (32) | [Message Headers](#_generated_headers) (17) | [Message Body](#_generated_body)
+
 The path is the name or the ARN of the event bus, such as `default`.
-
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&…​`
 
 ## Usage
 
@@ -755,22 +794,6 @@ The consumer’s IAM principal needs the following permissions:
     
 -   `sqs:GetQueueAttributes`, `sqs:ReceiveMessage`, `sqs:DeleteMessage` on the SQS queue
     
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-eventbridge</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version}` must be replaced by the actual version of Camel.
 
 ## Configuring Options
 

@@ -3,10 +3,6 @@
 > **Warning**
 > **Deprecated:** This olingo2 is deprecated and may be removed in a future release.
 
-**Since Camel 2.14**
-
-**Both producer and consumer are supported**
-
 > **Note**
 > This component is deprecated since Camel 4.18 and will be removed in a future release. Apache Olingo project has been moved to the Apache Attic and is no longer maintained.
 
@@ -19,21 +15,45 @@ The Olingo2 component supports reading feeds, delta feeds, entities, simple and 
 
 The component supports configuring HTTP connection parameters and headers for OData service connection. This allows configuring use of SSL, OAuth2.0, etc. as required by the target OData service.
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: Cloud
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, deprecated, since Camel 2.14
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/olingo2.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-olingo2</artifactId>
-    <version>${camel-version}</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-olingo2-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-olingo2` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 olingo2://endpoint/<resource-path>?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (37) | [Component Options](#_generated_component) (18) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 > **Note**
 > This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.

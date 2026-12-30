@@ -1,9 +1,5 @@
 # ZooKeeper
 
-**Since Camel 2.9**
-
-**Both producer and consumer are supported**
-
 The ZooKeeper component allows interaction with a [ZooKeeper](https://zookeeper.apache.org/) cluster and exposes the following features to Camel:
 
 1.  Creation of nodes in any of the ZooKeeper create modes.
@@ -13,22 +9,54 @@ The ZooKeeper component allows interaction with a [ZooKeeper](https://zookeeper.
 3.  Create and retrieve the list of the child nodes attached to a particular node.
     
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Clustering, Management, Big Data
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.9
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/zookeeper.md), [Quarkus](../../camel-quarkus/next/reference/extensions/zookeeper.md) (JVM only)
+-   **Run it locally**: `camel infra run zookeeper` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-zookeeper</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-zookeeper-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-zookeeper</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-zookeeper` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 zookeeper://zookeeper-server[:port][/path][?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (14) | [Component Options](#_generated_component) (12) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 The path from the URI specifies the node in the ZooKeeper server (a.k.a. _znode_) that will be the target of the endpoint:
 

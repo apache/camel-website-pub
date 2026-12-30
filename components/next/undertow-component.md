@@ -1,25 +1,41 @@
 # Undertow
 
-**Since Camel 2.16**
-
-**Both producer and consumer are supported**
-
 The Undertow component provides HTTP and WebSocket based endpoints for consuming and producing HTTP/WebSocket requests.
 
 That is, the Undertow component behaves as a simple Web server. Undertow can also be used as an HTTP client that means you can also use it with Camel as a producer.
 
 Since the component also supports WebSocket connections, it can serve as a drop-in replacement for the Camel websocket component or atmosphere-websocket component.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: HTTP, Networking
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.16
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/undertow.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-undertow</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-undertow-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-undertow` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -36,6 +52,8 @@ WebSocket
 undertow:ws://hostname[:port][/resourceUri][?options]
 undertow:wss://hostname[:port][/resourceUri][?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (31) | [Component Options](#_generated_component) (11) | [Message Headers](#_generated_headers) (21) | [Message Body](#_generated_body)
 
 A consumer or a WebSocket producer with an `https` or `wss` URI needs an SSL configuration: the `sslContextParameters` option of the endpoint or of the component, or `useGlobalSslContextParameters=true` with global SSL context parameters. Without one, the route fails to start. The endpoints that share a host and port share one Undertow server, so they must all use TLS, or none. An `http` or `ws` endpoint that gets an SSL configuration, for example from the component, starts the server with TLS, and a warning is logged.
 

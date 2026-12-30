@@ -1,25 +1,54 @@
 # Google Sheets Stream
 
-**Since Camel 2.23**
-
-**Only consumer is supported**
-
 The Google Sheets component provides access to [Sheets](https://sheets.google.com/) via the [Google Sheets Web APIs](https://developers.google.com/sheets/api/reference/rest/).
 
 Google Sheets uses the [OAuth 2.0 protocol](https://developers.google.com/accounts/docs/OAuth2) for authenticating a Google account and authorizing access to user data. Before you can use this component, you will need to [create an account and generate OAuth credentials](https://developers.google.com/google-apps/sheets/auth). Credentials consist of a `clientId`, `clientSecret`, and a `refreshToken`. A handy resource for generating a long-lived `refreshToken` is the [OAuth playground](https://developers.google.com/oauthplayground).
 
 In the case of a [service account](https://developers.google.com/identity/protocols/oauth2#serviceaccount), credentials consist of a JSON-file (serviceAccountKey). You can also use [delegation domain-wide authority](https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority) (delegate) and one, several, or all possible [Sheets API Auth Scopes](https://developers.google.com/sheets/api/guides/authorizing).
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: Cloud, Document
+-   **Use it as**: Consumer only (`from`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 2.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/google-sheets.md), [Quarkus](../../camel-quarkus/next/reference/extensions/google-sheets.md) (JVM and native)
+-   **Secrets**: [`accessToken`](#_endpoint_query_option_accessToken), [`clientSecret`](#_endpoint_query_option_clientSecret), [`refreshToken`](#_endpoint_query_option_refreshToken)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-google-sheets</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-google-sheets-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-google-sheets</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-google-sheets` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -28,6 +57,8 @@ The Google Sheets Component uses the following URI format:
 ```
 google-sheets-stream:spreadsheetId?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (35) | [Component Options](#_generated_component) (20) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
 ## Usage
 

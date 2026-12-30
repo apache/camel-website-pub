@@ -1,31 +1,47 @@
 # Shell
 
-**Since Camel 4.21**
-
-**Only consumer is supported**
-
 The Shell component provides an interactive terminal prompt using [JLine](https://github.com/jline/jline3). It allows Camel routes to read user input line-by-line (consumer) and write output back to the terminal.
 
 Each line typed by the user becomes the body of a Camel `Exchange` that is routed normally. The response (exchange body after routing) is printed back to the terminal. Typing `exit`, sending EOF (Ctrl+D) or pressing Ctrl+C shuts down the Camel context.
 
-## Dependencies
+-   **Category**: API
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 4.21
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/shell.md)
 
-Maven users need to add the following dependency to their `pom.xml`:
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-shell</artifactId>
-    <version>${camel-version}</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-shell-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-shell` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```none
 shell:prompt[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (5) | [Component Options](#_generated_component) (4) | [Message Body](#_generated_body)
 
 Where `prompt` is the label displayed before the `>` cursor. For example, `shell:myapp` displays \`myapp> \`.
 

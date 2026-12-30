@@ -1,9 +1,5 @@
 # Smooks
 
-**Since Camel 4.7**
-
-**Only producer is supported**
-
 The Camel Smooks component uses [Smooks](https://www.smooks.org/) to break up the structured data (EDI, CSV, POJO, etc…​) of a Camel message body into fragments. These fragments can be processed independently of one another from within Smooks.
 
 The body is read by the reader of the Smooks configuration (XML by default) as text, bytes, a stream or a file (a `java.io.File`, a `java.nio.file.Path`, or the file of a file or remote file consumer). A `javax.xml.transform.sax.SAXSource` body is read from its `InputSource`: its `XMLReader` is not used. A POJO is read when the body is a `org.smooks.io.source.JavaSource` that holds it: a POJO, a `Map` or a `List` as the body itself fails.
@@ -23,22 +19,53 @@ Common applications of Smooks include:
 
 Use the [Smooks Data Format](dataformats/smooks-dataformat.md) instead of this component when you are primarily interested in transformation and binding. This should be used for other Smooks features, like routing.
 
-Maven users will need to add the following dependency to their `pom.xml`.
+-   **Category**: Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.7
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/smooks.md), [Quarkus](../../camel-quarkus/next/reference/extensions/smooks.md) (JVM only)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-smooks</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-smooks-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-smooks</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-smooks` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
 ```
 smooks://smooks-config-path[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (5) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 ## Usage
 

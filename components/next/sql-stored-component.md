@@ -1,23 +1,49 @@
 # SQL Stored Procedure
 
-**Since Camel 2.17**
-
-**Only producer is supported**
-
 The SQL Stored component allows you to work with databases using JDBC Stored Procedure queries. This component is an extension to the [SQL Component](sql-component.md) but specialized for calling stored procedures.
 
 This component uses `spring-jdbc` behind the scenes for the actual SQL handling.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/sql.md), [Quarkus](../../camel-quarkus/next/reference/extensions/sql.md) (JVM and native)
+-   **Run it locally**: `camel infra run postgres` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-sql</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-sql-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-sql</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-sql` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -26,6 +52,8 @@ The SQL component uses the following endpoint URI notation:
 ```
 sql-stored:template[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 Where template is the stored procedure template, where you declare the name of the stored procedure and the IN, INOUT, and OUT arguments.
 

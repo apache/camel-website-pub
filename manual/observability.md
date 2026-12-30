@@ -138,7 +138,7 @@ See [Health Checks](health-check.md) for the checks, their options and how to wr
 
 ## Management and troubleshooting
 
-Beside the data for a backend, Camel has tools to look inside one integration and to change it while it runs:
+For an error text or a symptom, start with [Troubleshooting](troubleshooting.md). Beside the data for a backend, Camel has tools to look inside one integration and to change it while it runs:
 
  
 | Tool | What it gives you |

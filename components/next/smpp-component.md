@@ -1,9 +1,5 @@
 # SMPP
 
-**Since Camel 2.2**
-
-**Both producer and consumer are supported**
-
 This component provides access to an SMSC (Short Message Service Center) over the [SMPP](http://smsforum.net/SMPP_v3_4_Issue1_2.zip) protocol to send and receive SMS. The [JSMPP](http://jsmpp.org) library is used for the protocol implementation.
 
 The version of the SMPP protocol specification is 3.4 by default and can be set using the component configuration options (field "interfaceVersion").
@@ -12,16 +8,47 @@ The Camel component currently operates as an [ESME](http://en.wikipedia.org/wiki
 
 You are also able to execute `ReplaceSm`, `QuerySm`, `SubmitMulti`, `CancelSm`, and `DataSm`.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Mobile
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.2
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/smpp.md), [Quarkus](../../camel-quarkus/next/reference/extensions/smpp.md) (JVM only)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`systemId`](#_endpoint_query_option_systemId), [`httpProxyPassword`](#_endpoint_query_option_httpProxyPassword)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-smpp</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-smpp-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-smpp</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-smpp` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 > **Tip**
 > **JSMPP library**
@@ -90,6 +117,8 @@ Some SMSC providers implement throttling rules. Each part of a message that has 
 smpp://[username@]hostname[:port][?options]
 smpps://[username@]hostname[:port][?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (48) | [Component Options](#_generated_component) (47) | [Message Headers](#_generated_headers) (42) | [Message Body](#_generated_body)
 
 If no **username** is provided, then Camel will provide the default value `smppclient`.  
 If no **port** number is provided, then Camel will provide the default value `2775`.  

@@ -1,21 +1,50 @@
 # Docling
 
-**Since Camel 4.15**
-
-**Both producer and consumer are supported**
-
 The Docling component allows you to convert and process documents using [IBM’s Docling AI document parser](https://github.com/DS4SD/docling). Docling is a powerful Python library that can parse and convert various document formats including PDF, Word documents, PowerPoint presentations, and more into structured formats like Markdown, HTML, JSON, or plain text.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Transformation, AI
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 4.15
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/docling.md), [Quarkus](../../camel-quarkus/next/reference/extensions/docling.md) (JVM and native)
+-   **Secrets**: [`authenticationToken`](#_endpoint_query_option_authenticationToken)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run docling` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-docling</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-docling-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-docling</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-docling` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Prerequisites
 
@@ -49,6 +78,8 @@ This component supports two modes of operation:
 ```
 docling:operation[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (90) | [Component Options](#_generated_component) (72) | [Message Headers](#_generated_headers) (39) | [Message Body](#_generated_body)
 
 Where `operation` represents the document processing operation to perform.
 

@@ -1,27 +1,39 @@
 # Microsoft Teams
 
-**Since Camel 4.25**
-
-**Both producer and consumer are supported**
-
 The Microsoft Teams component reads the new messages of a Teams channel and posts messages to it, through [Microsoft Graph](https://learn.microsoft.com/en-us/graph/api/resources/teams-api-overview). A Teams Workflows webhook can also be used to post.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Chat
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every minute by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Preview, since Camel 4.25
+-   **Runtimes**: Camel Main
+-   **Secrets**: [`accessToken`](#_endpoint_query_option_accessToken), [`clientSecret`](#_endpoint_query_option_clientSecret), [`refreshToken`](#_endpoint_query_option_refreshToken), [`webhookUrl`](#_endpoint_query_option_webhookUrl)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-microsoft-teams</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-microsoft-teams` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 microsoft-teams:teamId/channelId[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (33) | [Component Options](#_generated_component) (14) | [Message Headers](#_generated_headers) (9)
 
 The `teamId` and the `channelId` are the IDs that Microsoft Graph uses, such as `19:abc…​@thread.tacv2` for a channel. Both are required.
 

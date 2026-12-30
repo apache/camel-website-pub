@@ -1,9 +1,5 @@
 # Mina
 
-**Since Camel 2.10**
-
-**Both producer and consumer are supported**
-
 The Mina component is a transport mechanism for working with [Apache MINA 2.x](http://mina.apache.org/)
 
 > **Tip**
@@ -12,16 +8,36 @@ The Mina component is a transport mechanism for working with [Apache MINA 2.x](h
 > **Note**
 > With `sync=false` the endpoint is one-way: the consumer does not write a reply back to the client, and the producer does not wait for a reply and leaves the message of the exchange as it was. Use `sync=true` (the default) for request-reply.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Networking
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.10
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/mina.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-mina</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-mina-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-mina` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -30,6 +46,8 @@ mina:tcp://hostname[:port][?options]
 mina:udp://hostname[:port][?options]
 mina:vm://hostname[:port][?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (32) | [Component Options](#_generated_component) (30) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
 You can specify a codec in the Registry using the **codec** option. If you are using TCP and no codec is specified then the `textline` flag is used to determine if text-line-based codec or object serialization should be used instead. By default, the object serialization is used.
 

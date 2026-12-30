@@ -1,27 +1,54 @@
 # JGroups raft
 
-**Since Camel 2.24**
-
-**Both producer and consumer are supported**
-
 [JGroups-raft](http://belaban.github.io/jgroups-raft/) is a [Raft](https://raftconsensus.github.io/) implementation in [JGroups](http://www.jgroups.org/). The **jgroups-raft:** component provides interoperability between camel and a JGroups-raft clusters.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component.
+-   **Category**: Clustering, Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.24
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/jgroups-raft.md), [Quarkus](../../camel-quarkus/next/reference/extensions/jgroups-raft.md) (JVM only)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-jgroups-raft</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.y.z</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jgroups-raft-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-jgroups-raft</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-jgroups-raft` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 jgroups-raft:clusterName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (7) | [Message Headers](#_generated_headers) (12) | [Message Body](#_generated_body)
 
 Where **clusterName** represents the name of the JGroups-raft cluster, the component should connect to.
 

@@ -1,29 +1,50 @@
 # ClickHouse
 
-**Since Camel 4.22**
-
-**Only producer is supported**
-
 This component allows you to interact with [ClickHouse](https://clickhouse.com/), the high-performance columnar OLAP database, using the official ClickHouse Java client (client-v2).
 
 While ClickHouse can be reached through the generic [JDBC](jdbc-component.md) and [SQL](sql-component.md) components, this dedicated component exposes ClickHouse’s native capabilities as first-class endpoint options: native format streaming inserts (RowBinary, JSONEachRow, CSV, TSV, Parquet), server-side asynchronous inserts, OLAP queries and health checks.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database, Big Data
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.22
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/clickhouse.md)
+-   **Secrets**: [`password`](#_endpoint_query_option_password)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run clickhouse` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-clickhouse</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-clickhouse-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-clickhouse` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 clickhouse://database[.table]?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (14) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 The producer can either use a shared `com.clickhouse.client.api.Client` bean (autowired from the registry) or build its own client from the `serverUrl`, `username`, `password` and `ssl` options. Connection settings can also be configured once on the **component** (for example `camel.component.clickhouse.serverUrl`) and inherited by every endpoint, so they do not need to be repeated in each URI.
 

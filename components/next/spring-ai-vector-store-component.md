@@ -1,9 +1,5 @@
 # Spring AI Vector Store
 
-**Since Camel 4.17**
-
-**Only producer is supported**
-
 The Spring AI Vector Store component provides support for storing and retrieving documents in vector databases using [Spring AI](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) vector store capabilities.
 
 Vector stores enable:
@@ -17,11 +13,45 @@ Vector stores enable:
 -   Document management (add, upsert, delete)
     
 
+-   **Category**: AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/spring-ai-vector-store.md)
+-   **Run it locally**: `camel infra run qdrant` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-spring-ai-vector-store</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-spring-ai-vector-store-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-spring-ai-vector-store` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
 ## URI format
 
 ```
 spring-ai-vector-store:storeId[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (9) | [Message Headers](#_generated_headers) (10) | [Message Body](#_generated_body)
 
 Where **storeId** can be any string to uniquely identify the endpoint
 

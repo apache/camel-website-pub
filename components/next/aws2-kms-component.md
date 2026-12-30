@@ -1,14 +1,54 @@
 # AWS Key Management Service (KMS)
 
-**Since Camel 3.1**
-
-**Only producer is supported**
-
 The AWS2 KMS component supports the ability to work with keys stored in [AWS KMS](https://aws.amazon.com/kms/) instances.
 
 Prerequisites
 
 You must have a valid Amazon Web Services developer account, and be signed up to use Amazon KMS. More information is available at [Amazon KMS](https://aws.amazon.com/kms/).
+
+-   **Category**: Cloud, Management
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.1
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/aws2-kms.md), [Quarkus](../../camel-quarkus/next/reference/extensions/aws2-kms.md) (JVM and native)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey), [`sessionToken`](#_endpoint_query_option_sessionToken)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run aws kms` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws2-kms</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-aws2-kms-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-aws2-kms</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-aws2-kms` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -16,9 +56,7 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 aws2-kms://label[?options]
 ```
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&…​`
+Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (15) | [Message Body](#_generated_body)
 
 Required KMS component options
 
@@ -253,22 +291,6 @@ from("direct:createUser")
 ```
 
 In this way, you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-kms</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version}` must be replaced by the actual version of Camel.
 
 ## Configuring Options
 

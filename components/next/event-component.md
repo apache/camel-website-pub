@@ -1,16 +1,45 @@
 # Event
 
-**Since Camel 4.19**
-
-**Only consumer is supported**
-
 The Event component allows you to subscribe to Camel internal events such as route lifecycle events and exchange events. The component leverages Camel’s existing `EventNotifier` mechanism to receive events and dispatch them as exchanges into a route.
+
+-   **Category**: Core, Monitoring
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 4.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/event.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-event</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-event-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-event` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 event:eventTypes[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (13) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (10) | [Message Body](#_generated_body)
 
 Where `eventTypes` is a comma-separated list of event types to subscribe to. Event types correspond to `CamelEvent.Type` enum values (case-insensitive).
 

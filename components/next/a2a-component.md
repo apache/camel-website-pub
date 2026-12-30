@@ -1,9 +1,5 @@
 # A2A
 
-**Since Camel 4.21**
-
-**Both producer and consumer are supported**
-
 The A2A component implements the [Agent-to-Agent (A2A) v1.0 protocol](https://a2a-protocol.org/latest/specification/), enabling Camel routes to both expose and call A2A-compliant agents.
 
 As a **consumer**, it turns a Camel route into an A2A agent — automatically serving an agent card at `/.well-known/agent-card.json`, exposing all A2A operations via HTTP, and managing task state. As a **producer**, it calls remote A2A agents with automatic agent card discovery, protocol wrapping, and credential management.
@@ -30,16 +26,47 @@ Current Preview limitations:
 -   The default task store is in-memory and single-JVM. Register a custom `A2ATaskStore` for durable or cross-node task state.
     
 
-Maven users will need to add the following dependency to their `pom.xml`:
+-   **Category**: AI
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Preview, since Camel 4.21
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/a2a.md), [Quarkus](../../camel-quarkus/next/reference/extensions/a2a.md) (JVM and native)
+-   **Secrets**: [`apiKey`](#_endpoint_query_option_apiKey), [`bearerToken`](#_endpoint_query_option_bearerToken)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-a2a</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-a2a-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-a2a</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-a2a` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 Consumer routes also need an HTTP server component at runtime. For example, add `camel-platform-http-vertx` for JSON-RPC agents and REST custom-method routes (including SSE streaming), or `camel-undertow` / `camel-jetty` for REST custom-method routes. See [Dependencies](#_dependencies) and [HTTP Server Component Discovery](#_http_server_component_discovery).
 
@@ -48,6 +75,8 @@ Consumer routes also need an HTTP server component at runtime. For example, add 
 ```
 a2a:agentCardSource[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (38) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (28) | [Message Body](#_generated_body)
 
 How **agentCardSource** determines where the agent card is loaded from:
 

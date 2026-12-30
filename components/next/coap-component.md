@@ -1,21 +1,50 @@
 # CoAP
 
-**Since Camel 2.16**
-
-**Both producer and consumer are supported**
-
 Camel-CoAP is an [Apache Camel](http://camel.apache.org/) component that allows you to work with CoAP, a lightweight REST-type protocol for machine-to-machine operation. [CoAP](http://coap.technology/), Constrained Application Protocol is a specialized web transfer protocol for use with constrained nodes and constrained networks, and it is based on RFC 7252.
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: IoT
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.16
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/coap.md), [Quarkus](../../camel-quarkus/next/reference/extensions/coap.md) (JVM only)
+-   **Secrets**: [`privateKey`](#_endpoint_query_option_privateKey)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
- <groupId>org.apache.camel</groupId>
- <artifactId>camel-coap</artifactId>
- <version>x.x.x</version>
- <!-- use the same version as your Camel core version -->
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-coap</artifactId>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-coap-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-coap</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-coap` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (21) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (5) | [Message Body](#_generated_body)
 
 ## Usage
 

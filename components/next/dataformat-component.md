@@ -1,16 +1,54 @@
 # Data Format
 
-**Since Camel 2.12**
-
-**Only producer is supported**
-
 The Data Format component allows using [Data Format](../../manual/data-format.md) as a Camel Component.
+
+-   **Category**: Core, Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.12
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/dataformat.md), [Quarkus](../../camel-quarkus/next/reference/extensions/dataformat.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-dataformat</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-dataformat-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-dataformat</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-dataformat` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 dataformat:name:(marshal|unmarshal)[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (3) | [Component Options](#_generated_component) (2) | [Message Body](#_generated_body)
 
 Where **name** is the name of the Data Format. And then followed by the operation which must either be `marshal` or `unmarshal`. The options are used for configuring the [Data Format](../../manual/data-format.md) in use. See the Data Format documentation for which options it supports.
 

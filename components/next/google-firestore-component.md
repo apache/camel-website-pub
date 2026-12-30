@@ -1,23 +1,42 @@
 # Google Firestore
 
-**Since Camel 4.19**
-
-**Both producer and consumer are supported**
-
 The Google Firestore component provides access to [Google Cloud Firestore](https://cloud.google.com/firestore) via the [Google Cloud Firestore Java library](https://github.com/googleapis/java-firestore).
 
 Firestore is a flexible, scalable NoSQL cloud database for mobile, web, and server development. It keeps your data in sync across client apps through realtime listeners and offers offline support.
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: Cloud, Database
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 4.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/google-firestore.md)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run google firestore` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-google-firestore</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-google-firestore-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-google-firestore` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Authentication Configuration
 
@@ -45,7 +64,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 google-firestore://collectionName?[options]
 ```
 
-You can append query options to the URI in the following format: `?options=value&option2=value&…​`
+Jump to: [Endpoint Options](#_generated_endpoint) (30) | [Component Options](#_generated_component) (14) | [Message Headers](#_generated_headers) (17) | [Message Body](#_generated_body)
 
 For example, to get a document from the `users` collection:
 

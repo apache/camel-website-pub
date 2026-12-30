@@ -1,9 +1,5 @@
 # Lucene
 
-**Since Camel 2.2**
-
-**Only producer is supported**
-
 The Lucene component is based on the Apache Lucene project. Apache Lucene is a powerful high-performance, full-featured text search engine library written entirely in Java. For more details about Lucene, please see the following links
 
 -   [http://lucene.apache.org/java/docs/](http://lucene.apache.org/java/docs/)
@@ -18,16 +14,45 @@ The lucene component in camel facilitates integration and utilization of Lucene 
 -   facilitates performing of indexed searches in Camel
     
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database, Search
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.2
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/lucene.md), [Quarkus](../../camel-quarkus/next/reference/extensions/lucene.md) (JVM only)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-lucene</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-lucene-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-lucene</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-lucene` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -35,6 +60,8 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 lucene:searcherName:insert[?options]
 lucene:searcherName:query[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (7) | [Component Options](#_generated_component) (7) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
 ## Usage
 

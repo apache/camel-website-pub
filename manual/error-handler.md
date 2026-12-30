@@ -234,7 +234,7 @@ Only a consumer that tells Camel about the error can bridge it, and the consumer
 
 ### Retry and back off in a polling consumer
 
-A scheduled polling consumer (such as `file`, `ftp` or `sql`) has more options for errors of the poll:
+A [scheduled polling](scheduled-polling.md) consumer (such as `file`, `ftp` or `sql`) has more options for errors of the poll:
 
 -   `pollStrategy` is a custom `org.apache.camel.spi.PollingConsumerPollStrategy`. Its `rollback` method gets the error of a failed poll. It returns `true` to poll again at once, or `false` (the default) to give the error to the exception handler and wait for the next poll.
     

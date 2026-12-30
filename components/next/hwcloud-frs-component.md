@@ -1,27 +1,47 @@
 # Huawei Cloud Face Recognition Service (FRS)
 
-**Since Camel 3.15**
-
-**Only producer is supported**
-
 Huawei Cloud Face Recognition Service component allows you to integrate with [Face Recognition Service](https://support.huaweicloud.com/intl/en-us/productdesc-face/face_01_0001.html) provided by Huawei Cloud.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud, Messaging
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.15
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/huaweicloud-frs.md)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey), [`serviceKeys`](#_endpoint_query_option_serviceKeys), [`proxyPassword`](#_endpoint_query_option_proxyPassword), [`proxyUser`](#_endpoint_query_option_proxyUser)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-huaweicloud-frs</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-huaweicloud-frs-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-huaweicloud-frs` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```text
 hwcloud-frs:operation[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (24) | [Component Options](#_generated_component) (2) | [Message Body](#_generated_body)
 
 > **Note**
 > When using imageBase64 or videoBase64 option, we suggest you use RAW(base64\_value) to avoid encoding issue.

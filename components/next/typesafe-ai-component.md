@@ -1,20 +1,41 @@
 # TypeSafe AI
 
-**Since Camel 4.23**
-
-**Only producer is supported**
-
 The TypeSafe AI component evaluates explicit state against Noul (yes/no), Choice (one category), and Score (ordered rubric) questions using [TypeSafe AI’s HTTP API](https://docs.typesafe.ai/api). Jev is the default model; the `model` option can select another model supported by the API. It calls the service directly using the JDK HTTP client and Camel JSON utilities. For semantic conditions in Java, XML and YAML, use the [TypeSafe AI language](languages/typesafe-ai-language.md) supplied by this component.
 
 For named Semantic evaluations, add the separate [TypeSafe AI Semantic expert](others/semantic-typesafe-ai.md) (`camel-semantic-typesafe-ai`). The component and its TypeSafe AI language can be used independently of Semantic.
+
+-   **Category**: AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/typesafe-ai.md)
+-   **Secrets**: [`apiKey`](#_endpoint_query_option_apiKey)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-typesafe-ai</artifactId>
-    <version>x.x.x</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-typesafe-ai-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-typesafe-ai` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Supported input
 
@@ -25,6 +46,8 @@ State accepts text (`String`) or structured application state (`Map` or `List`) 
 ```text
 typesafe-ai:name[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (15) | [Component Options](#_generated_component) (16) | [Message Body](#_generated_body)
 
 `name` identifies an endpoint; it is not sent to the model. Producers and predicates using the same URI share its client and configuration. Each endpoint owns one HTTP client, connection pool, and default executor. Reuse the same endpoint URI when its configuration is shared. Camel manages its lifecycle and cancels in-flight requests on stop. Java 21 and later also close the HTTP client explicitly; on Java 17, the JDK reclaims its remaining resources after it becomes unreachable.
 

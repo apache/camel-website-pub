@@ -1,27 +1,55 @@
 # Simple JMS2
 
-**Since Camel 2.19**
-
-**Both producer and consumer are supported**
-
 The Simple JMS Component is a JMS component that only uses JMS APIs and no third-party framework such as Spring JMS.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/sjms2.md), [Quarkus](../../camel-quarkus/next/reference/extensions/sjms2.md) (JVM and native)
+-   **Run it locally**: `camel infra run artemis` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-sjms2</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-sjms2-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-sjms2</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-sjms2` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 sjms2:[queue:|topic:]destinationName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (55) | [Component Options](#_generated_component) (15) | [Message Headers](#_generated_headers) (17) | [Message Body](#_generated_body)
 
 Where `destinationName` is a JMS queue or topic name. By default, the `destinationName` is interpreted as a queue name. For example, to connect to the queue, `FOO.BAR` use:
 

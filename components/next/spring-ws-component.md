@@ -1,21 +1,37 @@
 # Spring WebService
 
-**Since Camel 2.6**
-
-**Both producer and consumer are supported**
-
 The Spring WS component allows you to integrate with [Spring Web Services](https://docs.spring.io/spring-ws/docs/4.0.x/reference/html/). It offers both _client_\-side support, for accessing web services, and _server_\-side support for creating your own contract-first web services.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Web Service
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.6
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/spring-ws.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-spring-ws</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-spring-ws-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-spring-ws` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 **Be aware** Spring WS version 4.x does not support Axiom anymore (because Axiom does not support Jakarta JEE 9)
 
@@ -26,6 +42,8 @@ The URI scheme for this component is as follows
 ```
 spring-ws:[mapping-type:]address[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (27) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 To expose a web service **mapping-type** needs to be set to any of the following:
 

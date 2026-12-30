@@ -1,26 +1,57 @@
 # Consul
 
-**Since Camel 2.18**
-
-**Both producer and consumer are supported**
-
 The Consul component is a component for integrating your application with [Hashicorp Consul](https://www.consul.io/).
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: Cloud, API
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.18
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/consul.md), [Quarkus](../../camel-quarkus/next/reference/extensions/consul.md) (JVM and native)
+-   **Secrets**: [`aclToken`](#_endpoint_query_option_aclToken), [`password`](#_endpoint_query_option_password), [`userName`](#_endpoint_query_option_userName)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run consul` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
-    <dependency>
-        <groupId>org.apache.camel</groupId>
-        <artifactId>camel-consul</artifactId>
-        <version>${camel-version}</version>
-    </dependency>
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-consul</artifactId>
+</dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-consul-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-consul</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-consul` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 consul://domain?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (26) | [Component Options](#_generated_component) (26) | [Message Headers](#_generated_headers) (31) | [Message Body](#_generated_body)
 
 ## Usage
 

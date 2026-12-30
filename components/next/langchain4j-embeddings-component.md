@@ -1,27 +1,56 @@
 # LangChain4j Embeddings
 
-**Since Camel 4.5**
-
-**Only producer is supported**
-
 The LangChain4j embeddings component provides support for compute embeddings using [LangChain4j](https://docs.langchain4j.dev/) embeddings.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.5
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/langchain4j-embeddings.md), [Quarkus](../../camel-quarkus/next/reference/extensions/langchain4j-embeddings.md) (JVM and native)
+-   **Secrets**: [`apiKey`](#_endpoint_query_option_apiKey)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-langchain4j-embeddings</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-langchain4j-embeddings-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-langchain4j-embeddings</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-langchain4j-embeddings` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 langchain4j-embeddings:embeddingId[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (11) | [Component Options](#_generated_component) (12) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
 
 Where **embeddingId** can be any string to uniquely identify the endpoint
 

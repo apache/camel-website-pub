@@ -1,14 +1,53 @@
 # CyberArk Vault
 
-**Since Camel 4.17**
-
-**Only producer is supported**
-
 The CyberArk Vault component supports [CyberArk Conjur](https://www.cyberark.com/products/conjur/) Vault service.
 
 Prerequisites
 
 You must have access to a CyberArk Conjur instance and have the necessary credentials (username/password, API key, or auth token) to access it.
+
+-   **Category**: Cloud, Security
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/cyberark-vault.md), [Quarkus](../../camel-quarkus/next/reference/extensions/cyberark-vault.md) (JVM and native)
+-   **Secrets**: [`apiKey`](#_endpoint_query_option_apiKey), [`authToken`](#_endpoint_query_option_authToken), [`password`](#_endpoint_query_option_password), [`username`](#_endpoint_query_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run cyberark conjur` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-cyberark-vault</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-cyberark-vault-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-cyberark-vault</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-cyberark-vault` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -16,13 +55,11 @@ You must have access to a CyberArk Conjur instance and have the necessary creden
 cyberark-vault:label[?options]
 ```
 
+Jump to: [Endpoint Options](#_generated_endpoint) (13) | [Component Options](#_generated_component) (14) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
+
 Where `label` is the default ID of the secret, which is the ID of a Conjur variable, for example `db/password`.
 
 The `secretId` option of the endpoint replaces the ID given by `label`, and the `CamelCyberArkVaultSecretId` message header replaces both.
-
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&…​`
 
 ### Authentication Methods
 

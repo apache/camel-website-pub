@@ -1,16 +1,54 @@
 # Timer
 
-**Since Camel 1.0**
-
-**Only consumer is supported**
-
 The Timer component is used to generate message exchanges when a timer fires. You can only consume events from this endpoint.
+
+-   **Category**: Core, Scheduling
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 1.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/timer.md), [Quarkus](../../camel-quarkus/next/reference/extensions/timer.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-timer</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-timer-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-timer</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-timer` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 timer:name[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (15) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
 Where `name` is the name of the `Timer` object, which is created and shared across endpoints. So if you use the same name for all your timer endpoints, only one `Timer` object and thread will be used.
 

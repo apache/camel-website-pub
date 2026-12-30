@@ -1,29 +1,58 @@
 # Asterisk
 
-**Since Camel 2.18**
-
-**Both producer and consumer are supported**
-
 The Asterisk component allows you to work easily with an Asterisk PBX Server [http://www.asterisk.org/](http://www.asterisk.org/) using [asterisk-java](https://asterisk-java.org/)
 
 This component helps to interface with [Asterisk Manager Interface](http://www.voip-info.org/wiki-Asterisk+manager+API)
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Mobile
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.18
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/asterisk.md), [Quarkus](../../camel-quarkus/next/reference/extensions/asterisk.md) (JVM only)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`username`](#_endpoint_query_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-asterisk</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-asterisk-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-asterisk</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-asterisk` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 asterisk:name[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (11) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
 ## Action
 

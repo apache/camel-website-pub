@@ -1,9 +1,5 @@
 # Debezium DB2 Connector
 
-**Since Camel 3.17**
-
-**Only consumer is supported**
-
 The Debezium db2 component is wrapper around [Debezium](https://debezium.io/) using [Debezium Engine](https://debezium.io/documentation/reference/1.8/operations/embedded.html), which enables Change Data Capture from db2 database using Debezium without the need for Kafka or Kafka Connect.
 
 > **Note**
@@ -17,22 +13,46 @@ The Debezium db2 component is wrapper around [Debezium](https://debezium.io/) us
 >
 > Set `restartOnFailure=true` to start a new engine `restartDelay` (10 seconds by default) after such a failure. It continues from the stored offsets, so events since the last saved offset are received again. It is tried again after each failure until it runs, or the route is stopped. Each failure is reported to the exception handler, and the health check stays `DOWN` until the new engine polls. An error while the route starts still fails the start.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component.
+-   **Category**: Database
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 3.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/debezium-db2.md)
+-   **Secrets**: [`databasePassword`](#_endpoint_query_option_databasePassword), [`notificationHttpAuthorization`](#_endpoint_query_option_notificationHttpAuthorization)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-debezium-db2</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-debezium-db2-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-debezium-db2` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 debezium-db2:name[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (128) | [Component Options](#_generated_component) (127) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 > **Note**
 > The JDBC driver of Db2 is not included, as its license is not the Apache license. Add the dependency for `com.ibm.db2:jcc` to your POM file:

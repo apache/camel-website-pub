@@ -3,10 +3,6 @@
 > **Warning**
 > **Deprecated:** This twitter-timeline is deprecated and may be removed in a future release.
 
-**Since Camel 2.10**
-
-**Both producer and consumer are supported**
-
 > **Note**
 > This component is deprecated, and will be removed in a future release. It uses the twitter4j library, which has had no release since October 2022 and supports only version 1.1 of the X API. X lists v1.1 as legacy and recommends [version 2](https://docs.x.com/x-api/fundamentals/versioning). Since August 2023 many v1.1 endpoints are retired, so the search, timeline and direct message endpoints are not expected to work for most users. To use the X API, call version 2 with the [HTTP](http-component.md) component and an OAuth 2.0 token.
 
@@ -24,6 +20,52 @@ The `timelineType` is one of:
     
 
 A consumer reads the timeline. A producer must use `user`: it tweets the message body as the status of the account.
+
+-   **Category**: SaaS, Social
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 30 seconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, deprecated, since Camel 2.10
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/twitter.md), [Quarkus](../../camel-quarkus/next/reference/extensions/twitter.md) (JVM and native)
+-   **Secrets**: [`accessToken`](#_endpoint_query_option_accessToken), [`accessTokenSecret`](#_endpoint_query_option_accessTokenSecret), [`consumerKey`](#_endpoint_query_option_consumerKey), [`consumerSecret`](#_endpoint_query_option_consumerSecret), [`httpProxyPassword`](#_endpoint_query_option_httpProxyPassword)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-twitter</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-twitter-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-twitter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-twitter` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (46) | [Component Options](#_generated_component) (13) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 ## Usage
 

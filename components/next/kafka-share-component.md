@@ -1,9 +1,5 @@
 # Kafka Share
 
-**Since Camel 4.23**
-
-**Only consumer is supported**
-
 The Kafka Share component consumes the records of [Apache Kafka](http://kafka.apache.org/) topics through a [share group](https://cwiki.apache.org/confluence/display/KAFKA/KIP-932%3A+Queues+for+Kafka) (KIP-932, Queues for Kafka).
 
 The consumers of a share group work through the records of a topic like a queue:
@@ -17,22 +13,48 @@ The consumers of a share group work through the records of a topic like a queue:
 
 A share group has no offsets to commit or seek, no ordering guarantee, no transactions and no topic patterns. Use the [Kafka](kafka-component.md) component to produce records, and to consume them in order with a consumer group.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component.
+-   **Category**: Messaging
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/kafka-share.md)
+-   **Secrets**: [`oauthClientSecret`](#_endpoint_query_option_oauthClientSecret), [`saslJaasConfig`](#_endpoint_query_option_saslJaasConfig), [`saslPassword`](#_endpoint_query_option_saslPassword), [`schemaRegistryOauthClientSecret`](#_endpoint_query_option_schemaRegistryOauthClientSecret) and [4 more](#_endpoint_options)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run kafka` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-kafka-share</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-kafka-share-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-kafka-share` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 kafka-share:topic[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (83) | [Component Options](#_generated_component) (88) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
 The topic can be a comma-separated list of topics. The `groupId` option, the name of the share group, is required.
 

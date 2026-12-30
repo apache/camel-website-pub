@@ -1,20 +1,58 @@
 # Saga
 
-**Since Camel 2.21**
-
-**Only producer is supported**
-
 The Saga component provides a bridge to execute custom actions within a route using the Saga EIP.
 
 The component should be used for advanced tasks, such as deciding to complete or compensate a Saga with completionMode set to **MANUAL**.
 
 Refer to the [Saga EIP](eips/saga-eip.md) documentation for help on using sagas in common scenarios.
 
+-   **Category**: Clustering
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.21
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/saga.md), [Quarkus](../../camel-quarkus/next/reference/extensions/saga.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-saga</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-saga-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-saga</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-saga` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
 ## URI format
 
 ```
 saga:action
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (2) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 ## Usage
 

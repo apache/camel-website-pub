@@ -7,8 +7,8 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 507 entries in this guide:
 
--   194 Breaking
--   278 Behavior change
+-   196 Breaking
+-   276 Behavior change
 -   22 Deprecation
 -   13 Good to know
 
@@ -2226,7 +2226,7 @@ A plain `to`, and a `toD` without the optimization, can still send `/a%2Fb` as `
 
 ### camel-http-starter - the SSL bundle of the HTTP component is applied
 
-Behavior change
+Breaking
 
 `camel.component.http.ssl-bundle` had no effect with SSL bundles that are defined with the `spring.ssl.bundle.*` properties. The bundle is now set on the `http` and `https` components. If your application has this option, check the following:
 
@@ -2234,20 +2234,20 @@ Behavior change
     
 -   An endpoint of these components uses HTTPS, also when its URI starts with `http`. This is the same as with `camel.component.http.ssl-context-parameters`. If the application also calls services with plain HTTP, do not set the bundle on the component: use the `sslContextParameters` option of the endpoints that need it.
     
--   The bundle is used instead of `camel.component.http.ssl-context-parameters` and of the global SSL parameters. An endpoint that has its own `sslContextParameters` keeps them. A `clientConnectionManager` that is set on the component does not use the bundle, and a warning is logged.
+-   The bundle is used instead of `camel.component.http.ssl-context-parameters` and of the global SSL parameters. An endpoint that has its own `sslContextParameters` keeps them. A `clientConnectionManager` that is set on the component does not use the bundle, and a warning is logged. Do not combine such a `clientConnectionManager` with `camel.component.http.ssl-bundle-hot-reload=true`: an update of the bundle closes it.
     
 -   The application does not start when there is no bundle with this name.
     
 
-To keep the previous behavior, remove the option.
+To keep the previous behavior, remove the option. If the application has its own `SslBundles` bean, the bundle was already used: keep the option.
 
 ### camel-http-starter, camel-cli-connector-starter - the options of the SSL bundle are applied
 
-Behavior change
+Breaking
 
 The Spring Boot starters of HTTP and of the CLI connector now apply the options of the SSL bundle set with `camel.component.http.ssl-bundle` and `camel.cli.websocket.ssl-bundle`: `spring.ssl.bundle.*.options.ciphers` and `spring.ssl.bundle.*.options.enabled-protocols`. Before, these options had no effect, and the connections used the defaults of the JDK.
 
-If the bundle has options, check that the servers you connect to support one of the enabled protocols and ciphers, otherwise the TLS handshake now fails. The application does not start when the options cannot be applied: the JDK does not know one of the names, none of the ciphers can be used with the enabled protocols, or (with HTTP) all the enabled protocols are older than TLSv1.2. A cipher that is disabled in the JDK is left out, with a warning in the log. To keep the previous behavior, remove the options, or use another bundle without options.
+If the bundle has options, check that the servers you connect to support one of the enabled protocols and ciphers, otherwise the TLS handshake now fails. The application does not start when the options cannot be applied: the JDK does not know one of the names or does not support one of the protocols, none of the ciphers can be used with the enabled protocols, or (with HTTP) all the enabled protocols are older than TLSv1.2. A cipher that is disabled in the JDK is left out, with a warning in the log. To keep the previous behavior, remove the options, or use another bundle without options.
 
 ### camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 

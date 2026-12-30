@@ -1,14 +1,44 @@
 # IBM Watson Speech to Text
 
-**Since Camel 4.17**
-
-**Only producer is supported**
-
 The IBM Watson Speech to Text component allows you to convert speech audio into written text using [IBM Watson Speech to Text service](https://cloud.ibm.com/catalog/services/speech-to-text).
 
 Prerequisites
 
 You must have a valid IBM Cloud account and an instance of the Watson Speech to Text service. More information is available at [IBM Watson Speech to Text](https://cloud.ibm.com/catalog/services/speech-to-text).
+
+-   **Category**: AI, Cloud
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ibm-watson-speech-to-text.md)
+-   **Secrets**: [`apiKey`](#_endpoint_query_option_apiKey)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-ibm-watson-speech-to-text</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-ibm-watson-speech-to-text-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-ibm-watson-speech-to-text` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -16,9 +46,7 @@ You must have a valid IBM Cloud account and an instance of the Watson Speech to 
 ibm-watson-speech-to-text:label[?options]
 ```
 
-You can append query options to the URI in the following format:
-
-`?option=value&option2=value&…​`
+Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (13) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
 
 Required Watson Speech to Text component options
 
@@ -559,23 +587,6 @@ Created transcript file: transcript-file3.txt (size: 156 bytes)
 Successfully transcribed and saved 3 audio files
 [INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
 ```
-
-## Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ibm-watson-speech-to-text</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-```
-
-where `x.x.x` is the version number of Camel.
 
 ## Configuring Options
 

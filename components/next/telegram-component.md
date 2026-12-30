@@ -1,9 +1,5 @@
 # Telegram
 
-**Since Camel 2.18**
-
-**Both producer and consumer are supported**
-
 The Telegram component provides access to the [Telegram Bot API](https://core.telegram.org/bots/api). It allows a Camel-based application to send and receive messages by acting as a Bot, participating in direct conversations with normal users, private and public groups or channels.
 
 A Telegram Bot must be created before using this component, following the instructions at the [Telegram Bot developers home](https://core.telegram.org/bots#3-how-do-i-create-a-bot). When a new Bot is created, the [BotFather](https://telegram.me/botfather) provides an **authorization token** corresponding to the Bot. The authorization token is a mandatory parameter for the camel-telegram endpoint.
@@ -11,22 +7,57 @@ A Telegram Bot must be created before using this component, following the instru
 > **Note**
 > To allow the Bot to receive all messages exchanged within a group or channel (not just the ones starting with a '/' character), ask the BotFather to **disable the privacy mode**, using the **/setprivacy** command.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud, API, Chat
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 2.18
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/telegram.md), [Quarkus](../../camel-quarkus/next/reference/extensions/telegram.md) (JVM and native)
+-   **Secrets**: [`authorizationToken`](#_endpoint_query_option_authorizationToken), [`webhookSecretToken`](#_endpoint_query_option_webhookSecretToken)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-telegram</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-telegram-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-telegram</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-telegram` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 telegram:type[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (34) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
 ## Usage
 

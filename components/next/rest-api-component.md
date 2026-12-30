@@ -1,10 +1,48 @@
 # REST API
 
-**Since Camel 2.16**
-
-**Only consumer is supported**
-
 The REST API component is used for providing Swagger API of the REST services which has been defined using the rest-dsl in Camel.
+
+-   **Category**: Core, REST
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 2.16
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/rest.md), [Quarkus](../../camel-quarkus/next/reference/extensions/rest.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-rest</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-rest-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-rest</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-rest` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (3) | [Message Body](#_generated_body)
 
 ## Usage
 

@@ -1,9 +1,5 @@
 # InfluxDB
 
-**Since Camel 2.18**
-
-**Only producer is supported**
-
 This component allows you to interact with [InfluxDB](https://influxdata.com/time-series-platform/influxdb/) v1, a time series database.
 
 The native body type for this component is `Point` (the native influxdb class). However, it can also accept `Map<String, Object>` as message body, and it will get converted to `Point.class`, please note that the map must contain an element with `camelInfluxDB.MeasurementName` as key. The other entries of the map are the fields of the point; the map itself is not changed, so it can be immutable.
@@ -13,22 +9,53 @@ Additionally, you may register your own Converters to your data type to `Point`,
 > **Note**
 > For InfluxDB v2 check the [InfluxDB2 component](influxdb2-component.md).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.18
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/influxdb.md), [Quarkus](../../camel-quarkus/next/reference/extensions/influxdb.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-influxdb</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-influxdb-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-influxdb</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-influxdb` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 influxdb://beanName?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 The producer allows sending messages to an InfluxDB configured in the registry, using the native java driver.
 

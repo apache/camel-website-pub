@@ -1,16 +1,54 @@
 # Mock
 
-**Since Camel 1.0**
-
-**Only producer is supported**
-
 Testing of distributed and asynchronous processing is notoriously challenging. The [Mock](#) and [DataSet](dataset-component.md) endpoints work with the Camel Testing Framework to simplify your unit and integration testing using [Enterprise Integration Patterns](eips/enterprise-integration-patterns.md) and Camel’s large range of Components together with the powerful Bean Integration.
+
+-   **Category**: Core, Testing
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 1.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/mock.md), [Quarkus](../../camel-quarkus/next/reference/extensions/mock.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-mock</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-mock-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-mock</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-mock` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 mock:someName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (14) | [Component Options](#_generated_component) (4) | [Message Body](#_generated_body)
 
 Where `someName` can be any string that uniquely identifies the endpoint.
 

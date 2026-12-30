@@ -1,12 +1,30 @@
 # Citrus
 
-**Since Camel 4.24**
-
-**Only producer is supported**
-
 The Citrus component integrates with the [Citrus integration test framework](https://citrusframework.org/) to perform message validation on exchanges arriving at a Camel endpoint. It allows test authors to verify exchange body content, headers, and path expressions (JsonPath, XPath) using Citrus validation modules.
 
 This component is intended for use in Camel route unit and integration tests.
+
+-   **Category**: Testing
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Preview, since Camel 4.24
+-   **Runtimes**: Camel Main
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-test-citrus</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-test-citrus` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Maven dependency
 
@@ -23,6 +41,8 @@ This component is intended for use in Camel route unit and integration tests.
 ```
 citrus:operation/name[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (16) | [Component Options](#_generated_component) (4) | [Message Body](#_generated_body)
 
 Where `operation` is `validate` or `receive`, and `name` is an optional identifier to distinguish multiple Citrus endpoints in the same route.
 

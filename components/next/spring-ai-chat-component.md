@@ -1,26 +1,46 @@
 # Spring AI Chat
 
-**Since Camel 4.17**
-
-**Only producer is supported**
-
 The Spring AI Chat component allows you to integrate with any Large Language Model (LLM) supported by [Spring AI](https://docs.spring.io/spring-ai/reference/).
 
-Maven users will need to add the following dependency to their `pom.xml`:
+-   **Category**: AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/spring-ai-chat.md)
+-   **Run it locally**: `camel infra run ollama` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-spring-ai-chat</artifactId>
-    <version>x.x.x</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-spring-ai-chat-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-spring-ai-chat` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 spring-ai-chat:chatId[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (42) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (37) | [Message Body](#_generated_body)
 
 Where **chatId** can be any string to uniquely identify the endpoint.
 

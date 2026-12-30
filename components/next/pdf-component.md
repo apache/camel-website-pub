@@ -1,23 +1,46 @@
 # PDF
 
-**Since Camel 2.16**
-
-**Only producer is supported**
-
 The PDF component provides the ability to create, modify or extract content from PDF documents. This component uses [Apache PDFBox](https://pdfbox.apache.org/) as the underlying library to work with PDF documents.
 
-To use the PDF component, Maven users will need to add the following dependency to their `pom.xml`:
+-   **Category**: Document, Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.16
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/pdf.md), [Quarkus](../../camel-quarkus/next/reference/extensions/pdf.md) (JVM and native)
 
-**pom.xml**
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-pdf</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-pdf-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-pdf</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-pdf` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -26,6 +49,8 @@ The PDF component only supports producer endpoints.
 ```
 pdf:operation[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (11) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
 ## Usage
 

@@ -1,9 +1,5 @@
 # Azure Files
 
-**Since Camel 3.22**
-
-**Both producer and consumer are supported**
-
 This component provides access to Azure Files.
 
 > **Caution**
@@ -11,22 +7,57 @@ This component provides access to Azure Files.
 
 When consuming from remote files server, make sure you read the section titled _Consuming Files_ further below for details related to consuming files.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud, File
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Preview, since Camel 3.22
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/azure-files.md), [Quarkus](../../camel-quarkus/next/reference/extensions/azure-files.md) (JVM only)
+-   **Secrets**: [`sharedKey`](#_endpoint_query_option_sharedKey), [`sdd`](#_endpoint_query_option_sdd), [`se`](#_endpoint_query_option_se), [`si`](#_endpoint_query_option_si) and [9 more](#_endpoint_options)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-azure-files</artifactId>
-    <version>x.y.z</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-azure-files-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-azure-files</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-azure-files` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Endpoint URI Format
 
 ```
 azure-files://account[.file.core.windows.net][:port]/share[/directory]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (103) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (16) | [Message Body](#_generated_body)
 
 Where **directory** represents the underlying directory. The directory is a relative path and does not include the share name. The relative path can contain nested folders, such as `inbox/spam`. It defaults to the share root directory.
 
@@ -35,8 +66,6 @@ The `autoCreate` option is supported for the directory; when consumer or produce
 When the consumer cannot create the directory as the route starts, for example because the identity is not allowed to create directories in the share, or the share refuses the credentials, the route still starts: the consumer logs a WARN and tries again on each poll.
 
 If no **port** number is provided, Camel will provide default values according to the protocol (https 443).
-
-You can append query options to the URI in the following format `?option=value&option2=value&…​`.
 
 To use this component, you have multiple options to provide the required Azure authentication information:
 

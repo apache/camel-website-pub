@@ -1,26 +1,57 @@
 # Robot Framework
 
-**Since Camel 3.0**
-
-**Both producer and consumer are supported**
-
 The **robotframework:** component allows for processing camel exchanges in acceptance test suites which are already implemented with its own DSL. The depending keyword libraries that can be used inside test suites implemented in Robot DSL, could have been implemented either via Java or Python.
 
 This component will let you execute business logic of acceptance test cases in Robot language on which you can pass parameters to feed data via power of Camel Routes. However, there is no reverse binding of parameters back where you can pass values back into Camel exchange. Therefore, for that reason, it actually acts like a template language passing camel exchanges by binding data into the test cases implemented.
+
+-   **Category**: Testing
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 3.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/robotframework.md), [Quarkus](../../camel-quarkus/next/reference/extensions/robotframework.md) (JVM only)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-robotframework</artifactId>
-    <version>x.x.x</version> <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-robotframework-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-robotframework</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-robotframework` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 robotframework:resourceUri[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (70) | [Component Options](#_generated_component) (52) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 Where **resourceUri** is the file system path of the test suite file (such as `folder/mytests.robot`) or directory to run. It is passed to Robot Framework as is, so a relative path is resolved against the current working directory. A scheme such as `classpath:` or `file:` is not supported.
 

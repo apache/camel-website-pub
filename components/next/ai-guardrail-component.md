@@ -1,23 +1,30 @@
 # AI Guardrail
 
-**Since Camel 4.25**
-
-**Only consumer is supported**
-
 The AI Guardrail component makes a Camel route a guardrail: it checks the user text before it reaches an AI model (`type=input`), or the answer of the model (`type=output`). Guardrails are attached by tag, like [AI Tool](ai-tool-component.md) routes.
 
 The outcomes and the chain rules are those of LangChain4j, and the routes run as LangChain4j `InputGuardrail` and `OutputGuardrail`. Use a route for what a guardrail class cannot do, such as asking a moderation service.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: AI
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Preview, since Camel 4.25
+-   **Runtimes**: Camel Main
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-ai-guardrail</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-ai-guardrail` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -25,6 +32,8 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 ai-guardrail:name?type=input|output&tags=tag1,tag2[&order=10][&implicitSuccess=true][&timeout=30000]
 ai-guardrail:name?configuration=#bean
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (12) | [Component Options](#_generated_component) (10) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 ## Usage
 

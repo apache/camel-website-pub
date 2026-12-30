@@ -1,26 +1,54 @@
 # Mustache
 
-**Since Camel 2.12**
-
-**Only producer is supported**
-
 The Mustache component allows for processing a message using a [Mustache](http://mustache.github.io/) template. This can be ideal when using Templating to generate responses for requests.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.12
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/mustache.md), [Quarkus](../../camel-quarkus/next/reference/extensions/mustache.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
-<groupId>org.apache.camel</groupId>
-<artifactId>camel-mustache</artifactId>
-<version>x.x.x</version> <!-- use the same version as your Camel core version -->
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-mustache</artifactId>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-mustache-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-mustache</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-mustache` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 mustache:templateName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
 Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (e.g.: `file://folder/myfile.mustache`).
 

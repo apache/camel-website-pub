@@ -1,27 +1,54 @@
 # LangChain4j Web Search
 
-**Since Camel 4.8**
-
-**Only producer is supported**
-
 The LangChain4j Web Search component provides support for web searching using the [LangChain4j](https://docs.langchain4j.dev/) Web Search Engines.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.8
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/langchain4j-web-search.md), [Quarkus](../../camel-quarkus/next/reference/extensions/langchain4j-web-search.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-langchain4j-web-search</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-langchain4j-web-search-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-langchain4j-web-search</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-langchain4j-web-search` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 langchain4j-web-search:searchId[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (12) | [Component Options](#_generated_component) (13) | [Message Body](#_generated_body)
 
 Where **searchId** can be any string to uniquely identify the endpoint
 

@@ -1,9 +1,5 @@
 # AWS Config Service
 
-**Since Camel 4.3**
-
-**Only producer is supported**
-
 The AWS Config component manages the rules and conformance packs of [AWS Config](https://aws.amazon.com/config/), the AWS service that records the configuration of your AWS resources and evaluates it against the rules you define.
 
 The producer supports the following operations, set with the `operation` option or the `CamelAwsConfigOperation` header:
@@ -25,15 +21,48 @@ Prerequisites
 
 You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Config. More information is available at [Amazon Config](https://aws.amazon.com/config/).
 
+-   **Category**: Cloud, Management
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/aws-config.md)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey), [`sessionToken`](#_endpoint_query_option_sessionToken)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run aws config` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws-config</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-aws-config-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-aws-config` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
 ## URI Format
 
 ```
 aws-config://label[?options]
 ```
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&…​`
+Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 Required Config component options
 

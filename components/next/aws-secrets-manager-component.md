@@ -1,14 +1,54 @@
 # AWS Secrets Manager
 
-**Since Camel 3.9**
-
-**Only producer is supported**
-
 The AWS Secrets Manager component supports [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/) service.
 
 Prerequisites
 
 You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Secrets Manager. More information is available at [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/).
+
+-   **Category**: Cloud, Management
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.9
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/aws-secrets-manager.md), [Quarkus](../../camel-quarkus/next/reference/extensions/aws-secrets-manager.md) (JVM and native)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey), [`sessionToken`](#_endpoint_query_option_sessionToken)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run aws secrets-manager` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws-secrets-manager</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-aws-secrets-manager-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-aws-secrets-manager</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-aws-secrets-manager` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -16,9 +56,7 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 aws-secrets-manager://label[?options]
 ```
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&…​`
+Jump to: [Endpoint Options](#_generated_endpoint) (20) | [Component Options](#_generated_component) (23) | [Message Headers](#_generated_headers) (13) | [Message Body](#_generated_body)
 
 ### Static credentials, Default Credential Provider and Profile Credentials Provider
 
@@ -660,22 +698,6 @@ from("direct:listSecrets")
         - log:
             message: "The secrets are ${body}"
 ```
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws-secrets-manager</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version}` must be replaced by the actual version of Camel.
 
 ### Using AWS Secrets Manager Property Function in Spring Boot for Early resolving properties
 

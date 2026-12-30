@@ -1,27 +1,54 @@
 # QuickFix
 
-**Since Camel 2.1**
-
-**Both producer and consumer are supported**
-
 The Quickfix component adapts the [QuickFIX/J](http://www.quickfixj.org/) FIX engine for using in Camel. This component uses the standard [Financial Information eXchange (FIX) protocol](http://www.fixprotocol.org/) for message transport.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.1
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/quickfix.md), [Quarkus](../../camel-quarkus/next/reference/extensions/quickfix.md) (JVM only)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-quickfix</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-quickfix-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-quickfix</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-quickfix` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 quickfix:configFile[?sessionID=sessionID&lazyCreateEngine=true|false]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (7) | [Component Options](#_generated_component) (8) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 The `configFile` is the name of the QuickFIX/J configuration to use for the FIX engine (located as a resource found in your classpath). The optional `sessionID` identifies a specific FIX session. The format of the sessionID is:
 

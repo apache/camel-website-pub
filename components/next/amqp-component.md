@@ -1,20 +1,49 @@
 # AMQP
 
-**Since Camel 1.2**
-
-**Both producer and consumer are supported**
-
 The AMQP component supports the [AMQP 1.0 protocol](http://www.amqp.org/) using the JMS Client API of the [Qpid](http://qpid.apache.org/) project.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 1.2
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/amqp.md), [Quarkus](../../camel-quarkus/next/reference/extensions/amqp.md) (JVM and native)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`username`](#_endpoint_query_option_username), [`keyStorePassword`](#_component_option_keyStorePassword), [`trustStorePassword`](#_component_option_trustStorePassword)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run artemis amqp` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-amqp</artifactId>
-    <version>${camel.version}</version> <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-amqp-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-amqp</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-amqp` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -23,6 +52,8 @@ _Java-only: URI format syntax_
 ```java
 amqp:[queue:|topic:]destinationName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (106) | [Component Options](#_generated_component) (122) | [Message Headers](#_generated_headers) (20) | [Message Body](#_generated_body)
 
 The destination name is the AMQP 1.0 address of a queue or a topic. The component has no exchange or routing key: those are AMQP 0-9-1 concepts of RabbitMQ. To send to a RabbitMQ exchange with a routing key, use the [Spring RabbitMQ](spring-rabbitmq-component.md) component, such as `spring-rabbitmq:orders?routingKey=eu`.
 

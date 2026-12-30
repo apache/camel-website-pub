@@ -1,27 +1,55 @@
 # PGVector
 
-**Since Camel 4.19**
-
-**Only producer is supported**
-
 The PGVector Component provides support for interacting with [pgvector](https://github.com/pgvector/pgvector), the open-source vector similarity search extension for PostgreSQL.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database, AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/pgvector.md), [Quarkus](../../camel-quarkus/next/reference/extensions/pgvector.md) (JVM and native)
+-   **Run it locally**: `camel infra run pgvector` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-pgvector</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-pgvector-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-pgvector</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-pgvector` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 pgvector:collection[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (7) | [Component Options](#_generated_component) (7) | [Message Headers](#_generated_headers) (10) | [Message Body](#_generated_body)
 
 Where **collection** represents the table name used to store vectors in the PostgreSQL database.
 

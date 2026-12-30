@@ -1,9 +1,5 @@
 # WordPress
 
-**Since Camel 2.21**
-
-**Both producer and consumer are supported**
-
 Camel component for the [WordPress API](https://developer.wordpress.org/rest-api/reference/).
 
 Currently only the **Posts** and **Users** operations are supported.
@@ -13,6 +9,51 @@ Most of the parameters needed when performing a read operation mirrors from the 
 ```
 wordpress:post?criteria.perPage=10&criteria.orderBy=author&criteria.categories=camel,dozer,json
 ```
+
+-   **Category**: Cloud, API, CMS
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.21
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/wordpress.md), [Quarkus](../../camel-quarkus/next/reference/extensions/wordpress.md) (JVM only)
+-   **Secrets**: [`password`](#_endpoint_query_option_password)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-wordpress</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-wordpress-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-wordpress</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-wordpress` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (14) | [Component Options](#_generated_component) (14) | [Message Body](#_generated_body)
 
 ## Usage
 

@@ -1,29 +1,56 @@
 # LDAP
 
-**Since Camel 1.5**
-
-**Only producer is supported**
-
 The LDAP component allows you to perform searches in LDAP servers using filters as the message payload.
 
 This component uses standard JNDI (`javax.naming` package) to access the server.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database, Security
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 1.5
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ldap.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ldap.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-ldap</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-ldap-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-ldap</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-ldap` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 ldap:ldapServerBean[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (2) | [Message Body](#_generated_body)
 
 The _ldapServerBean_ portion of the URI refers to a [DirContext](https://docs.oracle.com/en/java/javase/21/docs/api/java.naming/javax/naming/directory/DirContext.html) bean in the registry. The LDAP component only supports producer endpoints, which means that an `ldap` URI cannot appear in the `from` at the start of a route.
 

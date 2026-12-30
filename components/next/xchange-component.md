@@ -1,29 +1,58 @@
 # XChange
 
-**Since Camel 2.21**
-
-**Only producer is supported**
-
 The XChange component uses the [XChange](https://knowm.org/open-source/xchange/) Java library to provide access to 60+ Bitcoin and Altcoin exchanges.
 
 Camel can get the ticker of a currency pair, the currencies and currency pairs of an exchange with their metadata, and the balances, wallets and funding history of an account. The component does not place orders and does not query historical market data.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Blockchain
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.21
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/xchange.md), [Quarkus](../../camel-quarkus/next/reference/extensions/xchange.md) (JVM and native)
+-   **Secrets**: [`apiKey`](#_endpoint_query_option_apiKey), [`secretKey`](#_endpoint_query_option_secretKey)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-xchange</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-xchange-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-xchange</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-xchange` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 xchange://exchange?options
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
 ## Usage
 

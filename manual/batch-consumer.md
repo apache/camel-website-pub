@@ -42,7 +42,7 @@ The `BatchConsumer` supports the following options:
 | --- | --- |
 | `maxMessagesPerPoll` | An integer to define a maximum messages to gather per poll. By default, no maximum is set. It can be used to set a limit of e.g., 1000 to avoid when starting up the server that there are thousands of files. Set a value of 0 or negative to disable it as unlimited. |
 
-Very often a `BatchConsumer` is scheduled and is based of the `ScheduledBatchPollingConsumer` that has many options for configuring the scheduling. These options are listed with _(scheduler)_ as label in the endpoint options' in the [Components](../components/4.22.x/index.md) documentation.
+Very often a `BatchConsumer` is scheduled and is based of the `ScheduledBatchPollingConsumer` that has many options for configuring the scheduling. These options are listed with _(scheduler)_ as label in the endpoint options' in the [Components](../components/4.22.x/index.md) documentation. See [Scheduled Polling](scheduled-polling.md) for how to use them.
 
 A poll routes the whole batch it polled before it is done, and the health check of the consumer reports on the polls that are done. To have the health check report DOWN while a poll hangs (for example on a connection that went silent), set the `healthCheckMaxPollDuration` option: see [Health Checks](health-check.md#_detecting_a_poll_that_hangs).
 

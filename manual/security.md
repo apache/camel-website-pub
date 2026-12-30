@@ -131,7 +131,7 @@ Camel can encrypt, decrypt and sign a whole payload, or only parts of it. The fo
 
 ## Endpoint Security
 
-Many components secure their endpoints themselves: with TLS on the connection, and with the authentication and authorization features of the protocol. The [JSSE Utility](camel-configuration-utilities.md) configures TLS for most of them in the same way, with `SSLContextParameters`. With Camel Main, the `camel.ssl.*` options configure one global `SSLContextParameters`, which a component uses when its `useGlobalSslContextParameters` option is enabled.
+Many components secure their endpoints themselves: with TLS on the connection, and with the authentication and authorization features of the protocol. See [TLS](tls.md) for how to serve HTTPS, trust a private certificate authority and use mutual TLS. The [JSSE Utility](camel-configuration-utilities.md) configures TLS for most of them in the same way, with `SSLContextParameters`. With Camel Main, the `camel.ssl.*` options configure one global `SSLContextParameters`, which a component uses when its `useGlobalSslContextParameters` option is enabled.
 
 ### Post-Quantum Cryptography
 

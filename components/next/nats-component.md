@@ -1,27 +1,55 @@
 # Nats
 
-**Since Camel 2.17**
-
-**Both producer and consumer are supported**
-
 [NATS](http://nats.io/) is a fast and reliable messaging platform.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component.
+-   **Category**: Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/nats.md), [Quarkus](../../camel-quarkus/next/reference/extensions/nats.md) (JVM and native)
+-   **Run it locally**: `camel infra run nats` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-nats</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.y.z</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-nats-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-nats</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-nats` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 nats:topic[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (45) | [Component Options](#_generated_component) (45) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
 Where **topic** is the topic name
 

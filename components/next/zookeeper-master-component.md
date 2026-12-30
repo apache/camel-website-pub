@@ -1,12 +1,51 @@
 # ZooKeeper Master
 
-**Since Camel 2.19**
-
-**Only consumer is supported**
-
 The **zookeeper-master:** endpoint provides a way to ensure only a single consumer in a cluster consumes from a given endpoint; with automatic fails over if that JVM dies.
 
 This can be beneficial if you need to consume from some legacy back end that either doesn’t support concurrent consumption or due to commercial or stability reasons, you can only have a single connection at any point in time.
+
+-   **Category**: Clustering, Management, Big Data
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 2.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/zookeeper-master.md), [Quarkus](../../camel-quarkus/next/reference/extensions/zookeeper-master.md) (JVM only)
+-   **Secrets**: [`zooKeeperPassword`](#_component_option_zooKeeperPassword)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run zookeeper` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-zookeeper-master</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-zookeeper-master-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-zookeeper-master</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-zookeeper-master` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Using the master endpoint
 
@@ -46,6 +85,8 @@ The above simulates the \[Exclusive Consumers\]([http://activemq.apache.org/excl
 ```
 zookeeper-master:name:endpoint[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (5) | [Component Options](#_generated_component) (8) | [Message Body](#_generated_body)
 
 Where endpoint is any Camel endpoint, you want to run in master/slave mode.
 

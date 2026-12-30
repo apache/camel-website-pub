@@ -1,27 +1,57 @@
 # Infinispan
 
-**Since Camel 2.13**
-
-**Both producer and consumer are supported**
-
 This component allows you to interact with [Infinispan](http://infinispan.org/) distributed data grid / cache using the Hot Rod protocol. Infinispan is an extremely scalable, highly available key/value data store and data grid platform written in Java.
 
-If you use Maven, you must add the following dependency to your `pom.xml`:
+-   **Category**: Cache, Clustering
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.13
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/infinispan.md), [Quarkus](../../camel-quarkus/next/reference/extensions/infinispan.md) (JVM and native)
+-   **Secrets**: [`password`](#_endpoint_query_option_password)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run infinispan` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-infinispan</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-infinispan-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-infinispan</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-infinispan` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 infinispan://cacheName?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (34) | [Component Options](#_generated_component) (33) | [Message Headers](#_generated_headers) (18) | [Message Body](#_generated_body)
 
 The producer allows sending messages to a remote cache using the HotRod protocol. The consumer allows listening for events from a remote cache using the HotRod protocol.
 

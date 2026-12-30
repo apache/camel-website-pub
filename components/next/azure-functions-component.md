@@ -1,9 +1,5 @@
 # Azure Functions
 
-**Since Camel 4.19**
-
-**Only producer is supported**
-
 The azure-functions component enables integration with [Azure Functions](https://docs.microsoft.com/en-us/azure/azure-functions/). Azure Functions is a serverless compute service that enables you to run code on-demand without having to explicitly provision or manage infrastructure.
 
 This component supports:
@@ -19,21 +15,47 @@ Prerequisites
 
 You must have a valid Azure subscription. More information is available at [Azure Documentation Portal](https://docs.microsoft.com/azure/).
 
+-   **Category**: Cloud, Serverless
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/azure-functions.md)
+-   **Secrets**: [`clientSecret`](#_endpoint_query_option_clientSecret), [`functionKey`](#_endpoint_query_option_functionKey), [`hostKey`](#_endpoint_query_option_hostKey), [`storageAccountConnectionString`](#_endpoint_query_option_storageAccountConnectionString) and [2 more](#_endpoint_options)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run azure functions` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-azure-functions</artifactId>
-    <version>${camel-version}</version>
 </dependency>
 ```
 
-where `${camel-version}` must be replaced by the actual version of Camel.
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-azure-functions-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-azure-functions` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
 ```none
 azure-functions:functionApp[/functionName]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (19) | [Message Body](#_generated_body)
 
 Where:
 

@@ -1,21 +1,46 @@
 # Bean Validator
 
-**Since Camel 2.3**
-
-**Only producer is supported**
-
 The Validator component performs bean validation of the message body using the Java Bean Validation API ([JSR 303](http://jcp.org/en/jsr/detail?id=303)). Camel uses the reference implementation, which is [Hibernate Validator](https://docs.jboss.org/hibernate/validator/6.2/reference/en-US/html_single/).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Validation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/bean-validator.md), [Quarkus](../../camel-quarkus/next/reference/extensions/bean-validator.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-bean-validator</artifactId>
-    <version>x.y.z</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-bean-validator-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-bean-validator</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-bean-validator` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -23,7 +48,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 bean-validator:label[?options]
 ```
 
-Where **label** is an arbitrary text value describing the endpoint. You can append query options to the URI in the following format: `?option=value&option=value&…​`
+Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (8) | [Message Body](#_generated_body)
+
+Where **label** is an arbitrary text value describing the endpoint.
 
 ### Using HibernateValidationProviderResolver
 

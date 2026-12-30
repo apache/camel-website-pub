@@ -1,9 +1,5 @@
 # CouchDB
 
-**Since Camel 2.11**
-
-**Both producer and consumer are supported**
-
 The **couchdb:** component allows you to treat [CouchDB](http://couchdb.apache.org/) instances as a producer or consumer of messages. Using the IBM Cloudant SDK for Java, this camel component has the following features:
 
 -   As a consumer, monitors couch changesets for inserts, updates and deletes and publishes these as messages into camel routes.
@@ -17,22 +13,56 @@ The **couchdb:** component allows you to treat [CouchDB](http://couchdb.apache.o
 -   Headers set for sequenceId, document revision, document id, and HTTP method type.
     
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.11
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/couchdb.md), [Quarkus](../../camel-quarkus/next/reference/extensions/couchdb.md) (JVM and native)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`username`](#_endpoint_query_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run couchdb` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-couchdb</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-couchdb-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-couchdb</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-couchdb` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 couchdb:http://hostname[:port]/database?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
 Where **hostname** is the hostname of the running couchdb instance. Port is optional and if not specified, then defaults to 5984.
 

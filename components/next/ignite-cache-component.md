@@ -1,9 +1,5 @@
 # Ignite Cache
 
-**Since Camel 2.17**
-
-**Both producer and consumer are supported**
-
 The Ignite Cache endpoint is one of camel-ignite endpoints that allow you to interact with an [Ignite Cache](https://apacheignite.readme.io/docs/data-grid). This offers both a Producer (to invoke cache operations on an Ignite cache) and a Consumer (to consume changes from a continuous query).
 
 The cache value is the body of the message, and the cache key is in the `CamelIgniteCacheKey` message header. GET and REMOVE take the key from the body when that header is not set. A PUT of a `Map` body without that header puts all its entries; with the header, or with `treatCollectionsAsCacheObjects=true`, the `Map` is stored as one value.
@@ -11,6 +7,49 @@ The cache value is the body of the message, and the cache key is in the `CamelIg
 Even if you configure a fixed operation in the endpoint URI, you can vary it per-exchange by setting the `CamelIgniteCacheOperation` message header. Without either, the producer fails.
 
 With `fireExistingQueryResults=true`, the consumer first sends the entries that the initial query finds, each with the value as the body and the key in the `CamelIgniteCacheKey` header, like the events that follow.
+
+-   **Category**: Cache, Clustering
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ignite.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ignite.md) (JVM only)
+-   **Run it locally**: `camel infra run ignite` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-ignite</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-ignite-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-ignite</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-ignite` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 ## Usage
 

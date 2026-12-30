@@ -1,29 +1,42 @@
 # Apicurio Registry
 
-**Since Camel 4.24**
-
-**Both producer and consumer are supported**
-
 The Apicurio Registry component provides integration with [Apicurio Registry](https://www.apicur.io/registry/) v3 using the [Apicurio Registry Java SDK](https://github.com/Apicurio/apicurio-registry).
 
 It supports CRUD operations on artifacts, groups, and versions, as well as schema validation and polling for new artifact versions.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud, API
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Preview, since Camel 4.24
+-   **Runtimes**: Camel Main
+-   **Secrets**: [`clientSecret`](#_endpoint_query_option_clientSecret), [`password`](#_endpoint_query_option_password), [`proxyPassword`](#_endpoint_query_option_proxyPassword)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run apicurio-registry` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-apicurio-registry</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-apicurio-registry` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 apicurio-registry:groupId/artifactId[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (42) | [Component Options](#_generated_component) (23) | [Message Headers](#_generated_headers) (19)
 
 Where `groupId` and `artifactId` identify the registry artifact. Both are optional for operations that do not require them (e.g., `searchArtifacts`, `createGroup`).
 

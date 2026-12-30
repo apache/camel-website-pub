@@ -1,9 +1,5 @@
 # Log Data
 
-**Since Camel 1.1**
-
-**Only producer is supported**
-
 The Log component logs message exchanges to the underlying logging mechanism.
 
 Camel uses [SLF4J](http://www.slf4j.org/), which allows you to configure logging via, among others:
@@ -15,11 +11,53 @@ Camel uses [SLF4J](http://www.slf4j.org/), which allows you to configure logging
 -   Java Util Logging
     
 
+-   **Category**: Core, Monitoring
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 1.1
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/log.md), [Quarkus](../../camel-quarkus/next/reference/extensions/log.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-log</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-log-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-log</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-log` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
 ## URI format
 
 ```
 log:loggerName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (34) | [Component Options](#_generated_component) (4) | [Message Body](#_generated_body)
 
 Where **loggerName** is the name of the logging category to use. You can append query options to the URI in the following format, `?option=value&option=value&…​`
 

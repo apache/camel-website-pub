@@ -346,6 +346,9 @@
 <loc>https://camel.apache.org/manual/chaos-testing.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/manual/circuit-breaker-tuning.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/manual/clustering.html</loc>
 </url>
 <url>
@@ -392,6 +395,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/delay-interceptor.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/delivery-guarantees.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/dsl.html</loc>
@@ -446,6 +452,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/extending-camel.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/first-integration.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/first-maven-project.html</loc>
@@ -1144,6 +1153,9 @@
 <loc>https://camel.apache.org/manual/producertemplate.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/manual/production.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/manual/profiles.html</loc>
 </url>
 <url>
@@ -1216,6 +1228,9 @@
 <loc>https://camel.apache.org/manual/sbom.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/manual/scheduled-polling.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/manual/security-model.html</loc>
 </url>
 <url>
@@ -1258,10 +1273,16 @@
 <loc>https://camel.apache.org/manual/threading-model.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/manual/tls.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/manual/tracer.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/transformer.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/troubleshooting.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/try-catch-finally.html</loc>

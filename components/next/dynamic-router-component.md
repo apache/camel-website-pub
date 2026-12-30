@@ -1,9 +1,5 @@
 # Dynamic Router
 
-**Since Camel 3.15**
-
-**Only producer is supported**
-
 The Dynamic Router Component is an implementation of the Dynamic Router EIP. Participants may send subscription messages over a special control channel, at runtime, to specify the conditions under which messages are routed to their endpoint (also provided in the control channel message). In this way, the Dynamic Router is an extension of the content-based router EIP. When a recipient wishes to remove itself, it can also send a message to unsubscribe.
 
 Note that, while Camel Core contains an implementation of the Dynamic Router EIP, this component is a completely separate implementation that aims to be a closer reflection of the EIP description. The main differences between the Core implementation and this component implementation are as follows:
@@ -37,35 +33,50 @@ The Dynamic Router EIP description does not specify any message re-circulation b
 
 For some use cases, the core Dynamic Router will be more appropriate. In other cases, the Dynamic Router Component will be a better fit.
 
+-   **Category**: Messaging, Core
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.15
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/dynamic-router.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-dynamic-router</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-dynamic-router-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-dynamic-router` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
 ## URI format
 
 ```
 dynamic-router:channel[?options]
 ```
 
+Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (2) | [Message Body](#_generated_body)
+
 The `channel` is the routing channel that allows messaging to be logically separate from other channels. Any string that can be included in a URI is a valid channel name. Each channel can have a set of participant subscriptions, and can consume messages to be routed to appropriate recipients. The only reserved channel is the `control` channel. This is a single channel that handles control messages for participants to subscribe or unsubscribe for messaging over a desired channel.
 
 These messages will be described in greater detail below, with examples.
 
 ## Usage
-
-Maven users will need to add the following dependency to their `pom.xml` for this component:
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-dynamic-router</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-```
-
-Gradle users will need to add the following dependency to their `build.gradle` for this component:
-
-```groovy
-implementation group: 'org.apache.camel', name: 'camel-dynamic-router', version: 'x.x.x'
-// use the same version as your Camel core version
-```
 
 The Dynamic Router component is used in the same way that other components are used. Include the dynamic-router URI as a consumer in a route, along with the channel name.
 

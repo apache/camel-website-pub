@@ -1,21 +1,49 @@
 # LangChain4j Agent
 
-**Since Camel 4.14**
-
-**Only producer is supported**
-
 The LangChain4j Agent component provides comprehensive AI agent capabilities by integrating with the [LangChain4j library](https://github.com/langchain4j/langchain4j). This component supports advanced AI agent patterns including tool calling, MCP (Model Context Protocol) integration, conversation memory, retrieval-augmented generation (RAG), and input/output guardrails.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Preview, since Camel 4.14
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/langchain4j-agent.md), [Quarkus](../../camel-quarkus/next/reference/extensions/langchain4j-agent.md) (JVM and native)
+-   **Secrets**: [`apiKey`](#_endpoint_query_option_apiKey)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run ollama` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-langchain4j-agent</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-langchain4j-agent-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-langchain4j-agent</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-langchain4j-agent` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Features
 
@@ -54,6 +82,8 @@ All other configuration (chat models, memory, RAG, guardrails, custom tools, MCP
 ```none
 langchain4j-agent:agentId[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (27) | [Component Options](#_generated_component) (28) | [Message Headers](#_generated_headers) (18) | [Message Body](#_generated_body)
 
 Where **agentId** is a unique identifier for the agent instance.
 

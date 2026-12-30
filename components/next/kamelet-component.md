@@ -1,16 +1,54 @@
 # Kamelet
 
-**Since Camel 3.8**
-
-**Both producer and consumer are supported**
-
 The Kamelet Component provides support for interacting with the [Camel Route Template](../../manual/route-template.md) engine using Endpoint semantic.
+
+-   **Category**: Core
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 3.8
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/kamelet.md), [Quarkus](../../camel-quarkus/next/reference/extensions/kamelet.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-kamelet</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-kamelet-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-kamelet</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-kamelet` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 kamelet:templateId/routeId[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (12) | [Component Options](#_generated_component) (11) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 > **Note**
 > The **kamelet** endpoint is **lenient**, which means that the endpoint accepts additional parameters that are passed to the [Route Template](../../manual/route-template.md) engine and consumed upon route materialization.

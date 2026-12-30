@@ -1,31 +1,61 @@
 # Azure Key Vault
 
-**Since Camel 3.17**
-
-**Only producer is supported**
-
 The azure-key-vault component that integrates [Azure Key Vault](https://azure.microsoft.com/en-us/services/key-vault/).
 
 Prerequisites
 
 You must have a valid Windows Azure Key Vault account. More information is available at [Azure Documentation Portal](https://docs.microsoft.com/azure/).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/azure-key-vault.md), [Quarkus](../../camel-quarkus/next/reference/extensions/azure-key-vault.md) (JVM and native)
+-   **Secrets**: [`clientSecret`](#_endpoint_query_option_clientSecret), [`clientId`](#_endpoint_query_option_clientId)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run azure key-vault` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-azure-key-vault</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-azure-key-vault-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-azure-key-vault</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-azure-key-vault` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
 ```text
 azure-key-vault://vaultName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (9) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 ## Usage
 

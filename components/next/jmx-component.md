@@ -1,15 +1,46 @@
 # JMX
 
-**Since Camel 2.6**
-
-**Only consumer is supported**
-
 Apache Camel has extensive support for JMX to allow you to monitor and control the Camel managed objects with a JMX client.
 
 Camel also provides a [JMX](#) component that allows you to subscribe to MBean notifications. This page is about how to manage and monitor Camel using JMX.
 
 > **Note**
 > If you run Camel standalone with just `camel-core` as a dependency, and you want JMX to enable out of the box, then you need to add `camel-management` as a dependency.
+
+-   **Category**: Monitoring
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 2.6
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/jmx.md)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`user`](#_endpoint_query_option_user)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-jmx</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jmx-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-jmx` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (30) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 ## Usage
 

@@ -1,27 +1,56 @@
 # AS2
 
-**Since Camel 2.22**
-
-**Both producer and consumer are supported**
-
 The AS2 component provides transport of EDI messages using the HTTP transfer protocol as specified in [RFC4130](https://tools.ietf.org/html/rfc4130).
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: File
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.22
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/as2.md), [Quarkus](../../camel-quarkus/next/reference/extensions/as2.md) (JVM and native)
+-   **Secrets**: [`accessToken`](#_endpoint_query_option_accessToken), [`keyPassword`](#_endpoint_query_option_keyPassword), [`mdnAccessToken`](#_endpoint_query_option_mdnAccessToken), [`mdnPassword`](#_endpoint_query_option_mdnPassword) and [7 more](#_endpoint_options)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-as2</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-as2-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-as2</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-as2` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 as2://apiName/methodName
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (72) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 apiName can be one of:
 

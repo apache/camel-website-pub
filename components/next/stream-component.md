@@ -1,21 +1,46 @@
 # Stream
 
-**Since Camel 1.3**
-
-**Both producer and consumer are supported**
-
 The Stream component provides access to the `System.in`, `System.out` and `System.err` streams as well as allowing streaming of file.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: File, Core
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 1.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/stream.md), [Quarkus](../../camel-quarkus/next/reference/extensions/stream.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-stream</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-stream-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-stream</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-stream` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -27,6 +52,8 @@ stream:header[?options]
 stream:file?fileName=/foo/bar.txt
 stream:http?httpUrl=http:myserver:8080/data
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (24) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 If the `stream:header` URI is specified, the `stream` header is used to find the stream to write to. This option is available only for stream producers (that is, it cannot appear in `from()`). A message without a `stream` header, or with one that is not a `java.io.OutputStream`, fails with a `NoSuchHeaderException`.
 

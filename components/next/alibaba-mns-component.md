@@ -1,24 +1,44 @@
 # Alibaba Simple Message Queue (SMQ)
 
-**Since Camel 4.23**
-
-**Both producer and consumer are supported**
-
 The Alibaba Cloud Simple Message Queue (SMQ, formerly MNS) component allows you to integrate with [Alibaba Cloud SMQ](https://www.alibabacloud.com/product/message-service) for queue and topic messaging.
 
 > **Note**
 > Alibaba Cloud recommends RocketMQ for new messaging workloads. SMQ remains supported, but evaluate [ApsaraMQ for RocketMQ](https://www.alibabacloud.com/product/mq) or the Camel RocketMQ component for greenfield projects.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud, Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/alibaba-mns.md)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey), [`serviceKeys`](#_endpoint_query_option_serviceKeys)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-alibaba-mns</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-alibaba-mns-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-alibaba-mns` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -33,6 +53,8 @@ Topic endpoints:
 ```none
 alibaba-mns:topic:topicName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (33) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (12) | [Message Body](#_generated_body)
 
 ## Usage
 

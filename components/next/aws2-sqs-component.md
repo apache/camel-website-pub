@@ -1,14 +1,55 @@
 # AWS Simple Queue Service (SQS)
 
-**Since Camel 3.1**
-
-**Both producer and consumer are supported**
-
 The AWS2 SQS component supports sending and receiving messages to [Amazon’s SQS](https://aws.amazon.com/sqs) service.
 
 Prerequisites
 
 You must have a valid Amazon Web Services developer account, and be signed up to use Amazon SQS. More information is available at [Amazon SQS](https://aws.amazon.com/sqs).
+
+-   **Category**: Cloud, Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 3.1
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/aws2-sqs.md), [Quarkus](../../camel-quarkus/next/reference/extensions/aws2-sqs.md) (JVM and native)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey), [`sessionToken`](#_endpoint_query_option_sessionToken), [`queueOwnerAWSAccountId`](#_endpoint_query_option_queueOwnerAWSAccountId)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run aws sqs` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws2-sqs</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-aws2-sqs-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-aws2-sqs</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-aws2-sqs` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -16,11 +57,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 aws2-sqs://queueNameOrArn[?options]
 ```
 
+Jump to: [Endpoint Options](#_generated_endpoint) (70) | [Component Options](#_generated_component) (52) | [Message Headers](#_generated_headers) (15) | [Message Body](#_generated_body)
+
 The endpoint creates the queue only when the `autoCreateQueue` option is true.
-
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&…​`
 
 Required SQS component options
 
@@ -545,22 +584,6 @@ from("direct:start")
             parameters:
               messageGroupIdStrategy: usePropertyValue
 ```
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-sqs</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version}` must be replaced by the actual version of Camel.
 
 ## Configuring Options
 

@@ -1,20 +1,58 @@
 # Language
 
-**Since Camel 2.5**
-
-**Only producer is supported**
-
 The Language component allows you to send `Exchange` to an endpoint which executes a script by any of the supported Languages in Camel.
 
 By having a component to execute language scripts, it allows more dynamic routing capabilities. For example, by using the Routing Slip or [Dynamic Router](eips/dynamicRouter-eip.md) EIPs you can send messages to `language` endpoints where the script is dynamically defined as well.
 
 You only have to include additional Camel components if the language of choice mandates it, such as using [Groovy](languages/groovy-language.md) or [JavaScript](languages/js-language.md) languages.
 
+-   **Category**: Core, Script
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.5
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/language.md), [Quarkus](../../camel-quarkus/next/reference/extensions/language.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-language</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-language-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-language</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-language` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
 ## URI format
 
 ```
 language://languageName[:script][?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (11) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 You can refer to an external resource for the script using the same notation as supported by the other [Language](#)s in Camel
 

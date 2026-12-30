@@ -1,23 +1,51 @@
 # SQL
 
-**Since Camel 1.4**
-
-**Both producer and consumer are supported**
-
 The SQL component allows you to work with databases using JDBC queries. The difference between this component and [JDBC](jdbc-component.md) component is that in case of SQL, the query is a property of the endpoint, and it uses message payload as parameters passed to the query.
 
 This component uses `spring-jdbc` behind the scenes for the actual SQL handling.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 1.4
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/sql.md), [Quarkus](../../camel-quarkus/next/reference/extensions/sql.md) (JVM and native)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run postgres` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-sql</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-sql-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-sql</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-sql` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 The SQL component also supports:
 
@@ -36,6 +64,8 @@ The SQL component uses the following endpoint URI notation:
 ```
 sql:select * from table where id=# order by name[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (51) | [Component Options](#_generated_component) (12) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
 You can use named parameters by using `:#name_of_the_parameter` style as shown:
 

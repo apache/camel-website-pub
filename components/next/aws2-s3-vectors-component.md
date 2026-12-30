@@ -1,20 +1,53 @@
 # AWS S3 Vectors
 
-**Since Camel 4.17**
-
-**Both producer and consumer are supported**
-
 The AWS S3 Vectors component stores and queries vector embeddings using [Amazon S3 Vectors](https://aws.amazon.com/s3/features/vectors/).
 
 Prerequisites
 
 You need an AWS account with access to S3 Vectors. See [Amazon S3 Vectors](https://aws.amazon.com/s3/features/vectors/).
 
+-   **Category**: Cloud, AI
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 4.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/aws2-s3-vectors.md)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey), [`sessionToken`](#_endpoint_query_option_sessionToken)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws2-s3-vectors</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-aws2-s3-vectors-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-aws2-s3-vectors` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
 ## URI Format
 
 ```
 aws2-s3-vectors://vectorBucketName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (48) | [Component Options](#_generated_component) (33) | [Message Headers](#_generated_headers) (21) | [Message Body](#_generated_body)
 
 You can append query options to the URI:
 
@@ -257,23 +290,6 @@ from("direct:createIndex")
               operation: createVectorIndex
               vectorIndexName: my-index
 ```
-
-## Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-s3-vectors</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-```
-
-where `x.x.x` is the version number of the latest Camel release.
 
 ## Configuring Options
 

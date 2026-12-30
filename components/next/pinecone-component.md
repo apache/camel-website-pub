@@ -1,27 +1,57 @@
 # Pinecone
 
-**Since Camel 4.6**
-
-**Only producer is supported**
-
 The Pinecone Component provides support for interacting with the [Pinecone Vector Database](https://pinecone.io/).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database, AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.6
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/pinecone.md), [Quarkus](../../camel-quarkus/next/reference/extensions/pinecone.md) (JVM and native)
+-   **Secrets**: [`token`](#_endpoint_query_option_token)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run pinecone` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-pinecone</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-pinecone-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-pinecone</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-pinecone` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 pinecone:collection[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (13) | [Component Options](#_generated_component) (14) | [Message Headers](#_generated_headers) (18) | [Message Body](#_generated_body)
 
 Where **collection** is the name of the Pinecone collection, a static copy of an index, that CREATE\_COLLECTION creates and DELETE\_COLLECTION deletes. The other actions work on the index of the `indexName` option or the `CamelPineconeIndexName` header, and do not use it.
 

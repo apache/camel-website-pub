@@ -1,27 +1,56 @@
 # HTTP
 
-**Since Camel 2.3**
-
-**Only producer is supported**
-
 The HTTP component provides HTTP-based endpoints for calling external HTTP resources (as a client to call external servers using HTTP).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: HTTP
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/http.md), [Quarkus](../../camel-quarkus/next/reference/extensions/http.md) (JVM and native)
+-   **Secrets**: [`authBearerToken`](#_endpoint_query_option_authBearerToken), [`authPassword`](#_endpoint_query_option_authPassword), [`oauth2ClientSecret`](#_endpoint_query_option_oauth2ClientSecret), [`authUsername`](#_endpoint_query_option_authUsername) and [3 more](#_endpoint_options)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-http</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-http-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-http</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-http` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 http:hostname[:port][/resourceUri][?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (75) | [Component Options](#_generated_component) (53) | [Message Headers](#_generated_headers) (14) | [Message Body](#_generated_body)
 
 Will by default use port 80 for HTTP and 443 for HTTPS.
 

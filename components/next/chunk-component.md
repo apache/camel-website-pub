@@ -1,10 +1,46 @@
 # Chunk
 
-**Since Camel 2.15**
-
-**Only producer is supported**
-
 The Chunk component allows for processing a message using a [Chunk](https://github.com/tomj74/chunk-templates) template. This can be ideal when using Templating to generate responses for requests.
+
+-   **Category**: Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.15
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/chunk.md), [Quarkus](../../camel-quarkus/next/reference/extensions/chunk.md) (JVM only)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-chunk</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-chunk-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-chunk</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-chunk` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -12,9 +48,9 @@ The Chunk component allows for processing a message using a [Chunk](https://gith
 chunk:templateName[?options]
 ```
 
-Where **templateName** is the name of the template to invoke. A name without a scheme, such as `mytemplate`, is a template file of the theme folder: Chunk loads the file `mytemplate.chtml` from the _themes_ folder of the working directory first, then from the _themes_ folder on the classpath. A name with a scheme, such as `classpath:`, `file:` or `http:`, is loaded as a resource.
+Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
-You can append query options to the URI in the following format: `?option=value&option=value&…​`
+Where **templateName** is the name of the template to invoke. A name without a scheme, such as `mytemplate`, is a template file of the theme folder: Chunk loads the file `mytemplate.chtml` from the _themes_ folder of the working directory first, then from the _themes_ folder on the classpath. A name with a scheme, such as `classpath:`, `file:` or `http:`, is loaded as a resource.
 
 Chunk component will look for a specific template in the _themes_ folder with the extension _.chtml_. If you need to specify a different folder or extension, you will need to use the `themeFolder`, `themeSubfolder` and `extension` options, see [Query Parameters](#_query_parameters).
 

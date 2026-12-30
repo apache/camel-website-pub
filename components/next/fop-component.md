@@ -1,27 +1,54 @@
 # FOP
 
-**Since Camel 2.10**
-
-**Only producer is supported**
-
 The FOP component allows you to render a message into different output formats using [Apache FOP](https://xmlgraphics.apache.org/fop/index.html).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: File, Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.10
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/fop.md), [Quarkus](../../camel-quarkus/next/reference/extensions/fop.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-fop</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-fop-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-fop</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-fop` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 fop://outputFormat?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (4) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
 ## Usage
 

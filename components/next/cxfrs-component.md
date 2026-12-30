@@ -1,20 +1,37 @@
 # CXF-RS
 
-**Since Camel 2.0**
-
-**Both producer and consumer are supported**
-
 The CXFRS component provides integration with [Apache CXF](http://cxf.apache.org) for connecting to JAX-RS 1.1 and 2.0 services hosted in CXF.
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: REST
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/cxf-rest.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
-   <groupId>org.apache.camel</groupId>
-   <artifactId>camel-cxf-rest</artifactId>
-   <version>x.x.x</version>  <!-- use the same version as your Camel core version -->
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-cxf-rest</artifactId>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-cxf-rest-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-cxf-rest` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -27,6 +44,8 @@ Where **address** represents the CXF endpoint’s address
 ```
 cxfrs:bean:rsEndpoint
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (33) | [Component Options](#_generated_component) (6) | [Message Headers](#_generated_headers) (19) | [Message Body](#_generated_body)
 
 Where **rsEndpoint** represents the spring bean’s name, which presents the CXFRS client or server
 

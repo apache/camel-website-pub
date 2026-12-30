@@ -1,21 +1,46 @@
 # Quartz
 
-**Since Camel 2.12**
-
-**Only consumer is supported**
-
 The Quartz component provides a scheduled delivery of messages using the [Quartz Scheduler 2.x](http://www.quartz-scheduler.org/).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Scheduling
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 2.12
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/quartz.md), [Quarkus](../../camel-quarkus/next/reference/extensions/quartz.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-quartz</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-quartz-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-quartz</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-quartz` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -25,6 +50,8 @@ quartz://groupName/timerName?options
 quartz://groupName/timerName?cron=expression
 quartz://timerName?cron=expression
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (12) | [Message Headers](#_generated_headers) (16) | [Message Body](#_generated_body)
 
 The component uses either a `CronTrigger` or a `SimpleTrigger`. If no cron expression is provided, the component uses a simple trigger. If no `groupName` is provided, the quartz component uses the group name `Camel_` followed by the management name of the CamelContext.
 

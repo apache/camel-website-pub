@@ -1,23 +1,53 @@
 # FTP
 
-**Since Camel 1.1**
-
-**Both producer and consumer are supported**
-
 This component provides access to remote file systems over the FTP and SFTP protocols.
 
 When consuming from remote FTP server, make sure you read the section [Default when consuming files](#FTP-DefaultWhenConsumingFiles) further below for details related to consuming files.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: File
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 1.1
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ftp.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ftp.md) (JVM and native)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`account`](#_endpoint_query_option_account), [`username`](#_endpoint_query_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run ftp` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-ftp</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-ftp-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-ftp</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-ftp` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -26,6 +56,8 @@ ftp://[username@]hostname[:port]/directoryname[?options]
 sftp://[username@]hostname[:port]/directoryname[?options]
 ftps://[username@]hostname[:port]/directoryname[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (114) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (17) | [Message Body](#_generated_body)
 
 Where `directoryname` represents the underlying directory. The directory name is a path relative to the directory the user logs in to, usually its home directory. Absolute path is **not** supported. The relative path can contain nested folders, such as /inbox/us.
 
@@ -38,8 +70,6 @@ The `autoCreate` option is supported. When consumer starts, before polling is sc
 
 If no **username** is provided, then `anonymous` login is attempted using no password.  
 If no **port** number is provided, Camel will provide default values according to the protocol (ftp = 21, sftp = 22, ftps = 2222).
-
-You can append query options to the URI in the following format, `?option=value&option=value&…​`
 
 This component uses two different libraries for the actual FTP work. FTP and FTPS use [Apache Commons Net](http://commons.apache.org/net/) while SFTP uses [JCraft JSCH](http://www.jcraft.com/jsch/).
 

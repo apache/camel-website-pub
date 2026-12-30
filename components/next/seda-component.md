@@ -1,9 +1,5 @@
 # SEDA
 
-**Since Camel 1.1**
-
-**Both producer and consumer are supported**
-
 The SEDA component provides asynchronous [SEDA](https://en.wikipedia.org/wiki/Staged_event-driven_architecture) behavior, so that messages are exchanged on a [BlockingQueue](http://java.sun.com/j2se/1.5.0/docs/api/java/util/concurrent/BlockingQueue.html) and consumers are invoked in a separate thread from the producer.
 
 Note that queues are only visible within the same CamelContext.
@@ -16,11 +12,53 @@ Note that queues are only visible within the same CamelContext.
 >
 > The [Direct](direct-component.md) component provides synchronous invocation (uses no threading; it directly invokes the consumer when sending) of any consumers when a producer sends a message exchange.
 
+-   **Category**: Core, Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 1.1
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/seda.md), [Quarkus](../../camel-quarkus/next/reference/extensions/seda.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-seda</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-seda-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-seda</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-seda` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
 ## URI format
 
 ```
 seda:someId[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (10) | [Message Body](#_generated_body)
 
 Where _someId_ can be any string that uniquely identifies the endpoint within the current CamelContext.
 

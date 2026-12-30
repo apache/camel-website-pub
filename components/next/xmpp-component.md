@@ -1,27 +1,57 @@
 # XMPP
 
-**Since Camel 1.0**
-
-**Both producer and consumer are supported**
-
 The XMPP component implements an XMPP (Jabber) transport.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Chat, Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 1.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/xmpp.md), [Quarkus](../../camel-quarkus/next/reference/extensions/xmpp.md) (JVM only)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`roomPassword`](#_endpoint_query_option_roomPassword), [`user`](#_endpoint_query_option_user)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run xmpp` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-xmpp</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-xmpp-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-xmpp</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-xmpp` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 xmpp://[login@]hostname[:port][/participant][?Options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (10) | [Message Body](#_generated_body)
 
 The component supports both room based and private person-person conversations.  
 The component supports both producer and consumer (you can get messages from XMPP or send messages to XMPP). Consumer mode supports rooms starting.

@@ -1,8 +1,38 @@
 # Tahu Host Application
 
-**Since Camel 4.8**
+-   **Category**: Messaging, IoT, Monitoring
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 4.8
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/tahu.md)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`username`](#_endpoint_query_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run hive-mq sparkplug` ([Dev Services](../../manual/camel-jbang-dev-services.md))
 
-**Only consumer is supported**
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-tahu</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-tahu-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-tahu` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -11,6 +41,8 @@ Host Application endpoints, where `hostId` is the Sparkplug Host Application ID
 ```
 tahu-host://hostId?options
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (11) | [Component Options](#_generated_component) (12) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
 Example: Host Application Consumer for Host App 'BasicHostApp' using MQTT Client ID 'HostClient1'
 

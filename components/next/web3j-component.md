@@ -1,9 +1,5 @@
 # Web3j Ethereum Blockchain
 
-**Since Camel 2.22**
-
-**Both producer and consumer are supported**
-
 The Ethereum blockchain component uses the [web3j](https://github.com/web3j/web3j) client API and allows you to interact with Ethereum compatible nodes such as:
 
 -   [Geth](https://github.com/ethereum/go-ethereum/wiki/geth)
@@ -15,22 +11,53 @@ The Ethereum blockchain component uses the [web3j](https://github.com/web3j/web3
 -   [Infura](https://infura.io)
     
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Blockchain
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.22
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/web3j.md), [Quarkus](../../camel-quarkus/next/reference/extensions/web3j.md) (JVM only)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-web3j</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-web3j-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-web3j</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-web3j` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
 ```
 web3j://<local/remote host:port or local IPC path>[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (39) | [Component Options](#_generated_component) (38) | [Message Headers](#_generated_headers) (39) | [Message Body](#_generated_body)
 
 All URI options can also be set as exchange headers.
 

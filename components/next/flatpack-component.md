@@ -1,11 +1,48 @@
 # Flatpack
 
-**Since Camel 1.4**
-
-**Both producer and consumer are supported**
-
 The Flatpack component supports fixed width and delimited file parsing via the [FlatPack library](http://flatpack.sourceforge.net).  
 **Notice:** This component only supports consuming from flatpack files to Object model. You can not (yet) write from Object model to flatpack format.
+
+-   **Category**: Transformation
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 1.4
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/flatpack.md), [Quarkus](../../camel-quarkus/next/reference/extensions/flatpack.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-flatpack</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-flatpack-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-flatpack</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-flatpack` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -18,6 +55,8 @@ Or for a delimited file handler with no configuration file just use
 ```
 flatpack:someName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 ## Usage
 
@@ -202,20 +241,6 @@ When the transformer converts a body, it sets the `Content-Type` header to `appl
             toType: flatpack:application-json
         - log:
             message: "JSON result: ${body}"
-```
-
-### Dependencies
-
-To use Flatpack in your camel routes, you need to add a dependency on **camel-flatpack** which implements this data format.
-
-If you use maven, you could add the following to your `pom.xml`, substituting the version number for the latest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-flatpack</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ```
 
 ## Configuring Options

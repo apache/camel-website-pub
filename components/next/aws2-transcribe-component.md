@@ -1,14 +1,44 @@
 # AWS Transcribe
 
-**Since Camel 4.15**
-
-**Only producer is supported**
-
 The AWS2 Transcribe component supports Automatically convert speech to text [AWS Transcribe](https://aws.amazon.com/transcribe/)
 
 Prerequisites
 
 You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Transcribe. More information is available at [Amazon Transcribe](https://aws.amazon.com/transcribe/).
+
+-   **Category**: Cloud, Messaging
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.15
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/aws2-transcribe.md)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey), [`sessionToken`](#_endpoint_query_option_sessionToken), [`proxyPassword`](#_endpoint_query_option_proxyPassword), [`proxyUsername`](#_endpoint_query_option_proxyUsername)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run aws transcribe` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws2-transcribe</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-aws2-transcribe-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-aws2-transcribe` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -16,9 +46,7 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 aws2-transcribe://label[?options]
 ```
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&…​`
+Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (23) | [Message Headers](#_generated_headers) (23) | [Message Body](#_generated_body)
 
 Required Transcribe component options
 
@@ -90,22 +118,6 @@ The following route starts a transcription job for an audio file in S3. The job 
               accessKey: "{{aws.access-key}}"
               secretKey: "{{aws.secret-key}}"
 ```
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-transcribe</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version}` must be replaced by the actual version of Camel.
 
 ## Configuring Options
 

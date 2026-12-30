@@ -1,25 +1,55 @@
 # Azure Storage Queue Service
 
-**Since Camel 3.3**
-
-**Both producer and consumer are supported**
-
 The Azure Storage Queue component supports storing and retrieving the messages to/from [Azure Storage Queue](https://azure.microsoft.com/services/storage/queues/) service using **Azure APIs v12**. However, in the case of versions above v12, we will see if this component can adopt these changes depending on how much breaking changes can result.
 
 Prerequisites
 
 You must have a valid Windows Azure Storage account. More information is available at [Azure Documentation Portal](https://docs.microsoft.com/azure/).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud, Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 3.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/azure-storage-queue.md), [Quarkus](../../camel-quarkus/next/reference/extensions/azure-storage-queue.md) (JVM and native)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run azure storage-queue` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-azure-storage-queue</artifactId>
-    <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-azure-storage-queue-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-azure-storage-queue</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-azure-storage-queue` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -27,13 +57,13 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 azure-storage-queue://accountName[/queueName][?options]
 ```
 
+Jump to: [Endpoint Options](#_generated_endpoint) (35) | [Component Options](#_generated_component) (18) | [Message Headers](#_generated_headers) (18) | [Message Body](#_generated_body)
+
 In the case of consumer, `accountName` and `queueName` are required.
 
 In the case of producer, it depends on the operation that being requested, for example, if operation is on a service level, e.b: `listQueues`, only `accountName` is required, but in the case of operation being requested on the queue level, e.g.: ``createQueue, `sendMessage``, etc., both `accountName` and `queueName` are required.
 
 The queue is not created by the consumer or by most producer operations: they need an existing queue. Only `sendMessage` with `createQueue=true` (or the `CamelAzureStorageQueueCreateQueue` header) creates the queue if it does not exist, and the `createQueue` operation creates it on request. When the queue of a consumer does not exist, the consumer logs a WARN once and receives no messages until the queue is created.
-
-You can append query options to the URI in the following format: `?options=value&option2=value&…​`
 
 **Required information options:**
 

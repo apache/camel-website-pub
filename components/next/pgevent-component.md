@@ -1,21 +1,48 @@
 # PostgreSQL Event
 
-**Since Camel 2.15**
-
-**Both producer and consumer are supported**
-
 This is a component for Apache Camel that allows for Producing/Consuming PostgreSQL notifications with the LISTEN/NOTIFY commands. It needs PostgreSQL 9.0 or newer, as the producer calls `pg_notify`.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.15
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/pgevent.md), [Quarkus](../../camel-quarkus/next/reference/extensions/pgevent.md) (JVM and native)
+-   **Secrets**: [`pass`](#_endpoint_query_option_pass), [`user`](#_endpoint_query_option_user)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-pgevent</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-pgevent-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-pgevent</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-pgevent` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -25,6 +52,8 @@ The pgevent component uses the following two styles of endpoint URI notation:
 pgevent://host:port/database/channel[?parameters]
 pgevent:///database/channel?datasource=#myDataSource[&parameters]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (15) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 The port can be left out (`pgevent://host/database/channel`) and is then 5432. With only the database and the channel (`pgevent:database/channel`), the host is localhost and the port 5432. With the `datasource` option, the connection comes from the data source, and the host and port are not used.
 

@@ -1,12 +1,41 @@
 # IBM watsonx.ai
 
-**Since Camel 4.18**
-
-**Only producer is supported**
-
 The IBM watsonx.ai component allows you to interact with IBM watsonx.ai foundation models for text generation, chat, embeddings, reranking, content detection (PII/HAP), document processing, and other AI capabilities using the [IBM watsonx.ai API](https://cloud.ibm.com/apidocs/watsonx-ai).
 
 This component is built on top of the [IBM watsonx.ai Java SDK](https://github.com/IBM/watsonx-ai-java-sdk).
+
+-   **Category**: AI, Cloud
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.18
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ibm-watsonx-ai.md)
+-   **Secrets**: [`apiKey`](#_endpoint_query_option_apiKey)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-ibm-watsonx-ai</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-ibm-watsonx-ai-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-ibm-watsonx-ai` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Prerequisites
 
@@ -31,9 +60,7 @@ To use this component, you need:
 ibm-watsonx-ai:label[?options]
 ```
 
-You can append query options to the URI in the following format:
-
-`?option=value&option2=value&…​`
+Jump to: [Endpoint Options](#_generated_endpoint) (70) | [Component Options](#_generated_component) (71) | [Message Headers](#_generated_headers) (85) | [Message Body](#_generated_body)
 
 ## Required watsonx.ai component options
 
@@ -424,21 +451,6 @@ The Connection ID is what you use for the `documentConnectionId` and `resultConn
     
 
 ## Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ibm-watsonx-ai</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-```
-
-where `x.x.x` is the version number of Camel.
 
 The component brings the JSON binding of the watsonx.ai SDK for Jackson 3 (`com.ibm.watsonx:watsonx-ai-jackson3`). The SDK accepts exactly one binding, so do not add `com.ibm.watsonx:watsonx-ai-jackson2` as well.
 

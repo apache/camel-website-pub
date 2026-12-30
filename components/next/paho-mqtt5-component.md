@@ -1,27 +1,57 @@
 # Paho MQTT 5
 
-**Since Camel 3.8**
-
-**Both producer and consumer are supported**
-
 Paho MQTT5 component provides connector for the [MQTT messaging protocol version 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html) using the [Eclipse Paho](https://eclipse.org/paho/) library. Paho is one of the most popular MQTT libraries, so if you would like to integrate it with your Java project - Camel Paho connector is a way to go.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Messaging, IoT
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 3.8
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/paho-mqtt5.md), [Quarkus](../../camel-quarkus/next/reference/extensions/paho-mqtt5.md) (JVM and native)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`userName`](#_endpoint_query_option_userName)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run mosquitto` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-paho-mqtt5</artifactId>
-    <version>x.y.z</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-paho-mqtt5-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-paho-mqtt5</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-paho-mqtt5` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 paho-mqtt5:topic[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (34) | [Component Options](#_generated_component) (33) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
 Where `topic` is the name of the topic.
 

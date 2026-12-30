@@ -1,16 +1,54 @@
 # XSLT
 
-**Since Camel 1.3**
-
-**Only producer is supported**
-
 The XSLT component allows you to process a message using an [XSLT](http://www.w3.org/TR/xslt) template. This can be ideal when using Templating to generate response for requests.
+
+-   **Category**: Core, Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 1.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/xslt.md), [Quarkus](../../camel-quarkus/next/reference/extensions/xslt.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-xslt</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-xslt-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-xslt</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-xslt` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 xslt:templateName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (18) | [Component Options](#_generated_component) (9) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 The URI format contains **templateName**, which can be one of the following:
 

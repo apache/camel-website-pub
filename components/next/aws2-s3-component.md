@@ -1,14 +1,55 @@
 # AWS S3 Storage Service
 
-**Since Camel 3.2**
-
-**Both producer and consumer are supported**
-
 The AWS2 S3 component supports storing and retrieving objects from/to [Amazon’s S3](https://aws.amazon.com/s3) service.
 
 Prerequisites
 
 You must have a valid Amazon Web Services developer account, and be signed up to use Amazon S3. More information is available at [Amazon S3](https://aws.amazon.com/s3).
+
+-   **Category**: Cloud, File
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 3.2
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/aws2-s3.md), [Quarkus](../../camel-quarkus/next/reference/extensions/aws2-s3.md) (JVM and native)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey), [`sessionToken`](#_endpoint_query_option_sessionToken), [`customerKeyId`](#_endpoint_query_option_customerKeyId)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run aws s3` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws2-s3</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-aws2-s3-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-aws2-s3</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-aws2-s3` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -16,11 +57,9 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 aws2-s3://bucketNameOrArn[?options]
 ```
 
+Jump to: [Endpoint Options](#_generated_endpoint) (83) | [Component Options](#_generated_component) (64) | [Message Headers](#_generated_headers) (58) | [Message Body](#_generated_body)
+
 The bucket will be created if it doesn’t already exist.
-
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&…​`
 
 Required S3 component options
 
@@ -400,22 +439,6 @@ For more details on specific features, see:
     
 -   [Consumer Examples](others/aws2-s3-consumer-examples.md) - Consumer patterns including prefix filtering, polling strategies, and done files
     
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-s3</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version}` must be replaced by the actual version of Camel.
 
 ## Configuring Options
 

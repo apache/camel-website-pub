@@ -1,28 +1,56 @@
 # Wasm
 
-**Since Camel 4.4**
-
-**Only producer is supported**
-
 [WebAssembly (Wasm)](https://webassembly.org) is a portable bytecode format that languages such as Rust, Go, C and C++ compile to. [WASI](https://wasi.dev) is the system interface those programs use for their standard input, output, arguments and environment.
 
 The Wasm component runs a WASI Preview 1 _command module_ (a program with a `_start` function) as a processor: the message body is the standard input of the program, and what the program writes to its standard output becomes the message body. Any program built for WASI Preview 1 can be used as it is, without a Camel specific API. The module runs inside the JVM on [Endive](https://github.com/bytecodealliance/endive), a WebAssembly runtime written in Java, so no native code or external process is involved.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Core, Script
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Experimental, since Camel 4.4
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/wasm.md), [Quarkus](../../camel-quarkus/next/reference/extensions/wasm.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
-    <dependency>
-        <groupId>org.apache.camel</groupId>
-        <artifactId>camel-wasm</artifactId>
-        <version>${camel-version}</version>
-    </dependency>
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-wasm</artifactId>
+</dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-wasm-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-wasm</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-wasm` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 wasm:module[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
 The `module` is the location of the `.wasm` file, loaded as a resource: from the classpath by default, or with a prefix such as `classpath:`, `file:` or `http:`. For example `wasm:classpath:upper.wasm` or `wasm:file:/opt/transforms/upper.wasm`.
 

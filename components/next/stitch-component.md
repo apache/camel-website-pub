@@ -1,29 +1,58 @@
 # Stitch
 
-**Since Camel 3.8**
-
-**Only producer is supported**
-
 Stitch is a cloud ETL service, a developer-focused platform for rapidly moving and replicates data from more than 90 applications and databases. It integrates various data sources into a central data warehouse. Stitch has integrations for many enterprise software data sources, and can receive data via WebHooks and an API (Stitch Import API) which Camel Stitch Component uses to produce the data to Stitch ETL.
 
 For more info, feel free to visit their [website](https://www.stitchdata.com/)
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud, API, SaaS, Big Data
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.8
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/stitch.md), [Quarkus](../../camel-quarkus/next/reference/extensions/stitch.md) (JVM only)
+-   **Secrets**: [`token`](#_endpoint_query_option_token)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-stitch</artifactId>
-    <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-stitch-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-stitch</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-stitch` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 stitch:[tableName]//[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (10) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
 ## Usage
 

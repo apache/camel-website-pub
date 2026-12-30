@@ -1,10 +1,48 @@
 # XQuery
 
-**Since Camel 1.0**
-
-**Only producer is supported**
-
 Camel supports [XQuery](http://www.w3.org/TR/xquery/) component for message transformation
+
+-   **Category**: Transformation
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 1.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/saxon.md), [Quarkus](../../camel-quarkus/next/reference/extensions/saxon.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-saxon</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-saxon-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-saxon</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-saxon` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (14) | [Component Options](#_generated_component) (5) | [Message Body](#_generated_body)
 
 ## Examples
 
@@ -182,20 +220,6 @@ XQuery is a very powerful language for querying, searching, sorting and returnin
     
 -   The W3Schools [XQuery Tutorial](https://www.w3schools.com/xml/xquery_intro.asp)
     
-
-## Dependencies
-
-To use XQuery in your Camel routes, you need to add the dependency on **camel-saxon**, which implements the XQuery language.
-
-If you use Maven, you could add the following to your `pom.xml`, substituting the version number for the latest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-saxon</artifactId>
-  <version>x.x.x</version>
-</dependency>
-```
 
 ## Configuring Options
 

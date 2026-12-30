@@ -1,9 +1,5 @@
 # Spring Redis
 
-**Since Camel 2.11**
-
-**Both producer and consumer are supported**
-
 This component allows sending and receiving messages from [Redis](https://redis.io/). Redis is an advanced key-value store where keys can contain strings, hashes, lists, sets and sorted sets. In addition, it provides pub/sub functionality for inter-app communications. Camel provides a producer for executing commands, consumer for subscribing to pub/sub messages an idempotent repository for filtering out duplicate messages.
 
 > **Note**
@@ -11,11 +7,54 @@ This component allows sending and receiving messages from [Redis](https://redis.
 >
 > To use this component, you must have a Redis server running.
 
+-   **Category**: Cache
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.11
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/spring-redis.md), [Quarkus](../../camel-quarkus/next/reference/extensions/spring-redis.md) (JVM only)
+-   **Run it locally**: `camel infra run redis` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-spring-redis</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-spring-redis-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-spring-redis</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-spring-redis` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
 ## URI Format
 
 ```
 spring-redis://host:port[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (13) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (30) | [Message Body](#_generated_body)
 
 ## Usage
 
@@ -373,22 +412,6 @@ The value is JSON text and is sent as it is: neither the `serializer` nor a JSON
 In a Spring transaction, with a `redisTemplate` that has transaction support, the commands that write are sent at the end of the transaction. They have no result yet and leave the body as it was, and `JSON_GET` returns the document as it was before the transaction.
 
 The JSON commands use the same keys as the other commands of the endpoint, so `EXISTS`, `EXPIRE` or `DEL` work on a document. A key that `SET` stored is not a JSON document: `JSON_GET` fails for it. As for the other commands, the key is in Java serialized form by default: `JSON.GET user:1` in `redis-cli`, or in another application, does not find a document that `JSON_SET` stored with the key `user:1`, and `JSON_GET` does not find a document that they stored. To share documents, set a `StringRedisSerializer` as the `serializer`, or as the key serializer of the `redisTemplate`, as shown above.
-
-## Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-**pom.xml**
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-spring-redis</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-```
-
-where `${camel-version`} must be replaced by the actual version of Camel.
 
 ## Configuring Options
 

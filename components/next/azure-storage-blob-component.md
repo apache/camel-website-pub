@@ -1,25 +1,55 @@
 # Azure Storage Blob Service
 
-**Since Camel 3.3**
-
-**Both producer and consumer are supported**
-
 The Azure Storage Blob component is used for storing and retrieving blobs from [Azure Storage Blob](https://azure.microsoft.com/services/storage/blobs/) Service using **Azure APIs v12**. However, in the case of versions above v12, we will see if this component can adopt these changes depending on how much breaking changes can result.
 
 Prerequisites
 
 You must have a valid Windows Azure Storage account. More information is available at [Azure Documentation Portal](https://docs.microsoft.com/azure/).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud, File
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 3.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/azure-storage-blob.md), [Quarkus](../../camel-quarkus/next/reference/extensions/azure-storage-blob.md) (JVM and native)
+-   **Secrets**: [`accessKey`](#_endpoint_query_option_accessKey), [`azureClientSecret`](#_endpoint_query_option_azureClientSecret), [`sasToken`](#_endpoint_query_option_sasToken), [`sourceBlobAccessKey`](#_endpoint_query_option_sourceBlobAccessKey), [`azureClientId`](#_endpoint_query_option_azureClientId)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run azure storage-blob` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-azure-storage-blob</artifactId>
-    <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-azure-storage-blob-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-azure-storage-blob</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-azure-storage-blob` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -27,15 +57,15 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 azure-storage-blob://accountName[/containerName][?options]
 ```
 
+Jump to: [Endpoint Options](#_generated_endpoint) (70) | [Component Options](#_generated_component) (52) | [Message Headers](#_generated_headers) (83) | [Message Body](#_generated_body)
+
 In the case of a consumer, `accountName`, `containerName` are required.
 
 The path has no segments after `containerName`: set the blob with the `blobName` option. A URI such as `azure-storage-blob://account/container/folder/file.txt` fails at startup.
 
 In the case of a producer, it depends on the operation that is being requested, for example, if operation is on a container level, e.b: createContainer, accountName and containerName are only required, but in case of operation being requested in blob level, e.g: getBlob, accountName, containerName and blobName are required.
 
-The blob will be created if it does not already exist. You can append query options to the URI in the following format, `?options=value&option2=value&…​`
-
-**Required information options:**
+The blob will be created if it does not already exist. **Required information options:**
 
 To use this component, you have multiple options to provide the required Azure authentication information:
 

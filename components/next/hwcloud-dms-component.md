@@ -1,27 +1,47 @@
 # Huawei Distributed Message Service (DMS)
 
-**Since Camel 3.12**
-
-**Only producer is supported**
-
 Huawei Cloud Distributed Message Service (DMS) component allows you to integrate with [DMS](https://www.huaweicloud.com/intl/en-us/product/dms.html) provided by Huawei Cloud.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.12
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/huaweicloud-dms.md)
+-   **Secrets**: [`kafkaManagerPassword`](#_endpoint_query_option_kafkaManagerPassword), [`password`](#_endpoint_query_option_password), [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey) and [3 more](#_endpoint_options)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-huaweicloud-dms</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-huaweicloud-dms-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-huaweicloud-dms` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
 ```
 hwcloud-dms:operation[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (30) | [Component Options](#_generated_component) (2) | [Message Body](#_generated_body)
 
 ## Usage
 

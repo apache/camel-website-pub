@@ -1,29 +1,49 @@
 # WhatsApp
 
-**Since Camel 3.19**
-
-**Both producer and consumer are supported**
-
 The WhatsApp component provides access to the [WhatsApp Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-api). It allows a Camel-based application to send messages using a cloud-hosted version of the WhatsApp Business Platform.
 
 Before using this component, you have to set up Developer Assets and Platform Access, following the instructions at the [Register WhatsApp Business Cloud API account](https://developers.facebook.com/docs/whatsapp/cloud-api/get-started#set-up-developer-assets). Once the account is set up, you can navigate to [Meta for Developers Apps](https://developers.facebook.com/apps/?show_reminder=true), to access to the WhatsApp dashboard. There you can get the **authorization token**, **phone number id**, and you can add **recipient phone numbers**, these parameters are mandatory to use the component.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud, API, Chat
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 3.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/whatsapp.md)
+-   **Secrets**: [`authorizationToken`](#_endpoint_query_option_authorizationToken), [`webhookSecret`](#_endpoint_query_option_webhookSecret), [`webhookVerifyToken`](#_endpoint_query_option_webhookVerifyToken)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-whatsapp</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-whatsapp-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-whatsapp` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 whatsapp:phoneNumberId[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (16) | [Component Options](#_generated_component) (9) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
 ## Usage
 

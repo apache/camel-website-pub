@@ -1,21 +1,56 @@
 # IBM Secrets Manager
 
-**Since Camel 4.11**
-
-**Only producer is supported**
-
 The ibm-secrets-manager component that integrates [IBM Cloud Secrets Manager](https://www.ibm.com/products/secrets-manager).
 
-## URI Format
+-   **Category**: Cloud, Cloud
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.11
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ibm-secrets-manager.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ibm-secrets-manager.md) (JVM only)
+-   **Secrets**: [`token`](#_endpoint_query_option_token)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-ibm-secrets-manager</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-ibm-secrets-manager-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-ibm-secrets-manager</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-ibm-secrets-manager` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+## URI Format
+
+```
+ibm-secrets-manager:label[?options]
+```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (5) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
 ## Functionalities
 

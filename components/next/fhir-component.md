@@ -1,20 +1,50 @@
 # FHIR
 
-**Since Camel 2.23**
-
-**Both producer and consumer are supported**
-
 The FHIR component integrates with the [HAPI-FHIR](http://hapifhir.io/) library, which is an open-source implementation of the [FHIR](http://hl7.org/implement/standards/fhir/) (Fast Healthcare Interoperability Resources) specification in Java.
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: API
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 2.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/fhir.md), [Quarkus](../../camel-quarkus/next/reference/extensions/fhir.md) (JVM and native)
+-   **Secrets**: [`accessToken`](#_endpoint_query_option_accessToken), [`password`](#_endpoint_query_option_password), [`username`](#_endpoint_query_option_username), [`proxyPassword`](#_endpoint_query_option_proxyPassword), [`proxyUser`](#_endpoint_query_option_proxyUser)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run fhir` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-fhir</artifactId>
-    <version>${camel-version}</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-fhir-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-fhir</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-fhir` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
@@ -23,6 +53,8 @@ The FHIR Component uses the following URI format:
 ```
 fhir://endpoint-prefix/endpoint?[options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (47) | [Component Options](#_generated_component) (27) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
 Endpoint prefix can be one of:
 

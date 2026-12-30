@@ -1,9 +1,5 @@
 # DNS
 
-**Since Camel 2.7**
-
-**Only producer is supported**
-
 This is an additional component for Camel to run DNS queries, using DNSJava. The component is a thin layer on top of [DNSJava](https://github.com/dnsjava/dnsjava). The component offers the following operations:
 
 -   `ip`: to resolve a domain to its ip
@@ -15,16 +11,45 @@ This is an additional component for Camel to run DNS queries, using DNSJava. The
 -   `wikipedia` (deprecated): to query the Wikipedia over DNS service, which is no longer available
     
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Networking
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.7
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/dns.md), [Quarkus](../../camel-quarkus/next/reference/extensions/dns.md) (JVM only)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-dns</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-dns-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-dns</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-dns` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -33,6 +58,8 @@ The URI scheme for a DNS component is as follows
 ```
 dns://operation[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (2) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
 ## Examples
 

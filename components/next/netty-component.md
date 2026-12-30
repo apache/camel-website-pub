@@ -1,25 +1,52 @@
 # Netty
 
-**Since Camel 2.14**
-
-**Both producer and consumer are supported**
-
 The Netty component in Camel is a socket communication component, based on the [Netty](http://netty.io/) project version 4. Netty is a NIO client server framework that enables quick and easy development of network applications such as protocol servers and clients. Netty greatly simplifies and streamlines network programming such as TCP and UDP socket server.
 
 This Camel component supports both producer and consumer endpoints.
 
 The Netty component has several options and allows fine-grained control of a number of TCP/UDP communication parameters (buffer sizes, `keepAlive`, `tcpNoDelay`, etc.), and facilitates both In-Only and In-Out communication on a Camel route.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Networking
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.14
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/netty.md), [Quarkus](../../camel-quarkus/next/reference/extensions/netty.md) (JVM and native)
+-   **Secrets**: [`passphrase`](#_endpoint_query_option_passphrase)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-netty</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-netty-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-netty</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-netty` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -36,6 +63,8 @@ UDP
 ```
 netty:udp://remotehost:99999/[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (78) | [Component Options](#_generated_component) (76) | [Message Headers](#_generated_headers) (12) | [Message Body](#_generated_body)
 
 This component supports producer and consumer endpoints for both TCP and UDP.
 

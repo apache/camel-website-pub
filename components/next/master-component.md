@@ -1,18 +1,56 @@
 # Master
 
-**Since Camel 2.20**
-
-**Only consumer is supported**
-
 The Camel-Master endpoint provides a way to ensure only a single consumer in a cluster consumes from a given endpoint; with automatic fail over if that JVM dies.
 
 This can be handy if you need to consume from some legacy back end that either doesn’t support concurrent consumption or due to commercial or stability reasons, you can only have a single connection at any point in time.
+
+-   **Category**: Clustering
+-   **Use it as**: Consumer only (`from`)
+-   **Status**: Stable, since Camel 2.20
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/master.md), [Quarkus](../../camel-quarkus/next/reference/extensions/master.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-master</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-master-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-master</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-master` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 master:namespace:endpoint[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (5) | [Component Options](#_generated_component) (6) | [Message Body](#_generated_body)
 
 Where endpoint is any Camel endpoint, you want to run in master/slave mode.
 

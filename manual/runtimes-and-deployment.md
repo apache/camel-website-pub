@@ -35,13 +35,4 @@ To let the Camel CLI build the image and write the manifests, use `camel kuberne
 
 ## Before you go to production
 
- 
-| Check | See |
-| --- | --- |
-| The production profile is on, so an insecure configuration stops the startup | [Profiles](profiles.md) and [Security Policy Enforcement](security-policy.md) |
-| Secrets come from a vault, not from a file in the image | [Configuration security using vaults](security.md#_configuration_security_using_vaults) |
-| The platform can ask if the application is alive and ready | [Health Checks](health-check.md) |
-| Metrics, traces and logs reach your monitoring | [Observability](observability.md) |
-| Messages in flight are finished when the application stops | [Graceful Shutdown](graceful-shutdown.md) |
-| Failed messages are retried or kept, not lost | [Error Handling](error-handler.md) |
-| With several instances, a route that must run only once does so | [Performance and Clustering](performance-and-clustering.md) |
+[Going to Production](production.md) is a checklist with the settings for each point: the production profile, a shutdown that loses no messages, health probes, failed messages, timeouts, memory, several instances, alerts and internal endpoints.

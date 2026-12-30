@@ -1,9 +1,5 @@
 # Jira
 
-**Since Camel 3.0**
-
-**Both producer and consumer are supported**
-
 The JIRA component interacts with the JIRA API by encapsulating Atlassian’s [REST Java Client for JIRA](https://bitbucket.org/atlassian/jira-rest-java-client/src/master/). It currently provides polling for new issues and new comments. It is also able to create new issues, add comments, change issues, add/remove watchers, add attachment and transition the state of an issue.
 
 Rather than webhooks, this endpoint relies on simple polling. Reasons include:
@@ -17,15 +13,49 @@ Rather than webhooks, this endpoint relies on simple polling. Reasons include:
 
 Note that the JIRA API is fairly expansive. Therefore, this component could be easily expanded to provide additional interactions.
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: Document
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 6 seconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 3.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/jira.md), [Quarkus](../../camel-quarkus/next/reference/extensions/jira.md) (JVM and native)
+-   **Secrets**: [`accessToken`](#_endpoint_query_option_accessToken), [`consumerKey`](#_endpoint_query_option_consumerKey), [`password`](#_endpoint_query_option_password), [`privateKey`](#_endpoint_query_option_privateKey) and [2 more](#_endpoint_options)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-jira</artifactId>
-    <version>${camel-version}</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jira-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-jira</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-jira` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 > **Note**
 > Atlassian does not release their JIRA Java client to Maven Central. Therefore, when using `camel-jira` then the `pom.xml` has included Maven repository to the following URL: `[https://packages.atlassian.com/maven-external](https://packages.atlassian.com/maven-external)`.
@@ -37,6 +67,8 @@ Maven users will need to add the following dependency to their pom.xml for this 
 ```
 jira://type[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (33) | [Component Options](#_generated_component) (14) | [Message Headers](#_generated_headers) (20) | [Message Body](#_generated_body)
 
 The Jira type accepts the following operations:
 

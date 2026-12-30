@@ -2,7 +2,7 @@
 
 The Circuit Breaker pattern is inspired by the real-world electrical circuit breaker, which is used to detect excessive current draw and fail fast to protect electrical equipment. The software-based circuit breaker works on the same notion, by encapsulating the operation and monitoring it for failures. The Circuit Breaker pattern operates in three states, as illustrated in the following figure:
 
-![The states of a circuit breaker: closed goes to open when the breaker trips, open goes to half open to attempt a reset, and half open goes back to closed on a reset or to open when it trips again](_images/eip/CircuitBreaker.png)
+![The states of a circuit breaker: closed goes to open when too many calls fail, open goes to half open after a wait, and half open goes to closed when the trial calls work or back to open when they fail](_images/eip/circuit-breaker-states.svg)
 
 The states are as follows:
 
@@ -12,6 +12,9 @@ The states are as follows:
     
 -   **Half-Open**: After a short period in the open state, an operation is attempted to see whether it can complete successfully, and depending on the outcome, it will transfer to either open or closed state.
     
+
+> **Important**
+> With the default settings of Resilience4j, the circuit breaker opens at the earliest after 100 calls, and has no timeout. See [Tuning a Circuit Breaker](../../../manual/circuit-breaker-tuning.md) for how to choose the settings.
 
 The Circuit Breaker eip supports the following options which are listed below.
 

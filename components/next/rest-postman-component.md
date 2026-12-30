@@ -1,9 +1,5 @@
 # REST Postman
 
-**Since Camel 4.23**
-
-**Both producer and consumer are supported**
-
 The REST Postman component configures rest producers and contract-first rest consumers from a [Postman Collection](https://learning.postman.com/docs/collections/collections-overview/), and delegates to a component implementing the _RestProducerFactory_ interface. Currently, known working components are:
 
 -   [http](http-component.md)
@@ -20,22 +16,46 @@ It is the Postman equivalent of [rest-openapi](rest-openapi-component.md). Use i
 > **Important**
 > Only the Postman Collection Format v2.1 is supported.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: REST, API
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/rest-postman.md)
+-   **Secrets**: [`postmanApiKey`](#_endpoint_query_option_postmanApiKey)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-rest-postman</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-rest-postman-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-rest-postman` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 rest-postman:[collectionSource#]requestId
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (33) | [Component Options](#_generated_component) (33) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
 
 `collectionSource` is either a resource URI of a Collection v2.1 JSON document (`classpath:`, `file:` or `http:`), or the uid of a collection to fetch from the Postman cloud. It defaults to `postman-collection.json` on the classpath.
 

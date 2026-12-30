@@ -125,6 +125,14 @@ That bound is per consumer: with several routes that consume from a broker that 
 
 On Spring Boot, the embedded web server shuts down before Camel. With the graceful shutdown of the web server (`server.shutdown=graceful`, the default), the web server stops taking new requests and waits for its active requests to complete (at most `spring.lifecycle.timeout-per-shutdown-phase`, 30 seconds by default). Then Camel shuts down its routes, with its own timeout (`camel.main.shutdown-timeout`, 45 seconds by default).
 
+### Graceful shutdown on Kubernetes
+
+Kubernetes sends a `SIGTERM` to the application, and kills it when it still runs after `terminationGracePeriodSeconds`, 30 seconds by default. That is less than the 45 seconds of Camel, so set a longer grace period, or a shorter `camel.main.shutdownTimeout`:
+
+![Timeline of a pod that stops. With the defaults, Kubernetes kills the pod after 30 seconds while Camel would wait up to 45: the connections of the callers break. With a grace period of 60 seconds, Camel completes the messages that need up to 45 seconds, and answers the callers of the rest with an error.](_images/shutdown-grace-period.svg)
+
+As soon as the shutdown begins, the [health checks](health-check.md) are DOWN, and HTTP routes answer new requests with `503`. See also [Going to Production](production.md).
+
 ### JMX managed
 
 The `ShutdownStrategy` is JMX aware, so you can manage it from a JMX console. This allows to adjust the strategy at runtime.

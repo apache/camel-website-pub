@@ -1,23 +1,50 @@
 # Geocoder
 
-**Since Camel 2.12**
-
-**Only producer is supported**
-
 The Geocoder component is used for looking up geocodes (latitude and longitude) for a given address, or reverse lookup.
 
 The component uses either a hosted [Nominatim server](https://github.com/openstreetmap/Nominatim) or the [Java API for Google Geocoder](https://code.google.com/p/geocoder-java/) library.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: API, Search
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 2.12
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/geocoder.md), [Quarkus](../../camel-quarkus/next/reference/extensions/geocoder.md) (JVM and native)
+-   **Secrets**: [`apiKey`](#_endpoint_query_option_apiKey), [`clientKey`](#_endpoint_query_option_clientKey), [`clientId`](#_endpoint_query_option_clientId), [`proxyAuthPassword`](#_endpoint_query_option_proxyAuthPassword)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-geocoder</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-geocoder-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-geocoder</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-geocoder` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
@@ -25,6 +52,8 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 geocoder:address:name[?options]
 geocoder:latlng:latitude,longitude[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
 
 The path has two parts, the `operation` and the `value`, as in the syntax `geocoder:operation:value` in the tables below. The `operation` is `address` to look up the latitude and longitude of an address, or `latlng` to look up the address of a latitude and longitude. The `value` is the address, or the latitude and longitude. The `value` can be left out, such as in `geocoder:address` or `geocoder:latlng:`, when the `CamelGeoCoderAddress` or `CamelGeoCoderLatlng` header gives it.
 

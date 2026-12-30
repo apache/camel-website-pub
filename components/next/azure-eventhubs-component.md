@@ -1,31 +1,61 @@
 # Azure Event Hubs
 
-**Since Camel 3.5**
-
-**Both producer and consumer are supported**
-
 The Azure Event Hubs component provides the capability to produce and consume events with [Azure Event Hubs](https://azure.microsoft.com/en-us/services/event-hubs/) using the [AMQP protocol](https://en.wikipedia.org/wiki/Advanced_Message_Queuing_Protocol). Azure EventHubs is a highly scalable publish-subscribe service that can ingest millions of events per second and stream them to multiple consumers.
 
 **Prerequisites**
 
 You must have a valid Microsoft Azure Event Hubs account. More information is available at the [Azure Documentation Portal](https://docs.microsoft.com/azure/).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Cloud, Messaging
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 3.5
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/azure-eventhubs.md), [Quarkus](../../camel-quarkus/next/reference/extensions/azure-eventhubs.md) (JVM and native)
+-   **Secrets**: [`blobAccessKey`](#_endpoint_query_option_blobAccessKey), [`sharedAccessKey`](#_endpoint_query_option_sharedAccessKey), [`tokenCredential`](#_endpoint_query_option_tokenCredential), [`blobStorageSharedKeyCredential`](#_endpoint_query_option_blobStorageSharedKeyCredential), [`connectionString`](#_endpoint_query_option_connectionString)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run azure event-hubs` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-azure-eventhubs</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-azure-eventhubs-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-azure-eventhubs</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-azure-eventhubs` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI Format
 
 ```text
 azure-eventhubs://[namespace/eventHubName][?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (26) | [Component Options](#_generated_component) (25) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
 When providing a `connectionString`, the `namespace` and `eventHubName` options are not required as they are already included in the `connectionString`
 

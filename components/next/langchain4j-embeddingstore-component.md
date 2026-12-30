@@ -1,21 +1,47 @@
 # LangChain4j Embedding Store
 
-**Since Camel 4.14**
-
-**Only producer is supported**
-
 The LangChain4j Embedding Store component provides integration with [LangChain4j](https://github.com/langchain4j/langchain4j) embedding stores for vector database operations. This component enables storing, retrieving, and searching embeddings across multiple vector database implementations through LangChain4j’s unified interface.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database, AI
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.14
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/langchain4j-embeddingstore.md), [Quarkus](../../camel-quarkus/next/reference/extensions/langchain4j-embeddingstore.md) (JVM and native)
+-   **Run it locally**: `camel infra run qdrant` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-langchain4j-embeddingstore</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-langchain4j-embeddingstore-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-langchain4j-embeddingstore</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-langchain4j-embeddingstore` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Features
 
@@ -48,6 +74,8 @@ The component supports three main operations controlled by the `CamelLangchain4j
 ```none
 langchain4j-embeddingstore:embeddingStoreId[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_generated_component) (10) | [Message Headers](#_generated_headers) (10) | [Message Body](#_generated_body)
 
 Where **embeddingStoreId** is a name of your choosing for the endpoint. The component does not use it to look up the store: the `EmbeddingStore` comes from the `embeddingStore` or `embeddingStoreFactory` option.
 

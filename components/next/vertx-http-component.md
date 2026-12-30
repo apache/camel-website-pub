@@ -1,27 +1,56 @@
 # Vert.x HTTP Client
 
-**Since Camel 3.5**
-
-**Only producer is supported**
-
 The [Vert.x](https://vertx.io/) HTTP component provides the capability to produce messages to HTTP endpoints via the [Vert.x Web Client](https://vertx.io/docs/vertx-web-client/java/).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: HTTP
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.5
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/vertx-http.md), [Quarkus](../../camel-quarkus/next/reference/extensions/vertx-http.md) (JVM and native)
+-   **Secrets**: [`basicAuthPassword`](#_endpoint_query_option_basicAuthPassword), [`bearerToken`](#_endpoint_query_option_bearerToken), [`proxyPassword`](#_endpoint_query_option_proxyPassword)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-vertx-http</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-vertx-http-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-vertx-http</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-vertx-http` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 vertx-http:hostname[:port][/resourceUri][?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (32) | [Component Options](#_generated_component) (20) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
 
 ## Usage
 

@@ -1,9 +1,5 @@
 # MLLP
 
-**Since Camel 2.17**
-
-**Both producer and consumer are supported**
-
 The MLLP component is specifically designed to handle the nuances of the MLLP protocol and provide the functionality required by Healthcare providers to communicate with other systems using the MLLP protocol.
 
 The MLLP component provides a simple configuration URI, automated HL7 acknowledgment generation, and automatic acknowledgment interrogation.
@@ -19,16 +15,47 @@ The component supports the following:
 
 The MLLP consumer gives the HL7 payload as a `String` by default (`stringPayload=true`), or as a `byte[]` with `stringPayload=false`. The MLLP producer sends a `String` (or another `CharSequence`) or a `byte[]` body, with text encoded in the charset of MSH-18, or `charsetName` (see [Character set](#_character_set)). Another body, such as an `InputStream` or a file, is converted to a `byte[]` with the Camel type converter. A body that cannot be converted fails the exchange with a `MllpInvalidMessageException`.
 
-Maven users will need to add the following dependency to their pom.xml for this component:
+-   **Category**: Health
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 2.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/mllp.md), [Quarkus](../../camel-quarkus/next/reference/extensions/mllp.md) (JVM and native)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-mllp</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-mllp-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-mllp</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-mllp` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Endpoint Options](#_generated_endpoint) (32) | [Component Options](#_generated_component) (35) | [Message Headers](#_generated_headers) (23) | [Message Body](#_generated_body)
 
 ## Usage
 

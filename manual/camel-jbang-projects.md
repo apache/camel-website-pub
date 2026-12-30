@@ -949,7 +949,7 @@ The libraries are those that Camel brings, which are not always those of the pro
 
 -   A library that the `pom.xml` gives a version itself is left out, as an upgrade of Camel does not change it. The BOMs and parents of others that the project uses are named, as they can give the libraries another version.
     
--   Spring Boot and Quarkus give many libraries a version of their own. For these projects only the CVEs of Camel itself are compared.
+-   Spring Boot and Quarkus give many libraries a version of their own, so the output has their version for each release. For the version in use it is the one of the project, when the `pom.xml` has it. For the others, it is the Spring Boot version that the Camel release is built with, or the newest Quarkus platform that has the Camel release. Quarkus does not have a platform for every Camel release. The properties of a project that override the version of a single library of Spring Boot, such as `netty.version`, are not taken into account.
     
 
 Use `camel dependency audit` for the libraries that the project uses now, with the versions it has.

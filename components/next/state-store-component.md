@@ -1,12 +1,39 @@
 # State Store
 
-**Since Camel 4.23**
-
-**Only producer is supported**
-
 The State Store component provides a simple, unified key-value store API backed by the `KeyValueRepository` SPI from `camel-api`. It is useful for caching, session state, and scenarios where you need a simple object store (similar to MuleSoft’s Object Store).
 
 By default, an in-memory backend is used (`MemoryKeyValueRepository` from `camel-support`), but you can plug in any `KeyValueRepository` implementation. The same `KeyValueRepository` can also be used as the backend for the Idempotent Consumer and Aggregator EIPs via the `KeyValueIdempotentRepository` and `KeyValueAggregationRepository` adapters.
+
+-   **Category**: Cache
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/state-store.md)
+
+Add the component to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-state-store</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-state-store-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-state-store` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## When to use State Store vs individual components
 
@@ -30,6 +57,8 @@ Use State Store when:
 ```
 state-store:storeName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 Where `storeName` is a logical name for the store. Endpoints with the same `storeName` share the same backend instance within the same `CamelContext`.
 

@@ -1,27 +1,57 @@
 # Elasticsearch
 
-**Since Camel 3.19**
-
-**Only producer is supported**
-
 The Elasticsearch component allows you to interface with an [Elasticsearch](https://www.elastic.co/products/elasticsearch) 8.x API using the Java API Client library.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Search, Monitoring
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 3.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/elasticsearch.md), [Quarkus](../../camel-quarkus/next/reference/extensions/elasticsearch.md) (JVM and native)
+-   **Secrets**: [`apiKey`](#_component_option_apiKey), [`password`](#_component_option_password), [`user`](#_component_option_user)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run elasticsearch` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-elasticsearch</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-elasticsearch-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-elasticsearch</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-elasticsearch` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 elasticsearch://clusterName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (23) | [Component Options](#_generated_component) (18) | [Message Headers](#_generated_headers) (10) | [Message Body](#_generated_body)
 
 ## Message Operations
 

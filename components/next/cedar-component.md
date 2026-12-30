@@ -1,24 +1,36 @@
 # Cedar
 
-**Since Camel 4.24**
-
-**Only producer is supported**
-
 Cedar evaluates embedded authorization policies using `com.cedarpolicy:cedar-java:4.11.0` and its bundled JNI engine. It supports a producer and an `AuthorizationPolicy` bean, preserves the application body, and makes no authorization-server request. The caller supplies principal, action, resource, explicit optional context, and relevant entity data. It complements [SPIFFE identity](spiffe-component.md) and [OpenFGA relationships](openfga-component.md). AWS Verified Permissions and remote policy servers are separate integrations.
+
+-   **Category**: Security
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Preview, since Camel 4.24
+-   **Runtimes**: Camel Main
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-cedar</artifactId>
-    <version>x.x.x</version>
 </dependency>
 ```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-cedar` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```text
 cedar:authorize[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (12) | [Component Options](#_generated_component) (2)
 
 `policiesResource` and `schemaResource` are required `classpath:` or `file:` resource URIs containing Cedar policy text and Cedar schema text. `entitiesResource` optionally supplies static Cedar entity JSON through the same local resource schemes. Remote resource schemes are rejected; this preview does not manage HTTP resource-fetch deadlines. `principal`, `action` and `resource` are required configured `Expression` references returning an SDK `EntityUID` or a canonical UID string, for example `Action::"read"`. An optional `context` expression explicitly selects a POJO or map; nothing implicitly reads the body or forwards headers. Expression references use normal registry binding, for example `principal=#bean:workloadPrincipal`. Policy selection and input expressions are fixed by configuration; there are no dispatch headers.
 

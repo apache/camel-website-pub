@@ -1,25 +1,55 @@
 # Azure Storage Data Lake Service
 
-**Since Camel 3.8**
-
-**Both producer and consumer are supported**
-
 The Azure storage datalake component is used for storing and retrieving file from Azure Storage Data Lake Service using the **Azure APIs v12**.
 
 Prerequisites
 
 You need to have a valid Azure account with Azure storage set up. More information can be found at [Azure Documentation Portal](https://docs.microsoft.com/azure/).
 
-Maven users will need to add the following dependency to their `pom.xml` for this component.
+-   **Category**: Cloud, File, Big Data
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
+-   **Status**: Stable, since Camel 3.8
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/azure-storage-datalake.md), [Quarkus](../../camel-quarkus/next/reference/extensions/azure-storage-datalake.md) (JVM and native)
+-   **Secrets**: [`accountKey`](#_endpoint_query_option_accountKey), [`clientSecret`](#_endpoint_query_option_clientSecret), [`clientSecretCredential`](#_endpoint_query_option_clientSecretCredential), [`sasCredential`](#_endpoint_query_option_sasCredential), [`sasSignature`](#_endpoint_query_option_sasSignature)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Health checks**: [Supported](../../manual/health-check.md)
+-   **Run it locally**: `camel infra run azure storage-datalake` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-azure-storage-datalake</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-azure-storage-datalake-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-azure-storage-datalake</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-azure-storage-datalake` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Uri Format
 
@@ -27,11 +57,11 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 azure-storage-datalake:accountName[/fileSystemName][?options]
 ```
 
+Jump to: [Endpoint Options](#_generated_endpoint) (57) | [Component Options](#_generated_component) (39) | [Message Headers](#_generated_headers) (65) | [Message Body](#_generated_body)
+
 In the case of the consumer, both `accountName` and `fileSystemName` are required. In the case of the producer, it depends on the operation being requested.
 
 The path has no segments after `fileSystemName`: set the directory and file with the `directoryName` and `fileName` options. A URI such as `azure-storage-datalake:account/filesystem/folder/file.txt` fails at startup.
-
-You can append query options to the URI in the following format: `?option1=value&option2=value&…​`
 
 ### Methods of authentication
 

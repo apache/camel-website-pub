@@ -1,29 +1,58 @@
 # JCR
 
-**Since Camel 1.3**
-
-**Both producer and consumer are supported**
-
 The JCR component allows you to add/read nodes to/from a JCR compliant content repository, for example, [Apache Jackrabbit](http://jackrabbit.apache.org/), with its producer, or register an EventListener with the consumer.
 
 You can use consumer as an EventListener in JCR or a producer to read a node by identifier.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Database, CMS
+-   **Use it as**: Consumer (`from`) and producer (`to`)
+-   **Status**: Stable, since Camel 1.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/jcr.md), [Quarkus](../../camel-quarkus/next/reference/extensions/jcr.md) (JVM only)
+-   **Secrets**: [`password`](#_endpoint_query_option_password)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-jcr</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jcr-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-jcr</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-jcr` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 jcr://user:password@repository/path/to/node
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
 The `repository` element of the URI is used to look up the JCR `Repository` object in the Camel context registry.
 

@@ -1,27 +1,57 @@
 # OpenSearch
 
-**Since Camel 4.0**
-
-**Only producer is supported**
-
 The OpenSearch component allows you to interface with an [OpenSearch](https://opensearch.org/) 3.x API using the Java API Client library.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Search, Monitoring
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/opensearch.md), [Quarkus](../../camel-quarkus/next/reference/extensions/opensearch.md) (JVM only)
+-   **Secrets**: [`apiKey`](#_component_option_apiKey), [`password`](#_component_option_password), [`user`](#_component_option_user)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run opensearch` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-opensearch</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-opensearch-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-opensearch</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-opensearch` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 opensearch://clusterName[?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (24) | [Component Options](#_generated_component) (17) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
 ## Usage
 

@@ -1,27 +1,57 @@
 # Solr
 
-**Since Camel 4.8**
-
-**Only producer is supported**
-
 The Solr component allows you to interface with an [Apache Solr](https://solr.apache.org/) server.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Search
+-   **Use it as**: Producer only (`to`)
+-   **Status**: Stable, since Camel 4.8
+-   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/solr.md), [Quarkus](../../camel-quarkus/next/reference/extensions/solr.md) (JVM and native)
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`username`](#_endpoint_query_option_username)  
+    Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
+-   **Run it locally**: `camel infra run solr` ([Dev Services](../../manual/camel-jbang-dev-services.md))
+
+Add the component to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-solr</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-solr-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-solr</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `camel-solr` when a route uses the component.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## URI format
 
 ```
 solr:host[:port][/basePath][?options]
 ```
+
+Jump to: [Endpoint Options](#_generated_endpoint) (20) | [Component Options](#_generated_component) (13) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
 
 The `host` is the host name of the Solr server, or `default` to use the `host` option of the component. Without a port, the `port` option of the component is used (8983 by default). The URI can also be written as `solr://host:port/…​`, as in the examples below.
 
