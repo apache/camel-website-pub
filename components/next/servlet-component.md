@@ -284,7 +284,7 @@ _XML-only: web.xml servlet configuration_
 
 `CamelHttpTransportServlet` does not create a `CamelContext`. It passes each request to a servlet consumer of a running `CamelContext`, and answers 404 when no consumer matches the path. The web application must create and start the `CamelContext`, and stop it when the application is undeployed.
 
-The recommended way is a Camel Spring Boot application packaged as a WAR. Spring Boot starts the `CamelContext`, and the servlet is configured as in the Camel Spring Boot section above, without a `web.xml`. The Camel CLI generates such a project, see [Packaging a Spring Boot application as a WAR](../../manual/camel-jbang-projects.html#_packaging_a_spring_boot_application_as_a_war):
+The recommended way is a Camel Spring Boot application packaged as a WAR. Spring Boot starts the `CamelContext`, and the servlet is configured as in the Camel Spring Boot section above, without a `web.xml`. The Camel CLI generates such a project, see [Packaging a Spring Boot application as a WAR](../../manual/camel-jbang-projects.md#_packaging_a_spring_boot_application_as_a_war):
 
 ```bash
 camel export --runtime=spring-boot --packaging=war --gav=com.foo:acme:1.0-SNAPSHOT
@@ -366,7 +366,7 @@ A request whose path matches no servlet consumer does not reach a route, so `onE
 
 ### HTTP QUERY method
 
-A servlet consumer accepts the QUERY method of [RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.md), a safe and idempotent request with a body, with `httpMethodRestrict=QUERY`, and also without `httpMethodRestrict`. The `Allow` header in the response to an OPTIONS request does not list it.
+A servlet consumer accepts the QUERY method of [RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html), a safe and idempotent request with a body, with `httpMethodRestrict=QUERY`, and also without `httpMethodRestrict`. The `Allow` header in the response to an OPTIONS request does not list it.
 
 The request body is the message body. This is also the case for an `application/x-www-form-urlencoded` body, whose fields become message headers only for a POST.
 

@@ -63,3 +63,7 @@ from("direct:start")
               - to:
                   uri: seda:z
 ```
+
+The route above, drawn by Camel:
+
+![Diagram: from direct:start to a load balancer with seda:x, seda:y and seda:z next to each other](_images/eip/route-roundRobinLoadBalancer.png)

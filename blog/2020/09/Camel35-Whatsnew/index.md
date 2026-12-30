@@ -30,7 +30,7 @@ The Camel test modules that support JUnit 5 has conveniently -junit5 in their JA
 
 We have also refactored the `camel-test-spring-junit5` for Spring Boot users with a new `@CamelSpringBootTest` annotation that you mark on your unit test class instead of using JUnit 4.x `@RunWith`.
 
-See the [camel-spring-boot-example](https://github.com/apache/camel-spring-boot-examples/tree/main/spring-boot) for an example, or the Camel 3.5 [upgrade guide](../../../../manual/camel-3x-upgrade-guide-3_5.html#_spring_boot_testing_with_junit_5).
+See the [camel-spring-boot-example](https://github.com/apache/camel-spring-boot-examples/tree/main/spring-boot) for an example, or the Camel 3.5 [upgrade guide](../../../../manual/camel-3x-upgrade-guide-3_5.md#_spring_boot_testing_with_junit_5).
 
 #### LambdaRouteBuilder
 

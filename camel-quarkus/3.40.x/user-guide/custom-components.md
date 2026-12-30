@@ -103,7 +103,7 @@ Classes accessed via reflection at runtime must be explicitly registered for nat
 quarkus.camel.native.reflection.include-patterns = org.example.*
 ```
 
-See also [Registering classes for reflection](native-mode.html#reflection) for more details.
+See also [Registering classes for reflection](native-mode.md#reflection) for more details.
 
 If you are creating a custom Quarkus extension, you can register classes for reflection at build time using `ReflectiveClassBuildItem` in your deployment module’s processor class.
 
@@ -115,6 +115,6 @@ Resources accessed via `Class.getResource()` or `ClassLoader.getResource()` must
 quarkus.native.resources.includes = META-INF/mycomponent/*,config/*
 ```
 
-See also [Embedding resources in the native executable](native-mode.html#embedding-resource-in-native-executable) for more details.
+See also [Embedding resources in the native executable](native-mode.md#embedding-resource-in-native-executable) for more details.
 
 If you are creating a custom Quarkus extension, you can register resources at build time using `NativeImageResourceBuildItem` or `NativeImageResourceDirectoryBuildItem` in your deployment module’s processor class.

@@ -1,8 +1,8 @@
 # Step
 
-Camel supports the [Pipes and Filters](http://www.enterpriseintegrationpatterns.com/PipesAndFilters.md) from the [EIP patterns](enterprise-integration-patterns.md) in various ways.
+Camel supports the [Pipes and Filters](http://www.enterpriseintegrationpatterns.com/PipesAndFilters.html) from the [EIP patterns](enterprise-integration-patterns.md) in various ways.
 
-![image](_images/eip/PipesAndFilters.gif)
+![An incoming order goes through the filters decrypt, authenticate and de-dup, connected by pipes, and comes out as a clean order](_images/eip/PipesAndFilters.gif)
 
 With Camel, you can group your processing across multiple independent EIPs which can then be chained together in a logical unit, called a _step_.
 
@@ -112,6 +112,10 @@ In YAML, you use the `step:` node, **not** `steps:`.
         - to:
             uri: direct:bar
 ```
+
+The route above, drawn by Camel:
+
+![Diagram: from the queue SomeQueue to a step with a bean and the queue OutputQueue in it, and then to direct:bar](_images/eip/route-step.png)
 
 You can have multiple steps:
 

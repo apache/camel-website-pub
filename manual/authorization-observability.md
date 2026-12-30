@@ -177,4 +177,4 @@ from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
                               uri: direct:serveDocument
 ```
 
-See [SPIFFE](../components/next/spiffe-component.md) for the requirements on the verified TLS session, [OPA](../components/next/opa-component.md) for the selection of the input, and [OpenFGA](../components/next/openfga-component.md) for the configuration of the subject and the model. The [Route Security](security.html#_route_security) section lists all the security policies of Camel.
+See [SPIFFE](../components/next/spiffe-component.md) for the requirements on the verified TLS session, [OPA](../components/next/opa-component.md) for the selection of the input, and [OpenFGA](../components/next/openfga-component.md) for the configuration of the subject and the model. The [Route Security](security.md#_route_security) section lists all the security policies of Camel.

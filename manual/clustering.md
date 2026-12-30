@@ -95,7 +95,7 @@ The following NFS client mount options can help with this. You may need to adjus
 -   `sync` — Any system call that writes data to files on the mount point causes the data to be flushed to the NFS server before the system call returns control to user space. This option provides greater data cache coherence.
     
 
-For more information about NFS mount options, see [https://man7.org/linux/man-pages/man5/nfs.5.html](https://man7.org/linux/man-pages/man5/nfs.5.md).
+For more information about NFS mount options, see [https://man7.org/linux/man-pages/man5/nfs.5.html](https://man7.org/linux/man-pages/man5/nfs.5.html).
 
 ### InfinispanClusterService
 

@@ -8,7 +8,7 @@ You need a [JDK](https://adoptium.net/temurin/) version 21 or newer and [Apache 
 
 ## Generate the project
 
-Use one of the various [Maven archetypes](https://maven.apache.org/guides/introduction/introduction-to-archetypes.md) of Camel to create the project. An archetype is a template for a project.
+Use one of the various [Maven archetypes](https://maven.apache.org/guides/introduction/introduction-to-archetypes.html) of Camel to create the project. An archetype is a template for a project.
 
 Run this command to create your first Camel project:
 
@@ -189,4 +189,4 @@ from("file:src/data?noop=true")
     
 -   [Books](/community/books/) about Camel, such as _Camel in Action_.
     
--   The API documentation of [camel-api](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/index.md) and [camel-support](https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/index.md).
+-   The API documentation of [camel-api](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/index.html) and [camel-support](https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/index.html).

@@ -152,7 +152,7 @@ $ $ java -Dgreeted.subject=Joe -jar target/*-runner.jar
 
 ## Compiling the command line utility to a native executable
 
-[As usual with Camel Quarkus](../../../../camel-quarkus/next/user-guide/first-steps.html#_native_mode), the application can be compiled to native executable by activating the `native` profile. GraalVM with `native-image` command installed and `GRAALVM_HOME` environment variable set is required for that, see [Building a native executable](https://quarkus.io/guides/building-native-image) section of the Quarkus documentation.
+[As usual with Camel Quarkus](../../../../camel-quarkus/next/user-guide/first-steps.md#_native_mode), the application can be compiled to native executable by activating the `native` profile. GraalVM with `native-image` command installed and `GRAALVM_HOME` environment variable set is required for that, see [Building a native executable](https://quarkus.io/guides/building-native-image) section of the Quarkus documentation.
 
 ```shell
 $ export GRAALVM_HOME=...

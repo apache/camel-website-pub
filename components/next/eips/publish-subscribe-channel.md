@@ -1,10 +1,10 @@
 # Publish Subscribe Channel
 
-Camel supports the [Publish-Subscribe Channel](http://www.enterpriseintegrationpatterns.com/PublishSubscribeChannel.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Publish-Subscribe Channel](http://www.enterpriseintegrationpatterns.com/PublishSubscribeChannel.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How can the sender broadcast an event to all interested receivers?
 
-![image](_images/eip/PublishSubscribeSolution.gif)
+![A publisher sends one address changed message to a publish-subscribe channel, and each of the three subscribers gets a copy](_images/eip/PublishSubscribeSolution.gif)
 
 Send the event on a Publish-Subscribe Channel, which delivers a copy of a particular event to each receiver.
 
@@ -83,3 +83,7 @@ from("jms:topic:cheese")
         - to:
             uri: bean:bar
 ```
+
+How the routes above are connected, drawn by Camel:
+
+![Diagram: the route from direct:start leads to two routes that both consume from the topic cheese, one to bean foo and one to bean bar](_images/eip/route-publish-subscribe-channel.png)

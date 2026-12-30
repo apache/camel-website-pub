@@ -132,7 +132,7 @@ camel run Test.java --repo=#repo,https://packages.atlassian.com/maven-external
 
 ## Troubleshooting
 
-The Camel CLI downloads dependencies to the Maven repository in `~/.m2`, and keeps the state of running integrations in `~/.camel`. `camel doctor` checks the environment: Java, the Maven repositories, Docker and ports (see [Check your environment](camel-jbang-getting-started.html#_check_your_environment)). When installed with JBang, JBang also keeps its state and the CLI JARs in `~/.jbang`. If you encounter issues with outdated JARs, try deleting the relevant entries in these directories.
+The Camel CLI downloads dependencies to the Maven repository in `~/.m2`, and keeps the state of running integrations in `~/.camel`. `camel doctor` checks the environment: Java, the Maven repositories, Docker and ports (see [Check your environment](camel-jbang-getting-started.md#_check_your_environment)). When installed with JBang, JBang also keeps its state and the CLI JARs in `~/.jbang`. If you encounter issues with outdated JARs, try deleting the relevant entries in these directories.
 
 An integration that did not terminate gracefully (killed, or the machine crashed) can leave files behind in `~/.camel`. List them, and remove the ones no longer in use:
 

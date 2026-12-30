@@ -831,7 +831,7 @@ And then we can configure our route using the `filter` attribute to reference ou
 
 #### Filtering using ANT path matcher
 
-The ANT path matcher is based on [AntPathMatcher](http://static.springframework.org/spring/docs/2.5.x/api/org/springframework/util/AntPathMatcher.md).
+The ANT path matcher is based on [AntPathMatcher](http://static.springframework.org/spring/docs/2.5.x/api/org/springframework/util/AntPathMatcher.html).
 
 The file paths are matched with the following rules:
 

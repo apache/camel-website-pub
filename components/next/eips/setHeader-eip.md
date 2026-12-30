@@ -120,7 +120,7 @@ from("direct:a")
             uri: direct:b
 ```
 
-See [JSONPath](../../4.22.x/languages/jsonpath-language.html#_using_header_as_input) for another example.
+See [JSONPath](../../4.22.x/languages/jsonpath-language.md#_using_header_as_input) for another example.
 
 ### Setting a header from another header
 

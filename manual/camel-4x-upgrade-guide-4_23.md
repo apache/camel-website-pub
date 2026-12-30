@@ -124,7 +124,7 @@ Breaking
 
 `camel-leveldb` was deprecated in 4.18. `leveldb` library is no more maintained and it exists several alternatives for file-based database nowadays.
 
-There is no drop-in replacement for the `LevelDBAggregationRepository`. Use another persistent aggregation repository, such as the `JdbcAggregationRepository` of camel-sql, see [Using the JDBC based aggregation repository](../components/4.22.x/sql-component.html#_using_the_jdbc_based_aggregation_repository) and [Aggregate with persistent repository](../components/4.22.x/eips/aggregate-eip.html#_aggregate_with_persistent_repository). The groups stored in a LevelDB file are not migrated: let the aggregator complete them before you upgrade.
+There is no drop-in replacement for the `LevelDBAggregationRepository`. Use another persistent aggregation repository, such as the `JdbcAggregationRepository` of camel-sql, see [Using the JDBC based aggregation repository](../components/4.22.x/sql-component.md#_using_the_jdbc_based_aggregation_repository) and [Aggregate with persistent repository](../components/4.22.x/eips/aggregate-eip.md#_aggregate_with_persistent_repository). The groups stored in a LevelDB file are not migrated: let the aggregator complete them before you upgrade.
 
 #### camel-reactive-executor-tomcat - removed
 
@@ -3503,7 +3503,7 @@ The Thrift consumer now sends the exception of a failed exchange to the client a
 
 Breaking
 
-The Tika dependency has been upgraded from 3.x to 4.x. Tika 4 removed the `TikaConfig` class and XML configuration support in favor of `TikaLoader` and JSON configuration. Consequently, the deprecated `tikaConfig` and `tikaConfigUri` options have been removed. Use `tikaLoader` to provide an `org.apache.tika.config.loader.TikaLoader`, or `tikaConfigFile` to load a JSON configuration file. Applications using either removed option must migrate their Tika configuration; see the [Tika 4 migration guide](https://tika.apache.org/docs/4.0.x/migration-to-4x/migrating-to-4x.md) for the configuration and metadata-key changes.
+The Tika dependency has been upgraded from 3.x to 4.x. Tika 4 removed the `TikaConfig` class and XML configuration support in favor of `TikaLoader` and JSON configuration. Consequently, the deprecated `tikaConfig` and `tikaConfigUri` options have been removed. Use `tikaLoader` to provide an `org.apache.tika.config.loader.TikaLoader`, or `tikaConfigFile` to load a JSON configuration file. Applications using either removed option must migrate their Tika configuration; see the [Tika 4 migration guide](https://tika.apache.org/docs/4.0.x/migration-to-4x/migrating-to-4x.html) for the configuration and metadata-key changes.
 
 #### camel-tika - Metadata header filtering
 

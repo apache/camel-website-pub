@@ -57,7 +57,7 @@ A step that calls a Kamelet (`to: kamelet:postgresql-sink`) also shows the data 
 
 ![The orders route in the source view: the steps after the choice are reached with a map and a stream, as only one branch marshals, so they have a warning in the gutter, and the quick documentation of the selected line says why](_images/jbang/camel-tui-source-body-types.png)
 
-The same body types are in the Routes and Diagram tabs (see [Body Types](camel-jbang-tui-diagram.html#_body_types)).
+The same body types are in the Routes and Diagram tabs (see [Body Types](camel-jbang-tui-diagram.md#_body_types)).
 
 The live run data and the body types are of the version of the file the integration runs. While it does not run the file as saved (see [Running as Saved](#_running_as_saved)), the numbers are dimmed and the body types are left out, as the lines of the version that runs may be others.
 
@@ -136,9 +136,9 @@ The whole loop with a local model, from orders that fail at runtime to the fix: 
 
 ![Shift+F8 on a failing route: a local model finds the mismatched endpoint, the change is confirmed with its diff, and dev mode reloads the route](_images/jbang/camel-tui-fix-with-ai.gif)
 
-A file the AI writes is checked like one you save, and a write that brings new problems is refused, so the AI gets the problems back and can try again. The view shows the file as the AI wrote it as soon as you apply the change. With `/write live` in the AI panel, you can also watch the AI type its change in the editor; see [Watching the AI edit](camel-jbang-tui-ai-agents.html#_watching_the_ai_edit_live_mode).
+A file the AI writes is checked like one you save, and a write that brings new problems is refused, so the AI gets the problems back and can try again. The view shows the file as the AI wrote it as soon as you apply the change. With `/write live` in the AI panel, you can also watch the AI type its change in the editor; see [Watching the AI edit](camel-jbang-tui-ai-agents.md#_watching_the_ai_edit_live_mode).
 
-The AI panel works with a hosted provider or with a local model through Ollama; see [Choosing an AI provider](camel-jbang-tui-ai.html#_choosing_an_ai_provider).
+The AI panel works with a hosted provider or with a local model through Ollama; see [Choosing an AI provider](camel-jbang-tui-ai.md#_choosing_an_ai_provider).
 
 ## Completion
 
@@ -194,7 +194,7 @@ This requires a running integration, including a running process linked to a loc
 -   Nothing is completed from your own Java classes and beans, and there are no imports or refactorings beyond the `Ctrl+R` menu (no rename, and no extract to file in Java, whose steps are no block with clear edges).
     
 
-For more than that, use an AI coding agent: working together with you in the TUI, it reads and writes the whole project, runs the routes and checks them, and explains what it does as it goes. See [the AI panel](camel-jbang-tui-ai.md) to ask about and change your routes from the TUI, and [using a coding agent](camel-jbang-tui-ai-agents.html#_using_a_coding_agent_acp) to work in the TUI with any coding agent that speaks the Agent Client Protocol (ACP); Claude Code, Codex and opencode are some known to work.
+For more than that, use an AI coding agent: working together with you in the TUI, it reads and writes the whole project, runs the routes and checks them, and explains what it does as it goes. See [the AI panel](camel-jbang-tui-ai.md) to ask about and change your routes from the TUI, and [using a coding agent](camel-jbang-tui-ai-agents.md#_using_a_coding_agent_acp) to work in the TUI with any coding agent that speaks the Agent Client Protocol (ACP); Claude Code, Codex and opencode are some known to work.
 
 ## Quick Documentation
 

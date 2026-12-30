@@ -686,7 +686,7 @@ from("file:inbox")
 
 #### Sending a QUERY request
 
-`QUERY` is the method of [RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.md) for a request that is safe and idempotent like `GET`, and has a body like `POST`. It is never chosen from the message: set the `httpMethod` option, or the `CamelHttpMethod` header. The server must reject a `QUERY` without a `Content-Type`, so set this header too:
+`QUERY` is the method of [RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html) for a request that is safe and idempotent like `GET`, and has a body like `POST`. It is never chosen from the message: set the `httpMethod` option, or the `CamelHttpMethod` header. The server must reject a `QUERY` without a `Content-Type`, so set this header too:
 
 _Java-only: the body is the query_
 
@@ -1274,7 +1274,7 @@ int responseCode = out.getHeader("CamelHttpResponseCode", Integer.class);
 
 There are different parameters you could set in a route, that will influence the behavior of the Apache HTTP Client.
 
-Most of the option are available here: [Apache HttpClient Request Config Builder](https://hc.apache.org/httpcomponents-client-5.4.x/current/httpclient5/apidocs/org/apache/hc/client5/http/config/RequestConfig.Builder.md).
+Most of the option are available here: [Apache HttpClient Request Config Builder](https://hc.apache.org/httpcomponents-client-5.4.x/current/httpclient5/apidocs/org/apache/hc/client5/http/config/RequestConfig.Builder.html).
 
 -   httpClient.authenticationEnabled - Determines whether authentication should be handled automatically.
     
@@ -1609,7 +1609,7 @@ _XML-only: Spring XML SSL context parameters and endpoint reference_
 
 Configuring Apache HTTP Client Directly
 
-Basically, a camel-http component is built on the top of [Apache HttpClient](https://hc.apache.org/httpcomponents-client-5.1.x/). Please refer to [SSL/TLS customization](https://hc.apache.org/httpcomponents-client-4.5.x/current/tutorial/html/connmgmt.md) (even if the link is referring to an article about version 4, it is still more or less relevant moreover there is no equivalent for version 5) for details or have a look into the `org.apache.camel.component.http.HttpsServerTestSupport` unit test base class.  
+Basically, a camel-http component is built on the top of [Apache HttpClient](https://hc.apache.org/httpcomponents-client-5.1.x/). Please refer to [SSL/TLS customization](https://hc.apache.org/httpcomponents-client-4.5.x/current/tutorial/html/connmgmt.html) (even if the link is referring to an article about version 4, it is still more or less relevant moreover there is no equivalent for version 5) for details or have a look into the `org.apache.camel.component.http.HttpsServerTestSupport` unit test base class.  
 You can also implement a custom `org.apache.camel.component.http.HttpClientConfigurer` to do some configuration on the http client if you need full control of it.
 
 However, if you _just_ want to specify the keystore and truststore, use `sslContextParameters` as shown above. If you implement an `HttpClientConfigurer`, you can hook it up from your camel route builder class like so:
@@ -1713,7 +1713,7 @@ from("direct:start")
             uri: "https://${header.host}/orders?sslContextParameters=#mySSL"
 ```
 
-To define `mySSL` in XML or YAML, see [JSSE Utility](../../manual/camel-configuration-utilities.html#_configuring_sslcontextparameters_in_xml_and_yaml_dsl).
+To define `mySSL` in XML or YAML, see [JSSE Utility](../../manual/camel-configuration-utilities.md#_configuring_sslcontextparameters_in_xml_and_yaml_dsl).
 
 With Camel Main, the `camel.ssl.*` properties set up global `SSLContextParameters` instead. An `https` endpoint uses them when the `https` component has `useGlobalSslContextParameters=true`, and neither the endpoint nor the component sets `sslContextParameters`:
 

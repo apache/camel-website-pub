@@ -80,7 +80,7 @@ Camel works with routes as its abstraction. The support for the Camel K resource
 -   The `camel bind` command is removed, and so are `camel init --pipe` and the Integration CR template of `camel init` (`.integration.yaml`). `camel run` no longer takes a file with a Pipe.
     
 
-Write a Camel route instead: the source of the Pipe is the `from` of the route, its steps are the steps, and its sink is a `to`. The [Camel 4.23 upgrade guide](camel-4x-upgrade-guide-4_23.html#_camel_yaml_dsl_pipe_kind_pipe_support_is_deprecated) shows a Pipe and the route that does the same. Kamelets are not affected: routes use them as `kamelet:` endpoints.
+Write a Camel route instead: the source of the Pipe is the `from` of the route, its steps are the steps, and its sink is a `to`. The [Camel 4.23 upgrade guide](camel-4x-upgrade-guide-4_23.md#_camel_yaml_dsl_pipe_kind_pipe_support_is_deprecated) shows a Pipe and the route that does the same. Kamelets are not affected: routes use them as `kamelet:` endpoints.
 
 ### camel-ibm-watson-language - deprecated
 
@@ -1177,7 +1177,7 @@ When a plain `Processor` (in `process(…​)`, in `bean(…​)` for a bean tha
 
 The same now applies to an `Error` that is not a `VirtualMachineError` thrown by the expression of a `recipientList`, by the expression of a `split` with `synchronous=true` (or while a `multicast` or `recipientList` with `synchronous=true` prepares its parts), by the `AggregationStrategy` of a `split`, `multicast` or `recipientList` (also when its `timeout` is called), by the iterator of a `split` with `streaming()`, by a data type transformer (`transform` to a data type), and by the producer of a component built on the API component framework when it is not thrown by an API method called by reflection (for example when the producer creates its client, or calls a client method directly); an `Error` of an API method called by reflection already failed the exchange. Before, depending on the error handler, the route continued as if the step had succeeded, or the `Error` reached the caller. An `Error` of the `AggregationStrategy` or of the iterator of a streaming `split` (unless the EIP was `synchronous=true` or the exchange transacted, in both cases without `parallelProcessing`) reached the caller without the error handler, and the exchange stayed inflight until the CamelContext stopped; with `parallelProcessing` (or when the timeout was called) it was lost on a thread of the pool, and the caller got no answer. For the producer of an API component, the `Error` was lost on its thread. The same applies to an `Error` that is not a `VirtualMachineError` thrown by a producer injected with `@EndpointInject` or `@Produce` (or by the producer of a `@Produce` proxy) before it completes the exchange: the exchange fails with it, wrapped in a `CamelExecutionException`, and `process(exchange)` no longer throws it. Before, the `Error` reached the caller of `process(exchange)`, and the exchange stayed inflight. An `Error` of the `onPrepare` processor of a `split`, `multicast` or `recipientList` fails only the part it prepares, as an exception does, and the other parts are still sent. Before, no part was sent (for a streaming `split`, no part after it). The same applies to an `Error` that a part of a transacted `split`, `multicast` or `recipientList` (without `parallelProcessing`) throws to the EIP: before, the parts after it were not sent.
 
-There is no option for the old behaviour. See also [An Error thrown by a processor](error-handler.html#_an_error_thrown_by_a_processor).
+There is no option for the old behaviour. See also [An Error thrown by a processor](error-handler.md#_an_error_thrown_by_a_processor).
 
 ### camel-core - an injected producer whose producer calls the callback and then throws
 
@@ -1536,7 +1536,7 @@ When the in-memory saga service stops while a compensation or completion is stil
 
 Behavior change
 
-`SSLContextParameters` prefers a hybrid post-quantum key exchange on a JVM that offers one, when no named groups and no named groups filter are configured (see the [auto-configuration of the JSSE utility](camel-configuration-utilities.html#_auto_configuration_zero_config_pqc)). Three things changed:
+`SSLContextParameters` prefers a hybrid post-quantum key exchange on a JVM that offers one, when no named groups and no named groups filter are configured (see the [auto-configuration of the JSSE utility](camel-configuration-utilities.md#_auto_configuration_zero_config_pqc)). Three things changed:
 
 -   Only `X25519MLKEM768` was recognized. `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` now count too, so a JVM or a crypto policy restricted to the NIST curves, which enables only those two, gets the post-quantum preference it did not get before.
     
@@ -2892,7 +2892,7 @@ The `CamelAzureEventHubsCheckpointUpdatedBy` header can now be `timeout`. An eve
 
 Behavior change
 
-When the share refuses to create the starting directory of the `azure-files` consumer as the route starts (`autoCreate=true`), such as `403 AuthorizationPermissionMismatch`, or refuses the connection, such as `403 AuthenticationFailed`, the route now starts and the consumer tries again on each poll, as the [Camel 4.13 upgrade guide](camel-4x-upgrade-guide-4_13.html#_camel_file_camel_ftp_camel_smb_camel_azure_files_eagermaxmessagesperpoll_defaults_to_true_starting_directory_creation_retried) describes. Before, the route failed to start. `FilesOperations.connect` and `FilesOperations.buildDirectory` now throw a `GenericFileOperationFailedException` with the `ShareStorageException` of the Azure SDK as its cause, as the ftp and sftp operations do with the error of their client. The producer and the moves that connect or create a directory get this exception type too, and still fail as before when the share refuses; an `onException(ShareStorageException.class)` still matches it, as the cause.
+When the share refuses to create the starting directory of the `azure-files` consumer as the route starts (`autoCreate=true`), such as `403 AuthorizationPermissionMismatch`, or refuses the connection, such as `403 AuthenticationFailed`, the route now starts and the consumer tries again on each poll, as the [Camel 4.13 upgrade guide](camel-4x-upgrade-guide-4_13.md#_camel_file_camel_ftp_camel_smb_camel_azure_files_eagermaxmessagesperpoll_defaults_to_true_starting_directory_creation_retried) describes. Before, the route failed to start. `FilesOperations.connect` and `FilesOperations.buildDirectory` now throw a `GenericFileOperationFailedException` with the `ShareStorageException` of the Azure SDK as its cause, as the ftp and sftp operations do with the error of their client. The producer and the moves that connect or create a directory get this exception type too, and still fail as before when the share refuses; an `onException(ShareStorageException.class)` still matches it, as the cause.
 
 ### camel-azure-functions - invokeFunction checks the function app and the function name
 
@@ -3415,7 +3415,7 @@ A route that relied on one of these headers being returned can return it under a
 
 Behavior change
 
-The `CamelCxfOperationName` and `CamelCxfOperationNamespace` headers replaced the `operationName` and `operationNamespace` headers (see the [4.21 upgrade guide](camel-4x-upgrade-guide-4_21.html#_camel_cxf_header_names_renamed)). The `cxf` producer does not read the former names. It now logs a WARN once when one of them is set without its replacement. The default `CxfHeaderFilterStrategy` filters `operationName` and `operationNamespace` again, as it did before the rename, so the service no longer receives them as HTTP headers. A route that maps a header named `operationName` to `CamelCxfOperationName` keeps working.
+The `CamelCxfOperationName` and `CamelCxfOperationNamespace` headers replaced the `operationName` and `operationNamespace` headers (see the [4.21 upgrade guide](camel-4x-upgrade-guide-4_21.md#_camel_cxf_header_names_renamed)). The `cxf` producer does not read the former names. It now logs a WARN once when one of them is set without its replacement. The default `CxfHeaderFilterStrategy` filters `operationName` and `operationNamespace` again, as it did before the rename, so the service no longer receives them as HTTP headers. A route that maps a header named `operationName` to `CamelCxfOperationName` keeps working.
 
 The `cxf` producer also logs a WARN once when neither the `CamelCxfOperationName` header nor the `defaultOperationName` option selects the operation of a service with more than one operation. It then invokes the first operation that CXF returns, which is not the first one of the WSDL.
 
@@ -3950,7 +3950,7 @@ Breaking
 
 An `ftps` endpoint configured with neither `sslContextParameters` nor the `ftpClient.trustStore.` options now checks the certificate of the server against the default trust store of the JVM (the `cacerts` file of the JDK, or the trust store set with the `javax.net.ssl.trustStore` system property). Before, such an endpoint accepted any server certificate within its validity dates, without checking who signed it.
 
-A server certificate signed by a public certificate authority works as before. For an FTPS server with a self-signed certificate, or a certificate signed by your own certificate authority, the connection now fails in the TLS handshake: put that certificate (or the certificate of the authority) in a trust store, and configure it with the `ftpClient.trustStore.file`, `ftpClient.trustStore.password` and `ftpClient.trustStore.type` options, or with `sslContextParameters`. A custom `ftpClient` keeps the trust manager it was created with. See [FTPS component default trust store](../components/4.22.x/ftp-component.html#_ftps_component_default_trust_store).
+A server certificate signed by a public certificate authority works as before. For an FTPS server with a self-signed certificate, or a certificate signed by your own certificate authority, the connection now fails in the TLS handshake: put that certificate (or the certificate of the authority) in a trust store, and configure it with the `ftpClient.trustStore.file`, `ftpClient.trustStore.password` and `ftpClient.trustStore.type` options, or with `sslContextParameters`. A custom `ftpClient` keeps the trust manager it was created with. See [FTPS component default trust store](../components/4.22.x/ftp-component.md#_ftps_component_default_trust_store).
 
 ### camel-ftp - handleDirectoryParserAbsoluteResult: a recursive poll changes into a listed directory by its name
 
@@ -6570,7 +6570,7 @@ Behavior change
 
 The Vert.x components (`camel-platform-http-vertx`, `camel-vertx-http`, `camel-vertx-websocket` and `camel-vertx-mqtt`) and `camel-apicurio-registry` now apply the `namedGroups` (or `namedGroupsFilter`) of `sslContextParameters` to their TLS connections, as the key exchange groups of Vert.x. Before, they were ignored. When no named groups are configured, the post-quantum preference that `SSLContextParameters` applies on a JVM that offers a hybrid group but does not lead with one is applied as well. A peer that only supports named groups outside of the configured ones can no longer connect. Vert.x has no setting for the signature schemes: a `WARN` is logged when `signatureSchemes` are configured.
 
-The Kafka client (`camel-kafka`, `camel-kafka-share`) cannot apply the named groups and the signature schemes of `sslContextParameters`, as it creates its TLS connections from settings of its own. It still ignores them, as before, but now logs a `WARN` when it starts with them configured. To apply them, set the `jdk.tls.namedGroups`, `jdk.tls.client.SignatureSchemes` and `jdk.tls.server.SignatureSchemes` system properties of the JDK. See _Components with their own TLS stack_ in the [Camel JSSE Configuration Utility](camel-configuration-utilities.html#_components_with_their_own_tls_stack).
+The Kafka client (`camel-kafka`, `camel-kafka-share`) cannot apply the named groups and the signature schemes of `sslContextParameters`, as it creates its TLS connections from settings of its own. It still ignores them, as before, but now logs a `WARN` when it starts with them configured. To apply them, set the `jdk.tls.namedGroups`, `jdk.tls.client.SignatureSchemes` and `jdk.tls.server.SignatureSchemes` system properties of the JDK. See _Components with their own TLS stack_ in the [Camel JSSE Configuration Utility](camel-configuration-utilities.md#_components_with_their_own_tls_stack).
 
 ### camel-plc4x - PLC4X 1.0.0 and the triggered consumer
 
@@ -7181,7 +7181,7 @@ The `camel.security.secretPolicy` check now also reports `webhookUrl` (such as `
 
 Behavior change
 
-When the server refuses to create the starting directory of the `smb` consumer as the route starts (`autoCreate=true`), such as `STATUS_ACCESS_DENIED` on a read-only share, the route now starts and the consumer tries again on each poll, as the [Camel 4.13 upgrade guide](camel-4x-upgrade-guide-4_13.html#_camel_file_camel_ftp_camel_smb_camel_azure_files_eagermaxmessagesperpoll_defaults_to_true_starting_directory_creation_retried) describes. Before, the route failed to start. `SmbOperations.buildDirectory` now throws a `GenericFileOperationFailedException` with the smbj exception as its cause, as the ftp and sftp operations do. The producer and the moves that create a directory get this exception type too, and still fail as before when the server refuses to create it. An `onException` or `doCatch` for the smbj exception still matches it, as the cause.
+When the server refuses to create the starting directory of the `smb` consumer as the route starts (`autoCreate=true`), such as `STATUS_ACCESS_DENIED` on a read-only share, the route now starts and the consumer tries again on each poll, as the [Camel 4.13 upgrade guide](camel-4x-upgrade-guide-4_13.md#_camel_file_camel_ftp_camel_smb_camel_azure_files_eagermaxmessagesperpoll_defaults_to_true_starting_directory_creation_retried) describes. Before, the route failed to start. `SmbOperations.buildDirectory` now throws a `GenericFileOperationFailedException` with the smbj exception as its cause, as the ftp and sftp operations do. The producer and the moves that create a directory get this exception type too, and still fail as before when the server refuses to create it. An `onException` or `doCatch` for the smbj exception still matches it, as the cause.
 
 When the `smb` consumer connects but cannot create its starting directory (`autoCreate=true`), it now logs `Cannot auto-create starting directory <directory> at: …​ due to: …​ Will skip this poll.`, once. Before, it logged `Cannot connect/login to: …​ Will skip this poll.`, or nothing when an earlier poll had already logged that it could not connect. The `Cannot connect/login to: …​ Will skip this poll.` WARN now gives the reason before `Will skip this poll.`, such as `due to: Connection refused`, on one line.
 
@@ -7326,7 +7326,7 @@ Other application events of the `ApplicationContext`, such as `ContextRefreshedE
 
 Behavior change
 
-The Spring AI components use Spring AI 2.1.0, which is built on Spring Boot 4.2 and Spring Framework 7.1. See the [Spring AI upgrade notes](https://docs.spring.io/spring-ai/reference/2.1/upgrade-notes.md). The changes that show through Camel are:
+The Spring AI components use Spring AI 2.1.0, which is built on Spring Boot 4.2 and Spring Framework 7.1. See the [Spring AI upgrade notes](https://docs.spring.io/spring-ai/reference/2.1/upgrade-notes.html). The changes that show through Camel are:
 
 -   The Anthropic chat model ignores the `temperature`, `topP` and `topKSampling` options of `spring-ai-chat`, and their headers, and logs a warning (Anthropic Java SDK 3.x). It sends the API key in the `Authorization: Bearer` header instead of `X-Api-Key`, which matters for a proxy that filters headers.
     
@@ -7413,7 +7413,7 @@ The consumer now also declares the exchange, queue and binding again each time t
 
 With a `CachingConnectionFactory` whose cache mode is `CONNECTION`, the consumer behaves as before: it declares only when it starts, and does not start while RabbitMQ is down.
 
-See [Auto declare exchanges, queues and bindings](../components/4.22.x/spring-rabbitmq-component.html#_auto_declare_exchanges_queues_and_bindings).
+See [Auto declare exchanges, queues and bindings](../components/4.22.x/spring-rabbitmq-component.md#_auto_declare_exchanges_queues_and_bindings).
 
 ### camel-spring-rabbitmq - the content type and the correlation id of a consumer reply
 
@@ -8569,7 +8569,7 @@ Behavior change
 
 `camel plugin add <name>` no longer registers a community plugin (such as `forage` or `kit`) with the Maven `LATEST` version when no version is given. It selects the newest release of the plugin built for the version of the CLI, from the `camel.jbang.plugin.camel-versions` property in the POM of the plugin, or else from the version of its `camel-jbang-core` dependency. The exact version is stored in `~/.camel-jbang-plugins.json`, so the plugin no longer moves to newer releases on its own: run `camel plugin update` to select the newest matching release. When the CLI is between the Camel versions of the releases, it selects the newest release for the nearest older Camel version, with a warning. When the CLI is newer than all the releases, or the releases cannot be read, it warns and uses `LATEST` as before.
 
-`--version` and `--gav` are used as given, with a warning when the release is built for another Camel version. Plugins registered before are not changed. See [Plugin versions](camel-jbang-projects.html#_plugin_versions).
+`--version` and `--gav` are used as given, with a warning when the release is built for another Camel version. Plugins registered before are not changed. See [Plugin versions](camel-jbang-projects.md#_plugin_versions).
 
 ### Camel CLI - camel run and camel export add the JDBC driver of debezium-mysql and debezium-db2
 
@@ -8669,7 +8669,7 @@ After installing a new Camel CLI, `camel self-update` runs `camel plugin update`
 
 A plugin may publish its release for a new Camel version some time after the Camel release. Until then, `camel plugin update` keeps the current release and warns, and the CLI reminds to run it again when the plugin is loaded.
 
-Plugins added with `--version` or `--gav`, the plugins of the Apache Camel project, and plugins added as `LATEST` are not changed. Use `camel self-update --skip-plugins` to leave the plugins as they are. `camel self-update` of Camel CLI 4.23 and older does not update the plugins: run `camel plugin update` once after updating. See [Updating plugins](camel-jbang-projects.html#_updating_plugins).
+Plugins added with `--version` or `--gav`, the plugins of the Apache Camel project, and plugins added as `LATEST` are not changed. Use `camel self-update --skip-plugins` to leave the plugins as they are. `camel self-update` of Camel CLI 4.23 and older does not update the plugins: run `camel plugin update` once after updating. See [Updating plugins](camel-jbang-projects.md#_updating_plugins).
 
 ### Camel CLI - camel stop and camel restart wait for the integration
 
@@ -8848,7 +8848,7 @@ All commands find running integrations the same way:
 
 Behavior change
 
-With `--json`, stdout is exactly one JSON document, also when the command fails, so a script or an AI agent can parse it (see [JSON output](camel-jbang-exit-codes.html#_json_output)):
+With `--json`, stdout is exactly one JSON document, also when the command fails, so a script or an AI agent can parse it (see [JSON output](camel-jbang-exit-codes.md#_json_output)):
 
 -   An error prints `{"status":"error","code":3,"message":"…​"}` on stdout, with the exit code of the command in `code`, and the `ERROR:` line on stderr as before. Before, stdout was empty or had text.
     

@@ -4,7 +4,7 @@ by Alexandre Gallice in AI
 
 Detail a concrete example of how to turn unstructured data into structured data with Camel Quarkus and Quarkus LangChain4j.
 
-This blog post shows a concrete example of transforming raw unstructured text into structured Java objects with Camel Quarkus and [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.md).
+This blog post shows a concrete example of transforming raw unstructured text into structured Java objects with Camel Quarkus and [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.html).
 
 # Introduction
 
@@ -14,7 +14,7 @@ Let’s imagine an insurance company where an integration flow look as below:
 
 ![Transform unstructured raw text to a structured Java object](./unstructured-raw-text-to-structured-java-object.png)
 
-Some raw text conversations are provided as input. A [Quarkus LangChain4j AI service](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.md), will then build a prompt requesting a large language model to extract some information. After a bit of inferencing time, the large language model answers with a JSON document strictly complying to a target schema. Finally, the JSON answer is transformed into a Java object. Let’s see this in action.
+Some raw text conversations are provided as input. A [Quarkus LangChain4j AI service](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html), will then build a prompt requesting a large language model to extract some information. After a bit of inferencing time, the large language model answers with a JSON document strictly complying to a target schema. Finally, the JSON answer is transformed into a Java object. Let’s see this in action.
 
 # Run the example
 
@@ -62,7 +62,7 @@ Some technical explanations were already given in the [previous blog post](../..
 
 # Technical explanations
 
-As we use Quarkus LangChain4j, we are able to register an [AI service](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.md) in the registry by using the `@io.quarkiverse.langchain4j.RegisterAiService` annotation like below:
+As we use Quarkus LangChain4j, we are able to register an [AI service](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html) in the registry by using the `@io.quarkiverse.langchain4j.RegisterAiService` annotation like below:
 
 ```java
 @RegisterAiService
@@ -75,7 +75,7 @@ public interface CustomPojoExtractionService {
 }
 ```
 
-Furthermore, notice how we are using the `@org.apache.camel.Handler` annotation to specify that Camel needs to invoke the `extractFromText` method. Ideally, we should be able to use the full power of [the bean parameter binding](../../../../manual/bean-binding.html#_parameter_binding), even with Quarkus LangChain4j AI services. However, there is an [issue](https://github.com/quarkiverse/quarkus-langchain4j/issues/888) today. If a solution is found, then we could imagine injecting Camel headers and variables into the LLM prompt.
+Furthermore, notice how we are using the `@org.apache.camel.Handler` annotation to specify that Camel needs to invoke the `extractFromText` method. Ideally, we should be able to use the full power of [the bean parameter binding](../../../../manual/bean-binding.md#_parameter_binding), even with Quarkus LangChain4j AI services. However, there is an [issue](https://github.com/quarkiverse/quarkus-langchain4j/issues/888) today. If a solution is found, then we could imagine injecting Camel headers and variables into the LLM prompt.
 
 Once the AI service is available in the registry, it’s easy to invoke it from a Camel route, for instance, as below:
 

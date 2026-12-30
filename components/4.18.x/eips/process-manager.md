@@ -1,6 +1,6 @@
 # Process Manager
 
-Camel supports the [Process Manager](https://www.enterpriseintegrationpatterns.com/patterns/messaging/ProcessManager.md) from the [EIP patterns](enterprise-integration-patterns.md) book.
+Camel supports the [Process Manager](https://www.enterpriseintegrationpatterns.com/patterns/messaging/ProcessManager.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 How do we route a message through multiple processing steps when the required steps may not be known at design-time and may not be sequential?
 

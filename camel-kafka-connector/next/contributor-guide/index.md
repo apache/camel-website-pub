@@ -29,7 +29,7 @@ There are multiple areas in which camel-kafka-connector could be improved. Here 
 
 Apache Camel Kafka Connector is an Apache Software Foundation project.
 
-All communication is subject to the [ASF Code of Conduct](https://www.apache.org/foundation/policies/conduct.md).
+All communication is subject to the [ASF Code of Conduct](https://www.apache.org/foundation/policies/conduct.html).
 
 There are various ways of communicating with the Camel community.
 

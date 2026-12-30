@@ -42,7 +42,7 @@ The following operations are supported:
     
 -   [search](#sosl_search) - Runs a Salesforce SOSL query.
     
--   [apexCall](../salesforce-component.html#apexCall) - Executes a user defined APEX REST API call.
+-   [apexCall](../salesforce-component.md#apexCall) - Executes a user defined APEX REST API call.
     
 -   [approval](#approval) - Submits a record or records (batch) for approval process.
     
@@ -417,7 +417,7 @@ Runs a Salesforce SOQL query. If neither `sObjectClass` nor `sObjectName` are se
 
 Type: Instance of class supplied in `sObjectClass`, or `Iterator<SomeSObject>` if `streamQueryResult` is true. If `streamQueryResult` is true, the header `CamelSalesforceQueryResultTotalSize` is set to the number of records that matched the query.
 
-A SOQL query in the `sObjectQuery` option of the endpoint URI is URL-decoded like any other option value: a `+` becomes a space, and a `&` ends the value. This breaks a datetime with an offset, such as `CreatedDate > 2020-01-01T00:00:00+01:00`. Wrap such a query in `RAW(…​)` (see [raw values](../../../manual/endpoint.html#_configuring_parameter_values_using_raw_values_such_as_passwords)), write the datetime in UTC (`2020-01-01T00:00:00Z`), or set the query in the `CamelSalesforceSObjectQuery` header or in the message body instead of the endpoint URI.
+A SOQL query in the `sObjectQuery` option of the endpoint URI is URL-decoded like any other option value: a `+` becomes a space, and a `&` ends the value. This breaks a datetime with an offset, such as `CreatedDate > 2020-01-01T00:00:00+01:00`. Wrap such a query in `RAW(…​)` (see [raw values](../../../manual/endpoint.md#_configuring_parameter_values_using_raw_values_such_as_passwords)), write the datetime in UTC (`2020-01-01T00:00:00Z`), or set the query in the `CamelSalesforceSObjectQuery` header or in the message body instead of the endpoint URI.
 
 ## Query More
 
@@ -661,7 +661,7 @@ With this approach, you have complete control on the Salesforce request.
 
 **Composite Graph**
 
-The `composite` operation, also with `rawPayload=true`, sends to the `composite` resource only. Salesforce Composite Graph (`composite/graph`) has no operation of its own. Call it with the [raw](../salesforce-component.html#raw) operation, with the graph request as JSON in the body:
+The `composite` operation, also with `rawPayload=true`, sends to the `composite` resource only. Salesforce Composite Graph (`composite/graph`) has no operation of its own. Call it with the [raw](../salesforce-component.md#raw) operation, with the graph request as JSON in the body:
 
 from("direct:graph")
   .to("salesforce:raw?format=JSON&rawMethod=POST&rawPath=/services/data/v56.0/composite/graph")
@@ -943,7 +943,7 @@ template.requestBody("salesforce:updateSObject", doc);
 
 ## DTO Generation
 
-When using the [Camel Salesforce Maven Plugin](../salesforce-component.html#MavenPlugin), binary fields are automatically generated for blob fields:
+When using the [Camel Salesforce Maven Plugin](../salesforce-component.md#MavenPlugin), binary fields are automatically generated for blob fields:
 
 _Java-only: generated DTO class_
 

@@ -373,7 +373,7 @@ Google recommends migrating your Pub/Sub Lite workloads to either:
 
 Breaking
 
-The Groovy library has been upgraded from 4.0.x to 5.0.x. This is a major version upgrade. If you use Groovy scripts or the Groovy DSL, review the [Groovy 5.0 release notes](https://groovy-lang.org/releasenotes/groovy-5.0.md) for potential breaking changes. The Spock testing framework has also been upgraded to 2.4-groovy-5.0.
+The Groovy library has been upgraded from 4.0.x to 5.0.x. This is a major version upgrade. If you use Groovy scripts or the Groovy DSL, review the [Groovy 5.0 release notes](https://groovy-lang.org/releasenotes/groovy-5.0.html) for potential breaking changes. The Spock testing framework has also been upgraded to 2.4-groovy-5.0.
 
 ### camel-groovy-xml - moved into camel-groovy
 

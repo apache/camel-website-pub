@@ -28,6 +28,6 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 
 ## Usage
 
-If your persistence objects in native mode implement `java.io.Serializable` and are not automatically registered for serialization, you have to register them for serialization. Look into [documentation](core.html#quarkus-camel-native-reflection-serialization-enabled) to see which classes are registered and how to register other ones.
+If your persistence objects in native mode implement `java.io.Serializable` and are not automatically registered for serialization, you have to register them for serialization. Look into [documentation](core.md#quarkus-camel-native-reflection-serialization-enabled) to see which classes are registered and how to register other ones.
 
 If your persistence objects implement `org.dizitart.no2.mapper.Mappable`. All classes have to implement also `java.io.Serializable` and have to be registered for serialization (see previous option), even though the Java serialization won’t be used.

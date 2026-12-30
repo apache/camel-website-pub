@@ -163,7 +163,7 @@ The Camel PLC4X component supports various protocols by adding the driver depend
 -   Step7 (S7)
     
 
-The list of supported protocols is growing in [PLC4X](https://plc4x.apache.org). There are good chances that they will work out of the box just by adding the driver dependency. You can check [here](https://plc4x.apache.org/users/protocols/index.md).
+The list of supported protocols is growing in [PLC4X](https://plc4x.apache.org). There are good chances that they will work out of the box just by adding the driver dependency. You can check [here](https://plc4x.apache.org/users/protocols/index.html).
 
 ### Consumer
 

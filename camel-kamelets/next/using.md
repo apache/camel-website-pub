@@ -133,7 +133,7 @@ The Kamelet component can also hold the options, as `camel.component.kamelet.tem
 
 ## Secrets
 
-The options that hold a secret, such as a password, a token or a key, are marked as such in the Kamelet, so tools hide their value. Keep the value itself out of the route. Read it from the environment with `{{env:NAME}}`, as in the example above, or from a vault, such as `{{aws:orders-db#password}}` for the `password` field of the secret `orders-db` in AWS Secrets Manager. See [vaults](../../manual/security.html#_configuration_security_using_vaults) for the vaults Camel supports and how to configure them.
+The options that hold a secret, such as a password, a token or a key, are marked as such in the Kamelet, so tools hide their value. Keep the value itself out of the route. Read it from the environment with `{{env:NAME}}`, as in the example above, or from a vault, such as `{{aws:orders-db#password}}` for the `password` field of the secret `orders-db` in AWS Secrets Manager. See [vaults](../../manual/security.md#_configuration_security_using_vaults) for the vaults Camel supports and how to configure them.
 
 ## Dependencies
 
@@ -189,17 +189,17 @@ Some Kamelets can give their messages in more than one form, such as `aws-s3-sou
             uri: log:info
 ```
 
-See [Kamelet data types](development.html#kamelet-data-types) for how they work.
+See [Kamelet data types](development.md#kamelet-data-types) for how they work.
 
 ## Errors
 
-A Kamelet uses the error handler of the route that uses it: an error in a source goes to the error handler of the route that reads from it, and a sink that fails is retried as the error handler of its route says. See [error handling](../../components/next/kamelet-component.html#_error_handling) in the Kamelet component.
+A Kamelet uses the error handler of the route that uses it: an error in a source goes to the error handler of the route that reads from it, and a sink that fails is retried as the error handler of its route says. See [error handling](../../components/next/kamelet-component.md#_error_handling) in the Kamelet component.
 
 ## Good to know
 
 -   Some option names belong to the `kamelet:` endpoint, not to the Kamelet: `templateId`, `routeId`, `location`, `uuid`, `block`, `timeout`, `failIfNoConsumers`, `noErrorHandler`, `advancedOptions`, `bridgeErrorHandler`, `exceptionHandler`, `exchangePattern` and `lazyStartProducer`. Set as an endpoint parameter, such an option configures the endpoint, and never reaches the Kamelet. No Kamelet of this catalog has an option with one of these names, and a Kamelet you write should not have one either.
     
--   An option of the Camel component that the Kamelet does not offer can be passed on with `advancedOptions`; see [advanced component endpoint options](../../components/next/kamelet-component.html#_advanced_component_endpoint_options).
+-   An option of the Camel component that the Kamelet does not offer can be passed on with `advancedOptions`; see [advanced component endpoint options](../../components/next/kamelet-component.md#_advanced_component_endpoint_options).
     
 -   An optional option that you leave unset can still be read from an environment variable of the same name in capitals: an unset `user` option takes the value of `USER`, which on most machines is the name of the user logged in. Set such an option to the value you mean, or check the environment, when a Kamelet behaves as if you set it.
     

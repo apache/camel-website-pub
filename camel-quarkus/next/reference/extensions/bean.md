@@ -32,4 +32,4 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 
 ## Usage
 
-Except for invoking methods of beans available in Camel registry, Bean component and Bean method language can also invoke Quarkus CDI beans. For more details, please refer to the [CDI and the Camel Bean component](../../user-guide/cdi.html#_cdi_and_the_camel_bean_component) section of the User guide.
+Except for invoking methods of beans available in Camel registry, Bean component and Bean method language can also invoke Quarkus CDI beans. For more details, please refer to the [CDI and the Camel Bean component](../../user-guide/cdi.md#_cdi_and_the_camel_bean_component) section of the User guide.

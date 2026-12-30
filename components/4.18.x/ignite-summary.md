@@ -2,7 +2,7 @@
 
 **Since Camel 2.17**
 
-[Apache Ignite](https://ignite.apache.org/) In-Memory Data Fabric is a high performance, integrated and distributed in-memory platform for computing and transacting on large-scale data sets in real-time, orders of magnitude faster than possible with traditional disk-based or flash technologies. It is designed to deliver uncompromised performance for a wide set of in-memory computing use cases from high-performance computing, to the industry’s most advanced data grid, highly available service grid, and streaming. See all [features](https://ignite.apache.org/features.md).
+[Apache Ignite](https://ignite.apache.org/) In-Memory Data Fabric is a high performance, integrated and distributed in-memory platform for computing and transacting on large-scale data sets in real-time, orders of magnitude faster than possible with traditional disk-based or flash technologies. It is designed to deliver uncompromised performance for a wide set of in-memory computing use cases from high-performance computing, to the industry’s most advanced data grid, highly available service grid, and streaming. See all [features](https://ignite.apache.org/features.html).
 
 ![apache ignite](_images/apache-ignite.png)
 

@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-Huawei Cloud Face Recognition Service component allows you to integrate with [Face Recognition Service](https://support.huaweicloud.com/intl/en-us/productdesc-face/face_01_0001.md) provided by Huawei Cloud.
+Huawei Cloud Face Recognition Service component allows you to integrate with [Face Recognition Service](https://support.huaweicloud.com/intl/en-us/productdesc-face/face_01_0001.html) provided by Huawei Cloud.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 

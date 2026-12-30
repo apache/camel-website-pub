@@ -13,7 +13,7 @@ Camel Kit detects upstream Camel 2.x and 3.x from Maven dependencies and route e
 camel-kit init --here --ai claude --source-platform camel-upgrade
 ```
 
-The selected source directory is saved for graph generation and migration. Fuse BOMs and `.fuse-` qualifiers select the Fuse pack; `.redhat-` qualifiers identify Fuse only on Camel 2.x. Red Hat Camel 3.x is excluded from both the Fuse and upstream Camel 2.x/3.x upgrade packs. When multiple families have similarly strong evidence, `auto` lists the candidates and asks you to choose. See [Initialize the project for migration](migration.html#init) for the shared behavior.
+The selected source directory is saved for graph generation and migration. Fuse BOMs and `.fuse-` qualifiers select the Fuse pack; `.redhat-` qualifiers identify Fuse only on Camel 2.x. Red Hat Camel 3.x is excluded from both the Fuse and upstream Camel 2.x/3.x upgrade packs. When multiple families have similarly strong evidence, `auto` lists the candidates and asks you to choose. See [Initialize the project for migration](migration.md#init) for the shared behavior.
 
 ## What is parsed
 

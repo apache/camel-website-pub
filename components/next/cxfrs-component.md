@@ -264,7 +264,7 @@ You can also configure the CXF REST endpoint through the spring configuration.
 >
 > -   the [schema file](https://github.com/apache/camel/blob/main/components/camel-cxf/camel-cxf-spring-rest/src/main/resources/schema/cxfJaxrsEndpoint.xsd).
 >     
-> -   [CXF JAX-RS documentation](http://cxf.apache.org/docs/jax-rs.md).
+> -   [CXF JAX-RS documentation](http://cxf.apache.org/docs/jax-rs.html).
 
 ## Examples
 
@@ -443,7 +443,7 @@ Request: type=gold, active=true, customerData=<Customer.toString() representatio
 
 ### Consuming a REST Request - Default Binding Style
 
-The [CXF JAXRS front end](http://cxf.apache.org/docs/jax-rs.md) implements the [JAX-RS (JSR-311) API](https://javaee.github.io/jsr311/), so we can export the resource classes as a REST service. And we leverage the [CXF Invoker API](http://cxf.apache.org/docs/invokers.md) to turn a REST request into a normal Java object method invocation. You don’t need to specify the URI template within your endpoint, CXF takes care of the REST request URI to resource class method mapping according to the JSR-311 specification. All you need to do in Camel is delegate this method request to the right processor or endpoint.
+The [CXF JAXRS front end](http://cxf.apache.org/docs/jax-rs.html) implements the [JAX-RS (JSR-311) API](https://javaee.github.io/jsr311/), so we can export the resource classes as a REST service. And we leverage the [CXF Invoker API](http://cxf.apache.org/docs/invokers.html) to turn a REST request into a normal Java object method invocation. You don’t need to specify the URI template within your endpoint, CXF takes care of the REST request URI to resource class method mapping according to the JSR-311 specification. All you need to do in Camel is delegate this method request to the right processor or endpoint.
 
 Here is an example of a CXFRS route…​
 
@@ -555,7 +555,7 @@ from("cxfrs:bean:rsServer")
 
 ### How to invoke the REST service through camel-cxfrs producer
 
-The `camel-cxfrs` producer calls the REST service with one of the two client APIs of the [CXF JAXRS front end](http://cxf.apache.org/docs/jax-rs.md):
+The `camel-cxfrs` producer calls the REST service with one of the two client APIs of the [CXF JAXRS front end](http://cxf.apache.org/docs/jax-rs.html):
 
 -   the [HTTP centric client API](http://cxf.apache.org/docs/jax-rs-client-api.html#JAX-RSClientAPI-CXFWebClientAPI) (WebClient), which is the default (`httpClientAPI=true`);
     

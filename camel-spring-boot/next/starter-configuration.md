@@ -18,7 +18,7 @@ Or to configure the `delimeter` of the CSV dataformat to be a semicolon(;) you c
 camel.dataformat.csv.delimiter=;
 ```
 
-Camel will use it’s [TypeConverter](spring-boot.html#typeconverter) mechanism when setting properties to the desired type.
+Camel will use it’s [TypeConverter](spring-boot.md#typeconverter) mechanism when setting properties to the desired type.
 
 The parameters of a starter are applied to every instance of its class, whatever the name it is registered with (for example `camel.component.http.` **also configures the `https` component, and `camel.component.mail.`** the `smtp` and `imap` components), and to the instances of its subclasses, such as a subclass written in the application. A subclass that is a Camel component, data format or language of its own only gets the parameters of its own starter: `AMQPComponent` extends `JmsComponent`, but the `amqp` component is configured by `camel.component.amqp.` **only, not by `camel.component.jms.`**. The same holds, for example, for `activemq` and `activemq6` (which extend `jms`), `ftps` (`ftp`), `xslt-saxon` (`xslt`), the `soap` data format (`jaxb`) and the `file` language (`simple`).
 
@@ -39,7 +39,7 @@ public JmsTransactionManager myjtaTransactionManager(PooledConnectionFactory poo
 }
 ```
 
-Beans can also be created in [configuration files](../../components/4.22.x/others/main.html#_specifying_custom_beans) but it isn’t recommended for complex use cases.
+Beans can also be created in [configuration files](../../components/4.22.x/others/main.md#_specifying_custom_beans) but it isn’t recommended for complex use cases.
 
 ## Using Beans
 

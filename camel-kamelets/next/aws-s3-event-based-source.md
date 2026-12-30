@@ -124,7 +124,7 @@ The order of evaluation for Default Credentials Provider is the following:
 -   Amazon EC2 Instance profile credentials.
     
 
-For more information, see the [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.md)
+For more information, see the [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
 
 ### Example with the IAM Role of the Pod
 

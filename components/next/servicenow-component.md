@@ -578,7 +578,7 @@ Table 2. API Mapping
 
  | GET | /sn\_sc/servicecatalog/categories/{sys\_id} |
 > **Note**
-> [Helsinki REST API Documentation](https://docs.servicenow.com/bundle/helsinki-servicenow-platform/page/integrate/inbound-rest/reference/r_RESTResources.md)
+> [Helsinki REST API Documentation](https://docs.servicenow.com/bundle/helsinki-servicenow-platform/page/integrate/inbound-rest/reference/r_RESTResources.html)
 
 ## Examples:
 

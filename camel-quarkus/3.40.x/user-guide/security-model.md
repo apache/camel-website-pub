@@ -44,7 +44,7 @@ The following are **not** framework vulnerabilities:
 
 ### Deployment Hardening
 
-In addition to the [Apache Camel deployment hardening guidance](../../../manual/security-model.html#_deployment_hardening), operators should:
+In addition to the [Apache Camel deployment hardening guidance](../../../manual/security-model.md#_deployment_hardening), operators should:
 
 -   **Review build-time configuration** before building production native images. Build-time config (`ConfigPhase.BUILD_TIME`) cannot be changed without a rebuild. Review all `quarkus.camel.*` and extension-specific build-time properties.
     
@@ -55,7 +55,7 @@ In addition to the [Apache Camel deployment hardening guidance](../../../manual/
 
 ### Extension Author Guidance
 
-When writing or reviewing Camel Quarkus extensions, in addition to the [Apache Camel component author guidance](../../../manual/security-model.html#_guidance_for_component_authors_and_reviewers):
+When writing or reviewing Camel Quarkus extensions, in addition to the [Apache Camel component author guidance](../../../manual/security-model.md#_guidance_for_component_authors_and_reviewers):
 
 -   **Prefer runtime configuration for security options**. Use `ConfigPhase.RUN_TIME` for security- relevant options (TLS settings, auth credentials, validation flags) unless build-time is strictly necessary for native compilation.
     

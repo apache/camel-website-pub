@@ -392,7 +392,7 @@ In the response section below, then for success GET response (200) then for the 
 _contract-first_ Rest DSL with OpenAPI also supports binding mode to JSON and XML. This works the same as _code first_ [Rest DSL binding](rest-dsl-binding.md).
 
 > **Tip**
-> For _code first_ Rest DSL, where the `rest` verbs are in your routes and not in an OpenAPI file, the POJO class is the `type` of the verb. See [The POJO type of a REST verb](rest-dsl-binding.html#_the_pojo_type_of_a_rest_verb).
+> For _code first_ Rest DSL, where the `rest` verbs are in your routes and not in an OpenAPI file, the POJO class is the `type` of the verb. See [The POJO type of a REST verb](rest-dsl-binding.md#_the_pojo_type_of_a_rest_verb).
 
 The `bindingPackageScan` configuration makes it possible for Camel to discover the POJO classes from the classpath. When it is not set, Camel Main uses the base package scan of the `CamelContext`. When using Spring Boot or Quarkus, then you must configure the package names (base) such as follows:
 

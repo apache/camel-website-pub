@@ -580,7 +580,7 @@ stop = true
 
 ### Bridging Camel property placeholders with Spring XML files
 
-See [Spring XML](spring-xml-extensions.html#_bridging_spring_and_camel_property_placeholders).
+See [Spring XML](spring-xml-extensions.md#_bridging_spring_and_camel_property_placeholders).
 
 ## Property Placeholder Functions
 

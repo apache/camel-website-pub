@@ -220,10 +220,10 @@ camel infra log openldap
 
 Every running instance of the service is tailed. When more than one instance is running, the log lines are prefixed with `<alias>-<pid>` instead of `<alias>` so they can be told apart.
 
-`--lines` sets how many lines of the end of the log to start with (50 by default). In a terminal the command follows the log until you press Enter; in a script, use `--duration=30s` to follow it for a while (see [Without a terminal](camel-jbang-exit-codes.html#_without_a_terminal)).
+`--lines` sets how many lines of the end of the log to start with (50 by default). In a terminal the command follows the log until you press Enter; in a script, use `--duration=30s` to follow it for a while (see [Without a terminal](camel-jbang-exit-codes.md#_without_a_terminal)).
 
 ## See Also
 
--   [Sending messages to infrastructure services](camel-jbang-devtools.html#_sending_to_infrastructure_services): `camel cmd send --infra` sends messages directly to a service started with `camel infra run`.
+-   [Sending messages to infrastructure services](camel-jbang-devtools.md#_sending_to_infrastructure_services): `camel cmd send --infra` sends messages directly to a service started with `camel infra run`.
     
--   [OpenTelemetry Java agent](camel-jbang-running.html#_opentelemetry_java_agent): `camel infra run jaeger` and `camel infra run observability` receive the traces of an integration.
+-   [OpenTelemetry Java agent](camel-jbang-running.md#_opentelemetry_java_agent): `camel infra run jaeger` and `camel infra run observability` receive the traces of an integration.

@@ -109,7 +109,7 @@ These attributes of the MBean can be read, and the writable ones changed, while 
 
 With Camel Main (also Camel CLI), set `camel.debug.enabled=true` to install and enable the backlog debugger at startup, or `camel.debug.standby=true` to install it without enabling it, and enable it later with `enableDebugger`. See [Configuration](#_configuration) above.
 
-The backlog debugger is also installed and enabled when `camel-debug` is on the classpath, see [Camel Route debugger through JMX](debugger.html#_camel_route_debugger_through_jmx).
+The backlog debugger is also installed and enabled when `camel-debug` is on the classpath, see [Camel Route debugger through JMX](debugger.md#_camel_route_debugger_through_jmx).
 
 ## Driving the debugger from a client
 
@@ -124,7 +124,7 @@ A client, such as a debugger in an IDE, uses the JMX operations above. The MBean
 4.  Continue with `resumeBreakpoint(nodeId)`, or start single step mode with `stepBreakpoint(nodeId)` and then call `step`.
     
 
-A suspended exchange continues on its own after the fallback timeout (300 seconds by default). To not miss the first messages, the debugger can suspend all message processing until a client calls `attach`, see [Camel Route debugger through JMX](debugger.html#_camel_route_debugger_through_jmx).
+A suspended exchange continues on its own after the fallback timeout (300 seconds by default). To not miss the first messages, the debugger can suspend all message processing until a client calls `attach`, see [Camel Route debugger through JMX](debugger.md#_camel_route_debugger_through_jmx).
 
 ## See Also
 

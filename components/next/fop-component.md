@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-The FOP component allows you to render a message into different output formats using [Apache FOP](https://xmlgraphics.apache.org/fop/index.md).
+The FOP component allows you to render a message into different output formats using [Apache FOP](https://xmlgraphics.apache.org/fop/index.html).
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -25,7 +25,7 @@ fop://outputFormat?\[options\]
 
 ### Output Formats
 
-The primary output format is PDF, but other output [formats](https://xmlgraphics.apache.org/fop/2.12/output.md) are also supported:
+The primary output format is PDF, but other output [formats](https://xmlgraphics.apache.org/fop/2.12/output.html) are also supported:
 
   
 | name | outputFormat | description |
@@ -180,7 +180,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ### Configuration file
 
-The location of a configuration file with the following [structure](https://xmlgraphics.apache.org/fop/2.12/configuration.md). The file is loaded from the classpath by default. You can use `file:`, or `classpath:` as prefix to load the resource from file or classpath. In previous releases, the file is always loaded from the file system.
+The location of a configuration file with the following [structure](https://xmlgraphics.apache.org/fop/2.12/configuration.html). The file is loaded from the classpath by default. You can use `file:`, or `classpath:` as prefix to load the resource from file or classpath. In previous releases, the file is always loaded from the file system.
 
 ### Message Operations
 

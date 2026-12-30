@@ -21,7 +21,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 jpa:entityClassName\[?options\]
 
-For sending to the endpoint, the _entityClassName_ is optional. If specified, it helps the [Type Converter](http://camel.apache.org/type-converter.md) to ensure the body is of the correct type.
+For sending to the endpoint, the _entityClassName_ is optional. If specified, it helps the [Type Converter](http://camel.apache.org/type-converter.html) to ensure the body is of the correct type.
 
 For consuming, the _entityClassName_ is mandatory.
 
@@ -395,7 +395,7 @@ If you use the native query option without specifying `resultClass`, you will re
 
 ### Using the JPA-Based Idempotent Repository
 
-The Idempotent Consumer from the [EIP patterns](http://camel.apache.org/enterprise-integration-patterns.md) is used to filter out duplicate messages. A JPA-based idempotent repository is provided.
+The Idempotent Consumer from the [EIP patterns](http://camel.apache.org/enterprise-integration-patterns.html) is used to filter out duplicate messages. A JPA-based idempotent repository is provided.
 
 To use the JPA based idempotent repository.
 

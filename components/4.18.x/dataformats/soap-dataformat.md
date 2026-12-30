@@ -52,7 +52,7 @@ If you have generated the web service stub code with cxf-codegen or a similar to
 
 ## Using the Java DSL
 
-The following example uses a named `DataFormat` of _soap_ which is configured with the package `com.example.customerservice` to initialize the [JAXBContext](http://java.sun.com/javase/6/docs/api/javax/xml/bind/JAXBContext.md). The second parameter is the `ElementNameStrategy`. The route is able to marshal normal objects as well as exceptions.
+The following example uses a named `DataFormat` of _soap_ which is configured with the package `com.example.customerservice` to initialize the [JAXBContext](http://java.sun.com/javase/6/docs/api/javax/xml/bind/JAXBContext.html). The second parameter is the `ElementNameStrategy`. The route is able to marshal normal objects as well as exceptions.
 
 > **Note**
 > The below just sends a SOAP Envelope to a queue. A web service provider would actually need to be listening to the queue for a SOAP call to actually occur, in which case it would be a one way SOAP request. If you need to request a reply, then you should look at the next example.

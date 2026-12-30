@@ -314,7 +314,7 @@ Here CXF gets the properties `ws-security.username` and `security.callback-handl
 
 ## Defining beans
 
-In addition to the general support for creating beans provided by [Camel Main](main.html#_specifying_custom_beans), the YAML DSL provides a convenient syntax to define and configure them:
+In addition to the general support for creating beans provided by [Camel Main](main.md#_specifying_custom_beans), the YAML DSL provides a convenient syntax to define and configure them:
 
 ```yaml
 - beans:

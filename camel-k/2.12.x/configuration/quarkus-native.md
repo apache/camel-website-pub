@@ -16,7 +16,7 @@ If you want to go Quarkus native, then you need to familiarize with the [Quarkus
 $ kamel run -t quarkus.build-mode=native ...
 ```
 
-This one will trigger a native compilation on your cluster. Mind that a native compilation require quite certain amount of memory and specific tooling (GraalVM). For this reason, any native build will be forced to execute with `pod` build strategy, meaning that a new Kubernetes Pod is scheduled to perform such operation. We calculate certain sensible values for Kubernetes resource such as memory and CPU (4Gi and 1000 millicores). However, depending on the complexity of your Camel application, then, you may require to adjust them. For this reason you may need to configure your [build pipeline resources](../pipeline/pipeline.html#build-pipeline-trait).
+This one will trigger a native compilation on your cluster. Mind that a native compilation require quite certain amount of memory and specific tooling (GraalVM). For this reason, any native build will be forced to execute with `pod` build strategy, meaning that a new Kubernetes Pod is scheduled to perform such operation. We calculate certain sensible values for Kubernetes resource such as memory and CPU (4Gi and 1000 millicores). However, depending on the complexity of your Camel application, then, you may require to adjust them. For this reason you may need to configure your [build pipeline resources](../pipeline/pipeline.md#build-pipeline-trait).
 
 ### Automatic Rollout Deployment to Native Integration
 

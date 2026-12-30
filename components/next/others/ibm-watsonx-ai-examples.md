@@ -1015,7 +1015,7 @@ from("azure-storage-blob://mycontainer?prefix=documents/")
 Text classification operations allow you to classify documents using IBM watsonx.ai’s document processing capabilities. These operations require Cloud Object Storage (COS) configuration.
 
 > **Important**
-> The COS connection in your watsonx.ai project must be configured with HMAC credentials (access\_key\_id and secret\_access\_key), not just IAM Service Credentials. See [COS Connection Setup](../ibm-watsonx-ai-component.html#cos-connection-setup) for details.
+> The COS connection in your watsonx.ai project must be configured with HMAC credentials (access\_key\_id and secret\_access\_key), not just IAM Service Credentials. See [COS Connection Setup](../ibm-watsonx-ai-component.md#cos-connection-setup) for details.
 
 #### Classify Documents from Cloud Object Storage
 

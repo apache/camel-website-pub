@@ -16,7 +16,7 @@ The platform pages describe the artifact formats, the mappings and the known lim
 
 ## Initialize the project for migration
 
-Run `init` inside the existing project with `--here`. The application sources, `pom.xml`, an existing Maven wrapper and the content of an existing `AGENTS.md` are kept; see [Existing projects](getting-started.html#existing-project) for how preserved files are reported.
+Run `init` inside the existing project with `--here`. The application sources, `pom.xml`, an existing Maven wrapper and the content of an existing `AGENTS.md` are kept; see [Existing projects](getting-started.md#existing-project) for how preserved files are reported.
 
 ```bash
 cd my-existing-project
@@ -38,7 +38,7 @@ camel-kit init --here --ai claude --source-platform mulesoft
 
 When `auto` is used and multiple sources are detected with similar confidence scores, Camel Kit will warn you and list each candidate with its source directory. Specify one explicitly to continue, for example `camel-kit init --here --ai claude --source-platform biztalk`. If contributing source files live in separate top-level directories, the source scope is the project root so all files for the selected migration remain available. The selected family is available to guided `/camel-migrate` and direct migration mode, so both modes follow the same source-specific discovery and mapping rules. If one family has several independent Maven application modules (for example `billing/` and `orders/`), Camel Kit does not merge them into a common parent directory, because that would also pull in unrelated applications. `init` and `graph generate` stop and list the modules. Run the command from the module you want to migrate, for example `cd billing && camel-kit init --here --ai claude --source-platform fuse`. A workspace-root scope is saved as `.`. After successful initialization, Camel Kit saves the selected family and source directory in `.camel-kit/config.properties`. `graph generate` and `/camel-migrate` reuse that selection by default; an explicit source choice or path for another migration takes precedence.
 
-`init` adds the agent assets, the MCP configuration, the empty scaffolds (`docs/flows/`, `test/data/`, `schemas/`), `.camel-kit/` and the Maven wrapper files, as described in [Create a project](getting-started.html#init).
+`init` adds the agent assets, the MCP configuration, the empty scaffolds (`docs/flows/`, `test/data/`, `schemas/`), `.camel-kit/` and the Maven wrapper files, as described in [Create a project](getting-started.md#init).
 
 ## Select the destination
 
@@ -54,9 +54,9 @@ target.catalogBom=org.apache.camel.springboot:camel-catalog-provider-springboot:
 target.springBootVersion=3.5.11
 ```
 
-For Quarkus, set `target.applicationBom` to the full Camel platform BOM and `target.catalogVersion` to its managed `org.apache.camel.quarkus:camel-quarkus-catalog` version. The MCP lookup takes the platform BOM GAV. Main needs only `target.runtime=main` and the core version. Consult the [observed catalog results](mcp.html#catalog-compatibility) when selecting the destination. A design that needs verified components requires a successful check with the configured runner.
+For Quarkus, set `target.applicationBom` to the full Camel platform BOM and `target.catalogVersion` to its managed `org.apache.camel.quarkus:camel-quarkus-catalog` version. The MCP lookup takes the platform BOM GAV. Main needs only `target.runtime=main` and the core version. Consult the [observed catalog results](mcp.md#catalog-compatibility) when selecting the destination. A design that needs verified components requires a successful check with the configured runner.
 
-Run `camel-kit target --migration` to inspect the profile. For a new Maven application, `camel-kit target --migration --pom-template` prints the POM with the selected imports and plugin version. The workflow runs `help:effective-pom` on the leaf module and passes the output to `camel-kit target --migration --check-effective-pom <xml>`. It then checks the [required catalog](mcp.html#binding). A change to any profile field requires fresh evidence for the new selection.
+Run `camel-kit target --migration` to inspect the profile. For a new Maven application, `camel-kit target --migration --pom-template` prints the POM with the selected imports and plugin version. The workflow runs `help:effective-pom` on the leaf module and passes the output to `camel-kit target --migration --check-effective-pom <xml>`. It then checks the [required catalog](mcp.md#binding). A change to any profile field requires fresh evidence for the new selection.
 
 When migrating from Red Hat product sources (Fuse, Red Hat Build of Apache Camel), you are responsible for verifying version compatibility of non-Camel ecosystem dependencies such as ActiveMQ Classic, Artemis/AMQ, Apicurio and 3scale against the selected target Camel version. Direct migrations record these dependencies as assumptions in the generated `MIGRATION.md` note; planned migrations create a `MIG-#` row in `migration-analysis.md` with the detected dependency, its evidence and a validation requirement. Consult Red Hat product compatibility matrices at [https://access.redhat.com/](https://access.redhat.com/) when selecting compatible versions.
 

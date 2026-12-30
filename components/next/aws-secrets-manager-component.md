@@ -533,7 +533,7 @@ You have also the possibility of using Profile Credentials Provider, by specifyi
 
 Only one of static, default and profile credentials could be used at the same time.
 
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.md)
+For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
 
 ### Using AWS Secrets Manager Property Function
 
@@ -554,9 +554,9 @@ camel.vault.aws.region = region
 ```
 
 > **Note**
-> if you’re running the application on a Kubernetes based cloud platform, you can initialize the environment variables from a Secret or Configmap to enhance security. You can also enhance security by [setting a Secret property placeholder](../../manual/using-propertyplaceholder.html#_resolving_property_placeholders_on_cloud) which will be initialized at application runtime only.
+> if you’re running the application on a Kubernetes based cloud platform, you can initialize the environment variables from a Secret or Configmap to enhance security. You can also enhance security by [setting a Secret property placeholder](../../manual/using-propertyplaceholder.md#_resolving_property_placeholders_on_cloud) which will be initialized at application runtime only.
 
-If you want instead to use the [AWS default credentials provider](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.md), you’ll need to provide the following env variables:
+If you want instead to use the [AWS default credentials provider](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html), you’ll need to provide the following env variables:
 
 ```bash
 export CAMEL_VAULT_AWS_USE_DEFAULT_CREDENTIALS_PROVIDER=true

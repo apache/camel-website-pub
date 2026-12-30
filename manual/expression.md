@@ -2,12 +2,12 @@
 
 Expressions and [Predicates](predicate.md) are used to create the various [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md) in the [DSL](dsl.md) like with the [Content Based Router](../components/4.22.x/eips/choice-eip.md) EIP, or [Recipient List](../components/4.22.x/eips/recipientList-eip.md) EIP.
 
-To support dynamic rules Camel supports pluggable [Expression](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Expression.md) strategies using a variety of different [Languages](../components/4.22.x/languages/index.md).
+To support dynamic rules Camel supports pluggable [Expression](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Expression.html) strategies using a variety of different [Languages](../components/4.22.x/languages/index.md).
 
 > **Note**
 > The [Simple](../components/4.22.x/languages/simple-language.md) language is often used as predicates and expressions with the Camel EIPs.
 
-If you are outside the DSL and want to create your own expressions you can either implement the [Expression interface](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Expression.md), reuse one of the other builders or try the [ExpressionBuilder class](https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/org/apache/camel/support/builder/ExpressionBuilder.md).
+If you are outside the DSL and want to create your own expressions you can either implement the [Expression interface](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Expression.html), reuse one of the other builders or try the [ExpressionBuilder class](https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/org/apache/camel/support/builder/ExpressionBuilder.html).
 
 ## Expression API
 
@@ -48,7 +48,7 @@ from("direct:start")
 
 There are shortcuts as well: `setBody(exchange → …​)` takes a function of the exchange, and `setHeader(name, () → …​)` a supplier of the value.
 
-These are Java only. In XML and YAML, call a method of a bean instead, and bind its parameters with the method option (see [Parameter binding using method option](bean-binding.html#_parameter_binding_using_method_option)).
+These are Java only. In XML and YAML, call a method of a bean instead, and bind its parameters with the method option (see [Parameter binding using method option](bean-binding.md#_parameter_binding_using_method_option)).
 
 ## Loading the expression from a resource
 

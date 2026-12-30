@@ -4,7 +4,7 @@ by Marcin Grzejszczak in Howtos
 
 Micrometer Observation: how to configure Distributed Tracing and Metrics
 
-The Spring Observability Team has added native observability support for Spring Applications with Spring Framework 6 and Spring Boot 3. You can read more about the feature in [the Spring blog](https://spring.io/blog/2022/10/12/observability-with-spring-boot-3) where the Micrometer team explains what Observability and [Micrometer Observation](https://docs.micrometer.io/micrometer/reference/observation.md) projects are. This blog post will explain how to set up Micrometer Observation and how you can add observability to your Camel projects.
+The Spring Observability Team has added native observability support for Spring Applications with Spring Framework 6 and Spring Boot 3. You can read more about the feature in [the Spring blog](https://spring.io/blog/2022/10/12/observability-with-spring-boot-3) where the Micrometer team explains what Observability and [Micrometer Observation](https://docs.micrometer.io/micrometer/reference/observation.html) projects are. This blog post will explain how to set up Micrometer Observation and how you can add observability to your Camel projects.
 
 ## Setting up the ObservationRegistry
 
@@ -38,8 +38,8 @@ registry.observationConfig().observationHandler(new DefaultTracingObservationHan
 ```
 
 -   <1> - for tracing a `Tracer` is needed. Check the [docs](https://docs.micrometer.io/tracing/reference/) on more information on how to set it up
--   <2> - for metrics a `MeterRegistry` is needed. Check the [docs](https://docs.micrometer.io/micrometer/reference/concepts.md) on more information on how to wotk with Micrometer
--   <3> - an `ObservationRegistry` is required to create `Observation`. Check the [docs](https://docs.micrometer.io/micrometer/reference/observation.md) on more information on how to set it up
+-   <2> - for metrics a `MeterRegistry` is needed. Check the [docs](https://docs.micrometer.io/micrometer/reference/concepts.html) on more information on how to wotk with Micrometer
+-   <3> - an `ObservationRegistry` is required to create `Observation`. Check the [docs](https://docs.micrometer.io/micrometer/reference/observation.html) on more information on how to set it up
 -   <4> - to add capabilities to `ObservationRegistry` one needs to add handlers. Here you have an example of a handler for metrics
 -   <5> - Here you have an example of a handler for tracing. This is a basic sample, for more information check this [part of the docs](https://docs.micrometer.io/tracing/reference/configuring.html#_handler_configuration)
 

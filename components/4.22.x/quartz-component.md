@@ -202,7 +202,7 @@ The `fireTime` header contains the `java.util.Date` of when the exchange was fir
 
 ### Using Cron Triggers
 
-Quartz supports [Cron-like expressions](http://www.quartz-scheduler.org/documentation/quartz-2.3.0/tutorials/crontrigger.md) for specifying timers in a handy format. You can use these expressions in the `cron` URI parameter; though, to preserve valid URI encoding, we allow `+` to be used instead of spaces.
+Quartz supports [Cron-like expressions](http://www.quartz-scheduler.org/documentation/quartz-2.3.0/tutorials/crontrigger.html) for specifying timers in a handy format. You can use these expressions in the `cron` URI parameter; though, to preserve valid URI encoding, we allow `+` to be used instead of spaces.
 
 For example, the following will fire a message every five minutes starting at 12pm (noon) to 6pm on weekdays:
 

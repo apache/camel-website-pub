@@ -34,7 +34,7 @@ When you install Camel K, if you do not specify otherwise, the default configura
 
 # Put a Maven proxy in your life
 
-Let’s have a look now at one of the [Maven best practices: using a repository manager](https://maven.apache.org/repository-management.md). I’m not entering in the details about all the benefits. I just want to focus on the one related to bandwidth savings.
+Let’s have a look now at one of the [Maven best practices: using a repository manager](https://maven.apache.org/repository-management.html). I’m not entering in the details about all the benefits. I just want to focus on the one related to bandwidth savings.
 
 ![Camel K plus Maven proxy](diagram_2.png)
 

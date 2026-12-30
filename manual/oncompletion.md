@@ -173,7 +173,7 @@ You can identify if the Exchange is an OnCompletion Exchange as Camel will add t
 
 This works just like the route level except from the fact that they are defined globally.
 
-A global `onCompletion` is not global to the `CamelContext`. It applies to the routes of the same `RouteBuilder` (Java), the routes of the same file (YAML), or the routes inside the same `<camelContext>` (classic Spring XML). The XML DSL (`<routes>` or `<camel>` files) has no global `onCompletion`: use a route configuration instead. For an `onCompletion` on every route, use a [route configuration](route-configuration.md) without an id. It applies to all routes that do not select a route configuration of their own (see [Default route configurations](route-configuration.html#_default_route_configurations)).
+A global `onCompletion` is not global to the `CamelContext`. It applies to the routes of the same `RouteBuilder` (Java), the routes of the same file (YAML), or the routes inside the same `<camelContext>` (classic Spring XML). The XML DSL (`<routes>` or `<camel>` files) has no global `onCompletion`: use a route configuration instead. For an `onCompletion` on every route, use a [route configuration](route-configuration.md) without an id. It applies to all routes that do not select a route configuration of their own (see [Default route configurations](route-configuration.md#_default_route_configurations)).
 
 An example below:
 

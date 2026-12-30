@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-The FOP component allows you to render a message into different output formats using [Apache FOP](http://xmlgraphics.apache.org/fop/index.md).
+The FOP component allows you to render a message into different output formats using [Apache FOP](http://xmlgraphics.apache.org/fop/index.html).
 
 > **Note**
 > When running on JDK 25 or later, Apache FOP encounters a re-entrant XML parsing error due to an internal JDK change ([FOP-3275](https://issues.apache.org/jira/browse/FOP-3275)). To work around this, add `net.sf.saxon:Saxon-HE` to your classpath, which provides an alternative XSLT processor that is not affected by this issue.
@@ -28,7 +28,7 @@ fop://outputFormat?\[options\]
 
 ### Output Formats
 
-The primary output format is PDF, but other output [formats](http://xmlgraphics.apache.org/fop/0.95/output.md) are also supported:
+The primary output format is PDF, but other output [formats](http://xmlgraphics.apache.org/fop/0.95/output.html) are also supported:
 
   
 | name | outputFormat | description |
@@ -166,7 +166,7 @@ The FOP component supports the following message header(s), which is/are listed 
 
 ### Configuration file
 
-The location of a configuration file with the following [structure](http://xmlgraphics.apache.org/fop/1.0/configuration.md). The file is loaded from the classpath by default. You can use `file:`, or `classpath:` as prefix to load the resource from file or classpath. In previous releases, the file is always loaded from the file system.
+The location of a configuration file with the following [structure](http://xmlgraphics.apache.org/fop/1.0/configuration.html). The file is loaded from the classpath by default. You can use `file:`, or `classpath:` as prefix to load the resource from file or classpath. In previous releases, the file is always loaded from the file system.
 
 ### Message Operations
 

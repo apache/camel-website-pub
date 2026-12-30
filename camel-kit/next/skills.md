@@ -2,7 +2,7 @@
 
 A skill is a directory with a manifest, `SKILL.md`, and an optional `guides/` directory of instruction files loaded on demand. Skills are not code: they are structured prompts with step-by-step procedures, catalog tool calls, conditions and shared guide imports. They live in `kit/camel-kit-core/src/main/resources/skills/` and `init` copies them, adapted to the agent, into the project.
 
-During an upgrade, `init --dry-run` lists changed and retired paths and counts the files already current. `init --force` refreshes unmodified skills and guides. For each local conflict it keeps your file and saves the proposed version under `.camel-kit/conflicts/catalog/` with a `.proposed` suffix, including the assistant’s invocation metadata and traits. See [how to compare or accept a proposed file](getting-started.html#existing-project).
+During an upgrade, `init --dry-run` lists changed and retired paths and counts the files already current. `init --force` refreshes unmodified skills and guides. For each local conflict it keeps your file and saves the proposed version under `.camel-kit/conflicts/catalog/` with a `.proposed` suffix, including the assistant’s invocation metadata and traits. See [how to compare or accept a proposed file](getting-started.md#existing-project).
 
 ## Skill tiers and callers
 
@@ -25,7 +25,7 @@ Four internal helpers supply the pipeline’s instructions. Brainstorm uses `cam
 
 ## Invoking a public skill
 
-You can invoke all eleven public skills directly. Use the syntax for your assistant in the [public skill entry points table](agents.html#entry-points). For example, replace `camel-start` with `camel-debug` to troubleshoot a route. The table also explains how to invoke Ship on Pi and Qwen.
+You can invoke all eleven public skills directly. Use the syntax for your assistant in the [public skill entry points table](agents.md#entry-points). For example, replace `camel-start` with `camel-debug` to troubleshoot a route. The table also explains how to invoke Ship on Pi and Qwen.
 
 Kit generates command stubs only for public skills. Claude, Bob Shell and Qwen expose the eleven public entries in their command or skill pickers. Antigravity and Codex also list the four installed helpers, as do Copilot’s `skill list` inventory and OpenCode’s command list. Pi omits the helpers from the model’s skill list but still accepts an explicit `/skill:camel-verify`. Use the calling workflow for these helpers so they receive their inputs and return their results to the right stage.
 
@@ -65,7 +65,7 @@ camel-kit hook --id step/validate/report/coverage --input input.json
 -   `invoke-skill`, `needs-input` and `failed` return exit code 1 with their JSON status on standard output. Only exit code zero with `passed` satisfies this contribution. Return the outcome to the calling skill or developer. The assistant decides when the ordinary stage’s other requirements are also complete.
     
 
-The verifier checks the provider’s observations for completeness and binds them to the selected files. The provider performs the domain check. See [implementing a handler](contributing.html#implement-hook).
+The verifier checks the provider’s observations for completeness and binds them to the selected files. The provider performs the domain check. See [implementing a handler](contributing.md#implement-hook).
 
 ## Shared guides
 
@@ -144,4 +144,4 @@ For example, Claude Code’s `camel-execute.append.md` adds parallel subagent di
 
 ## Adding a skill
 
-Register every core skill in the workflow manifest and check its generated entry points on all eight targets. Run `ShippedAssetStructureTest` after any skill, template or trait change. See [adding a core skill](contributing.html#skills) and [contributing a pack](contributing.html#skill-packs).
+Register every core skill in the workflow manifest and check its generated entry points on all eight targets. Run `ShippedAssetStructureTest` after any skill, template or trait change. See [adding a core skill](contributing.md#skills) and [contributing a pack](contributing.md#skill-packs).

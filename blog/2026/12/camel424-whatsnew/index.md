@@ -144,7 +144,7 @@ The new [CXF Platform HTTP](../../../../components/next/others/cxf-platform-http
 
 Some bugs only happen once in a few hundred runs: when a connection drops at the moment a commit is in flight, or when a lock expires during a slow poll. Neither a reviewer nor an AI reading the code finds them reliably, and an ordinary test does not hit them, because a test cannot choose the order in which things happen.
 
-[Deterministic simulation testing](https://martinfowler.com/articles/deterministic-simulation-testing.md) (DST) turns this around. The test controls the clock and decides when each part runs, so a consumer that waits 30 seconds for a lock to expire costs nothing. And the same seed runs the same scenario again, in exactly the same order.
+[Deterministic simulation testing](https://martinfowler.com/articles/deterministic-simulation-testing.html) (DST) turns this around. The test controls the clock and decides when each part runs, so a consumer that waits 30 seconds for a lock to expire costs nothing. And the same seed runs the same scenario again, in exactly the same order.
 
 The new [Test DST](../../../../components/next/others/test-dst.md) module brings this to Camel. It runs the real code of a Camel consumer under a seeded, virtual-time scheduler. Only the external system is faked, by a _world_. The world injects faults chosen by the seed and checks invariants at the end of each run, and thousands of runs take seconds:
 

@@ -40,4 +40,4 @@ For example, assuming `.wasm` files are read from a classpath location of `was/m
 quarkus.native.resources.includes = wasm/modules/*.wasm
 ```
 
-More information about selecting resources for inclusion in the native executable can be found in the [native mode user guide](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+More information about selecting resources for inclusion in the native executable can be found in the [native mode user guide](../../user-guide/native-mode.md#embedding-resource-in-native-executable).

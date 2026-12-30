@@ -18,7 +18,7 @@ Or to configure the `delimeter` of the CSV dataformat to be a semicolon(;) you c
 camel.dataformat.csv.delimiter=;
 ```
 
-Camel will use it’s [TypeConverter](spring-boot.html#typeconverter) mechanism when setting properties to the desired type.
+Camel will use it’s [TypeConverter](spring-boot.md#typeconverter) mechanism when setting properties to the desired type.
 
 You can refer to beans in the Registry using the `#bean:name`:
 
@@ -37,7 +37,7 @@ public JmsTransactionManager myjtaTransactionManager(PooledConnectionFactory poo
 }
 ```
 
-Beans can also be created in [configuration files](../../components/4.22.x/others/main.html#_specifying_custom_beans) but it isn’t recommended for complex use cases.
+Beans can also be created in [configuration files](../../components/4.22.x/others/main.md#_specifying_custom_beans) but it isn’t recommended for complex use cases.
 
 ## Using Beans
 

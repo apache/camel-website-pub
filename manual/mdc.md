@@ -50,7 +50,7 @@ Both options take a comma-separated list of names. A name can have `*` as a wild
 
 ## Trace and span ids
 
-To log the ids of the current trace and span, use a tracer of `camel-telemetry`, such as [OpenTelemetry 2](../components/4.22.x/others/opentelemetry2.html#_mdc_logging) or Micrometer Observability, together with `camel-mdc`:
+To log the ids of the current trace and span, use a tracer of `camel-telemetry`, such as [OpenTelemetry 2](../components/4.22.x/others/opentelemetry2.md#_mdc_logging) or Micrometer Observability, together with `camel-mdc`:
 
 ```properties
 camel.opentelemetry2.enabled = true

@@ -36,4 +36,4 @@ When the `schema` option refers to the classpath, the schema must be included in
 quarkus.native.resources.includes = schemas/*.wsdl,schemas/*.xsd
 ```
 
-More information about selecting resources for inclusion in the native image can be found in the [native mode user guide](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+More information about selecting resources for inclusion in the native image can be found in the [native mode user guide](../../user-guide/native-mode.md#embedding-resource-in-native-executable).

@@ -23,7 +23,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ldap:ldapServerBean\[?options\]
 
-The _ldapServerBean_ portion of the URI refers to a [DirContext](https://docs.oracle.com/en/java/javase/17/docs/api/java.naming/javax/naming/directory/DirContext.md) bean in the registry. The LDAP component only supports producer endpoints, which means that an `ldap` URI cannot appear in the `from` at the start of a route.
+The _ldapServerBean_ portion of the URI refers to a [DirContext](https://docs.oracle.com/en/java/javase/17/docs/api/java.naming/javax/naming/directory/DirContext.html) bean in the registry. The LDAP component only supports producer endpoints, which means that an `ldap` URI cannot appear in the `from` at the start of a route.
 
 ## Configuring Options
 
@@ -178,7 +178,7 @@ The preceding example declares a regular Sun-based LDAP `DirContext` that connec
 > **Important**
 > The camel-ldap component uses the message body to filter the search results. Therefore, the message body should be protected from LDAP injection. To assist with this, you can use `org.apache.camel.component.ldap.LdapHelper` utility class that has method(s) to escape string values to be LDAP injection safe.
 
-See the following link for information about [LDAP Injection](https://cheatsheetseries.owasp.org/cheatsheets/LDAP_Injection_Prevention_Cheat_Sheet.md).
+See the following link for information about [LDAP Injection](https://cheatsheetseries.owasp.org/cheatsheets/LDAP_Injection_Prevention_Cheat_Sheet.html).
 
 ## Examples
 

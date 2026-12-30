@@ -1,6 +1,6 @@
 # Poll
 
-Camel supports the [Content Enricher](http://www.enterpriseintegrationpatterns.com/DataEnricher.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Content Enricher](http://www.enterpriseintegrationpatterns.com/DataEnricher.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![image](_images/eip/DataEnricher.gif)
 
@@ -216,7 +216,7 @@ When using `poll` or `pollEnrich` with the file based components, then the `eage
 
 This improves performance for use-cases without need for sorting first.
 
-Each call of `poll` or `pollEnrich` returns one file. To read all the files of a directory, see [Reading all the files of a directory](pollEnrich-eip.html#_reading_all_the_files_of_a_directory).
+Each call of `poll` or `pollEnrich` returns one file. To read all the files of a directory, see [Reading all the files of a directory](pollEnrich-eip.md#_reading_all_the_files_of_a_directory).
 
 #### The file name of a dynamic uri
 

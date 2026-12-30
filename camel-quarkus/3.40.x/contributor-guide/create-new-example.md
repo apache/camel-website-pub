@@ -2,7 +2,7 @@
 
 This guide outlines how to contribute a new example project to [camel-quarkus-examples](https://github.com/apache/camel-quarkus-examples).
 
-1.  You should know [how to build](index.html#how-to-build).
+1.  You should know [how to build](index.md#how-to-build).
     
 2.  Make sure that nobody else works on the same example project already by searching through the [GitHub issues](https://github.com/apache/camel-quarkus/issues) or search the [examples label](https://github.com/apache/camel-quarkus/labels/example).
     

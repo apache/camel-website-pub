@@ -206,7 +206,7 @@ You can also configure the CXF REST endpoint through the spring configuration.
 >
 > -   the [schema file](https://github.com/apache/camel/blob/main/components/camel-cxf/camel-cxf-spring-rest/src/main/resources/schema/cxfJaxrsEndpoint.xsd).
 >     
-> -   [CXF JAX-RS documentation](http://cxf.apache.org/docs/jax-rs.md).
+> -   [CXF JAX-RS documentation](http://cxf.apache.org/docs/jax-rs.html).
 
 ## Examples
 
@@ -385,7 +385,7 @@ Request: type=gold, active=true, customerData=<Customer.toString() representatio
 
 ### Consuming a REST Request - Default Binding Style
 
-The [CXF JAXRS front end](http://cxf.apache.org/docs/jax-rs.md) implements the [JAX-RS (JSR-311) API](https://javaee.github.io/jsr311/), so we can export the resource classes as a REST service. And we leverage the [CXF Invoker API](http://cxf.apache.org/docs/invokers.md) to turn a REST request into a normal Java object method invocation. You don’t need to specify the URI template within your endpoint, CXF takes care of the REST request URI to resource class method mapping according to the JSR-311 specification. All you need to do in Camel is delegate this method request to the right processor or endpoint.
+The [CXF JAXRS front end](http://cxf.apache.org/docs/jax-rs.html) implements the [JAX-RS (JSR-311) API](https://javaee.github.io/jsr311/), so we can export the resource classes as a REST service. And we leverage the [CXF Invoker API](http://cxf.apache.org/docs/invokers.html) to turn a REST request into a normal Java object method invocation. You don’t need to specify the URI template within your endpoint, CXF takes care of the REST request URI to resource class method mapping according to the JSR-311 specification. All you need to do in Camel is delegate this method request to the right processor or endpoint.
 
 Here is an example of a CXFRS route…​
 
@@ -462,7 +462,7 @@ public interface CustomerServiceResource {
 
 ### How to invoke the REST service through camel-cxfrs producer
 
-The [CXF JAXRS front end](http://cxf.apache.org/docs/jax-rs.md) implements [a proxy-based client API](http://cxf.apache.org/docs/jax-rs-client-api.html#JAX-RSClientAPI-Proxy-basedAPI), with this API you can invoke the remote REST service through a proxy. The `camel-cxfrs` producer is based on this [proxy API](http://cxf.apache.org/docs/jax-rs-client-api.html#JAX-RSClientAPI-Proxy-basedAPI). You need to specify the operation name in the message header and prepare the parameter in the message body, the camel-cxfrs producer will generate the right REST request for you. Without the `CamelCxfOperationName` header, the producer fails with a `NoSuchMethodException` that names it.
+The [CXF JAXRS front end](http://cxf.apache.org/docs/jax-rs.html) implements [a proxy-based client API](http://cxf.apache.org/docs/jax-rs-client-api.html#JAX-RSClientAPI-Proxy-basedAPI), with this API you can invoke the remote REST service through a proxy. The `camel-cxfrs` producer is based on this [proxy API](http://cxf.apache.org/docs/jax-rs-client-api.html#JAX-RSClientAPI-Proxy-basedAPI). You need to specify the operation name in the message header and prepare the parameter in the message body, the camel-cxfrs producer will generate the right REST request for you. Without the `CamelCxfOperationName` header, the producer fails with a `NoSuchMethodException` that names it.
 
 The `CamelCxfOperationName` header replaced the `operationName` header. The producer does not read the former name, and the default header filter strategy does not send it to the service as an HTTP header.
 
@@ -491,7 +491,7 @@ assertEquals(200, exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE), 
 assertEquals("value", exchange.getMessage().getHeader("key"), "Get a wrong header value");
 ```
 
-The [CXF JAXRS front end](http://cxf.apache.org/docs/jax-rs.md) also provides [an HTTP centric client API](http://cxf.apache.org/docs/jax-rs-client-api.html#JAX-RSClientAPI-CXFWebClientAPI). You can also invoke this API from `camel-cxfrs` producer. You need to specify the [HTTP\_PATH](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Exchange.html#HTTP_PATH) and the [HTTP\_METHOD](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Exchange.html#HTTP_METHOD) and let the producer use the http centric client API by using the URI option **httpClientAPI** or by setting the message header `CamelCxfRsUsingHttpAPI`. You can turn the response object to the type class specified with the message header `CamelCxfRsResponseClass`.
+The [CXF JAXRS front end](http://cxf.apache.org/docs/jax-rs.html) also provides [an HTTP centric client API](http://cxf.apache.org/docs/jax-rs-client-api.html#JAX-RSClientAPI-CXFWebClientAPI). You can also invoke this API from `camel-cxfrs` producer. You need to specify the [HTTP\_PATH](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Exchange.html#HTTP_PATH) and the [HTTP\_METHOD](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Exchange.html#HTTP_METHOD) and let the producer use the http centric client API by using the URI option **httpClientAPI** or by setting the message header `CamelCxfRsUsingHttpAPI`. You can turn the response object to the type class specified with the message header `CamelCxfRsResponseClass`.
 
 _Java-only: Java test API (ProducerTemplate with inline Processor)_
 

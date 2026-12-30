@@ -142,4 +142,4 @@ from("direct:start")
     .to("mock:result");
 ```
 
-The Chunk EIP gives a `List` instead of an array, packs the parts of the text into segments of at most `maxSegmentSize`, and needs a bean for Qwen. Unlike the Tokenizer EIP, which never counts tokens, the Chunk EIP uses the token count estimator: a Qwen estimator then sends the text to Alibaba Cloud DashScope. See the migration table of the [Chunk EIP](../eips/chunker-eip.html#_migrating_from_the_tokenizer_eip).
+The Chunk EIP gives a `List` instead of an array, packs the parts of the text into segments of at most `maxSegmentSize`, and needs a bean for Qwen. Unlike the Tokenizer EIP, which never counts tokens, the Chunk EIP uses the token count estimator: a Qwen estimator then sends the text to Alibaba Cloud DashScope. See the migration table of the [Chunk EIP](../eips/chunker-eip.md#_migrating_from_the_tokenizer_eip).

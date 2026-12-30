@@ -32,7 +32,7 @@ Camel 3.9 (Click to enlarge)
 
 And in Camel 3.9 that is **ZERO**
 
-For more details read [Claus blog post](http://www.davsclaus.com/2021/03/apache-camel-39-no-more-saw-tooth-jvm.md) which explains how this was done.
+For more details read [Claus blog post](http://www.davsclaus.com/2021/03/apache-camel-39-no-more-saw-tooth-jvm.html) which explains how this was done.
 
 ### Optimized core
 

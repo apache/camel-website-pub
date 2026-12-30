@@ -1,6 +1,6 @@
 # CronScheduledRoutePolicy
 
-`CronScheduledRoutePolicy` is a [ScheduledRoutePolicy](route-policy.html#_scheduledroutepolicy) that facilitates route activation, deactivation, suspension and resumption of routes based on a [Quartz](../components/4.22.x/quartz-component.md) cron trigger.
+`CronScheduledRoutePolicy` is a [ScheduledRoutePolicy](route-policy.md#_scheduledroutepolicy) that facilitates route activation, deactivation, suspension and resumption of routes based on a [Quartz](../components/4.22.x/quartz-component.md) cron trigger.
 
 > **Tip**
 > Relationship to the Quartz component
@@ -48,7 +48,7 @@ To perform a route operation at a given time, the following information must be 
 
 ### Cron expression format
 
-The cron expressions use the Quartz format, which starts with seconds: `seconds minutes hours day-of-month month day-of-week [year]`. One of `day-of-month` and `day-of-week` must be `?`. For example, `0 0 8 ? * MON-FRI` is at 8:00 from Monday to Friday. A Unix cron expression with five fields, such as `* * * * *`, is invalid, and Camel fails to start. See [Using Cron Triggers](../components/4.22.x/quartz-component.html#_using_cron_triggers) in the Quartz component.
+The cron expressions use the Quartz format, which starts with seconds: `seconds minutes hours day-of-month month day-of-week [year]`. One of `day-of-month` and `day-of-week` must be `?`. For example, `0 0 8 ? * MON-FRI` is at 8:00 from Monday to Friday. A Unix cron expression with five fields, such as `* * * * *`, is invalid, and Camel fails to start. See [Using Cron Triggers](../components/4.22.x/quartz-component.md#_using_cron_triggers) in the Quartz component.
 
 ## Configuring the route policy
 

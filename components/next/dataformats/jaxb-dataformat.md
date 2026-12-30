@@ -82,7 +82,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ### Using the Java DSL
 
-The following example uses a named DataFormat of `jaxb` which is configured with a Java package name to initialize the [JAXBContext](https://jakarta.ee/specifications/xml-binding/4.0/apidocs/jakarta.xml.bind/jakarta/xml/bind/JAXBContext.md).
+The following example uses a named DataFormat of `jaxb` which is configured with a Java package name to initialize the [JAXBContext](https://jakarta.ee/specifications/xml-binding/4.0/apidocs/jakarta.xml.bind/jakarta/xml/bind/JAXBContext.html).
 
 _Java-only: Java programmatic data format instantiation_
 
@@ -443,7 +443,7 @@ The following example shows using the Spring DSL and also enabling Camel’s non
 
 ### Working with the `ObjectFactory`
 
-If you use XJC to create the java class from the schema, you will get an `ObjectFactory` for your JAXB context. Since the `ObjectFactory` uses [JAXBElement](https://jakarta.ee/specifications/xml-binding/4.0/apidocs/jakarta.xml.bind/jakarta/xml/bind/JAXBElement.md) to hold the reference of the schema and element instance value, `JaxbDataformat` will ignore the `JAXBElement` by default, and you will get the element instance value instead of the `JAXBElement` object from the unmarshaled message body.
+If you use XJC to create the java class from the schema, you will get an `ObjectFactory` for your JAXB context. Since the `ObjectFactory` uses [JAXBElement](https://jakarta.ee/specifications/xml-binding/4.0/apidocs/jakarta.xml.bind/jakarta/xml/bind/JAXBElement.html) to hold the reference of the schema and element instance value, `JaxbDataformat` will ignore the `JAXBElement` by default, and you will get the element instance value instead of the `JAXBElement` object from the unmarshaled message body.
 
 If you want to get the `JAXBElement` object form the unmarshaled message body, you need to set the `JaxbDataFormat` `ignoreJAXBElement` property to be `false`.
 

@@ -216,7 +216,7 @@ _Java-only: endpoint URI syntax_
 ircs:host[:port]/#room?username=user&password=pass
 ```
 
-By default, the IRC transport uses [SSLDefaultTrustManager](http://moepii.sourceforge.net/irclib/javadoc/org/schwering/irc/lib/ssl/SSLDefaultTrustManager.md). If you need to provide your own custom trust manager, use the `trustManager` parameter as follows:
+By default, the IRC transport uses [SSLDefaultTrustManager](http://moepii.sourceforge.net/irclib/javadoc/org/schwering/irc/lib/ssl/SSLDefaultTrustManager.html). If you need to provide your own custom trust manager, use the `trustManager` parameter as follows:
 
 _Java-only: endpoint URI syntax with trustManager_
 

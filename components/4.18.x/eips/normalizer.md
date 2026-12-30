@@ -1,6 +1,6 @@
 # Normalizer
 
-Camel supports the [Normalizer](https://www.enterpriseintegrationpatterns.com/patterns/messaging/Normalizer.md) from the [EIP patterns](enterprise-integration-patterns.md) book.
+Camel supports the [Normalizer](https://www.enterpriseintegrationpatterns.com/patterns/messaging/Normalizer.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 The normalizer pattern is used to process messages that are semantically equivalent, but arrive in different formats. The normalizer transforms the incoming messages into a common format.
 

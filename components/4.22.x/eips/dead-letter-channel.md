@@ -1,6 +1,6 @@
 # Dead Letter Channel
 
-Camel supports the [Dead Letter Channel](http://www.enterpriseintegrationpatterns.com/DeadLetterChannel.md) from the [EIP patterns](enterprise-integration-patterns.md) using the [DeadLetterChannel](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/DeadLetterChannel.md) processor, which is an [Error Handler](../../../manual/error-handler.md).
+Camel supports the [Dead Letter Channel](http://www.enterpriseintegrationpatterns.com/DeadLetterChannel.html) from the [EIP patterns](enterprise-integration-patterns.md) using the [DeadLetterChannel](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/DeadLetterChannel.html) processor, which is an [Error Handler](../../../manual/error-handler.md).
 
 ![image](_images/eip/DeadLetterChannelSolution.gif)
 
@@ -72,7 +72,7 @@ Notice how we have enabled the error handler on the `<camelContext>` via `errorH
 
 It is common for a temporary outage or database deadlock to cause a message to fail to process; but the chances are if it is tried a few more times with some time delay then it will complete fine. So we typically wish to use some kind of redelivery policy to decide how many times to try to redeliver a message and how long to wait before redelivery attempts.
 
-The [RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-base/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.md) defines how the message is to be redelivered. You can customize things like:
+The [RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-base/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html) defines how the message is to be redelivered. You can customize things like:
 
 -   how many times a message is attempted to be redelivered before it is considered a failure and sent to the dead letter channel
     
@@ -126,7 +126,7 @@ Camel will log delivery failures at the DEBUG logging level by default. You can 
 
 You can turn logging of stack traces on/off. If turned off Camel will still log the redelivery attempt, it’s just much less verbose.
 
-There are more options for fine-tuned logging configurations which you can find at [RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.md).
+There are more options for fine-tuned logging configurations which you can find at [RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html).
 
 ### What happens when an exception is thrown during sending to the dead letter queue?
 

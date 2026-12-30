@@ -41,7 +41,7 @@ camel version
 No Maven project, no POM file and no IDE are needed.
 
 > **Note**
-> The CLI requires internet access to download dependencies on first use. Configure a proxy and mirrors in your Maven `settings.xml`, see [Maven configuration](camel-jbang-running.html#_maven_configuration).
+> The CLI requires internet access to download dependencies on first use. Configure a proxy and mirrors in your Maven `settings.xml`, see [Maven configuration](camel-jbang-running.md#_maven_configuration).
 
 > **Tip**
 > For version-pinned installs, the Camel Wrapper, container images, or other ways to install, see [Installation Options](camel-jbang-installation.md).
@@ -109,7 +109,7 @@ camel run hello.yaml --dev
 Now edit the file in your editor and save. Camel detects the change and reloads the route, without a restart. This works for all DSLs (YAML, Java, XML). `camel dev` is a shortcut for `camel run --dev`.
 
 > **Tip**
-> Keep dev mode running while you work on your routes: it is the fastest way to prototype. For the options of dev mode, see [Running Camel](camel-jbang-running.html#_dev_mode_with_live_reload).
+> Keep dev mode running while you work on your routes: it is the fastest way to prototype. For the options of dev mode, see [Running Camel](camel-jbang-running.md#_dev_mode_with_live_reload).
 
 > **Tip**
 > For a view of your running routes, the messages and the health in the terminal, type `camel tui`. The TUI comes with the Camel CLI. See [Camel TUI](camel-jbang-tui.md).
@@ -258,7 +258,7 @@ camel run --example=openapi-server
 camel run --example=openapi-client
 ```
 
-To serve your own specification, see [Contract-first REST](camel-jbang-running.html#_contract_first_rest_from_an_openapi_specification).
+To serve your own specification, see [Contract-first REST](camel-jbang-running.md#_contract_first_rest_from_an_openapi_specification).
 
 ## Enable shell completion
 

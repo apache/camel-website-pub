@@ -26,7 +26,7 @@ ERROR: Security policy violations detected (policy=fail):
  - [secret] Secret property is configured with plain-text value [camel.component.kafka.saslPassword]
 ```
 
-Without the profile you get a warning. The [security policy](../manual/security-policy.md) is part of Camel, on Spring Boot too, and you choose what is a warning and what stops the start.
+Without the profile you get a warning. The [security policy](../manual/security-policy.md) is part of Camel, on Spring Boot too, and you choose what is a warning and what stops the start. It checks the configuration, and not the options in the endpoint URIs of your routes, so review those yourself.
 
 ## Secrets stay in the vault
 
@@ -36,7 +36,7 @@ Refer to a secret where you need its value, and it is never in your files:
 camel.component.kafka.saslPassword={{aws:kafka-login#password}}
 ```
 
-Camel reads from [the vault you have](../manual/security.html#_configuration_security_using_vaults): AWS, Azure, Google, HashiCorp, IBM, CyberArk or Kubernetes. When a secret changes, Camel can pick up the new one. Camel masks passwords and tokens in the configuration it logs.
+Camel reads from [the vault you have](../manual/security.md#_configuration_security_using_vaults): AWS, Azure, Google, HashiCorp, IBM, CyberArk or Kubernetes. When a secret changes, Camel can pick up the new one. Camel masks passwords and tokens in the configuration it logs.
 
 ## You decide who gets in
 
@@ -49,13 +49,13 @@ from("platform-http:/orders")
     .end();
 ```
 
-[Access control](../manual/security.html#_route_security) works with what you use already: Keycloak, Open Policy Agent, OpenFGA, Cedar, Spring Security, Shiro or SPIFFE.
+[Access control](../manual/security.md#_route_security) works with what you use already: Keycloak, Open Policy Agent, OpenFGA, Cedar, Spring Security, Shiro or SPIFFE.
 
 The same goes for **AI agents**. A model can be talked into the wrong call, so Camel checks each tool call outside the model: who is calling, and may they do this. See [Governed AI agents](../manual/governed-ai-agents.md).
 
 ## Ready for quantum computers
 
-Traffic that is recorded today can be read the day a quantum computer breaks its encryption. Camel has [post-quantum cryptography](../manual/security.html#_post_quantum_cryptography) for both sides of that: for connections, where TLS prefers a post-quantum key exchange when your JDK has one, and for the messages themselves, with ML-KEM to encrypt and ML-DSA to sign.
+Traffic that is recorded today can be read the day a quantum computer breaks its encryption. Camel has [post-quantum cryptography](../manual/security.md#_post_quantum_cryptography) for both sides of that: for connections, where TLS prefers a post-quantum key exchange when your JDK has one, and for the messages themselves, with ML-KEM to encrypt and ML-DSA to sign.
 
 ## Know what you run
 
@@ -69,7 +69,7 @@ CRITICAL    9.8  CVE-2022-42889  org.apache.commons:commons-text:1.9    1.10.0
 MEDIUM      6.5  CVE-2025-48924  org.apache.commons:commons-lang3:3.11  3.18.0
 ```
 
-It looks at all your dependencies, and what they bring in, and it fails a CI build when it finds something. [Dependency audit](../manual/camel-jbang-projects.html#_checking_dependencies_for_known_vulnerabilities)
+It looks at all your dependencies, and what they bring in, and it fails a CI build when it finds something. [Dependency audit](../manual/camel-jbang-projects.md#_checking_dependencies_for_known_vulnerabilities)
 
 Need the full list, for a customer or for the EU Cyber Resilience Act? `camel sbom` writes one for your application, and every Camel release comes with its own, signed. [SBOM](../manual/sbom.md)
 

@@ -1,6 +1,6 @@
 # Guaranteed Delivery
 
-Camel supports the [Guaranteed Delivery](http://www.enterpriseintegrationpatterns.com/GuaranteedMessaging.md) from the [EIP patterns](enterprise-integration-patterns.md) using among others the following components:
+Camel supports the [Guaranteed Delivery](http://www.enterpriseintegrationpatterns.com/GuaranteedMessaging.html) from the [EIP patterns](enterprise-integration-patterns.md) using among others the following components:
 
 -   [File](../file-component.md) for using file systems as a persistent store of messages
     
@@ -15,7 +15,7 @@ Camel supports the [Guaranteed Delivery](http://www.enterpriseintegrationpattern
 
 ## Example
 
-The following example demonstrates illustrates the use of [Guaranteed Delivery](http://www.enterpriseintegrationpatterns.com/GuaranteedMessaging.md) within the [JMS](../jms-component.md) component.
+The following example demonstrates illustrates the use of [Guaranteed Delivery](http://www.enterpriseintegrationpatterns.com/GuaranteedMessaging.html) within the [JMS](../jms-component.md) component.
 
 By default, a message is not considered successfully delivered until the recipient has persisted the message locally guaranteeing its receipt in the event the destination becomes unavailable.
 

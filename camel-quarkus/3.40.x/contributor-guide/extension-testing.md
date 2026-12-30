@@ -25,9 +25,9 @@ On the other hand, the use of `ConsumerTemplate` should be assessed carefully. I
 
 ### Tests
 
-Because [native tests run in a process separate](../user-guide/testing.html#jvm-vs-native-tests) from the JVM running the tests, all communication between the tests and the application under test must go over network or some other kind of interprocess communication. We typically use JAX-RS endpoints (on the application side) and [RestAssured](https://rest-assured.io/) (on the test side) for this purpose.
+Because [native tests run in a process separate](../user-guide/testing.md#jvm-vs-native-tests) from the JVM running the tests, all communication between the tests and the application under test must go over network or some other kind of interprocess communication. We typically use JAX-RS endpoints (on the application side) and [RestAssured](https://rest-assured.io/) (on the test side) for this purpose.
 
-As suggested in the [Testing user guide](../user-guide/testing.html#native-tests), our native tests typically extend their JVM counterparts using the same test code for both JVM and native mode. For this reason we abstain from using CDI and direct call of application code in our tests.
+As suggested in the [Testing user guide](../user-guide/testing.md#native-tests), our native tests typically extend their JVM counterparts using the same test code for both JVM and native mode. For this reason we abstain from using CDI and direct call of application code in our tests.
 
 Except for [RestAssured](https://rest-assured.io/), we also use [Awaitility](http://www.awaitility.org/) for awaiting some state and [AssertJ](https://assertj.github.io/doc/) for more advanced assertions.
 
@@ -66,7 +66,7 @@ Some of our test modules have very similar sets of dependencies. While it is imp
 
 When porting a Camel component to Quarkus, we generally do not want to duplicate all the fine-grained tests that are often available in Camel already. Our main goal is to make sure that the main use cases work well in native mode. But how can you figure out which are those?
 
-The use cases explained in the given components documentation usually give a good guidance. For example, when writing tests for the SQL extension, you would go to documentation page of the [SQL component](../../../components/4.22.x/sql-component.md) and try to cover the use cases mentioned there: [Treatment of the message body](../../../components/4.22.x/sql-component.html#_treatment_of_the_message_body) [Result of the query](../../../components/4.22.x/sql-component.html#_result_of_the_query), [Using StreamList](../../../components/4.22.x/sql-component.html#_using_streamlist), etc.
+The use cases explained in the given components documentation usually give a good guidance. For example, when writing tests for the SQL extension, you would go to documentation page of the [SQL component](../../../components/4.22.x/sql-component.md) and try to cover the use cases mentioned there: [Treatment of the message body](../../../components/4.22.x/sql-component.md#_treatment_of_the_message_body) [Result of the query](../../../components/4.22.x/sql-component.md#_result_of_the_query), [Using StreamList](../../../components/4.22.x/sql-component.md#_using_streamlist), etc.
 
 In any case, both consumer and producer of the component (if the component supports both) should be covered.
 

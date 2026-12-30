@@ -112,7 +112,7 @@ This can be accomplished by adding the configuration property `quarkus.native.re
 quarkus.native.resources.includes = certs/*.pem,certs/*.key
 ```
 
-More information about selecting resources for inclusion in the native executable can be found in the [native mode guide](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+More information about selecting resources for inclusion in the native executable can be found in the [native mode guide](../../user-guide/native-mode.md#embedding-resource-in-native-executable).
 
 ## Camel Quarkus limitations
 

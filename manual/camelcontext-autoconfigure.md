@@ -62,7 +62,7 @@ The following SPI services can only a single instance (singleton) be in the [Reg
 | `UnitOfWorkFactory` | To use a custom unit of work factory |
 | `UuidGenerator` | To use a custom [uuid generator](uuidgenerator.md) |
 | `VariableRepositoryFactory` | To use a custom factory of [variable](variables.md) repositories |
-| `AwsVaultConfiguration, AzureVaultConfiguration, CyberArkVaultConfiguration, GcpVaultConfiguration, HashicorpVaultConfiguration, KubernetesVaultConfiguration, SqlVaultConfiguration` | To configure the access to a [vault](security.html#_configuration_security_using_vaults) |
+| `AwsVaultConfiguration, AzureVaultConfiguration, CyberArkVaultConfiguration, GcpVaultConfiguration, HashicorpVaultConfiguration, KubernetesVaultConfiguration, SqlVaultConfiguration` | To configure the access to a [vault](security.md#_configuration_security_using_vaults) |
 
 For the following SPI services, there can be multiple (one or more) implementations in the [Registry](registry.md).
 

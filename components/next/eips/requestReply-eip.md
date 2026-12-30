@@ -1,6 +1,6 @@
 # Request Reply
 
-Camel supports the [Request Reply](http://www.enterpriseintegrationpatterns.com/RequestReply.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Request Reply](http://www.enterpriseintegrationpatterns.com/RequestReply.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 When an application sends a message, how can it get a response from the receiver?
 

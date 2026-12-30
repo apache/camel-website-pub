@@ -132,4 +132,4 @@ More examples of WireMock usage can be found in the Camel Quarkus integration te
 
 ## Citrus Testing Framework
 
-The [Citrus Testing Framework](https://citrusframework.org/) provides advanced integration testing capabilities for Camel Quarkus applications. For detailed information about using Citrus with Quarkus test support, see [Integration Testing with Citrus](../../../../manual/integration-test.html#_quarkus_test_support) in the Apache Camel documentation.
+The [Citrus Testing Framework](https://citrusframework.org/) provides advanced integration testing capabilities for Camel Quarkus applications. For detailed information about using Citrus with Quarkus test support, see [Integration Testing with Citrus](../../../../manual/integration-test.md#_quarkus_test_support) in the Apache Camel documentation.

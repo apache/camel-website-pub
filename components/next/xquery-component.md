@@ -329,7 +329,7 @@ _Java-only: setHeader with xquery() and class literal_
 
 XQuery is a very powerful language for querying, searching, sorting and returning XML. For help learning XQuery, try these tutorials
 
--   Mike Kay’s [XQuery Primer](http://www.stylusstudio.com/xquery_primer.md)
+-   Mike Kay’s [XQuery Primer](http://www.stylusstudio.com/xquery_primer.html)
     
 -   The W3Schools [XQuery Tutorial](https://www.w3schools.com/xml/xquery_intro.asp)
     

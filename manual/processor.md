@@ -1,6 +1,6 @@
 # Processor
 
-The [Processor](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.md) interface is used to implement consumers of message exchanges, or to implement a [Message Translator](../components/4.22.x/eips/message-translator.md), and other use-cases.
+The [Processor](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.html) interface is used to implement consumers of message exchanges, or to implement a [Message Translator](../components/4.22.x/eips/message-translator.md), and other use-cases.
 
 The `Processor` is a central API both internally and externally with Camel. The `Processor` has a single method `process` (see below) that for example every [EIPs](../components/4.22.x/eips/enterprise-integration-patterns.md) implements.
 
@@ -128,4 +128,4 @@ A bean is a plain Java object that does not need to know Camel. Camel chooses th
 
 In both cases, by default all exchanges share one instance, also when they run at the same time. Keep processors and beans stateless, or make them thread-safe.
 
-Keep the state of one message on the exchange, not in fields of the processor or bean: in the message body and headers, in exchange properties, or in [variables](variables.md). Do not use a `ThreadLocal` either. The thread that routes an exchange can change at an asynchronous step, such as the [Threads](../components/4.22.x/eips/threads-eip.md) EIP, a `delay`, or an asynchronous producer. To get one bean instance per exchange, see [Bean scope](../components/4.22.x/eips/bean-eip.html#_bean_scope).
+Keep the state of one message on the exchange, not in fields of the processor or bean: in the message body and headers, in exchange properties, or in [variables](variables.md). Do not use a `ThreadLocal` either. The thread that routes an exchange can change at an asynchronous step, such as the [Threads](../components/4.22.x/eips/threads-eip.md) EIP, a `delay`, or an asynchronous producer. To get one bean instance per exchange, see [Bean scope](../components/4.22.x/eips/bean-eip.md#_bean_scope).

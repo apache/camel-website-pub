@@ -6,7 +6,7 @@ Support for using Spring XML files containing Camel XML routes.
 
 However this is not a recommended practice as Camel XML is creating and managing a `SpringCamelContext` created by standard Spring framework that predates Spring Boot.
 
-For routes in XML files without a `<camelContext>`, use the `camel-xml-io-dsl-starter` instead, as described in [Adding XML routes](spring-boot.html#_adding_xml_routes).
+For routes in XML files without a `<camelContext>`, use the `camel-xml-io-dsl-starter` instead, as described in [Adding XML routes](spring-boot.md#_adding_xml_routes).
 
 ## Using a Spring XML file
 
@@ -55,4 +55,4 @@ The file `src/main/resources/camel-context.xml` declares the routes in a `<camel
 
 This `<camelContext>` is the `CamelContext` of the application: Spring Boot does not create a second one. The starter configures it with the `camel.*` properties of Spring Boot, such as `camel.main.name`. The `RouteBuilder` beans of the application are added to it too, so Java and XML routes run in the same `CamelContext`.
 
-The timer does not keep the JVM running. In an application without a web server, also set `camel.main.run-controller=true`, or the application exits before the timer fires. See [Keeping the application alive](spring-boot.html#_keeping_the_application_alive).
+The timer does not keep the JVM running. In an application without a web server, also set `camel.main.run-controller=true`, or the application exits before the timer fires. See [Keeping the application alive](spring-boot.md#_keeping_the_application_alive).

@@ -1,6 +1,6 @@
 # EIPs
 
-Camel supports most of the [Enterprise Integration Patterns](http://www.eaipatterns.com/toc.md) from the excellent book by Gregor Hohpe and Bobby Woolf.
+Camel supports most of the [Enterprise Integration Patterns](http://www.eaipatterns.com/toc.html) from the excellent book by Gregor Hohpe and Bobby Woolf.
 
 ## Messaging Systems
 

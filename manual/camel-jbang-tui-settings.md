@@ -21,7 +21,7 @@ See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
 
 ## Actions Menu (F2)
 
-Press `F2` to open the actions menu with the operations that are not tied to one tab. Entries that need a selected integration (Send Message, Browse Files) are dimmed when none is selected.
+Press `F2` to open the actions menu with the operations that are not tied to one tab. Entries that need a selected integration (Send Message, Replay Messages, Browse Files) are dimmed when none is selected.
 
  
 | Action | Description |
@@ -29,8 +29,9 @@ Press `F2` to open the actions menu with the operations that are not tied to one
 | Go to…​ (Shift+F2) | Jump to a tab by name. |
 | Switch Integration (F3) | Select another running integration. |
 | Send Message | Send a test message to a route, with a body, headers and exchange pattern (see [Sending Test Messages](#_sending_test_messages)). |
-| Run an Example…​ | Browse and launch the built-in Camel examples (see [Built-in Examples](camel-jbang-tui-getting-started.html#_option_2_built_in_examples)). |
-| Browse Recipes…​ | Browse the integration-pattern recipes of the catalog (see [Pattern Recipe Browser](camel-jbang-tui.html#_pattern_recipe_browser)). |
+| Replay Messages…​ | Send recorded messages to a route again, and compare what it does with the recording (see [Replay](camel-jbang-tui-observe.md#_replay)). |
+| Run an Example…​ | Browse and launch the built-in Camel examples (see [Built-in Examples](camel-jbang-tui-getting-started.md#_option_2_built_in_examples)). |
+| Browse Recipes…​ | Browse the integration-pattern recipes of the catalog (see [Pattern Recipe Browser](camel-jbang-tui.md#_pattern_recipe_browser)). |
 | Open Project…​ | Open a project directory in the Source tab for browsing and editing. Run it with F10. |
 | Run Dev/Infra Service…​ | Start an infrastructure service (Kafka, a database…​) in a container, as `camel infra run` does. |
 | Browse Files…​ | Browse the selected integration’s source files with syntax highlighting (also `Ctrl+F`). |
@@ -48,15 +49,15 @@ The _Screen…​_ entry opens a menu of its own (`..` goes back):
 | Action | Description |
 | --- | --- |
 | Themes…​ | Pick a theme from the list of dark and light themes; moving through the list previews each one, `Enter` keeps it and `Esc` goes back to the theme you had (see [Theme](#_theme)). |
-| Take Screenshot | Save the screen as SVG, text and ANSI art (see [Screenshots](camel-jbang-tui-recording.html#_screenshots)). |
+| Take Screenshot | Save the screen as SVG, text and ANSI art (see [Screenshots](camel-jbang-tui-recording.md#_screenshots)). |
 | Reset Screen | Clear the terminal and draw the screen again, for when another program left marks on it. |
-| Start Tape Recording / Stop Tape Recording | Record what you do as a `.tape` file (see [Live Recording](camel-jbang-tui-recording.html#_live_recording)). |
+| Start Tape Recording / Stop Tape Recording | Record what you do as a `.tape` file (see [Live Recording](camel-jbang-tui-recording.md#_live_recording)). |
 | Tape Recording Guide | Show how to record a demo with a tape. |
 | Caption…​ | Show a message in the middle of the screen, for a demo. |
 | Show Keystrokes / Hide Keystrokes | Show each key you press at the bottom of the screen. |
 | Camel Animation | Play a short camel animation over the screen. |
 
-The run menu (`F10`: run, stop, restart, kill, stop all) is described on the [Camel TUI](camel-jbang-tui.html#_run_menu_f10) page.
+The run menu (`F10`: run, stop, restart, kill, stop all) is described on the [Camel TUI](camel-jbang-tui.md#_run_menu_f10) page.
 
 ![The F2 actions menu over the Overview](_images/jbang/camel-tui-actions-menu.png)
 
@@ -192,15 +193,15 @@ Each row is stored under a `camel.tui.*` key in the Camel CLI configuration file
 | Validate on Save | `camel.tui.validateOnSave` | Whether the [source editor](camel-jbang-tui-source-editor.md) checks a file when it is saved (a YAML or XML route, or a properties file, with problems is not saved; Java problems are only reported). | `true` |
 | Route Tree | `camel.tui.routeTree` | Whether the source editor shows the route tree when it opens (`Ctrl+T` shows or hides it). | `false` |
 | Default Folder | `camel.tui.defaultFolder` | The folder pre-filled in _Open Project…​_. The most recently used folder still takes precedence; this default is used only when there is no remembered folder. |  |
-| Proxy Host | `camel.tui.proxyHost` | HTTP proxy for the TUI’s own lookups, such as the [CVE Audit](camel-jbang-tui-observe.html#_cve_audit) queries to OSV.dev. When empty, the active proxy of the Maven settings (`~/.m2/settings.xml`) is used, with its username and password, else the `HTTPS_PROXY` and `NO_PROXY` environment variables, else the JVM default proxy settings. A proxy that needs a login is set in the Maven settings or in `HTTPS_PROXY`, not here, so no password is kept in the TUI settings. |  |
+| Proxy Host | `camel.tui.proxyHost` | HTTP proxy for the TUI’s own lookups, such as the [CVE Audit](camel-jbang-tui-observe.md#_cve_audit) queries to OSV.dev. When empty, the active proxy of the Maven settings (`~/.m2/settings.xml`) is used, with its username and password, else the `HTTPS_PROXY` and `NO_PROXY` environment variables, else the JVM default proxy settings. A proxy that needs a login is set in the Maven settings or in `HTTPS_PROXY`, not here, so no password is kept in the TUI settings. |  |
 | Proxy Port | `camel.tui.proxyPort` | Port of the proxy host. | `8080` |
-| OSV Database | `camel.tui.osvDatabase` | Where the [CVE Audit](camel-jbang-tui-observe.html#_cve_audit) gets the vulnerabilities from. Empty for the OSV.dev API; `default` for the offline OSV database (the export of OSV.dev, downloaded once a day and matched locally, so no coordinates leave the machine); a URL to download that export from a mirror; or a ZIP file on disk. |  |
+| OSV Database | `camel.tui.osvDatabase` | Where the [CVE Audit](camel-jbang-tui-observe.md#_cve_audit) gets the vulnerabilities from. Empty for the OSV.dev API; `default` for the offline OSV database (the export of OSV.dev, downloaded once a day and matched locally, so no coordinates leave the machine); a URL to download that export from a mirror; or a ZIP file on disk. |  |
 | Shell History | `camel.tui.shell.history` | How many commands the embedded shell remembers (see [Input history](#_input_history)). | `100` |
 | AI Provider | `camel.tui.ai.provider` | The [AI panel](camel-jbang-tui-ai.md) provider: `ollama`, `openai`, `anthropic`, `gemini`, `watsonx`, an [ACP coding agent](camel-jbang-tui-ai-agents.md) (`acp:claude`, `acp:codex`, `acp:bob`, `acp:qwen`, `acp:opencode`, `acp:dsh`, `acp:custom`), or `auto` to detect one. | `auto` |
 | AI Model | `camel.tui.ai.model` | The model to use. When empty, the provider’s default is picked. |  |
 | AI Base URL | `camel.tui.ai.url` | The provider’s base URL. When empty, the provider’s default is used. |  |
 | AI Tools | `camel.tui.ai.tools` | Which tools are sent to the model: `core` (troubleshooting only), `full` (all tools), or `auto` (core for a local model, full otherwise). | `auto` |
-| AI Overview | `camel.tui.ai.overview` | The [AI project overview](camel-jbang-tui-ai.html#_ai_project_overview): `manual` (only with `/overview`), `auto` (also when the AI panel opens and the project summary is missing or out of date), or `off` (no `/overview`, and no AI-assisted descriptions in the tabs). | `manual` |
+| AI Overview | `camel.tui.ai.overview` | The [AI project overview](camel-jbang-tui-ai.md#_ai_project_overview): `manual` (only with `/overview`), `auto` (also when the AI panel opens and the project summary is missing or out of date), or `off` (no `/overview`, and no AI-assisted descriptions in the tabs). | `manual` |
 | AI History | `camel.tui.ai.promptHistory` | How many AI prompts are remembered (see [Input history](#_input_history)). | `100` |
 | ACP Command | `camel.tui.ai.acp.command` | The command line that starts the coding agent when the provider is `acp:custom`. |  |
 

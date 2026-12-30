@@ -92,7 +92,7 @@ This service will expose the port `4318` to `localhost` which is the default set
 
 #### OpenTelemetry Agent configuration
 
-To collect the metrics exposed by the application, and, depending on the runtime of choice, you will need to start your Camel application with a Java agent. The Java agent goal is to push those metrics to the OpenTelemetry compatible collector server. Follow the instructions provided in [OpenTelemetry Java Agent configuration](opentelemetry.html#OpenTelemetry-JavaAgent).
+To collect the metrics exposed by the application, and, depending on the runtime of choice, you will need to start your Camel application with a Java agent. The Java agent goal is to push those metrics to the OpenTelemetry compatible collector server. Follow the instructions provided in [OpenTelemetry Java Agent configuration](opentelemetry.md#OpenTelemetry-JavaAgent).
 
 ### JMX configuration
 
@@ -103,7 +103,7 @@ The presence of this component implies the presence of `camel-management` compon
 
 #### Testing JMX
 
-An easy way to test the JMX configuration is to run a JMX client such as `jconsole`. Execute it from the same machine where the Camel application you want to monitor is running, and you can quickly verify the status of the application (selecting the local process). There is the possibility to [expose the JMX remotely as well](https://docs.oracle.com/javase/tutorial/jmx/remote/jconsole.md).
+An easy way to test the JMX configuration is to run a JMX client such as `jconsole`. Execute it from the same machine where the Camel application you want to monitor is running, and you can quickly verify the status of the application (selecting the local process). There is the possibility to [expose the JMX remotely as well](https://docs.oracle.com/javase/tutorial/jmx/remote/jconsole.html).
 
 Exposing remote JMX would require some security setting in place to avoid disclosing sensitive information. Also mind that it may not be suitable for cloud development, i.e., Kubernetes, due to possible limitations within the binary protocols used by the JMX technology. In this case, it is recommended the usage of a JSR 160 compatible Java agent.
 
@@ -111,4 +111,4 @@ Exposing remote JMX would require some security setting in place to avoid disclo
 
 When dealing with JMX, you may want to expose the information available via HTTP(S) protocol which would make JMX more suitable to cloud-based development. A possible way to expose the information is to use a JSR 160 compatible Java agent, whose goal is to interact as an adapter interface towards JMX, exposing an HTTP-based service instead.
 
-Follow the instructions provided in [JMX Java Agent configuration](../../../manual/jmx.html#_how_to_use_a_java_agent).
+Follow the instructions provided in [JMX Java Agent configuration](../../../manual/jmx.md#_how_to_use_a_java_agent).

@@ -75,7 +75,7 @@ $ camel cmd send md-shop --endpoint=direct:price --body=Mug --reply
  Mug costs 42
 ```
 
-`--reply-file=reply.json` waits for the reply too, and saves it to the file as JSON (the exchange, with the headers and the body of the reply message, pretty printed with `--pretty`) instead of showing it. The file is overwritten if it exists. It saves one reply, so it cannot be used with `--repeat`. The options that choose what is shown of the reply, such as `--show-headers=false` or `--pretty`, are listed in [What is shown of a message](camel-jbang-debugging.html#_what_is_shown_of_a_message). With `--json` the command prints the outcome as JSON: the status, the exchange id and, with `--reply`, the reply message.
+`--reply-file=reply.json` waits for the reply too, and saves it to the file as JSON (the exchange, with the headers and the body of the reply message, pretty printed with `--pretty`) instead of showing it. The file is overwritten if it exists. It saves one reply, so it cannot be used with `--repeat`. The options that choose what is shown of the reply, such as `--show-headers=false` or `--pretty`, are listed in [What is shown of a message](camel-jbang-debugging.md#_what_is_shown_of_a_message). With `--json` the command prints the outcome as JSON: the status, the exchange id and, with `--reply`, the reply message.
 
 ### Sending many messages
 
@@ -89,7 +89,7 @@ $ camel cmd send shop --endpoint=kafka:refunds --body=file:refund.json --repeat=
 
 When the messages are repeated (or come from a folder), a `CamelFileName` header is numbered per message, so a file endpoint writes one file per message rather than the same file again: `--header=CamelFileName=order.json` writes `order-1.json`, `order-2.json` and so on.
 
-A body of `file:<folder>` sends the files of the folder in name order, one message per file. A `.properties` file with the same name has the headers of a message: `001.properties` for `001.json`. With `--repeat` it goes round the files again, and the headers of `--header` go with every message. The answers that `camel trace --with-reply` saved (`001.reply.json`) are not sent (see [Replaying recorded messages and comparing the answers](camel-jbang-managing.html#_replaying_recorded_messages_and_comparing_the_answers)):
+A body of `file:<folder>` sends the files of the folder in name order, one message per file. A `.properties` file with the same name has the headers of a message: `001.properties` for `001.json`. With `--repeat` it goes round the files again, and the headers of `--header` go with every message. The answers that `camel trace --with-reply` saved (`001.reply.json`) are not sent (see [Replaying recorded messages and comparing the answers](camel-jbang-managing.md#_replaying_recorded_messages_and_comparing_the_answers)):
 
 ```bash
 $ ls test/chaos/refunds-fails
@@ -206,7 +206,7 @@ $ camel cmd receive --action=dump
 
 Use `--follow=false` to dump once without tailing, `--tail=5` for the last 5 messages, `--since=10m` for the messages of the last 10 minutes, and `--grep` for the messages with a text. Stop receiving with `--action=stop`, and discard the received messages with `--action=clear`.
 
-The options that choose what is shown of each message, such as `--show-headers=false`, `--only-body` or `--pretty`, are listed in [What is shown of a message](camel-jbang-debugging.html#_what_is_shown_of_a_message). Use `--output=json` to dump the messages as JSON.
+The options that choose what is shown of each message, such as `--show-headers=false`, `--only-body` or `--pretty`, are listed in [What is shown of a message](camel-jbang-debugging.md#_what_is_shown_of_a_message). Use `--output=json` to dump the messages as JSON.
 
 > **Tip**
 > Run `camel cmd receive --help` for all options.
@@ -275,7 +275,7 @@ $ camel export --runtime=camel-main --gav=com.foo:acme:1.0-SNAPSHOT --directory=
 
 ### Using JBang
 
-If you use [JBang](https://www.jbang.dev/), `jbang edit` sets up a project with the dependencies of a Java source file for your IDE. Declare the dependencies with [JBang `//DEPS` comments](https://www.jbang.dev/documentation/jbang/latest/dependencies.md) in the Java source file:
+If you use [JBang](https://www.jbang.dev/), `jbang edit` sets up a project with the dependencies of a Java source file for your IDE. Declare the dependencies with [JBang `//DEPS` comments](https://www.jbang.dev/documentation/jbang/latest/dependencies.html) in the Java source file:
 
 > **Tip**
 > In YAML DSL, use `\#//DEPS` (YAML comment prefix).

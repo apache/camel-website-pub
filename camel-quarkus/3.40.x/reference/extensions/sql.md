@@ -58,6 +58,6 @@ quarkus.native.resources.includes = queries.sql, sql/*.sql
 
 ### SQL aggregation repository in native mode
 
-SQL aggregation repositories like `JdbcAggregationRepository` require native serialization support, which this extension enables for you. Refer to the [native mode user guide](../../user-guide/native-mode.html#serialization) for more information.
+SQL aggregation repositories like `JdbcAggregationRepository` require native serialization support, which this extension enables for you. Refer to the [native mode user guide](../../user-guide/native-mode.md#serialization) for more information.
 
 In addition, if your exchange bodies are custom types, they must be registered for serialization by annotating their class declaration with `@RegisterForReflection(serialization = true)`.

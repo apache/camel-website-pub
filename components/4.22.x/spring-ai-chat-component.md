@@ -1043,7 +1043,7 @@ from("direct:safeguard")
 
 ### Structured Output Conversion
 
-The component supports structured output conversion, allowing you to convert LLM responses into typed Java objects, Maps, or Lists. This feature is based on [Spring AI’s Structured Output Converter](https://docs.spring.io/spring-ai/reference/api/structured-output-converter.md).
+The component supports structured output conversion, allowing you to convert LLM responses into typed Java objects, Maps, or Lists. This feature is based on [Spring AI’s Structured Output Converter](https://docs.spring.io/spring-ai/reference/api/structured-output-converter.html).
 
 Three output formats are supported: **BEAN** (Java records/POJOs), **MAP** (key-value structures), and **LIST** (arrays). Each can be configured via converter bean, endpoint parameters, or headers.
 
@@ -1501,7 +1501,7 @@ Add the actuator dependency to your Spring Boot application:
 
 This works automatically because the Camel component delegates to Spring AI’s `ChatClient` and `ChatModel`, which are already instrumented. The component itself does not need to add any observation code — Spring AI’s auto-configuration handles everything when actuator is on the classpath.
 
-Refer to the [Spring AI Observability documentation](https://docs.spring.io/spring-ai/reference/observability/index.md) for details on available metrics, tracing, and prompt/completion logging configuration.
+Refer to the [Spring AI Observability documentation](https://docs.spring.io/spring-ai/reference/observability/index.html) for details on available metrics, tracing, and prompt/completion logging configuration.
 
 ### Request/Response Logging
 
@@ -1515,7 +1515,7 @@ logging.level.org.springframework.ai.chat.client.advisor=DEBUG
 
 -   [Spring AI Documentation](https://docs.spring.io/spring-ai/reference/)
     
--   [Spring AI Function Calling](https://docs.spring.io/spring-ai/reference/api/tools.md)
+-   [Spring AI Function Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)
     
 -   [AI Tool Component](ai-tool-component.md)
     

@@ -287,7 +287,7 @@ Some servers only send messages to a client that asked for them, such as a feed 
             message: "Got WebSocket message ${body}"
 ```
 
-The query parameters of the URI that are not options of the component are sent to the remote server. Like any endpoint URI, Camel decodes the URI before the component reads it, so write a value that contains `+`, `&` or `%` (such as a token or a signature) as a raw value, for example `token=RAW(a+b/c=)`. It then reaches the server as written. See [raw values](../../manual/endpoint.html#_configuring_parameter_values_using_raw_values_such_as_passwords).
+The query parameters of the URI that are not options of the component are sent to the remote server. Like any endpoint URI, Camel decodes the URI before the component reads it, so write a value that contains `+`, `&` or `%` (such as a token or a signature) as a raw value, for example `token=RAW(a+b/c=)`. It then reaches the server as written. See [raw values](../../manual/endpoint.md#_configuring_parameter_values_using_raw_values_such_as_passwords).
 
 ### Connecting to a remote WebSocket server
 

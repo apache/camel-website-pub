@@ -283,7 +283,7 @@ from("kafka:orders?groupId=shop")
 
 [![A diagram of the orders route with the number of messages at each step: 52 from Kafka, 48 past the duplicate check, 43 answers and 5 failures from the carrier, 48 into the database](../features/orders-route-diagram.png)](../features/orders-route-diagram.png)
 
-The same route while it runs, drawn by the Camel CLI with [`camel cmd route-diagram`](../manual/camel-jbang-managing.html#_visualizing_routes). 52 orders came in, 4 were duplicates, the carrier failed for 5, and 48 are in the database.
+The same route while it runs, drawn by the Camel CLI with [`camel cmd route-diagram`](../manual/camel-jbang-managing.md#_visualizing_routes). 52 orders came in, 4 were duplicates, the carrier failed for 5, and 48 are in the database.
 
 What is left is a few lines of settings: where Kafka, the database and the carrier are.
 
@@ -318,7 +318,7 @@ A route is short to read, short to write, and it tells what it did. That suits y
     
     Your AI assistant writes the route, with the Camel catalog at hand.
     
-2.  ### [Run](../manual/camel-jbang-running.html#_dev_mode_with_live_reload)
+2.  ### [Run](../manual/camel-jbang-running.md#_dev_mode_with_live_reload)
     
     `camel run --dev`
     
@@ -394,9 +394,9 @@ What most integrations need sooner or later. Each links to its documentation.
 ### Stay secure
 
 -   [Security policy](../manual/security-policy.md): finds insecure settings at startup, and with the prod profile refuses to start
--   [Vaults](../manual/security.html#_configuration_security_using_vaults): secrets from AWS, Azure, Google, HashiCorp and more
--   [Access control](../manual/security.html#_route_security): who may run a route, with OPA, Keycloak or OpenFGA
--   [Post-quantum cryptography](../manual/security.html#_post_quantum_cryptography): in TLS, and to encrypt and sign messages
+-   [Vaults](../manual/security.md#_configuration_security_using_vaults): secrets from AWS, Azure, Google, HashiCorp and more
+-   [Access control](../manual/security.md#_route_security): who may run a route, with OPA, Keycloak or OpenFGA
+-   [Post-quantum cryptography](../manual/security.md#_post_quantum_cryptography): in TLS, and to encrypt and sign messages
 -   [Signed SBOMs](../manual/sbom.md): every dependency of every release
 
 ### Write it your way
@@ -411,7 +411,7 @@ What most integrations need sooner or later. Each links to its documentation.
 ### Develop fast
 
 -   [Camel CLI](../manual/camel-jbang.md): run a route with no project
--   [Live reload](../manual/camel-jbang-running.html#_dev_mode_with_live_reload): save, and it runs the change
+-   [Live reload](../manual/camel-jbang-running.md#_dev_mode_with_live_reload): save, and it runs the change
 -   [Camel TUI](../manual/camel-jbang-tui.md): see what runs, in your terminal New in 4.20
 -   [Dev Services](../manual/camel-jbang-dev-services.md): brokers and databases, started for you
 -   [Debugging](../manual/camel-jbang-debugging.md): breakpoints in a route

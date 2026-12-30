@@ -108,7 +108,7 @@ The Hawtio AI plugin is under active development in this project. Opinions, idea
 
 If you are new to Hawtio, start here:
 
--   [hawt.io - Get Started](https://hawt.io/docs/get-started.md)
+-   [hawt.io - Get Started](https://hawt.io/docs/get-started.html)
 
 If you are interested in contributing to Hawtio itself, please visit this project:
 

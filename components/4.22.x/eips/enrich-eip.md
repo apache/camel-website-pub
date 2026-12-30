@@ -1,6 +1,6 @@
 # Enrich
 
-Camel supports the [Content Enricher](http://www.enterpriseintegrationpatterns.com/DataEnricher.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Content Enricher](http://www.enterpriseintegrationpatterns.com/DataEnricher.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![image](_images/eip/DataEnricher.gif)
 
@@ -258,7 +258,7 @@ For example, the `ExampleAggregationStrategy` from previously can be built as fo
 AggregationStrategy agg = AggregationStrategies.string(":");
 ```
 
-There are many other possibilities with the `AggregationStrategies` builder, and for more details see the [AggregationStrategies javadoc](https://www.javadoc.io/static/org.apache.camel/camel-core-model/3.12.0/org/apache/camel/builder/AggregationStrategies.md).
+There are many other possibilities with the `AggregationStrategies` builder, and for more details see the [AggregationStrategies javadoc](https://www.javadoc.io/static/org.apache.camel/camel-core-model/3.12.0/org/apache/camel/builder/AggregationStrategies.html).
 
 ## See More
 

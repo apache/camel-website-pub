@@ -21,8 +21,8 @@ For the BigDecimal numbers, you can also define the precision and the decimal or
    
 | Type | Format Type | Pattern example | Link |
 | --- | --- | --- | --- |
-| Date | `DateFormat` | `dd-MM-yyyy` | [https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/text/SimpleDateFormat.html](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/text/SimpleDateFormat.md) |
-| Decimal\* | `DecimalFormat` | `##.###.###` | [https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/text/DecimalFormat.html](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/text/DecimalFormat.md) |
+| Date | `DateFormat` | `dd-MM-yyyy` | [https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/text/SimpleDateFormat.html](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/text/SimpleDateFormat.html) |
+| Decimal\* | `DecimalFormat` | `##.###.###` | [https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/text/DecimalFormat.html](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/text/DecimalFormat.html) |
 
 \*Decimal = Double, Integer, Float, Short, Long
 

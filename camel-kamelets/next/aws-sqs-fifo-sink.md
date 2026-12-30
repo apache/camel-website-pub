@@ -112,7 +112,7 @@ You can also use the Profile Credentials Provider, by setting the `useProfileCre
 
 Only one of access key/secret key or default credentials provider could be used
 
-For more information, see the [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.md)
+For more information, see the [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
 
 ### Without Permission to List the Queues
 

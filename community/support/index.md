@@ -14,7 +14,7 @@ Bug and security fixes go into the supported release lines only. Before reportin
 
 When you are fairly sure you have found a bug in Camel, open an issue in the [issue tracker](https://issues.apache.org/jira/browse/CAMEL). If you are not sure whether it is a bug, a missing feature or a configuration question, ask on the mailing list or Zulip first: the community can help you tell, and a good discussion makes a better issue.
 
-To create an issue you need a JIRA account, which you can [request here](https://selfserve.apache.org/jira-account.md). Please say briefly in the request which bug or feature you want to report: requests that give no reason are rejected, to keep spam accounts out.
+To create an issue you need a JIRA account, which you can [request here](https://selfserve.apache.org/jira-account.html). Please say briefly in the request which bug or feature you want to report: requests that give no reason are rejected, to keep spam accounts out.
 
 Please keep conversations about Camel on the public mailing lists and chat, rather than emailing members of the Camel team directly. Answers given in public help everyone, and more people can help you there.
 

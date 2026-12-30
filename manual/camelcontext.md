@@ -1,6 +1,6 @@
 # CamelContext
 
-The [`CamelContext`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/CamelContext.md) is the runtime system, which holds together all the fundamental concepts of Apache Camel (routes, endpoints, components, etc).
+The [`CamelContext`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/CamelContext.html) is the runtime system, which holds together all the fundamental concepts of Apache Camel (routes, endpoints, components, etc).
 
 This context object represents the Camel runtime system. Typically, you have one `CamelContext` instance in an application. The [Architecture](architecture.md) page has a diagram of the `CamelContext` and what it holds.
 

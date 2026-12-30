@@ -25,7 +25,7 @@ Also in this case, the longer the operator runs, the lower the need to access to
 
 ## Build application with Maven
 
-We always suggest the usage of a [Maven repository manager](../builds.html#maven-proxy) in order to have production-grade performances. This component acts as a proxy and improve certain aspects of the development. However this is not mandatory and you can connect directly to the Maven repository of your choice (by default, Maven central).
+We always suggest the usage of a [Maven repository manager](../builds.md#maven-proxy) in order to have production-grade performances. This component acts as a proxy and improve certain aspects of the development. However this is not mandatory and you can connect directly to the Maven repository of your choice (by default, Maven central).
 
 As you can see in the diagram, either you’re using a Maven proxy or you’re running without it, when the operator (or the builder Pod) starts a build it may require to connect to the Internet (or any internal repository you may have configured). This is necessary to download locally the dependencies and perform the build.
 

@@ -229,7 +229,7 @@ Enum values:
 | **password** (security) | **Required** ServiceNow account password, MUST be provided. |  | String |
 | **proxyPassword** (security) | Password for proxy authentication. |  | String |
 | **proxyUserName** (security) | Username for proxy authentication. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. See [http://camel.apache.org/camel-configuration-utilities.html](http://camel.apache.org/camel-configuration-utilities.md). |  | SSLContextParameters |
+| **sslContextParameters** (security) | To configure security using SSLContextParameters. See [http://camel.apache.org/camel-configuration-utilities.html](http://camel.apache.org/camel-configuration-utilities.html). |  | SSLContextParameters |
 | **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
 | **userName** (security) | **Required** ServiceNow user account name, MUST be provided. |  | String |
 
@@ -405,7 +405,7 @@ Enum values:
 | **password** (security) | **Required** ServiceNow account password, MUST be provided. |  | String |
 | **proxyPassword** (security) | Password for proxy authentication. |  | String |
 | **proxyUserName** (security) | Username for proxy authentication. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. See [http://camel.apache.org/camel-configuration-utilities.html](http://camel.apache.org/camel-configuration-utilities.md). |  | SSLContextParameters |
+| **sslContextParameters** (security) | To configure security using SSLContextParameters. See [http://camel.apache.org/camel-configuration-utilities.html](http://camel.apache.org/camel-configuration-utilities.html). |  | SSLContextParameters |
 | **userName** (security) | **Required** ServiceNow user account name, MUST be provided. |  | String |
 
 ## Message Headers
@@ -559,7 +559,7 @@ Table 2. API Mapping
 
  | GET | /sn\_sc/servicecatalog/categories/{sys\_id} |
 > **Note**
-> [Helsinki REST API Documentation](https://docs.servicenow.com/bundle/helsinki-servicenow-platform/page/integrate/inbound-rest/reference/r_RESTResources.md)
+> [Helsinki REST API Documentation](https://docs.servicenow.com/bundle/helsinki-servicenow-platform/page/integrate/inbound-rest/reference/r_RESTResources.html)
 
 ## Examples:
 

@@ -1,8 +1,8 @@
 # Wire Tap
 
-[Wire Tap](http://www.enterpriseintegrationpatterns.com/WireTap.md) from the [EIP patterns](enterprise-integration-patterns.md) allows you to route messages to a separate location while they are being forwarded to the ultimate destination.
+[Wire Tap](http://www.enterpriseintegrationpatterns.com/WireTap.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to route messages to a separate location while they are being forwarded to the ultimate destination.
 
-![image](_images/eip/WireTap.gif)
+![A message goes from the source to the destination, and the wire tap between them sends a copy to another channel](_images/eip/WireTap.gif)
 
 ## Options
 
@@ -91,13 +91,20 @@ from("direct:tap")
 
   <route>
     <from uri="direct:start"/>
+    <to uri="log:foo"/>
     <wireTap uri="direct:tap"/>
     <to uri="log:result"/>
   </route>
 
   <route>
     <from uri="direct:tap"/>
-    <to uri="log:log"/>
+    <delay>
+      <constant>1000</constant>
+    </delay>
+    <setBody>
+      <constant>Tapped</constant>
+    </setBody>
+    <to uri="log:tap"/>
   </route>
 
 </routes>

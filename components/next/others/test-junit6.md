@@ -72,7 +72,7 @@ private final MyBean myBean = new MyBean();
 Both are applied after the `CamelContext` is created, and before the routes are added and started.
 
 > **Tip**
-> To replace a bean in a Camel Main application, see [Replace an existing bean](../../4.22.x/others/test-main-junit6.html#_replace_an_existing_bean) in Test Main JUnit6.
+> To replace a bean in a Camel Main application, see [Replace an existing bean](../../4.22.x/others/test-main-junit6.md#_replace_an_existing_bean) in Test Main JUnit6.
 
 ### Testing several RouteBuilders
 

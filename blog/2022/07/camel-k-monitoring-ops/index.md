@@ -83,7 +83,7 @@ Once finished, the result should be something like the following screenshot:
 
 ## Simulate some traffic
 
-You can start calling your endpoint in order to simulate some traffic. A nice way to put your system under stress is to use `ab` tool from [Apache Benchmark](https://httpd.apache.org/docs/2.4/programs/ab.md). Let’s create ten thousands of requests to our service:
+You can start calling your endpoint in order to simulate some traffic. A nice way to put your system under stress is to use `ab` tool from [Apache Benchmark](https://httpd.apache.org/docs/2.4/programs/ab.html). Let’s create ten thousands of requests to our service:
 
 ```
 ab -n 10000 http://192.168.49.2:31501/hello

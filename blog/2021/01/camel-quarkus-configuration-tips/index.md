@@ -89,7 +89,7 @@ from(...).setBody(simple("{{date-expression}}")
 
 But when the simple expression `{{date-expression}}` is evaluated at runtime, the resulting body is… `null`
 
-It could sound a bit strange at first, but let’s review this situation with what we have learned so far. On the first pass, the `application.properties` file is parsed with respect to the [Properties file format](https://docs.oracle.com/javase/7/docs/api/java/util/Properties.md). No special characters are used, so the parsing outcome would be `${date:now}` as expected.
+It could sound a bit strange at first, but let’s review this situation with what we have learned so far. On the first pass, the `application.properties` file is parsed with respect to the [Properties file format](https://docs.oracle.com/javase/7/docs/api/java/util/Properties.html). No special characters are used, so the parsing outcome would be `${date:now}` as expected.
 
 But in the second pass, it turns out that this property value is interpreted as the expansion of an environment variable named `date` with a default value. As such, Camel is wrongly provided with the value `now`. The expansion algorithm is detailed in [io.smallrye.common.expression.Expression.parseString(…)](https://github.com/smallrye/smallrye-common/blob/0b59733491ff936808cd26a4b300f11fe3f2a5f0/expression/src/main/java/io/smallrye/common/expression/Expression.java#L245). Paying close attention, it appears that the environment value expansion could be avoided using `$$`:
 

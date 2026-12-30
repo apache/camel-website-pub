@@ -167,4 +167,4 @@ To configure SSL for the Platform HTTP server, follow the [secure connections wi
 
 ### Character encodings
 
-Check the [Character encodings section](../../user-guide/native-mode.html#charsets) of the Native mode guide if you expect your application to send or receive requests using non-default encodings.
+Check the [Character encodings section](../../user-guide/native-mode.md#charsets) of the Native mode guide if you expect your application to send or receive requests using non-default encodings.

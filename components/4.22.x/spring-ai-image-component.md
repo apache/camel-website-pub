@@ -330,6 +330,6 @@ The component registers automatic type converters for `Image` objects:
 
 ## See Also
 
--   [Spring AI Image API](https://docs.spring.io/spring-ai/reference/api/image.md)
+-   [Spring AI Image API](https://docs.spring.io/spring-ai/reference/api/image.html)
     
 -   [Spring AI Chat Component](spring-ai-chat-component.md)

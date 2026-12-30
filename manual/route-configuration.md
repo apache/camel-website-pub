@@ -349,7 +349,7 @@ Routes and route configuration are not required to use the same language. For ex
 
 ## Route Configuration in classic Spring XML
 
-With `camel-spring-xml`, route configurations can be in `<routeConfigurationContext>` snippets in separate XML files, see [Spring XML](spring-xml-extensions.html#_route_configurations).
+With `camel-spring-xml`, route configurations can be in `<routeConfigurationContext>` snippets in separate XML files, see [Spring XML](spring-xml-extensions.md#_route_configurations).
 
 ## Packaging route configurations in reusable JARs
 

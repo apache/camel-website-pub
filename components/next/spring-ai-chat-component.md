@@ -752,7 +752,7 @@ Session advisors need the header: without it they fail the exchange with `Illega
 
 The component looks for a memory advisor in the `advisors` option only, not in the default advisors of a `chatClient` you configure. When such a `chatClient` has its own memory advisor, and a `SessionService` or `ChatMemory` bean is autowired (in Spring Boot, the model starters create a `ChatMemory` bean), the endpoint adds its own memory advisor as well, and the conversation is stored twice. Pass the memory advisor with the `advisors` option instead, or turn off autowiring with `autowiredEnabled=false` on the component.
 
-See the [Spring AI Session Memory](https://docs.spring.io/spring-ai/reference/2.1/api/session.md) documentation.
+See the [Spring AI Session Memory](https://docs.spring.io/spring-ai/reference/2.1/api/session.html) documentation.
 
 #### Message-based Memory (ChatMemory, deprecated)
 
@@ -1225,7 +1225,7 @@ from("direct:safeguard")
 
 ### Structured Output Conversion
 
-The component supports structured output conversion, allowing you to convert LLM responses into typed Java objects, Maps, or Lists. This feature is based on [Spring AI’s Structured Output Converter](https://docs.spring.io/spring-ai/reference/api/structured-output-converter.md).
+The component supports structured output conversion, allowing you to convert LLM responses into typed Java objects, Maps, or Lists. This feature is based on [Spring AI’s Structured Output Converter](https://docs.spring.io/spring-ai/reference/api/structured-output-converter.html).
 
 Three output formats are supported: **BEAN** (Java records/POJOs), **MAP** (key-value structures), and **LIST** (arrays). Each can be configured via converter bean, endpoint parameters, or headers.
 
@@ -1756,7 +1756,7 @@ Add the actuator dependency to your Spring Boot application:
 
 This works automatically because the Camel component delegates to Spring AI’s `ChatClient` and `ChatModel`, which are already instrumented. The component itself does not need to add any observation code — Spring AI’s auto-configuration handles everything when actuator is on the classpath.
 
-Refer to the [Spring AI Observability documentation](https://docs.spring.io/spring-ai/reference/observability/index.md) for details on available metrics, tracing, and prompt/completion logging configuration.
+Refer to the [Spring AI Observability documentation](https://docs.spring.io/spring-ai/reference/observability/index.html) for details on available metrics, tracing, and prompt/completion logging configuration.
 
 #### Camel GenAI observability
 
@@ -1802,13 +1802,13 @@ onException(Exception.class)
     .to("direct:retry");
 ```
 
-See [AI LLM integration guide](ai-llm-integration-guide.html#_structured_error_exchange_properties) for a cross-component overview.
+See [AI LLM integration guide](ai-llm-integration-guide.md#_structured_error_exchange_properties) for a cross-component overview.
 
 ## See Also
 
 -   [Spring AI Documentation](https://docs.spring.io/spring-ai/reference/)
     
--   [Spring AI Function Calling](https://docs.spring.io/spring-ai/reference/api/tools.md)
+-   [Spring AI Function Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)
     
 -   [AI Tool Component](ai-tool-component.md)
     

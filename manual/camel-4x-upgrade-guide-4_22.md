@@ -930,7 +930,7 @@ With `crossOriginFilterOn=true`, the CORS responses now include `Access-Control-
 
 Behavior change
 
-The `CamelCxfOperationName` and `CamelCxfOperationNamespace` headers replaced the `operationName` and `operationNamespace` headers (see the [4.21 upgrade guide](camel-4x-upgrade-guide-4_21.html#_camel_cxf_header_names_renamed)). The `cxf` producer does not read the former names. It now logs a WARN once when one of them is set without its replacement. The default `CxfHeaderFilterStrategy` filters `operationName` and `operationNamespace` again, as it did before the rename, so the service no longer receives them as HTTP headers. A route that maps a header named `operationName` to `CamelCxfOperationName` keeps working.
+The `CamelCxfOperationName` and `CamelCxfOperationNamespace` headers replaced the `operationName` and `operationNamespace` headers (see the [4.21 upgrade guide](camel-4x-upgrade-guide-4_21.md#_camel_cxf_header_names_renamed)). The `cxf` producer does not read the former names. It now logs a WARN once when one of them is set without its replacement. The default `CxfHeaderFilterStrategy` filters `operationName` and `operationNamespace` again, as it did before the rename, so the service no longer receives them as HTTP headers. A route that maps a header named `operationName` to `CamelCxfOperationName` keeps working.
 
 The `cxf` producer also logs a WARN once when neither the `CamelCxfOperationName` header nor the `defaultOperationName` option selects the operation of a service with more than one operation. It then invokes the first operation that CXF returns, which is not the first one of the WSDL.
 
@@ -1002,7 +1002,7 @@ Breaking
 
 An `ftps` endpoint configured with neither `sslContextParameters` nor the `ftpClient.trustStore.` options now checks the certificate of the server against the default trust store of the JVM (the `cacerts` file of the JDK, or the trust store set with the `javax.net.ssl.trustStore` system property). Before, such an endpoint accepted any server certificate within its validity dates, without checking who signed it.
 
-A server certificate signed by a public certificate authority works as before. For an FTPS server with a self-signed certificate, or a certificate signed by your own certificate authority, the connection now fails in the TLS handshake: put that certificate (or the certificate of the authority) in a trust store, and configure it with the `ftpClient.trustStore.file`, `ftpClient.trustStore.password` and `ftpClient.trustStore.type` options, or with `sslContextParameters`. A custom `ftpClient` keeps the trust manager it was created with. See [FTPS component default trust store](../components/4.22.x/ftp-component.html#_ftps_component_default_trust_store).
+A server certificate signed by a public certificate authority works as before. For an FTPS server with a self-signed certificate, or a certificate signed by your own certificate authority, the connection now fails in the TLS handshake: put that certificate (or the certificate of the authority) in a trust store, and configure it with the `ftpClient.trustStore.file`, `ftpClient.trustStore.password` and `ftpClient.trustStore.type` options, or with `sslContextParameters`. A custom `ftpClient` keeps the trust manager it was created with. See [FTPS component default trust store](../components/4.22.x/ftp-component.md#_ftps_component_default_trust_store).
 
 ### camel-ftp - sftp uses remote file and directory names as given
 
@@ -1482,7 +1482,7 @@ Behavior change
 
 `camel plugin add <name>` no longer registers a community plugin (such as `forage` or `kit`) with the Maven `LATEST` version when no version is given. It selects the newest release of the plugin built for the version of the CLI, from the `camel.jbang.plugin.camel-versions` property in the POM of the plugin, or else from the version of its `camel-jbang-core` dependency. The exact version is stored in `~/.camel-jbang-plugins.json`, so the plugin no longer moves to newer releases on its own: run `camel plugin add <name>` again to select the newest matching release. When the CLI is between the Camel versions of the releases, it selects the newest release for the nearest older Camel version, with a warning. When the CLI is newer than all the releases, or the releases cannot be read, it warns and uses `LATEST` as before.
 
-`--version` and `--gav` are used as given, with a warning when the release is built for another Camel version. Plugins registered before are not changed. See [Plugin versions](camel-jbang-projects.html#_plugin_versions).
+`--version` and `--gav` are used as given, with a warning when the release is built for another Camel version. Plugins registered before are not changed. See [Plugin versions](camel-jbang-projects.md#_plugin_versions).
 
 ### Camel CLI - runtime catalogs use the selected Camel version
 
@@ -2046,7 +2046,7 @@ Configure the `target` and `credentials` endpoint options instead, or route to a
 
 Deprecation
 
-The `tikaConfig` and `tikaConfigUri` component options are deprecated for removal in Camel 4.23. Apache Tika 4 removes the `TikaConfig` class and XML configuration support; Camel 4.23 provides the replacement `tikaLoader` and `tikaConfigFile` options based on Tika’s `TikaLoader` and JSON configuration. See the [Tika 4 migration guide](https://tika.apache.org/docs/4.0.x/migration-to-4x/migrating-to-4x.md) for migration details.
+The `tikaConfig` and `tikaConfigUri` component options are deprecated for removal in Camel 4.23. Apache Tika 4 removes the `TikaConfig` class and XML configuration support; Camel 4.23 provides the replacement `tikaLoader` and `tikaConfigFile` options based on Tika’s `TikaLoader` and JSON configuration. See the [Tika 4 migration guide](https://tika.apache.org/docs/4.0.x/migration-to-4x/migrating-to-4x.html) for migration details.
 
 ### camel-vertx-http - the REST producer applies the outbound header filter
 
@@ -3024,7 +3024,7 @@ Breaking
 
 The `camel-spring-ai-chat`, `camel-spring-ai-embeddings`, `camel-spring-ai-image` and `camel-spring-ai-vector-store` components now build on Spring AI 2.0 instead of Spring AI 1.1. Spring AI 1.1 targets Spring Boot 3.5 and Spring Framework 6, while Camel is already on Spring Boot 4.1 and Spring Framework 7, which is the baseline Spring AI 2.0 was designed for. The upgrade also aligns the MCP Java SDK that `camel-spring-ai-chat` pulls in transitively (previously 0.18.2) with the 2.0.0 version already used by `camel-mcp-server` and `camel-openai`.
 
-Applications that configure Spring AI themselves must migrate along with it. The full list of changes is in the [Spring AI upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.md); the ones most likely to affect a Camel route are:
+Applications that configure Spring AI themselves must migrate along with it. The full list of changes is in the [Spring AI upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html); the ones most likely to affect a Camel route are:
 
 -   Spring AI moved from Jackson 2 to Jackson 3 (`tools.jackson`).
     

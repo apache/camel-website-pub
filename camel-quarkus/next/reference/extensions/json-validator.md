@@ -46,4 +46,4 @@ To include this (and possibly other schemas stored in `.json` files) in the nati
 quarkus.native.resources.includes = schema.json
 ```
 
-More information about selecting resources for inclusion in the native executable can be found at [Embedding resource in native executable](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+More information about selecting resources for inclusion in the native executable can be found at [Embedding resource in native executable](../../user-guide/native-mode.md#embedding-resource-in-native-executable).

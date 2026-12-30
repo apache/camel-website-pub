@@ -549,7 +549,7 @@ Without the `dataSource` option, the endpoint uses the `dataSource` of the compo
 
 The SQL component has no network timeout of its own: how long a poll or a send waits for a database that stopped answering depends on the JDBC driver and the connection pool of the `DataSource`. The durations below describe how those libraries behave by default; they are approximate, not guarantees of Camel.
 
-**Set the driver’s socket timeout.** The common JDBC drivers have no read timeout by default. A statement on a connection that went silent (the database host is gone, or a firewall or NAT dropped the connection without a reset) waits in a socket read, with no error and nothing logged, until the operating system gives up on the connection: on Linux about 15 minutes when the request was not acknowledged, and never when it was and TCP keep-alive is off. Meanwhile the consumer’s [health check](../../manual/health-check.md) stays UP, because by default it counts only the polls that are done. Set `healthCheckMaxPollDuration` (for example `healthCheckMaxPollDuration=10m`) to have it report DOWN while a poll has been running for longer than that: see [Detecting a poll that hangs](../../manual/health-check.html#_detecting_a_poll_that_hangs).
+**Set the driver’s socket timeout.** The common JDBC drivers have no read timeout by default. A statement on a connection that went silent (the database host is gone, or a firewall or NAT dropped the connection without a reset) waits in a socket read, with no error and nothing logged, until the operating system gives up on the connection: on Linux about 15 minutes when the request was not acknowledged, and never when it was and TCP keep-alive is off. Meanwhile the consumer’s [health check](../../manual/health-check.md) stays UP, because by default it counts only the polls that are done. Set `healthCheckMaxPollDuration` (for example `healthCheckMaxPollDuration=10m`) to have it report DOWN while a poll has been running for longer than that: see [Detecting a poll that hangs](../../manual/health-check.md#_detecting_a_poll_that_hangs).
 
 A socket timeout ends such a read with an error: the poll fails and is retried at the next poll, or the producer fails and the error handler can redeliver. Set it longer than your slowest statement:
 
@@ -1379,7 +1379,7 @@ This statement is (with default aggregation table definition):
 INSERT INTO aggregation (exchange, id, version) VALUES (?, ?, ?) ON CONFLICT DO NOTHING
 ```
 
-Details can be found [in PostgreSQL documentation](https://www.postgresql.org/docs/9.5/sql-insert.md).
+Details can be found [in PostgreSQL documentation](https://www.postgresql.org/docs/9.5/sql-insert.html).
 
 When this clause is used, `java.sql.PreparedStatement.executeUpdate()` call returns `0` instead of throwing SQLException with SQLState=23505. Further handling is exactly the same as with generic `JdbcAggregationRepository`, but without marking PostgreSQL connection as invalid.
 

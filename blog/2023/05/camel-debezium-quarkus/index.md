@@ -31,7 +31,7 @@ This is useful for ETL (Extract, Transform, Load) processes, as it allows moving
 
 ![header](architecture.png)
 
-Camel includes components for Debezium in its implementation which allows to use it inside Apache Camel as a consumer endpoint which allows running the [Debezium engine in an embedded way](https://debezium.io/documentation/reference/stable/development/engine.md) in the running instance of Camel.
+Camel includes components for Debezium in its implementation which allows to use it inside Apache Camel as a consumer endpoint which allows running the [Debezium engine in an embedded way](https://debezium.io/documentation/reference/stable/development/engine.html) in the running instance of Camel.
 
 Some of the components currently available are:
 

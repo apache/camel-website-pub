@@ -209,9 +209,9 @@ When `allowControlHeaders` is `false` (the default), those in-headers on the exc
 
 ### Message body
 
-If the component receives an `in` message body that is convertible to `java.io.InputStream`, it is used to feed input to the executable via its standard input (`stdin`). After execution, [the message body](http://camel.apache.org/exchange.md) is the result of the execution. That is, an `org.apache.camel.component.exec.ExecResult` instance containing the `stdout`, `stderr`, _exit value_, and the _out file_.
+If the component receives an `in` message body that is convertible to `java.io.InputStream`, it is used to feed input to the executable via its standard input (`stdin`). After execution, [the message body](http://camel.apache.org/exchange.html) is the result of the execution. That is, an `org.apache.camel.component.exec.ExecResult` instance containing the `stdout`, `stderr`, _exit value_, and the _out file_.
 
-This component supports the following `ExecResult` [type converters](http://camel.apache.org/type-converter.md) for convenience:
+This component supports the following `ExecResult` [type converters](http://camel.apache.org/type-converter.html) for convenience:
 
  
 | From | To |

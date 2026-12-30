@@ -6,7 +6,7 @@ Demonstrate new improvements in data extraction thanks to the structured output 
 
 # Introduction
 
-This has been several [blog posts](../../../../categories/AI/) now where we have learned about how to use generative AI for data extraction from a Camel route. Starting from the initial inception, we have then focused a lot on how to best combine Camel and [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.md). In this blog post, we will reap the benefit of this great combination to improve the accuracy of our data extraction almost for free. Almost for free really? Let’s explain what it means throughout this article.
+This has been several [blog posts](../../../../categories/AI/) now where we have learned about how to use generative AI for data extraction from a Camel route. Starting from the initial inception, we have then focused a lot on how to best combine Camel and [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.html). In this blog post, we will reap the benefit of this great combination to improve the accuracy of our data extraction almost for free. Almost for free really? Let’s explain what it means throughout this article.
 
 # Small recap about the JSON mode
 

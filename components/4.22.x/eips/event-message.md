@@ -1,6 +1,6 @@
 # Event Message
 
-Camel supports the [Event Message](http://www.enterpriseintegrationpatterns.com/EventMessage.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Event Message](http://www.enterpriseintegrationpatterns.com/EventMessage.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How can messaging be used to transmit events from one application to another?
 

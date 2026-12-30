@@ -451,7 +451,7 @@ Custom message headers are mapped from Camel Message headers to RabbitMQ headers
 
 ### Request / Reply
 
-Request and reply messaging is supported using [RabbitMQ direct reply-to](https://www.rabbitmq.com/direct-reply-to.md).
+Request and reply messaging is supported using [RabbitMQ direct reply-to](https://www.rabbitmq.com/direct-reply-to.html).
 
 The example below will do request/reply, where the message is sent via the cheese exchange name and routing key `foo.bar`, which is being consumed by the second Camel route, that prepends the message with \`Hello \`, and then sends back the message.
 

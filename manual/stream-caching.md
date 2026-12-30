@@ -163,7 +163,7 @@ camel.main.streamCachingBufferSize = 16384
 
 ## Configuring StreamCachingStrategy in Spring XML
 
-See [Spring XML](spring-xml-extensions.html#_stream_caching).
+See [Spring XML](spring-xml-extensions.md#_stream_caching).
 
 ## Using spoolUsedHeapMemoryThreshold
 

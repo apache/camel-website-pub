@@ -4,7 +4,7 @@ by Otavio Rodolfo Piske in Howtos
 
 Modernizing Camel's Test Support Code: What You Need to Know
 
-The [first law of software complexity](https://maheshba.bitbucket.io/blog/2024/05/08/2024-ThreeLaws.md) says that _“a well-designed system will degrade into a badly designed system over time”_. This law can be ruthless for open source projects receiving hundreds of contributions every month.
+The [first law of software complexity](https://maheshba.bitbucket.io/blog/2024/05/08/2024-ThreeLaws.html) says that _“a well-designed system will degrade into a badly designed system over time”_. This law can be ruthless for open source projects receiving hundreds of contributions every month.
 
 That’s why projects must refactor code, evaluate APIs, review tests, and modernize code to leverage the latest and greatest features from Java.
 

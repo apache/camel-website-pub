@@ -45,4 +45,4 @@ To include these (and possibly other queries stored in `.txt` files) in the nati
 quarkus.native.resources.includes = *.txt
 ```
 
-More information about selecting resources for inclusion in the native executable can be found at [Embedding resource in native executable](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+More information about selecting resources for inclusion in the native executable can be found at [Embedding resource in native executable](../../user-guide/native-mode.md#embedding-resource-in-native-executable).

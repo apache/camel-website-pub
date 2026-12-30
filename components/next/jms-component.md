@@ -1068,7 +1068,7 @@ from("jms:queue:foo")
 
 ### Sending a request and waiting for the reply
 
-To send a request and wait for its reply, the caller sends with the `InOut` exchange pattern, and the service is a route that consumes the queue: the body at the end of its route is the reply. You do not need to set `replyTo` or a `JMSReplyTo` header: Camel uses a temporary reply queue by default and sets `JMSReplyTo` itself. Set `replyTo` for a fixed (shared or exclusive) reply queue, see [Request-reply over JMS](others/jms-request-reply.html#_request_reply_over_jms). With `variableReceive`, the reply goes into a variable, and the body is kept:
+To send a request and wait for its reply, the caller sends with the `InOut` exchange pattern, and the service is a route that consumes the queue: the body at the end of its route is the reply. You do not need to set `replyTo` or a `JMSReplyTo` header: Camel uses a temporary reply queue by default and sets `JMSReplyTo` itself. Set `replyTo` for a fixed (shared or exclusive) reply queue, see [Request-reply over JMS](others/jms-request-reply.md#_request_reply_over_jms). With `variableReceive`, the reply goes into a variable, and the body is kept:
 
 -   Java
     
@@ -1139,7 +1139,7 @@ from("jms:queue:stock")
 > **Note**
 > In Java, `setExchangePattern(ExchangePattern.InOut)` keeps the exchange `InOut` for the rest of the route, while `pattern` on the XML and YAML `to` applies to that send only. Here it makes no difference, as only a `log` follows; with another `to("jms:…​")` later in the route, set the pattern back with `setExchangePattern(ExchangePattern.InOnly)`, or use `to(ExchangePattern.InOut, "jms:…​")`, which applies to that send only.
 
-The reply queue can also be shared or exclusive: see [Request-reply over JMS](others/jms-request-reply.html#_request_reply_over_jms).
+The reply queue can also be shared or exclusive: see [Request-reply over JMS](others/jms-request-reply.md#_request_reply_over_jms).
 
 ### Routing JMS messages
 

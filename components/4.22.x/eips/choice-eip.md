@@ -1,6 +1,6 @@
 # Choice
 
-The [Content-Based Router](http://www.enterpriseintegrationpatterns.com/ContentBasedRouter.md) from the [EIP patterns](enterprise-integration-patterns.md) allows you to route messages to the correct destination based on the contents of the message exchanges.
+The [Content-Based Router](http://www.enterpriseintegrationpatterns.com/ContentBasedRouter.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to route messages to the correct destination based on the contents of the message exchanges.
 
 ![image](_images/eip/ContentBasedRouter.gif)
 
@@ -159,7 +159,7 @@ There can be some combinations of [EIP](enterprise-integration-patterns.md)s tha
 
 ## Precondition Mode
 
-In precondition mode, the Choice EIP is an optimized [Content-Based Router](http://www.enterpriseintegrationpatterns.com/ContentBasedRouter.md) that selects a single branch (when/otherwise) during startup, and always executes the same branch. This allows optimizing the runtime Camel to avoid this evaluation process for every message; because they are supposed to always be routed on the same branch.
+In precondition mode, the Choice EIP is an optimized [Content-Based Router](http://www.enterpriseintegrationpatterns.com/ContentBasedRouter.html) that selects a single branch (when/otherwise) during startup, and always executes the same branch. This allows optimizing the runtime Camel to avoid this evaluation process for every message; because they are supposed to always be routed on the same branch.
 
 > **Note**
 > Because the Choice EIP in precondition mode evaluates the predicates during startup, then the predicates cannot be based on the content of the message. Therefore, the predicates would often be based on property placeholders, JVM system properties, or OS Environment variables.

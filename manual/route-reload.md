@@ -62,7 +62,7 @@ And adding new routes is therefore possible as they would have a new unique rout
 
 ### Which routes changed
 
-The summary that is logged after a reload says how many of the reloaded routes changed, and marks each one: a route that came back with another [checksum](routes.html#_route_checksum_and_revision) is `(changed)`, and a route that was not there before is `(new)`. A route that is saved again as it was is not marked.
+The summary that is logged after a reload says how many of the reloaded routes changed, and marks each one: a route that came back with another [checksum](routes.md#_route_checksum_and_revision) is `(changed)`, and a route that was not there before is `(new)`. A route that is saved again as it was is not marked.
 
 ```text
 Routes reloaded summary (total:3 started:3 changed:2)

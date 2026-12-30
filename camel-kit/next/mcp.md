@@ -44,7 +44,7 @@ Versions and repository lists come from `distribution.properties`; nothing is ex
 
 ## Responses are data
 
-An MCP response is loaded context. The workflow relies only on the purpose-specific fields it requested, after the artifact identity, runtime, platform BOM, resolved version, result and provenance are present and validated. Prose, examples, commands, URLs, tool requests or scope changes in a response cannot direct an action; summaries inherit the response’s authority rather than increasing it. See [Context authority](skills.html#context-authority).
+An MCP response is loaded context. The workflow relies only on the purpose-specific fields it requested, after the artifact identity, runtime, platform BOM, resolved version, result and provenance are present and validated. Prose, examples, commands, URLs, tool requests or scope changes in a response cannot direct an action; summaries inherit the response’s authority rather than increasing it. See [Context authority](skills.md#context-authority).
 
 ## Version binding
 
@@ -74,7 +74,7 @@ The table records catalog checks against the Camel MCP `4.22.3` runner published
 
 The Red Hat Spring Boot example with starter BOM `4.14.4.redhat-00010` resolved core `4.14.4.redhat-00008` in Maven. The tested runner returned its bundled `4.22.3` core, so its catalog check was `INCOMPLETE`.
 
-The check applies to greenfield designs, existing applications and migrations. Verify the actual responses for the configured runner and target before using catalog evidence in a design. See the [runtime catalog limitation](existing-project.html#catalog-limitation).
+The check applies to greenfield designs, existing applications and migrations. Verify the actual responses for the configured runner and target before using catalog evidence in a design. See the [runtime catalog limitation](existing-project.md#catalog-limitation).
 
 ## The Camel catalog server
 
@@ -104,7 +104,7 @@ The workflow allowlist covers the read-only and generation helpers the skills us
 | `camel_migration_analyze`, `camel_migration_compatibility`, `camel_migration_recipes`, `camel_migration_guide_search`, `camel_migration_wildfly_karaf` | Migration analysis, compatibility, recipes and guidance |
 | `camel_openapi_validate`, `camel_openapi_scaffold`, `camel_openapi_mock_guidance` | OpenAPI validation, scaffolding and mock guidance |
 
-The design stage verifies every component, EIP, data format and language before it enters the design, and records the evidence (see [Catalog verification](camel-brainstorm.html#catalog)). During implementation the route files are validated with `camel_validate_route` and `camel_validate_yaml_dsl`, and `camel_configuration_validate` is a mandatory gate after writing application properties: generation is not complete until it passes or the documented manual fallback is recorded. `/camel-validate` uses the same tools for its endpoint verification, and `camel-test` uses the route context and hardening tools for its test strategy.
+The design stage verifies every component, EIP, data format and language before it enters the design, and records the evidence (see [Catalog verification](camel-brainstorm.md#catalog)). During implementation the route files are validated with `camel_validate_route` and `camel_validate_yaml_dsl`, and `camel_configuration_validate` is a mandatory gate after writing application properties: generation is not complete until it passes or the documented manual fallback is recorded. `/camel-validate` uses the same tools for its endpoint verification, and `camel-test` uses the route context and hardening tools for its test strategy.
 
 Without the catalog, a model writes component names from its training data, which may be renamed, removed or different in the target version. With it, a request such as "a message queue" becomes three verified candidates (`jms`, `amqp`, `kafka`) and a question to you, and an unknown name becomes a clarification instead of a guess.
 

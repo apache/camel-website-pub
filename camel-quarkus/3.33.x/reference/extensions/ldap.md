@@ -36,7 +36,7 @@ The LDAP component supports property-based configuration in addition to plain Ca
 quarkus.camel.ldap.dir-contexts.<dirContextName>.<property>
 ```
 
-For more details, refer to the dirContext [Javadoc](https://docs.oracle.com/en/java/javase/17/docs/api/java.naming/javax/naming/directory/DirContext.md). The following options are available:
+For more details, refer to the dirContext [Javadoc](https://docs.oracle.com/en/java/javase/17/docs/api/java.naming/javax/naming/directory/DirContext.html). The following options are available:
 
 -   initial-context-factory
     
@@ -66,7 +66,7 @@ quarkus.camel.ldap.dir-contexts."your_context".socket-factory=org.apache.camel.q
 
 ### Using SSL in Native Mode
 
-When using a custom `SSLSocketFactory` in native mode, such as the one in the [Configuring SSL](../../../../components/4.18.x/ldap-component.html#_configuring_ssl) section, you need to register the class for reflection otherwise the class will not be made available on the classpath. Add the `@RegisterForReflection` annotation above the class definition, as follows:
+When using a custom `SSLSocketFactory` in native mode, such as the one in the [Configuring SSL](../../../../components/4.18.x/ldap-component.md#_configuring_ssl) section, you need to register the class for reflection otherwise the class will not be made available on the classpath. Add the `@RegisterForReflection` annotation above the class definition, as follows:
 
 ```java
 @RegisterForReflection

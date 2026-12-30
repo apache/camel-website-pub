@@ -149,11 +149,11 @@ A tool can declare the shape of its result, so the client gets typed JSON (`stru
             simple: '{"orderId": "${header.orderId}", "status": "shipped"}'
 ```
 
-The tool then lists an `outputSchema`, and a call answers with `"structuredContent":{"orderId":"A-1001","status":"shipped"}`. See [Structured Tool Output](../components/next/ai-tool-component.html#_structured_tool_output_outputschema).
+The tool then lists an `outputSchema`, and a call answers with `"structuredContent":{"orderId":"A-1001","status":"shipped"}`. See [Structured Tool Output](../components/next/ai-tool-component.md#_structured_tool_output_outputschema).
 
 ### Options
 
-The main options; all of them are listed in [Camel Main](../components/4.22.x/others/main.md) and on the [MCP Server](../components/next/others/mcp-server.html#_options) page.
+The main options; all of them are listed in [Camel Main](../components/4.22.x/others/main.md) and on the [MCP Server](../components/next/others/mcp-server.md#_options) page.
 
   
 | Option | Default | Description |
@@ -179,7 +179,7 @@ The routes and their options are the same on every runtime; only the server that
 -   Quarkus: the Camel Quarkus `mcp-server` extension serves them with the Quarkiverse `quarkus-mcp-server`, configured with the `quarkus.mcp.server.*` properties.
     
 
-The tag selection, the timeouts and the error handling of the routes behave the same everywhere; the HTTP endpoint, its security and the `camel.server.mcp-*` options of the endpoint belong to Camel Main and the Camel CLI. See [Runtime notes](../components/next/others/mcp-server.html#_runtime_notes).
+The tag selection, the timeouts and the error handling of the routes behave the same everywhere; the HTTP endpoint, its security and the `camel.server.mcp-*` options of the endpoint belong to Camel Main and the Camel CLI. See [Runtime notes](../components/next/others/mcp-server.md#_runtime_notes).
 
 ## Who may call a tool
 
@@ -220,7 +220,7 @@ A refused call does not run the route. The client gets a short refusal as a tool
 > **Warning**
 > Over stdio, and on an HTTP endpoint without authentication, no caller has roles: a tool with `allowedRoles` refuses every call. Hints such as `readOnlyHint` and `destructiveHint` only inform the client; they authorize nothing.
 
-The roles are read from the exchange properties only, never from headers: on a tool route the headers carry the arguments the model wrote. An `ai-resource` or `ai-prompt` route has no `allowedRoles`: it checks the same properties itself. What a route returns goes to the model as it is, so data read from a source that outsiders can write may carry a prompt injection. See [Security](../components/next/others/mcp-server.html#_security) on the MCP Server page for OAuth, the origins and the sessions.
+The roles are read from the exchange properties only, never from headers: on a tool route the headers carry the arguments the model wrote. An `ai-resource` or `ai-prompt` route has no `allowedRoles`: it checks the same properties itself. What a route returns goes to the model as it is, so data read from a source that outsiders can write may carry a prompt injection. See [Security](../components/next/others/mcp-server.md#_security) on the MCP Server page for OAuth, the origins and the sessions.
 
 ## A route as an A2A agent
 
@@ -244,13 +244,13 @@ The [A2A](../components/4.22.x/a2a-component.md) component speaks the [Agent2Age
 
 ## Tools for the agents of the integration
 
-An agent that runs inside the integration, with the [LangChain4j Agent](../components/4.22.x/langchain4j-agent-component.md), [OpenAI](../components/4.22.x/openai-component.md) or [Spring AI Chat](../components/4.22.x/spring-ai-chat-component.md) component, finds the `ai-tool` routes by their tags: no MCP server is involved. Each tool call runs on a copy of the calling exchange, so a caller identity kept as an exchange property before the agent ran reaches the tool route, and `allowedRoles` and `authorizationPolicy` work the same way. See [The calling exchange](../components/next/ai-tool-component.html#_the_calling_exchange).
+An agent that runs inside the integration, with the [LangChain4j Agent](../components/4.22.x/langchain4j-agent-component.md), [OpenAI](../components/4.22.x/openai-component.md) or [Spring AI Chat](../components/4.22.x/spring-ai-chat-component.md) component, finds the `ai-tool` routes by their tags: no MCP server is involved. Each tool call runs on a copy of the calling exchange, so a caller identity kept as an exchange property before the agent ran reaches the tool route, and `allowedRoles` and `authorizationPolicy` work the same way. See [The calling exchange](../components/next/ai-tool-component.md#_the_calling_exchange).
 
 ## Around the tools
 
 -   **What happened**: [AI Observability](../components/next/others/ai-observability.md) records OpenTelemetry GenAI spans and Micrometer metrics for the model calls of the AI components, and `camel get genai` lists the model calls, agent runs and tool calls of a running integration. Any `camel.aiObservability.*` option, such as `camel.aiObservability.level = detailed`, makes `camel run` add `camel-ai-observability`.
     
--   **Decisions by meaning**: the [Semantic](../components/next/languages/semantic-language.md) language asks an expert a yes/no, a category or a score, for a `filter` or a `choice` in front of a tool; see [Governed AI Agents](governed-ai-agents.html#_does_this_action_make_sense_system_one_guard_decisions).
+-   **Decisions by meaning**: the [Semantic](../components/next/languages/semantic-language.md) language asks an expert a yes/no, a category or a score, for a `filter` or a `choice` in front of a tool; see [Governed AI Agents](governed-ai-agents.md#_does_this_action_make_sense_system_one_guard_decisions).
     
 -   **Knowledge**: [LangChain4j Ingest](../components/next/langchain4j-ingest-component.md) splits documents, embeds them and writes them to an embedding store, for retrieval-augmented generation (RAG). A route that searches the store can then be a tool or a resource.
     

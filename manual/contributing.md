@@ -10,10 +10,10 @@ The [Contributing expectations document](contributing-expectations.md) describes
 
 ## Getting in touch
 
-Apache Camel is an Apache Software Foundation project. We do all communication in the open on the project mailing lists. You can [read more on the reasoning behind this](https://www.apache.org/foundation/mailinglists.md) to get a better understanding of this.
+Apache Camel is an Apache Software Foundation project. We do all communication in the open on the project mailing lists. You can [read more on the reasoning behind this](https://www.apache.org/foundation/mailinglists.html) to get a better understanding of this.
 
 > **Note**
-> All communication is subject to the [ASF Code of Conduct](https://www.apache.org/foundation/policies/conduct.md).
+> All communication is subject to the [ASF Code of Conduct](https://www.apache.org/foundation/policies/conduct.html).
 
 There are various ways of communicating with the Camel community.
 
@@ -89,7 +89,7 @@ We appreciate all reproducers, but there are a few tips that can make us appreci
 > Replace the version in `-DarchetypeVersion=4.24.0` with the version of Camel you report the bug for.
 
 > **Note**
-> You will need an account to create or comment on JIRA issues. ASF JIRA does not allow self-registration. You can request an account at [ASF’s self-serve portal](https://selfserve.apache.org/jira-account.md).
+> You will need an account to create or comment on JIRA issues. ASF JIRA does not allow self-registration. You can request an account at [ASF’s self-serve portal](https://selfserve.apache.org/jira-account.html).
 
 ## Working on the documentation
 
@@ -221,7 +221,7 @@ CAMEL-9999: Some message goes here
     
 -   When submitting a performance improvement, providing JMH test data as evidence or adding a JMH-based test on the [camel-performance-tests](https://github.com/apache/camel-performance-tests/) repository is strongly recommended.
     
--   Be responsive, assume good intent and respect the [Code of Conduct](https://www.apache.org/foundation/policies/conduct.md)
+-   Be responsive, assume good intent and respect the [Code of Conduct](https://www.apache.org/foundation/policies/conduct.html)
     
 -   When contributing components, please make sure that their dependencies are available in the [Maven Central](https://search.maven.org). We do not accept contributions if the dependencies are not publicly available.
     
@@ -348,7 +348,7 @@ Once you have been involved with the community for a while, and your work is goo
 
 You get the invitation by email, with instructions on how to proceed. When you have accepted it:
 
--   Read the [guide for new committers](https://www.apache.org/dev/new-committers-guide.md) of the Apache Software Foundation, and its information [for committers](https://www.apache.org/dev/committers.md).
+-   Read the [guide for new committers](https://www.apache.org/dev/new-committers-guide.html) of the Apache Software Foundation, and its information [for committers](https://www.apache.org/dev/committers.html).
     
 -   Add yourself to the [Team](/community/team/) page.
     

@@ -224,7 +224,7 @@ By activating JUnit parallelization with this [commit](https://github.com/apache
 
 ![After camel-jbang-core test parallelization](After%20camel%20jbang%20core%20test%20parallization.png)
 
-> **Note:** there are two types of test parallelization: using **forks** (several JVMs running test classes) and using **JUnit parallelization** (several threads in the same JVM). It was important to test various combinations, including one on a machine with 22 cores and one limited to only 4 cores (using `taskset`), to find the best compromise. We need a good fit both on Jenkins and on GitHub Actions, which have very different configurations. For a deeper look, see the official documentation of [JUnit parallel execution](https://docs.junit.org/6.1.3/writing-tests/parallel-execution.md) and of the [Maven Surefire fork options and parallel execution](https://maven.apache.org/surefire/maven-surefire-plugin/examples/fork-options-and-parallel-execution.md).
+> **Note:** there are two types of test parallelization: using **forks** (several JVMs running test classes) and using **JUnit parallelization** (several threads in the same JVM). It was important to test various combinations, including one on a machine with 22 cores and one limited to only 4 cores (using `taskset`), to find the best compromise. We need a good fit both on Jenkins and on GitHub Actions, which have very different configurations. For a deeper look, see the official documentation of [JUnit parallel execution](https://docs.junit.org/6.1.3/writing-tests/parallel-execution.html) and of the [Maven Surefire fork options and parallel execution](https://maven.apache.org/surefire/maven-surefire-plugin/examples/fork-options-and-parallel-execution.html).
 
 ### Faster shutdown of embedded servers in tests
 

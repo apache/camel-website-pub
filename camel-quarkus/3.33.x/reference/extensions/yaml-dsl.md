@@ -30,7 +30,7 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 
 ### Native mode
 
-The following constructs when defined within Camel YAML DSL markup, require you to register classes for reflection. Refer to the [Native mode](../../user-guide/native-mode.html#reflection) guide for details.
+The following constructs when defined within Camel YAML DSL markup, require you to register classes for reflection. Refer to the [Native mode](../../user-guide/native-mode.md#reflection) guide for details.
 
 #### Bean definitions
 

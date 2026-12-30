@@ -424,7 +424,7 @@ LangChain4j metadata takes no `List`, so the page numbers and the headings are J
 
 The mapping uses the Docling API (`ai.docling:docling-serve-api`), which `camel-docling` brings: it is an optional dependency of this component, so a route without Docling does not get it. The type converter is loaded with this component when the Docling API is there. Camel JBang downloads the JARs of a route as it needs them: when it downloads `camel-docling` after this component, such as when a reload adds it, use the transformer, or start the integration again.
 
-A document that docling-serve converted only in part gives no chunks (see the [document status](docling-component.html#_document_status) of the Docling component), and this component fails on an empty `List`: skip the embedding then, as below, or set `failOnPartialSuccess=true` on the Docling endpoint to fail such a document instead.
+A document that docling-serve converted only in part gives no chunks (see the [document status](docling-component.md#_document_status) of the Docling component), and this component fails on an empty `List`: skip the embedding then, as below, or set `failOnPartialSuccess=true` on the Docling endpoint to fail such a document instead.
 
 -   Java
     
@@ -688,4 +688,4 @@ When a LangChain4j embeddings call fails, Camel sets structured metadata on the 
 | `CamelAiErrorCategory` | Coarse category derived from the LangChain4j exception: `RATE_LIMIT`, `SERVER_ERROR`, `VALIDATION`, `AUTH`, or `UNKNOWN` |
 | `CamelAiRetryAfterMillis` | Not populated for LangChain4j providers (OpenAI-only today) |
 
-Use categories when a route should branch on failure type without matching every LangChain4j exception class. See [LangChain4j Chat structured error properties](langchain4j-chat-component.html#_structured_error_exchange_properties) and [AI LLM integration guide](ai-llm-integration-guide.html#_structured_error_exchange_properties) for related detail.
+Use categories when a route should branch on failure type without matching every LangChain4j exception class. See [LangChain4j Chat structured error properties](langchain4j-chat-component.md#_structured_error_exchange_properties) and [AI LLM integration guide](ai-llm-integration-guide.md#_structured_error_exchange_properties) for related detail.

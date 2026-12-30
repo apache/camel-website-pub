@@ -30,4 +30,4 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 
 ### XML file encodings
 
-By default, some XML file encodings may not work out of the box in native mode. Please, check the [Character encodings section](../../user-guide/native-mode.html#charsets) to learn how to fix.
+By default, some XML file encodings may not work out of the box in native mode. Please, check the [Character encodings section](../../user-guide/native-mode.md#charsets) to learn how to fix.

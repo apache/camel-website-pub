@@ -83,7 +83,7 @@ The extension transforms with Xalan-J rather than the XSLT implementation built 
 
 ### Extension functions support
 
-[Xalan’s extension functions](https://xml.apache.org/xalan-j/extensions.md) do work properly only when:
+[Xalan’s extension functions](https://xml.apache.org/xalan-j/extensions.html) do work properly only when:
 
 1.  Secure-processing is disabled
     

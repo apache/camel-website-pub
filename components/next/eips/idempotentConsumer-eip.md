@@ -1,6 +1,6 @@
 # Idempotent Consumer
 
-The [Idempotent Consumer](http://www.enterpriseintegrationpatterns.com/IdempotentReceiver.md) from the [EIP patterns](enterprise-integration-patterns.md) is used to filter out duplicate messages.
+The [Idempotent Consumer](http://www.enterpriseintegrationpatterns.com/IdempotentReceiver.html) from the [EIP patterns](enterprise-integration-patterns.md) is used to filter out duplicate messages.
 
 The Idempotent Consumer essentially acts like a [Message Filter](filter-eip.md) to filter out duplicates.
 
@@ -162,7 +162,7 @@ from("direct:start")
                   uri: mock:result
 ```
 
-The memory repository forgets the ids when the application stops. To keep them, use `FileIdempotentRepository` or one of the repositories listed above. `FileIdempotentRepository` keeps the ids in a file, which you name with its `fileName` property, such as when you declare the repository as a bean in YAML. The [File](../file-component.html#_using_a_file_based_idempotent_repository) component has an example.
+The memory repository forgets the ids when the application stops. To keep them, use `FileIdempotentRepository` or one of the repositories listed above. `FileIdempotentRepository` keeps the ids in a file, which you name with its `fileName` property, such as when you declare the repository as a bean in YAML. The [File](../file-component.md#_using_a_file_based_idempotent_repository) component has an example.
 
 ### Handling the duplicates in the route
 
@@ -236,3 +236,7 @@ from("direct:start")
                       - to:
                           uri: mock:result
 ```
+
+The route above, drawn by Camel:
+
+![Diagram: from direct:start to an idempotent consumer on the header messageId, with a choice in it: a duplicate is logged, and otherwise the message goes to mock:result](_images/eip/route-idempotentConsumer.png)

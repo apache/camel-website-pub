@@ -61,7 +61,7 @@ camel.metrics.path=/observe/metrics
 
 ### Sharing the port with the HTTP server
 
-When the HTTP server (`camel.server.enabled=true`) is on as well, and both servers have the same port (both default to `8080`), the management server does not start a server of its own: the HTTP server serves the management endpoints, with its own host, path, SSL and authentication. Camel then fails to start if you configured a host, path, SSL or authentication for the management server, as the HTTP server cannot apply them. Give the management server a port of its own to keep the two apart, see [Sharing the port with the management server](../components/4.22.x/others/platform-http-main.html#_sharing_the_port_with_the_management_server).
+When the HTTP server (`camel.server.enabled=true`) is on as well, and both servers have the same port (both default to `8080`), the management server does not start a server of its own: the HTTP server serves the management endpoints, with its own host, path, SSL and authentication. Camel then fails to start if you configured a host, path, SSL or authentication for the management server, as the HTTP server cannot apply them. Give the management server a port of its own to keep the two apart, see [Sharing the port with the management server](../components/4.22.x/others/platform-http-main.md#_sharing_the_port_with_the_management_server).
 
 ## Endpoints
 
@@ -77,7 +77,7 @@ When the HTTP server (`camel.server.enabled=true`) is on as well, and both serve
 | `/q/dev` | `devConsoleEnabled` | `camel-console` and `camel.main.devConsoleEnabled=true` | The [developer console](camel-console.md), as text or JSON. |
 | `/q/send` | `sendEnabled` |  | Sends the request body to an endpoint, given in the `endpoint` header (an endpoint URI or a route id). |
 | `/q/upload/{name}` | `uploadEnabled` | `uploadSourceDir` | HTTP `PUT` writes a file to `uploadSourceDir`, and `DELETE` removes it, to change routes and code that are reloaded. |
-| `/q/download` | `downloadEnabled` |  | Lists and downloads the route files and resources, see [Downloading files](../components/4.22.x/others/platform-http-main.html#_downloading_files). |
+| `/q/download` | `downloadEnabled` |  | Lists and downloads the route files and resources, see [Downloading files](../components/4.22.x/others/platform-http-main.md#_downloading_files). |
 | `/q/openapi` | `openapiUiEnabled` |  | Swagger UI for the OpenAPI document of the REST DSL (at `openapiUiSpecPath`, by default `/q/openapi.json`). |
 | `/mcp` | `mcpEnabled` (path: `mcpPath`) | `camel-mcp-server`, `camel run --mcp` | MCP tools for development and diagnostics. |
 

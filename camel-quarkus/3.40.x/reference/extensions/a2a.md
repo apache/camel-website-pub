@@ -36,7 +36,7 @@ If you use JSON files to define agent cards that are loaded from the classpath, 
 quarkus.native.resources.includes=cards/*.json
 ```
 
-More information about selecting resources for inclusion in the native executable can be found at [Embedding resources in native executable](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+More information about selecting resources for inclusion in the native executable can be found at [Embedding resources in native executable](../../user-guide/native-mode.md#embedding-resource-in-native-executable).
 
 ## Camel Quarkus limitations
 

@@ -86,7 +86,7 @@ These are always branches from `main`. All the new branches, such as `camel-4.22
      
 11.  Build each project (for example `mvn clean install -Dquickly`) and check for generated changes to commit (or to undo if there are tooling problems).
      
-12.  The `docs` folder of the subproject also has `local-build.sh`, `source-map.yml` and `source-watch.yml` files. They support [local partial builds of the subproject](improving-the-documentation.html#_local_build_instructions). In `source-map.yml`, change the `branch` value from `main` to the name of the new Git branch.
+12.  The `docs` folder of the subproject also has `local-build.sh`, `source-map.yml` and `source-watch.yml` files. They support [local partial builds of the subproject](improving-the-documentation.md#_local_build_instructions). In `source-map.yml`, change the `branch` value from `main` to the name of the new Git branch.
      
 
 As the playbook does not list the branches with these changes yet, you can keep them on a pull request branch, or merge them into the release branch.
@@ -117,9 +117,9 @@ These changes go through a pull request. Build the website locally to check for 
     
 2.  Under `branches`, add the new branch right below `main`, so that the branches are listed newest first. This is the Git branch name, which is related to, but usually not the same as, the Antora component version.
     
-3.  Build the website, following the [local build instructions](improving-the-documentation.html#_local_build_instructions).
+3.  Build the website, following the [local build instructions](improving-the-documentation.md#_local_build_instructions).
     
-4.  Open the pull request, following the [instructions for a documentation pull request](improving-the-documentation.html#_creating_a_documentation_pull_request). Unlike a preview pull request, this `camel-website` pull request is merged: remove the `source-map` extension configuration that you used for the preview first.
+4.  Open the pull request, following the [instructions for a documentation pull request](improving-the-documentation.md#_creating_a_documentation_pull_request). Unlike a preview pull request, this `camel-website` pull request is merged: remove the `source-map` extension configuration that you used for the preview first.
     
 
 ### Notes for specific projects

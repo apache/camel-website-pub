@@ -48,7 +48,7 @@ To include this (and possibly other templates stored in `.json` files) in the na
 quarkus.native.resources.includes = *.json
 ```
 
-More information about selecting resources for inclusion in the native executable can be found at [Embedding resource in native executable](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+More information about selecting resources for inclusion in the native executable can be found at [Embedding resource in native executable](../../user-guide/native-mode.md#embedding-resource-in-native-executable).
 
 ### Using JSLT functions in native mode
 

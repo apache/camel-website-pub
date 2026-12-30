@@ -28,7 +28,7 @@ A profile is useful to identify on which kind of cluster a trait has to run: van
 
 ### Trait configuration
 
-A Camel K user will provide a trait configuration via CLI (`--trait` or `-t` flag) or setting directly its configuration into the `Integration` resource. Each trait has a unique id and can expose any kind of parameter ie, `kamel run -t [trait-id].[key]=[value]`. The operator will transform that _key_ and _value_ in the related trait variable. You can have a further look at the [configuration details](../traits/traits.html#traits-configuration).
+A Camel K user will provide a trait configuration via CLI (`--trait` or `-t` flag) or setting directly its configuration into the `Integration` resource. Each trait has a unique id and can expose any kind of parameter ie, `kamel run -t [trait-id].[key]=[value]`. The operator will transform that _key_ and _value_ in the related trait variable. You can have a further look at the [configuration details](../traits/traits.md#traits-configuration).
 
 ### Trait interface
 

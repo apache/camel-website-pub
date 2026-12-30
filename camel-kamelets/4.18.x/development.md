@@ -1399,7 +1399,7 @@ Feature: Kamelet earthquake-source works
 
 As you see this is a declarative test that is materialized into something that actually checks that the service generates some data. Checks can be also more detailed than this one, but checking that it generates some JSON data is enough for a "smoke test" that verifies that the Kamelet can be actually used.
 
-The test requires that you’re connected to a Kubernetes cluster and have also YAKS installed (refer to the [YAKS documentation](https://citrusframework.org/yaks/reference/html/index.md) for more information). We’re also going to use the CLI:
+The test requires that you’re connected to a Kubernetes cluster and have also YAKS installed (refer to the [YAKS documentation](https://citrusframework.org/yaks/reference/html/index.html) for more information). We’re also going to use the CLI:
 
 ```none
 # We assume the Kamelet is already installed in the namespace

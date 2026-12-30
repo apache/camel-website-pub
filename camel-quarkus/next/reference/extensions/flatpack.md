@@ -44,4 +44,4 @@ To include this (and possibly other mappings stored in `.pzmap.xml` files under 
 quarkus.native.resources.includes = mappings/*.pzmap.xml
 ```
 
-More information about selecting resources for inclusion in the native executable can be found at [Embedding resource in native executable](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+More information about selecting resources for inclusion in the native executable can be found at [Embedding resource in native executable](../../user-guide/native-mode.md#embedding-resource-in-native-executable).

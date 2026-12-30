@@ -53,7 +53,7 @@ In case of the default `NoopTracingStrategy` only the creation and deletion of e
 
 To track the execution of an exchange among multiple routes, on exchange creation a unique trace ID is generated and stored in the headers if no corresponding value was yet available. This trace ID is copied over to new exchanges to keep a consistent view of the processed exchange.
 
-As AWS XRay traces work on a thread-local basis, the current sub/segment should be copied over to the new thread and set as explained in [the AWS XRay documentation](https://docs.aws.amazon.com/xray/latest/devguide/xray-sdk-java-multithreading.md). The Camel AWS XRay component therefore provides an additional header field that the component will use to set the passed AWS XRay `Entity` to the new thread and thus keep the tracked data to the route rather than exposing a new segment which seems uncorrelated with any of the executed routes.
+As AWS XRay traces work on a thread-local basis, the current sub/segment should be copied over to the new thread and set as explained in [the AWS XRay documentation](https://docs.aws.amazon.com/xray/latest/devguide/xray-sdk-java-multithreading.html). The Camel AWS XRay component therefore provides an additional header field that the component will use to set the passed AWS XRay `Entity` to the new thread and thus keep the tracked data to the route rather than exposing a new segment which seems uncorrelated with any of the executed routes.
 
 The component will use the following constants found in the headers of the exchange:
 

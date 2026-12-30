@@ -14,7 +14,7 @@ Consider a support integration that receives messages about billing and delivery
 
 A semantic router evaluates the meaning of a message and selects a configured category. With WSR, that category selects a predefined Camel branch. For example, a support router could send billing messages to one destination and delivery messages to another. The agent submits a message through a single MCP tool; Camel executes the selected integration.
 
-The model selects from configured labels. It cannot supply destination URIs or executable expressions. If no category matches, the router returns a no-match result and executes no action. Evaluation failures and action failures return errors. See the [semantic routing guide](https://wanaku.ai/docs/latest/connect/semantic-routing.md).
+The model selects from configured labels. It cannot supply destination URIs or executable expressions. If no category matches, the router returns a no-match result and executes no action. Evaluation failures and action failures return errors. See the [semantic routing guide](https://wanaku.ai/docs/latest/connect/semantic-routing.html).
 
 ## From Kamelets to a published integration
 
@@ -24,7 +24,7 @@ Developers can preview classification before publication. Previews use an isolat
 
 Barn also stores uploaded Kamelets. Compatible native sink Kamelets can become routing destinations, including a Kafka sink configured to receive the selected message. The WSR runtime must include the Camel components that those Kamelets require.
 
-Publication creates an immutable catalog revision. WSR downloads and verifies that catalog before starting Camel. Published integrations retain their selected Kamelet content, so later catalog changes do not silently change a deployed workflow. The [authoring guide](https://wanaku.ai/docs/barn/next/manage/semantic-routing-wizard.md) explains the process.
+Publication creates an immutable catalog revision. WSR downloads and verifies that catalog before starting Camel. Published integrations retain their selected Kamelet content, so later catalog changes do not silently change a deployed workflow. The [authoring guide](https://wanaku.ai/docs/barn/next/manage/semantic-routing-wizard.html) explains the process.
 
 ## Govern access to Camel actions
 
@@ -32,6 +32,6 @@ WSR exposes the published Camel integration as an MCP tool. Wanaku discovers tha
 
 Namespaces separate tool catalogs. Action policies and evaluators control permitted calls. A policy denial stops a request before it reaches WSR. Once authorized, WSR executes the configured workflow with its service credentials.
 
-The responsibilities are clear: **Barn authors and publishes the integration, WSR runs Camel, and Wanaku governs access to the tool.** Read the [architecture and authorization details](https://wanaku.ai/docs/latest/connect/semantic-routing.md).
+The responsibilities are clear: **Barn authors and publishes the integration, WSR runs Camel, and Wanaku governs access to the tool.** Read the [architecture and authorization details](https://wanaku.ai/docs/latest/connect/semantic-routing.html).
 
-For Camel developers, a useful starting point is a small set of Kamelets and a routing question with clear categories. Wanaku 0.3.0 brings those familiar integration building blocks into a workflow that AI agents can discover and call. Existing Wanaku users should also review the [migration guide](https://wanaku.ai/docs/latest/get-started/migration-from-classic.md) for the transition from the earlier Java-based server.
+For Camel developers, a useful starting point is a small set of Kamelets and a routing question with clear categories. Wanaku 0.3.0 brings those familiar integration building blocks into a workflow that AI agents can discover and call. Existing Wanaku users should also review the [migration guide](https://wanaku.ai/docs/latest/get-started/migration-from-classic.html) for the transition from the earlier Java-based server.

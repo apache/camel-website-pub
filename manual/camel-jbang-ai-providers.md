@@ -45,7 +45,7 @@ In the Camel TUI, press **Ctrl+P** in the AI panel to switch provider or model, 
 
 ### Ollama
 
-Install Ollama natively for the best performance — the native binary uses GPU acceleration (Metal on macOS, CUDA/ROCm on Linux). Running Ollama through Docker (`camel infra run ollama`) bypasses the GPU and makes inference much slower. The model that container pulls is chosen with `camel infra run ollama --property ollama.model=…​`, as [Dev Services](camel-jbang-dev-services.html#_configuring_a_service) describes.
+Install Ollama natively for the best performance — the native binary uses GPU acceleration (Metal on macOS, CUDA/ROCm on Linux). Running Ollama through Docker (`camel infra run ollama`) bypasses the GPU and makes inference much slower. The model that container pulls is chosen with `camel infra run ollama --property ollama.model=…​`, as [Dev Services](camel-jbang-dev-services.md#_configuring_a_service) describes.
 
 ```bash
 # macOS
@@ -89,7 +89,7 @@ Every Ollama request from the CLI (`camel ask`, `camel explain`, `camel harden`)
 3.  Otherwise 64k when the model’s weights plus the KV cache of a 64k window fit the machine’s memory, judged from what `ollama show` reports about the model, else 32k. A window that does not fit makes Ollama move layers to the CPU, which slows generation far more than a smaller window costs.
     
 
-The tool-calling prompt alone is about 4.5k tokens, which is why 32k is the floor: Ollama’s own default on machines with less than 24 GB is 4k and would truncate it. Keep all your Ollama clients on the same value; if you set `OLLAMA_CONTEXT_LENGTH` for the CLI, set it for `ollama serve` too. The TUI’s Ollama tab shows the window in use, and [Working with a local Ollama model](camel-jbang-tui-local-models.html#_working_with_a_local_ollama_model) explains how the AI panel manages its history inside it.
+The tool-calling prompt alone is about 4.5k tokens, which is why 32k is the floor: Ollama’s own default on machines with less than 24 GB is 4k and would truncate it. Keep all your Ollama clients on the same value; if you set `OLLAMA_CONTEXT_LENGTH` for the CLI, set it for `ollama serve` too. The TUI’s Ollama tab shows the window in use, and [Working with a local Ollama model](camel-jbang-tui-local-models.md#_working_with_a_local_ollama_model) explains how the AI panel manages its history inside it.
 
 ### OpenAI-compatible local servers
 

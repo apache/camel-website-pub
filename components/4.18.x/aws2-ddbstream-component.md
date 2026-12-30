@@ -495,7 +495,7 @@ You have also the possibility of using Profile Credentials Provider, by specifyi
 
 Only one of static, default and profile credentials could be used at the same time.
 
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.md)
+For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
 
 ### Coping with Downtime
 
@@ -509,7 +509,7 @@ Given that AWS only retain 24 hours worth of changes, you will have missed chang
 
 ### Message Body
 
-The Message body is instance of "software.amazon.awssdk.services.dynamodb.model.Record", for more information about it, have a look at the [related javadoc](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/dynamodb/model/Record.md)
+The Message body is instance of "software.amazon.awssdk.services.dynamodb.model.Record", for more information about it, have a look at the [related javadoc](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/dynamodb/model/Record.html)
 
 ## Dependencies
 

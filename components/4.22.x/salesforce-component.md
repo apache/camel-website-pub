@@ -906,11 +906,11 @@ Camel supports the following Salesforce APIs:
     
 -   [Bulk 2 API](others/salesforce-bulk-api.md)
     
--   [Bulk API](others/salesforce-bulk-api.html#BulkAPI)
+-   [Bulk API](others/salesforce-bulk-api.md#BulkAPI)
     
--   [Pub/Sub API](others/salesforce-streaming.html#PubSubAPI)
+-   [Pub/Sub API](others/salesforce-streaming.md#PubSubAPI)
     
--   [Streaming API](others/salesforce-streaming.html#StreamingAPI)
+-   [Streaming API](others/salesforce-streaming.md#StreamingAPI)
     
 -   [Reports API](others/salesforce-reports.md)
     

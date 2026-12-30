@@ -517,7 +517,7 @@ public class MyTokenAuthenticator extends MailAuthenticator {
 
 ### Mail Message Content
 
-Camel uses the message exchange’s IN body as the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.md) text content. The body is converted to `String.class`: bytes, a stream or a file are read as text, so send binary content as an attachment, and a Map or a POJO is sent as its `toString()`. A body that is a `jakarta.mail.internet.MimeMessage` is sent as it is, with its own recipients and subject.
+Camel uses the message exchange’s IN body as the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.html) text content. The body is converted to `String.class`: bytes, a stream or a file are read as text, so send binary content as an attachment, and a Map or a POJO is sent as its `toString()`. A body that is a `jakarta.mail.internet.MimeMessage` is sent as it is, with its own recipients and subject.
 
 Mails are sent with `smtp` or `smtps`. A producer on `imap`, `imaps`, `pop3` or `pop3s` fails when it is created.
 
@@ -527,9 +527,9 @@ When the body is a `jakarta.mail.internet.MimeMessage`, it is sent as it is. A m
 
 When a mail consumer gives a multipart mail, the body converts to the text of its first text part (a text part without a content handler in Jakarta Mail, such as `text/csv`, is read in the charset of the part), or to `null` when the mail has no text part.
 
-Camel copies all of the exchange’s IN headers to the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.md) headers.
+Camel copies all of the exchange’s IN headers to the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.html) headers.
 
-The subject of the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.md) can be configured using a header property on the IN message. The `Subject` header is only used when the `useHeaderSubject=true` option is enabled on the endpoint (default `false`); otherwise the header is ignored and the `subject` endpoint option is used. The code below demonstrates this:
+The subject of the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.html) can be configured using a header property on the IN message. The `Subject` header is only used when the `useHeaderSubject=true` option is enabled on the endpoint (default `false`); otherwise the header is ignored and the `subject` endpoint option is used. The code below demonstrates this:
 
 -   Java
     
@@ -585,7 +585,7 @@ template.sendBodyAndHeaders("smtp://davsclaus@apache.org?useHeaderRecipients=tru
         body, headers);
 ```
 
-When using the MailProducer to send the mail to server, you should be able to get the message id of the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.md) with the key `CamelMailMessageId` from the Camel message header.
+When using the MailProducer to send the mail to server, you should be able to get the message id of the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.html) with the key `CamelMailMessageId` from the Camel message header.
 
 ### Recipient headers and pre-configured recipients
 
@@ -652,7 +652,7 @@ In the example below the route computes the recipients and the subject itself, s
 ```
 
 > **Note**
-> These options do **not** strip the headers from the exchange. See the [Deployment hardening](../../manual/security-model.html#_deployment_hardening) section of the Security Model.
+> These options do **not** strip the headers from the exchange. See the [Deployment hardening](../../manual/security-model.md#_deployment_hardening) section of the Security Model.
 
 ### Multiple recipients for easier configuration
 
@@ -689,16 +689,16 @@ map.put("Reply-To", "An Other <another@example.com>");
 
 Camel uses [Jakarta Mail](https://jakarta.ee/specifications/mail/), with its implementation [Angus Mail](https://eclipse-ee4j.github.io/angus-mail/), for consuming and producing mails. We encourage end-users to consult these references when using either POP3 or IMAP protocol. Note particularly that POP3 has a much more limited set of features than IMAP.
 
--   [Angus Mail POP3 provider](https://eclipse-ee4j.github.io/angus-mail/docs/api/org.eclipse.angus.mail/org/eclipse/angus/mail/pop3/package-summary.md)
+-   [Angus Mail POP3 provider](https://eclipse-ee4j.github.io/angus-mail/docs/api/org.eclipse.angus.mail/org/eclipse/angus/mail/pop3/package-summary.html)
     
--   [Angus Mail IMAP provider](https://eclipse-ee4j.github.io/angus-mail/docs/api/org.eclipse.angus.mail/org/eclipse/angus/mail/imap/package-summary.md)
+-   [Angus Mail IMAP provider](https://eclipse-ee4j.github.io/angus-mail/docs/api/org.eclipse.angus.mail/org/eclipse/angus/mail/imap/package-summary.html)
     
--   And generally about the [mail Flags](https://jakarta.ee/specifications/mail/2.1/apidocs/jakarta.mail/jakarta/mail/Flags.md)
+-   And generally about the [mail Flags](https://jakarta.ee/specifications/mail/2.1/apidocs/jakarta.mail/jakarta/mail/Flags.html)
     
 
 The options of the endpoint whose name starts with `mail.` are properties of the mail session, such as `mail.smtp.starttls.enable=true` (see the `additionalJavaMailProperties` option).
 
-The `mail.mime.*` properties, such as `mail.mime.ignoreunknownencoding`, `mail.mime.charset` and `mail.mime.decodetext.strict`, are not read from the mail session: Jakarta Mail reads them once from the JVM system properties (see the [jakarta.mail.internet](https://jakarta.ee/specifications/mail/2.1/apidocs/jakarta.mail/jakarta/mail/internet/package-summary.md) package). Set them with `-D` on the JVM, such as `-Dmail.mime.ignoreunknownencoding=true` to read a mail with an unknown `Content-Transfer-Encoding` as it is. A mail that the consumer cannot retrieve or map to an exchange fails the whole poll, unless `skipFailedMessage` or `handleFailedMessage` is set.
+The `mail.mime.*` properties, such as `mail.mime.ignoreunknownencoding`, `mail.mime.charset` and `mail.mime.decodetext.strict`, are not read from the mail session: Jakarta Mail reads them once from the JVM system properties (see the [jakarta.mail.internet](https://jakarta.ee/specifications/mail/2.1/apidocs/jakarta.mail/jakarta/mail/internet/package-summary.html) package). Set them with `-D` on the JVM, such as `-Dmail.mime.ignoreunknownencoding=true` to read a mail with an unknown `Content-Transfer-Encoding` as it is. A mail that the consumer cannot retrieve or map to an exchange fails the whole poll, unless `skipFailedMessage` or `handleFailedMessage` is set.
 
 ### Polling Optimization
 

@@ -21,7 +21,7 @@ To use the DJL component, Maven users will need to add the following dependency 
 
 djl:application
 
-Where `application` represents the [application](https://javadoc.io/doc/ai.djl/api/latest/ai/djl/Application.md) in the context of DJL, the common functional signature for a group of deep learning models.
+Where `application` represents the [application](https://javadoc.io/doc/ai.djl/api/latest/ai/djl/Application.html) in the context of DJL, the common functional signature for a group of deep learning models.
 
 ### Supported applications
 
@@ -469,9 +469,9 @@ You can pull the PyTorch engine from the central Maven repository by including t
 </dependency>
 ```
 
-By default, DJL will download the PyTorch native libraries into the [cache folder](https://docs.djl.ai/docs/development/cache_management.md) the first time you run DJL. It will automatically determine the appropriate jars for your system based on the platform and GPU support.
+By default, DJL will download the PyTorch native libraries into the [cache folder](https://docs.djl.ai/docs/development/cache_management.html) the first time you run DJL. It will automatically determine the appropriate jars for your system based on the platform and GPU support.
 
-More information about [PyTorch engine installation](https://docs.djl.ai/engines/pytorch/index.md)
+More information about [PyTorch engine installation](https://docs.djl.ai/engines/pytorch/index.html)
 
 #### TensorFlow engine
 
@@ -486,9 +486,9 @@ You can pull the TensorFlow engine from the central Maven repository by includin
 </dependency>
 ```
 
-By default, DJL will download the TensorFlow native libraries into [cache folder](https://docs.djl.ai/docs/development/cache_management.md) the first time you run DJL. It will automatically determine the appropriate jars for your system based on the platform and GPU support.
+By default, DJL will download the TensorFlow native libraries into [cache folder](https://docs.djl.ai/docs/development/cache_management.html) the first time you run DJL. It will automatically determine the appropriate jars for your system based on the platform and GPU support.
 
-More information about [TensorFlow engine installation](https://docs.djl.ai/engines/tensorflow/index.md)
+More information about [TensorFlow engine installation](https://docs.djl.ai/engines/tensorflow/index.html)
 
 #### MXNet engine
 
@@ -503,9 +503,9 @@ You can pull the MXNet engine from the central Maven repository by including the
 </dependency>
 ```
 
-By default, DJL will download the Apache MXNet native libraries into [cache folder](https://docs.djl.ai/docs/development/cache_management.md) the first time you run DJL. It will automatically determine the appropriate jars for your system based on the platform and GPU support.
+By default, DJL will download the Apache MXNet native libraries into [cache folder](https://docs.djl.ai/docs/development/cache_management.html) the first time you run DJL. It will automatically determine the appropriate jars for your system based on the platform and GPU support.
 
-More information about [MXNet engine installation](https://docs.djl.ai/engines/mxnet/index.md)
+More information about [MXNet engine installation](https://docs.djl.ai/engines/mxnet/index.html)
 
 ## Examples
 

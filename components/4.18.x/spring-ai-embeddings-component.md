@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-The Spring AI Embeddings component provides support for computing embeddings using [Spring AI embedding models](https://docs.spring.io/spring-ai/reference/api/embeddings.md).
+The Spring AI Embeddings component provides support for computing embeddings using [Spring AI embedding models](https://docs.spring.io/spring-ai/reference/api/embeddings.html).
 
 Embeddings are numerical vector representations of text that capture semantic relationships between inputs. They are useful for:
 

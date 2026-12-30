@@ -32,7 +32,7 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 
 You can configure Camel Infinispan in one of two ways.
 
-1.  Using the relevant Camel Infinispan [component & endpoint options](../../../../components/4.18.x/infinispan-component.html#_component_options)
+1.  Using the relevant Camel Infinispan [component & endpoint options](../../../../components/4.18.x/infinispan-component.md#_component_options)
     
 2.  Using the [Quarkus Infinispan extension configuration properties](https://quarkus.io/guides/infinispan-client#configuration-reference).
     
@@ -94,4 +94,4 @@ public class Routes extends RouteBuilder {
 
 ### Camel Infinispan `InfinispanRemoteAggregationRepository` in native mode
 
-If you chose to use the `InfinispanRemoteAggregationRepository` in native mode, then you must [enable native serialization support](core.html#quarkus-camel-native-reflection-serialization-enabled).
+If you chose to use the `InfinispanRemoteAggregationRepository` in native mode, then you must [enable native serialization support](core.md#quarkus-camel-native-reflection-serialization-enabled).

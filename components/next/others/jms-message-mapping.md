@@ -165,7 +165,7 @@ The possible values are defined in the `enum` class, `org.apache.camel.jms.JmsMe
 
 ## Message format when sending
 
-The exchange sent over the JMS wire must conform to the [JMS Message spec](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/Message.md).
+The exchange sent over the JMS wire must conform to the [JMS Message spec](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/Message.html).
 
 For the `exchange.in.header` the following rules apply for the header **keys**:
 
@@ -200,7 +200,7 @@ The JMS specification keeps the `JMS_<vendor>_` prefix for the properties of a J
 
 Since Camel 4.22, when the JMS provider refuses a vendor-specific property, for example because it is read-only, Camel logs a WARN and sends the message without it.
 
-A JMS property holds only primitives and strings, so Camel drops a header whose value is a `byte[]`, such as the IBM MQ message descriptor field `JMS_IBM_MQMD_MsgId`, unless the `allowAdditionalHeaders` option names it, for example `allowAdditionalHeaders=JMS_IBM_MQMD_*`. IBM MQ also writes the `JMS_IBM_MQMD_*` fields only to a destination with its `WMQ_MQMD_WRITE_ENABLED` property set to `true`, see [Setting JMS provider options on the destination](../jms-component.html#_setting_jms_provider_options_on_the_destination).
+A JMS property holds only primitives and strings, so Camel drops a header whose value is a `byte[]`, such as the IBM MQ message descriptor field `JMS_IBM_MQMD_MsgId`, unless the `allowAdditionalHeaders` option names it, for example `allowAdditionalHeaders=JMS_IBM_MQMD_*`. IBM MQ also writes the `JMS_IBM_MQMD_*` fields only to a destination with its `WMQ_MQMD_WRITE_ENABLED` property set to `true`, see [Setting JMS provider options on the destination](../jms-component.md#_setting_jms_provider_options_on_the_destination).
 
 ## Message format when receiving
 
@@ -221,9 +221,9 @@ Camel adds the following JMS properties to the In message headers when it receiv
 | `JMSType` | `String` | The JMS type. |
 | `JMSXGroupID` | `String` | The JMS group ID. |
 
-As all the above information is standard JMS, you can check the [JMS documentation](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/Message.md) for further details.
+As all the above information is standard JMS, you can check the [JMS documentation](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/Message.html) for further details.
 
-Each JMS property of the message is also a header, among them the `JMSX` properties that the JMS client sets. `JMSXDeliveryCount` is how many times the broker has delivered the message: `1` the first time, and `2` at the first redelivery (JMS 2.0 requires the clients to set it). Use it to stop retrying a message, for example with a Choice on `${header.JMSXDeliveryCount} > 3`. The broker only delivers a failed message again with `transacted=true` or `CLIENT_ACKNOWLEDGE`, see [Acknowledgement modes](jms-consumer.html#_acknowledgement_modes).
+Each JMS property of the message is also a header, among them the `JMSX` properties that the JMS client sets. `JMSXDeliveryCount` is how many times the broker has delivered the message: `1` the first time, and `2` at the first redelivery (JMS 2.0 requires the clients to set it). Use it to stop retrying a message, for example with a Choice on `${header.JMSXDeliveryCount} > 3`. The broker only delivers a failed message again with `transacted=true` or `CLIENT_ACKNOWLEDGE`, see [Acknowledgement modes](jms-consumer.md#_acknowledgement_modes).
 
 When `pollEnrich` or a `ConsumerTemplate` receives a message from a JMS endpoint, Camel reads the body and the headers of the message before it closes the JMS consumer and session, as a JMS client may not read the message after that (the ActiveMQ Artemis client streams the body of a large message through the consumer). The whole body is read at once (with `artemisStreamingEnabled`, into a stream cache). If the body cannot be read, the receive fails, and the message is rolled back with `transacted=true`, or recovered with `CLIENT_ACKNOWLEDGE`, so that it is delivered again. The body is not read at receive time with `mapJmsMessage=false` (the body is the `jakarta.jms.Message` itself), for a `StreamMessage` (the body is an `InputStream` that reads the message when it is used), and with a custom `jmsOperations` that is not a `CamelJmsTemplate` (the message is read after the session is closed, as before).
 

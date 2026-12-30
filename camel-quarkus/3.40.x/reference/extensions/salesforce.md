@@ -97,7 +97,7 @@ quarkus.avro.trusted-packages=org.foo
 
 Publishing with `pubSubPublish` does not require the message body class to be trusted. However, if an Avro `SpecificRecord` class exists for the topic in the `com.sforce.eventbus` package, then publishing a POJO body requires that class to be trusted in the same way as for subscribing.
 
-Refer to the [Avro extension documentation](avro.html#extensions-avro-configuration-trusted-classes) for more information.
+Refer to the [Avro extension documentation](avro.md#extensions-avro-configuration-trusted-classes) for more information.
 
 ### Native mode support for Pub / Sub API with POJO `pubSubDeserializeType`
 
@@ -123,7 +123,7 @@ public class TestEvent {
 }
 ```
 
-Refer to the [Native mode](../../user-guide/native-mode.html#reflection) user guide for more information.
+Refer to the [Native mode](../../user-guide/native-mode.md#reflection) user guide for more information.
 
 ## SSL in native mode
 

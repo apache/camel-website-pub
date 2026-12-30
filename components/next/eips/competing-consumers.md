@@ -1,6 +1,6 @@
 # Competing Consumers
 
-Camel supports the [Competing Consumers](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CompetingConsumers.md) from the [EIP patterns](enterprise-integration-patterns.md) book.
+Camel supports the [Competing Consumers](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CompetingConsumers.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 Camel supports the Competing Consumers from the EIP patterns directly from components that can do this. For example from SEDA, JMS, Kafka, and various AWS components.
 

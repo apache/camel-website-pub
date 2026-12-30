@@ -268,7 +268,7 @@ In this example the _tags_ options is of Map type and can be configured using YA
 
 ## Defining beans
 
-In addition to the general support for creating beans provided by [Camel Main](main.html#_specifying_custom_beans), the YAML DSL provides a convenient syntax to define and configure them:
+In addition to the general support for creating beans provided by [Camel Main](main.md#_specifying_custom_beans), the YAML DSL provides a convenient syntax to define and configure them:
 
 ```yaml
 - beans:

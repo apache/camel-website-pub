@@ -57,4 +57,4 @@ Note that the import order is paramount when using maven `dependencyManagement`.
 
 ### Quarkus LangChain4j support
 
-This extension is designed and tested to work together with [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.md).
+This extension is designed and tested to work together with [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.html).

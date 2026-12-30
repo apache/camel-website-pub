@@ -1,6 +1,6 @@
 # Messaging Mapper
 
-Camel supports the [Messaging Mapper](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessagingMapper.md) from the [EIP patterns](enterprise-integration-patterns.md) book.
+Camel supports the [Messaging Mapper](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessagingMapper.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 How do you move data between domain objects and the messaging infrastructure while keeping the two independent of each other?
 

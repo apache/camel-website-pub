@@ -487,7 +487,7 @@ You can use the `normalizeWhitespace` function to _clean up_ a value by removing
 
 The `pad` function returns a copy of the string with extra padding, if necessary, so that its total number of characters is at least the absolute value of the width parameter. If width is a positive number, then the string is padded to the right; if negative, it is padded to the left. The optional separator specifies the padding character(s) to use. If not specified, it defaults to the space character. If the message body contains `foo` then `${pad(${body},5)}` returns `"foo "` and `${pad(${body},-5)}` returns `" foo"`, and `${pad(${body},-5,'@')}` returns `@@foo`.
 
-The `replace` function is used for finding a given text in a string and replacing it with another. For example the message body contains `Hello a how are you`, then `${replace(a,b)}` returns `Hello b how bre you`. The replace function has special support for [replacing double and single quotes](simple-advanced.html#_replacing_double_and_single_quotes).
+The `replace` function is used for finding a given text in a string and replacing it with another. For example the message body contains `Hello a how are you`, then `${replace(a,b)}` returns `Hello b how bre you`. The replace function has special support for [replacing double and single quotes](simple-advanced.md#_replacing_double_and_single_quotes).
 
 The `substring`, `substringBefore`, and `substringAfter` functions are all similar functions to return a substring of a given value.
 

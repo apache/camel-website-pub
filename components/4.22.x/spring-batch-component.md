@@ -260,9 +260,9 @@ _XML-only: Spring Batch job with CamelItemWriter bean_
 
 #### CamelItemProcessor
 
-`CamelItemProcessor` is the implementation of Spring Batch `org.springframework.batch.item.ItemProcessor` interface. The latter implementation relays on the [Request Reply pattern](http://camel.apache.org/request-reply.md) to delegate the processing of the batch item to the Camel infrastructure. The item to process is sent to the Camel endpoint as the body of the message.
+`CamelItemProcessor` is the implementation of Spring Batch `org.springframework.batch.item.ItemProcessor` interface. The latter implementation relays on the [Request Reply pattern](http://camel.apache.org/request-reply.html) to delegate the processing of the batch item to the Camel infrastructure. The item to process is sent to the Camel endpoint as the body of the message.
 
-For example, the snippet below performs simple processing of the batch item using the [Direct endpoint](http://camel.apache.org/direct.md) and the [Simple expression language](http://camel.apache.org/simple.md).
+For example, the snippet below performs simple processing of the batch item using the [Direct endpoint](http://camel.apache.org/direct.html) and the [Simple expression language](http://camel.apache.org/simple.html).
 
 _XML-only: Spring Batch job with CamelItemProcessor and Camel route_
 

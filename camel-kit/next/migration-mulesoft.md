@@ -10,7 +10,7 @@ Camel Kit detects Mule from Mule XML namespaces and Mule Maven coordinates or ve
 camel-kit init --here --ai claude --source-platform mule
 ```
 
-The graph scope includes the Mule application module and its contributing resources, such as DataWeave scripts under `src/main/resources`. If Mule and another family have similarly strong detection evidence, `--source-platform auto` reports both candidates without initializing the workspace. If you want Mule when another family has stronger evidence, select it explicitly with `--source-platform mule`. Conversely, when Mule evidence is clearly stronger, automatic detection selects Mule even if the workspace also contains BizTalk sources in another directory; to migrate the BizTalk sources in that layout, select `--source-platform biztalk` explicitly. See [Initialize the project for migration](migration.html#init) for the shared selection behavior and mixed-project example.
+The graph scope includes the Mule application module and its contributing resources, such as DataWeave scripts under `src/main/resources`. If Mule and another family have similarly strong detection evidence, `--source-platform auto` reports both candidates without initializing the workspace. If you want Mule when another family has stronger evidence, select it explicitly with `--source-platform mule`. Conversely, when Mule evidence is clearly stronger, automatic detection selects Mule even if the workspace also contains BizTalk sources in another directory; to migrate the BizTalk sources in that layout, select `--source-platform biztalk` explicitly. See [Initialize the project for migration](migration.md#init) for the shared selection behavior and mixed-project example.
 
 ## What is parsed
 

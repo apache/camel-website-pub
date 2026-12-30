@@ -39,7 +39,7 @@ To let the Camel CLI build the image and write the manifests, use `camel kuberne
 | Check | See |
 | --- | --- |
 | The production profile is on, so an insecure configuration stops the startup | [Profiles](profiles.md) and [Security Policy Enforcement](security-policy.md) |
-| Secrets come from a vault, not from a file in the image | [Configuration security using vaults](security.html#_configuration_security_using_vaults) |
+| Secrets come from a vault, not from a file in the image | [Configuration security using vaults](security.md#_configuration_security_using_vaults) |
 | The platform can ask if the application is alive and ready | [Health Checks](health-check.md) |
 | Metrics, traces and logs reach your monitoring | [Observability](observability.md) |
 | Messages in flight are finished when the application stops | [Graceful Shutdown](graceful-shutdown.md) |

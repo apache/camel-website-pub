@@ -470,7 +470,7 @@ You have the possibility of avoiding the usage of explicit static credentials by
 -   Amazon EC2 Instance profile credentials.
     
 
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.md)
+For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
 
 ### MSK Producer operations
 

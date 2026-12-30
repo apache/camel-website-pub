@@ -173,7 +173,7 @@ The data format encrypts with public keys only. When decrypting, it accepts only
 
 ### Managing your keyring
 
-To manage the keyring, I use the command line tools, I find this to be the simplest approach to managing the keys. There are also Java libraries available from [http://www.bouncycastle.org/java.html](http://www.bouncycastle.org/java.md) if you would prefer to do it that way.
+To manage the keyring, I use the command line tools, I find this to be the simplest approach to managing the keys. There are also Java libraries available from [http://www.bouncycastle.org/java.html](http://www.bouncycastle.org/java.html) if you would prefer to do it that way.
 
 Install the command line utilities on linux
 
@@ -199,7 +199,7 @@ If you are using GnuPG versions prior to 2.1, the key formats are stored in diff
 ls -l ~/.gnupg/pubring.gpg ~/.gnupg/secring.gpg
 ```
 
-However, starting from GnuPG 2.1, the key formats were changed to improve efficiency and flexibility. Unfortunately, these new formats cannot be directly used with the Bouncy Castle libraries, which are used to implement the PGP data format. For more details about the changes to the key formats, you can refer to the [GnuPG FAQ](https://gnupg.org/faq/whats-new-in-2.1.md).
+However, starting from GnuPG 2.1, the key formats were changed to improve efficiency and flexibility. Unfortunately, these new formats cannot be directly used with the Bouncy Castle libraries, which are used to implement the PGP data format. For more details about the changes to the key formats, you can refer to the [GnuPG FAQ](https://gnupg.org/faq/whats-new-in-2.1.html).
 
 In the newer GnuPG versions, the `pubring.gpg` file is replaced with a keybox file named `pubring.kbx`. Additionally, the `secring.gpg` file is replaced with several files with a `.key` extension located in the `~/.gnupg/private-keys-v1.d` directory.
 

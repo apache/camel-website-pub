@@ -80,7 +80,7 @@ For example, to turn on WS-Addressing for an endpoint, add the feature to its `c
 
 A feature applies to the endpoint that declares it: put it on the endpoint of the `from` for the service side, and on the endpoint of the `to` for the client side.
 
-You can find more advanced examples that show how to provide interceptors, properties and handlers on the CXF [JAX-WS Configuration page](http://cxf.apache.org/docs/jax-ws-configuration.md).
+You can find more advanced examples that show how to provide interceptors, properties and handlers on the CXF [JAX-WS Configuration page](http://cxf.apache.org/docs/jax-ws-configuration.html).
 
 > **Note**
 > You can use `cxf:properties` to set the Camel CXF endpoint’s dataFormat and setDefaultBus properties from spring configuration file.

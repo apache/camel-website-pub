@@ -1,6 +1,6 @@
 # JSSE Utility
 
-The JSSE Utility allows you to easily configure aspects of the [Java Secure Socket Extension](https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-jsse-reference-guide.md) (JSSE) API in order to greatly simplify the use of custom transport layer security (TLS) settings on Camel components.
+The JSSE Utility allows you to easily configure aspects of the [Java Secure Socket Extension](https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-jsse-reference-guide.html) (JSSE) API in order to greatly simplify the use of custom transport layer security (TLS) settings on Camel components.
 
 ## Supported JSSE Components
 
@@ -65,7 +65,7 @@ The JSSE configuration utility provides an easy-to-use builder for configuring t
     
     secureSocketProtocol
     
-    The optional secure socket protocol. See [Java Security Standard Algorithm Names](https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.md) for information about standard protocol names. If omitted, TLSv1.3 is used by default. Note that this property is related to but distinctly different from the secureSocketProtocols and secureSocketProtocolsFilter properties.
+    The optional secure socket protocol. See [Java Security Standard Algorithm Names](https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html) for information about standard protocol names. If omitted, TLSv1.3 is used by default. Note that this property is related to but distinctly different from the secureSocketProtocols and secureSocketProtocolsFilter properties.
     
     certAlias
     
@@ -156,7 +156,7 @@ KeyManagersParameters contain the following elements:
     
     algorithm
     
-    The optional algorithm name for the KeyManagerFactory used to create the KeyManager represented by this object’s configuration. See the [Java Secure Socket Extension Reference Guide](https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-jsse-reference-guide.md) for information about standard algorithm names.
+    The optional algorithm name for the KeyManagerFactory used to create the KeyManager represented by this object’s configuration. See the [Java Secure Socket Extension Reference Guide](https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-jsse-reference-guide.html) for information about standard algorithm names.
     
     keyManager
     
@@ -185,7 +185,7 @@ TrustManagersParameters contain the following elements:
     
     algorithm
     
-    The optional algorithm name for the TrustManagerFactory used to create the TrustManager represented by this object’s configuration. See the [Java Secure Socket Extension Reference Guide](https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-jsse-reference-guide.md) for information about standard algorithm names.
+    The optional algorithm name for the TrustManagerFactory used to create the TrustManager represented by this object’s configuration. See the [Java Secure Socket Extension Reference Guide](https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-jsse-reference-guide.html) for information about standard algorithm names.
     
     trustManager
     
@@ -210,7 +210,7 @@ KeyStoreParameters contain the following elements:
     
     type
     
-    The optional type of the key store. See the [Java Security Standard Algorithm Names](https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.md) for more information on standard names. If omitted, defaults to the default lookup mechanism as defined by `KeyStore.getDefaultType()`
+    The optional type of the key store. See the [Java Security Standard Algorithm Names](https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html) for more information on standard names. If omitted, defaults to the default lookup mechanism as defined by `KeyStore.getDefaultType()`
     
     password
     
@@ -274,7 +274,7 @@ SecureRandomParameters contain the following elements:
     
     algorithm
     
-    This optional property represents the Random Number Generator (RNG) algorithm identifier for the SecureRandom factory method used to create the SecureRandom represented by this object’s configuration. See [Java Security Standard Algorithm Names](https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.md) for information about standard RNG algorithm names.
+    This optional property represents the Random Number Generator (RNG) algorithm identifier for the SecureRandom factory method used to create the SecureRandom represented by this object’s configuration. See [Java Security Standard Algorithm Names](https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html) for information about standard RNG algorithm names.
     
     provider
     

@@ -1,6 +1,6 @@
 # To D
 
-Camel supports the [Message Endpoint](http://www.enterpriseintegrationpatterns.com/MessageEndpoint.md) from the [EIP patterns](enterprise-integration-patterns.md) using the [Endpoint](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.md) interface.
+Camel supports the [Message Endpoint](http://www.enterpriseintegrationpatterns.com/MessageEndpoint.html) from the [EIP patterns](enterprise-integration-patterns.md) using the [Endpoint](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html) interface.
 
 How does an application connect to a messaging channel to send and receive messages?
 
@@ -196,7 +196,7 @@ As `language:` at the start of a `toD` names the language of the uri, a `toD` th
 
 ### Values with special characters
 
-The uri of `toD` is computed first, and then read like any endpoint uri: its option values are URL-decoded, so a `+` in a value becomes a space, and a `&` ends the value. Wrap a value computed from the message in `RAW(…​)`, so it is used as it is (or in `RAW{…​}` when the value can contain `)`). See [raw values](../../../manual/endpoint.html#_configuring_parameter_values_using_raw_values_such_as_passwords).
+The uri of `toD` is computed first, and then read like any endpoint uri: its option values are URL-decoded, so a `+` in a value becomes a space, and a `&` ends the value. Wrap a value computed from the message in `RAW(…​)`, so it is used as it is (or in `RAW{…​}` when the value can contain `)`). See [raw values](../../../manual/endpoint.md#_configuring_parameter_values_using_raw_values_such_as_passwords).
 
 _Java-only: a computed query value in RAW_
 

@@ -417,11 +417,11 @@ Camel uses Jakarta JavaMail, which only trusts certificates issued by well-known
 
 ### Mail Message Content
 
-Camel uses the message exchange’s IN body as the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.md) text content. The body is converted to `String.class`.
+Camel uses the message exchange’s IN body as the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.html) text content. The body is converted to `String.class`.
 
-Camel copies all of the exchange’s IN headers to the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.md) headers.
+Camel copies all of the exchange’s IN headers to the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.html) headers.
 
-The subject of the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.md) can be configured using a header property on the IN message. The `Subject` header is only used when the `useHeaderSubject=true` option is enabled on the endpoint (default `false`); otherwise the header is ignored and the `subject` endpoint option is used. The code below demonstrates this:
+The subject of the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.html) can be configured using a header property on the IN message. The `Subject` header is only used when the `useHeaderSubject=true` option is enabled on the endpoint (default `false`); otherwise the header is ignored and the `subject` endpoint option is used. The code below demonstrates this:
 
 -   Java
     
@@ -477,7 +477,7 @@ template.sendBodyAndHeaders("smtp://davsclaus@apache.org?useHeaderRecipients=tru
         body, headers);
 ```
 
-When using the MailProducer to send the mail to server, you should be able to get the message id of the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.md) with the key `CamelMailMessageId` from the Camel message header.
+When using the MailProducer to send the mail to server, you should be able to get the message id of the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.html) with the key `CamelMailMessageId` from the Camel message header.
 
 ### Recipient headers and pre-configured recipients
 
@@ -544,7 +544,7 @@ In the example below the route computes the recipients and the subject itself, s
 ```
 
 > **Note**
-> These options do **not** strip the headers from the exchange. See the [Deployment hardening](../../manual/security-model.html#_deployment_hardening) section of the Security Model.
+> These options do **not** strip the headers from the exchange. See the [Deployment hardening](../../manual/security-model.md#_deployment_hardening) section of the Security Model.
 
 ### Multiple recipients for easier configuration
 
@@ -581,11 +581,11 @@ map.put("Reply-To", "An Other <another@example.com>");
 
 [JavaMail API](https://java.net/projects/javamail/pages/Home) is used under the hood for consuming and producing mails. We encourage end-users to consult these references when using either POP3 or IMAP protocol. Note particularly that POP3 has a much more limited set of features than IMAP.
 
--   [JavaMail POP3 API](https://javamail.java.net/nonav/docs/api/com/sun/mail/pop3/package-summary.md)
+-   [JavaMail POP3 API](https://javamail.java.net/nonav/docs/api/com/sun/mail/pop3/package-summary.html)
     
--   [JavaMail IMAP API](https://javamail.java.net/nonav/docs/api/com/sun/mail/imap/package-summary.md)
+-   [JavaMail IMAP API](https://javamail.java.net/nonav/docs/api/com/sun/mail/imap/package-summary.html)
     
--   And generally about the [MAIL Flags](https://javamail.java.net/nonav/docs/api/javax/mail/Flags.md)
+-   And generally about the [MAIL Flags](https://javamail.java.net/nonav/docs/api/javax/mail/Flags.html)
     
 
 ### Polling Optimization

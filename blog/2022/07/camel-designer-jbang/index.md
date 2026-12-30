@@ -16,7 +16,7 @@ For example, to configure an endpoint, such as an HTTP activity, the mapping vie
 
 To really understand how this new configuration system works, head to the following blog post that deep dives into it:
 
--   [**Gearing up _Camel Designer_**](https://brunonetid.github.io/2022/06/28/camel-designer-configuration.md)
+-   [**Gearing up _Camel Designer_**](https://brunonetid.github.io/2022/06/28/camel-designer-configuration.html)
 
 In the blog above, this new functionality is covered in great detail. Furthermore, it showcases how combining _Camel Designer_ and [_**Camel JBang**_](../../../../manual/camel-jbang.md) empowers the developer to code with super fast trial-and-error cycles. The combo shines when used for exploratory work and prototyping.
 
@@ -32,6 +32,6 @@ If you’re not that interested in the nitty-gritty details, here’s a video re
 
 \\
 
--   In-detail blog post about [_Camel Designer_’s](https://brunonetid.github.io/2022/06/28/camel-designer-configuration.md) configuration system.
+-   In-detail blog post about [_Camel Designer_’s](https://brunonetid.github.io/2022/06/28/camel-designer-configuration.html) configuration system.
 -   Official [_Camel JBang_’s](../../../../manual/camel-jbang.md) documentation.
 -   Find [_Camel Designer_](https://marketplace.visualstudio.com/items?itemName=brunoNetId.camel-designer) in _VS Code_’s marketplace.

@@ -203,7 +203,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ## More information
 
-This component is a scheduler [Polling Consumer](http://camel.apache.org/polling-consumer.md) where you can find more information about the options above, and examples at the [Polling Consumer](http://camel.apache.org/polling-consumer.md) page.
+This component is a scheduler [Polling Consumer](http://camel.apache.org/polling-consumer.html) where you can find more information about the options above, and examples at the [Polling Consumer](http://camel.apache.org/polling-consumer.html) page.
 
 ## Usage
 

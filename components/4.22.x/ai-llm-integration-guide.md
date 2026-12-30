@@ -69,7 +69,7 @@ For tasks like resume parsing, invoice extraction, or classification, **do not h
 
 The `jsonSchema` option (or `CamelOpenAIJsonSchema` header) tells the model to emit JSON conforming to your schema. The response body is a JSON **string** — use Camel’s Jackson data format or `json-validator` if you need typed objects or strict validation.
 
-See [Structured Output with JSON Schema](openai-component.html#_structured_output_with_json_schema) for header-based and inline schema examples.
+See [Structured Output with JSON Schema](openai-component.md#_structured_output_with_json_schema) for header-based and inline schema examples.
 
 ### Java classes (Java DSL only)
 
@@ -129,7 +129,7 @@ For provider-specific parameters not exposed as first-class options, use `additi
 
 ### LangChain4j Chat
 
-Configure temperature on the `ChatModel` bean (Spring Boot properties or programmatic builder). See [LangChain4j Chat — Using a specific Chat Model](langchain4j-chat-component.html#_using_a_specific_chat_model).
+Configure temperature on the `ChatModel` bean (Spring Boot properties or programmatic builder). See [LangChain4j Chat — Using a specific Chat Model](langchain4j-chat-component.md#_using_a_specific_chat_model).
 
 ## Dynamic prompts per exchange
 
@@ -190,7 +190,7 @@ Load prompts from the classpath or file system and pass them as the body or via 
       - to: openai:chat-completion?jsonSchema=resource:classpath:schemas/resume.schema.json
 ```
 
-See [OpenAI — file-based prompts](openai-component.html#_basic_chat_completion_with_string_input).
+See [OpenAI — file-based prompts](openai-component.md#_basic_chat_completion_with_string_input).
 
 ### Property placeholders
 
@@ -205,7 +205,7 @@ Reference with Camel property placeholders in URI options or \`{{property.name}}
 
 ### LangChain4j template variables
 
-For LangChain4j Chat, use `CHAT_SINGLE_MESSAGE_WITH_PROMPT` with \`{{variable}}\` placeholders — see [Send a prompt with variables](langchain4j-chat-component.html#_send_a_prompt_with_variables).
+For LangChain4j Chat, use `CHAT_SINGLE_MESSAGE_WITH_PROMPT` with \`{{variable}}\` placeholders — see [Send a prompt with variables](langchain4j-chat-component.md#_send_a_prompt_with_variables).
 
 ### Organization tips
 
@@ -272,7 +272,7 @@ Enable `useStreaming=true` on the platform-http endpoint when passing large stre
 | Stream through Camel | Use a dedicated async handler |
 | --- | --- |
 | You already orchestrate auth, enrichment, logging, and routing in Camel | You need minimum latency token delivery and already have a reactive Web layer |
-| You want one integration path for batch and interactive modes | You only proxy an upstream SSE stream verbatim (consider [A2A RAW passthrough](others/a2a-producer.html#_raw_passthrough_raw_mode)) |
+| You want one integration path for batch and interactive modes | You only proxy an upstream SSE stream verbatim (consider [A2A RAW passthrough](others/a2a-producer.md#_raw_passthrough_raw_mode)) |
 | Moderate throughput chat UI backed by integration logic | High-concurrency fan-out where Camel adds little value between HTTP and the LLM SDK |
 
 ## End-to-end example: document extraction pipeline

@@ -73,4 +73,4 @@ Add the following to `application.properties`.
 quarkus.native.resources.includes=schemas/mySchema.json
 ```
 
-Refer to the [Native mode](../../user-guide/native-mode.html#reflection) user guide for more information.
+Refer to the [Native mode](../../user-guide/native-mode.md#reflection) user guide for more information.

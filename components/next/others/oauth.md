@@ -27,7 +27,7 @@ The Authorization Code Flow returns an Authorization Code to the Client, which c
 
 This code flow relies on user interaction with a browser based application. It is not suitable for fully automated authorization for example in the case of REST based service interaction.
 
-For details see the [OIDC 1.0](https://openid.net/specs/openid-connect-core-1_0.md) spec.
+For details see the [OIDC 1.0](https://openid.net/specs/openid-connect-core-1_0.html) spec.
 
 #### Configuration Properties
 

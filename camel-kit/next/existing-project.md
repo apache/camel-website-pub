@@ -64,7 +64,7 @@ Preview changes before writing files:
 camel-kit init --here --ai claude --dry-run
 ```
 
-The preview lists shared and selected catalog files with a `create`, `replace`, `merge` or `preserve` action, using the same ownership and replacement rules as initialization. It summarizes unchanged catalog files and lists retired catalog files with a `remove` or `preserve` action. It does not write files or run baseline tests, even when `--record-baseline` is also supplied. It also runs the validation of initialization: an existing MCP configuration that cannot be merged, such as a `.codex/config.toml` that is not valid TOML, is rejected by the preview with the message `init` would give. See [Existing projects](getting-started.html#existing-project) for file ownership and `--replace <path>` behavior.
+The preview lists shared and selected catalog files with a `create`, `replace`, `merge` or `preserve` action, using the same ownership and replacement rules as initialization. It summarizes unchanged catalog files and lists retired catalog files with a `remove` or `preserve` action. It does not write files or run baseline tests, even when `--record-baseline` is also supplied. It also runs the validation of initialization: an existing MCP configuration that cannot be merged, such as a `.codex/config.toml` that is not valid TOML, is rejected by the preview with the message `init` would give. See [Existing projects](getting-started.md#existing-project) for file ownership and `--replace <path>` behavior.
 
 ## Getting Started
 
@@ -400,7 +400,7 @@ The live run is summarized in the [acceptance summary on issue #167](https://git
 
 ### Runtime Catalog Version
 
-The configured runner can return the requested starter or extension alongside its own Camel core catalog. The [compatibility table](mcp.html#catalog-compatibility) identifies the runner and combinations tested. In this recorded run the application and the runner used the same core version.
+The configured runner can return the requested starter or extension alongside its own Camel core catalog. The [compatibility table](mcp.md#catalog-compatibility) identifies the runner and combinations tested. In this recorded run the application and the runner used the same core version.
 
 When a catalog response reports a Camel version that differs from the one requested, or from the version recorded in `project.camelVersion`:
 

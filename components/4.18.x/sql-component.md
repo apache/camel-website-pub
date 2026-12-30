@@ -779,7 +779,7 @@ This statement is (with default aggregation table definition):
 INSERT INTO aggregation (exchange, id, version) VALUES (?, ?, ?) ON CONFLICT DO NOTHING
 ```
 
-Details can be found [in PostgreSQL documentation](https://www.postgresql.org/docs/9.5/sql-insert.md).
+Details can be found [in PostgreSQL documentation](https://www.postgresql.org/docs/9.5/sql-insert.html).
 
 When this clause is used, `java.sql.PreparedStatement.executeUpdate()` call returns `0` instead of throwing SQLException with SQLState=23505. Further handling is exactly the same as with generic `JdbcAggregationRepository`, but without marking PostgreSQL connection as invalid.
 

@@ -6,7 +6,7 @@ ApacheCon Asia 2022 Videos
 
 Video recordings from ApacheCon Asia 2022 are now available for viewing [on YouTube](https://youtube.com/playlist?list=PLU2OcwpQkYCxJscx7dlunTcb7pRXqZLFa).
 
-The five sessions on the [Integration Track](https://apachecon.com/acasia2022/tracks/integration.md) can also be viewed embedded here.
+The five sessions on the [Integration Track](https://apachecon.com/acasia2022/tracks/integration.html) can also be viewed embedded here.
 
 Enjoy!
 

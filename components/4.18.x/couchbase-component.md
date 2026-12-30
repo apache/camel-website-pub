@@ -228,7 +228,7 @@ The Couchbase component supports 6 message header(s), which is/are listed below:
 
 Using collections and scopes is supported only for Couchbase Server 7.0 and later.
 
-This component is currently using Java SDK 3.x, so it might be not compatible with older Couchbase servers anymore. Check the compatibility [page](https://docs.couchbase.com/java-sdk/current/project-docs/compatibility.md) for details.
+This component is currently using Java SDK 3.x, so it might be not compatible with older Couchbase servers anymore. Check the compatibility [page](https://docs.couchbase.com/java-sdk/current/project-docs/compatibility.html) for details.
 
 -   The value formerly interpreted as a bucket-name is now interpreted as a username. The username must correspond to a user defined on the cluster that is being accessed.
     

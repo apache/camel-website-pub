@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-Huawei Cloud Image Recognition component allows you to integrate with [Image Recognition](https://www.huaweicloud.com/intl/en-us/product/image.md) provided by Huawei Cloud.
+Huawei Cloud Image Recognition component allows you to integrate with [Image Recognition](https://www.huaweicloud.com/intl/en-us/product/image.html) provided by Huawei Cloud.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 

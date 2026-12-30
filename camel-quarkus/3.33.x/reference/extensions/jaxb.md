@@ -32,4 +32,4 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 
 When performing JAXB marshal operations with a custom `ObjectFactory` to instantiate POJO classes that do not have JAXB annotations, you must register those POJO classes for reflection in order for them to be instantiated in native mode. E.g. via the `@RegisterForReflection` annotation or configuration property `quarkus.camel.native.reflection.include-patterns`.
 
-Refer to the [Native mode](../../user-guide/native-mode.html#reflection) user guide for more information.
+Refer to the [Native mode](../../user-guide/native-mode.md#reflection) user guide for more information.

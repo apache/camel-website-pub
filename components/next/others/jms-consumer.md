@@ -17,9 +17,9 @@ If you wish to use durable topic subscriptions, you need to specify both `client
 > **Note**
 > If you are using the [Apache ActiveMQ Classic](https://activemq.apache.org/components/classic/) or [Apache ActiveMQ Artemis](https://activemq.apache.org/components/artemis/), you may prefer to use a feature called Virtual Topic. This should remove the necessity of having a unique `clientId`.
 >
-> You can consult the specific documentation for [Artemis](https://activemq.apache.org/components/artemis/migration-documentation/VirtualTopics.md) or for [ActiveMQ Classic](https://activemq.apache.org/virtual-destinations.md) for details about how to leverage this feature.
+> You can consult the specific documentation for [Artemis](https://activemq.apache.org/components/artemis/migration-documentation/VirtualTopics.html) or for [ActiveMQ Classic](https://activemq.apache.org/virtual-destinations.html) for details about how to leverage this feature.
 >
-> You can find more details about durable messaging for ActiveMQ Classic [here](http://activemq.apache.org/how-do-durable-queues-and-topics-work.md).
+> You can find more details about durable messaging for ActiveMQ Classic [here](http://activemq.apache.org/how-do-durable-queues-and-topics-work.html).
 
 ### One client id for several durable subscriptions
 
@@ -280,7 +280,7 @@ You can leverage the [DMLC transacted session API](https://docs.spring.io/spring
 -   `lazyCreateTransactionManager` = false
     
 
-The benefit of doing so is that the cacheLevel setting will be honored when using local transactions without a configured TransactionManager. When a TransactionManager is configured, no caching happens at DMLC level, and it is necessary to rely on a pooled connection factory. For more details about this kind of setup, see [this blog post](http://tmielke.blogspot.com/2012/03/camel-jms-with-transactions-lessons.md).
+The benefit of doing so is that the cacheLevel setting will be honored when using local transactions without a configured TransactionManager. When a TransactionManager is configured, no caching happens at DMLC level, and it is necessary to rely on a pooled connection factory. For more details about this kind of setup, see [this blog post](http://tmielke.blogspot.com/2012/03/camel-jms-with-transactions-lessons.html).
 
 ## Transactions and Cache Levels
 

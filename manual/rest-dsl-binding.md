@@ -64,7 +64,7 @@ When binding is enabled, Camel will bind the incoming and outgoing messages auto
 | JSON | Incoming | auto,json,json\_xml | POJO |
 | POJO | Outgoing | auto,json,json\_xml | JSON |
 > **Important**
-> In `auto` binding mode, the `consumes` option is used as a **fallback** for format detection when the incoming request has no `Content-Type` header (or the header does not indicate JSON or XML). It does **not** reject requests whose `Content-Type` does not match `consumes`. For example, an endpoint configured with `.consumes("application/json").bindingMode(auto)` will still accept and deserialize an XML request if the client sends `Content-Type: application/xml` and an XML-capable data format (e.g., `camel-jaxb`) is on the classpath. If you need to enforce that the `Content-Type` matches the `consumes` declaration, enable [Client Request and Response Validation](rest-dsl-validation.html#_client_request_and_response_validation) with `clientRequestValidation(true)`, which returns HTTP 415 for mismatched content types. Alternatively, use an explicit binding mode (`json` or `xml`) to restrict which data formats are available.
+> In `auto` binding mode, the `consumes` option is used as a **fallback** for format detection when the incoming request has no `Content-Type` header (or the header does not indicate JSON or XML). It does **not** reject requests whose `Content-Type` does not match `consumes`. For example, an endpoint configured with `.consumes("application/json").bindingMode(auto)` will still accept and deserialize an XML request if the client sends `Content-Type: application/xml` and an XML-capable data format (e.g., `camel-jaxb`) is on the classpath. If you need to enforce that the `Content-Type` matches the `consumes` declaration, enable [Client Request and Response Validation](rest-dsl-validation.md#_client_request_and_response_validation) with `clientRequestValidation(true)`, which returns HTTP 415 for mismatched content types. Alternatively, use an explicit binding mode (`json` or `xml`) to restrict which data formats are available.
 
 > **Note**
 > A form (`multipart/*` or `application/x-www-form-urlencoded`) is not JSON or XML, so the binding leaves the body of such a request as the HTTP component set it. The reply is still bound.
@@ -342,13 +342,13 @@ from("direct:rawUser")
             uri: "bean:userService"
 ```
 
-A file upload (`multipart/form-data`) is neither JSON nor XML. When the content type of the request is neither, the binding mode decides, so with binding `json` the binding still reads the body of the upload as JSON, and an upload that is not JSON fails with status 400. Turn binding off for the upload verb, as shown above. [Platform HTTP](../components/4.22.x/platform-http-component.html#_file_attachments_handling) then puts the uploaded file in the message body. With [Servlet](../components/4.22.x/servlet-component.md), set `attachmentMultipartBinding=true` to get the parts as attachments.
+A file upload (`multipart/form-data`) is neither JSON nor XML. When the content type of the request is neither, the binding mode decides, so with binding `json` the binding still reads the body of the upload as JSON, and an upload that is not JSON fails with status 400. Turn binding off for the upload verb, as shown above. [Platform HTTP](../components/4.22.x/platform-http-component.md#_file_attachments_handling) then puts the uploaded file in the message body. With [Servlet](../components/4.22.x/servlet-component.md), set `attachmentMultipartBinding=true` to get the parts as attachments.
 
 ## The content type of a bound message
 
 The binding from POJO to JSON/JAXB will only happen if the `content-type` header includes the word `json` or `xml` respectively. This allows you to specify a custom content-type if the message body should not attempt to be marshalled using the binding. For example, if the message body is a custom binary payload, etc.
 
-The JSON binding writes a response body that already is JSON text as it is: a `String` that holds a JSON object or array, a `byte[]` or a stream. Any other `String`, such as `hello`, is written as the JSON string `"hello"`. See [A body that is already JSON](../components/next/dataformats/jackson3-dataformat.html#_a_body_that_is_already_json).
+The JSON binding writes a response body that already is JSON text as it is: a `String` that holds a JSON object or array, a `byte[]` or a stream. Any other `String`, such as `hello`, is written as the JSON string `"hello"`. See [A body that is already JSON](../components/next/dataformats/jackson3-dataformat.md#_a_body_that_is_already_json).
 
 The `Content-Type` of the request describes the body of the request, not the answer. When the route answers with an object, such as a `Map`, a `List` or a POJO, and sets no `Content-Type` of its own, the binding marshals the answer (as JSON with binding mode `json`) also when the request had a `Content-Type` that the binding does not write, such as a `GET` sent with `Content-Type: text/plain`. A `Content-Type` that the route sets on the answer is kept, and so is the `Content-Type` of an answer that is already text, bytes or a stream. Before Camel 4.24, such a request failed with status 500.
 
@@ -507,4 +507,4 @@ restConfiguration().component("jetty").host("localhost").port(getPort()).binding
         value: "#myMapper"
 ```
 
-The binding does not turn on `FAIL_ON_UNKNOWN_PROPERTIES` for your mapper: unknown properties are handled as the mapper is configured. To use the single `ObjectMapper` in the registry instead, set `json.in.autoDiscoverObjectMapper` and `json.out.autoDiscoverObjectMapper` to `true`, see [Using custom ObjectMapper](../components/4.22.x/dataformats/jackson3-dataformat.html#_using_custom_objectmapper).
+The binding does not turn on `FAIL_ON_UNKNOWN_PROPERTIES` for your mapper: unknown properties are handled as the mapper is configured. To use the single `ObjectMapper` in the registry instead, set `json.in.autoDiscoverObjectMapper` and `json.out.autoDiscoverObjectMapper` to `true`, see [Using custom ObjectMapper](../components/4.22.x/dataformats/jackson3-dataformat.md#_using_custom_objectmapper).

@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-The Spring AI Vector Store component provides support for storing and retrieving documents in vector databases using [Spring AI](https://docs.spring.io/spring-ai/reference/api/vectordbs.md) vector store capabilities.
+The Spring AI Vector Store component provides support for storing and retrieving documents in vector databases using [Spring AI](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) vector store capabilities.
 
 Vector stores enable:
 
@@ -355,7 +355,7 @@ The text of a document is the text of the chunk as Docling gives it (`Chunk.getT
 
 The page numbers and the headings are JSON text, as in the `TextSegment` of the `langchain4j-embeddings:docling-chunks` transformer of the [LangChain4j Embeddings](langchain4j-embeddings-component.md) component, whose metadata takes no `List`: both give the same metadata. A search can filter on the `filename` and `chunk_index` keys, such as `filename == 'report.pdf' && chunk_index > 3`. The captions, the number of tokens, the document items and the metadata map of the chunk are not mapped. A chunk without text fails the exchange. Each document gets a new random id. The mapping uses the Docling API (`ai.docling:docling-serve-api`), which `camel-docling` brings: it is an optional dependency of this component, so a route without Docling does not get it.
 
-A document that docling-serve converted only in part gives no chunks (see the [document status](docling-component.html#_document_status) of the Docling component), and a vector store such as `SimpleVectorStore` fails to add an empty `List`. The route below skips `ADD` then; or set `failOnPartialSuccess=true` on the Docling endpoint to fail such a document instead.
+A document that docling-serve converted only in part gives no chunks (see the [document status](docling-component.md#_document_status) of the Docling component), and a vector store such as `SimpleVectorStore` fails to add an empty `List`. The route below skips `ADD` then; or set `failOnPartialSuccess=true` on the Docling endpoint to fail such a document instead.
 
 -   Java
     

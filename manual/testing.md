@@ -139,7 +139,7 @@ public void configureContext(CamelContextConfiguration camelContextConfiguration
 `withAutoStartupExcludePatterns` (or `@AutoStartupExclude` with Spring) keeps the routes whose route id or input endpoint matches the pattern from starting with the `CamelContext`. Separate several patterns with a comma. The test can start them later, or send to them in another way.
 
 > **Tip**
-> With the Camel CLI, a stubbed integration can still receive test messages: `camel cmd send` sends a message to a stub endpoint, see [Stub components](camel-jbang-tips.html#_stub_components).
+> With the Camel CLI, a stubbed integration can still receive test messages: `camel cmd send` sends a message to a stub endpoint, see [Stub components](camel-jbang-tips.md#_stub_components).
 
 ## Testing existing routes
 

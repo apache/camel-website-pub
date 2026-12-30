@@ -43,7 +43,7 @@ Pick this when you already use a coding agent and want it inside the TUI, with y
 
 ![Claude Code picked with Ctrl+P in the AI panel answers a question about the running integration](_images/jbang/camel-tui-ai-acp-claude-code.gif)
 
--   [Using a coding agent (ACP)](camel-jbang-tui-ai-agents.html#_using_a_coding_agent_acp)
+-   [Using a coding agent (ACP)](camel-jbang-tui-ai-agents.md#_using_a_coding_agent_acp)
     
 
 ## 3\. Your agent drives the TUI (MCP)
@@ -54,7 +54,7 @@ Pick this when the agent is where you do your work and you want it to see and st
 
 ![An agent connected over MCP explains the integration on the TUI screen](_images/jbang/camel-tui-ai-agent-teaching.gif)
 
--   [Enabling MCP](camel-jbang-tui-ai-agents.html#_enabling_mcp) and [Connecting an AI Agent](camel-jbang-tui-ai-agents.html#_connecting_an_ai_agent)
+-   [Enabling MCP](camel-jbang-tui-ai-agents.md#_enabling_mcp) and [Connecting an AI Agent](camel-jbang-tui-ai-agents.md#_connecting_an_ai_agent)
     
 
 ### One MCP server, two ways to start it

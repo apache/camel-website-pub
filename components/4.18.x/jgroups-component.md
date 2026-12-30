@@ -174,7 +174,7 @@ A refused message is not routed. It is reported to the consumer’s `ExceptionHa
 
 ## Usage
 
-Using `jgroups` component on the consumer side of the route will capture messages received by the `JChannel` associated with the endpoint and forward them to the Camel route. JGroups consumer processes incoming messages [asynchronously](http://camel.apache.org/asynchronous-routing-engine.md).
+Using `jgroups` component on the consumer side of the route will capture messages received by the `JChannel` associated with the endpoint and forward them to the Camel route. JGroups consumer processes incoming messages [asynchronously](http://camel.apache.org/asynchronous-routing-engine.html).
 
 ```java
 // Capture messages from cluster named

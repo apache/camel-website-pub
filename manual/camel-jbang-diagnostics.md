@@ -180,7 +180,7 @@ camel run orders.yaml --jfr
 camel run orders.yaml --jfr-profile=profile
 ```
 
-`--jfr-profile` picks the JFR settings of the JDK: `default` (low overhead) or `profile` (more detail), and implies `--jfr`. The same is set in `application.properties` with `camel.jbang.jfr=true` and `camel.jbang.jfr-profile`. The TUI JFR tab shows the recording while it runs, see [JFR Runtime Profiling](camel-jbang-tui-observe.html#_jfr_runtime_profiling).
+`--jfr-profile` picks the JFR settings of the JDK: `default` (low overhead) or `profile` (more detail), and implies `--jfr`. The same is set in `application.properties` with `camel.jbang.jfr=true` and `camel.jbang.jfr-profile`. The TUI JFR tab shows the recording while it runs, see [JFR Runtime Profiling](camel-jbang-tui-observe.md#_jfr_runtime_profiling).
 
 ## Startup and route structure
 
@@ -239,7 +239,7 @@ camel cmd route-structure myApp --description
 
 Give a source file instead of a running integration to see the structure without running it. A Java source file is read by the Java DSL parser, without compiling it; use `--compile` to compile it instead. `--brief` shortens each node, and `--description` shows the description of each node instead of its code.
 
-Each route has its [checksum](routes.html#_route_checksum_and_revision) under its source, from a running integration and from a source file alike: a route read from its file has the same checksum as when it runs, until it is changed. Compare it with `camel get route --checksum` to tell whether the routes that run are the ones in the file. A Java source file read without compiling it has the checksum only when the parser read all of it (else use `--compile`).
+Each route has its [checksum](routes.md#_route_checksum_and_revision) under its source, from a running integration and from a source file alike: a route read from its file has the same checksum as when it runs, until it is changed. Compare it with `camel get route --checksum` to tell whether the routes that run are the ones in the file. A Java source file read without compiling it has the checksum only when the parser read all of it (else use `--compile`).
 
 ```text
 Source: orders.camel.yaml
@@ -283,7 +283,7 @@ camel cmd route-dump myApp
 camel cmd route-dump myApp --format=xml --filter=orders
 ```
 
-This shows the routes as the running Camel holds them. To convert route files without running them, use `camel transform route` (see [Transforming route DSL format](camel-jbang-transforming.html#_transforming_route_dsl_format)).
+This shows the routes as the running Camel holds them. To convert route files without running them, use `camel transform route` (see [Transforming route DSL format](camel-jbang-transforming.md#_transforming_route_dsl_format)).
 
 ## Data
 

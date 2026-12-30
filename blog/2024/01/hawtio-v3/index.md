@@ -110,7 +110,7 @@ If you still cannot find the management view you are looking for, you can extend
 
 If you are interested in trying Hawtio v3, please start by reading Get Started in the official documentation.
 
--   [Hawtio - Get Started](https://hawt.io/docs/get-started.md)
+-   [Hawtio - Get Started](https://hawt.io/docs/get-started.html)
 
 With a refreshed codebase, the groundwork has been laid to continue the development of Hawtio as the de facto management console for JMX and Apache Camel. You may not have found many exciting new features in Hawtio v3, but that is exactly what Hawtio v3 aims to be. The main goal of the release was to lay the groundwork for community-based innovation.
 
@@ -120,6 +120,6 @@ From now on, we can focus on developing cool new features and enhancements. Plea
 
 1.  Such as AngularJS 1.x and PatternFly 3.x. [↩︎](#fnref:1)
     
-2.  [Camel JBang - Using Jolokia and Hawtio](../../../../manual/camel-jbang-managing.html#_using_jolokia_and_hawtio) [↩︎](#fnref:2)
+2.  [Camel JBang - Using Jolokia and Hawtio](../../../../manual/camel-jbang-managing.md#_using_jolokia_and_hawtio) [↩︎](#fnref:2)
     
 3.  3.0.0 has a problem with `camel hawtio`, so please use 3.0.1. [↩︎](#fnref:3)

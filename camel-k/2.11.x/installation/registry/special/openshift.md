@@ -1,6 +1,6 @@
 # Configuring Openshift registry
 
-Openshift has an embedded container registry you can use to store the images produced by Camel K build process. The full details required to provide access to the registry are available in the [Openshift registry documentation](https://docs.openshift.com/container-platform/4.17/registry/accessing-the-registry.md).
+Openshift has an embedded container registry you can use to store the images produced by Camel K build process. The full details required to provide access to the registry are available in the [Openshift registry documentation](https://docs.openshift.com/container-platform/4.17/registry/accessing-the-registry.html).
 
 > **Note**
 > before version 2.6, Camel K used S2I as a default publishing strategy against the embedded registry. Any upgrade from S2I to Jib should work out of the box.

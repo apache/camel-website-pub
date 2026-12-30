@@ -8,21 +8,21 @@ The JMX instrumentation agent is enabled in Camel when the `camel-management` JA
 
 The high level supported types of management objects are:
 
--   [CamelContext](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedCamelContext.md)
+-   [CamelContext](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedCamelContext.html)
     
--   [Component](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedComponent.md)
+-   [Component](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedComponent.html)
     
--   [Consumer](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedConsumer.md)
+-   [Consumer](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedConsumer.html)
     
--   [DataFormat](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedDataFormat.md)
+-   [DataFormat](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedDataFormat.html)
     
--   [Endpoint](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedEndpoint.md)
+-   [Endpoint](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedEndpoint.html)
     
--   [Processor](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedProcessor.md)
+-   [Processor](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedProcessor.html)
     
--   [Route](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedRoute.md)
+-   [Route](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedRoute.html)
     
--   [Service](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedService.md)
+-   [Service](https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedService.html)
     
 
 Most of these management objects also expose lifecycle operations in addition to performance counter-attributes.
@@ -297,7 +297,7 @@ String getEndpointUri();
 
 ## Expose JMX metrics remotely
 
-When you’re running the application locally, you can use any JMX client (ie, `jconsole`) to access to the process and the the statistics exposed. However, you may want to expose these metrics remotely in order to be accessed by any remote process: [expose the JMX metrics remotely](https://docs.oracle.com/javase/tutorial/jmx/remote/jconsole.md).
+When you’re running the application locally, you can use any JMX client (ie, `jconsole`) to access to the process and the the statistics exposed. However, you may want to expose these metrics remotely in order to be accessed by any remote process: [expose the JMX metrics remotely](https://docs.oracle.com/javase/tutorial/jmx/remote/jconsole.html).
 
 > **Note**
 > make sure to properly secure the access to JMX services for production workloads.

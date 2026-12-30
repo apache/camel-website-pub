@@ -135,7 +135,7 @@ camel kubernetes run * --property my-key=my-val
 camel kubernetes run * --property file:/some/directory/file.properties
 ```
 
-Use a [profile](camel-jbang-running.html#_using_profiles) to pick `application-<profile>.properties`:
+Use a [profile](camel-jbang-running.md#_using_profiles) to pick `application-<profile>.properties`:
 
 ```bash
 camel kubernetes run * --profile=prod
@@ -180,7 +180,7 @@ The application includes `camel-observability-services`, which serves the health
 -   Quarkus: `/observe/health/live`, `/observe/health/ready`, `/observe/health/started`
     
 
-The metrics are at `/observe/metrics`. With the Prometheus Operator in the cluster, `--trait prometheus.enabled=true` creates a `PodMonitor` for them (see [Kubernetes Plugin Advanced Options](camel-jbang-kubernetes-advanced.html#_prometheus_trait)).
+The metrics are at `/observe/metrics`. With the Prometheus Operator in the cluster, `--trait prometheus.enabled=true` creates a `PodMonitor` for them (see [Kubernetes Plugin Advanced Options](camel-jbang-kubernetes-advanced.md#_prometheus_trait)).
 
 ## Exposing HTTP endpoints
 

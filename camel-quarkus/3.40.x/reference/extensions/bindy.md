@@ -49,4 +49,4 @@ Additional locales can be included with the `quarkus.locales` configuration prop
 quarkus.locales=ar-MA
 ```
 
-See the [Locale](../../user-guide/native-mode.html#locale) section of the native mode guide for more details.
+See the [Locale](../../user-guide/native-mode.md#locale) section of the native mode guide for more details.

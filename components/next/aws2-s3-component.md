@@ -863,7 +863,7 @@ Enum values:
 | **CamelAwsS3DownloadLinkBrowserCompatible** (producer) Constant: [`DOWNLOAD_LINK_BROWSER_COMPATIBLE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#DOWNLOAD_LINK_BROWSER_COMPATIBLE) | Whether the link of the createDownloadLink operation works from a browser, without other headers or payload than the URL. Set by createDownloadLink. |  | boolean |
 | **CamelAwsS3DownloadLinkHttpRequestHeaders** (producer) Constant: [`DOWNLOAD_LINK_HTTP_REQUEST_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#DOWNLOAD_LINK_HTTP_REQUEST_HEADERS) | The HTTP headers that a request to the link of createDownloadLink must send, set when the link is not browser compatible. |  | Map |
 | **CamelAwsS3DownloadLinkSignedPayload** (producer) Constant: [`DOWNLOAD_LINK_SIGNED_PAYLOAD`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#DOWNLOAD_LINK_SIGNED_PAYLOAD) | The payload that a request to the link of createDownloadLink must send, set when the link is not browser compatible and has a signed payload. |  | String |
-| **CamelAwsS3Metadata** (common) Constant: [`METADATA`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#METADATA) | The user-defined metadata of the object (the x-amz-meta-\* headers), as a map. An upload stores it with the object (not in streaming upload mode), and the consumer and the getObject operation set it. More details about metadata [here](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingMetadata.md). |  | Map |
+| **CamelAwsS3Metadata** (common) Constant: [`METADATA`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#METADATA) | The user-defined metadata of the object (the x-amz-meta-\* headers), as a map. An upload stores it with the object (not in streaming upload mode), and the consumer and the getObject operation set it. More details about metadata [here](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingMetadata.html). |  | Map |
 | **CamelMessageTimestamp** (common) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#MESSAGE_TIMESTAMP) | The timestamp of the message: the last modified time of the object. |  | long |
 | **CamelHttpResponseCode** (producer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#HTTP_RESPONSE_CODE) | Set by the producer after most operations, and after a streaming upload: the HTTP status code of the response of S3, as an Integer. |  | Integer |
 | **CamelAwsS3Prefix** (common) Constant: [`PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#PREFIX) | The prefix of the listObjects operation: only the objects whose key begins with it are listed. It replaces the prefix option. |  |  |
@@ -1243,7 +1243,7 @@ You have also the possibility of using Profile Credentials Provider, by specifyi
 
 Only one of static, default and profile credentials could be used at the same time.
 
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.md)
+For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
 
 ### Bucket Auto-creation
 
@@ -1253,7 +1253,7 @@ With the option `autoCreateBucket` users are able to avoid the auto-creation of 
 
 Some users like to consume stuff from a bucket and move the content in a different one without using the copyObject feature of this component. The producer does not read the `CamelAwsS3BucketName` header that the consumer sets: it writes to the bucket of its own endpoint (or to the bucket of the `CamelAwsS3OverrideBucketName` header). It takes the key from the `CamelAwsS3Key` header, so the object keeps its key in the other bucket.
 
-To move objects without such a route, use the `moveAfterRead` and `destinationBucket` options of the consumer (see [Consumer Examples](others/aws2-s3-consumer-examples.md)), or the `copyObject` operation of the producer (see [Producer Operations](others/aws2-s3-producer-operations.html#copyObject)).
+To move objects without such a route, use the `moveAfterRead` and `destinationBucket` options of the consumer (see [Consumer Examples](others/aws2-s3-consumer-examples.md)), or the `copyObject` operation of the producer (see [Producer Operations](others/aws2-s3-producer-operations.md#copyObject)).
 
 ### Using the customer key as encryption
 

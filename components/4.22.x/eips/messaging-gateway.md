@@ -1,6 +1,6 @@
 # Messaging Gateway
 
-Camel supports the [Messaging Gateway](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessagingGateway.md) from the [EIP patterns](enterprise-integration-patterns.md) book.
+Camel supports the [Messaging Gateway](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessagingGateway.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 How do you encapsulate access to the messaging system from the rest of the application?
 

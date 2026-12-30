@@ -34,4 +34,4 @@ The basic idea is reusing the available Camel components as Kafka sink and sourc
 Compatibility between Camel-Kafka-Connector and dependencies      
 | Camel-Kafka-Connector Version | Camel Version | Kamelets Version | Kafka Version | LTS Until | Branch |
 | --- | --- | --- | --- | --- | --- |
-| [Next (Pre-release)](index.md) | [4.19.0-SNAPSHOT](../../components/next/index.md) | [4.19.0-SNAPSHOT](../../camel-kamelets/next/index.md) | [3.9.1](https://kafka.apache.org/28/documentation.md) |  | [main](https://github.com/apache/camel-kafka-connector) |
+| [Next (Pre-release)](index.md) | [4.19.0-SNAPSHOT](../../components/next/index.md) | [4.19.0-SNAPSHOT](../../camel-kamelets/next/index.md) | [3.9.1](https://kafka.apache.org/28/documentation.html) |  | [main](https://github.com/apache/camel-kafka-connector) |

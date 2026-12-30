@@ -114,4 +114,4 @@ Use the LangChain4j version of your Camel release. The document parsers are rele
 
 The [LangChain4j Tokenizer](langchain4j-tokenizer.md) module and the [Tokenizer EIP](../eips/tokenizer-eip.md) are deprecated. The implementation of the Tokenizer EIP moved to this module, under the same class names, so a route that uses the Tokenizer EIP keeps working with this dependency instead of camel-langchain4j-tokenizer. Use the same Camel version for both modules when you have both.
 
-To migrate the routes to the Chunk EIP, see [Migrating from the Tokenizer EIP](../eips/chunker-eip.html#_migrating_from_the_tokenizer_eip).
+To migrate the routes to the Chunk EIP, see [Migrating from the Tokenizer EIP](../eips/chunker-eip.md#_migrating_from_the_tokenizer_eip).

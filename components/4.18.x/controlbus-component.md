@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-The [Control Bus](http://www.eaipatterns.com/ControlBus.md) from the EIP patterns allows for the integration system to be monitored and managed from within the framework.
+The [Control Bus](http://www.eaipatterns.com/ControlBus.html) from the EIP patterns allows for the integration system to be monitored and managed from within the framework.
 
 ![image](_images/control_bus.png)
 

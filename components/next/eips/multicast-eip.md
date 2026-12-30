@@ -2,7 +2,7 @@
 
 The Multicast EIP allows routing **the same** message to a number of [endpoints](../../../manual/endpoint.md) and process them in a different way.
 
-![image](_images/eip/RecipientListIcon.gif)
+![The icon of the Recipient List pattern: one message goes to three receivers](_images/eip/RecipientListIcon.gif)
 
 The Multicast EIP has many features and is also used as a baseline for the [Recipient List](recipientList-eip.md) and [Split](split-eip.md) EIPs. For example, the Multicast EIP is capable of aggregating each multicasted message into a single _response_ message as the result after the Multicast EIP.
 
@@ -109,7 +109,7 @@ By default, Multicast EIP runs in single threaded mode, which means that the nex
 
 Every step inside the Multicast block is one output, and each output gets its own copy of the message. This is also true for steps that are not a `to`, such as `setHeader`, `setBody` or `process`. So the steps in the block do not see each other’s changes: a header set by a `setHeader` in the block is not seen by the `to` that follows it.
 
-To run several steps in sequence for one output, group them in a [Pipeline](pipeline-eip.md), or move them to a route of their own and send to it with `direct`. See [When using a pipeline is necessary](pipeline-eip.html#_when_using_a_pipeline_is_necessary) for an example.
+To run several steps in sequence for one output, group them in a [Pipeline](pipeline-eip.md), or move them to a route of their own and send to it with `direct`. See [When using a pipeline is necessary](pipeline-eip.md#_when_using_a_pipeline_is_necessary) for an example.
 
 ### Multicasting with parallel processing
 
@@ -166,7 +166,7 @@ from("direct:a")
 
 You may want to continue routing the exchange after the Multicast EIP.
 
-In the example below, then sending to `mock:result` happens after the Multicast EIP has finished. In other words, `direct:x`, `direct:y`, and `direct:z` should be completed first, before the message continues.
+In the example below, then sending to `mock:result` happens after the Multicast EIP has finished. In other words, `direct:b`, `direct:c`, and `direct:d` should be completed first, before the message continues.
 
 -   Java
     
@@ -178,9 +178,9 @@ In the example below, then sending to `mock:result` happens after the Multicast 
 ```java
 from("direct:a")
   .multicast().parallelProcessing()
-    .to("direct:x")
-    .to("direct:y")
-    .to("direct:z")
+    .to("direct:b")
+    .to("direct:c")
+    .to("direct:d")
   .end()
   .to("mock:result");
 ```
@@ -216,6 +216,10 @@ Note that you need to use `end()` to mark where multicast ends, and where other 
         - to:
             uri: mock:result
 ```
+
+The route above, drawn by Camel:
+
+![Diagram: from direct:a to a multicast with direct:b, direct:c and direct:d next to each other, and then to mock:result](_images/eip/route-multicast.png)
 
 Without an `aggregationStrategy`, the message after the Multicast is the reply of the last output in the block (with `streaming=true`, the reply that completed last). The headers and the body that the other outputs set are lost. When a later step needs them, set the shared headers before the Multicast, merge the replies with an `AggregationStrategy` (see below), or call the endpoints one after the other with `to` instead of a Multicast.
 

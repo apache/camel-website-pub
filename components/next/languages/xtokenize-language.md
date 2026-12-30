@@ -131,7 +131,7 @@ Each prefix is configured as a `namespaces[prefix]` property on the bean, with t
 
 If the expression declares namespaces inline as well, then the inline namespaces win and `namespacesRef` is ignored.
 
-Instead of a bean, several namespaces can also be given inline in one string, with the `namespaceMappings` option, such as `namespaceMappings: "c=http://acme.com/cheese,w=http://acme.com/wine"`. See the [XPath](xpath-language.html#_several_namespaces_in_one_string) language for the syntax.
+Instead of a bean, several namespaces can also be given inline in one string, with the `namespaceMappings` option, such as `namespaceMappings: "c=http://acme.com/cheese,w=http://acme.com/wine"`. See the [XPath](xpath-language.md#_several_namespaces_in_one_string) language for the syntax.
 
 ## Example
 
@@ -237,7 +237,7 @@ The `mode` option sets what each token holds:
 -   `t`: the text content of the element.
     
 
-The Split EIP page shows the token of each mode for one input, see [Streaming big XML payloads using XML Tokenize language](../eips/split-eip.html#_streaming_big_xml_payloads_using_xml_tokenize_language).
+The Split EIP page shows the token of each mode for one input, see [Streaming big XML payloads using XML Tokenize language](../eips/split-eip.md#_streaming_big_xml_payloads_using_xml_tokenize_language).
 
 ## Grouping
 

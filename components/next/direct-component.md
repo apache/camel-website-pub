@@ -140,7 +140,7 @@ The route that consumes from a direct endpoint runs in the thread of the produce
 String reply = template.requestBody("direct:processOrder", order, String.class);
 ```
 
-Sending to the input endpoint of a route, such as a file or JMS endpoint, does not call that route. See [Calling a route from Java code](../../manual/producertemplate.html#_calling_a_route_from_java_code).
+Sending to the input endpoint of a route, such as a file or JMS endpoint, does not call that route. See [Calling a route from Java code](../../manual/producertemplate.md#_calling_a_route_from_java_code).
 
 ### One route per endpoint
 

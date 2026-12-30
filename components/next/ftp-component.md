@@ -801,7 +801,7 @@ FTP and FTPS use Apache Commons Net and SFTP uses JSch, so the same options map 
 | Option | Default | What it bounds |
 | --- | --- | --- |
 | `connectTimeout` | 10 seconds | Opening the connection to the server (FTP, FTPS and SFTP). |
-| `soTimeout` | 5 minutes | FTP/FTPS: each read on the control connection, that is the wait for the reply to every command (login, `NOOP`, changing directory, listing, the end of each transfer). It corresponds to `ftpClient.soTimeout`. For SFTP, see [Timeouts and dead connections](sftp-component.html#_timeouts_and_dead_connections). |
+| `soTimeout` | 5 minutes | FTP/FTPS: each read on the control connection, that is the wait for the reply to every command (login, `NOOP`, changing directory, listing, the end of each transfer). It corresponds to `ftpClient.soTimeout`. For SFTP, see [Timeouts and dead connections](sftp-component.md#_timeouts_and_dead_connections). |
 | `timeout` | 30 seconds | FTP/FTPS only: each read on the data connection (downloads and directory listings). It corresponds to `ftpClient.dataTimeout`. It does not bound an upload, which only writes to the data connection. |
 
 #### Noticing a dead or silent server

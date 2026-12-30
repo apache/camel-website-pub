@@ -34,7 +34,7 @@ The Camel ActiveMQ component supports message mapping between `jakarta.jms.Messa
 
 ### Native mode support for jakarta.jms.ObjectMessage
 
-When sending JMS message payloads as `jakarta.jms.ObjectMessage`, you must annotate the relevant classes to be registered for serialization with `@RegisterForReflection(serialization = true)`. Note that this extension automatically enables native serialization support for you. Refer to the [native mode user guide](../../user-guide/native-mode.html#serialization) for more information.
+When sending JMS message payloads as `jakarta.jms.ObjectMessage`, you must annotate the relevant classes to be registered for serialization with `@RegisterForReflection(serialization = true)`. Note that this extension automatically enables native serialization support for you. Refer to the [native mode user guide](../../user-guide/native-mode.md#serialization) for more information.
 
 ## Camel Quarkus limitations
 
@@ -46,7 +46,7 @@ This extension auto-enables SSL support in native mode. Hence you do not need to
 
 ## transferException option in native mode
 
-To use the `transferException` option in native mode, you must enable support for object serialization. Refer to the [native mode user guide](../../user-guide/native-mode.html#serialization) for more information.
+To use the `transferException` option in native mode, you must enable support for object serialization. Refer to the [native mode user guide](../../user-guide/native-mode.md#serialization) for more information.
 
 You will also need to enable serialization for the exception classes that you intend to serialize. For example.
 

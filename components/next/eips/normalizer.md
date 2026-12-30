@@ -1,10 +1,10 @@
 # Normalizer
 
-Camel supports the [Normalizer](https://www.enterpriseintegrationpatterns.com/patterns/messaging/Normalizer.md) from the [EIP patterns](enterprise-integration-patterns.md) book.
+Camel supports the [Normalizer](https://www.enterpriseintegrationpatterns.com/patterns/messaging/Normalizer.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 The normalizer pattern is used to process messages that are semantically equivalent, but arrive in different formats. The normalizer transforms the incoming messages into a common format.
 
-![image](_images/eip/NormalizerDetail.gif)
+![Messages in different formats go through a router to a translator for their format, and come out in a common format](_images/eip/NormalizerDetail.gif)
 
 In Apache Camel, you can implement the normalizer pattern by combining a [Content-Based Router](choice-eip.md), which detects the incoming message’s format, with a collection of different [Message Translators](message-translator.md), which transform the different incoming formats into a common format.
 
@@ -76,6 +76,10 @@ from("direct:start")
         - to:
             uri: mock:result
 ```
+
+The route above, drawn by Camel:
+
+![Diagram: from direct:start to a choice with two branches, for an employee and for a customer, each with a bean that makes a person of it, and then to mock:result](_images/eip/route-normalizer.png)
 
 In this case, we’re using a Java [Bean](../bean-component.md) as the normalizer.
 

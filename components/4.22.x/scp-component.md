@@ -202,4 +202,4 @@ See the [SFTP component](sftp-component.md) documentation for more details on ce
 
 ## Limitations
 
-Currently, camel-jsch only supports a [Producer](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Producer.md) (i.e., copy files to another host).
+Currently, camel-jsch only supports a [Producer](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Producer.html) (i.e., copy files to another host).

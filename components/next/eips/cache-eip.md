@@ -220,6 +220,10 @@ from("direct:start")
             uri: direct:continue
 ```
 
+The route above, drawn by Camel:
+
+![Diagram: from direct:start to a cache by product id, with the call of the product service in it, and then the steps after the cache](_images/eip/route-cache.png)
+
 Cache with TTL and an explicit `KeyValueRepository`:
 
 -   Java

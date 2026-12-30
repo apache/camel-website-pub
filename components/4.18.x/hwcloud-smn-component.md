@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-Huawei Cloud Simple Message Notification (SMN) component allows you to integrate with [SMN](https://www.huaweicloud.com/intl/en-us/product/smn.md) provided by Huawei Cloud.
+Huawei Cloud Simple Message Notification (SMN) component allows you to integrate with [SMN](https://www.huaweicloud.com/intl/en-us/product/smn.html) provided by Huawei Cloud.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 

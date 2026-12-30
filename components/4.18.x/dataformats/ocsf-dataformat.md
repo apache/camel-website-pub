@@ -402,7 +402,7 @@ The generated schemas use:
     
 -   [OCSF Schema GitHub](https://github.com/ocsf/ocsf-schema)
     
--   [AWS Security Hub OCSF Documentation](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-ocsf.md)
+-   [AWS Security Hub OCSF Documentation](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-ocsf.html)
     
 
 ## Spring Boot Auto-Configuration

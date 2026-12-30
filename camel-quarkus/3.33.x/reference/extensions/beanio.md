@@ -38,7 +38,7 @@ When BeanIO configuration is defined in XML files that are read from the classpa
 quarkus.native.resources.includes=mapping.xml,model/other-mapping.xml
 ```
 
-More information about selecting resources for inclusion in the native executable can be found at [Embedding resources in native executable](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+More information about selecting resources for inclusion in the native executable can be found at [Embedding resources in native executable](../../user-guide/native-mode.md#embedding-resource-in-native-executable).
 
 #### BeanIO Record classes
 
@@ -53,4 +53,4 @@ public class Employee {
 }
 ```
 
-Refer to the [Native mode](../../user-guide/native-mode.html#reflection) user guide for more information.
+Refer to the [Native mode](../../user-guide/native-mode.md#reflection) user guide for more information.

@@ -38,7 +38,7 @@ Shiro INI files read from the classpath must be added to the native application 
 quarkus.native.resources.includes=config/securityConfig.ini
 ```
 
-More information about selecting resources for inclusion in the native executable can be found at [Embedding resources in native executable](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+More information about selecting resources for inclusion in the native executable can be found at [Embedding resources in native executable](../../user-guide/native-mode.md#embedding-resource-in-native-executable).
 
 #### Custom classes in the INI `[main]` section
 
@@ -53,4 +53,4 @@ public class MyRealm extends AuthorizingRealm {
 }
 ```
 
-Refer to the [Native mode](../../user-guide/native-mode.html#reflection) user guide for more information.
+Refer to the [Native mode](../../user-guide/native-mode.md#reflection) user guide for more information.

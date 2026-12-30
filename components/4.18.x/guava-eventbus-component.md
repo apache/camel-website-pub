@@ -10,7 +10,7 @@
 > **Note**
 > This component is deprecated since Camel 4.10 and will be removed in a future release.
 
-The [Google Guava EventBus](https://google.github.io/guava/releases/19.0/api/docs/com/google/common/eventbus/EventBus.md) allows publish-subscribe-style communication between components without requiring the components to explicitly register with one another (and thus be aware of each other). The **guava-eventbus:** component provides integration bridge between Camel and [Google Guava EventBus](https://google.github.io/guava/releases/19.0/api/docs/com/google/common/eventbus/EventBus.md) infrastructure. With the latter component, messages exchanged with the Guava `EventBus` can be transparently forwarded to the Camel routes. EventBus component allows also routing the body of Camel exchanges to the Guava `EventBus`.
+The [Google Guava EventBus](https://google.github.io/guava/releases/19.0/api/docs/com/google/common/eventbus/EventBus.html) allows publish-subscribe-style communication between components without requiring the components to explicitly register with one another (and thus be aware of each other). The **guava-eventbus:** component provides integration bridge between Camel and [Google Guava EventBus](https://google.github.io/guava/releases/19.0/api/docs/com/google/common/eventbus/EventBus.html) infrastructure. With the latter component, messages exchanged with the Guava `EventBus` can be transparently forwarded to the Camel routes. EventBus component allows also routing the body of Camel exchanges to the Guava `EventBus`.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -130,7 +130,7 @@ Enum values:
 
 ## Usage
 
-Using `guava-eventbus` component on the consumer side of the route will capture messages sent to the Guava `EventBus` and forward them to the Camel route. Guava EventBus consumer processes incoming messages [asynchronously](http://camel.apache.org/asynchronous-routing-engine.md).
+Using `guava-eventbus` component on the consumer side of the route will capture messages sent to the Guava `EventBus` and forward them to the Camel route. Guava EventBus consumer processes incoming messages [asynchronously](http://camel.apache.org/asynchronous-routing-engine.html).
 
 ```java
 SimpleRegistry registry = new SimpleRegistry();

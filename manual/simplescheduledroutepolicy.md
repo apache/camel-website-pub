@@ -1,6 +1,6 @@
 # SimpleScheduledRoutePolicy
 
-`SimpleScheduledRoutePolicy` is a [ScheduledRoutePolicy](route-policy.html#_scheduledroutepolicy) that facilitates route activation, de-activation, suspension and resumption of routes based on the [Quartz](../components/4.22.x/quartz-component.md) simple trigger.
+`SimpleScheduledRoutePolicy` is a [ScheduledRoutePolicy](route-policy.md#_scheduledroutepolicy) that facilitates route activation, de-activation, suspension and resumption of routes based on the [Quartz](../components/4.22.x/quartz-component.md) simple trigger.
 
 ## How it works
 

@@ -950,7 +950,7 @@ _Java-only: Java programmatic component factory_
 AMQPComponent amqp = AMQPComponent.amqpComponent("amqp://localhost:5672?amqp.traceFrames=true");
 ```
 
-For reference, take a look at the [QPID JMS client configuration](https://qpid.apache.org/releases/qpid-jms-1.7.0/docs/index.md)
+For reference, take a look at the [QPID JMS client configuration](https://qpid.apache.org/releases/qpid-jms-1.7.0/docs/index.html)
 
 ## Using topics
 

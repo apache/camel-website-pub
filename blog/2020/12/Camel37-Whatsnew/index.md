@@ -50,7 +50,7 @@ yields a dramatic 100 times performance improvement in reduced cpu usage as show
 
 Simple vs Compiled Simple (Click to enlarge)
 
-For more information about the compiled simple language and further break down of performance improvements then read [Claus blog post](http://www.davsclaus.com/2020/12/apache-camel-37-compiled-simple.md).
+For more information about the compiled simple language and further break down of performance improvements then read [Claus blog post](http://www.davsclaus.com/2020/12/apache-camel-37-compiled-simple.html).
 
 We have provided two small examples that demonstrate `csimple` as pre compiled and as runtime compiled during bootstrap. You can find these two examples from the official Apache Camel examples repository at:
 
@@ -69,7 +69,7 @@ We also reduced the number of objects used during routing which reduced the memo
 
 Another significant win was to bulk together all the type converters from the core, into two classes (source generated). This avoids registering individually each type converter into the type converter registry which saves 20kb of heap memory.
 
-If you are more curious about how we did these optimizations and with some performance numbers, then [Claus wrote a blog post](http://www.davsclaus.com/2020/11/apache-camel-37-more-camel-core.md).
+If you are more curious about how we did these optimizations and with some performance numbers, then [Claus wrote a blog post](http://www.davsclaus.com/2020/11/apache-camel-37-more-camel-core.html).
 
 ### Optimized components startup
 

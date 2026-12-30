@@ -130,7 +130,7 @@ Keep the key out of the source code, for example in a [vault](../../../manual/se
 
 ## Specifying the Encryption Algorithm
 
-The `algorithm` is the name of a cipher in the Java Cryptography Extension (JCE), and the key must be a key for that cipher. The names are in the [Java Security Standard Algorithm Names](https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.md).
+The `algorithm` is the name of a cipher in the Java Cryptography Extension (JCE), and the key must be a key for that cipher. The names are in the [Java Security Standard Algorithm Names](https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html).
 
 The GCM mode (`AES/GCM/NoPadding`) cannot be used with a vector per message, as the data format makes a vector for the CBC mode. Use the CBC mode, and leave `shouldAppendHMAC` on, so a changed message is rejected.
 

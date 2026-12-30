@@ -110,6 +110,10 @@ from("direct:start")
                         uri: mock:finally
 ```
 
+The route above, drawn by Camel:
+
+![Diagram: from direct:start to a doTry with three columns: the process step and mock:result below each other, doCatch with mock:catch, and doFinally with mock:finally](_images/eip/route-doTry.png)
+
 ### Using onWhen with doCatch
 
 You can use [Predicates](../../../manual/predicate.md) with `doCatch` to make it determine at runtime if the block should be triggered or not. In this example, we only want to trigger if the caused exception message contains the word **Damn**.
@@ -218,7 +222,7 @@ The `doCatch` and `doFinally` blocks continue with the same exchange, and the me
 
 ### Exceptions that are not caught
 
-An exception that is not caught by any `doCatch` (or an exception that is thrown in a `doCatch` or `doFinally` block) is not handled by the route error handler: `onException`, redelivery and the dead letter channel are not in use for the steps of a `doTry …​ doCatch …​ doFinally` block. The exception is thrown from the `doTry`, and the exchange fails. When the route was called from another route, such as with `direct`, the error handler of the calling route deals with the exception, as if it failed in the calling route; see [Error handling across routes](../../../manual/error-handler.html#_error_handling_across_routes).
+An exception that is not caught by any `doCatch` (or an exception that is thrown in a `doCatch` or `doFinally` block) is not handled by the route error handler: `onException`, redelivery and the dead letter channel are not in use for the steps of a `doTry …​ doCatch …​ doFinally` block. The exception is thrown from the `doTry`, and the exchange fails. When the route was called from another route, such as with `direct`, the error handler of the calling route deals with the exception, as if it failed in the calling route; see [Error handling across routes](../../../manual/error-handler.md#_error_handling_across_routes).
 
 If an exception is thrown in the `doFinally` block while an exception from the `doTry` (or `doCatch`) block is still not handled, then the original exception is kept and the exception from the `doFinally` block is added as a suppressed exception.
 

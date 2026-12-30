@@ -41,7 +41,7 @@ Beside the values above, you can also configure specifically Maven using the fol
 
 ## Maven Settings and Settings Security
 
-In general you can [tune Maven](https://maven.apache.org/settings.md) with any parameter expected by `settings.xml` configuration file. Once you have the file ready you can create a Configmap or a Secret in order to use it in your Camel K installation:
+In general you can [tune Maven](https://maven.apache.org/settings.html) with any parameter expected by `settings.xml` configuration file. Once you have the file ready you can create a Configmap or a Secret in order to use it in your Camel K installation:
 
 ```none
 kubectl create cm my-maven-proxy --from-file settings.xml
@@ -59,7 +59,7 @@ specifically in the example above:
 MAVEN_SETTINGS: configmap:maven-settings@settings.xml
 ```
 
-If your project also requires a Maven Settings Security in a `settings-security.xml` file (as described in [the official Maven Password Encryption guide](https://maven.apache.org/guides/mini/guide-encryption.md)), you can create a ConfigMap or Secret for that file:
+If your project also requires a Maven Settings Security in a `settings-security.xml` file (as described in [the official Maven Password Encryption guide](https://maven.apache.org/guides/mini/guide-encryption.html)), you can create a ConfigMap or Secret for that file:
 
 ```console
 $ kubectl create configmap maven-settings-security --from-file=settings-security.xml
@@ -79,7 +79,7 @@ MAVEN_SETTINGS_SECURITY: configmap:maven-settings-security@settings-security.xml
 
 ## Maven Repository Manager (Proxy)
 
-An production grade best practice we suggest is to provide a [Maven Repository Manager](https://maven.apache.org/repository-management.md) that acts as an intermediary between the cluster and the various artifacts repositories that may be required by Camel K.
+An production grade best practice we suggest is to provide a [Maven Repository Manager](https://maven.apache.org/repository-management.html) that acts as an intermediary between the cluster and the various artifacts repositories that may be required by Camel K.
 
 If your company has already one available in the cluster, you should use it. If not, we suggest you to take the opportunity and [run a Maven proxy beside your Camel K operator](advanced/maven-proxy.md). There are many benefits by introducing a proxy, above all the reduction in the time required to download dependencies (which are cached in the proxy) and inherently the egress bandwidth cost saving.
 

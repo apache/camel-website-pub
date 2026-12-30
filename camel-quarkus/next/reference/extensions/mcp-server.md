@@ -2,7 +2,7 @@
 
 JVM since3.39.0 Native since3.39.0
 
-The MCP Server extension exposes Camel routes registered via the `ai-tool` component as tools, and `ai-resource` routes as resources, of a Model Context Protocol (MCP) server, served through the quarkiverse [quarkus-mcp-server](https://docs.quarkiverse.io/quarkus-mcp-server/dev/index.md) extension. No route is needed for the server itself: add the extension, tag the `ai-tool` and `ai-resource` routes to expose, and any MCP client (another Camel application, an IDE, a coding agent) can discover and use them.
+The MCP Server extension exposes Camel routes registered via the `ai-tool` component as tools, and `ai-resource` routes as resources, of a Model Context Protocol (MCP) server, served through the quarkiverse [quarkus-mcp-server](https://docs.quarkiverse.io/quarkus-mcp-server/dev/index.html) extension. No route is needed for the server itself: add the extension, tag the `ai-tool` and `ai-resource` routes to expose, and any MCP client (another Camel application, an IDE, a coding agent) can discover and use them.
 
 The server is exposed over streamable HTTP. Tool semantics — tag-based opt-in (the untagged default pool is never exposed), flat-namespace collision refusal, per-call timeout and error sanitization — are owned by the `camel-mcp-server-api` bridge. Serving concerns (endpoint path, authentication) are owned by quarkus-mcp-server and configured via `quarkus.mcp.server.*`.
 
@@ -61,9 +61,9 @@ Tool parameters are declared with the `parameter.NAME` options: the value is the
 
 ### Structured tool output
 
-Tools declaring their output with the `outputSchema` or `outputParameter.NAME` options publish it as the MCP `outputSchema`. The route body must then be JSON: MCP clients receive it as `structuredContent`, next to the same JSON as text content. See [Structured Tool Output](../../../../components/next/ai-tool-component.html#_structured_tool_output_outputschema) in the AI Tool component documentation.
+Tools declaring their output with the `outputSchema` or `outputParameter.NAME` options publish it as the MCP `outputSchema`. The route body must then be JSON: MCP clients receive it as `structuredContent`, next to the same JSON as text content. See [Structured Tool Output](../../../../components/next/ai-tool-component.md#_structured_tool_output_outputschema) in the AI Tool component documentation.
 
-In native mode, an `outputSchema` loaded from `classpath:` must be [embedded in the native executable](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+In native mode, an `outputSchema` loaded from `classpath:` must be [embedded in the native executable](../../user-guide/native-mode.md#embedding-resource-in-native-executable).
 
 ### Caller identity
 
@@ -138,7 +138,7 @@ quarkus.mcp.server.traffic-logging.enabled = true
 quarkus.mcp.server.traffic-logging.text-limit = 200
 ```
 
-See the [quarkus-mcp-server configuration reference](https://docs.quarkiverse.io/quarkus-mcp-server/dev/reference-configuration.md) for the full list of `quarkus.mcp.server.*` properties (dev UI, authentication, guardrails, pagination, timeouts).
+See the [quarkus-mcp-server configuration reference](https://docs.quarkiverse.io/quarkus-mcp-server/dev/reference-configuration.html) for the full list of `quarkus.mcp.server.*` properties (dev UI, authentication, guardrails, pagination, timeouts).
 
 ### Connecting MCP clients
 

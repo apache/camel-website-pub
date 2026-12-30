@@ -63,7 +63,7 @@ For instance, let’s examine the `ProtobufDataFormat` below:
 ProtobufDataFormat protobufJsonDataFormat = new ProtobufDataFormat(Person.getDefaultInstance(), ProtobufDataFormat.CONTENT_TYPE_FORMAT_JSON);
 ```
 
-In such a case, the `Person.Builder` class should be [registered for reflection](../../user-guide/native-mode.html#reflection), for instance as below:
+In such a case, the `Person.Builder` class should be [registered for reflection](../../user-guide/native-mode.md#reflection), for instance as below:
 
 ```java
 @RegisterForReflection(targets = { org.apache.camel.quarkus.component.protobuf.it.model.AddressBookProtos.Person.Builder.class })

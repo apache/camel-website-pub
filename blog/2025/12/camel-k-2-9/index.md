@@ -44,7 +44,7 @@ Pipes allow you to bind `sources` and `sinks` resources. We have now introduced 
 
 ## Kamelets distribution dependency
 
-In this release we’re introducing the possibility to use a Maven Kamelet dependency directly in Camel K. This is bringing parity with local development approach you may be using with regular Camel and Camel JBang. Read more in the [Kamelet distribution documentation page](../../../../camel-k/next/kamelets/distribution.html#kamelets-as-dependency).
+In this release we’re introducing the possibility to use a Maven Kamelet dependency directly in Camel K. This is bringing parity with local development approach you may be using with regular Camel and Camel JBang. Read more in the [Kamelet distribution documentation page](../../../../camel-k/next/kamelets/distribution.md#kamelets-as-dependency).
 
 ## JVM CACert initialization
 

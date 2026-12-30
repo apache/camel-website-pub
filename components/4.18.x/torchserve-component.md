@@ -10,7 +10,7 @@
 > **Note**
 > This component is deprecated since Camel 4.14 and will be removed in a future release. Please use the [LangChain4j](langchain4j-chat-component.md) component instead.
 
-The TorchServe component provides support for invoking the [TorchServe REST API](https://pytorch.org/serve/rest_api.md). It enables Camel to access PyTorch TorchServe servers to run inference with PyTorch models remotely.
+The TorchServe component provides support for invoking the [TorchServe REST API](https://pytorch.org/serve/rest_api.html). It enables Camel to access PyTorch TorchServe servers to run inference with PyTorch models remotely.
 
 To use the TorchServe component, Maven users will need to add the following dependency to their `pom.xml`:
 
@@ -27,7 +27,7 @@ To use the TorchServe component, Maven users will need to add the following depe
 
 torchserve:api/operation\[?options\]
 
-Where `api` represents one of the [TorchServe REST API](https://pytorch.org/serve/rest_api.md), and `operation` represents a specific operation supported by the API.
+Where `api` represents one of the [TorchServe REST API](https://pytorch.org/serve/rest_api.html), and `operation` represents a specific operation supported by the API.
 
 ## Configuring Options
 

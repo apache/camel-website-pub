@@ -1,6 +1,6 @@
 # Polling Consumer
 
-Camel supports implementing the [Polling Consumer](http://www.enterpriseintegrationpatterns.com/PollingConsumer.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports implementing the [Polling Consumer](http://www.enterpriseintegrationpatterns.com/PollingConsumer.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 An application needs to consume Messages, but it wants to control when it consumes each message.
 

@@ -32,7 +32,7 @@ A global interceptor is not global to the `CamelContext`. It applies to:
 
 The routes of other `RouteBuilder` classes or other files are not intercepted. The XML DSL (`<routes>` or `<camel>` files) has no global interceptors: use a route configuration instead.
 
-To intercept every route, use a route configuration without an id. It applies to all routes that do not select a route configuration of their own (see [Default route configurations](../../../manual/route-configuration.html#_default_route_configurations)):
+To intercept every route, use a route configuration without an id. It applies to all routes that do not select a route configuration of their own (see [Default route configurations](../../../manual/route-configuration.md#_default_route_configurations)):
 
 -   Java
     
@@ -494,7 +494,7 @@ In this example then only messages from the JMS route are intercepted, because w
 
 The pattern syntax is documented in more details later.
 
-In a transacted route, `interceptFrom` runs before the transaction starts, so outside of it. See [Transaction boundaries](transactional-client.html#_transaction_boundaries).
+In a transacted route, `interceptFrom` runs before the transaction starts, so outside of it. See [Transaction boundaries](transactional-client.md#_transaction_boundaries).
 
 ## Using `interceptSendToEndpoint`
 

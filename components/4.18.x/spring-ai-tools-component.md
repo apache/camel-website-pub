@@ -4,7 +4,7 @@
 
 **Both producer and consumer are supported**
 
-The Spring AI Tools component provides support for integrating function calling capabilities with [Spring AI](https://docs.spring.io/spring-ai/reference/api/tools.md) chat models. This component enables AI models to invoke Camel routes as tools/functions, allowing the model to perform actions, retrieve data, or interact with external systems during conversations.
+The Spring AI Tools component provides support for integrating function calling capabilities with [Spring AI](https://docs.spring.io/spring-ai/reference/api/tools.html) chat models. This component enables AI models to invoke Camel routes as tools/functions, allowing the model to perform actions, retrieve data, or interact with external systems during conversations.
 
 Function calling (also known as tool use) allows AI models to:
 
@@ -369,7 +369,7 @@ String response2 = template.requestBody("direct:billingChat",
     
 -   [Spring AI Documentation](https://docs.spring.io/spring-ai/reference/)
     
--   [Spring AI Function Calling](https://docs.spring.io/spring-ai/reference/api/tools.md)
+-   [Spring AI Function Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)
     
 
 ## Spring Boot Auto-Configuration

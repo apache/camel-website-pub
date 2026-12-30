@@ -20,7 +20,7 @@ This endpoint is created by the [Kafka](../components/4.22.x/kafka-component.md)
 The options of each endpoint are listed on the page of its component.
 
 > **Tip**
-> In the YAML DSL (with `parameters`) and with the [Endpoint DSL](Endpoint-dsl.md) in Java, the options can also be written one by one instead of in one long URI. A value with special characters, such as a password, goes in `RAW(…​)`, see [Endpoints](endpoint.html#_configuring_parameter_values_using_raw_values_such_as_passwords).
+> In the YAML DSL (with `parameters`) and with the [Endpoint DSL](Endpoint-dsl.md) in Java, the options can also be written one by one instead of in one long URI. A value with special characters, such as a password, goes in `RAW(…​)`, see [Endpoints](endpoint.md#_configuring_parameter_values_using_raw_values_such_as_passwords).
 
 ## More Information
 

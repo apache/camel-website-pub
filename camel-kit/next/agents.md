@@ -14,7 +14,7 @@
 | Qwen Code | `--ai qwen` | `/camel-start` | Command stub in `.qwen/commands/`. Qwen loads `/camel-ship` from its native skill so it can dispatch Ship work. |
 | OpenCode | `--ai opencode` | `/camel-start` | Command stub in `.opencode/commands/` loads the matching skill. |
 
-The generated assets and the MCP configuration file of each target are listed in [the overview](index.html#agents). Every target gets two MCP servers by default _(development snapshot; released versions include all three)_ — `camel` (catalog, route validation, migration and security analysis) and `camel-knowledge` (documentation, CVE, release and component search) — with an optional third, `citrus` (test actions, endpoints and schemas), enabled via `--with-citrus-mcp`. All are configured as local JBang processes whose versions come from the Camel Kit distribution. See [MCP servers](mcp.md).
+The generated assets and the MCP configuration file of each target are listed in [the overview](index.md#agents). Every target gets two MCP servers by default _(development snapshot; released versions include all three)_ — `camel` (catalog, route validation, migration and security analysis) and `camel-knowledge` (documentation, CVE, release and component search) — with an optional third, `citrus` (test actions, endpoints and schemas), enabled via `--with-citrus-mcp`. All are configured as local JBang processes whose versions come from the Camel Kit distribution. See [MCP servers](mcp.md).
 
 The pipeline skills delegate independent implementation and review tasks to fresh subagent contexts where the agent supports it. Where it does not, the skills run inline in the main session and record the missing isolation in their reports.
 
@@ -41,7 +41,7 @@ Regenerate a workspace created by an earlier Camel Kit from the project root, th
 camel-kit init --here --ai claude --force
 ```
 
-Run with `--dry-run` first to see which skills and commands will change. For recovery after losing the project configuration, see [Upgrading from 0.4.1 and earlier](getting-started.html#_upgrading_from_0_4_1_and_earlier).
+Run with `--dry-run` first to see which skills and commands will change. For recovery after losing the project configuration, see [Upgrading from 0.4.1 and earlier](getting-started.md#_upgrading_from_0_4_1_and_earlier).
 
 -   From 0.4.0 or 0.4.1, the command above updates stock skills and removes the nine stock command stubs. Kit removes `.claude/commands/` if deleting the last stock stub leaves it empty. A customized skill stays in place. Compare its `.proposed` file under `.camel-kit/conflicts/catalog/claude/skills/`. To accept the selected skills as a group, add `--replace .claude/skills`.
     
@@ -171,7 +171,7 @@ camel-kit init --here --ai bob2 --force
 camel-kit doctor
 ```
 
-Before reinitializing, `.agents/mcp_config.json` must be valid JSON without duplicate keys (`doctor` reports duplicates as failures), and `AGENTS.md`, `GEMINI.md` and everything under `.agents/` must be real files or directories, so replace symbolic links first; these checks run before any project file is changed. `--force` replaces the generated skills and the Camel Kit block in `AGENTS.md` ([Existing projects](getting-started.html#existing-project)), so preserve custom additions to the skills first; custom project rules can live in `GEMINI.md`, which Antigravity also reads. Antigravity reinitialization removes the four old Camel Kit `@.gemini/…​` imports from `GEMINI.md` and keeps custom text, imports and other `.gemini/` files. Move custom MCP servers from `.gemini/settings.json` to `.agents/mcp_config.json` using Google’s MCP schema, and custom skills from `.gemini/skills/<name>/` to `.agents/skills/<name>/`. Bob 2 reinitialization replaces the generated gate skills and modes with the shared pipeline and native subagents, removing only the known obsolete Bob v1 mode-rule files.
+Before reinitializing, `.agents/mcp_config.json` must be valid JSON without duplicate keys (`doctor` reports duplicates as failures), and `AGENTS.md`, `GEMINI.md` and everything under `.agents/` must be real files or directories, so replace symbolic links first; these checks run before any project file is changed. `--force` replaces the generated skills and the Camel Kit block in `AGENTS.md` ([Existing projects](getting-started.md#existing-project)), so preserve custom additions to the skills first; custom project rules can live in `GEMINI.md`, which Antigravity also reads. Antigravity reinitialization removes the four old Camel Kit `@.gemini/…​` imports from `GEMINI.md` and keeps custom text, imports and other `.gemini/` files. Move custom MCP servers from `.gemini/settings.json` to `.agents/mcp_config.json` using Google’s MCP schema, and custom skills from `.gemini/skills/<name>/` to `.agents/skills/<name>/`. Bob 2 reinitialization replaces the generated gate skills and modes with the shared pipeline and native subagents, removing only the known obsolete Bob v1 mode-rule files.
 
 ## Claude MCP approvals
 

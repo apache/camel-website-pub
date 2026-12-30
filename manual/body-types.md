@@ -278,7 +278,7 @@ With the message history on, such as with `camel run --dev`, Camel records the t
 
 -   [Message History](../components/4.22.x/eips/message-history.md) explains the kinds, the `BodyTypeRegistry`, the `body-type` dev console and the JMX attributes.
     
--   `camel cmd route-structure` shows them per step (see [Diagnostics](camel-jbang-diagnostics.md)), as do the [diagram](camel-jbang-tui-diagram.html#_body_types) and the [source editor](camel-jbang-tui-source-editor.html#_body_types) of the Camel CLI.
+-   `camel cmd route-structure` shows them per step (see [Diagnostics](camel-jbang-diagnostics.md)), as do the [diagram](camel-jbang-tui-diagram.md#_body_types) and the [source editor](camel-jbang-tui-source-editor.md#_body_types) of the Camel CLI.
     
 -   The route coverage report of the [Camel Report Maven Plugin](camel-report-maven-plugin.md) shows the body types the tests reached each step with, and can fail the build on a step reached with bodies of more than one kind.
     

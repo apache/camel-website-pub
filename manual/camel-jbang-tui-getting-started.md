@@ -56,10 +56,10 @@ Before launching, a run options form lets you choose how the example runs. `Up`/
 | Web console | The developer console of the runtime over HTTP (`--console`). |
 | Dev mode (live reload) | Reloads the routes when you save them (`--dev`); not for a Maven project. |
 | Observe (health + metrics) | Health checks and metrics (`--observe`). |
-| Backlog trace | Traces the messages for the [Inspect](camel-jbang-tui-observe.html#_live_tracing) tab (`--backlog-trace`). |
+| Backlog trace | Traces the messages for the [Inspect](camel-jbang-tui-observe.md#_live_tracing) tab (`--backlog-trace`). |
 | Stub (no Docker needed) | Replaces the remote endpoints with stubs (`--stub=remote`). |
 | OTel Java Agent | Instruments the integration with the OpenTelemetry Java agent, exporting to the TUI or to Jaeger (`Left`/`Right`). |
-| Java Flight Recorder (JFR) | Records with JFR for the [JFR](camel-jbang-tui-observe.html#_jfr_runtime_profiling) tab (`--jfr`). |
+| Java Flight Recorder (JFR) | Records with JFR for the [JFR](camel-jbang-tui-observe.md#_jfr_runtime_profiling) tab (`--jfr`). |
 | Chaos testing | Turns on camel-chaos to inject faults (`--chaos`); not with profile `prod`. |
 
 When the example has properties, they are listed below the form, to change before it runs, and `+` adds one.
@@ -70,7 +70,7 @@ When the example or folder has chaos scenarios (`test/chaos/*.chaos`), ←→ on
 
 ![The run options form of the chaos example, with chaos testing on and its payment-outage scenario picked](_images/jbang/camel-tui-run-chaos-scenario.png)
 
-When the example or folder has [Citrus tests](camel-jbang-test.md) (`test/*.citrus.it.yaml`, marked 🍋 in the example browser), the form starts with a _Launch_ row: ←→ on it picks between running the integration, running one of the tests, or all of them. A test starts the integration itself (its `camel: cli: run:` action) and then checks it, as `camel test run <file>` does, so the other options of the form do not apply and are greyed out. The integration the test starts is selected as soon as it appears, so you can watch it on the other tabs while the test runs, and the outcome of each test is on the [Tests](camel-jbang-tui-observe.html#_tests) tab (under More > Project).
+When the example or folder has [Citrus tests](camel-jbang-test.md) (`test/*.citrus.it.yaml`, marked 🍋 in the example browser), the form starts with a _Launch_ row: ←→ on it picks between running the integration, running one of the tests, or all of them. A test starts the integration itself (its `camel: cli: run:` action) and then checks it, as `camel test run <file>` does, so the other options of the form do not apply and are greyed out. The integration the test starts is selected as soon as it appears, so you can watch it on the other tabs while the test runs, and the outcome of each test is on the [Tests](camel-jbang-tui-observe.md#_tests) tab (under More > Project).
 
 ### Running the Example
 
@@ -83,7 +83,7 @@ The same form opens when you run a project you opened with _Open Project…​_ 
 > **Tip**
 > Press `F1` or `?` on any screen for context-sensitive help. Keyboard shortcuts are always shown in the footer bar.
 
-The actions menu also has _Run Dev/Infra Service…​_, which starts an infrastructure service such as Kafka or a database in a container, as `camel infra run` does, and _Browse Recipes…​_, which shows the integration-pattern recipes of the catalog (see [Pattern Recipe Browser](camel-jbang-tui.html#_pattern_recipe_browser)).
+The actions menu also has _Run Dev/Infra Service…​_, which starts an infrastructure service such as Kafka or a database in a container, as `camel infra run` does, and _Browse Recipes…​_, which shows the integration-pattern recipes of the catalog (see [Pattern Recipe Browser](camel-jbang-tui.md#_pattern_recipe_browser)).
 
 ## Option 3: Open a Project Directory
 

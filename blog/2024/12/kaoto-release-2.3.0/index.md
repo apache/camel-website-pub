@@ -132,7 +132,7 @@ The properties for languages and data formats are now sorted following the offic
 
 ### Navigate to related locations
 
-The web version of Kaoto now have convenient links to [the Kaoto examples repository](https://github.com/KaotoIO/kaoto-examples), [the Apache Camel website](../../../../manual/getting-started.md) and [the Hawtio project](https://hawt.io/docs/get-started.md).
+The web version of Kaoto now have convenient links to [the Kaoto examples repository](https://github.com/KaotoIO/kaoto-examples), [the Apache Camel website](../../../../manual/getting-started.md) and [the Hawtio project](https://hawt.io/docs/get-started.html).
 
 ### Group EIPs parameters consistently also from older Apache Camel versions
 

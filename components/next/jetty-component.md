@@ -277,7 +277,7 @@ You can get the `request.parameter` from the message header not only from Get Me
 
 The Jetty component supports consumer endpoints.
 
-The connectors that the component creates serve HTTP/1.1 (and HTTPS). The component has no option for HTTP/2. For HTTP/2, use the [Undertow](undertow-component.md) component with the `http2Enabled` host option (see [Host Options](undertow-component.html#_host_options)).
+The connectors that the component creates serve HTTP/1.1 (and HTTPS). The component has no option for HTTP/2. For HTTP/2, use the [Undertow](undertow-component.md) component with the `http2Enabled` host option (see [Host Options](undertow-component.md#_host_options)).
 
 ### Consumer
 
@@ -534,7 +534,7 @@ Instead of the system properties, you can set the component options `keystore`, 
 
 #### Requiring a client certificate
 
-To require a client certificate (mutual TLS), set `clientAuthentication` to `REQUIRE` in the server parameters of the `sslContextParameters`, and add a trust store that holds the certificates of the clients, or of the authority that signed them. With `WANT` the server asks for a certificate but also accepts a client without one. See [Setting Client Authentication on the Server Side](../../manual/camel-configuration-utilities.html#_setting_client_authentication_on_the_server_side).
+To require a client certificate (mutual TLS), set `clientAuthentication` to `REQUIRE` in the server parameters of the `sslContextParameters`, and add a trust store that holds the certificates of the clients, or of the authority that signed them. With `WANT` the server asks for a certificate but also accepts a client without one. See [Setting Client Authentication on the Server Side](../../manual/camel-configuration-utilities.md#_setting_client_authentication_on_the_server_side).
 
 _Java-only: an https endpoint that requires a client certificate_
 

@@ -19,13 +19,13 @@ For running from GitHub or the clipboard, stub components and inline code, see [
 | `--logging-level=DEBUG`, `--logging-json` | Changes the logging level and format. | [Logging](#_logging) |
 | `--max-seconds=60`, `--max-messages=10`, `--max-idle-seconds=5` | Stops the integration after a time, a number of messages, or when it is idle. | [Stopping after a while](#_stopping_after_a_while) |
 | `--name=orders` | The name that `camel ps`, `camel get` and the TUI show (by default the folder or the first file). | [Managing Integrations](camel-jbang-managing.md) |
-| `--background` | Runs the integration in the background and returns. | [Running in background](camel-jbang-managing.html#_running_in_background) |
+| `--background` | Runs the integration in the background and returns. | [Running in background](camel-jbang-managing.md#_running_in_background) |
 | `--runtime=main|spring-boot|quarkus` | Runs in a separate JVM, built with Maven, as an exported project would. | [Runtimes](#_runtimes) |
 | `--trace`, `--observe`, `--console` | Traces messages, turns on health, metrics and spans, or the developer console. | [Managing Integrations](camel-jbang-managing.md) |
 | `--jvm-debug`, `--open-telemetry-agent` | Opens a Java debug port, or adds the OpenTelemetry Java agent. | [Debugging](camel-jbang-debugging.md), [OpenTelemetry Java agent](#_opentelemetry_java_agent) |
 | `--jfr`, `--jfr-profile=profile` | Records with Java Flight Recorder. | [Diagnostics](camel-jbang-diagnostics.md) |
 | `--stub=remote`, `--code=…​`, `--prompt` | Stubs components, runs inline Java DSL, asks for missing property values. | [Tips and Recipes](camel-jbang-tips.md) |
-| `--example=timer-log` | Runs a built-in example. | [Getting Started](camel-jbang-getting-started.html#_try_a_built_in_example) |
+| `--example=timer-log` | Runs a built-in example. | [Getting Started](camel-jbang-getting-started.md#_try_a_built_in_example) |
 > **Tip**
 > Most of these options can be set in `application.properties` too (see [Properties](#_using_properties)), or as a default of your own with `camel config set` (see [Configuration](camel-jbang-configuration.md)).
 
@@ -240,7 +240,7 @@ HTTP Management endpoints summary
     http://0.0.0.0:9876/observe/metrics    (GET)    (produce:text/plain; version=0.0.4; charset=utf-8)
 ```
 
-See [Health checks](camel-jbang-managing.html#_health_checks) and [Developer Console](camel-jbang-managing.html#_developer_console) for what these endpoints show.
+See [Health checks](camel-jbang-managing.md#_health_checks) and [Developer Console](camel-jbang-managing.md#_developer_console) for what these endpoints show.
 
 ## Contract-first REST from an OpenAPI specification
 
@@ -306,7 +306,7 @@ $ curl http://localhost:8080/greetings/Camel
 Hello Camel
 ```
 
-The path parameters of the operation are headers of the message, such as `name` above. An operation without a `direct` route fails the startup; see [Rest DSL with OpenAPI contract first](rest-dsl-openapi.md) for how to change that, and for the other options. Add `--openapi-ui` for the Swagger UI at `/q/openapi` (see [OpenAPI Swagger UI](camel-jbang-managing.html#_openapi_swagger_ui)).
+The path parameters of the operation are headers of the message, such as `name` above. An operation without a `direct` route fails the startup; see [Rest DSL with OpenAPI contract first](rest-dsl-openapi.md) for how to change that, and for the other options. Add `--openapi-ui` for the Swagger UI at `/q/openapi` (see [OpenAPI Swagger UI](camel-jbang-managing.md#_openapi_swagger_ui)).
 
 `camel export --open-api=greetings-api.yaml` does the same in the exported project: it adds the Rest DSL as the route file `camel/generated-openapi.yaml`, and copies the specification to the resources of the project, where the Rest DSL loads it from. A run with `--runtime=main`, `spring-boot` or `quarkus` exports the project the same way, so `--open-api` works with every runtime.
 
@@ -328,13 +328,13 @@ Instead of `--open-api`, the specification can also be in a route file, as the b
 | Option | What it does |
 | --- | --- |
 | `--logging-level=DEBUG` | The level of the root logger: `ERROR`, `WARN`, `INFO` (the default), `DEBUG` or `TRACE`. |
-| `--logging-category=org.apache.kafka=DEBUG` | The level of one category; repeat it for more (see [Per-category logging](camel-jbang-managing.html#_per_category_logging)). |
+| `--logging-category=org.apache.kafka=DEBUG` | The level of one category; repeat it for more (see [Per-category logging](camel-jbang-managing.md#_per_category_logging)). |
 | `--logging-json` | Logs as JSON lines (ECS layout), for a log collector. |
 | `--logging-color` | Colors the log. By default the colors are on in a terminal, and off with `NO_COLOR`, in CI or in a pipe; `FORCE_COLOR` turns them on. |
 | `--logging-config-path=log4j2.properties` | Uses your own Log4j 2 configuration file as it is, instead of the one of the Camel CLI. |
 | `--logging=false` | Turns logging off. |
 
-To change the levels of a running integration, use `camel cmd logger` (see [Configuring logging levels](camel-jbang-managing.html#_configuring_logging_levels)).
+To change the levels of a running integration, use `camel cmd logger` (see [Configuring logging levels](camel-jbang-managing.md#_configuring_logging_levels)).
 
 ## Stopping after a while
 
@@ -365,7 +365,7 @@ camel run orders.yaml --open-telemetry-agent --open-telemetry-agent-export=otlp
 ```
 
 > **Note**
-> `--open-telemetry-agent` needs the Camel CLI installed with JBang (see [Installing with JBang](camel-jbang-installation.html#_installing_with_jbang)); the Camel CLI Launcher refuses it with exit code `2`. For Camel spans only, `--observe` is enough, and works with every installation.
+> `--open-telemetry-agent` needs the Camel CLI installed with JBang (see [Installing with JBang](camel-jbang-installation.md#_installing_with_jbang)); the Camel CLI Launcher refuses it with exit code `2`. For Camel spans only, `--observe` is enough, and works with every installation.
 
 ## MCP tools of a running integration
 
@@ -380,7 +380,7 @@ Two options let an AI agent reach a running integration over the Model Context P
     ```
     
 
-See [MCP Server](../components/next/others/mcp-server.html#_stdio_local_ide_agent_subprocess) for the `ai-tool` routes, and [Camel CLI MCP Server](camel-jbang-mcp.md) for the MCP server of the Camel CLI itself.
+See [MCP Server](../components/next/others/mcp-server.md#_stdio_local_ide_agent_subprocess) for the `ai-tool` routes, and [Camel CLI MCP Server](camel-jbang-mcp.md) for the MCP server of the Camel CLI itself.
 
 ## Adding custom JARs
 
@@ -503,7 +503,7 @@ Or disable Maven settings entirely:
 camel run foo.java --maven-settings=false
 ```
 
-For encrypted passwords in Maven settings, configure a master password with `mvn -emp`, store it in `~/.m2/settings-security.xml`, then encrypt repository passwords with `mvn -ep`. See the [Maven encryption guide](https://maven.apache.org/guides/mini/guide-encryption.md) for details.
+For encrypted passwords in Maven settings, configure a master password with `mvn -emp`, store it in `~/.m2/settings-security.xml`, then encrypt repository passwords with `mvn -ep`. See the [Maven encryption guide](https://maven.apache.org/guides/mini/guide-encryption.html) for details.
 
 ## Downloading JARs over the internet
 
@@ -587,7 +587,7 @@ camel run foo.camel.yaml --runtime=quarkus
 
 This does an export to a temporary folder (the same as `camel export`), builds the project with Maven, and runs it in a new JVM. Camel Main runs the packaged runner JAR with plain `java`, Spring Boot runs via `spring-boot:run`, and Quarkus via `quarkus:dev` (or `quarkus:run`). This is the same JVM you would get from `camel export`, and is what the Camel TUI uses when launching examples and folders.
 
-The options `--profile`, `--port`, `--prop`, `--max-seconds`, `--max-messages`, `--max-idle-seconds`, `--jvm-args`, `--jfr`, `--observe` and `--console` are passed to the application on all three runtimes (each runtime serves the developer console on its own path, see [Developer Console](camel-jbang-managing.html#_developer_console)). The application logs to a file in `~/.camel` so `camel log` and the TUI can read the logs: `<pid>.log` for Spring Boot, and `<name>.log` for Quarkus and Camel Main (`<name>` is the name the application reports, from `--name` or else the first route file).
+The options `--profile`, `--port`, `--prop`, `--max-seconds`, `--max-messages`, `--max-idle-seconds`, `--jvm-args`, `--jfr`, `--observe` and `--console` are passed to the application on all three runtimes (each runtime serves the developer console on its own path, see [Developer Console](camel-jbang-managing.md#_developer_console)). The application logs to a file in `~/.camel` so `camel log` and the TUI can read the logs: `<pid>.log` for Spring Boot, and `<name>.log` for Quarkus and Camel Main (`<name>` is the name the application reports, from `--name` or else the first route file).
 
 Limitations compared to the `jbang` runtime:
 

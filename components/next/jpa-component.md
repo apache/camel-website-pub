@@ -518,7 +518,7 @@ jpa.setTransactionStrategy(new DefaultTransactionStrategy(null, entityManagerFac
 
 JPA providers such as OpenJPA need to enhance (byte-code weave) your `@Entity` classes so they can track field access and manage lazy loading. Without enhancement, you may see errors such as `ArgumentException: …​ were not enhanced at build time or at class load time with a javaagent` when the entity is first used.
 
-OpenJPA supports enhancing entities either dynamically at runtime (for example through a `-javaagent`, or automatic class-loading hooks in a Jakarta EE/OSGi container) or at build time. [Build-time enhancement](https://openjpa.apache.org/entity-enhancement.md) is recommended: it is faster and more reliable than dynamic enhancement, which OpenJPA’s own documentation discourages for production use due to known performance and functional issues.
+OpenJPA supports enhancing entities either dynamically at runtime (for example through a `-javaagent`, or automatic class-loading hooks in a Jakarta EE/OSGi container) or at build time. [Build-time enhancement](https://openjpa.apache.org/entity-enhancement.html) is recommended: it is faster and more reliable than dynamic enhancement, which OpenJPA’s own documentation discourages for production use due to known performance and functional issues.
 
 To enable build-time enhancement with Maven, add the `openjpa-maven-plugin` to your `pom.xml` bound to the `process-classes` phase:
 
@@ -540,7 +540,7 @@ To enable build-time enhancement with Maven, add the `openjpa-maven-plugin` to y
 </plugin>
 ```
 
-See [Entity Enhancement with Maven](https://openjpa.apache.org/enhancement-with-maven.md) for the full set of plugin options (such as scoping enhancement to specific packages with `includes`/`excludes`) and for the `maven-antrun-plugin` alternative.
+See [Entity Enhancement with Maven](https://openjpa.apache.org/enhancement-with-maven.html) for the full set of plugin options (such as scoping enhancement to specific packages with `includes`/`excludes`) and for the `maven-antrun-plugin` alternative.
 
 ### Using a consumer with a named query
 

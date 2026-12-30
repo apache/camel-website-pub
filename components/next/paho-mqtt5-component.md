@@ -4,7 +4,7 @@
 
 **Both producer and consumer are supported**
 
-Paho MQTT5 component provides connector for the [MQTT messaging protocol version 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.md) using the [Eclipse Paho](https://eclipse.org/paho/) library. Paho is one of the most popular MQTT libraries, so if you would like to integrate it with your Java project - Camel Paho connector is a way to go.
+Paho MQTT5 component provides connector for the [MQTT messaging protocol version 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html) using the [Eclipse Paho](https://eclipse.org/paho/) library. Paho is one of the most popular MQTT libraries, so if you would like to integrate it with your Java project - Camel Paho connector is a way to go.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -303,7 +303,7 @@ Tests: `PahoMqtt5ConsumerDstTest`
 
  |
 
-The worlds and their tests are in the test sources of the component. How to run them, replay a seed and write a world is described in [Running the tests](others/test-dst.html#_running_the_tests) and [Writing a fake world](others/test-dst.html#_writing_a_fake_world_a_guide_for_ai_agents_and_humans).
+The worlds and their tests are in the test sources of the component. How to run them, replay a seed and write a world is described in [Running the tests](others/test-dst.md#_running_the_tests) and [Writing a fake world](others/test-dst.md#_writing_a_fake_world_a_guide_for_ai_agents_and_humans).
 
 ## Usage
 

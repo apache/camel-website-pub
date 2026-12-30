@@ -44,7 +44,7 @@ The Overview tab (key `1`) has two views, switched with `v`: _About_ an integrat
 -   **Watch** has the errors to look at. An integration that wrote no status for 15 seconds, while its process runs, says since when instead: its numbers are of then. Its CPU tells why: busy when its heap is full and the garbage collector runs all the time, idle when a debugger holds it. A stop may not reach it, and `F10` kills it. The Overview table shows it as `No status`.
     
 
-`camel get about` shows the same from the command line (see [Diagnostics](camel-jbang-diagnostics.html#_about)).
+`camel get about` shows the same from the command line (see [Diagnostics](camel-jbang-diagnostics.md#_about)).
 
 The _Integrations_ view lists every running integration with its PID, name, Camel version, status, age, throughput, totals and failures, with a sparkline of the messages (`a` cycles it between all integrations, the selected one and off). `t` switches to the top mode: the processing times of each integration. `Enter` opens the selected integration on the tab of the _Select Tab_ setting (Log by default). The infrastructure services started with `camel infra run` (or `F2` > _Run Dev/Infra Service…​_) are in a panel of their own below: `Tab` moves between the two panels, and `d` shows the connection details of the selected service.
 
@@ -89,7 +89,7 @@ The Timeline tab (key `4`) shows the last minute of the selected integration on 
 
 `Shift+F8` asks the AI to explain what happened, as a story of cause and effect.
 
-The integration records the timeline itself, for the last 5 minutes, with the `timeline` dev console, which is on in the `dev` profile of `camel run`. With camel-chaos it records the faults of the chaos rules and the seconds they had a route down too, and the seconds a circuit breaker was open. So the tab opens with the last minutes, also when the TUI started after the integration, and `camel get timeline` shows the same from the command line (see [Diagnostics](camel-jbang-diagnostics.html#_timeline)).
+The integration records the timeline itself, for the last 5 minutes, with the `timeline` dev console, which is on in the `dev` profile of `camel run`. With camel-chaos it records the faults of the chaos rules and the seconds they had a route down too, and the seconds a circuit breaker was open. So the tab opens with the last minutes, also when the TUI started after the integration, and `camel get timeline` shows the same from the command line (see [Diagnostics](camel-jbang-diagnostics.md#_timeline)).
 
 ## Message Insight
 
@@ -201,7 +201,7 @@ With chaos on in the integration (`camel run --chaos`), press `!` on a real erro
 
 Press `t` on an error to try its message in the [Transform](#_transform) tab: the body that failed is the sample there, with its headers and variables, to work out the mapping that fits it.
 
-Press `Shift+F8` on an error to ask the AI to fix it: the AI panel opens with the source line of the processor the error happened at, and its exception, the same question as `Shift+F8` on a failing line in the [Source editor](camel-jbang-tui-source-editor.html#_fix_with_ai).
+Press `Shift+F8` on an error to ask the AI to fix it: the AI panel opens with the source line of the processor the error happened at, and its exception, the same question as `Shift+F8` on a failing line in the [Source editor](camel-jbang-tui-source-editor.md#_fix_with_ai).
 
 ![Shift+F8 on an error writes the question for the AI](_images/jbang/camel-tui-errors-fix-with-ai.png)
 
@@ -374,7 +374,7 @@ While a rule injects faults, the title bar shows a badge on every screen (`🎲 
 
 ![The Errors tab: the errors chaos rule r1 made are marked, and the detail says so](_images/jbang/camel-tui-chaos-marks.png)
 
-The rules are added, changed and removed on the tab, as with `camel cmd chaos-add`, `chaos-change`, `chaos-remove` and `chaos-clear` (see [Control while it runs](../components/next/others/chaos.html#_control_while_it_runs)):
+The rules are added, changed and removed on the tab, as with `camel cmd chaos-add`, `chaos-change`, `chaos-remove` and `chaos-clear` (see [Control while it runs](../components/next/others/chaos.md#_control_while_it_runs)):
 
 -   `a` adds a rule. It lists the known rules of camel-chaos by what goes wrong (Downstream: returns an error, is slow, times out, did the work and then failed; Messages; Consumers and routes; Error handling), from the chaos model of the catalog. For the one chosen, a field per value of its rule: the endpoints, routes and steps of the integration are picked with Left and Right (for "Returns an error (HTTP status)", the HTTP endpoints the routes call), the other values start with a default, and the rule is shown as it is built. The last entry types the rule as one line (`endpoint=kafka:orders* error rate=0.1 until=5m`).
     
@@ -405,7 +405,7 @@ Each asks to confirm with `y`, with the rule shown. A rule that is not valid com
 
 ![Adding a chaos rule on the Chaos tab: the rule is shown before it is added](_images/jbang/camel-tui-chaos-add.png)
 
-Let there be chaos: an AI can try faults on the integration by itself, for a budget of time, one experiment at a time, with `camel cmd chaos-explore` or an agent with the Camel MCP tools (see [Chaos explorations](camel-jbang-managing.html#_chaos_explorations)). Press `l` on the Chaos tab to watch it: the budget as a strip of time with the experiments on it in the colour of their verdict, the experiments with their hypothesis and the evidence in a few words, and the selected one in detail: its rules, its expectations, what the routes did, the messages lost at a dead letter channel, and why it could not decide when it could not (such as faults that never fired, or a route that had no messages). `l` or Esc shows the rules again.
+Let there be chaos: an AI can try faults on the integration by itself, for a budget of time, one experiment at a time, with `camel cmd chaos-explore` or an agent with the Camel MCP tools (see [Chaos explorations](camel-jbang-managing.md#_chaos_explorations)). Press `l` on the Chaos tab to watch it: the budget as a strip of time with the experiments on it in the colour of their verdict, the experiments with their hypothesis and the evidence in a few words, and the selected one in detail: its rules, its expectations, what the routes did, the messages lost at a dead letter channel, and why it could not decide when it could not (such as faults that never fired, or a route that had no messages). `l` or Esc shows the rules again.
 
 Press `L` to start an exploration by hand, on the integration you look at: pick the rules to try from what the integration suggests, the most worth trying first, each with what should hold despite its faults, and a budget of 2 to 30 minutes. Picked are a few faults not tried yet, each kind once before it is tried again in another route, and then two faults at once, such as an outage while the dead letter channel fails; only of the routes that get messages by themselves (a timer, or a route they are called from), or that take files and took some already: while the rule runs, the files the route moved to `.camel` are put back into its folder as it takes them, the same files each time (a route with `noop=true` never takes a file of the same name again, so it is not one of them). A route whose messages come from outside is marked, as its rule says nothing without messages. `Space` picks a rule, `Left` and `Right` change the budget, and `Enter` starts. The picked rules are tried one at a time, each for its share of the budget, and each ends with PASS, FAIL or INCONCLUSIVE, while the line above the experiments says which rule is tried. `x` stops it, which removes the rules at once. Every rule is removed when the budget ends, also when the TUI is closed. For a longer exploration, where an AI picks what to try next, use `camel cmd chaos-explore`.
 
@@ -440,7 +440,7 @@ Press `u` to look up the newer releases in the Maven repositories of your Maven 
 
 ![The Maven Dependencies tab: camel-zipfile 4.18.0 among the Camel 4.24 JARs is mixed, snakeyaml 1.33 is loaded next to Camel’s 2.7 and has a CVE, and commons-text 1.9 has a newer release and a CVE](_images/jbang/camel-tui-observe-maven-dependencies.png)
 
-The same check is a command, `camel dependency outdated` (see [Checking for outdated dependencies](camel-jbang-projects.html#_checking_for_outdated_dependencies)).
+The same check is a command, `camel dependency outdated` (see [Checking for outdated dependencies](camel-jbang-projects.md#_checking_for_outdated_dependencies)).
 
 ### Upgrade
 
@@ -465,11 +465,15 @@ The title has the version in use and the target. The target is the version of th
 
 `Shift+F8` asks the AI to plan the upgrade: which of the notes apply to the routes and the configuration, and the changes to make. It changes no file unless you agree.
 
-For a project, the same check is a command, `camel update check` (see [Checking an update](camel-jbang-projects.html#_checking_an_update)), and `camel update run` does the upgrade.
+The project does not have to run. Open it with `F2` > _Open Project…​_ or `camel tui <directory>`, and press `3`. The version in use is then read from its `pom.xml` (also from a parent or an imported BOM, which can need a lookup in the Maven repositories) or from `application.properties`, and what it uses from its dependencies and route files. When you change the version in the project, the tab checks it again.
+
+![The Upgrade tab of an opened Spring Boot project that is not running, on Camel 4.18.2 and the target 4.24.0, filtered to the breaking changes, such as Spring Boot 4 and those of camel-ftp and camel-kafka](_images/jbang/camel-tui-observe-upgrade-project.png)
+
+The same check is a command, `camel update check` (see [Checking an update](camel-jbang-projects.md#_checking_an_update)), and `camel update run` does the upgrade.
 
 ### Tests
 
-The Tests tab (under More > Project) has the [Citrus tests](camel-jbang-test.md) run from the run options form, as the Chaos tab has the reports of chaos: each run with its outcome (passed, failed, error when no test ran, or timeout), how long it took and the action that failed. The tab is listed once a test was run, also next to Overview and Source of an opened project (key `0`).
+The Tests tab (under More > Project) has the [Citrus tests](camel-jbang-test.md) run from the run options form, as the Chaos tab has the reports of chaos: each run with its outcome (passed, failed, error when no test ran, or timeout), how long it took and the action that failed. The tab is listed once a test was run, also next to Overview, Source and Upgrade of an opened project (key `0`).
 
 Below the table, the selected run starts with the steps of the test, the actions it runs, on one line: a green arrow into an action that passed, a red one into the action that failed, and a dotted one into the actions still to come (skipped after a failure). The finally actions follow, such as the `camel:cli:stop` with which Citrus stops the integration. When the steps do not fit the line, the first ones fall out on the left, so the action that runs or failed stays in sight. The steps come from the test log as the actions end; the names of those to come are read from the test file, or from the report of an earlier run of the test.
 
@@ -484,6 +488,33 @@ A test runs with `camel test run <file> --json` in the folder of the project, th
 -   `c` clears the runs that have ended
     
 -   `Tab` moves between the table and the detail, which `PgUp`/`PgDn` scroll
+    
+
+### Replay
+
+The Replay tab (under More > Project) sends recorded messages to a route again, and shows what the route does differently, as [camel cmd replay](camel-jbang-managing.md#_replaying_recorded_messages_and_comparing_the_answers) does. Use it while you change a route: record some messages once, and replay them after each change.
+
+Record the messages with their answers first:
+
+```bash
+camel trace shop --save=recordings/orders --route=orders --with-reply
+```
+
+Then run the integration with stubs in the place of the external systems (such as `camel run --stub=sql,http`), and select _Replay Messages…​_ from the `F2` menu. The form asks for the folder with the recording (`Ctrl+F` browses), the route to send the messages to, how long the stubs wait before they give the recorded answer, and what to ignore as it is different each time. When the route calls a system that is not stubbed, nothing is sent, and the tab says which system to stub.
+
+The report fills in while the messages are replayed: each message with its outcome (same, different or skipped), how many values are different, and how many calls to external systems are not as recorded. The selected message starts with the calls of the route and its answer as steps: `✔` as recorded, `✘` something else was sent, `+` a call that was not recorded, and `-` a call that is no longer made. Under the steps is each value that is different, as it was recorded and as it is now.
+
+![The Replay tab after a change of the route: one of the four orders in detail, with the calls to the database, shipping, audit and payments as steps on top, and the currency that was EUR in the recording and is now USD](_images/jbang/camel-tui-replay.png)
+
+-   `r` replays the messages again, such as after a change of the route: the title says how many were the same before
+    
+-   `i` ignores the selected value, such as a timestamp: it is left out of the report, and the next time
+    
+-   `e` opens the form again with the values of the replay, to change them
+    
+-   `s` stops a replay that runs, after the message it is at
+    
+-   `Tab` moves between the messages and the detail, where `Up`/`Down` select a value
     
 
 ### Kafka
@@ -524,7 +555,7 @@ A mapping is mostly more than one step, as in a route: unmarshal the sample, tra
 
 Once the steps work on a message of the integration (`t` in History or Errors), `Ctrl+S` writes them into the route: they become route steps (`unmarshal`, `setBody` with the script, `marshal`) in the DSL of the route file (YAML, XML or Java), placed before the step the message was at, with its indentation. A diff shows the change to the file first: `Enter` writes it and `Esc` cancels. In dev mode (`camel run --dev`) the integration reloads it. Camel’s own model writers write the steps, so they read as the rest of the route, and a data format option that does not exist is refused rather than written.
 
-The steps run in the selected integration when one is running, so they see the integration’s beans and Camel version. Otherwise they run in a local scratch context, and a language or data format such as jq, groovy or csv is downloaded the first time. It is the same evaluation as the AI tools `camel_eval_expression` and `camel_eval_dataformat`, so you and the AI see the same answer, with the same notes: a JSON path that finds nothing says what the body has, and a JSON body is also tried as the data `unmarshal: json` gives a route. From the command line, [camel eval expression](camel-jbang-transforming.html#_evaluating_expressions) and [camel transform message](camel-jbang-transforming.html#_using_data_formats) do the same.
+The steps run in the selected integration when one is running, so they see the integration’s beans and Camel version. Otherwise they run in a local scratch context, and a language or data format such as jq, groovy or csv is downloaded the first time. It is the same evaluation as the AI tools `camel_eval_expression` and `camel_eval_dataformat`, so you and the AI see the same answer, with the same notes: a JSON path that finds nothing says what the body has, and a JSON body is also tried as the data `unmarshal: json` gives a route. From the command line, [camel eval expression](camel-jbang-transforming.md#_evaluating_expressions) and [camel transform message](camel-jbang-transforming.md#_using_data_formats) do the same.
 
 ### Memory Leak Detection
 
@@ -569,7 +600,7 @@ It lists Kamelets too: the project’s own Kamelet files first, marked `project`
 
 ## More Tabs
 
-The tabs below are under _More_ (key `0`) and have no section of their own above. Each is listed in the More menu only when the integration has what it shows (see [The More tabs](camel-jbang-tui.html#_the_more_tabs)). Press `F1` on a tab for its help, with the meaning of each column.
+The tabs below are under _More_ (key `0`) and have no section of their own above. Each is listed in the More menu only when the integration has what it shows (see [The More tabs](camel-jbang-tui.md#_the_more_tabs)). Press `F1` on a tab for its help, with the meaning of each column.
 
 Most of them are tables: `Up`/`Down` select a row, `PgUp`/`PgDn` and `Home`/`End` scroll, `s` cycles the sort column and `S` reverses it. The table below lists the keys a tab has on top of those.
 
@@ -598,11 +629,11 @@ Most of them are tables: `Up`/`Down` select a row, `PgUp`/`PgDn` and `Home`/`End
 | Type Converters | The type converters of the integration (from type, to type, kind). | `f` all, non-JDK, custom or core, `/` filter |
 | Transformers | The data type transformers of the integration, with their name and the types they convert from and to. |  |
 
-The tabs with their own sections are on this page: [Chaos](#_chaos), [Health](#_health), [HTTP](#_http_probe), [OTel Spans](#_opentelemetry_spans), [JFR](#_jfr_runtime_profiling), [Kafka](#_kafka), [SQL Query and SQL Trace](#_sql_query_and_sql_trace), [Transform](#_transform), [Memory Leak](#_memory_leak_detection), [Process](#_process_information), [Catalog](#_catalog), [CVE Audit](#_cve_audit), [Maven Dependencies](#_maven_dependencies), [Upgrade](#_upgrade), [Tests](#_tests) and [Semantic](#_semantic). The Ollama tab is on the [Local Models](camel-jbang-tui-local-models.html#_ollama_tab) page.
+The tabs with their own sections are on this page: [Chaos](#_chaos), [Health](#_health), [HTTP](#_http_probe), [OTel Spans](#_opentelemetry_spans), [JFR](#_jfr_runtime_profiling), [Kafka](#_kafka), [SQL Query and SQL Trace](#_sql_query_and_sql_trace), [Transform](#_transform), [Memory Leak](#_memory_leak_detection), [Process](#_process_information), [Catalog](#_catalog), [CVE Audit](#_cve_audit), [Maven Dependencies](#_maven_dependencies), [Upgrade](#_upgrade), [Tests](#_tests), [Replay](#_replay) and [Semantic](#_semantic). The Ollama tab is on the [Local Models](camel-jbang-tui-local-models.md#_ollama_tab) page.
 
 ## Keyboard Shortcuts
 
-The keys of the Source and Diagram tabs are on the [Source Editor](camel-jbang-tui-source-editor.html#_keyboard_shortcuts) and [Diagram](camel-jbang-tui-diagram.html#_keyboard_shortcuts) pages, and the global keys on the [Camel TUI](camel-jbang-tui.html#_keyboard_shortcuts) page.
+The keys of the Source and Diagram tabs are on the [Source Editor](camel-jbang-tui-source-editor.md#_keyboard_shortcuts) and [Diagram](camel-jbang-tui-diagram.md#_keyboard_shortcuts) pages, and the global keys on the [Camel TUI](camel-jbang-tui.md#_keyboard_shortcuts) page.
 
 ### Overview Tab
 
@@ -657,7 +688,7 @@ The keys of the Source and Diagram tabs are on the [Source Editor](camel-jbang-t
 | Key | Action |
 | --- | --- |
 | `Up/Down` | Select a route |
-| `Enter` | Open the route diagram (the keys of the [Diagram](camel-jbang-tui-diagram.html#_keyboard_shortcuts) tab apply there) |
+| `Enter` | Open the route diagram (the keys of the [Diagram](camel-jbang-tui-diagram.md#_keyboard_shortcuts) tab apply there) |
 | `p` / `P` | Stop or start the route / suspend or resume it |
 | `c` | Show the source of the route |
 | `n` | Descriptions or ids of the routes |
@@ -691,7 +722,7 @@ The keys of the Source and Diagram tabs are on the [Source Editor](camel-jbang-t
 | `w` | Toggle word wrap |
 | `g` | Toggle waterfall view |
 | `d` | Toggle diagram replay mode |
-| `+` / `-`, `z` | Zoom the replay diagram in or out, or fit it to the screen (the zoom of the Diagram tab, see [Zoom and Folding](camel-jbang-tui-diagram.html#_zoom_and_folding)) |
+| `+` / `-`, `z` | Zoom the replay diagram in or out, or fit it to the screen (the zoom of the Diagram tab, see [Zoom and Folding](camel-jbang-tui-diagram.md#_zoom_and_folding)) |
 | `i` | Diagram replay: the size of the info panel (narrow, wide, full) |
 | `n` | Toggle description labels |
 | `t` | Try the message of the step in the [Transform](#_transform) tab |

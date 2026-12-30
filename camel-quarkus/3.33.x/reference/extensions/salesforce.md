@@ -83,7 +83,7 @@ public class TestEvent {
 }
 ```
 
-Refer to the [Native mode](../../user-guide/native-mode.html#reflection) user guide for more information.
+Refer to the [Native mode](../../user-guide/native-mode.md#reflection) user guide for more information.
 
 ## SSL in native mode
 

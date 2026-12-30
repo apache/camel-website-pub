@@ -34,7 +34,7 @@ The `allowContextMapAll` option is not supported in native mode as it requires r
 
 ## Quarkiverse Freemarker and its configuration
 
-Camel Quarkus Freemarker uses [Quarkiverse Freemarker](https://docs.quarkiverse.io/quarkus-freemarker/dev/index.md) under the hood. This means in particular, that the `freemarker.template.Configuration` bean produced by Quarkiverse Freemarker is used by Camel Quarkus. The bean can be configured via `quarkus.freemarker.*` properties - check [Freemarker Configuration Reference](https://docs.quarkiverse.io/quarkus-freemarker/dev/index.md) for more details.
+Camel Quarkus Freemarker uses [Quarkiverse Freemarker](https://docs.quarkiverse.io/quarkus-freemarker/dev/index.html) under the hood. This means in particular, that the `freemarker.template.Configuration` bean produced by Quarkiverse Freemarker is used by Camel Quarkus. The bean can be configured via `quarkus.freemarker.*` properties - check [Freemarker Configuration Reference](https://docs.quarkiverse.io/quarkus-freemarker/dev/index.html) for more details.
 
 ### Template locations
 
@@ -54,7 +54,7 @@ Template URIs with a scheme, such as `freemarker:classpath:templates/email.ftl` 
 quarkus.native.resources.includes=templates/*.ftl
 ```
 
-More information about selecting resources for inclusion in the native executable can be found at [Embedding resource in native executable](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+More information about selecting resources for inclusion in the native executable can be found at [Embedding resource in native executable](../../user-guide/native-mode.md#embedding-resource-in-native-executable).
 
 ### Custom `Configuration`
 

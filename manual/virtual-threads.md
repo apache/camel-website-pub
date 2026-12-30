@@ -77,7 +77,7 @@ When virtual threads are enabled, Camel’s `DefaultThreadPoolFactory` changes b
 | `newThreadPool()` (maxQueueSize ≤ 0) | `ThreadPoolExecutor` with `SynchronousQueue` | `Executors.newThreadPerTaskExecutor()` (unbounded) |
 | `newScheduledThreadPool()` | `ScheduledThreadPoolExecutor` | `ScheduledThreadPoolExecutor` with `poolSize` threads from the virtual thread factory |
 
-When `maxQueueSize` is set to a positive value, the virtual thread executor is wrapped with a semaphore that enforces a flat concurrency cap of `maxQueueSize`. Unlike `ThreadPoolExecutor` where pool threads and queued tasks are distinct, all permitted tasks execute immediately on virtual threads. The `rejectedPolicy` controls what happens when the concurrency limit is reached — see [Rejected Policy](threading-model.html#rejected-policy) for details.
+When `maxQueueSize` is set to a positive value, the virtual thread executor is wrapped with a semaphore that enforces a flat concurrency cap of `maxQueueSize`. Unlike `ThreadPoolExecutor` where pool threads and queued tasks are distinct, all permitted tasks execute immediately on virtual threads. The `rejectedPolicy` controls what happens when the concurrency limit is reached — see [Rejected Policy](threading-model.md#rejected-policy) for details.
 
 > **Note**
 > Single-threaded executors still use platform threads, as virtual threads are optimized for concurrent I/O-bound work, not sequential tasks. A scheduled pool uses virtual threads as well, and its `poolSize` is the number of concurrent scheduled tasks.
@@ -224,7 +224,7 @@ The default SEDA consumer model uses a **fixed pool of long-running consumer thr
     
 2.  Each thread runs in an infinite loop, polling the queue with a configurable timeout
     
-3.  When a message arrives, the thread processes it and then polls again. When the route continues asynchronously (an asynchronous producer, or a `delay`, which is asynchronous by default), the thread polls again before the exchange completes. So `concurrentConsumers` limits the polling threads, not the exchanges in flight (see [Concurrent consumers](../components/4.22.x/seda-component.html#_concurrent_consumers))
+3.  When a message arrives, the thread processes it and then polls again. When the route continues asynchronously (an asynchronous producer, or a `delay`, which is asynchronous by default), the thread polls again before the exchange completes. So `concurrentConsumers` limits the polling threads, not the exchanges in flight (see [Concurrent consumers](../components/4.22.x/seda-component.md#_concurrent_consumers))
     
 4.  Threads are reused across many messages
     

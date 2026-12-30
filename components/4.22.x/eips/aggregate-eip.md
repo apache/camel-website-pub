@@ -1,6 +1,6 @@
 # Aggregate
 
-The [Aggregator](http://www.enterpriseintegrationpatterns.com/Aggregator.md) from the [EIP patterns](enterprise-integration-patterns.md) allows you to combine a number of messages into a single message.
+The [Aggregator](http://www.enterpriseintegrationpatterns.com/Aggregator.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to combine a number of messages into a single message.
 
 How do we combine the results of individual, but related, messages so that they can be processed as a whole?
 

@@ -8,7 +8,7 @@ Camel supports advanced configuration of exception clauses.
 
 ### Using Global and Per Route Exception Clauses
 
-You can define exception clauses either as global or route specific (see [Scopes](exception-clause.html#_scopes) for which routes a global exception clause applies to).
+You can define exception clauses either as global or route specific (see [Scopes](exception-clause.md#_scopes) for which routes a global exception clause applies to).
 
 We start off with the sample that we change over time. First off we use only global exception clauses:
 

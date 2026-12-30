@@ -42,7 +42,7 @@ The following operations are supported:
     
 -   [search](#sosl_search) - Runs a Salesforce SOSL query.
     
--   [apexCall](../salesforce-component.html#apexCall) - Executes a user defined APEX REST API call.
+-   [apexCall](../salesforce-component.md#apexCall) - Executes a user defined APEX REST API call.
     
 -   [approval](#approval) - Submits a record or records (batch) for approval process.
     
@@ -928,7 +928,7 @@ template.requestBody("salesforce:updateSObject", doc);
 
 ## DTO Generation
 
-When using the [Camel Salesforce Maven Plugin](../salesforce-component.html#MavenPlugin), binary fields are automatically generated for blob fields:
+When using the [Camel Salesforce Maven Plugin](../salesforce-component.md#MavenPlugin), binary fields are automatically generated for blob fields:
 
 _Java-only: generated DTO class_
 

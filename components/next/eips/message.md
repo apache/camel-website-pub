@@ -1,6 +1,6 @@
 # Message
 
-Camel supports the [Message](http://www.enterpriseintegrationpatterns.com/Message.md) from the [EIP patterns](enterprise-integration-patterns.md) using the [Message](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Message.md) interface.
+Camel supports the [Message](http://www.enterpriseintegrationpatterns.com/Message.html) from the [EIP patterns](enterprise-integration-patterns.md) using the [Message](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Message.html) interface.
 
 ![image](_images/eip/MessageSolution.gif)
 

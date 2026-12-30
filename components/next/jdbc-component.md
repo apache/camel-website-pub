@@ -289,7 +289,7 @@ The common JDBC drivers have no read timeout by default. A statement on a connec
 
 For example `jdbc:postgresql://db:5432/orders?socketTimeout=30` in the JDBC URL, or the same property as a driver property of the pool.
 
-After a socket timeout or a reset the connection is broken, and the pool must not hand it out again. HikariCP and the Agroal pool that Quarkus configures drop it by default; Agroal used directly needs a connection validator and an exception sorter. See [Noticing a dead or silent database](sql-component.html#_noticing_a_dead_or_silent_database) in the SQL component for the pool settings, Spring Boot and Quarkus properties, and starting while the database is down.
+After a socket timeout or a reset the connection is broken, and the pool must not hand it out again. HikariCP and the Agroal pool that Quarkus configures drop it by default; Agroal used directly needs a connection validator and an exception sorter. See [Noticing a dead or silent database](sql-component.md#_noticing_a_dead_or_silent_database) in the SQL component for the pool settings, Spring Boot and Quarkus properties, and starting while the database is down.
 
 ## Examples
 

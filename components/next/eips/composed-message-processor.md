@@ -1,10 +1,10 @@
 # Composed Message Processor
 
-Camel supports the [Composed Message Processor](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DistributionAggregate.md) from the [EIP patterns](enterprise-integration-patterns.md) book.
+Camel supports the [Composed Message Processor](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DistributionAggregate.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 How can you maintain the overall message flow when processing a message consisting of multiple elements, each of which may require different processing?
 
-![image](_images/eip/DistributionAggregate.gif)
+![A new order is split, a router sends each item to the widget or the gadget inventory, and an aggregator makes one validated order of the answers](_images/eip/DistributionAggregate.gif)
 
 Use Composed Message Processor to process a composite message. The Composed Message Processor splits the message up, routes the sub-messages to the appropriate destinations and re-aggregates the responses back into a single message.
 
@@ -78,6 +78,10 @@ from("direct:start")
               beanName: MyOrderService
               method: buildCombinedResponse
 ```
+
+The route above, drawn by Camel:
+
+![Diagram: from direct:start to a split with the bean that handles an order item in it, and then to the bean that builds the combined response](_images/eip/route-composed-message-processor.png)
 
 ## More details
 

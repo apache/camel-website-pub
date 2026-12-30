@@ -4,7 +4,7 @@ The Bean EIP is used for invoking a method on a bean, and the returned value is 
 
 The Bean EIP is similar to the [Bean](../bean-component.md) component which also is used for invoking beans, but in the form as a Camel component.
 
-To choose between a bean and a processor, see [Processor or bean?](../../../manual/processor.html#_processor_or_bean).
+To choose between a bean and a processor, see [Processor or bean?](../../../manual/processor.md#_processor_or_bean).
 
 ## URI Format
 

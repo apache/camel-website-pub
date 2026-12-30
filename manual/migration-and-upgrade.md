@@ -14,7 +14,7 @@ Camel has a new minor release every one to two months. The project keeps backwar
 
 ## How to upgrade
 
-1.  Read every guide between the release you use and the release you upgrade to. Some releases are LTS releases (such as 4.18.x and 4.22.x) with patch releases of their own; the [Camel 4.x Upgrade Guide](camel-4x-upgrade-guide.html#_upgrading_across_several_releases) shows how to upgrade from one LTS line to the next. The command `camel update check` of the Camel CLI lists the entries of the 4.x guides that are about the components your project uses, see [Checking an update](camel-jbang-projects.html#_checking_an_update).
+1.  Read every guide between the release you use and the release you upgrade to. Some releases are LTS releases (such as 4.18.x and 4.22.x) with patch releases of their own; the [Camel 4.x Upgrade Guide](camel-4x-upgrade-guide.md#_upgrading_across_several_releases) shows how to upgrade from one LTS line to the next. The command `camel update check` of the Camel CLI lists the entries of the 4.x guides that are about the components your project uses, see [Checking an update](camel-jbang-projects.md#_checking_an_update).
     
 2.  Run the [Camel Upgrade Recipes](camel-upgrade-recipes-tool.md) (OpenRewrite) to make part of the changes automatically, for example with `camel update run` of the Camel CLI.
     
@@ -22,4 +22,4 @@ Camel has a new minor release every one to two months. The project keeps backwar
     
 
 > **Tip**
-> The guides are written to be read by people and AI coding assistants alike. You can point an assistant at the guides between two releases and ask it to apply the entries that concern your project. See [Upgrading with an AI coding assistant](camel-4x-upgrade-guide.html#_upgrading_with_an_ai_coding_assistant).
+> The guides are written to be read by people and AI coding assistants alike. You can let an assistant run `camel update check` with `--json`, or point it at the guides between two releases, and ask it to apply the entries that concern your project. See [Upgrading with an AI coding assistant](camel-4x-upgrade-guide.md#_upgrading_with_an_ai_coding_assistant).

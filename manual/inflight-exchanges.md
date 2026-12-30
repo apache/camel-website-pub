@@ -110,7 +110,7 @@ WARN  DefaultShutdownStrategy : Timeout occurred during graceful shutdown. Forci
 
 Here the exchanges of the `orders` route wait in the `slow` route, so each one counts in both routes. When the timeout (`camel.main.shutdownTimeout`, 45 seconds by default) is reached, Camel forces the routes to stop.
 
-With browsing turned on, Camel also lists each inflight exchange, with its route, step and duration (`camel.main.shutdownLogInflightExchangesOnTimeout`). See [Graceful Shutdown](graceful-shutdown.html#_logging_inflight_exchange_information_on_timeout) for the options.
+With browsing turned on, Camel also lists each inflight exchange, with its route, step and duration (`camel.main.shutdownLogInflightExchangesOnTimeout`). See [Graceful Shutdown](graceful-shutdown.md#_logging_inflight_exchange_information_on_timeout) for the options.
 
 > **Tip**
 > A shutdown that always waits for the timeout usually means a step that does not return, such as a call with no timeout. The waiting line and the listing tell you which step it is.

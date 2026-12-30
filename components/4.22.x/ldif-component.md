@@ -26,7 +26,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ldif:ldapServerBean\[?options\]
 
-The _ldapServerBean_ portion of the URI refers to a [LdapConnection](https://directory.apache.org/api/gen-docs/latest/apidocs/org/apache/directory/ldap/client/api/LdapConnection.md). This should be constructed from a factory at the point of use to avoid connection timeouts. The LDIF component only supports producer endpoints, which means that an `ldif` URI cannot appear in the `from` at the start of a route.
+The _ldapServerBean_ portion of the URI refers to a [LdapConnection](https://directory.apache.org/api/gen-docs/latest/apidocs/org/apache/directory/ldap/client/api/LdapConnection.html). This should be constructed from a factory at the point of use to avoid connection timeouts. The LDIF component only supports producer endpoints, which means that an `ldif` URI cannot appear in the `from` at the start of a route.
 
 For SSL configuration, refer to the `camel-ldap` component where there is an example of setting up a custom SocketFactory instance.
 

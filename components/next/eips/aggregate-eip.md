@@ -1,10 +1,10 @@
 # Aggregate
 
-The [Aggregator](http://www.enterpriseintegrationpatterns.com/Aggregator.md) from the [EIP patterns](enterprise-integration-patterns.md) allows you to combine a number of messages into a single message.
+The [Aggregator](http://www.enterpriseintegrationpatterns.com/Aggregator.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to combine a number of messages into a single message.
 
 How do we combine the results of individual, but related, messages so that they can be processed as a whole?
 
-![image](_images/eip/Aggregator.gif)
+![Three messages with an inventory item each go through an aggregator, and come out as one inventory order](_images/eip/Aggregator.gif)
 
 Use a stateful filter, an Aggregator, to collect and store individual messages until a complete set of related messages has been received. Then, the Aggregator publishes a single message distilled from the individual messages.
 
@@ -91,7 +91,7 @@ The aggregate EIP will always use a worker pool used to process all the outgoing
     
 -   Otherwise, a single threaded worker pool is created.
     
--   To achieve synchronous aggregation, use an instance of `SynchronousExecutorService` for the `executorService` option. The aggregated output will execute in the same thread that called the aggregator. This holds up to the first asynchronous endpoint in the output, such as `elasticsearch`, `http` or `netty-http`: that endpoint completes on a thread of its own, and the thread that called the aggregator goes on without waiting for it. To process the parts in batches and wait for each batch, use the `group` option of the Split EIP (see [Chunking with group](split-eip.html#_chunking_with_group)) instead of an aggregator.
+-   To achieve synchronous aggregation, use an instance of `SynchronousExecutorService` for the `executorService` option. The aggregated output will execute in the same thread that called the aggregator. This holds up to the first asynchronous endpoint in the output, such as `elasticsearch`, `http` or `netty-http`: that endpoint completes on a thread of its own, and the thread that called the aggregator goes on without waiting for it. To process the parts in batches and wait for each batch, use the `group` option of the Split EIP (see [Chunking with group](split-eip.md#_chunking_with_group)) instead of an aggregator.
     
 
 ## Concurrency
@@ -106,7 +106,7 @@ The `parallelProcessing` and `executorService` options do not change this: they 
 
 The aggregator adds a copy of each incoming message to its group. The aggregated message is a new exchange, which is processed in its own unit of work. This has three consequences:
 
--   The aggregator is done with the incoming exchange once its message is in the group. When the route of the incoming exchange completes, its consumer commits: a file is moved, a JMS message is acknowledged, or a transaction is committed. This happens whatever becomes of the group later. So the messages of a group are not processed in one transaction: the transaction of each incoming message commits when its route completes, before the group is complete. To process the messages of a JMS queue as one batch in one transaction, use the batch consumer of the [Simple JMS](../sjms-component.html#_batch_consuming) component (`batching=true` with `transacted=true`) instead of the aggregator.
+-   The aggregator is done with the incoming exchange once its message is in the group. When the route of the incoming exchange completes, its consumer commits: a file is moved, a JMS message is acknowledged, or a transaction is committed. This happens whatever becomes of the group later. So the messages of a group are not processed in one transaction: the transaction of each incoming message commits when its route completes, before the group is complete. To process the messages of a JMS queue as one batch in one transaction, use the batch consumer of the [Simple JMS](../sjms-component.md#_batch_consuming) component (`batching=true` with `transacted=true`) instead of the aggregator.
     
 -   A failure while processing the aggregated exchange goes to the error handler of the route. If the error handler does not handle it, the aggregator logs it with its `ExceptionHandler`. The failure is never returned to the senders of the incoming messages, also not with `SynchronousExecutorService`.
     
@@ -245,6 +245,10 @@ from("direct:combine")
     - name: groupedBodies
       type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
 ```
+
+How the routes above are connected, drawn by Camel:
+
+![Diagram: the routes from the topics orders and payments both send to a third route, from direct:combine, which aggregates](_images/eip/route-aggregate.png)
 
 ### Aggregate by grouping exchanges
 
@@ -987,7 +991,7 @@ Notice that the return type is a `List` which we want to contain the name of the
 
 ### Split then aggregate
 
-To split a message, process the parts and combine the results, prefer the `AggregationStrategy` of the [Split](split-eip.md) EIP itself, as shown in [Split and aggregate example](split-eip.html#_split_and_aggregate_example). The Split EIP knows when all the parts are done, so it needs no correlation key and no completion condition. To combine every N parts into one message, use the `group` option of the Split EIP (see [Chunking with group](split-eip.html#_chunking_with_group)).
+To split a message, process the parts and combine the results, prefer the `AggregationStrategy` of the [Split](split-eip.md) EIP itself, as shown in [Split and aggregate example](split-eip.md#_split_and_aggregate_example). The Split EIP knows when all the parts are done, so it needs no correlation key and no completion condition. To combine every N parts into one message, use the `group` option of the Split EIP (see [Chunking with group](split-eip.md#_chunking_with_group)).
 
 A separate aggregator after the split does not know how many parts there are. When you need one, configure it as follows:
 

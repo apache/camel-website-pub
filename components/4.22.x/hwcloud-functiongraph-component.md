@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-Huawei Cloud FunctionGraph component allows you to integrate with [FunctionGraph](https://www.huaweicloud.com/intl/en-us/product/functiongraph.md) provided by Huawei Cloud.
+Huawei Cloud FunctionGraph component allows you to integrate with [FunctionGraph](https://www.huaweicloud.com/intl/en-us/product/functiongraph.html) provided by Huawei Cloud.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 

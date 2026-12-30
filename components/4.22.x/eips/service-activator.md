@@ -1,6 +1,6 @@
 # Service Activator
 
-Camel supports the [Service Activator](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessagingAdapter.md) from the [EIP patterns](enterprise-integration-patterns.md) book.
+Camel supports the [Service Activator](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessagingAdapter.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 How can an application design a service to be invoked both via various messaging technologies and via non-messaging techniques?
 

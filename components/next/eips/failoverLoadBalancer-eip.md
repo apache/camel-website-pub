@@ -67,10 +67,14 @@ from("direct:start")
                   uri: http:service3
 ```
 
+The route above, drawn by Camel:
+
+![Diagram: from direct:start to a load balancer with service1, service2 and service3 next to each other](_images/eip/route-failoverLoadBalancer.png)
+
 In the default mode, the fail-over load balancer will always start with the first processor (i.e., "http:service1"). And in case this fails, then try the next, until either it succeeded or all of them failed. If all failed, then Camel will throw the caused exception which means the Exchange is failed.
 
 > **Tip**
-> To skip a service while it is down, put a circuit breaker in front of each service. See [Circuit breaker per endpoint in a failover load balancer](circuitBreaker-eip.html#_circuit_breaker_per_endpoint_in_a_failover_load_balancer).
+> To skip a service while it is down, put a circuit breaker in front of each service. See [Circuit breaker per endpoint in a failover load balancer](circuitBreaker-eip.md#_circuit_breaker_per_endpoint_in_a_failover_load_balancer).
 
 ### Using round-robin mode
 

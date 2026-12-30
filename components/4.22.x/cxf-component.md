@@ -4,7 +4,7 @@
 
 **Both producer and consumer are supported**
 
-The CXF component provides integration with [Apache CXF](http://cxf.apache.org) for connecting to [JAX-WS](http://cxf.apache.org/docs/jax-ws.md) services hosted in CXF.
+The CXF component provides integration with [Apache CXF](http://cxf.apache.org) for connecting to [JAX-WS](http://cxf.apache.org/docs/jax-ws.html) services hosted in CXF.
 
 > **Tip**
 > When using CXF in streaming mode - check the DataFormat options below, then also read about [stream caching](../../manual/stream-caching.md).
@@ -238,7 +238,7 @@ When running in JEE application servers then a _Servlet_ transport can be used. 
 
 Using CXF with Spring Boot or Quarkus comes automatic integrated with the embedded HTTP server.
 
-See more details in the [CXF Transport](https://cxf.apache.org/docs/http-transport.md) documentation.
+See more details in the [CXF Transport](https://cxf.apache.org/docs/http-transport.html) documentation.
 
 ## Usage
 
@@ -265,7 +265,7 @@ Global system property: you can add a system property of `org.apache.camel.compo
 
 ### Using the generic CXF Dispatch mode
 
-The Camel CXF component supports the generic [CXF dispatch mode](https://cxf.apache.org/docs/jax-ws-dispatch-api.md) that can transport messages of arbitrary structures (i.e., not bound to a specific XML schema). To use this mode, you omit specifying the `wsdlURL` and `serviceClass` attributes of the CXF endpoint.
+The Camel CXF component supports the generic [CXF dispatch mode](https://cxf.apache.org/docs/jax-ws-dispatch-api.html) that can transport messages of arbitrary structures (i.e., not bound to a specific XML schema). To use this mode, you omit specifying the `wsdlURL` and `serviceClass` attributes of the CXF endpoint.
 
 -   Java (Quarkus)
     
@@ -550,7 +550,7 @@ It also supports many child elements:
 | `cxf:schemaLocations` | The schema locations for endpoint to use. A list of schemaLocations |
 | `cxf:serviceFactory` | The service factory for this endpoint to use. This can be supplied using the Spring `<bean class="MyServiceFactory"/>` syntax |
 
-You can find more advanced examples that show how to provide interceptors, properties and handlers on the CXF [JAX-WS Configuration page](http://cxf.apache.org/docs/jax-ws-configuration.md).
+You can find more advanced examples that show how to provide interceptors, properties and handlers on the CXF [JAX-WS Configuration page](http://cxf.apache.org/docs/jax-ws-configuration.html).
 
 > **Note**
 > You can use `cxf:properties` to set the Camel CXF endpoint’s dataFormat and setDefaultBus properties from spring configuration file.
@@ -572,7 +572,7 @@ You can find more advanced examples that show how to provide interceptors, prope
 
 ### How to consume a message from a Camel CXF endpoint in POJO data format
 
-The Camel CXF endpoint consumer POJO data format is based on the [CXF invoker](http://cxf.apache.org/docs/invokers.md), so the message header has a property with the name of `CamelCxfOperationName` and the message body is a list of the SEI operation parameters.
+The Camel CXF endpoint consumer POJO data format is based on the [CXF invoker](http://cxf.apache.org/docs/invokers.html), so the message header has a property with the name of `CamelCxfOperationName` and the message body is a list of the SEI operation parameters.
 
 Having simple java web service interface:
 
@@ -1000,7 +1000,7 @@ String remoteAddress = request.getRemoteAddr();
 
 ## How to switch the CXF consumer between HTTP and HTTPS without touching the Spring configuration?
 
-You can find general information how to secure your Camel CXF Consumer with HTTPS in the [Apache CXF Client HTTP transport documentation](http://cxf.apache.org/docs/client-http-transport-including-ssl-support.md).
+You can find general information how to secure your Camel CXF Consumer with HTTPS in the [Apache CXF Client HTTP transport documentation](http://cxf.apache.org/docs/client-http-transport-including-ssl-support.html).
 
 A simple Camel CXF Consumer configuration which use the `\http:conduit` configuration to enable SSL and an external properties file for all environment specific configurations could look like in Spring XML:
 

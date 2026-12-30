@@ -70,7 +70,7 @@ In native mode, scripts in `language:groovy:` endpoint URIs are not supported. U
 
 #### InvokeDynamic support in native mode
 
-This extension disables Groovy [InvokeDynamic](https://docs.groovy-lang.org/next/html/documentation/invokedynamic-support.md) support during script compilation.
+This extension disables Groovy [InvokeDynamic](https://docs.groovy-lang.org/next/html/documentation/invokedynamic-support.html) support during script compilation.
 
 Please note that if scripts or their dependencies make any explicit reference to `InvokeDynamic`, they will not work since the underlying logic required to support the feature is not available in GraalVM / Mandrel >= 25
 

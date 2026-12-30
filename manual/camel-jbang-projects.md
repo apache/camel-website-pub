@@ -353,7 +353,7 @@ camel dependency copy
 
 ## Keeping the dependencies of a project up to date
 
-When you add a component to the routes of an exported project, `camel dependency update` adds its dependency to the `pom.xml` (it also updates the `//DEPS` lines of a JBang Java file, see [Updating dependencies](camel-jbang-devtools.html#_updating_dependencies)):
+When you add a component to the routes of an exported project, `camel dependency update` adds its dependency to the `pom.xml` (it also updates the `//DEPS` lines of a JBang Java file, see [Updating dependencies](camel-jbang-devtools.md#_updating_dependencies)):
 
 ```bash
 $ camel dependency update pom.xml
@@ -444,7 +444,7 @@ The options:
 -   `--osv-database` checks with the offline OSV database instead of the OSV.dev API, see below.
     
 
-The command exits with 1 when it finds a vulnerability of the `--fail-on` severity or worse (default `low`: any), so a CI job fails; `--fail-on=none` always exits with 0. When OSV.dev (or the OSV database) cannot be used, the command warns and checks the Apache Camel security advisories only; with `--fail-on-error` it exits with 1 then, so a CI job does not pass without the check. The CVE Audit screen of the [Camel TUI](camel-jbang-tui.md) shows the same for a running integration, and explains a vulnerability with AI. For a Maven build in a CI/CD pipeline, the [camel-report:audit](camel-report-maven-plugin.html#_camel_reportaudit) goal does the same checks on the dependencies Maven resolved, fails the build on a severity, and writes a SARIF report.
+The command exits with 1 when it finds a vulnerability of the `--fail-on` severity or worse (default `low`: any), so a CI job fails; `--fail-on=none` always exits with 0. When OSV.dev (or the OSV database) cannot be used, the command warns and checks the Apache Camel security advisories only; with `--fail-on-error` it exits with 1 then, so a CI job does not pass without the check. The CVE Audit screen of the [Camel TUI](camel-jbang-tui.md) shows the same for a running integration, and explains a vulnerability with AI. For a Maven build in a CI/CD pipeline, the [camel-report:audit](camel-report-maven-plugin.md#_camel_reportaudit) goal does the same checks on the dependencies Maven resolved, fails the build on a severity, and writes a SARIF report.
 
 ### The Apache Camel security advisories
 
@@ -696,7 +696,7 @@ A plugin added with `--version`, as the warnings suggest to use one of the relea
 
 `camel plugin update --dry-run` reports what would change, without downloading the plugins or changing anything.
 
-`camel self-update` runs `camel plugin update` with the new CLI once it is installed, see [Upgrading and switching versions](camel-jbang-launcher-install.html#_upgrading_and_switching_versions).
+`camel self-update` runs `camel plugin update` with the new CLI once it is installed, see [Upgrading and switching versions](camel-jbang-launcher-install.md#_upgrading_and_switching_versions).
 
 ### Building custom plugins
 
@@ -875,7 +875,7 @@ It lists:
 
 Without a version, the project is checked against the Camel version of the Camel CLI, as `camel update run` updates to it. Give a line, such as `4.22`, for its newest release.
 
-What the project uses comes from the Camel dependencies of its `pom.xml` and from its route files. The project is not built, so a component that only another library brings in is not seen. The Camel version in use comes from the `pom.xml`, or from `camel.jbang.camel-version` in `application.properties`. When neither has it, such as for a Quarkus project, give it with `--from`:
+What the project uses comes from the Camel dependencies of its `pom.xml` and from its route files. The project is not built, so a component that only another library brings in is not seen. The Camel version in use comes from the `pom.xml`, with its modules and parents, or from `camel.jbang.camel-version` in `application.properties`. When the files of a Maven project do not have it, it is looked up in the Maven repositories: in a parent outside of the project, and in the BOMs that the project imports, such as the `quarkus-camel-bom` of a Camel Quarkus project. You can also give it with `--from`:
 
 ```bash
 camel update check 4.24.0 --from=4.18.2
@@ -889,9 +889,9 @@ camel update check 4.24.0 --from=4.18.2
 | `--json` | Prints a JSON document with all the notes, for a script or an AI coding assistant. Add `--details` for their text. |
 | `--fail-on` | Exits 1 when the version in use has a security advisory for what the project uses (`security`), is past its end of life (`eol`), or either of them (`any`), such as in a CI job. |
 
-For a running integration, the [Upgrade](camel-jbang-tui-observe.html#_upgrade) tab of the Camel TUI has the same report.
+The [Upgrade](camel-jbang-tui-observe.md#_upgrade) tab of the Camel TUI has the same report, for a running integration and for a project you open. An AI coding assistant gets it with the `camel_migration_check` tool of the [Camel MCP server](camel-jbang-mcp.md).
 
-Everything comes from the catalog of the Camel CLI, so the check works offline. Only for a Camel version that was released after the Camel CLI, the catalog of that version is downloaded. Use `camel dependency audit` to also check the other libraries of the project for known vulnerabilities.
+What the upgrade brings comes from the catalog of the Camel CLI, so the check works offline when the project has its Camel version. Only for a Camel version that was released after the Camel CLI, the catalog of that version is downloaded. Use `camel dependency audit` to also check the other libraries of the project for known vulnerabilities.
 
 ## Automated updates (OpenRewrite)
 

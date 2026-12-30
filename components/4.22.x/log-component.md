@@ -420,7 +420,7 @@ This format is unsuitable in some cases, perhaps because you need to…​
 -   …​ etc.
     
 
-Whenever you require absolute customization, you can create a class that implements the [`ExchangeFormatter`](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/spi/ExchangeFormatter.md) interface. Within the `format(Exchange)` method you have access to the full Exchange, so you can select and extract the precise information you need, format it in a custom manner and return it. The return value will become the final log message.
+Whenever you require absolute customization, you can create a class that implements the [`ExchangeFormatter`](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/spi/ExchangeFormatter.html) interface. Within the `format(Exchange)` method you have access to the full Exchange, so you can select and extract the precise information you need, format it in a custom manner and return it. The return value will become the final log message.
 
 You can have the Log component pick up your custom `ExchangeFormatter` in either of two ways:
 

@@ -178,7 +178,7 @@ Two rules make the decision trustworthy:
 
 When the rule is only which roles the caller needs, `allowedRoles` states it on the endpoint and no policy bean is needed: `allowedRoles=finance,controlling` lets a caller with one of the roles through (`allRolesRequired=true` asks for all of them). The roles are read from the exchange property `CamelAiToolSecurityPrincipalRoles`, which the MCP server sets from the token of an authenticated caller. `allowedRoles` and `authorizationPolicy` can be set on the same tool, and then both must pass.
 
-See [Authorizing tool calls](../components/next/ai-tool-component.html#_authorizing_tool_calls) for which agent runtimes carry the caller identity onto the tool call, including over MCP, and how the denials are logged and published. The decisions of OPA, OpenFGA and SPIFFE can also be observed as events, see [Authorization observations](authorization-observability.md).
+See [Authorizing tool calls](../components/next/ai-tool-component.md#_authorizing_tool_calls) for which agent runtimes carry the caller identity onto the tool call, including over MCP, and how the denials are logged and published. The decisions of OPA, OpenFGA and SPIFFE can also be observed as events, see [Authorization observations](authorization-observability.md).
 
 ## Does this action make sense: System One guard decisions
 

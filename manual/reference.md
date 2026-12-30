@@ -12,6 +12,6 @@ The reference pages list every option of every part of Camel. Most of them are g
 | [AI Patterns](../components/next/eips/ai-patterns.md) | Which EIPs and components to use for the patterns known from AI applications. |
 | [Camel Main options](../components/4.22.x/others/main.md) | The `camel.main.*` options and the other options of `application.properties`. |
 | [Camel CLI Command Reference](jbang-commands/camel-jbang-commands.md) | Every `camel` command with its options. |
-| [API Documentation](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/index.md) | The Javadoc of the latest version of `camel-api`. |
+| [API Documentation](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/index.html) | The Javadoc of the latest version of `camel-api`. |
 > **Tip**
 > On the command line, `camel doc <name>` shows the same reference for a component, data format, language or EIP.

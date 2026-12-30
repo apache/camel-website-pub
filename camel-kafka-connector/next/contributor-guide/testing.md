@@ -180,7 +180,7 @@ The test code abstracts the provisioning of test environments behind service cla
 
 JUnit 5 manages the lifecycle of the services, therefore each service must be a JUnit 5 compliant extension. The exact extension point that a service must extend is specific to each service. The JUnit 5 [documentation](https://junit.org/junit5/docs/current/user-guide/) is the reference for the extension points.
 
-In general, the services should aim to minimize the test execution time and resource usage when running. As such, the [BeforeAllCallback](https://junit.org/junit5/docs/5.1.1/api/org/junit/jupiter/api/extension/BeforeAllCallback.md) and [AfterAllCallback](https://junit.org/junit5/docs/5.1.1/api/org/junit/jupiter/api/extension/AfterAllCallback.md) should be the preferred extensions whenever possible because they allow the instance of the infrastructure to be static throughout the test execution.
+In general, the services should aim to minimize the test execution time and resource usage when running. As such, the [BeforeAllCallback](https://junit.org/junit5/docs/5.1.1/api/org/junit/jupiter/api/extension/BeforeAllCallback.html) and [AfterAllCallback](https://junit.org/junit5/docs/5.1.1/api/org/junit/jupiter/api/extension/AfterAllCallback.html) should be the preferred extensions whenever possible because they allow the instance of the infrastructure to be static throughout the test execution.
 
 Instantiation of clients for the service classes can be handled in the Service classes whenever is sensible to do so. For example, when handling credentials or different communication protocols that are determined by the service, it might make sense to abstract that logic from the test code.
 

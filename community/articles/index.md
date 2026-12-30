@@ -36,7 +36,7 @@
 -   [Integrating Amazon MQ with other AWS services via Apache Camel](https://aws.amazon.com/blogs/compute/integrating-amazon-mq-with-other-aws-services-via-apache-camel/) (April 2018) blog post from Amazon compute blogs showing the steps how to run ActiveMQ and Camel on AWS and integrate with AWS services like S3 and others.
 -   [Short Retry vs Long Retry in Apache Camel](https://developers.redhat.com/blog/2017/06/08/short-retry-vs-long-retry-in-apache-camel/) from June 2017 by Bilgin Ibryam - Talks about difference between short and long retries with Camel.
 -   [Creating Clustered Singleton Services on Kubernetes with Apache Camel](https://www.nicolaferraro.me/2017/10/17/creating-clustered-singleton-services-on-kubernetes/) from October 2017 by Nicola Ferraro talks about how the Camel master component can be used for singleton routes in a cluster such as Kubernetes.
--   [Monitoring Camel with Prometheus in OpenShift](https://brunonetid.github.io/2017/11/27/camel-prometheus-openshift.md) from November 2017 by Bruno Meseguer talks about how to gather Camel metrics using Prometheus and display in Grafana.
+-   [Monitoring Camel with Prometheus in OpenShift](https://brunonetid.github.io/2017/11/27/camel-prometheus-openshift.html) from November 2017 by Bruno Meseguer talks about how to gather Camel metrics using Prometheus and display in Grafana.
 -   [Microservices with Apache Camel](https://dzone.com/articles/microservices-with-apache-camel) - Piotr Mińkowski blogs from March 2017 about developing microservices with Apache Camel and using the Rest-DSL with Spring Boot.
 
 ## Online Training

@@ -568,7 +568,7 @@ Spring configuration:
 
 ### Observability
 
-Spring WS can record SOAP calls as [Micrometer observations](https://docs.micrometer.io/micrometer/reference/observation.md). The handlers of the `io.micrometer.observation.ObservationRegistry` that it uses make metrics and tracing spans from them.
+Spring WS can record SOAP calls as [Micrometer observations](https://docs.micrometer.io/micrometer/reference/observation.html). The handlers of the `io.micrometer.observation.ObservationRegistry` that it uses make metrics and tracing spans from them.
 
 The producer records nothing by default, also when there is an `ObservationRegistry` in the registry. Set the `observationRegistry` option of the component to observe the requests of all endpoints, for example with the registry of Spring Boot:
 

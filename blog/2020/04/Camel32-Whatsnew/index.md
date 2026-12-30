@@ -14,9 +14,9 @@ What this means is that we will not do patch releases for Camel 3.2.x, but move 
 
 We continued our work on making camel core smaller and faster. We managed to modularize the core a bit more. For example JAXB is now 99% separated and only in use when needed (XML). We missed one piece so its 99% and not 100%, but we have corrected this for Camel 3.3.0.
 
-There is also a lighter XML route loader that does not use JAXB and is much faster and lighter. See this [external blog post](http://www.davsclaus.com/2020/03/apache-camel-31-fast-loading-of-xml.md) for more details.
+There is also a lighter XML route loader that does not use JAXB and is much faster and lighter. See this [external blog post](http://www.davsclaus.com/2020/03/apache-camel-31-fast-loading-of-xml.html) for more details.
 
-Another work is to make Camel reflection free (99%). We now source code generate configurer classes that is capable of configuring and setting properties on all components, data formats, and other areas in Camel. We missed some parts of Rest-DSL and Circuit Breakers which has been implemented for Camel 3.3. See this [external blog post](http://www.davsclaus.com/2020/03/apache-camel-32-reflection-free.md) for more details.
+Another work is to make Camel reflection free (99%). We now source code generate configurer classes that is capable of configuring and setting properties on all components, data formats, and other areas in Camel. We missed some parts of Rest-DSL and Circuit Breakers which has been implemented for Camel 3.3. See this [external blog post](http://www.davsclaus.com/2020/03/apache-camel-32-reflection-free.html) for more details.
 
 Camel core has also been further optimize to do more of its bootstrapping in an earlier phase where possible. This makes Camel faster and ligther on Quarkus and GraalVM. This work will continue in the next release, as there are some Camel components that can be optimized more as well.
 

@@ -211,7 +211,7 @@ ps -o rss,command -p $(pgrep my-app)
 That’s under 35 MB of RAM!
 
 > **Tip**
-> [Quarkus Native executable guide](https://quarkus.io/guides/building-native-image-guide.md) contains more details including [steps for creating a container image](https://quarkus.io/guides/building-native-image-guide.html#creating-a-container).
+> [Quarkus Native executable guide](https://quarkus.io/guides/building-native-image-guide.html) contains more details including [steps for creating a container image](https://quarkus.io/guides/building-native-image-guide.html#creating-a-container).
 
 ## What’s next?
 

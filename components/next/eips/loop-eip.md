@@ -241,6 +241,10 @@ from("direct:start")
             uri: mock:result
 ```
 
+The route above, drawn by Camel:
+
+![Diagram: from direct:start to a loop of 3 with a transform and mock:loop in it, and then to mock:result](_images/eip/route-loop.png)
+
 However, if we do **not** enable copy mode, then mock:loop will receive `_"AB"_`, `_"ABB"_`, `_"ABBB"_`, etc. messages.
 
 ## Collecting the result of each iteration

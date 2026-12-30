@@ -1,6 +1,6 @@
 # Composed Message Processor
 
-Camel supports the [Composed Message Processor](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DistributionAggregate.md) from the [EIP patterns](enterprise-integration-patterns.md) book.
+Camel supports the [Composed Message Processor](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DistributionAggregate.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 How can you maintain the overall message flow when processing a message consisting of multiple elements, each of which may require different processing?
 

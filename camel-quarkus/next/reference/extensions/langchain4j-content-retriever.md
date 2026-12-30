@@ -51,7 +51,7 @@ public class Retrievers {
 
 Each retriever is a `@Named("<name>")` `ContentRetriever` bean, registered with the Camel context, which starts and stops it; a URI the Camel context cannot resolve fails the startup, while a resolvable endpoint whose route does not exist, such as a mistyped `direct:` route, fails each call. The bean name shares the CDI namespace, but only a `ContentRetriever` bean competes with it for the by-name lookup the augmentor performs: a `ContentRetriever` bean whose name — the `@Named` value or, without one, the decapitalized class name, whether the application declares it or another extension registers it synthetically — matches a retriever fails the build, so keep retriever names and `ContentRetriever` bean names apart. A bean of any other type may share a retriever’s name. The `uri` declares the retriever at build time and is read at runtime, like the other settings — `timeout`, `on-error`, `max-results`, `max-chars`, `concurrency`, `queue-capacity`, `document-id-key` — which take the defaults of the table in [Failure and cost control](#extensions-langchain4j-content-retriever-usage-failure-and-cost-control): a placeholder in the URI is resolved when the retriever starts, so a credential it carries is not baked into the application. The URI must be present when the application is built; setting it only at runtime does not create the retriever. A `@Retriever` method runs once, at startup. Its declaring bean must be `@ApplicationScoped`, `@Singleton` or `@Dependent`: the method runs before the application serves requests, so a `@RequestScoped` bean has no active context. Retrievers are created as the Camel context starts, so a bean initialized earlier, an `@Startup` bean for instance, must inject an `Instance<ContentRetriever>` and resolve it later, not during its own initialization. Its name must not collide with a configured retriever, which fails the build, and its settings all come from the `RetrieverSpec`: setting `quarkus.camel.langchain4j.retriever.<name>.*` for it fails the startup rather than being silently ignored.
 
-A retriever is used by a retrieval augmentor: either the [RAG augmentor bridge](langchain4j-embeddingstore.html#extensions-langchain4j-embeddingstore-usage-camel-retrievers-in-a-retrieval-augmentor) of the `langchain4j-embeddingstore` extension, configured with properties, or an augmentor wired by hand, injecting the retriever with `@Named("<name>") ContentRetriever`.
+A retriever is used by a retrieval augmentor: either the [RAG augmentor bridge](langchain4j-embeddingstore.md#extensions-langchain4j-embeddingstore-usage-camel-retrievers-in-a-retrieval-augmentor) of the `langchain4j-embeddingstore` extension, configured with properties, or an augmentor wired by hand, injecting the retriever with `@Named("<name>") ContentRetriever`.
 
 ### What the route receives and returns
 
@@ -173,7 +173,7 @@ Note that the import order is paramount when using maven `dependencyManagement`.
 
 ### Quarkus LangChain4j support
 
-This extension is designed and tested to work together with [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.md).
+This extension is designed and tested to work together with [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.html).
 
 ## Additional Camel Quarkus configuration
 
@@ -188,7 +188,7 @@ The endpoint the retriever sends the query to: a route (`direct:orders`), a Kame
 
 How long a retrieval waits for the route, time spent in the queue included.
 
- | [`Duration`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.md)[](#duration-note-anchor-langchain4j-content-retriever) | `30S` |
+ | [`Duration`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html)[](#duration-note-anchor-langchain4j-content-retriever) | `30S` |
 | `[quarkus.camel.langchain4j.retriever."retriever-name".on-error](#quarkus-camel-langchain4j-retriever-retriever-name-on-error)`
 
 What happens when the route fails, is rejected, times out or returns a body that cannot be converted: `fail` fails the AI service call, `empty` logs a warning and contributes no content.

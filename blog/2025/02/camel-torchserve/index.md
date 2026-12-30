@@ -20,7 +20,7 @@ In this article, let’s see how you can use the TorchServe component.
 
 ## TorchServe component
 
-[TorchServe](https://pytorch.org/serve/index.md) is the serving feature provided by the popular machine learning framework PyTorch. The Camel TorchServe component allows you to call the [REST API](https://pytorch.org/serve/rest_api.md) served by the TorchServe server from within the Camel routes.
+[TorchServe](https://pytorch.org/serve/index.html) is the serving feature provided by the popular machine learning framework PyTorch. The Camel TorchServe component allows you to call the [REST API](https://pytorch.org/serve/rest_api.html) served by the TorchServe server from within the Camel routes.
 
 ### Basic usage
 
@@ -107,7 +107,7 @@ Status: Healthy
 
 ## Model management
 
-TorchServe has [Management API](https://pytorch.org/serve/management_api.md) from which you can manage models corresponding to steps 1, 2 and 4 in [Basic usage](#basic-usage). Camel TorchServe component also supports this management API and allows you to perform the respective management operations from the Camel routes.
+TorchServe has [Management API](https://pytorch.org/serve/management_api.html) from which you can manage models corresponding to steps 1, 2 and 4 in [Basic usage](#basic-usage). Camel TorchServe component also supports this management API and allows you to perform the respective management operations from the Camel routes.
 
 * * *
 
@@ -119,7 +119,7 @@ _**INFO:** If you are not interested in how to manage models from Camel routes a
 
 Right after the launch, the model server does not provide any models that can be served for inference.
 
-Let’s register a model using Camel. Here we will use a pre-trained MNIST V2 model provided at the [PyTorch Model Zoo](https://pytorch.org/serve/model_zoo.md).
+Let’s register a model using Camel. Here we will use a pre-trained MNIST V2 model provided at the [PyTorch Model Zoo](https://pytorch.org/serve/model_zoo.html).
 
 ```text
 torchserve:management/register?url=https://torchserve.pytorch.org/mar_files/mnist_v2.mar
@@ -400,7 +400,7 @@ If successful, you will get the following results. You can see that handwritten 
 
 ## Metrics
 
-Finally, it is also worth mentioning TorchServe’s [Metrics API](https://pytorch.org/serve/metrics_api.md), which outputs model usages as Prometheus-style metrics.
+Finally, it is also worth mentioning TorchServe’s [Metrics API](https://pytorch.org/serve/metrics_api.html), which outputs model usages as Prometheus-style metrics.
 
 * * *
 

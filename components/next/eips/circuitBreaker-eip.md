@@ -2,7 +2,7 @@
 
 The Circuit Breaker pattern is inspired by the real-world electrical circuit breaker, which is used to detect excessive current draw and fail fast to protect electrical equipment. The software-based circuit breaker works on the same notion, by encapsulating the operation and monitoring it for failures. The Circuit Breaker pattern operates in three states, as illustrated in the following figure:
 
-![image](_images/eip/CircuitBreaker.png)
+![The states of a circuit breaker: closed goes to open when the breaker trips, open goes to half open to attempt a reset, and half open goes back to closed on a reset or to open when it trips again](_images/eip/CircuitBreaker.png)
 
 The states are as follows:
 
@@ -125,6 +125,10 @@ from("direct:start")
         - to:
             uri: mock:result
 ```
+
+The route above, drawn by Camel:
+
+![Diagram: from direct:start to a circuit breaker with the call of the slow service on the left and the onFallback branch with a transform on the right, and then to mock:result](_images/eip/route-circuitBreaker.png)
 
 ### Using the exchange properties in the fallback
 

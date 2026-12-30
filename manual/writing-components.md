@@ -281,7 +281,7 @@ The component gets the bean in one of these ways:
     
 -   Register the component as a bean named after its scheme, for example with a Spring `@Bean("my")` method that sets the client. Camel looks up the scheme in the registry before it creates the component from its `META-INF/services` file.
     
--   A `ComponentCustomizer` bean, see [Customizing a component](component.html#_customizing_a_component).
+-   A `ComponentCustomizer` bean, see [Customizing a component](component.md#_customizing_a_component).
     
 -   With Spring and Spring Boot, Camel creates the component from its `META-INF/services` file through the Spring bean factory. So `@Autowired` works on a field of the component, but still not on the endpoint or the producer.
     
@@ -374,7 +374,7 @@ public final class FooConstants {
 
 The name of the header follows `"Camel" + ComponentName + Feature`, in PascalCase: `CamelKafkaTopic`, `CamelFileName`. Headers of an external protocol, such as the `Content-Type` of HTTP, keep the name of the protocol. The full rules are in the [header naming design document](https://github.com/apache/camel/blob/main/design/headers.adoc).
 
-The prefix is a security boundary too. A component that copies headers between the Camel message and the message of a transport (HTTP, JMS, …​) filters them with a `HeaderFilterStrategy`. `DefaultHeaderFilterStrategy` drops the headers that start with `Camel` or `camel` in both directions, so an external sender cannot set the internal headers of a route. A header without the prefix is not filtered. See [Using HeaderFilterStrategy with components](component.html#_using_headerfilterstrategy_with_components).
+The prefix is a security boundary too. A component that copies headers between the Camel message and the message of a transport (HTTP, JMS, …​) filters them with a `HeaderFilterStrategy`. `DefaultHeaderFilterStrategy` drops the headers that start with `Camel` or `camel` in both directions, so an external sender cannot set the internal headers of a route. A header without the prefix is not filtered. See [Using HeaderFilterStrategy with components](component.md#_using_headerfilterstrategy_with_components).
 
 ## Null annotations of the Camel API
 
@@ -389,7 +389,7 @@ Test the component with routes, as users run it. The archetype creates a test th
 | --- | --- |
 | [Test Infra](test-infra.md) | Run the external system in a container (brokers, databases, cloud emulators) for integration tests, with a JUnit extension such as `@RegisterExtension static KafkaService service = KafkaServiceFactory.createService();`. |
 | [camel-sanitizer](../components/next/others/sanitizer.md) | Check that your consumer, producer or `AsyncProcessor` keeps the contract of `AsyncProcessor`: each callback runs exactly once, and each commit of a consumer runs exactly once. A test fails with a report that names the step and the class. |
-| [camel-test-dst](../components/next/others/test-dst.md) | Find timing bugs of a consumer (commit, acknowledge, reconnect, suspend) with deterministic simulation tests: the real consumer runs on a seeded virtual-time scheduler, against a fake of the external system. Start with [Writing a fake world](../components/next/others/test-dst.html#_writing_a_fake_world_a_guide_for_ai_agents_and_humans). |
+| [camel-test-dst](../components/next/others/test-dst.md) | Find timing bugs of a consumer (commit, acknowledge, reconnect, suspend) with deterministic simulation tests: the real consumer runs on a seeded virtual-time scheduler, against a fake of the external system. Start with [Writing a fake world](../components/next/others/test-dst.md#_writing_a_fake_world_a_guide_for_ai_agents_and_humans). |
 
 [Resilience and Chaos Testing](chaos-testing.md) compares the sanitizer, chaos and DST, and lists the timeouts a component should document so that users notice a silent backend.
 

@@ -1,6 +1,6 @@
 # Create a new extension
 
-1.  You should know [how to build](index.html#how-to-build).
+1.  You should know [how to build](index.md#how-to-build).
     
 2.  Go through the [Quarkus extension author’s guide](https://quarkus.io/guides/extension-authors-guide) to get an idea of what is expected from you.
     

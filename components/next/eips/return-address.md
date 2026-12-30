@@ -1,6 +1,6 @@
 # Return Address
 
-Camel supports the [Return Address](http://www.enterpriseintegrationpatterns.com/ReturnAddress.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Return Address](http://www.enterpriseintegrationpatterns.com/ReturnAddress.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How does a replier know where to send the reply?
 

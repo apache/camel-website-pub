@@ -6,7 +6,7 @@ How can we process a message if it contains multiple elements, each of which may
 
 Use a Splitter to break out the composite message into a series of individual messages, each containing data related to one item.
 
-The [Splitter](http://www.enterpriseintegrationpatterns.com/patterns/messaging/Sequencer.md) from the [EIP patterns](enterprise-integration-patterns.md) allows you to split a message into a number of pieces and process them individually.
+The [Splitter](http://www.enterpriseintegrationpatterns.com/patterns/messaging/Sequencer.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to split a message into a number of pieces and process them individually.
 
 ## Options
 

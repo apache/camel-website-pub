@@ -1,6 +1,6 @@
 # Error Handler
 
-Camel supports pluggable [ErrorHandler](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/spi/ErrorHandler.md) strategies to deal with errors processing an [Event Driven Consumer](../components/4.22.x/eips/eventDrivenConsumer-eip.md).
+Camel supports pluggable [ErrorHandler](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/spi/ErrorHandler.html) strategies to deal with errors processing an [Event Driven Consumer](../components/4.22.x/eips/eventDrivenConsumer-eip.md).
 
 Use the error handler together with the [Exception Clause](exception-clause.md), which handles specific exceptions in the [DSL](dsl.md). This combination is the recommended way to handle errors.
 
@@ -227,7 +227,7 @@ Only a consumer that tells Camel about the error can bridge it, and the consumer
 
 -   JMS refuses `bridgeErrorHandler`: a message that fails already goes to the error handler of the route. Use the `exceptionHandler` or `exceptionListener` option for connection errors.
     
--   Kafka has its own `pollOnError` option, see [Consumer error handling](../components/4.22.x/kafka-component.html#_consumer_error_handling).
+-   Kafka has its own `pollOnError` option, see [Consumer error handling](../components/4.22.x/kafka-component.md#_consumer_error_handling).
     
 
 ### Retry and back off in a polling consumer
@@ -250,7 +250,7 @@ The error handler is scoped as either:
 -   Route - _Individually per route_
     
 
-The [Exception Clause](exception-clause.html#_scopes) has the same scopes.
+The [Exception Clause](exception-clause.md#_scopes) has the same scopes.
 
 The following example shows how you can register a global error handler for the `RouteBuilder`:
 
@@ -306,7 +306,7 @@ An exception that escapes a [doTry …​ doCatch …​ doFinally](try-catch-fi
 
 The same applies with [SEDA](../components/4.22.x/seda-component.md) when the calling route waits for the called route to complete (`InOut`).
 
-With the [inline routes](rest-dsl.html#_inline_rest_dsl_as_a_single_route) of the Rest DSL (the default), a `direct` route that a REST service calls and that is inlined is part of the REST route, not a called route. An exception that escapes a `doTry` block of that `direct` route then fails the exchange, and no `onException` runs for it, as in any single route. Without inline routes, the error handler of the REST route deals with it, as described above.
+With the [inline routes](rest-dsl.md#_inline_rest_dsl_as_a_single_route) of the Rest DSL (the default), a `direct` route that a REST service calls and that is inlined is part of the REST route, not a called route. An exception that escapes a `doTry` block of that `direct` route then fails the exchange, and no `onException` runs for it, as in any single route. Without inline routes, the error handler of the REST route deals with it, as described above.
 
 To deal with the failure in the calling route instead, either:
 
@@ -397,7 +397,7 @@ from("direct:inventory")
 
 Java DSL uses fluent builders to configure the error handler. XML and YAML DSL use an `<errorHandler>` element (`errorHandler:` in YAML) on the route or in a [route configuration](route-configuration.md).
 
-Spring XML files can also configure the error handler with `errorHandlerRef`, see [Spring XML](spring-xml-extensions.html#_error_handler).
+Spring XML files can also configure the error handler with `errorHandlerRef`, see [Spring XML](spring-xml-extensions.md#_error_handler).
 
 > **Tip**
 > **Error Handler Hierarchy**  

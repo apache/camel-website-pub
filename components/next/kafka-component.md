@@ -848,7 +848,7 @@ Tests: `KafkaConsumerDstTest`
 
  |
 
-The worlds and their tests are in the test sources of the component. How to run them, replay a seed and write a world is described in [Running the tests](others/test-dst.html#_running_the_tests) and [Writing a fake world](others/test-dst.html#_writing_a_fake_world_a_guide_for_ai_agents_and_humans).
+The worlds and their tests are in the test sources of the component. How to run them, replay a seed and write a world is described in [Running the tests](others/test-dst.md#_running_the_tests) and [Writing a fake world](others/test-dst.md#_writing_a_fake_world_a_guide_for_ai_agents_and_humans).
 
 For more information about Producer/Consumer configuration:
 
@@ -1089,7 +1089,7 @@ The default header serializer writes the values as follows:
 | `byte[]` | As is |
 | Other types | Converted to `byte[]` with the type converter; the header is skipped when that fails |
 
-On the consumer side, with the default header deserializer, a header value is the `byte[]` of the Kafka header. Read a text header with `getHeader("name", String.class)`. A number that a Camel producer wrote as an `Integer` or `Long` is binary, not text: read it with `KafkaSerdeHelper.numericHeader` or a custom `headerDeserializer`, as shown in [The Kafka idempotent repository](others/kafka-commits.html#_the_kafka_idempotent_repository).
+On the consumer side, with the default header deserializer, a header value is the `byte[]` of the Kafka header. Read a text header with `getHeader("name", String.class)`. A number that a Camel producer wrote as an `Integer` or `Long` is binary, not text: read it with `KafkaSerdeHelper.numericHeader` or a custom `headerDeserializer`, as shown in [The Kafka idempotent repository](others/kafka-commits.md#_the_kafka_idempotent_repository).
 
 To override default functionality, these uri parameters can be set: `headerDeserializer` for `from` route and `headerSerializer` for `to` route. For example:
 

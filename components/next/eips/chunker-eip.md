@@ -183,6 +183,10 @@ from("direct:index")
 </route>
 ```
 
+The route above, drawn by Camel:
+
+![Diagram: from direct:index to the chunker, and then a split with a variable, the call for the embeddings and direct:store in it](_images/eip/route-chunker.png)
+
 ### All the segments at once
 
 An endpoint that takes a batch takes the `List` as it is:

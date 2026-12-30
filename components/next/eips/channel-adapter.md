@@ -1,6 +1,6 @@
 # Channel Adapter
 
-Camel supports the [Channel Adapter](https://www.enterpriseintegrationpatterns.com/patterns/messaging/ChannelAdapter.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Channel Adapter](https://www.enterpriseintegrationpatterns.com/patterns/messaging/ChannelAdapter.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How can you connect an application to the messaging system so that it can send and receive messages?
 

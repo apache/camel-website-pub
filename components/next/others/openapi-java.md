@@ -117,7 +117,7 @@ _Java-only: Rest DSL security on operations with class literals_
 Here the get operation is using the Api Key security, and the put operation is using OAuth security with permitted scopes of read and write pets.
 
 > **Note**
-> The security definitions only describe the security in the API document. Camel does not check them on the requests. To validate a Bearer token on each request, see [OAuth Bearer token validation](../../../manual/rest-dsl-configuration.html#_oauth_bearer_token_validation).
+> The security definitions only describe the security in the API document. Camel does not check them on the requests. To validate a Bearer token on each request, see [OAuth Bearer token validation](../../../manual/rest-dsl-configuration.md#_oauth_bearer_token_validation).
 
 ## Excluding operations from the API documentation
 
@@ -191,7 +191,7 @@ The camel-openapi-java module supports both JSon and Yaml out of the box. You ca
 
 This component generates the OpenAPI document, and does not serve a Swagger UI. To browse the document in Swagger UI:
 
--   With the Camel CLI, run `camel run --openapi-ui`. Swagger UI is then served at [http://localhost:8080/q/openapi](http://localhost:8080/q/openapi). This is a development option: see [OpenAPI Swagger UI](../../../manual/camel-jbang-managing.html#_openapi_swagger_ui).
+-   With the Camel CLI, run `camel run --openapi-ui`. Swagger UI is then served at [http://localhost:8080/q/openapi](http://localhost:8080/q/openapi). This is a development option: see [OpenAPI Swagger UI](../../../manual/camel-jbang-managing.md#_openapi_swagger_ui).
     
 -   On Camel Main, add `camel-platform-http-main` and `org.webjars:swagger-ui` (an optional dependency of `camel-platform-http-main`, so it must be added), and set `camel.management.enabled=true`, `camel.management.openapiUiEnabled=true` and `camel.rest.apiContextPath=/q/openapi.json`. Swagger UI is then served at `/q/openapi` of the management server, and loads the document from `camel.management.openapiUiSpecPath` (`/q/openapi.json` by default). The management server and the HTTP server both use port 8080 by default, and then share one server. This is a development option too.
     

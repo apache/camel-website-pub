@@ -86,7 +86,7 @@ It is clear that the build time has decreased significantly; with more powerful 
 
 ### Leveraging the benefit
 
-To utilise this newly available functionality and apply CPU constraints on operator deployment, select from the following example measures or consult the [Resource Management](../../../../camel-k/next/installation/advanced/resources.html#scheduling-infra-pod-resources) guide to modify it about their own needs.
+To utilise this newly available functionality and apply CPU constraints on operator deployment, select from the following example measures or consult the [Resource Management](../../../../camel-k/next/installation/advanced/resources.md#scheduling-infra-pod-resources) guide to modify it about their own needs.
 
 ```shell
 kamel install --operator-resources requests.cpu=256m --operator-resources limits.cpu=500m --operator-resources limits.memory=512Mi ...

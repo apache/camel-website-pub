@@ -1,6 +1,6 @@
 # Messaging Bridge
 
-Camel supports the [Messaging Bridge](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessagingBridge.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Messaging Bridge](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessagingBridge.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How can multiple messaging systems be connected so that messages available on one are also available on the others?
 

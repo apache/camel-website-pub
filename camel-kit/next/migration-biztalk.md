@@ -10,7 +10,7 @@ Camel Kit detects BizTalk through its XML namespace and orchestration, map and p
 camel-kit init --here --ai claude --source-platform biztalk
 ```
 
-When Mule and BizTalk have similarly strong detection evidence, automatic detection lists each candidate and its source directory without initializing the workspace. If Mule has clearly stronger evidence but you want to migrate BizTalk, select `--source-platform biztalk` explicitly. The selected family and source directory are saved for `graph generate` and `/camel-migrate`; see [Initialize the project for migration](migration.html#init) for the shared mixed-project selection behavior.
+When Mule and BizTalk have similarly strong detection evidence, automatic detection lists each candidate and its source directory without initializing the workspace. If Mule has clearly stronger evidence but you want to migrate BizTalk, select `--source-platform biztalk` explicitly. The selected family and source directory are saved for `graph generate` and `/camel-migrate`; see [Initialize the project for migration](migration.md#init) for the shared mixed-project selection behavior.
 
 ## What is parsed
 

@@ -1,6 +1,6 @@
 # Contributing and releasing
 
-Camel Kit is developed at [apache/camel-kit](https://github.com/apache/camel-kit) under the Apache Camel project. The CLI and agent skills live in `kit/`; the standalone Knowledge MCP server lives in `knowledge/`. Both share this repository and documentation, with independent versions and releases. Issues and pull requests go to that repository; questions go to the Camel [mailing lists](/community/mailing-list/). Contributors follow the [ASF code of conduct](https://www.apache.org/foundation/policies/conduct.md).
+Camel Kit is developed at [apache/camel-kit](https://github.com/apache/camel-kit) under the Apache Camel project. The CLI and agent skills live in `kit/`; the standalone Knowledge MCP server lives in `knowledge/`. Both share this repository and documentation, with independent versions and releases. Issues and pull requests go to that repository; questions go to the Camel [mailing lists](/community/mailing-list/). Contributors follow the [ASF code of conduct](https://www.apache.org/foundation/policies/conduct.html).
 
 ## Building
 
@@ -32,7 +32,7 @@ Install the shared parent once with `./mvnw -B -N install`, then build one produ
 
 `distribution.properties` at the repository root is the single source of truth for every version pin; it is copied into the JAR and never duplicated by hand. `tools/sync_distribution_mirrors.py` copies the few literals Maven needs into `kit/pom.xml` and checks them with `--check`.
 
-The CLI uses Aesh’s tokenized, one-shot argv API. Keep option binding in commands and business logic in services/controllers; preserve usage-error exit code 2 and stdout/stderr separation. `KitOptionParser` preserves strict scalar options and token-based list values; Ship additionally records context order. The standalone runner does not acquire an Aesh interactive terminal. JLine/TamboUI still own standalone rendering, while the plugin uses the host’s terminal. `camel.cli.version` and `aesh.version` pin the CLI host/parser separately from `camel.main.version`, which controls generated integration defaults. See [host compatibility](getting-started.html#cli-host).
+The CLI uses Aesh’s tokenized, one-shot argv API. Keep option binding in commands and business logic in services/controllers; preserve usage-error exit code 2 and stdout/stderr separation. `KitOptionParser` preserves strict scalar options and token-based list values; Ship additionally records context order. The standalone runner does not acquire an Aesh interactive terminal. JLine/TamboUI still own standalone rendering, while the plugin uses the host’s terminal. `camel.cli.version` and `aesh.version` pin the CLI host/parser separately from `camel.main.version`, which controls generated integration defaults. See [host compatibility](getting-started.md#cli-host).
 
 ### Licensing bundled dependencies
 
@@ -52,7 +52,7 @@ A change is finished when all of the following hold:
     
 -   `./mvnw -Psourcecheck validate` passes.
     
--   A skill, template or trait change passes `ShippedAssetStructureTest`, and the active documents pass `ResourceConsistencyTest` (see [the contract tests](architecture.html#equalization)).
+-   A skill, template or trait change passes `ShippedAssetStructureTest`, and the active documents pass `ResourceConsistencyTest` (see [the contract tests](architecture.md#equalization)).
     
 -   List the skill directory in `skillTrees` in the owning pack’s `META-INF/camel-kit/packs/<pack-id>/pack.yaml`. Register each core skill in the workflow manifest and document its public command. Check the generated entry points for all eight agents.
     
@@ -67,7 +67,7 @@ Branches are named `feature/…​`, `fix/…​`, `docs/…​`, `command/…�
 
 ## Adding a skill
 
-A skill is a directory under `kit/camel-kit-core/src/main/resources/skills/` with a `SKILL.md` manifest (YAML front matter with `name`, `description` and `user_invocable`, then the steps and a guide table) and a `guides/` directory of instruction files loaded on demand. Register every core skill in the [core workflow manifest](https://github.com/apache/camel-kit/blob/main/kit/camel-kit-core/src/main/resources/workflow/camel-kit-workflow.yaml). Use the criteria above `skills` to choose its status. For a public skill, add a `commands` entry with `user_facing: true` and `generated_stub: true`. Set the skill’s `generated_command` to that name, document it in the command reference and check [each assistant’s entry point](agents.html#entry-points). For an internal helper, set `generated_command: null` and reference its instructions or guides from the calling skill. Pack contributions use the [pack descriptor](#skill-packs). Shared guides under `skills/shared/` feed several skills, so check every caller before editing one. Agent-specific behaviour goes into trait files under `templates/traits/<agent>/`, which need no code registration. See [Skills system](skills.md) for the structure and the tiers.
+A skill is a directory under `kit/camel-kit-core/src/main/resources/skills/` with a `SKILL.md` manifest (YAML front matter with `name`, `description` and `user_invocable`, then the steps and a guide table) and a `guides/` directory of instruction files loaded on demand. Register every core skill in the [core workflow manifest](https://github.com/apache/camel-kit/blob/main/kit/camel-kit-core/src/main/resources/workflow/camel-kit-workflow.yaml). Use the criteria above `skills` to choose its status. For a public skill, add a `commands` entry with `user_facing: true` and `generated_stub: true`. Set the skill’s `generated_command` to that name, document it in the command reference and check [each assistant’s entry point](agents.md#entry-points). For an internal helper, set `generated_command: null` and reference its instructions or guides from the calling skill. Pack contributions use the [pack descriptor](#skill-packs). Shared guides under `skills/shared/` feed several skills, so check every caller before editing one. Agent-specific behaviour goes into trait files under `templates/traits/<agent>/`, which need no code registration. See [Skills system](skills.md) for the structure and the tiers.
 
 ## Contributing a skill pack
 
@@ -199,7 +199,7 @@ A skill returns a JSON object with the following fields. A Java implementation o
 
 <table class="tableblock frame-all grid-all stretch"><colgroup><col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top">Field</td><td class="tableblock halign-left valign-top">Value</td></tr><tr><td class="tableblock halign-left valign-top"><code>request</code></td><td class="tableblock halign-left valign-top">Echo the entire request object supplied by Kit.</td></tr><tr><td class="tableblock halign-left valign-top"><code>status</code></td><td class="tableblock halign-left valign-top"><code>needs-input</code>, <code>failed</code> or <code>passed</code>.</td></tr><tr><td class="tableblock halign-left valign-top"><code>question</code></td><td class="tableblock halign-left valign-top">A nonblank question for <code>needs-input</code>. Omit or use <code>null</code> for a terminal result.</td></tr><tr><td class="tableblock halign-left valign-top"><code>checks</code></td><td class="tableblock halign-left valign-top">Omit or use an empty object while awaiting a decision. For a terminal result, provide exactly the declared IDs, each with a boolean <code>passed</code> and nonblank <code>evidence</code> describing the observation for its assigned artifact. A failure identifies at least one failed check.</td></tr></tbody></table>
 
-For example, the bundled example skill reads the inventory as tab-separated suite and source-path pairs. It asks which suite to use, then checks that every source appears in that suite. Its Python helper returns `{"passed":false,"evidence":"Suite integration: missing routes/orders.yaml"}` under `checks.route-coverage` when the inventory omits the route. See [invocation and diagnostics](skills.html#workflow-hooks).
+For example, the bundled example skill reads the inventory as tab-separated suite and source-path pairs. It asks which suite to use, then checks that every source appears in that suite. Its Python helper returns `{"passed":false,"evidence":"Suite integration: missing routes/orders.yaml"}` under `checks.route-coverage` when the inventory omits the route. See [invocation and diagnostics](skills.md#workflow-hooks).
 
 To use a compiled handler, package a public implementation with a public zero-argument constructor on the distribution classpath, declare it as below, and set the step’s `hook.handler` to `provider/coverage`.
 
@@ -232,7 +232,7 @@ workspace=$(mktemp -d)
 )
 ```
 
-The example ships `META-INF/camel-kit/catalog.zip` in its JAR. A custom distribution supplies exactly one archive at that path. With the standard Kit alone, the loader uses `META-INF/camel-kit/default-catalog.zip`. To select additional packs while building core itself, add the pack modules as build/runtime dependencies and set `-Dcamel.kit.packs=pack-a,pack-b`. This property supplies the complete selection beyond core. See [how the catalog reaches the assistant](architecture.html#skill-packs).
+The example ships `META-INF/camel-kit/catalog.zip` in its JAR. A custom distribution supplies exactly one archive at that path. With the standard Kit alone, the loader uses `META-INF/camel-kit/default-catalog.zip`. To select additional packs while building core itself, add the pack modules as build/runtime dependencies and set `-Dcamel.kit.packs=pack-a,pack-b`. This property supplies the complete selection beyond core. See [how the catalog reaches the assistant](architecture.md#skill-packs).
 
 The Kit release packages the selected catalog and its runtime dependencies in the main `camel-jbang-plugin-kit` artifact. To ship a separately composed catalog such as the example above, add its Maven module as a dependency of the plugin distribution. Supply one `META-INF/camel-kit/catalog.zip`. The plugin build checks the original artifacts for duplicate pack resources and provider classes before combining them. The diagnostic identifies the path and both owners. Remove the duplicate dependency or give the resource its own path. Maven `verify` loads the final JAR in isolation and parses a Mule fixture. After installing Kit, run `python3 tools/verify_installed_plugin.py` from the checkout to repeat the check using a fresh Maven consumer.
 
@@ -451,7 +451,7 @@ workspace=$(mktemp -d)
 )
 ```
 
-The result includes `legacy-flow:orders.flow` with `file=orders.flow`. Keep the Java classes on the Kit runtime classpath and rebuild the catalog with the distribution when upgrading Kit. Providers execute with the CLI’s permissions. Package trusted implementations and treat every source file as data. See [using the bundled Mule provider](graph.html#migration-parsers) for partial results and required-parser failures.
+The result includes `legacy-flow:orders.flow` with `file=orders.flow`. Keep the Java classes on the Kit runtime classpath and rebuild the catalog with the distribution when upgrading Kit. Providers execute with the CLI’s permissions. Package trusted implementations and treat every source file as data. See [using the bundled Mule provider](graph.md#migration-parsers) for partial results and required-parser failures.
 
 ## Documentation
 
@@ -465,7 +465,7 @@ Nightly builds deploy the parent, Kit and Knowledge to the [Apache snapshot repo
 
 The final tags are `camel-kit-parent-X.Y.Z`, `camel-kit-X.Y.Z` and `camel-kit-knowledge-X.Y.Z`. Append `-rc1`, `-rc2` and so on for successive signed candidate tags. Dispatch `Verify Maven Release Candidate` from `main` with the target, RC tag and reviewed commit SHA. It verifies the tag and rehearses an unsigned build from the source archive.
 
-The release manager builds and signs the source archive and Maven artifacts on trusted hardware. Stage the source, signature and SHA-512 in `dist/dev/camel/camel-kit/<rc-tag>/`, close the Apache Nexus staging repository, and call a vote on `dev@camel.apache.org`. Voters rebuild from the voted source and check the staged Maven artifacts. After a passing vote, copy the approved SVN revision to `dist/release`, release the voted Nexus repository to Maven Central, and create the final tag at the same commit. Remove the promoted RC and retire archived releases superseded on the same branch. See the [release instructions](https://github.com/apache/camel-kit/blob/main/docs/releasing.md), the [ASF release policy](https://www.apache.org/legal/release-policy.md) and the Camel [release guide](../../manual/release-guide.md).
+The release manager builds and signs the source archive and Maven artifacts on trusted hardware. Stage the source, signature and SHA-512 in `dist/dev/camel/camel-kit/<rc-tag>/`, close the Apache Nexus staging repository, and call a vote on `dev@camel.apache.org`. Voters rebuild from the voted source and check the staged Maven artifacts. After a passing vote, copy the approved SVN revision to `dist/release`, release the voted Nexus repository to Maven Central, and create the final tag at the same commit. Remove the promoted RC and retire archived releases superseded on the same branch. See the [release instructions](https://github.com/apache/camel-kit/blob/main/docs/releasing.md), the [ASF release policy](https://www.apache.org/legal/release-policy.html) and the Camel [release guide](../../manual/release-guide.md).
 
 Kit pins a tested Knowledge runner using `knowledge.mcp.group-id` and `knowledge.mcp.version` in `distribution.properties`. Published Knowledge 0.0.2 retains its `io.github.luigidemasi` coordinates; migrated development builds use `org.apache.camel`. Adopting a new runner is explicit and does not require matching Kit and Knowledge versions. Synchronize Kit launchers from its POM with `./mvnw -B -f kit/pom.xml -N antrun:run@sync-jbang-launcher-versions`.
 

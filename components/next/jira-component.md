@@ -389,7 +389,7 @@ Camel-jira supports the following forms of authentication:
     
 -   [OAuth 3 legged authentication](https://developer.atlassian.com/cloud/jira/platform/jira-rest-api-oauth-authentication/)
     
--   [Personal Token](https://confluence.atlassian.com/enterprise/using-personal-access-tokens-1026032365.md)\*
+-   [Personal Token](https://confluence.atlassian.com/enterprise/using-personal-access-tokens-1026032365.html)\*
     
 
 We recommend using OAuth or Personal token whenever possible, as it provides the best security for your users and system.
@@ -414,7 +414,7 @@ Follow the tutorial in [Jira OAuth documentation](https://developer.atlassian.co
 
 #### Personal access token authentication requirements:
 
-Follow the tutorial to generate the [Personal Token](https://confluence.atlassian.com/enterprise/using-personal-access-tokens-1026032365.md).
+Follow the tutorial to generate the [Personal Token](https://confluence.atlassian.com/enterprise/using-personal-access-tokens-1026032365.html).
 
 -   You have to set only the personal token in the `access-token` parameter.
     

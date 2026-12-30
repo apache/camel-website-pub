@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-Huawei Cloud Distributed Message Service (DMS) component allows you to integrate with [DMS](https://www.huaweicloud.com/intl/en-us/product/dms.md) provided by Huawei Cloud.
+Huawei Cloud Distributed Message Service (DMS) component allows you to integrate with [DMS](https://www.huaweicloud.com/intl/en-us/product/dms.html) provided by Huawei Cloud.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -250,7 +250,7 @@ If any of the above properties are set, they will override their corresponding q
 
 ### Create Instance
 
-To create an instance, you can pass the parameters through the endpoint, the exchange properties, and the exchange body as a CreateInstanceRequestBody object or a valid JSON representation of it. Refer to this for the [Kafka parameters](https://support.huaweicloud.com/en-us/api-kafka/kafka-api-180514002.md) and the [RabbitMQ parameters](https://support.huaweicloud.com/en-us/api-rabbitmq/rabbitmq-api-180514002.md). If you choose to pass these parameters through the endpoint or through exchange properties, you can only input the mandatory parameters shown in those links. If you would like to have access to all the parameters, you must pass a CreateInstanceRequestBody object or a valid JSON representation of it through the exchange body, as shown below:
+To create an instance, you can pass the parameters through the endpoint, the exchange properties, and the exchange body as a CreateInstanceRequestBody object or a valid JSON representation of it. Refer to this for the [Kafka parameters](https://support.huaweicloud.com/en-us/api-kafka/kafka-api-180514002.html) and the [RabbitMQ parameters](https://support.huaweicloud.com/en-us/api-rabbitmq/rabbitmq-api-180514002.html). If you choose to pass these parameters through the endpoint or through exchange properties, you can only input the mandatory parameters shown in those links. If you would like to have access to all the parameters, you must pass a CreateInstanceRequestBody object or a valid JSON representation of it through the exchange body, as shown below:
 
 _Java-only: requires SDK CreateInstanceRequestBody builder_
 
@@ -303,7 +303,7 @@ The JSON can be text, bytes, a stream or a file, such as the body of an HTTP req
 
 ### Update Instance
 
-To update an instance, you must pass the parameters through the exchange body as an UpdateInstanceRequestBody or a valid JSON representation of it, as text, bytes, a stream, a file or a `Map`. Another body fails the exchange with an `IllegalArgumentException`. Refer to this for the [Kafka parameters](https://support.huaweicloud.com/en-us/api-kafka/kafka-api-180514004.md) and the [RabbitMQ parameters](https://support.huaweicloud.com/en-us/api-rabbitmq/rabbitmq-api-180514004.md). An example of how to do this is shown below:
+To update an instance, you must pass the parameters through the exchange body as an UpdateInstanceRequestBody or a valid JSON representation of it, as text, bytes, a stream, a file or a `Map`. Another body fails the exchange with an `IllegalArgumentException`. Refer to this for the [Kafka parameters](https://support.huaweicloud.com/en-us/api-kafka/kafka-api-180514004.html) and the [RabbitMQ parameters](https://support.huaweicloud.com/en-us/api-rabbitmq/rabbitmq-api-180514004.html). An example of how to do this is shown below:
 
 _Java-only: requires SDK UpdateInstanceRequestBody builder_
 

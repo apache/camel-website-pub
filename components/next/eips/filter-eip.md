@@ -1,10 +1,10 @@
 # Filter
 
-The [Message Filter](http://www.enterpriseintegrationpatterns.com/Filter.md) from the [EIP patterns](enterprise-integration-patterns.md) allows you to filter messages.
+The [Message Filter](http://www.enterpriseintegrationpatterns.com/Filter.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to filter messages.
 
 How can a component avoid receiving uninteresting messages?
 
-![image](_images/eip/MessageFilter.gif)
+![Widget and gadget quotes go through a message filter, and only the widget quotes come out](_images/eip/MessageFilter.gif)
 
 Use a special kind of Message Router, a Message Filter, to eliminate undesired messages from a channel based on a set of criteria.
 
@@ -86,6 +86,10 @@ from("direct:a")
         - to:
             uri: direct:b
 ```
+
+The route above, drawn by Camel:
+
+![Diagram: from direct:a to a filter with direct:bar in it, for messages where header foo is bar, and then every message goes to direct:b](_images/eip/route-filter.png)
 
 You can use many languages as the predicate, such as [XPath](../languages/xpath-language.md):
 

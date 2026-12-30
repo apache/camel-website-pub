@@ -125,7 +125,7 @@ Or you can configure the `CamelHttpTransportServlet` using a `web-app` descripto
 
 ## transferException option in native mode
 
-To use the `transferException` option in native mode, you must enable support for object serialization. Refer to the [native mode user guide](../../user-guide/native-mode.html#serialization) for more information.
+To use the `transferException` option in native mode, you must enable support for object serialization. Refer to the [native mode user guide](../../user-guide/native-mode.md#serialization) for more information.
 
 You will also need to enable serialization for the exception classes that you intend to serialize. For example.
 

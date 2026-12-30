@@ -1,6 +1,6 @@
 # Routing Slip
 
-Camel supports the [Routing Slip](https://www.enterpriseintegrationpatterns.com/patterns/messaging/RoutingTable.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Routing Slip](https://www.enterpriseintegrationpatterns.com/patterns/messaging/RoutingTable.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How do we route a message consecutively through a series of processing steps when the sequence of steps is not known at design-time and may vary for each message?
 

@@ -34,11 +34,11 @@ The Camel JMS component supports message mapping between `jakarta.jms.Message` a
 
 ### Native mode support for jakarta.jms.ObjectMessage
 
-When sending JMS message payloads as `jakarta.jms.ObjectMessage`, you must annotate the relevant classes to be registered for serialization with `@RegisterForReflection(serialization = true)`. Note that this extension automatically enables native serialization support for you. Refer to the [native mode user guide](../../user-guide/native-mode.html#serialization) for more information.
+When sending JMS message payloads as `jakarta.jms.ObjectMessage`, you must annotate the relevant classes to be registered for serialization with `@RegisterForReflection(serialization = true)`. Note that this extension automatically enables native serialization support for you. Refer to the [native mode user guide](../../user-guide/native-mode.md#serialization) for more information.
 
 ### Support for Connection pooling and X/Open XA distributed transactions
 
-You can use the `quarkus-pooled-jms` extension to get pooling and XA support for JMS connections. Refer to the [quarkus-pooled-jms](https://quarkiverse.github.io/quarkiverse-docs/quarkus-pooled-jms/dev/index.md) extension documentation for more information. Currently, it can work with `quarkus-artemis-jms`, `quarkus-qpid-jms` and `ibmmq-client`. Just add the dependency to your `pom.xml`:
+You can use the `quarkus-pooled-jms` extension to get pooling and XA support for JMS connections. Refer to the [quarkus-pooled-jms](https://quarkiverse.github.io/quarkiverse-docs/quarkus-pooled-jms/dev/index.html) extension documentation for more information. Currently, it can work with `quarkus-artemis-jms`, `quarkus-qpid-jms` and `ibmmq-client`. Just add the dependency to your `pom.xml`:
 
 ```xml
 <dependency>
@@ -115,7 +115,7 @@ public ConnectionFactory createXAConnectionFactory(PooledJmsWrapper wrapper) {
 
 ## transferException option in native mode
 
-To use the `transferException` option in native mode, you must enable support for object serialization. Refer to the [native mode user guide](../../user-guide/native-mode.html#serialization) for more information.
+To use the `transferException` option in native mode, you must enable support for object serialization. Refer to the [native mode user guide](../../user-guide/native-mode.md#serialization) for more information.
 
 You will also need to enable serialization for the exception classes that you intend to serialize. For example.
 

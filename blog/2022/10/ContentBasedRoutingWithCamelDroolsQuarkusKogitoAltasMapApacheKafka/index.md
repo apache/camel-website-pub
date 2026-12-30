@@ -7,7 +7,7 @@ Content Based Routing using Quarkus as a development platform including Apache C
 [YouTube video](https://www.youtube-nocookie.com/embed/nXyKM-xds2M?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
   
-In this post I want to share with you how to implement a complete, end-to-end \*\*Content Based Routing\*\* solution using \[Apache Camel\](/index.md#apache-camel-projects), AtlasMap and \[Quarkus\](https://quarkus.io/) as a developer platform, including: \[Drools DMN Engine\](https://www.drools.org/learn/dmn.md), \[Kogito\](https://kogito.kie.org/). Apache Kafka is used in this solution as a message broker.
+In this post I want to share with you how to implement a complete, end-to-end \*\*Content Based Routing\*\* solution using \[Apache Camel\](/index.md#apache-camel-projects), AtlasMap and \[Quarkus\](https://quarkus.io/) as a developer platform, including: \[Drools DMN Engine\](https://www.drools.org/learn/dmn.html), \[Kogito\](https://kogito.kie.org/). Apache Kafka is used in this solution as a message broker.
 
 _Note: AtlasMap is no longer an active project. For visual data mapping with Camel, use the [Kaoto DataMapper](https://kaoto.io/docs/datamapper/)._
 
@@ -33,7 +33,7 @@ In order to properly translate from the specific technical format HL7v2 into the
 
 ![Using AltasMap in combination with a DMN decision table](./image-2-1536x746.jpg)
 
-In a [separate post](https://web.archive.org/web/20220529025353/https://blog.kie.org/2022/01/data-enrichment-use-case-with-dmn-and-bpmn.md) about Data Enrichment, I previously hinted at the potentials in combining the capabilities of AltasMap with Drools DMN; I hope this tutorial now provides a very pragmatic example!
+In a [separate post](https://web.archive.org/web/20220529025353/https://blog.kie.org/2022/01/data-enrichment-use-case-with-dmn-and-bpmn.html) about Data Enrichment, I previously hinted at the potentials in combining the capabilities of AltasMap with Drools DMN; I hope this tutorial now provides a very pragmatic example!
 
 ## Technical details
 
@@ -89,6 +89,6 @@ For example, the video also shows this application responding live to the incomi
 
 I hope this article is helpful to you as a pragmatic example on how to implement a complete **content based routing** solution using Apache Camel, Quarkus, Drools DMN engine and Kogito!
 
-If you found this content useful, you might be interested to know this is a second iteration of a [previous post](https://web.archive.org/web/20221208052145/https://blog.kie.org/2021/06/intelligent-kafka-message-routing-using-drools-dmn-engine-and-apache-camel.md), where I implemented EIP patterns using just Drools and Apache Camel. You can reference that for additional technical details about the integration of Camel and Drools thanks to Kogito. In this installment instead I wanted to expand on that, to finally share an end-to-end solution which could be easily deployed on the cloud!
+If you found this content useful, you might be interested to know this is a second iteration of a [previous post](https://web.archive.org/web/20221208052145/https://blog.kie.org/2021/06/intelligent-kafka-message-routing-using-drools-dmn-engine-and-apache-camel.html), where I implemented EIP patterns using just Drools and Apache Camel. You can reference that for additional technical details about the integration of Camel and Drools thanks to Kogito. In this installment instead I wanted to expand on that, to finally share an end-to-end solution which could be easily deployed on the cloud!
 
 Feedback? Questions? Don’t hesitate to let us know!

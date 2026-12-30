@@ -10,7 +10,7 @@
 > **Note**
 > This component is deprecated since Camel 4.1 and will be removed in a future release.
 
-[Grape](http://docs.groovy-lang.org/latest/html/documentation/grape.md) component allows you to fetch, load and manage additional jars when `CamelContext` is running. In practice with the Camel Grape component you can add new components, data formats and beans to your `CamelContext` without the restart of the router.
+[Grape](http://docs.groovy-lang.org/latest/html/documentation/grape.html) component allows you to fetch, load and manage additional jars when `CamelContext` is running. In practice with the Camel Grape component you can add new components, data formats and beans to your `CamelContext` without the restart of the router.
 
 ## Grape options
 

@@ -79,7 +79,7 @@ Two options of `camel run` need JBang, and the launcher refuses them with exit c
 | Option | Instead |
 | --- | --- |
 | `--camel-version` | Install the Camel CLI of that version (`camel self-update --version X.Y.Z`, or the launcher of that version). |
-| `--open-telemetry-agent` | Install the Camel CLI with JBang (see [Installing with JBang](camel-jbang-installation.html#_installing_with_jbang)), or use `--observe` for the Camel spans only. |
+| `--open-telemetry-agent` | Install the Camel CLI with JBang (see [Installing with JBang](camel-jbang-installation.md#_installing_with_jbang)), or use `--observe` for the Camel spans only. |
 
 Use the same Camel version as the Camel CLI in any case: an older Camel version is supported on a best-effort basis only.
 

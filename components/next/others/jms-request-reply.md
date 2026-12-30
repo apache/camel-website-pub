@@ -86,7 +86,7 @@ from("activemq:queue:in")
 
 ## Request-reply over JMS
 
-Camel supports Request Reply over JMS. In essence the MEP of the Exchange should be `InOut` when you send a message to a JMS queue. The example in [Sending a request and waiting for the reply](../jms-component.html#_sending_a_request_and_waiting_for_the_reply) shows the caller and the service. Camel sets the `JMSReplyTo` header and waits for the reply. You do not need to set `replyTo` or a `JMSReplyTo` header: Camel uses a temporary reply queue by default. Set `replyTo` for a fixed (shared or exclusive) reply queue, see below.
+Camel supports Request Reply over JMS. In essence the MEP of the Exchange should be `InOut` when you send a message to a JMS queue. The example in [Sending a request and waiting for the reply](../jms-component.md#_sending_a_request_and_waiting_for_the_reply) shows the caller and the service. Camel sets the `JMSReplyTo` header and waits for the reply. You do not need to set `replyTo` or a `JMSReplyTo` header: Camel uses a temporary reply queue by default. Set `replyTo` for a fixed (shared or exclusive) reply queue, see below.
 
 Camel offers a number of options to configure request/reply over JMS that influence performance and clustered environments. The table below summaries the options.
 
@@ -213,7 +213,7 @@ The option `disableReplyTo=true` also sends the message without waiting for a re
 When doing messaging between systems, it is desirable that the systems have synchronized clocks. For example, when sending a [JMS](../jms-component.md) message, then you can set a time to live value on the message. Then the receiver can inspect this value and determine if the message is already expired, and thus drop the message instead of consume and process it. However, this requires that both sender and receiver have synchronized clocks.
 
 > **Note**
-> If you are using [ActiveMQ](http://activemq.apache.org/), then you can use the [timestamp plugin](http://activemq.apache.org/timestampplugin.md) to synchronize clocks.
+> If you are using [ActiveMQ](http://activemq.apache.org/), then you can use the [timestamp plugin](http://activemq.apache.org/timestampplugin.html) to synchronize clocks.
 
 ## About time to live
 

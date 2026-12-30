@@ -1,6 +1,6 @@
 # Message Expiration
 
-Camel supports the [Message Expiration](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageExpiration.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Message Expiration](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageExpiration.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How can a sender indicate when a message should be considered stale and thus should not be processed?
 

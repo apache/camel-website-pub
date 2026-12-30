@@ -10,7 +10,7 @@ In a previous blog post related to Artificial Intelligence with Camel, we introd
 
 # AI service resolution by name
 
-So, let’s remember the context. When it comes to using a [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.md) AI service through the Camel bean syntax, we could proceed as below:
+So, let’s remember the context. When it comes to using a [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.html) AI service through the Camel bean syntax, we could proceed as below:
 
 ```
 @ApplicationScoped

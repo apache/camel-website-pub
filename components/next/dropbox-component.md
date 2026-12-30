@@ -850,4 +850,4 @@ The following objects are set on message body result:
  
 | Object type | Description |
 | --- | --- |
-| `List<com.dropbox.core.v2.files.SearchMatchV2>` | list of the file path found. For more information on this object, refer to [Dropbox documentation](https://javadoc.io/doc/com.dropbox.core/dropbox-core-sdk/latest/com/dropbox/core/v2/files/SearchMatchV2.md). |
+| `List<com.dropbox.core.v2.files.SearchMatchV2>` | list of the file path found. For more information on this object, refer to [Dropbox documentation](https://javadoc.io/doc/com.dropbox.core/dropbox-core-sdk/latest/com/dropbox/core/v2/files/SearchMatchV2.html). |

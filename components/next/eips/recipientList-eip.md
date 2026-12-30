@@ -1,6 +1,6 @@
 # Recipient List
 
-Camel supports the [Recipient List](https://www.enterpriseintegrationpatterns.com/RecipientList.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Recipient List](https://www.enterpriseintegrationpatterns.com/RecipientList.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How do we route a message to a list of dynamically specified recipients?
 

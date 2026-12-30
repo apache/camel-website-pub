@@ -2,7 +2,7 @@
 
 The process is _mutatis mutandis_ the same as for the main Apache Camel repository - see the [Release guide](../../../manual/release-guide.md) page of the Camel documentation.
 
-Here, just a sketch of the repeating part, after you have performed the initial setup following the [Camel Release guide](../../../manual/release-guide.md). In particular the section about setting up your maven environment as described in [Camel Release Maven Setup](../../../manual/release-guide.html#ReleaseGuide-MavenSetup).
+Here, just a sketch of the repeating part, after you have performed the initial setup following the [Camel Release guide](../../../manual/release-guide.md). In particular the section about setting up your maven environment as described in [Camel Release Maven Setup](../../../manual/release-guide.md#ReleaseGuide-MavenSetup).
 
 ## Pre release tasks
 
@@ -29,7 +29,7 @@ $ export APACHE_PASS=
 > A good branch name is in the form `camel-kafka-connector-4.8.x` if you are performing `4.8.0` release.
 
 > **Important**
-> If you followed [Camel Release Maven Setup](../../../manual/release-guide.html#ReleaseGuide-MavenSetup) you should have your gpg mave settings in a profile called `gpg` tha is used in some commands as `-Pgpg`. If that is not the case, change the commands accordingly to your setup.
+> If you followed [Camel Release Maven Setup](../../../manual/release-guide.md#ReleaseGuide-MavenSetup) you should have your gpg mave settings in a profile called `gpg` tha is used in some commands as `-Pgpg`. If that is not the case, change the commands accordingly to your setup.
 
 ## Create a release branch
 

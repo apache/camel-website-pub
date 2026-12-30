@@ -1,6 +1,6 @@
 # Transactional Client
 
-Camel supports the [Transactional Client](http://www.enterpriseintegrationpatterns.com/TransactionalClient.md) from the [EIP patterns](enterprise-integration-patterns.md) using JTA transactions.
+Camel supports the [Transactional Client](http://www.enterpriseintegrationpatterns.com/TransactionalClient.html) from the [EIP patterns](enterprise-integration-patterns.md) using JTA transactions.
 
 How can a client control its transactions with the messaging system?
 

@@ -574,7 +574,7 @@ from("direct:...")
             uri: olingo2://create/Manufacturers
 ```
 
-The following route polls Manufacturer [delta feed](http://olingo.apache.org/doc/tutorials/deltaClient.md) every 30 seconds. The bean **blah** updates the bean **paramsBean** to add an updated **!deltatoken** property with the value returned in the **ODataDeltaFeed** result. Since the initial delta token is not known, the consumer endpoint will produce an **ODataFeed** value the first time, and **ODataDeltaFeed** on subsequent polls.
+The following route polls Manufacturer [delta feed](http://olingo.apache.org/doc/tutorials/deltaClient.html) every 30 seconds. The bean **blah** updates the bean **paramsBean** to add an updated **!deltatoken** property with the value returned in the **ODataDeltaFeed** result. Since the initial delta token is not known, the consumer endpoint will produce an **ODataFeed** value the first time, and **ODataDeltaFeed** on subsequent polls.
 
 -   Java
     

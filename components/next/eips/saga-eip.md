@@ -4,7 +4,7 @@ The Saga EIP provides a way to define a series of related actions in a Camel rou
 
 Although their main purpose is similar, Sagas are different from classical ACID distributed (XA) transactions. That is because the status of the different participating services is guaranteed to be consistent only at the end of the Saga and not in any intermediate step (lack of isolation).
 
-![image](_images/eip/SagaPattern.png)
+![A distributed transaction over the order and customer services becomes a saga: a local transaction in each service, connected by messages or events](_images/eip/SagaPattern.png)
 
 Conversely, Sagas are suitable for many use cases where usage of distributed transactions is discouraged. For example, services participating in a Saga are allowed to use any kind of datastore: classical databases or even NoSQL non-transactional databases. Sagas are also suitable for being used in stateless cloud services as they do not require a transaction log to be stored alongside the service.
 
@@ -124,7 +124,7 @@ This service belongs in the `camel-support` module.
 
 ### Using the LRA Saga Service
 
-The LRA Saga Service is an implementation based on the MicroProfile sandbox LRA specification. It leverages an **external Saga coordinator** to control the execution of the various steps of the Saga. The proposed reference implementation for the LRA specification is the [Narayana LRA Coordinator](http://jbossts.blogspot.it/2017/12/narayana-lra-implementation-of-saga.md). Users can follow instructions present on the Narayana website to **start up a remote instance of the coordinator**.
+The LRA Saga Service is an implementation based on the MicroProfile sandbox LRA specification. It leverages an **external Saga coordinator** to control the execution of the various steps of the Saga. The proposed reference implementation for the LRA specification is the [Narayana LRA Coordinator](http://jbossts.blogspot.it/2017/12/narayana-lra-implementation-of-saga.html). Users can follow instructions present on the Narayana website to **start up a remote instance of the coordinator**.
 
 The URL of the LRA coordinator is a required parameter of the Camel LRA service. The Camel application and the LRA service communicate using the HTTP protocol.
 
@@ -550,6 +550,10 @@ from("direct:order")
         - to:
             uri: direct:notify # not part of the saga
 ```
+
+The route above, drawn by Camel:
+
+![Diagram: from direct:order to a saga with direct:reserveCredit and direct:reserveStock in it, and then to direct:notify](_images/eip/route-saga.png)
 
 A saga must have at least one nested step, otherwise the route fails to start.
 

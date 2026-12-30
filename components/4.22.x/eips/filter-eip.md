@@ -1,6 +1,6 @@
 # Filter
 
-The [Message Filter](http://www.enterpriseintegrationpatterns.com/Filter.md) from the [EIP patterns](enterprise-integration-patterns.md) allows you to filter messages.
+The [Message Filter](http://www.enterpriseintegrationpatterns.com/Filter.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to filter messages.
 
 How can a component avoid receiving uninteresting messages?
 

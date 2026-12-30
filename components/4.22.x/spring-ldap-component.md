@@ -21,7 +21,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 spring-ldap:springLdapTemplate\[?options\]
 
-Where **springLdapTemplate** is the name of the [Spring LDAP Template bean](http://static.springsource.org/spring-ldap/site/apidocs/org/springframework/ldap/core/LdapTemplate.md). In this bean, you configure the URL and the credentials for your LDAP access.
+Where **springLdapTemplate** is the name of the [Spring LDAP Template bean](http://static.springsource.org/spring-ldap/site/apidocs/org/springframework/ldap/core/LdapTemplate.html). In this bean, you configure the URL and the credentials for your LDAP access.
 
 ## Configuring Options
 
@@ -154,7 +154,7 @@ The message body must have an entry with the key **`filter`**. The value must be
 
 ### Bind
 
-The message body must have an entry with the key **`attributes`**. The value must be an instance of [javax.naming.directory.Attributes](http://docs.oracle.com/javase/6/docs/api/javax/naming/directory/Attributes.md) This entry specifies the LDAP node to be created.
+The message body must have an entry with the key **`attributes`**. The value must be an instance of [javax.naming.directory.Attributes](http://docs.oracle.com/javase/6/docs/api/javax/naming/directory/Attributes.html) This entry specifies the LDAP node to be created.
 
 ### Unbind
 
@@ -166,7 +166,7 @@ The message body must have entries with the keys **`filter`** and **`password`**
 
 ### Modify Attributes
 
-The message body must have an entry with the key **`modificationItems`**. The value must be an instance of any array of type [javax.naming.directory.ModificationItem](http://docs.oracle.com/javase/6/docs/api/javax/naming/directory/ModificationItem.md)
+The message body must have an entry with the key **`modificationItems`**. The value must be an instance of any array of type [javax.naming.directory.ModificationItem](http://docs.oracle.com/javase/6/docs/api/javax/naming/directory/ModificationItem.html)
 
 ### Function-Driven
 

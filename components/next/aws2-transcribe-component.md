@@ -420,7 +420,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 Without any of these options, the component itself reads the Java system properties `aws.accessKeyId` and `aws.secretKey` (not `aws.secretAccessKey`), or else the environment variables `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, as static credentials.
 
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.md)
+For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
 
 ### Example
 

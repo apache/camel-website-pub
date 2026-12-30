@@ -236,7 +236,7 @@ _Java-only: loading XQuery script from classpath with class literal_
 
 XQuery is a very powerful language for querying, searching, sorting and returning XML. For help learning XQuery, try these tutorials
 
--   Mike Kay’s [XQuery Primer](http://www.stylusstudio.com/xquery_primer.md)
+-   Mike Kay’s [XQuery Primer](http://www.stylusstudio.com/xquery_primer.html)
     
 -   The W3Schools [XQuery Tutorial](http://www.w3schools.com/xml/xquery_intro.asp)
     

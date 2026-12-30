@@ -457,7 +457,7 @@ Which requests Camel refuses itself depends on the status code:
     
 -   415 and 406: with `clientRequestValidation`. On [Platform HTTP](../components/4.22.x/platform-http-component.md), the HTTP server answers them before that. Set `serverRequestValidation=false` on the component to leave it to Camel.
     
--   404 and 405: only for contract-first Rest DSL. Set `unmatchedRequestHandling` to `camel`, so that the HTTP server leaves these requests to Camel, and also those with a 415 or 406. See [Unmatched requests](../components/next/rest-openapi-component.html#_unmatched_requests). For code-first Rest DSL, the HTTP server answers these requests.
+-   404 and 405: only for contract-first Rest DSL. Set `unmatchedRequestHandling` to `camel`, so that the HTTP server leaves these requests to Camel, and also those with a 415 or 406. See [Unmatched requests](../components/next/rest-openapi-component.md#_unmatched_requests). For code-first Rest DSL, the HTTP server answers these requests.
     
 
 ### Answering a refused request with a Java bean

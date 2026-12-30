@@ -115,6 +115,10 @@ from("direct:review").log("Review: ${body}");
         - log: "Review: ${body}"
 ```
 
+The first of the routes above, drawn by Camel:
+
+![Diagram: from direct:tickets to a switch on the header department with three branches: billing goes to direct:billing, technical goes to direct:technical, and otherwise to direct:review](_images/eip/route-switch.png)
+
 Send a message to any of these equivalent routes with a `ProducerTemplate`:
 
 ```java

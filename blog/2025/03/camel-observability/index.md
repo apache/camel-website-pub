@@ -22,7 +22,7 @@ The goal of the component is twofold. For one side we want to provide a single p
 
 In this first implementation we have focused on metrics, health and traces. Logs are still to be configured separately, but the long term goal is to include this feature as well. The component is strongly opinionated toward the more recent standard de facto. It turns more efficient in terms of software management to use a given set of technologies.
 
-The two “standard” technology we are using are [Micrometer Prometheus](https://docs.micrometer.io/micrometer/reference/implementations/prometheus.md) (for metrics) and [OpenTelemetry](https://opentelemetry.io/) (for traces).
+The two “standard” technology we are using are [Micrometer Prometheus](https://docs.micrometer.io/micrometer/reference/implementations/prometheus.html) (for metrics) and [OpenTelemetry](https://opentelemetry.io/) (for traces).
 
 The component is thought to be dropped as a dependency to your application and configure by itself (like a Spring Boot starter experience). Indeed, adding the dependency to your application POM will suffice to expose all the observability services available in Camel with a set of default settings. Any further customization can be included in the regular `application.properties` as it happens normally.
 

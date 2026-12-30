@@ -1,6 +1,6 @@
 # Resequence
 
-Camel supports the [Resequencer](http://www.enterpriseintegrationpatterns.com/Resequencer.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Resequencer](http://www.enterpriseintegrationpatterns.com/Resequencer.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How can we get a stream of related but out-of-sequence messages back into the correct order?
 

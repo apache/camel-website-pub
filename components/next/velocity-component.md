@@ -173,7 +173,7 @@ exchange.getIn().setHeader("CamelVelocityContext", velocityContext);
 
 ### Using Velocity Tools such as EscapeTool
 
-Anything you store in an exchange variable is available to the template via `$variables`. This makes it easy to hand [Velocity Tools](https://velocity.apache.org/tools/devel/apidocs/org/apache/velocity/tools/generic/EscapeTool.md) such as `EscapeTool` to the template, so special characters can be escaped for HTML, XML, JSON, SQL, or URLs directly in the template, instead of pre-processing the message before calling the template.
+Anything you store in an exchange variable is available to the template via `$variables`. This makes it easy to hand [Velocity Tools](https://velocity.apache.org/tools/devel/apidocs/org/apache/velocity/tools/generic/EscapeTool.html) such as `EscapeTool` to the template, so special characters can be escaped for HTML, XML, JSON, SQL, or URLs directly in the template, instead of pre-processing the message before calling the template.
 
 First, add the Velocity Tools dependency to your project (Camel does not ship it):
 

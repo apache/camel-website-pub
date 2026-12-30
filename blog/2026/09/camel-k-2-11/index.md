@@ -57,7 +57,7 @@ This installation procedure is available in all installation methodologies, and 
 
 ## Enable custom components
 
-Although Camel has a lot of components, sometimes you may want to **provide your own component** and use it. Now you can do that also in Camel K, see the [Camel custom components documentation](../../../../camel-k/next/configuration/dependencies.html#custom-components) to learn more.
+Although Camel has a lot of components, sometimes you may want to **provide your own component** and use it. Now you can do that also in Camel K, see the [Camel custom components documentation](../../../../camel-k/next/configuration/dependencies.md#custom-components) to learn more.
 
 ## Add resource request/limit support for init and sidecar containers
 

@@ -302,7 +302,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ### Transport security and authentication support
 
-The following [authentication](https://grpc.io/docs/guides/auth.md) mechanisms are built-in to gRPC and available in this component:
+The following [authentication](https://grpc.io/docs/guides/auth.html) mechanisms are built-in to gRPC and available in this component:
 
 -   **SSL/TLS:** gRPC has SSL/TLS integration and promotes the use of SSL/TLS to authenticate the server, and to encrypt all the data exchanged between the client and the server. Optional mechanisms are available for clients to provide certificates for mutual authentication.
     

@@ -62,9 +62,9 @@ The TUI organizes information into tabs. Press the number keys `1` through `0` t
 | 7 | Endpoints | All registered endpoints with usage statistics, their documentation, and the WSDL of a `cxf` endpoint. |
 | 8 | Inspect | Message history and tracing — step through exchanges processor by processor. |
 | 9 | Errors | Failures with stack traces and exchange context. |
-| 0 | More | 38 more tabs in six groups (see below). |
+| 0 | More | 40 more tabs in six groups (see below). |
 
-An opened project that is not running yet has only the Overview and Source tabs (and Tests, once a Citrus test was run from it). The Log tab and the Overview are there for an infrastructure service.
+An opened project that is not running yet has only the Overview, Source and Upgrade (key `3`) tabs (and Tests, once a Citrus test was run from it). The Log tab and the Overview are there for an infrastructure service.
 
 The tab headers have badges with live counts: the number of running integrations on Overview, the routes on Routes, the endpoints on Endpoints, the kept exchanges on Inspect (`(*)` while tracing), the errors on Errors (in red), and the open circuit breakers on More (`(1 OPEN)`, in red).
 
@@ -112,6 +112,7 @@ A tab is listed only when the selected integration has what it shows:
 | Configuration | always |
 | CVE Audit | always |
 | Maven Dependencies | always |
+| Replay | recorded messages were replayed (`F2`, Replay Messages) |
 | Tests | a Citrus test was run from the run options form |
 | Type Converters | always |
 | Transformers | the integration has data type transformers |
@@ -119,7 +120,7 @@ A tab is listed only when the selected integration has what it shows:
 
 See [Observing Integrations](camel-jbang-tui-observe.md) for what each tab shows, and its keys.
 
-Two panels can be opened on top of any tab: `F6` opens an [embedded shell](camel-jbang-tui-settings.html#_embedded_shell_f6) for running `camel` commands, and `F8` opens the [AI panel](camel-jbang-tui-ai.md) for asking questions about the running integrations. The panel is one of several ways to use AI with the TUI; see [Ways to Use AI](camel-jbang-tui-ai-ways.md) for how they compare.
+Two panels can be opened on top of any tab: `F6` opens an [embedded shell](camel-jbang-tui-settings.md#_embedded_shell_f6) for running `camel` commands, and `F8` opens the [AI panel](camel-jbang-tui-ai.md) for asking questions about the running integrations. The panel is one of several ways to use AI with the TUI; see [Ways to Use AI](camel-jbang-tui-ai-ways.md) for how they compare.
 
 ## More about the TUI
 
@@ -147,7 +148,7 @@ Two panels can be opened on top of any tab: `F6` opens an [embedded shell](camel
 | `1` - `0` | Jump to a tab by number (`0` opens the More menu) |
 | `Shift+F2` | Go to a tab by name |
 | `F1` / `?` | Context-sensitive help of the tab (toggle) |
-| `F2` | Actions menu (screenshots and recordings are under _Screen…​_), see [Actions Menu](camel-jbang-tui-settings.html#_actions_menu_f2) |
+| `F2` | Actions menu (screenshots and recordings are under _Screen…​_), see [Actions Menu](camel-jbang-tui-settings.md#_actions_menu_f2) |
 | `F3` | Switch between integrations (when more than one runs) |
 | `Ctrl+F` | Browse the selected integration’s source files (the Overview tab also has plain `f`) |
 | `Ctrl+L` | Pin the log below the other tabs; press again to change its height, until it is unpinned |
@@ -158,7 +159,7 @@ Two panels can be opened on top of any tab: `F6` opens an [embedded shell](camel
 | `Ctrl+C` | Quit at once |
 | `Esc` | Close the popup, go back, or return to the Overview tab |
 
-The keys of each tab are in the help of the tab (`F1`), and on the pages of the tabs: [Source](camel-jbang-tui-source-editor.html#_keyboard_shortcuts), [Diagram](camel-jbang-tui-diagram.html#_keyboard_shortcuts), and [the other tabs](camel-jbang-tui-observe.html#_keyboard_shortcuts).
+The keys of each tab are in the help of the tab (`F1`), and on the pages of the tabs: [Source](camel-jbang-tui-source-editor.md#_keyboard_shortcuts), [Diagram](camel-jbang-tui-diagram.md#_keyboard_shortcuts), and [the other tabs](camel-jbang-tui-observe.md#_keyboard_shortcuts).
 
 ### Run Menu (F10)
 
@@ -209,15 +210,15 @@ Open `F2` and choose _Browse Recipes…​_ to browse the curated integration-pa
 | Option | Description | Default |
 | --- | --- | --- |
 | `[name|pid|directory]` | Name or PID of a running Camel integration to select, or the path of a directory. A directory opens as a project in the Source tab — you can browse the source code and run it with `F10`. When omitted, the TUI finds all running integrations. |  |
-| `--mcp` | Enable the embedded MCP server for AI agent access to the TUI. See [Enabling MCP](camel-jbang-tui-ai-agents.html#_enabling_mcp). | `false` |
+| `--mcp` | Enable the embedded MCP server for AI agent access to the TUI. See [Enabling MCP](camel-jbang-tui-ai-agents.md#_enabling_mcp). | `false` |
 | `--mcp-port` | Port for the embedded MCP server. | `8123` |
-| `--web` | Enable the browser-accessible terminal (WebSocket) server. Without an interactive terminal (a script, a CI job, a background shell) it serves browsers only. See [Web Browser Access](camel-jbang-tui-settings.html#_web_browser_access). | `false` |
+| `--web` | Enable the browser-accessible terminal (WebSocket) server. Without an interactive terminal (a script, a CI job, a background shell) it serves browsers only. See [Web Browser Access](camel-jbang-tui-settings.md#_web_browser_access). | `false` |
 | `--web-port` | Port for the web terminal server. | `8090` |
 | `--refresh` | Screen refresh interval in milliseconds. | `100` |
-| `--theme` | Color theme for this session, such as `dark`, `tokyo-night` or `catppuccin-latte`: one of the 21 themes listed in [Theme](camel-jbang-tui-settings.html#_theme). An unknown name is refused. Overrides the saved `camel.tui.theme` setting for this session. |  |
-| `--panel-theme` | Color theme of the shell (`F6`) and AI (`F8`) panels for this session, or `same` for the main theme. See [Panel Theme](camel-jbang-tui-settings.html#_panel_theme). Overrides the persisted `camel.tui.panelTheme` preference when set. |  |
-| `--defaults` | Start with the default settings, as a new user sees the TUI: the saved `camel.tui.*` settings are not read, and what you change lasts for the session only. See [Settings](camel-jbang-tui-settings.html#_settings). | `false` |
-| `--record=<file>` | Play a `.tape` file in the TUI and record it to an Asciinema `.cast` file next to it. Cannot be combined with `--web`. See [Scripted Recording](camel-jbang-tui-recording.html#_scripted_recording) for the tape commands. |  |
+| `--theme` | Color theme for this session, such as `dark`, `tokyo-night` or `catppuccin-latte`: one of the 21 themes listed in [Theme](camel-jbang-tui-settings.md#_theme). An unknown name is refused. Overrides the saved `camel.tui.theme` setting for this session. |  |
+| `--panel-theme` | Color theme of the shell (`F6`) and AI (`F8`) panels for this session, or `same` for the main theme. See [Panel Theme](camel-jbang-tui-settings.md#_panel_theme). Overrides the persisted `camel.tui.panelTheme` preference when set. |  |
+| `--defaults` | Start with the default settings, as a new user sees the TUI: the saved `camel.tui.*` settings are not read, and what you change lasts for the session only. See [Settings](camel-jbang-tui-settings.md#_settings). | `false` |
+| `--record=<file>` | Play a `.tape` file in the TUI and record it to an Asciinema `.cast` file next to it. Cannot be combined with `--web`. See [Scripted Recording](camel-jbang-tui-recording.md#_scripted_recording) for the tape commands. |  |
 | `--record-size` | Size of the recorded terminal for `--record`, as `<cols>x<rows>`. | `200x50` |
 | `--record-fps` | Frames per second captured by `--record`. | `10` |
 | `--record-duration` | Maximum duration in milliseconds captured by `--record`. | `120000` |

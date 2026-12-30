@@ -1,6 +1,6 @@
 # Publish Subscribe Channel
 
-Camel supports the [Publish-Subscribe Channel](http://www.enterpriseintegrationpatterns.com/PublishSubscribeChannel.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Publish-Subscribe Channel](http://www.enterpriseintegrationpatterns.com/PublishSubscribeChannel.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 How can the sender broadcast an event to all interested receivers?
 

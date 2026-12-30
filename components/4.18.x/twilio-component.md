@@ -5178,7 +5178,7 @@ Endpoint can be one of:
 
 Available endpoints differ depending on the endpoint prefixes.
 
-For more information on the endpoints and options, see [Twilio API documentation](https://www.twilio.com/docs/libraries/reference/twilio-java/index.md).
+For more information on the endpoints and options, see [Twilio API documentation](https://www.twilio.com/docs/libraries/reference/twilio-java/index.html).
 
 ## Spring Boot Auto-Configuration
 

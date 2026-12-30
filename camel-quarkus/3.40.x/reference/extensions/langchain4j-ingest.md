@@ -143,7 +143,7 @@ Note that the import order is paramount when using maven `dependencyManagement`.
 
 The `EmbeddingStore` and `EmbeddingModel` beans used by an ingestion pipeline are regular CDI beans, so they can be shared with Quarkus LangChain4j. This includes embedding stores configured through Quarkus LangChain4j.
 
-Combined with the [RAG augmentor bridge](langchain4j-embeddingstore.html#extensions-langchain4j-embeddingstore-usage-retrieval-augmentors-for-registeraiservice), an `@RegisterAiService` interface can retrieve content from the embedding store populated by a pipeline.
+Combined with the [RAG augmentor bridge](langchain4j-embeddingstore.md#extensions-langchain4j-embeddingstore-usage-retrieval-augmentors-for-registeraiservice), an `@RegisterAiService` interface can retrieve content from the embedding store populated by a pipeline.
 
 ## Additional Camel Quarkus configuration
 

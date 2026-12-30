@@ -197,7 +197,7 @@ camel trace md-shop --action=dump --show-headers=false --show-exchange-variables
   Order 73
 ```
 
-`camel get history` and `camel cmd browse` take several of these options too. With `camel cmd send` the options apply to the reply (see [Waiting for a reply](camel-jbang-devtools.html#_waiting_for_a_reply)).
+`camel get history` and `camel cmd browse` take several of these options too. With `camel cmd send` the options apply to the reply (see [Waiting for a reply](camel-jbang-devtools.md#_waiting_for_a_reply)).
 
 ## IDE route debugging
 

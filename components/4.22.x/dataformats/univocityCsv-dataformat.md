@@ -2,7 +2,7 @@
 
 **Since Camel 2.15**
 
-This [Data Format](../../../manual/data-format.md) uses [uniVocity-parsers](https://www.univocity.com/pages/univocity_parsers_tutorial.md) for reading and writing three kinds of tabular data text files:
+This [Data Format](../../../manual/data-format.md) uses [uniVocity-parsers](https://www.univocity.com/pages/univocity_parsers_tutorial.html) for reading and writing three kinds of tabular data text files:
 
 -   CSV (Comma Separated Values), where the values are separated by a symbol (usually a comma)
     

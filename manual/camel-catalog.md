@@ -14,6 +14,8 @@ The Camel catalog describes everything in a Camel release: every component, data
     
 -   The Camel and Camel Quarkus releases, and the Apache Camel security advisories.
     
+-   The entries of the Camel 4.x upgrade guides (see [The upgrade guides as JSON](camel-4x-upgrade-guide.md#_the_upgrade_guides_as_json)).
+    
 -   The OpenAPI specification of the dev console endpoints, the model of the camel-chaos rules, and pattern recipes for AI tools.
     
 
@@ -84,6 +86,7 @@ The main methods of `CamelCatalog`:
 | `endpointProperties`, `endpointLenientProperties`, `endpointComponentName`, `asEndpointUri`, `asEndpointUriXml`, `matchEndpointIdentity` | Parse an endpoint URI into its options, and build one from options. |
 | `springSchemaAsXml`, `xmlIoSchemaAsXml`, `mainJsonSchema`, `jbangJsonSchema` | The XML schemas of the XML DSLs, and the options of Camel Main and the Camel CLI. |
 | `camelReleases`, `camelQuarkusReleases`, `camelSecurityAdvisories` | The releases of Camel and Camel Quarkus, and the Apache Camel security advisories. |
+| `camelUpgradeGuideEntries` | The entries of the Camel 4.x upgrade guides. `UpgradeGuideHelper.entries` finds those that apply to an upgrade from one version to another. |
 | `devConsolesOpenApiSpec`, `chaosModelJSon`, `patternRecipesJSon` | The OpenAPI specification of the dev consoles, the model of the camel-chaos rules, and the pattern recipes. |
 | `loadVersion`, `getLoadedVersion`, `loadRuntimeProviderVersion`, `setRuntimeProvider`, `setVersionManager` | Switch to another Camel version or runtime (see below). |
 

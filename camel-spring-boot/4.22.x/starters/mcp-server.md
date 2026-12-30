@@ -55,7 +55,7 @@ camel.mcp-server.tool-timeout = 10000
 
 The streamable HTTP transport has to be selected explicitly with `spring.ai.mcp.server.protocol=STREAMABLE`; when the property is not set, Spring AI serves the deprecated SSE transport instead and there is no endpoint at `/mcp`.
 
-Serving concerns are configured on the Spring AI MCP server — see the [Spring AI MCP server documentation](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-streamable-http-server-boot-starter-docs.md) for the full list of `spring.ai.mcp.server.*` options. For example:
+Serving concerns are configured on the Spring AI MCP server — see the [Spring AI MCP server documentation](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-streamable-http-server-boot-starter-docs.html) for the full list of `spring.ai.mcp.server.*` options. For example:
 
 ```properties
 spring.ai.mcp.server.protocol = STREAMABLE
@@ -139,7 +139,7 @@ A stdio server is launched by the client instead of being connected to over a UR
 }
 ```
 
-See the [Spring AI MCP Server Boot Starter documentation](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-server-boot-starter-docs.md) for the transport options and the full list of `spring.ai.mcp.server.*` properties. On Quarkus the equivalent setup is described in the [quarkus-mcp-server stdio guide](https://docs.quarkiverse.io/quarkus-mcp-server/dev/getting-started-stdio.md).
+See the [Spring AI MCP Server Boot Starter documentation](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-server-boot-starter-docs.html) for the transport options and the full list of `spring.ai.mcp.server.*` properties. On Quarkus the equivalent setup is described in the [quarkus-mcp-server stdio guide](https://docs.quarkiverse.io/quarkus-mcp-server/dev/getting-started-stdio.html).
 
 ### Mixing with Spring-defined tools
 

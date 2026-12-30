@@ -15,7 +15,7 @@ Added basic support for Java 21 virtual threads. Note this is experimental and t
 The simple language can now work better with JSon and XML with inlined jq/jsonpath/xpath functions. This can be used for basic message transformation. You can find an examples at:
 
 -   [json transformation](https://github.com/apache/camel-kamelets-examples/tree/main/jbang/json-transform)
--   [xml transformation](../../../../components/next/languages/xpath-language.html#_transforming_an_xml_message)
+-   [xml transformation](../../../../components/next/languages/xpath-language.md#_transforming_an_xml_message)
 
 We added `debugStandby` option to allow route debugging a running Camel application on demand. Being in standby mode has no overhead and only when debugging is activated then Camel runs in debugging mode, which can then be deactivated to go back to run in normal mode.
 
@@ -98,7 +98,7 @@ You can now also easily use JBang way of editing source code in your favorite ed
 
 You can find an example at [jbang-edit example](https://github.com/apache/camel-kamelets-examples/tree/main/jbang/jbang-edit).
 
-Another new functionality is the _live message transformer_ with the new `camel transform message` command. You can find detailed information in the [camel-jbang docs](../../../../manual/camel-jbang-transforming.html#_transforming_messages_data_mapping), a basic example is here [json transformation](https://github.com/apache/camel-kamelets-examples/tree/main/jbang/json-transform), and we have a [video recording on YouTube](https://www.youtube.com/watch?v=ntVRSBcBBLU).
+Another new functionality is the _live message transformer_ with the new `camel transform message` command. You can find detailed information in the [camel-jbang docs](../../../../manual/camel-jbang-transforming.md#_transforming_messages_data_mapping), a basic example is here [json transformation](https://github.com/apache/camel-kamelets-examples/tree/main/jbang/json-transform), and we have a [video recording on YouTube](https://www.youtube.com/watch?v=ntVRSBcBBLU).
 
 We have improved the `camel export` to avoid starting some services that was not needed, which could potentially cause the export to fail or take longer time.
 

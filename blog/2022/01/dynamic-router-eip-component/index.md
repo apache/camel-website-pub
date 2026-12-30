@@ -26,7 +26,7 @@ So, let’s have a look at both implementations to see what this new component p
 
 ![Dynamic Router EIP](./DynamicRouter.gif)
 
-Above, you see a diagram of the Dynamic Router [EIP](https://www.enterpriseintegrationpatterns.com/DynamicRouter.md). What I like best about this pattern is that the routing participants (A, B, and C) can utilize a control channel to provide their routing rules to the rule base inside the Dynamic Router itself. When a message comes in through the input channel, the message router consults the dynamic rule base, and sends the message to the recipient with matching rules in the rule base.
+Above, you see a diagram of the Dynamic Router [EIP](https://www.enterpriseintegrationpatterns.com/DynamicRouter.html). What I like best about this pattern is that the routing participants (A, B, and C) can utilize a control channel to provide their routing rules to the rule base inside the Dynamic Router itself. When a message comes in through the input channel, the message router consults the dynamic rule base, and sends the message to the recipient with matching rules in the rule base.
 
 ### Skip Reading? Jump Right In!
 

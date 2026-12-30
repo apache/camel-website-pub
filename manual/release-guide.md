@@ -112,7 +112,7 @@ Now you can proceed with the release.
 
 Before you deploy anything to the [Apache Nexus repository](https://repository.apache.org) with Maven, configure your `~/.m2/settings.xml` so that the deployed artifacts are group-writable. Otherwise, other developers cannot overwrite your SNAPSHOT releases with newer versions.
 
-The settings follow the guidelines of the Maven project. Pay attention to the [password encryption recommendations](https://maven.apache.org/guides/mini/guide-encryption.md).
+The settings follow the guidelines of the Maven project. Pay attention to the [password encryption recommendations](https://maven.apache.org/guides/mini/guide-encryption.html).
 
 ```xml
 <settings>

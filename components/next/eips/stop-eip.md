@@ -2,7 +2,7 @@
 
 How can I stop routing a message?
 
-![image](_images/eip/MessageExpirationIcon.gif)
+![A clock: the icon of the Message Expiration pattern](_images/eip/MessageExpirationIcon.gif)
 
 Use a special filter to mark the message to be stopped.
 
@@ -60,12 +60,14 @@ XML
     </when>
     <when>
       <simple>${body} contains 'Bye'</simple>
+      <to uri="mock:bye"/>
       <stop/>
     </when>
     <otherwise>
       <to uri="mock:other"/>
     </otherwise>
   </choice>
+  <to uri="mock:result"/>
 </route>
 ```
 
@@ -80,11 +82,15 @@ In YAML you use an empty `stop: {}` node as shown:
       steps:
         - choice:
             when:
-              - simple: "${body} contains 'Hello'"
+              - expression:
+                  simple:
+                    expression: "${body} contains 'Hello'"
                 steps:
                   - to:
                       uri: mock:hello
-              - simple: "${body} contains 'Bye'"
+              - expression:
+                  simple:
+                    expression: "${body} contains 'Bye'"
                 steps:
                   - to:
                       uri: mock:bye
@@ -96,6 +102,10 @@ In YAML you use an empty `stop: {}` node as shown:
         - to:
             uri: mock:result
 ```
+
+The route above, drawn by Camel:
+
+![Diagram: from direct:start to a choice with three branches: Hello goes to mock:hello, Bye goes to mock:bye and then stop, and otherwise to mock:other; after the choice to mock:result](_images/eip/route-stop.png)
 
 ### Stopping Exchange from Java code
 

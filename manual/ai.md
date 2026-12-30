@@ -18,7 +18,7 @@ AI and Camel meet in two places: in the integrations you run, and in the tools y
  
 | You want to | Read |
 | --- | --- |
-| Have an AI coding assistant write and test your routes | [Getting Started with an AI coding assistant](getting-started.html#_getting_started_with_an_ai_coding_assistant) |
+| Have an AI coding assistant write and test your routes | [Getting Started with an AI coding assistant](getting-started.md#_getting_started_with_an_ai_coding_assistant) |
 | Give the assistant the Camel catalog and your running integrations as MCP tools | [Camel CLI MCP Server](camel-jbang-mcp.md) |
 | Ask questions about a running integration, or have a route explained, on the command line | [Camel CLI AI Tools](camel-jbang-ai.md) |
 | Work with a model or a coding agent inside the terminal UI | [Camel TUI Ways to Use AI](camel-jbang-tui-ai-ways.md) |

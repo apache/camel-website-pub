@@ -250,7 +250,7 @@ _XML-only:_
 
 This namespace uses `foo` as prefix, so the `<xquery>` expression uses `foo:` to use this namespace.
 
-Several namespaces can also be given inline in one string, with the `namespaceMappings` option, such as `namespaceMappings: "c=http://acme.com/cheese,w=http://acme.com/wine"`. See the [XPath](xpath-language.html#_several_namespaces_in_one_string) language for the syntax.
+Several namespaces can also be given inline in one string, with the `namespaceMappings` option, such as `namespaceMappings: "c=http://acme.com/cheese,w=http://acme.com/wine"`. See the [XPath](xpath-language.md#_several_namespaces_in_one_string) language for the syntax.
 
 ### Sharing namespaces via a registry bean
 
@@ -446,7 +446,7 @@ _Java-only: loading XQuery script from classpath with class literal_
 
 XQuery is a very powerful language for querying, searching, sorting and returning XML. For help learning XQuery, try these tutorials
 
--   Mike Kay’s [XQuery Primer](http://www.stylusstudio.com/xquery_primer.md)
+-   Mike Kay’s [XQuery Primer](http://www.stylusstudio.com/xquery_primer.html)
     
 -   The W3Schools [XQuery Tutorial](http://www.w3schools.com/xml/xquery_intro.asp)
     

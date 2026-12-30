@@ -422,7 +422,7 @@ There are three different Credential Types: `AZURE_IDENTITY`, `TOKEN_CREDENTIAL`
 >     .to("mock:result");
 > ```
 >
-> See [Configuring parameter values using raw values](../../manual/endpoint.html#_configuring_parameter_values_using_raw_values_such_as_passwords) for more details.
+> See [Configuring parameter values using raw values](../../manual/endpoint.md#_configuring_parameter_values_using_raw_values_such_as_passwords) for more details.
 
 **TOKEN\_CREDENTIAL**:
 

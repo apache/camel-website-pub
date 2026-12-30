@@ -1,6 +1,6 @@
 # Event Driven Consumer
 
-Camel supports the [Event Driven Consumer](http://www.enterpriseintegrationpatterns.com/EventDrivenConsumer.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Event Driven Consumer](http://www.enterpriseintegrationpatterns.com/EventDrivenConsumer.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 The default consumer model is event-based (i.e., asynchronous) as this means that the Camel container can then manage pooling, threading and concurrency for you in a declarative manner.
 
@@ -9,7 +9,7 @@ The default consumer model is event-based (i.e., asynchronous) as this means tha
 
 ![image](_images/eip/EventDrivenConsumerSolution.gif)
 
-The Event Driven Consumer is implemented by consumers implementing the [Processor](http://javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.md) interface which is invoked by the [Message Endpoint](message-endpoint.md) when a [Message](message.md) is available for processing.
+The Event Driven Consumer is implemented by consumers implementing the [Processor](http://javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.html) interface which is invoked by the [Message Endpoint](message-endpoint.md) when a [Message](message.md) is available for processing.
 
 ## Example
 

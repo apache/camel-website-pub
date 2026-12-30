@@ -586,7 +586,7 @@ from("direct:start")
 
 ### Notice on InsertList, UpdateList and DeleteList StatementTypes
 
-Parameter of any type (List, Map, etc.) can be passed to mybatis, and an end user is responsible for handling it as required with the help of [mybatis dynamic queries](http://www.mybatis.org/mybatis-3/dynamic-sql.md) capabilities.
+Parameter of any type (List, Map, etc.) can be passed to mybatis, and an end user is responsible for handling it as required with the help of [mybatis dynamic queries](http://www.mybatis.org/mybatis-3/dynamic-sql.html) capabilities.
 
 ### Scheduled polling example
 
@@ -744,7 +744,7 @@ _XML-only: Spring bean declaration for \`DataSourceTransactionManager\`_
 </bean>
 ```
 
-A [mybatis-spring](http://www.mybatis.org/spring/index.md) [`SqlSessionFactoryBean`](http://www.mybatis.org/spring/factorybean.md) then wraps that same `DataSource`:
+A [mybatis-spring](http://www.mybatis.org/spring/index.html) [`SqlSessionFactoryBean`](http://www.mybatis.org/spring/factorybean.html) then wraps that same `DataSource`:
 
 _XML-only: Spring bean declaration for MyBatis \`SqlSessionFactoryBean\`_
 

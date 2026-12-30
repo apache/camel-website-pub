@@ -379,7 +379,7 @@ To call another host with a login, put its URL in the endpoint URI, for example 
 
 The Vert.x Web Client follows redirects by default. The request is re-sent to the redirect target with the headers of the message; Vert.x removes the `Authorization`, `Proxy-Authorization` and `Cookie` headers when the target is on a different origin. To handle redirects yourself, set `followRedirects` to `false` on the `WebClientOptions` given with the `webClientOptions` option: a redirection response then throws a `HttpOperationFailedException`, as described above.
 
-After a 303 the request is re-sent as a `GET`. After a 301, 302, 307 or 308, a `GET`, a `HEAD` and a `QUERY` ([RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.md)) are re-sent with the same method, and the redirection response of any other method is not followed. A `QUERY` is re-sent with its body, except for a `ReadStream` body, which can be read only once: the request to the redirect target then has no body.
+After a 303 the request is re-sent as a `GET`. After a 301, 302, 307 or 308, a `GET`, a `HEAD` and a `QUERY` ([RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html)) are re-sent with the same method, and the redirection response of any other method is not followed. A `QUERY` is re-sent with its body, except for a `ReadStream` body, which can be read only once: the request to the redirect target then has no body.
 
 ### throwExceptionOnFailure
 
@@ -427,12 +427,12 @@ You can send HTTP form parameters in one of two ways.
 
 1.  Set the `Exchange.CONTENT_TYPE` header to the value `application/x-www-form-urlencoded` and ensure the message body is a `String` formatted as form variables. For example `param1=value1&param2=value2`. The names and values are URL decoded (such as `a%26b` for `a&b`) and encoded again when sent, and a repeated name sends all its values.
     
-2.  Set the message body as a [MultiMap](https://vertx.io/docs/apidocs/io/vertx/core/MultiMap.md) which allows you to configure form parameter names and values.
+2.  Set the message body as a [MultiMap](https://vertx.io/docs/apidocs/io/vertx/core/MultiMap.html) which allows you to configure form parameter names and values.
     
 
 ### Multipart form data
 
-You can upload text or binary files by setting the message body as a [MultipartForm](https://vertx.io/docs/apidocs/io/vertx/ext/web/multipart/MultipartForm.md).
+You can upload text or binary files by setting the message body as a [MultipartForm](https://vertx.io/docs/apidocs/io/vertx/ext/web/multipart/MultipartForm.html).
 
 ### Connection pool
 
@@ -454,7 +454,7 @@ from("direct:start")
 
 ### Customizing Vert.x Web Client options
 
-When finer control of the Vert.x Web Client configuration is required, you can bind a custom [WebClientOptions](https://vertx.io/docs/apidocs/io/vertx/ext/web/client/WebClientOptions.md) instance to the registry.
+When finer control of the Vert.x Web Client configuration is required, you can bind a custom [WebClientOptions](https://vertx.io/docs/apidocs/io/vertx/ext/web/client/WebClientOptions.html) instance to the registry.
 
 _Java-only: programmatic `WebClientOptions` configuration and registry binding_
 

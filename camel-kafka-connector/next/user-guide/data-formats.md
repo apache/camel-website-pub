@@ -25,7 +25,7 @@ Each connector task builds a single Camel route from its configuration. The data
 
 On a sink connector:
 
-1.  the record value becomes the message body, and by default the record headers starting with `CamelHeader.` or `CamelProperty.` become Camel headers or exchange properties (see [Message Level Headers](basic-configuration.html#BasicConfiguration-MessageLevelHeaders));
+1.  the record value becomes the message body, and by default the record headers starting with `CamelHeader.` or `CamelProperty.` become Camel headers or exchange properties (see [Message Level Headers](basic-configuration.md#BasicConfiguration-MessageLevelHeaders));
     
 2.  `camel.remove.headers.pattern` removes the matching headers (see [Remove Headers](remove-headers.md));
     

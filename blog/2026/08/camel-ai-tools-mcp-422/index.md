@@ -170,7 +170,7 @@ The SPI design follows the same pattern as Camel’s `PlatformHttpEngine`. Each 
 ```
 
 -   **Camel Quarkus** uses the [Quarkus MCP server](https://docs.quarkiverse.io/quarkus-mcp-server/dev/) extension and its programmatic `ToolManager` API. The MCP Java SDK and Reactor never reach the classpath.
--   **Camel Spring Boot** uses the [Spring AI MCP server](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-server-boot-starter-docs.md). Camel tools coexist with Spring AI’s native `@McpTool` beans on the same server.
+-   **Camel Spring Boot** uses the [Spring AI MCP server](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-server-boot-starter-docs.html). Camel tools coexist with Spring AI’s native `@McpTool` beans on the same server.
 -   **Camel Main / JBang** uses the Vert.x-based engine from `camel-mcp-server`, built on top of the [MCP Java SDK](https://java.sdk.modelcontextprotocol.io/).
 
 ### Runtime Configuration

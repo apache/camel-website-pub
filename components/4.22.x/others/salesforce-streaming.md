@@ -29,7 +29,7 @@ Because The Pub/Sub API requires that event payloads be serialized in Apache Avr
 
 -   Avro `GenericRecord`. Camel fetches the Avro schema in order to serialize `GenericRecord` instances. This option doesn’t require ahead-of-time generation of Event classes.
     
--   Avro `SpecificRecord`. Subclasses of `SpecificRecord` contain properties that are specific to an event type. The [maven plugin](../salesforce-component.html#MavenPlugin) can generate the subclasses automatically.
+-   Avro `SpecificRecord`. Subclasses of `SpecificRecord` contain properties that are specific to an event type. The [maven plugin](../salesforce-component.md#MavenPlugin) can generate the subclasses automatically.
     
 -   POJO. Camel fetches the Avro schema in order to serialize POJO instances. The POJO’s field names must match event field names exactly, including case.
     
@@ -178,7 +178,7 @@ Type: Class passed via `sObjectName` parameter
 
 ## Platform Events
 
-To emit a platform event use the [createSObject](salesforce-rest-api.html#createSObject) operation, passing an instance of a platform event, e.g. `Order_Event__e`.
+To emit a platform event use the [createSObject](salesforce-rest-api.md#createSObject) operation, passing an instance of a platform event, e.g. `Order_Event__e`.
 
 The URI format for consuming platform events is:
 

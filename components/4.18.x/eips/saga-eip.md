@@ -111,7 +111,7 @@ This service belongs in the `camel-support` module.
 
 ### Using the LRA Saga Service
 
-The LRA Saga Service is an implementation based on the MicroProfile sandbox LRA specification. It leverages an **external Saga coordinator** to control the execution of the various steps of the Saga. The proposed reference implementation for the LRA specification is the [Narayana LRA Coordinator](http://jbossts.blogspot.it/2017/12/narayana-lra-implementation-of-saga.md). Users can follow instructions present on the Narayana website to **start up a remote instance of the coordinator**.
+The LRA Saga Service is an implementation based on the MicroProfile sandbox LRA specification. It leverages an **external Saga coordinator** to control the execution of the various steps of the Saga. The proposed reference implementation for the LRA specification is the [Narayana LRA Coordinator](http://jbossts.blogspot.it/2017/12/narayana-lra-implementation-of-saga.html). Users can follow instructions present on the Narayana website to **start up a remote instance of the coordinator**.
 
 The URL of the LRA coordinator is a required parameter of the Camel LRA service. The Camel application and the LRA service communicate using the HTTP protocol.
 

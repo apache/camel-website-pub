@@ -41,7 +41,7 @@ This is the full set of properties the starter contributes. Every one of them ca
 | `camel.metrics.log-metrics-on-shutdown` | `true` | Dumps a metrics summary to the log when the application stops. |
 | `camel.metrics.log-metrics-on-shutdown-filters` | `app.info,camel.exchanges.*,process.cpu.usage,jvm.memory.max,jvm.memory.used` | Which metrics that summary contains. See [Shutdown summary with OpenTelemetry conventions](#_shutdown_summary_with_opentelemetry_conventions). |
 | `camel.metrics.log-metrics-on-shutdown-format` | `prometheus` | Format of that summary. |
-| `camel.opentelemetry2.enabled` | `true` | Enables the OpenTelemetry tracing instrumentation. See [camel-opentelemetry2-starter](opentelemetry2.html#_usage) to export the spans. |
+| `camel.opentelemetry2.enabled` | `true` | Enables the OpenTelemetry tracing instrumentation. See [camel-opentelemetry2-starter](opentelemetry2.md#_usage) to export the spans. |
 | `management.endpoint.health.probes.enabled` | `true` | Enables the liveness and readiness health groups. |
 | `management.health.livenessState.enabled` | `true` | Registers the `livenessState` indicator. |
 | `management.health.readinessState.enabled` | `true` | Registers the `readinessState` indicator. |

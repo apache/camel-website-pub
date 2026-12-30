@@ -1,10 +1,10 @@
 # Scatter-Gather
 
-Camel supports the [Scatter-Gather](https://www.enterpriseintegrationpatterns.com/patterns/messaging/BroadcastAggregate.md) from the [EIP patterns](enterprise-integration-patterns.md) book.
+Camel supports the [Scatter-Gather](https://www.enterpriseintegrationpatterns.com/patterns/messaging/BroadcastAggregate.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 The Scatter-Gather from the EIP patterns allows you to route messages to a number of dynamically specified recipients and re-aggregate the responses back into a single message.
 
-![image](_images/eip/BroadcastAggregate.gif)
+![A quote request is broadcast to vendors A, B and C, and an aggregator picks the best quote of their answers](_images/eip/BroadcastAggregate.gif)
 
 In Camel, the Scatter-Gather EIP is supported in two different synchronous modes.
 
@@ -135,6 +135,10 @@ from("seda:quoteAggregator")
               - to:
                   uri: direct:bestBeer
 ```
+
+The routes above, drawn by Camel:
+
+![Diagram: two routes: from direct:start to a recipient list of the vendors, and from seda:quoteAggregator to an aggregate with direct:bestBeer in it](_images/eip/route-scatter-gather.png)
 
 So in the first route, you see that the [Recipient List](recipientList-eip.md) is looking at the listOfVendors header for the list of recipients. So, we need to send a message like:
 

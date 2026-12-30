@@ -416,7 +416,7 @@ from("direct:ingest")
 
 ### The chunks of Docling, with their metadata
 
-The [Docling](docling-component.md) component chunks a document along its structure, and its `docling:chunk-texts` transformer turns the chunks into the `List` of their texts, with their metadata in the `CamelDoclingChunkMetadatas` header: one JSON object per chunk, in the same order, with the `filename`, the `chunk_index`, the `page_numbers` and the `headings` of the chunk (see [Chunking for RAG Pipelines](docling-component.html#_chunking_for_rag_pipelines)). As the `pgvector:batch-embeddings` transformer removes the `CamelPgVectorMetadatas` header after OpenAI, the route copies the metadata of the chunks to it after the transformer. The `maxEmbeddingInputsPerRequest` option of OpenAI sends the texts of a large document in several requests, and keeps one vector per text, in the order of the texts.
+The [Docling](docling-component.md) component chunks a document along its structure, and its `docling:chunk-texts` transformer turns the chunks into the `List` of their texts, with their metadata in the `CamelDoclingChunkMetadatas` header: one JSON object per chunk, in the same order, with the `filename`, the `chunk_index`, the `page_numbers` and the `headings` of the chunk (see [Chunking for RAG Pipelines](docling-component.md#_chunking_for_rag_pipelines)). As the `pgvector:batch-embeddings` transformer removes the `CamelPgVectorMetadatas` header after OpenAI, the route copies the metadata of the chunks to it after the transformer. The `maxEmbeddingInputsPerRequest` option of OpenAI sends the texts of a large document in several requests, and keeps one vector per text, in the order of the texts.
 
 Java
 

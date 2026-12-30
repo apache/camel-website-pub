@@ -488,7 +488,7 @@ Tests: `ServiceBusConsumerDstTest`
 
  |
 
-The worlds and their tests are in the test sources of the component. How to run them, replay a seed and write a world is described in [Running the tests](others/test-dst.html#_running_the_tests) and [Writing a fake world](others/test-dst.html#_writing_a_fake_world_a_guide_for_ai_agents_and_humans).
+The worlds and their tests are in the test sources of the component. How to run them, replay a seed and write a world is described in [Running the tests](others/test-dst.md#_running_the_tests) and [Writing a fake world](others/test-dst.md#_writing_a_fake_world_a_guide_for_ai_agents_and_humans).
 
 ## Usage
 
@@ -513,7 +513,7 @@ There are three different Credential Types: `AZURE_IDENTITY`, `TOKEN_CREDENTIAL`
 >     .to("mock:result");
 > ```
 >
-> See [Configuring parameter values using raw values](../../manual/endpoint.html#_configuring_parameter_values_using_raw_values_such_as_passwords) for more details.
+> See [Configuring parameter values using raw values](../../manual/endpoint.md#_configuring_parameter_values_using_raw_values_such_as_passwords) for more details.
 
 **TOKEN\_CREDENTIAL**:
 

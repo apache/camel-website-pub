@@ -40,6 +40,6 @@ quarkus.cassandra.health.enabled=true
 
 ### Cassandra aggregation repository in native mode
 
-In order to use Cassandra aggregation repositories like `CassandraAggregationRepository` in native mode, you must [enable native serialization support](core.html#quarkus-camel-native-reflection-serialization-enabled).
+In order to use Cassandra aggregation repositories like `CassandraAggregationRepository` in native mode, you must [enable native serialization support](core.md#quarkus-camel-native-reflection-serialization-enabled).
 
 In addition, if your exchange bodies are custom types, then they must be registered for serialization by annotating their class declaration with `@RegisterForReflection(serialization = true)`.

@@ -11,7 +11,7 @@ camel run --example
 camel run --example=timer-log
 ```
 
-Most examples are bundled with the CLI and work offline; the others are downloaded when you run them. See [Try a built-in example](camel-jbang-getting-started.html#_try_a_built_in_example) for how to browse the groups.
+Most examples are bundled with the CLI and work offline; the others are downloaded when you run them. See [Try a built-in example](camel-jbang-getting-started.md#_try_a_built_in_example) for how to browse the groups.
 
 The [Camel TUI](camel-jbang-tui.md) has an example browser, which runs an example with Camel Main, Spring Boot, Quarkus or JBang (see [Camel TUI Getting Started](camel-jbang-tui-getting-started.md)).
 

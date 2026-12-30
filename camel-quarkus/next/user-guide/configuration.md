@@ -99,7 +99,7 @@ public class Configurations {
 
 In addition to support configuring Camel through properties, `camel-quarkus-core` allows you to use conventions to configure the Camel behavior. For example, if there is a single `ExchangeFormatter` instance in the CDI container, then it will automatically wire that bean to the `LogComponent`.
 
-Component options for which this is supported are marked as _Autowired_ on their documentation pages - see e.g. the `exchangeFormatter` option on the [Log component](../../../components/next/log-component.html#_component_option_exchangeFormatter) page.
+Component options for which this is supported are marked as _Autowired_ on their documentation pages - see e.g. the `exchangeFormatter` option on the [Log component](../../../components/next/log-component.md#_component_option_exchangeFormatter) page.
 
 You can pass `autowiredEnabled=false` to disable it.
 

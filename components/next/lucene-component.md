@@ -8,7 +8,7 @@ The Lucene component is based on the Apache Lucene project. Apache Lucene is a p
 
 -   [http://lucene.apache.org/java/docs/](http://lucene.apache.org/java/docs/)
     
--   [http://lucene.apache.org/java/docs/features.html](http://lucene.apache.org/java/docs/features.md)
+-   [http://lucene.apache.org/java/docs/features.html](http://lucene.apache.org/java/docs/features.html)
     
 
 The lucene component in camel facilitates integration and utilization of Lucene endpoints in enterprise integration patterns and scenarios. The lucene component does the following

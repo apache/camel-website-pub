@@ -385,7 +385,7 @@ class SimpleTest extends CamelQuarkusTestSupport {
 
 #### Explicitly enabling advice
 
-When explicitly [enabling advice](../../../manual/advice-with.html#_enabling_advice_during_testing) you must invoke `startRouteDefinitions` when completing your `AdviceWith` setup. Note that this is only required if you have routes configured that are NOT being advised.
+When explicitly [enabling advice](../../../manual/advice-with.md#_enabling_advice_during_testing) you must invoke `startRouteDefinitions` when completing your `AdviceWith` setup. Note that this is only required if you have routes configured that are NOT being advised.
 
 ### Limitations
 

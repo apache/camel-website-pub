@@ -1182,7 +1182,7 @@ from("direct:start")
                     uri: direct:process
 ```
 
-`delete=true` deletes the file once the message is done. Without it, the file is moved into the `.camel` folder. To leave the file where it is, use `noop=true&idempotent=false`, as explained in [Poll Enrich with Dynamic Endpoints](eips/pollEnrich-eip.html#_poll_enrich_with_dynamic_endpoints).
+`delete=true` deletes the file once the message is done. Without it, the file is moved into the `.camel` folder. To leave the file where it is, use `noop=true&idempotent=false`, as explained in [Poll Enrich with Dynamic Endpoints](eips/pollEnrich-eip.md#_poll_enrich_with_dynamic_endpoints).
 
 ### Filename Expression
 
@@ -1879,7 +1879,7 @@ from("file://inbox?filter=#myFilter")
 
 #### Filtering using ANT path matcher
 
-The ANT path matcher is based on [AntPathMatcher](http://static.springframework.org/spring/docs/2.5.x/api/org/springframework/util/AntPathMatcher.md).
+The ANT path matcher is based on [AntPathMatcher](http://static.springframework.org/spring/docs/2.5.x/api/org/springframework/util/AntPathMatcher.html).
 
 The file paths are matched with the following rules:
 

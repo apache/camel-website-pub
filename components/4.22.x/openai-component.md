@@ -733,7 +733,7 @@ from("direct:image")
 
 When `streaming=true`, the component returns an `Iterator<ChatCompletionChunk>` in the message body. You can consume this iterator using Camel’s streaming EIPs or process it directly.
 
-For Server-Sent Events to web clients (platform-http), structured extraction pipelines, and when to stream through Camel vs. a dedicated handler, see [LLM Integration Guide — Streaming responses](ai-llm-integration-guide.html#_streaming_responses).
+For Server-Sent Events to web clients (platform-http), structured extraction pipelines, and when to stream through Camel vs. a dedicated handler, see [LLM Integration Guide — Streaming responses](ai-llm-integration-guide.md#_streaming_responses).
 
 Usage example:
 
@@ -772,7 +772,7 @@ Usage example:
 ### Structured Output with outputClass
 
 > **Tip**
-> For extraction tasks (resumes, invoices, classification), prefer `jsonSchema` or `outputClass` instead of hand-written JSON parsing. Use low `temperature` (0.0–0.2). See [LLM Integration Guide — Structured output](ai-llm-integration-guide.html#_structured_output_recommended_for_extraction).
+> For extraction tasks (resumes, invoices, classification), prefer `jsonSchema` or `outputClass` instead of hand-written JSON parsing. Use low `temperature` (0.0–0.2). See [LLM Integration Guide — Structured output](ai-llm-integration-guide.md#_structured_output_recommended_for_extraction).
 
 _Java-only: uses Java class definition for `outputClass` schema_
 
@@ -1481,7 +1481,7 @@ from("direct:analyze")
 
 The `streaming=true` option returns an `Iterator<ChatCompletionChunk>` that can be consumed with Camel’s Split EIP (see [Streaming Response](#_streaming_response) above). This works well for pipeline-style processing where each chunk is handled as part of a longer integration flow.
 
-For user-facing scenarios that require Server-Sent Events (SSE) or WebSocket delivery to a browser, see [LLM Integration Guide — Streaming responses](ai-llm-integration-guide.html#_streaming_responses) for platform-http patterns and when to stream through Camel vs. a dedicated handler.
+For user-facing scenarios that require Server-Sent Events (SSE) or WebSocket delivery to a browser, see [LLM Integration Guide — Streaming responses](ai-llm-integration-guide.md#_streaming_responses) for platform-http patterns and when to stream through Camel vs. a dedicated handler.
 
 > **Note**
 > When MCP tools with `autoToolExecution` are active, streaming automatically falls back to non-streaming to allow the agentic tool-calling loop to function. See [MCP Tool Calling](others/openai-mcp.md) for details.

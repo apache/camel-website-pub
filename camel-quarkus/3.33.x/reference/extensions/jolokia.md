@@ -40,7 +40,7 @@ quarkus.camel.jolokia.enabled=false
 
 ### Jolokia configuration
 
-Any of the [Jolokia configuration options](https://jolokia.org/reference/html/manual/agents.md) can be set via `quarkus.camel.jolokia.additional-properties.<jolokia-property-name>`.
+Any of the [Jolokia configuration options](https://jolokia.org/reference/html/manual/agents.html) can be set via `quarkus.camel.jolokia.additional-properties.<jolokia-property-name>`.
 
 For example, to enable Jolokia debugging and set the max depth for traversing bean properties.
 
@@ -152,7 +152,7 @@ quarkus.camel.jolokia.camel-restrictor-allowed-mbean-domains=org.apache.camel,ja
 
 ### Access policy files
 
-Jolokia supports fine grained access control via an XML policy file, which can restrict access by IP address, HTTP method, request type and MBean operation. Refer to the [Jolokia security documentation](https://jolokia.org/reference/html/manual/security.md) for the full format.
+Jolokia supports fine grained access control via an XML policy file, which can restrict access by IP address, HTTP method, request type and MBean operation. Refer to the [Jolokia security documentation](https://jolokia.org/reference/html/manual/security.html) for the full format.
 
 Place the file at `src/main/resources/jolokia-access.xml` and it is picked up automatically. For example, the following policy allows the `10.0.0.0/8` subnet and restricts Jolokia to read-only operations over HTTP GET.
 
@@ -340,7 +340,7 @@ The agent serves plain HTTP here, so an `https` console origin is refused whatev
 
 JMX in GraalVM is still **experimental**. Therefore, some features are not available in native mode.
 
-Refer to the Camel Quarkus Management extension [limitations](management.html#extensions-management-limitations-native-mode) section for more details.
+Refer to the Camel Quarkus Management extension [limitations](management.md#extensions-management-limitations-native-mode) section for more details.
 
 ## SSL in native mode
 
@@ -399,7 +399,7 @@ Whether to enable Jolokia SSL client authentication in Kubernetes environments. 
 
 Absolute path of the CA certificate Jolokia should use for SSL client authentication.
 
- | [`File`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/File.md) | `/var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt` |
+ | [`File`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/File.html) | `/var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt` |
 | `[quarkus.camel.jolokia.kubernetes.client-principal](#quarkus-camel-jolokia-kubernetes-client-principal)`
 
 The principal which must be given in a client certificate to allow access to Jolokia. For example `cn=hawtio-online.hawtio.svc`.
@@ -409,7 +409,7 @@ Without it, any client holding a certificate signed by the service CA is accepte
  | `string` |  |
 | `[quarkus.camel.jolokia.additional-properties."additional-properties"](#quarkus-camel-jolokia-additional-properties-additional-properties)`
 
-Arbitrary Jolokia configuration options. These are described at the [Jolokia documentation](https://jolokia.org/reference/html/manual/agents.md). Options can be configured like `quarkus.camel.jolokia.additional-properties."debug"=true`.
+Arbitrary Jolokia configuration options. These are described at the [Jolokia documentation](https://jolokia.org/reference/html/manual/agents.html). Options can be configured like `quarkus.camel.jolokia.additional-properties."debug"=true`.
 
  | `Map<String,String>` |  |
 | `[quarkus.camel.jolokia.register-camel-restrictor](#quarkus-camel-jolokia-register-camel-restrictor)`

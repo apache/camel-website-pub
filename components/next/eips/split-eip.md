@@ -2,11 +2,11 @@
 
 How can we process a message if it contains multiple elements, each of which may have to be processed in a different way?
 
-![image](_images/eip/Sequencer.gif)
+![A new order with three items goes through a splitter, and comes out as three messages with an order item each](_images/eip/Sequencer.gif)
 
 Use a Splitter to break out the composite message into a series of individual messages, each containing data related to one item.
 
-The [Splitter](http://www.enterpriseintegrationpatterns.com/patterns/messaging/Sequencer.md) from the [EIP patterns](enterprise-integration-patterns.md) allows you to split a message into a number of pieces and process them individually.
+The [Splitter](http://www.enterpriseintegrationpatterns.com/patterns/messaging/Sequencer.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to split a message into a number of pieces and process them individually.
 
 ## Options
 
@@ -112,6 +112,10 @@ from("direct:a")
               - to:
                   uri: direct:b
 ```
+
+The route above, drawn by Camel:
+
+![Diagram: from direct:a to a split of the body by line, with direct:b in it](_images/eip/route-split.png)
 
 ### Splitting the message body
 
@@ -338,7 +342,7 @@ from("direct:stock")
                   uri: mock:item
 ```
 
-See [XPath inside a Split](../languages/xpath-language.html#_xpath_inside_a_split) for more.
+See [XPath inside a Split](../languages/xpath-language.md#_xpath_inside_a_split) for more.
 
 ### Splitting with parallel processing
 

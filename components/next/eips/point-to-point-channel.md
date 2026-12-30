@@ -1,6 +1,6 @@
 # Point to Point Channel
 
-Camel supports the [Point to Point Channel](http://www.enterpriseintegrationpatterns.com/PointToPointChannel.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Point to Point Channel](http://www.enterpriseintegrationpatterns.com/PointToPointChannel.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 An application is using Messaging to make remote procedure calls (RPC) or transfer documents.
 

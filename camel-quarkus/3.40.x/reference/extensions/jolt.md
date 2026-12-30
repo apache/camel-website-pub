@@ -42,4 +42,4 @@ To include this (and possibly other specs stored in `.json` files) in the native
 quarkus.native.resources.includes = *.json
 ```
 
-More information about selecting resources for inclusion in the native executable can be found at [Embedding resource in native executable](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+More information about selecting resources for inclusion in the native executable can be found at [Embedding resource in native executable](../../user-guide/native-mode.md#embedding-resource-in-native-executable).

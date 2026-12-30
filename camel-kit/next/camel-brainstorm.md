@@ -4,7 +4,7 @@
 
 Do not use it for quick property changes, version bumps or a single well-known component addition (edit the file), for Camel questions (`/camel-knowledge`), or when a design already exists (`/camel-plan`). Every other new integration goes through it, however small: short designs are fine, skipped designs are not.
 
-A prototype enters this interview when you explicitly request the handoff in conversation or run `/camel-prototype continue`. Select the saved sample if several exist. Brainstorm carries its files, service choices and observed results into the interview, checks open questions, and asks for design approval. See [creating and running a prototype](skills.html#developer-tasks).
+A prototype enters this interview when you explicitly request the handoff in conversation or run `/camel-prototype continue`. Select the saved sample if several exist. Brainstorm carries its files, service choices and observed results into the interview, checks open questions, and asks for design approval. See [creating and running a prototype](skills.md#developer-tasks).
 
 ## Existing Camel 4 applications
 
@@ -91,7 +91,7 @@ After the interview and before the design is assembled, the agent selects compon
 4.  It records the binding and a `VERIFIED` result with tool provenance for each artifact in the **Catalog Verification Evidence** block of section 5.
     
 
-If a requested component does not exist in the complete list, the agent asks for clarification or proposes an alternative from that list; it never writes an unverified name into the design. A detail-call error is not proof of absence. This is Iron Law 1 (see [Iron Laws](pipeline.html#iron-laws)).
+If a requested component does not exist in the complete list, the agent asks for clarification or proposes an alternative from that list; it never writes an unverified name into the design. A detail-call error is not proof of absence. This is Iron Law 1 (see [Iron Laws](pipeline.md#iron-laws)).
 
 ## The design specification
 

@@ -2456,7 +2456,7 @@ map\[string\]string | The Maven properties. |
 | `extension`  
 **[\[\]MavenArtifact](#_camel_apache_org_v1_MavenArtifact)** | Deprecated: no longer in use. |
 | `cliOptions`  
-\[\]string | The CLI options that are appended to the list of arguments for Maven commands, e.g., `-V,--no-transfer-progress,-Dstyle.color=never`. See [https://maven.apache.org/ref/3.9.14/maven-embedder/cli.html](https://maven.apache.org/ref/3.9.14/maven-embedder/cli.md). |
+\[\]string | The CLI options that are appended to the list of arguments for Maven commands, e.g., `-V,--no-transfer-progress,-Dstyle.color=never`. See [https://maven.apache.org/ref/3.9.14/maven-embedder/cli.html](https://maven.apache.org/ref/3.9.14/maven-embedder/cli.html). |
 
 ### Path
 
@@ -2606,7 +2606,7 @@ string | Selector allows to identify pods belonging to the pipe |
 
 ### PluginConfiguration
 
-PluginConfiguration see [Maven settings](https://maven.apache.org/settings.md).
+PluginConfiguration see [Maven settings](https://maven.apache.org/settings.html).
 
  
 | Field | Description |
@@ -2979,7 +2979,7 @@ string | used by the ImageStream |
 -   [MavenBuildSpec](#_camel_apache_org_v1_MavenBuildSpec)
     
 
-Server see [Maven settings](https://maven.apache.org/settings.md).
+Server see [Maven settings](https://maven.apache.org/settings.html).
 
  
 | Field | Description |
@@ -4103,7 +4103,7 @@ string | Deprecated: Use CACertificates instead. Path to a file containing the t
 
 The Jolokia trait activates and configures the Jolokia Java agent. This trait is useful to enable JMX access to Camel application. Make sure you have the right privileges to perform such an action on the cluster.
 
-See [https://jolokia.org/reference/html/manual/agents.html](https://jolokia.org/reference/html/manual/agents.md)
+See [https://jolokia.org/reference/html/manual/agents.html](https://jolokia.org/reference/html/manual/agents.html)
 
 > **Warning**
 > The Jolokia trait is **deprecated** and will removed in future release versions: use `jvm.agents` configuration instead.

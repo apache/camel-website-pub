@@ -285,7 +285,7 @@ Camel OpenAI adds new embeddings operation to generate vector embeddings from te
 
 We introduced the **Camel MCP Server**, a [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server that exposes the Apache Camel Catalog and a set of specialized tools to AI coding assistants such as Claude Code, OpenAI Codex, GitHub Copilot, and JetBrains AI.
 
-The server is built on Quarkus using the [quarkus-mcp-server](https://docs.quarkiverse.io/quarkus-mcp-server/dev/index.md) extension and ships as a single uber-JAR that can be launched via [JBang](https://www.jbang.dev/). It supports both **STDIO** (default, for CLI-based AI tools) and **HTTP/SSE** transports.
+The server is built on Quarkus using the [quarkus-mcp-server](https://docs.quarkiverse.io/quarkus-mcp-server/dev/index.html) extension and ships as a single uber-JAR that can be launched via [JBang](https://www.jbang.dev/). It supports both **STDIO** (default, for CLI-based AI tools) and **HTTP/SSE** transports.
 
 The server exposes 16 tools organized into six functional areas:
 

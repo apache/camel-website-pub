@@ -387,7 +387,7 @@ You can explicitly specify `file:` or `classpath:` loading. The two loading type
 
 ### Using Saxon extension functions
 
-Since Saxon 9.2, writing extension functions has been supplemented by a new mechanism, referred to as [extension functions](https://www.saxonica.com/html/documentation12/extensibility/extension-functions.md) you can now easily use camel as shown in the below example:
+Since Saxon 9.2, writing extension functions has been supplemented by a new mechanism, referred to as [extension functions](https://www.saxonica.com/html/documentation12/extensibility/extension-functions.html) you can now easily use camel as shown in the below example:
 
 _Java-only: registering Saxon extension functions and using them in a route_
 

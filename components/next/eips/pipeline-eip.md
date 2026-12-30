@@ -1,8 +1,8 @@
 # Pipeline
 
-Camel supports the [Pipes and Filters](http://www.enterpriseintegrationpatterns.com/PipesAndFilters.md) from the [EIP patterns](enterprise-integration-patterns.md) in various ways.
+Camel supports the [Pipes and Filters](http://www.enterpriseintegrationpatterns.com/PipesAndFilters.html) from the [EIP patterns](enterprise-integration-patterns.md) in various ways.
 
-![image](_images/eip/PipesAndFilters.gif)
+![An incoming order goes through the filters decrypt, authenticate and de-dup, connected by pipes, and comes out as a clean order](_images/eip/PipesAndFilters.gif)
 
 With Camel, you can separate your processing across multiple independent [Endpoints](../../../manual/endpoint.md) which can then be chained together.
 
@@ -193,3 +193,7 @@ Notice how we have to use `end()` to mark the end of the blocks.
         - to:
             uri: log:result
 ```
+
+The route above, drawn by Camel:
+
+![Diagram: from the queue SomeQueue to a multicast with two pipelines next to each other, each with its own steps below each other, and then to log:result](_images/eip/route-pipeline.png)

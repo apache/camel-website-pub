@@ -92,7 +92,7 @@ from("direct:start")
 
 ## How to get and set SOAP headers in PAYLOAD mode
 
-We’ve already shown how to access the SOAP message as `CxfPayload` object in PAYLOAD mode in the section [How to consume a message from a Camel CXF endpoint in PAYLOAD data format](../cxf-component.html#_how_to_consume_a_message_from_a_camel_cxf_endpoint_in_payload_data_format).
+We’ve already shown how to access the SOAP message as `CxfPayload` object in PAYLOAD mode in the section [How to consume a message from a Camel CXF endpoint in PAYLOAD data format](../cxf-component.md#_how_to_consume_a_message_from_a_camel_cxf_endpoint_in_payload_data_format).
 
 Once you obtain a `CxfPayload` object, you can invoke the `CxfPayload.getHeaders()` method that returns a List of DOM Elements (SOAP headers).
 

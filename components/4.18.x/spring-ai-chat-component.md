@@ -701,7 +701,7 @@ from("direct:safeguard")
 
 ### Structured Output Conversion
 
-The component supports structured output conversion, allowing you to convert LLM responses into typed Java objects, Maps, or Lists. This feature is based on [Spring AI’s Structured Output Converter](https://docs.spring.io/spring-ai/reference/api/structured-output-converter.md).
+The component supports structured output conversion, allowing you to convert LLM responses into typed Java objects, Maps, or Lists. This feature is based on [Spring AI’s Structured Output Converter](https://docs.spring.io/spring-ai/reference/api/structured-output-converter.html).
 
 Three output formats are supported: **BEAN** (Java records/POJOs), **MAP** (key-value structures), and **LIST** (arrays). Each can be configured via converter bean, endpoint parameters, or headers.
 
@@ -767,7 +767,7 @@ logging.level.org.springframework.ai.chat.client.advisor=DEBUG
 
 -   [Spring AI Documentation](https://docs.spring.io/spring-ai/reference/)
     
--   [Spring AI Function Calling](https://docs.spring.io/spring-ai/reference/api/tools.md)
+-   [Spring AI Function Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)
     
 -   [Spring AI Tools Component](spring-ai-tools-component.md)
     

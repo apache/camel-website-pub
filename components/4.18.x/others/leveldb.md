@@ -24,7 +24,7 @@ It has the following options:
 | `repositoryName` | String | A mandatory repository name. Allows you to use a shared `LevelDBFile` for multiple repositories. |
 | `persistentFileName` | String | Filename for the persistent storage. If no file exists on startup, a new file is created. |
 | `levelDBFile` | LevelDBFile | Use an existing configured `org.apache.camel.component.leveldb.LevelDBFile` instance. |
-| `sync` | boolean | Whether the LevelDBFile should sync on writing or not. Default is false. By sync on writing ensures that it’s always waiting for all writes to be spooled to disk and thus will not lose updates. See [LevelDB docs](http://leveldb.googlecode.com/svn/trunk/doc/index.md) for more details about async vs. sync writes. |
+| `sync` | boolean | Whether the LevelDBFile should sync on writing or not. Default is false. By sync on writing ensures that it’s always waiting for all writes to be spooled to disk and thus will not lose updates. See [LevelDB docs](http://leveldb.googlecode.com/svn/trunk/doc/index.html) for more details about async vs. sync writes. |
 | `returnOldExchange` | boolean | Whether the get operation should return the old existing Exchange if any existed. By default, this option is `false` to optimize as we do not need the old exchange when aggregating. |
 | `useRecovery` | boolean | Whether recovery is enabled. This option is by default `true`. When enabled, the Camel Aggregator automatically recovers failed aggregated exchange and have them resubmitted. |
 | `recoveryInterval` | long | If recovery is enabled, then a background task is run every x’th time to scan for failed exchanges to recover and resubmit. By default, this interval is 5000 milliseconds. |

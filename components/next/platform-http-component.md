@@ -341,7 +341,7 @@ Configure `expected-issuer` and `expected-audience` for production resource-serv
 
 ### HTTP QUERY method
 
-QUERY is the method of [RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.md) for a request that is safe and idempotent like GET, and has a body like POST. Set `httpMethodRestrict=QUERY` for a route that serves only this method:
+QUERY is the method of [RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html) for a request that is safe and idempotent like GET, and has a body like POST. Set `httpMethodRestrict=QUERY` for a route that serves only this method:
 
 -   Java
     

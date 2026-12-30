@@ -229,7 +229,7 @@ Enum values:
 | **password** (security) | **Required** ServiceNow account password, MUST be provided. |  | String |
 | **proxyPassword** (security) | Password for proxy authentication. |  | String |
 | **proxyUserName** (security) | Username for proxy authentication. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. See [http://camel.apache.org/camel-configuration-utilities.html](http://camel.apache.org/camel-configuration-utilities.md). |  | SSLContextParameters |
+| **sslContextParameters** (security) | To configure security using SSLContextParameters. See [http://camel.apache.org/camel-configuration-utilities.html](http://camel.apache.org/camel-configuration-utilities.html). |  | SSLContextParameters |
 | **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
 | **userName** (security) | **Required** ServiceNow user account name, MUST be provided. |  | String |
 
@@ -405,7 +405,7 @@ Enum values:
 | **password** (security) | **Required** ServiceNow account password, MUST be provided. |  | String |
 | **proxyPassword** (security) | Password for proxy authentication. |  | String |
 | **proxyUserName** (security) | Username for proxy authentication. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. See [http://camel.apache.org/camel-configuration-utilities.html](http://camel.apache.org/camel-configuration-utilities.md). |  | SSLContextParameters |
+| **sslContextParameters** (security) | To configure security using SSLContextParameters. See [http://camel.apache.org/camel-configuration-utilities.html](http://camel.apache.org/camel-configuration-utilities.html). |  | SSLContextParameters |
 | **userName** (security) | **Required** ServiceNow user account name, MUST be provided. |  | String |
 
 ## Message Headers
@@ -559,7 +559,7 @@ Table 2. API Mapping
 
  | GET | /sn\_sc/servicecatalog/categories/{sys\_id} |
 > **Note**
-> [Helsinki REST API Documentation](https://docs.servicenow.com/bundle/helsinki-servicenow-platform/page/integrate/inbound-rest/reference/r_RESTResources.md)
+> [Helsinki REST API Documentation](https://docs.servicenow.com/bundle/helsinki-servicenow-platform/page/integrate/inbound-rest/reference/r_RESTResources.html)
 
 ## Examples:
 
@@ -646,7 +646,7 @@ The component supports 49 options, which are listed below.
 | **camel.component.servicenow.retrieve-target-record-on-import** | Set this parameter to true to retrieve the target record when using import set api. The import set result is then replaced by the target record. | false | Boolean |
 | **camel.component.servicenow.sort-by** | Specify the value to use when sorting results. By default, queries sort records by value. |  | String |
 | **camel.component.servicenow.sort-dir** | Specify the sort direction, ascending or descending. By default, queries sort records in descending order. Use sysparm\_sortdir=asc to sort in ascending order. |  | String |
-| **camel.component.servicenow.ssl-context-parameters** | To configure security using SSLContextParameters. See [http://camel.apache.org/camel-configuration-utilities.html](http://camel.apache.org/camel-configuration-utilities.md). The option is a org.apache.camel.support.jsse.SSLContextParameters type. |  | SSLContextParameters |
+| **camel.component.servicenow.ssl-context-parameters** | To configure security using SSLContextParameters. See [http://camel.apache.org/camel-configuration-utilities.html](http://camel.apache.org/camel-configuration-utilities.html). The option is a org.apache.camel.support.jsse.SSLContextParameters type. |  | SSLContextParameters |
 | **camel.component.servicenow.suppress-auto-sys-field** | True to suppress auto generation of system fields (default: false). | false | Boolean |
 | **camel.component.servicenow.suppress-pagination-header** | Set this value to true to remove the Link header from the response. The Link header allows you to request additional pages of data when the number of records matching your query exceeds the query limit. | false | Boolean |
 | **camel.component.servicenow.table** | The default table, can be overridden by header CamelServiceNowTable. |  | String |

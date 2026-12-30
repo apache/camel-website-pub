@@ -326,10 +326,10 @@ Try Wanaku 0.1.1 today:
 
 -   **Download the CLI:** [https://github.com/wanaku-ai/wanaku/releases/](https://github.com/wanaku-ai/wanaku/releases/)
 -   **Learn Wanaku from the ground up:** [https://wanaku.ai/docs/demos/](https://wanaku.ai/docs/demos/) — step-by-step guides that take you from local experimentation all the way to production deployment on the cloud
-    -   [Demo 2.02 — Service Catalogs](https://wanaku.ai/docs/demos/wanaku-demos-current/2.02-service-catalogs/README.md): Build and deploy a book search catalog step by step
-    -   [Demo 2.03 — Service Templates](https://wanaku.ai/docs/demos/wanaku-demos-current/2.03-service-templates/README.md): Create and instantiate reusable integration blueprints
--   **Read the Service Catalogs Guide:** [Service Catalogs Documentation](https://wanaku.ai/docs/version/wanaku-current/docs/service-catalogs.md)
--   **Read the Service Templates Guide:** [Service Templates Documentation](https://wanaku.ai/docs/version/wanaku-current/docs/service-templates.md)
+    -   [Demo 2.02 — Service Catalogs](https://wanaku.ai/docs/demos/wanaku-demos-current/2.02-service-catalogs/README.html): Build and deploy a book search catalog step by step
+    -   [Demo 2.03 — Service Templates](https://wanaku.ai/docs/demos/wanaku-demos-current/2.03-service-templates/README.html): Create and instantiate reusable integration blueprints
+-   **Read the Service Catalogs Guide:** [Service Catalogs Documentation](https://wanaku.ai/docs/version/wanaku-current/docs/service-catalogs.html)
+-   **Read the Service Templates Guide:** [Service Templates Documentation](https://wanaku.ai/docs/version/wanaku-current/docs/service-templates.html)
 
 ## What’s Next?
 

@@ -119,7 +119,7 @@ from("platform-http:/upload?httpMethodRestrict=POST&useStreaming=true")
 
 Http authentication is disabled by default. In can be enabled by calling `setEnabled(true)` of `AuthenticationConfig`. Default http authentication takes http-basic credentials and compares them with those provided in camel-platform-http-vertx-auth.properties file. To be more specific, default http authentication
 
-To set up authentication, you need to create `AuthenticationConfigEntries`, as shown in the example below. This example uses Vert.x [BasicAuthHandler](https://vertx.io/docs/apidocs/io/vertx/ext/web/handler/BasicAuthHandler.md) and [PropertyFileAuthentication](https://vertx.io/docs/vertx-auth-properties/java/) to configure Basic http authentication with users info stored in `myPropFile.properties` file. Mind that in Vert.x order of adding `AuthenticationHandlers` matters, so `AuthenticationConfigEntries` with a more specific url path are applied first.
+To set up authentication, you need to create `AuthenticationConfigEntries`, as shown in the example below. This example uses Vert.x [BasicAuthHandler](https://vertx.io/docs/apidocs/io/vertx/ext/web/handler/BasicAuthHandler.html) and [PropertyFileAuthentication](https://vertx.io/docs/vertx-auth-properties/java/) to configure Basic http authentication with users info stored in `myPropFile.properties` file. Mind that in Vert.x order of adding `AuthenticationHandlers` matters, so `AuthenticationConfigEntries` with a more specific url path are applied first.
 
 _Java-only: programmatic authentication configuration with Vertx handlers_
 

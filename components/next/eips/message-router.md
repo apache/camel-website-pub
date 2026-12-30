@@ -1,8 +1,8 @@
 # Message Router
 
-The [Message Router](http://www.enterpriseintegrationpatterns.com/MessageRouter.md) from the [EIP patterns](enterprise-integration-patterns.md) allows you to consume from an input destination, evaluate some predicate, then choose the right output destination.
+The [Message Router](http://www.enterpriseintegrationpatterns.com/MessageRouter.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to consume from an input destination, evaluate some predicate, then choose the right output destination.
 
-![image](_images/eip/MessageRouter.gif)
+![A message from the queue inQueue goes through a message router, which sends it to outQueue 1 or outQueue 2](_images/eip/MessageRouter.gif)
 
 In Camel, the Message Router can be archived in different ways such as:
 

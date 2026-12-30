@@ -21,7 +21,7 @@ The [Properties](../components/4.22.x/properties-component.md) component include
 
 Other components add functions of their own, such as `base64` from camel-base64, which decodes a Base64 value: `{{base64:my.key}}` decodes the value of the property `my.key`, see [Base64](../components/4.22.x/dataformats/base64-dataformat.md).
 
-The vault components add functions to look up secrets: `aws:`, `aws-parameterstore:`, `azure:`, `cyberark:`, `gcp:`, `hashicorp:`, `ibm:` and `sql:`, see [Configuration Security using Vaults](security.html#_configuration_security_using_vaults).
+The vault components add functions to look up secrets: `aws:`, `aws-parameterstore:`, `azure:`, `cyberark:`, `gcp:`, `hashicorp:`, `ibm:` and `sql:`, see [Configuration Security using Vaults](security.md#_configuration_security_using_vaults).
 
 These functions are intended to make it easy to lookup values from the environment, as shown in the example below:
 

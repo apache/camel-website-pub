@@ -168,7 +168,7 @@ camel-base64 also adds the `base64` [property placeholder function](../../../man
     
 -   `{{base64:decode:Q2FtZWw=}}` decodes the value as it is written (here to `Camel`).
     
--   `{{base64:?my.key}}` is an [optional](../../../manual/using-propertyplaceholder.html#_using_optional_property_placeholders) placeholder, for a property that may be missing.
+-   `{{base64:?my.key}}` is an [optional](../../../manual/using-propertyplaceholder.md#_using_optional_property_placeholders) placeholder, for a property that may be missing.
     
 
 The decoded bytes are returned as text, in the default charset of the JVM.
@@ -209,7 +209,7 @@ from("direct:start")
             uri: "ftp://scott@myserver?password={{base64:my.password}}"
 ```
 
-The property can come from any source of the properties component, such as a [third party property source](../../../manual/using-propertyplaceholder.html#_using_third_party_property_sources) that reads the properties from a database table.
+The property can come from any source of the properties component, such as a [third party property source](../../../manual/using-propertyplaceholder.md#_using_third_party_property_sources) that reads the properties from a database table.
 
 ## Dependencies
 

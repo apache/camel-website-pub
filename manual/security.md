@@ -85,10 +85,10 @@ from("direct:start")
     .toD().allowedSchemes("http,https").uri("${header.target}");
 ```
 
-The other EIPs with a dynamic endpoint (`enrich`, `pollEnrich`, `wireTap`, `recipientList`, `routingSlip` and `dynamicRouter`) have the same option. See [Restricting the allowed component schemes](../components/4.22.x/eips/toD-eip.html#_restricting_the_allowed_component_schemes).
+The other EIPs with a dynamic endpoint (`enrich`, `pollEnrich`, `wireTap`, `recipientList`, `routingSlip` and `dynamicRouter`) have the same option. See [Restricting the allowed component schemes](../components/4.22.x/eips/toD-eip.md#_restricting_the_allowed_component_schemes).
 
 > **Warning**
-> Do not build an endpoint URI from untrusted message content without such an allow-list. Also remove the `Camel*` headers of messages from untrusted senders with `removeHeaders("Camel*")`, see [Deployment hardening](security-model.html#_deployment_hardening).
+> Do not build an endpoint URI from untrusted message content without such an allow-list. Also remove the `Camel*` headers of messages from untrusted senders with `removeHeaders("Camel*")`, see [Deployment hardening](security-model.md#_deployment_hardening).
 
 ### Verified TLS client certificates
 
@@ -112,9 +112,9 @@ The property is set only on an exchange that arrived over TLS. `getPeerCertifica
 
 The [OAuth](../components/4.22.x/others/oauth.md) component configures identity providers as named profiles, with the `camel.oauth.<profile>.*` properties. Components refer to a profile with their `oauthProfile` option:
 
--   On an HTTP consumer, such as `platform-http`, `netty-http`, `servlet`, `jetty` or `undertow`, the profile validates the `Authorization: Bearer` token of each request before the route runs. A request without a valid token gets an HTTP 401 response. See [Incoming Bearer Token Validation](../components/4.22.x/others/oauth.html#_incoming_bearer_token_validation).
+-   On an HTTP consumer, such as `platform-http`, `netty-http`, `servlet`, `jetty` or `undertow`, the profile validates the `Authorization: Bearer` token of each request before the route runs. A request without a valid token gets an HTTP 401 response. See [Incoming Bearer Token Validation](../components/4.22.x/others/oauth.md#_incoming_bearer_token_validation).
     
--   On a producer, such as `http`, `openai` or `docling`, the profile obtains a token from the identity provider and sends it with the request. See [Named Profiles](../components/4.22.x/others/oauth.html#_named_profiles_multiple_identity_providers).
+-   On a producer, such as `http`, `openai` or `docling`, the profile obtains a token from the identity provider and sends it with the request. See [Named Profiles](../components/4.22.x/others/oauth.md#_named_profiles_multiple_identity_providers).
     
 
 ## Payload Security
@@ -138,7 +138,7 @@ Many components secure their endpoints themselves: with TLS on the connection, a
 
 Camel provides Post-Quantum Cryptography (PQC) protection at two layers that complement each other:
 
--   **Transport layer (TLS).** On a JDK that offers a hybrid post-quantum key exchange group such as `X25519MLKEM768`, the `SSLContext` that Camel creates from `SSLContextParameters` prefers it. This protects connections against harvest-now-decrypt-later attacks. It applies to the components that use that `SSLContext`; a few components hand the key and trust material to a TLS stack of their own, which applies only part of the settings. See [PQC TLS Configuration](camel-configuration-utilities.html#_post_quantum_cryptography_pqc_tls_configuration) for the full configuration guide, and [Components with their own TLS stack](camel-configuration-utilities.html#_components_with_their_own_tls_stack) for what each of those components honors.
+-   **Transport layer (TLS).** On a JDK that offers a hybrid post-quantum key exchange group such as `X25519MLKEM768`, the `SSLContext` that Camel creates from `SSLContextParameters` prefers it. This protects connections against harvest-now-decrypt-later attacks. It applies to the components that use that `SSLContext`; a few components hand the key and trust material to a TLS stack of their own, which applies only part of the settings. See [PQC TLS Configuration](camel-configuration-utilities.md#_post_quantum_cryptography_pqc_tls_configuration) for the full configuration guide, and [Components with their own TLS stack](camel-configuration-utilities.md#_components_with_their_own_tls_stack) for what each of those components honors.
     
 -   **Message layer.** The [PQC component](../components/4.22.x/pqc-component.md) and the [PQC data format](../components/4.22.x/dataformats/pqc-dataformat.md) encrypt and sign message payloads with post-quantum algorithms (ML-KEM, ML-DSA, SLH-DSA, and more). This protects the data independently of the transport.
     
@@ -285,7 +285,7 @@ camel.vault.aws.secretKey = secretKey
 camel.vault.aws.region = region
 ```
 
-To use the [AWS default credentials provider](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.md) instead, set:
+To use the [AWS default credentials provider](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html) instead, set:
 
 ```bash
 export CAMEL_VAULT_AWS_USE_DEFAULT_CREDENTIALS_PROVIDER=true
@@ -529,7 +529,7 @@ You can then refer to a secret with the `cyberark:` prefix in the `{{ }}` syntax
 Add the `camel-cyberark-vault` JAR to your Camel application.
 
 > **Tip**
-> On Kubernetes, fill the environment variables with the credentials of a vault from a Secret, so they do not appear in the image or in the deployment descriptor. You can also [set a Secret property placeholder](using-propertyplaceholder.html#_resolving_property_placeholders_on_cloud) that is resolved only at runtime.
+> On Kubernetes, fill the environment variables with the credentials of a vault from a Secret, so they do not appear in the image or in the deployment descriptor. You can also [set a Secret property placeholder](using-propertyplaceholder.md#_resolving_property_placeholders_on_cloud) that is resolved only at runtime.
 
 #### Using Kubernetes Secrets and ConfigMaps
 

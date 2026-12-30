@@ -476,7 +476,7 @@ A directory converts every `.dwl` file in it. Without `--output` the result is p
 A custom module that a script imports, such as `modules::Text`, is read from `modules/Text.dwl` in the directory of the script or one of its parent directories (such as `src/main/resources`), and becomes part of the converted script.
 
 > **Tip**
-> Camel can also run `.dwl` scripts as they are, converting them when they are loaded, see [DataWeave Support](../components/4.22.x/languages/datasonnet-language.html#_dataweave_support).
+> Camel can also run `.dwl` scripts as they are, converting them when they are loaded, see [DataWeave Support](../components/4.22.x/languages/datasonnet-language.md#_dataweave_support).
 
 ## Evaluating expressions
 
@@ -500,7 +500,7 @@ camel eval expression myApp --language=simple --template='${header.myHeader}' --
 Use `--predicate` to evaluate as a boolean predicate instead of a value expression, and `--header` and `--variable` (repeatable, as `key=value`) to set the headers and variables of the sample message.
 
 > **Tip**
-> In the Camel TUI, the [Transform tab](camel-jbang-tui-observe.html#_transform) shows the sample, the expression and its output side by side, and runs the expression as you type, with data formats as steps before and after it.
+> In the Camel TUI, the [Transform tab](camel-jbang-tui-observe.md#_transform) shows the sample, the expression and its output side by side, and runs the expression as you type, with data formats as steps before and after it.
 
 ![A message of History tried in three steps: unmarshal json, a groovy script that reads its header CamelFileName, and marshal jacksonXml, all run in the integration; the panes show step 3, with the output of step 2 as its Before and the XML as its After](_images/jbang/camel-tui-observe-transform.png)
 

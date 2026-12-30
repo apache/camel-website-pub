@@ -160,6 +160,7 @@ If you have been contributing to the Apache Camel project, and you want your nam
 | John Heitmann |  |
 | Jonathan Cook | BBC |
 | Juraj Tomasov |  |
+| Karan Kumar Ratra |  |
 | Kevin Ross |  |
 | Kranti Parisa |  |
 | Leo Pechersky |  |

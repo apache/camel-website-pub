@@ -38,7 +38,7 @@ HL7 MLLP codec can be configured as follows:
 | `startByte` | `0x0b` | The start byte spanning the HL7 payload. |
 | `endByte1` | `0x1c` | The first end byte spanning the HL7 payload. |
 | `endByte2` | `0x0d` | The 2nd end byte spanning the HL7 payload. |
-| `charset` | JVM Default | The encoding (a [charset name](http://docs.oracle.com/javase/6/docs/api/java/nio/charset/Charset.md)) to use for the codec. If not provided, Camel will use the [JVM default Charset](http://docs.oracle.com/javase/6/docs/api/java/nio/charset/Charset.html#defaultCharset\(\)). |
+| `charset` | JVM Default | The encoding (a [charset name](http://docs.oracle.com/javase/6/docs/api/java/nio/charset/Charset.html)) to use for the codec. If not provided, Camel will use the [JVM default Charset](http://docs.oracle.com/javase/6/docs/api/java/nio/charset/Charset.html#defaultCharset\(\)). |
 | `produceString` | `true` | If true, the codec creates a string using the defined charset. If false, the codec sends a plain byte array into the route, so that the HL7 Data Format can determine the actual charset from the HL7 message content. |
 | `convertLFtoCR` | `false` | Will convert `\n` to `\r` (`0x0d`, 13 decimal) as HL7 stipulates `\r` as segment terminators. The HAPI library requires the use of `\r`. |
 | `maxFrameLength` | `2147483647` | The maximum length in bytes of a message, for the MINA codec (`HL7MLLPCodec`) and the Netty decoder (`HL7MLLPNettyDecoderFactory`). The default (`Integer.MAX_VALUE`) means no limit. |
@@ -413,7 +413,7 @@ The unmarshal operation adds these fields from the MSH segment as headers on the
 | `CamelHL7MessageControl` | `MSH-10` | `1234` |
 | `CamelHL7ProcessingId` | `MSH-11` | `P` |
 | `CamelHL7VersionId` | `MSH-12` | `2.4` |
-| `CamelHL7Context` |  | `contains the [HapiContext](https://hapifhir.github.io/hapi-hl7v2/base/apidocs/ca/uhn/hl7v2/HapiContext.md) that was used to parse the message` |
+| `CamelHL7Context` |  | `contains the [HapiContext](https://hapifhir.github.io/hapi-hl7v2/base/apidocs/ca/uhn/hl7v2/HapiContext.html) that was used to parse the message` |
 | `CamelHL7Charset` | `MSH-18` | `UNICODE UTF-8` |
 
 All headers except `CamelHL7Context` are `String` types. If a header value is missing, its value is `null`.

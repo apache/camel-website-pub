@@ -489,7 +489,7 @@ Agents are configured using the `AgentConfiguration` class which provides a flue
 
 #### Content moderation
 
-When `AgentConfiguration.withModerationModel(ModerationModel)` is set, Camel pre-moderates the user message before invoking the chat model. Flagged input raises `ModerationException` before tools run or memory is updated. The producer sets the `CamelLangChain4jAgentModerationFlagged` header to `true` on failure so routes can return a controlled refusal. See [Content Moderation](others/langchain4j-agent-guardrails.html#_content_moderation) for route examples. The flagged text is available via `${exception.moderation}` when handling `ModerationException`.
+When `AgentConfiguration.withModerationModel(ModerationModel)` is set, Camel pre-moderates the user message before invoking the chat model. Flagged input raises `ModerationException` before tools run or memory is updated. The producer sets the `CamelLangChain4jAgentModerationFlagged` header to `true` on failure so routes can return a controlled refusal. See [Content Moderation](others/langchain4j-agent-guardrails.md#_content_moderation) for route examples. The flagged text is available via `${exception.moderation}` when handling `ModerationException`.
 
 _Java-only: public support chatbot with moderation_
 
@@ -1608,7 +1608,7 @@ When a LangChain4j agent call fails, Camel sets structured metadata on the excha
 | `CamelAiErrorCategory` | Coarse category derived from the LangChain4j exception: `RATE_LIMIT`, `SERVER_ERROR`, `VALIDATION`, `AUTH`, or `UNKNOWN` |
 | `CamelAiRetryAfterMillis` | Not populated for LangChain4j providers (OpenAI-only today) |
 
-Category-based handling complements matching on LangChain4j exception types in [LangChain4j Chat error handling](langchain4j-chat-component.html#_error_handling):
+Category-based handling complements matching on LangChain4j exception types in [LangChain4j Chat error handling](langchain4j-chat-component.md#_error_handling):
 
 ```java
 onException(Exception.class)
@@ -1623,7 +1623,7 @@ onException(Exception.class)
     .to("direct:rate-limited");
 ```
 
-See [AI LLM integration guide](ai-llm-integration-guide.html#_structured_error_exchange_properties) for a cross-component overview.
+See [AI LLM integration guide](ai-llm-integration-guide.md#_structured_error_exchange_properties) for a cross-component overview.
 
 ## Sub-Pages
 

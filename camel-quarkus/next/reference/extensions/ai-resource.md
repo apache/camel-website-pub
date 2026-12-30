@@ -28,4 +28,4 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 
 ## Usage
 
-The `ai-resource` component registers Camel routes as read-only resources in a shared `AiResourceRegistry`. To serve the tagged routes as MCP resources, add the `camel-quarkus-mcp-server` extension, see [MCP Server resources](mcp-server.html#extensions-mcp-server-usage-resources).
+The `ai-resource` component registers Camel routes as read-only resources in a shared `AiResourceRegistry`. To serve the tagged routes as MCP resources, add the `camel-quarkus-mcp-server` extension, see [MCP Server resources](mcp-server.md#extensions-mcp-server-usage-resources).

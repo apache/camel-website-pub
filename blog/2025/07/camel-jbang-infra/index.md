@@ -30,7 +30,7 @@ let’s start with something simple. The initial requirement is: `We need a simp
 
 The goal is straightforward: poll a given folder and upload files to an S3 bucket. Let’s see how this can be easily prototyped with Apache Camel.
 
-First of all, make sure that [JBang is installed](https://www.jbang.dev/documentation/jbang/latest/installation.md) and let’s install Camel JBang:
+First of all, make sure that [JBang is installed](https://www.jbang.dev/documentation/jbang/latest/installation.html) and let’s install Camel JBang:
 
 ```console
 $ jbang app install --name camel --force camel@apache/camel
@@ -237,7 +237,7 @@ public class CamelRoute extends RouteBuilder {
 }
 ```
 
-We can use any software to interact with the FTP, such as FileZilla, but is it really needed? we can easily automate the upload part to the FTP server with Camel, we can do it with [Camel JBang](../../../../manual/camel-jbang-devtools.html#_sending_messages_via_camel):
+We can use any software to interact with the FTP, such as FileZilla, but is it really needed? we can easily automate the upload part to the FTP server with Camel, we can do it with [Camel JBang](../../../../manual/camel-jbang-devtools.md#_sending_messages_via_camel):
 
 ```console
 $ echo "Test content" > test.txt

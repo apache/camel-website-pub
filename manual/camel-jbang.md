@@ -37,7 +37,7 @@ This installs the latest release, which can be newer than the current LTS releas
 curl -fsSL https://camel.apache.org/install.sh | sh -s -- --version LTS
 ```
 
-If you use [JBang](https://www.jbang.dev/download/), you can install it with JBang instead, see [Installing with JBang](camel-jbang-installation.html#_installing_with_jbang).
+If you use [JBang](https://www.jbang.dev/download/), you can install it with JBang instead, see [Installing with JBang](camel-jbang-installation.md#_installing_with_jbang).
 
 Create a route and run it:
 
@@ -133,4 +133,4 @@ Each running integration has the CLI connector, which lets the other commands fi
 
 ![How the Camel CLI fits together: your route files run with camel run --dev, which downloads the components the routes need and reloads on save; the Camel CLI (camel get, camel cmd), the Camel TUI and the MCP server manage the running integration through its CLI connector; when it works, camel export turns the same files into a Maven project for Camel Main, Spring Boot or Quarkus](_images/camel-cli-overview.svg)
 
-For Spring Boot and Quarkus applications, adding the `camel-cli-connector` dependency lets the CLI manage those applications the same way (see [Controlling Spring Boot and Quarkus integrations](camel-jbang-managing.html#_controlling_spring_boot_and_quarkus_integrations)).
+For Spring Boot and Quarkus applications, adding the `camel-cli-connector` dependency lets the CLI manage those applications the same way (see [Controlling Spring Boot and Quarkus integrations](camel-jbang-managing.md#_controlling_spring_boot_and_quarkus_integrations)).

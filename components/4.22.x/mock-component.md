@@ -169,7 +169,7 @@ resultEndpoint.assertIsSatisfied();
 
 ### Setting expectations
 
-You can see from the Javadoc of [MockEndpoint](https://www.javadoc.io/doc/org.apache.camel/camel-mock/current/org/apache/camel/component/mock/MockEndpoint.md) the various helper methods you can use to set expectations. The main methods are as follows:
+You can see from the Javadoc of [MockEndpoint](https://www.javadoc.io/doc/org.apache.camel/camel-mock/current/org/apache/camel/component/mock/MockEndpoint.html) the various helper methods you can use to set expectations. The main methods are as follows:
 
  
 | Method | Description |
@@ -192,7 +192,7 @@ resultEndpoint.expectedBodiesReceived("firstMessageBody", "secondMessageBody", "
 
 ### Adding expectations to specific messages
 
-In addition, you can use the [`message(int messageIndex)`](https://javadoc.io/doc/org.apache.camel/camel-mock/latest/org/apache/camel/component/mock/MockEndpoint.md) method to add assertions about a specific message that is received.
+In addition, you can use the [`message(int messageIndex)`](https://javadoc.io/doc/org.apache.camel/camel-mock/latest/org/apache/camel/component/mock/MockEndpoint.html) method to add assertions about a specific message that is received.
 
 For example, to add expectations of the headers or body of the first message (using zero-based indexing like `java.util.List`), you can use the following code:
 

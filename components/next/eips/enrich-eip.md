@@ -1,6 +1,6 @@
 # Enrich
 
-Camel supports the [Content Enricher](http://www.enterpriseintegrationpatterns.com/DataEnricher.md) from the [EIP patterns](enterprise-integration-patterns.md).
+Camel supports the [Content Enricher](http://www.enterpriseintegrationpatterns.com/DataEnricher.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![image](_images/eip/DataEnricher.gif)
 
@@ -349,7 +349,7 @@ AggregationStrategy agg = AggregationStrategies.bean(MyMerger.class, "merge");
 > **Note**
 > Enrich calls only the `aggregate` method of the strategy, not `onCompletion`. A strategy that sets the message body in `onCompletion`, such as `AggregationStrategies.string(":")`, therefore leaves the body unchanged.
 
-There are many other possibilities with the `AggregationStrategies` builder, and for more details see the [AggregationStrategies javadoc](https://www.javadoc.io/doc/org.apache.camel/camel-core-model/latest/org/apache/camel/builder/AggregationStrategies.md).
+There are many other possibilities with the `AggregationStrategies` builder, and for more details see the [AggregationStrategies javadoc](https://www.javadoc.io/doc/org.apache.camel/camel-core-model/latest/org/apache/camel/builder/AggregationStrategies.html).
 
 ## See More
 

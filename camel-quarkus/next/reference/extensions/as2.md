@@ -32,4 +32,4 @@ Depending on its configuration, this component may require SSL encryption on its
 
 ### Custom MDN message templates in native mode
 
-The `mdnMessageTemplate` option accepts a Velocity template for the MDN description. The `requestHeaders` and `responseHeaders` maps and the disposition values can be used in native mode without further configuration. If a custom template invokes methods on other objects, such as `$request`, the classes of those objects must be registered for reflection. Refer to the [native mode user guide](../../user-guide/native-mode.html#reflection) for more information.
+The `mdnMessageTemplate` option accepts a Velocity template for the MDN description. The `requestHeaders` and `responseHeaders` maps and the disposition values can be used in native mode without further configuration. If a custom template invokes methods on other objects, such as `$request`, the classes of those objects must be registered for reflection. Refer to the [native mode user guide](../../user-guide/native-mode.md#reflection) for more information.

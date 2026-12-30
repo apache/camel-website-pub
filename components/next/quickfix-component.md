@@ -207,7 +207,7 @@ The `DataDictionary` exchange property is useful if string messages are being re
 
 When using QuickFIX/J directly, one typically writes code to create instances of logging adapters, message stores, and communication connectors. The quickfix component will automatically create instances of these classes based on information in the configuration file. It also provides defaults for many of the commonly required settings and adds additional capabilities (like the ability to activate JMX support).
 
-The following sections describe how the quickfix component processes the QuickFIX/J configuration. For comprehensive information about QuickFIX/J configuration, see the [user manual](http://www.quickfixj.org/quickfixj/usermanual/usage/configuration.md).
+The following sections describe how the quickfix component processes the QuickFIX/J configuration. For comprehensive information about QuickFIX/J configuration, see the [user manual](http://www.quickfixj.org/quickfixj/usermanual/usage/configuration.html).
 
 #### Communication Connectors
 

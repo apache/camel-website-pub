@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-Huawei Cloud Identity and Access Management (IAM) component allows you to integrate with [IAM](https://www.huaweicloud.com/intl/en-us/product/iam.md) provided by Huawei Cloud.
+Huawei Cloud Identity and Access Management (IAM) component allows you to integrate with [IAM](https://www.huaweicloud.com/intl/en-us/product/iam.html) provided by Huawei Cloud.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -185,7 +185,7 @@ If any of the above properties are set, they will override their corresponding q
 
 ### Passing Options Through Exchange Body
 
-There are many options that can be submitted to [update a user](https://support.huaweicloud.com/en-us/api-iam/iam_08_0011.md) (Table 4) or to [update a group](https://support.huaweicloud.com/en-us/api-iam/iam_09_0004.md) (Table 4). Since there are multiple user/group options, they must be passed through the exchange body.
+There are many options that can be submitted to [update a user](https://support.huaweicloud.com/en-us/api-iam/iam_08_0011.html) (Table 4) or to [update a group](https://support.huaweicloud.com/en-us/api-iam/iam_09_0004.html) (Table 4). Since there are multiple user/group options, they must be passed through the exchange body.
 
 For the `updateUser` operation, you can pass the user options as an UpdateUserOption object or its JSON, as text, bytes, a stream or a file:
 

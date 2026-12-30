@@ -93,7 +93,7 @@ then you need to use Quarkus `quarkus.native.resources.includes` property to inc
 quarkus.native.resources.includes = mysimple.txt
 ```
 
-More information about selecting resources for inclusion in the native executable can be found at [Embedding resource in native executable](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+More information about selecting resources for inclusion in the native executable can be found at [Embedding resource in native executable](../../user-guide/native-mode.md#embedding-resource-in-native-executable).
 
 #### Configuring a custom bean via properties in native mode
 
@@ -350,12 +350,12 @@ Whether type converter statistics are enabled. By default, type converter utiliz
 
 The interval at which data is updated in Camel Quarkus Dev UI pages.
 
- | [`Duration`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.md)[](#duration-note-anchor-core) | `5S` |
+ | [`Duration`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html)[](#duration-note-anchor-core) | `5S` |
 | `[quarkus.camel.main.shutdown.timeout](#quarkus-camel-main-shutdown-timeout)`
 
 A timeout (with millisecond precision) to wait for `CamelMain#stop()` to finish
 
- | [`Duration`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.md)[](#duration-note-anchor-core) | `PT3S` |
+ | [`Duration`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html)[](#duration-note-anchor-core) | `PT3S` |
 | `[quarkus.camel.main.arguments.on-unknown](#quarkus-camel-main-arguments-on-unknown)`
 
 The action to take when `CamelMain` encounters an unknown argument. fail - Prints the `CamelMain` usage statement and throws a `RuntimeException` ignore - Suppresses any warnings and the application startup proceeds as normal warn - Prints the `CamelMain` usage statement but allows the application startup to proceed as normal

@@ -1359,7 +1359,7 @@ The transformer takes the `List<Chunk>` of `contentInBody=true`, the `ChunkDocum
 
 A chunk without text fails, and so does a file name with a NUL character (U+0000), which PostgreSQL `jsonb` cannot store. No chunks give an empty `List` and an empty `CamelDoclingChunkMetadatas` header. Every docling operation removes the `CamelDoclingChunkMetadatas` header, so that it is not paired with the texts of another document.
 
-The route below embeds the chunks of a document with the [OpenAI](openai-component.md) component, in requests of at most 256 texts (see the `maxEmbeddingInputsPerRequest` option), and stores them in one batch UPSERT of the [PGVector](pgvector-component.md) component, with the metadata of each chunk. The `pgvector:batch-embeddings` transformer turns the vectors and the texts into the message of the batch, and removes the `CamelPgVectorMetadatas` header, as OpenAI gives no metadata: the route sets it after the transformer, from the `CamelDoclingChunkMetadatas` header. The example needs the `baseUrl` of the embeddings server, a `DataSource` and a table with the dimensions of the vectors of the model (see the [PGVector](pgvector-component.html#_ingesting_the_chunks_of_a_document) page).
+The route below embeds the chunks of a document with the [OpenAI](openai-component.md) component, in requests of at most 256 texts (see the `maxEmbeddingInputsPerRequest` option), and stores them in one batch UPSERT of the [PGVector](pgvector-component.md) component, with the metadata of each chunk. The `pgvector:batch-embeddings` transformer turns the vectors and the texts into the message of the batch, and removes the `CamelPgVectorMetadatas` header, as OpenAI gives no metadata: the route sets it after the transformer, from the `CamelDoclingChunkMetadatas` header. The example needs the `baseUrl` of the embeddings server, a `DataSource` and a table with the dimensions of the vectors of the model (see the [PGVector](pgvector-component.md#_ingesting_the_chunks_of_a_document) page).
 
 -   Java
     
@@ -1437,9 +1437,9 @@ The filter skips a document without chunks, such as one that docling-serve conve
 
 Apply the transformer to all the chunks that are embedded together, after any split of the `List`: a split, such as `${collate(100)}`, gives each part a copy of the headers, so the `CamelDoclingChunkMetadatas` header would hold the metadata of all the chunks, not of the chunks of the part. The `maxEmbeddingInputsPerRequest` option of OpenAI already sends a large `List` in several requests, and keeps the vectors in the order of the texts.
 
-Each UPSERT stores new rows with new IDs: to ingest a document again, delete its rows before, or set the `CamelPgVectorRecordIds` header to IDs that the route computes again (see [Ingesting the chunks of a document](pgvector-component.html#_ingesting_the_chunks_of_a_document)).
+Each UPSERT stores new rows with new IDs: to ingest a document again, delete its rows before, or set the `CamelPgVectorRecordIds` header to IDs that the route computes again (see [Ingesting the chunks of a document](pgvector-component.md#_ingesting_the_chunks_of_a_document)).
 
-To store the chunks with LangChain4j or Spring AI, map them with the `langchain4j-embeddings:docling-chunks` data type transformer to LangChain4j ``TextSegment`s (see [LangChain4j Embeddings](langchain4j-embeddings-component.html#_docling_chunks)), or with `spring-ai-vector-store:docling-chunks`` to Spring AI \`Document\`s (see [Spring AI Vector Store](spring-ai-vector-store-component.html#_add_docling_chunks)). Both pages have an ingest route and the metadata keys.
+To store the chunks with LangChain4j or Spring AI, map them with the `langchain4j-embeddings:docling-chunks` data type transformer to LangChain4j ``TextSegment`s (see [LangChain4j Embeddings](langchain4j-embeddings-component.md#_docling_chunks)), or with `spring-ai-vector-store:docling-chunks`` to Spring AI \`Document\`s (see [Spring AI Vector Store](spring-ai-vector-store-component.md#_add_docling_chunks)). Both pages have an ingest route and the metadata keys.
 
 ### Hierarchical Chunking
 

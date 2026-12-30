@@ -1,6 +1,6 @@
 # Selective Consumer
 
-Camel supports the [Selective Consumer](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageSelector.md) from the [EIP patterns](enterprise-integration-patterns.md) book.
+Camel supports the [Selective Consumer](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageSelector.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 How can a message consumer select which messages it wishes to receive?
 

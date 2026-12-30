@@ -74,11 +74,13 @@ Every Camel release since 4.0.3 ships with PGP-signed CycloneDX SBOMs (JSON and 
 
 ## Secure out of the box
 
-Apache Camel doesn’t just fix vulnerabilities after they are found — it actively prevents insecure configuration from reaching production. Every option in the Camel component catalog carries machine-readable security metadata that identifies whether it is security-sensitive and whether enabling it introduces a known risk. At startup, Camel uses this metadata to validate configuration before a single message is processed.
+Apache Camel doesn’t just fix vulnerabilities after they are found — it also looks for insecure configuration before it reaches production. Every option in the Camel component catalog carries machine-readable security metadata that identifies whether it is security-sensitive and whether enabling it introduces a known risk. At startup, Camel uses this metadata to validate configuration before a single message is processed.
 
 Camel validates security-sensitive configuration at startup, covering secrets, transport security, serialization, and production-only settings. Components are designed with secure defaults so that the safest configuration is also the easiest one to use.
 
-In **production mode** (`camel.main.profile = prod`), the global default is `fail`: the application refuses to start with any insecure configuration unless explicitly overridden. This is a hard guardrail, not a warning that can be scrolled past. In the default (no-profile) mode, violations are logged as warnings so existing applications are not broken.
+In **production mode** (`camel.main.profile = prod`), the default is `fail`: the application does not start when the check finds an insecure setting, unless you allow that setting. Without the profile, you get a warning in the log, so existing applications are not broken.
+
+It is a check of the configuration at startup, not a sandbox at runtime. It does not look at the options in the endpoint URIs of your routes, or at the messages.
 
 [Security Policy Enforcement](../manual/security-policy.md)
 

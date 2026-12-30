@@ -2,7 +2,7 @@
 
 [Expressions](expression.md) and Predicates are used to create the various [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md) in the [DSL](dsl.md) like with the [Content Based Router](../components/4.22.x/eips/choice-eip.md) EIP, or [Recipient List](../components/4.22.x/eips/recipientList-eip.md) EIP.
 
-To support dynamic rules Camel supports pluggable [Predicate](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Predicate.md) strategies using a variety of different [Languages](../components/4.22.x/languages/index.md).
+To support dynamic rules Camel supports pluggable [Predicate](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Predicate.html) strategies using a variety of different [Languages](../components/4.22.x/languages/index.md).
 
 > **Note**
 > The [Simple](../components/4.22.x/languages/simple-language.md) language is often used as predicates and expressions with the Camel EIPs.
@@ -216,7 +216,7 @@ from("direct:start")
 
 You can also create compound predicates using boolean operators such as `and, or, not` and many others.
 
-The `PredicateBuilder` class below is only available in the Java DSL. In every DSL, you can combine conditions with the `&&` (and) and `||` (or) operators of the [Simple](../components/4.22.x/languages/simple-language.md) language. See [Combining multiple expressions](../components/4.22.x/languages/simple-operators.html#_combining_multiple_expression_using_and_or_operator) for details.
+The `PredicateBuilder` class below is only available in the Java DSL. In every DSL, you can combine conditions with the `&&` (and) and `||` (or) operators of the [Simple](../components/4.22.x/languages/simple-language.md) language. See [Combining multiple expressions](../components/4.22.x/languages/simple-operators.md#_combining_multiple_expression_using_and_or_operator) for details.
 
 -   Java
     
@@ -255,7 +255,7 @@ from("direct:start")
                   uri: mock:gold
 ```
 
-Using the [`PredicateBuilder`](https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/org/apache/camel/support/builder/PredicateBuilder.md) class, you can combine predicates **from different Expression Languages** based on logical operators and comparison operators:
+Using the [`PredicateBuilder`](https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/org/apache/camel/support/builder/PredicateBuilder.html) class, you can combine predicates **from different Expression Languages** based on logical operators and comparison operators:
 
 -   `not`, `and`, `or`
     

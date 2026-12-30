@@ -51,4 +51,4 @@ public class MyJQRoutes extends RouteBuilder {
 }
 ```
 
-Refer to the [Native mode](../../user-guide/native-mode.html#reflection) user guide for more information.
+Refer to the [Native mode](../../user-guide/native-mode.md#reflection) user guide for more information.

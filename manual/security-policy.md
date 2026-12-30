@@ -17,7 +17,7 @@ Camel checks four categories:
 | `insecure:serialization` | Options that turn on Java object deserialization, a known attack vector | `allowJavaSerializedObject=true`, `transferException=true` |
 | `insecure:dev` | Development and debug features that should not be on in production | `devConsoleEnabled=true`, `uploadEnabled=true` |
 
-A property belongs to the `secret` category when its name is a sensitive keyword (the same keywords that Camel masks in logs), or when its value starts with `RAW(`, `pem:`, `base64:` or `pem-base64:`. Add your own keywords with `camel.main.additionalSensitiveKeywords` (see [Masking sensitive values](security.html#_masking_sensitive_values)).
+A property belongs to the `secret` category when its name is a sensitive keyword (the same keywords that Camel masks in logs), or when its value starts with `RAW(`, `pem:`, `base64:` or `pem-base64:`. Add your own keywords with `camel.main.additionalSensitiveKeywords` (see [Masking sensitive values](security.md#_masking_sensitive_values)).
 
 The insecure options are the options of components, data formats and languages that are marked with a security category in their metadata. A property that configures a component, data format or language (such as `camel.component.netty.ssl`) is checked only against the options of that component, data format or language. So an option that merely has the same name as an insecure option of another component (such as the `ssl` option of camel-hivemq) is not flagged. Any other property (such as `camel.ssl.trustAllCertificates`) is checked by the option name.
 

@@ -96,7 +96,7 @@ java -javaagent:path/to/opentelemetry-javaagent.jar \
 
 ### Spring Boot’s Actuator
 
-To have Spring Boot’s Actuator configure OpenTelemetry, you need to add `org.springframework.boot:spring-boot-starter-actuator` and `io.micrometer:micrometer-tracing-bridge-otel` to your project. OpenTelemetry’s `Tracer` will then be [configured](https://docs.spring.io/spring-boot/reference/actuator/tracing.md) through `spring-boot-starter-actuator` unless a `Tracer` is already defined.
+To have Spring Boot’s Actuator configure OpenTelemetry, you need to add `org.springframework.boot:spring-boot-starter-actuator` and `io.micrometer:micrometer-tracing-bridge-otel` to your project. OpenTelemetry’s `Tracer` will then be [configured](https://docs.spring.io/spring-boot/reference/actuator/tracing.html) through `spring-boot-starter-actuator` unless a `Tracer` is already defined.
 
 **Noteworthy**: by default, this will sample only 10% of requests to prevent overwhelming the trace backend. Set the property `management.tracing.sampling.probability` to `1.0` if you want to see all traces.
 

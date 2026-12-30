@@ -37,7 +37,7 @@ camel cmd route-diagram foo.yaml --theme=unicode --zoom=fit
 camel cmd route-diagram foo.yaml --output=foo.png --zoom=compact
 ```
 
-See [Zoom Levels](../components/next/others/diagram.html#_zoom_levels).
+See [Zoom Levels](../components/next/others/diagram.md#_zoom_levels).
 
 > **Tip**
 > See more options with `camel cmd route-diagram --help`.
@@ -164,7 +164,7 @@ A topology with many routes is drawn smaller with `--zoom` (`compact`, `bare`, o
 camel cmd route-topology --theme=unicode --zoom=fit
 ```
 
-See [Zoom Levels of the Topology](../components/next/others/diagram.html#_zoom_levels_of_the_topology).
+See [Zoom Levels of the Topology](../components/next/others/diagram.md#_zoom_levels_of_the_topology).
 
 See [camel cmd route-topology](jbang-commands/camel-jbang-cmd-route-topology.md) for more details.
 

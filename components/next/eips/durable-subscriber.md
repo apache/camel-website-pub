@@ -1,10 +1,10 @@
 # Durable Subscriber
 
-Camel supports the [Durable Subscriber](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DurableSubscription.md) from the [EIP patterns](enterprise-integration-patterns.md) book.
+Camel supports the [Durable Subscriber](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DurableSubscription.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 Camel supports the Durable Subscriber from the EIP patterns using components, such as the [JMS](../jms-component.md) or [Kafka](../kafka-component.md) component, which supports publish & subscribe using topics with support for non-durable and durable subscribers.
 
-![image](_images/eip/DurableSubscriptionSolution.gif)
+![A publisher sends to a publish-subscribe channel with two receivers: a durable subscriber and a non-durable subscriber](_images/eip/DurableSubscriptionSolution.gif)
 
 ## Example
 
@@ -73,3 +73,7 @@ from("activemq:topic:foo?clientId=2&durableSubscriptionName=bar2")
         - to:
             uri: mock:result2
 ```
+
+How the routes above are connected, drawn by Camel:
+
+![Diagram: the route from direct:start leads to two routes that both consume from the topic foo, one to mock:result1 and one to mock:result2](_images/eip/route-durable-subscriber.png)

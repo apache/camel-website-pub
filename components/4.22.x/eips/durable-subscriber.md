@@ -1,6 +1,6 @@
 # Durable Subscriber
 
-Camel supports the [Durable Subscriber](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DurableSubscription.md) from the [EIP patterns](enterprise-integration-patterns.md) book.
+Camel supports the [Durable Subscriber](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DurableSubscription.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 Camel supports the Durable Subscriber from the EIP patterns using components, such as the [JMS](../jms-component.md) or [Kafka](../kafka-component.md) component, which supports publish & subscribe using topics with support for non-durable and durable subscribers.
 

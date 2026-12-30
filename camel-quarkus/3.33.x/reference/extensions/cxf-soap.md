@@ -33,7 +33,7 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 `camel-quarkus-cxf-soap` uses extensions from the [CXF Extensions for Quarkus](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev) project - `quarkus-cxf`. This means the set of supported use cases and WS specifications is largely given by `quarkus-cxf`.
 
 > **Important**
-> To learn about supported use cases and WS specifications, see the Quarkus CXF [Reference](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/reference/index.md).
+> To learn about supported use cases and WS specifications, see the Quarkus CXF [Reference](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/reference/index.html).
 
 ### Dependency management
 
@@ -113,7 +113,7 @@ public interface CalculatorService {
 > ```
 
 > **Note**
-> `quarkus-cxf` supports [injecting SOAP clients](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/user-guide/first-soap-client.md) using `@io.quarkiverse.cxf.annotation.CXFClient` annotation. Refer to the [SOAP Clients](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/user-guide/first-soap-client.md) chapter of `quarkus-cxf` user guide for more details.
+> `quarkus-cxf` supports [injecting SOAP clients](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/user-guide/first-soap-client.html) using `@io.quarkiverse.cxf.annotation.CXFClient` annotation. Refer to the [SOAP Clients](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/user-guide/first-soap-client.html) chapter of `quarkus-cxf` user guide for more details.
 
 ### Server
 
@@ -170,7 +170,7 @@ The WSDL can be accessed by adding `?wsdl` to the above URLs.
 > Before `quarkus-cxf` 2.0.0 (i.e. before Camel Quarkus 3.0.0), the default value of `quarkus.cxf.path` was `/`. The default was changed because it prevented other Quarkus extensions from exposing any further HTTP endpoints. Among others, RESTEasy, Vert.x, SmallRye Health (no health endpoints exposed!) were impacted by this.
 
 > **Note**
-> `quarkus-cxf` supports alternative ways of exposing SOAP endpoints. Refer to the [SOAP Services](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/user-guide/first-soap-web-service.md) chapter of `quarkus-cxf` user guide for more details.
+> `quarkus-cxf` supports alternative ways of exposing SOAP endpoints. Refer to the [SOAP Services](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/user-guide/first-soap-web-service.html) chapter of `quarkus-cxf` user guide for more details.
 
 ### Logging of requests and responses
 
@@ -232,7 +232,7 @@ public class MyBeans {
 
 The extent of supported WS specifications is given by the Quarkus CXF project.
 
-`camel-quarkus-cxf-soap` covers only the following specifications via the `[io.quarkiverse.cxf:quarkus-cxf](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/reference/extensions/quarkus-cxf.md)` extension:
+`camel-quarkus-cxf-soap` covers only the following specifications via the `[io.quarkiverse.cxf:quarkus-cxf](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/reference/extensions/quarkus-cxf.html)` extension:
 
 -   JAX-WS
     
@@ -245,7 +245,7 @@ The extent of supported WS specifications is given by the Quarkus CXF project.
 -   MTOM
     
 
-If your application requires some other WS specification, such as WS-Security or WS-Trust, you must add an additional Quarkus CXF dependency covering it. Refer to Quarkus CXF [Reference](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/reference/index.md) page to see which WS specifications are covered by which Quarkus CXF extensions.
+If your application requires some other WS specification, such as WS-Security or WS-Trust, you must add an additional Quarkus CXF dependency covering it. Refer to Quarkus CXF [Reference](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/reference/index.html) page to see which WS specifications are covered by which Quarkus CXF extensions.
 
 > **Tip**
 > Both Camel Quarkus and Quarkus CXF contain a number of [integration](https://github.com/apache/camel-quarkus/tree/main/integration-test-groups/cxf-soap) [tests](https://github.com/quarkiverse/quarkus-cxf/tree/main/integration-tests) which can serve as executable examples of applications that implement various WS specifications.
@@ -256,7 +256,7 @@ If your application requires some other WS specification, such as WS-Security or
 
 -   `wsdl2Java` - for [generating service classes from WSDL](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/user-guide/first-soap-client.html#wsdl2java)
     
--   `java2ws` - for [generating WSDL from Java classes](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/user-guide/generate-wsdl-from-java.md)
+-   `java2ws` - for [generating WSDL from Java classes](https://quarkiverse.github.io/quarkiverse-docs/quarkus-cxf/dev/user-guide/generate-wsdl-from-java.html)
     
 
 > **Important**

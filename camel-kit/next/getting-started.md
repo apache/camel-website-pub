@@ -157,7 +157,7 @@ In Kit 0.4.1, Camel Main, Camel Spring Boot and Camel MCP default to Camel 4.22.
 
 From 0.3.1
 
-The `gemini` and `bob` targets were removed in 0.4.0 and replaced by `antigravity` and `bob2` (the default). Reinitialize with the replacement target; see [Retired targets](agents.html#retired-targets).
+The `gemini` and `bob` targets were removed in 0.4.0 and replaced by `antigravity` and `bob2` (the default). Reinitialize with the replacement target; see [Retired targets](agents.md#retired-targets).
 
 ## Create a project
 
@@ -222,7 +222,7 @@ When upgrading from 0.3.x, also inspect any `camel-flow`, `camel-project`, and `
 
 -   For each selected skill, guide, binary resource or command stub, `init` creates a missing file and refreshes a file that matches the last installation or a recognized release. Kit preserves edits and unfamiliar content. For example, compare the live validation skill with `.camel-kit/conflicts/catalog/claude/skills/camel-validate/SKILL.md.proposed`. These copies are outside assistant discovery directories. Merge changes by hand or accept the generated file with `camel-kit init --here --ai claude --force --replace .claude/skills/camel-validate/SKILL.md`. To accept every selected file under the skills directory, use `--replace .claude/skills`. A skill subdirectory is also supported. Directory replacement leaves personal files outside the selected catalog alone. If an older development build saved proposals inside a hidden assistant directory, init moves that tree into a `previous-*` directory under `.camel-kit/conflicts/` and prints its location. If an old file or directory blocks the proposal path, preview and init identify it. Review it, move it aside, and retry. Subagents, personas and `.camel-kit/templates/` are regenerated.
     
--   When the distribution moves or drops a file, Kit removes the old copy when it matches its recorded or recognized release hash. An edited retired file stays in place and has no new version to merge. Git conversions between LF and CRLF count as the same content for the [supported text formats](contributing.html#skill-packs). Use `--dry-run` to see changed paths and a count of catalog files already current. Codex and Antigravity share `.agents/skills/`. Updating either one recognizes both assistants' stock files there and installs the selected assistant’s rendering.
+-   When the distribution moves or drops a file, Kit removes the old copy when it matches its recorded or recognized release hash. An edited retired file stays in place and has no new version to merge. Git conversions between LF and CRLF count as the same content for the [supported text formats](contributing.md#skill-packs). Use `--dry-run` to see changed paths and a count of catalog files already current. Codex and Antigravity share `.agents/skills/`. Updating either one recognizes both assistants' stock files there and installs the selected assistant’s rendering.
     
 -   Switching between a file and a directory requires write access to the directories holding the old files. Restore write access and retry if the preview reports a read-only directory. If an interrupted switch left a recovery directory, `init`, `--dry-run` and Doctor report its path. After any running init has finished, inspect its `previous` and `new` contents when present, move the directory outside the skills tree, and retry. If the directory cannot be inspected, restore read and search permissions first.
     
@@ -234,7 +234,7 @@ When upgrading from 0.3.x, also inspect any `camel-flow`, `camel-project`, and `
     
 -   `AGENTS.md`, or the agent’s equivalent entry file, with the routing table for the skills.
     
--   The agent-native skills and entry points, for example `.claude/skills/` for Claude Code or `.agents/skills/` for Codex. The released 0.4.1 also writes command stubs to `.claude/commands/`; see [upgrading a Claude Code workspace](agents.html#claude-upgrade).
+-   The agent-native skills and entry points, for example `.claude/skills/` for Claude Code or `.agents/skills/` for Codex. The released 0.4.1 also writes command stubs to `.claude/commands/`; see [upgrading a Claude Code workspace](agents.md#claude-upgrade).
     
 -   `docs/constitution.md`, the architecture rules every generated route must follow (see [Constitution](constitution.md)).
     
@@ -285,9 +285,9 @@ All defaults (Camel version, BOM versions, MCP server versions) come from the `d
 3.  `-p key=value` flags, repeatable.
     
 
-The workspace records the effective `camel.catalog.repos` used by the Camel MCP launcher. Configure any vendor repository in the Maven settings used for the destination build and in the catalog repository list at init. Keep repository credentials in Maven settings. Before choosing a runtime, consult the [observed catalog results](mcp.html#catalog-compatibility). Verify the selected target with your configured runner before approving a design that needs catalog artifacts.
+The workspace records the effective `camel.catalog.repos` used by the Camel MCP launcher. Configure any vendor repository in the Maven settings used for the destination build and in the catalog repository list at init. Keep repository credentials in Maven settings. Before choosing a runtime, consult the [observed catalog results](mcp.md#catalog-compatibility). Verify the selected target with your configured runner before approving a design that needs catalog artifacts.
 
-`camel-kit target` shows the selected application BOM, core version, repositories and catalog arguments. For a migration, `camel-kit target --migration` reads the separate destination selection. See [Selecting a migration target](migration.html#target-profile).
+`camel-kit target` shows the selected application BOM, core version, repositories and catalog arguments. For a migration, `camel-kit target --migration` reads the separate destination selection. See [Selecting a migration target](migration.md#target-profile).
 
 ```bash
 camel-kit init my-integration --ai claude -p "camel.main.version=4.18.4"

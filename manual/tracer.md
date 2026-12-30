@@ -63,7 +63,7 @@ tracer.setEnabled(true);
 
 The tracer formats the execution of exchanges to log lines. They are logged at `INFO` level in the log category: `org.apache.camel.Tracing`.
 
-The message information from the Exchange is formatted using `ExchangeFormatter` and the default implementation has many options you can configure accordingly to the [javadoc](https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/org/apache/camel/support/processor/DefaultExchangeFormatter.md).
+The message information from the Exchange is formatted using `ExchangeFormatter` and the default implementation has many options you can configure accordingly to the [javadoc](https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/org/apache/camel/support/processor/DefaultExchangeFormatter.html).
 
 The tracer outputs the logging with a prefix with the following information:
 

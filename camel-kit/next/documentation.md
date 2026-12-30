@@ -72,7 +72,7 @@ Keep each record short and about one significant decision:
 
 Use proposed, accepted, superseded or deprecated states. To change an accepted decision, create a successor and link both records. Preserve the original reasoning; update only status/reference metadata in the predecessor. Allocate the next unused ID according to the project’s convention; never overwrite or renumber records. Do not invent motivations or claim that retrospective alternatives were considered historically.
 
-This follows [Gregor Hohpe](https://www.linkedin.com/posts/ghohpe_architecturedecisionrecords-activity-7502716054968844288-KVLU), [Michael Nygard](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions) and [Martin Fowler](https://martinfowler.com/bliki/ArchitectureDecisionRecord.md).
+This follows [Gregor Hohpe](https://www.linkedin.com/posts/ghohpe_architecturedecisionrecords-activity-7502716054968844288-KVLU), [Michael Nygard](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions) and [Martin Fowler](https://martinfowler.com/bliki/ArchitectureDecisionRecord.html).
 
 ## Record what was verified
 
@@ -102,7 +102,7 @@ The report names the scope, document assertions and code references, checks actu
 
 No Git repository is required. Fingerprints include file contents and inventory, not timestamps or HEAD alone. Interrupted or unavailable verification must not produce a completed review. Clearing a stale flag or running init does not create evidence. A later semantic finding overrides an old positive review, even if its hashes still match.
 
-The selected project root may use a symlink alias. Relative paths and absolute paths under that alias or its canonical root are accepted; symlinks inside the project, parent traversal and Git internals are rejected. Limits apply together: 10,000 entries, 64 MiB per source file, 512 MiB total, and 1 MiB per snapshot/report/document input to `record`. Longer paths can reach the snapshot byte limit before the entry limit. Receipts have a separate 2 MiB limit to accommodate the embedded snapshot plus review fields and JSON indentation. An exceeded limit means the scope could not be verified; do not silently drop relevant files. Receipts are editable local data, not signed attestations or a tamper-detection mechanism. Legacy `doc check <file>` retains its original frontmatter-only behavior; see [the CLI reference](commands.html#doc).
+The selected project root may use a symlink alias. Relative paths and absolute paths under that alias or its canonical root are accepted; symlinks inside the project, parent traversal and Git internals are rejected. Limits apply together: 10,000 entries, 64 MiB per source file, 512 MiB total, and 1 MiB per snapshot/report/document input to `record`. Longer paths can reach the snapshot byte limit before the entry limit. Receipts have a separate 2 MiB limit to accommodate the embedded snapshot plus review fields and JSON indentation. An exceeded limit means the scope could not be verified; do not silently drop relevant files. Receipts are editable local data, not signed attestations or a tamper-detection mechanism. Legacy `doc check <file>` retains its original frontmatter-only behavior; see [the CLI reference](commands.md#doc).
 
 ## Worked evolution: observability, then payload archival
 

@@ -10,7 +10,7 @@
 
 ## Camel CLI
 
-The Camel CLI reads [JBang dependencies](https://www.jbang.dev/documentation/guide/latest/dependencies.md) in the `//DEPS` comment style: a route file can name the extra Maven dependencies it needs, and `camel run` downloads them and adds them to the classpath. To find them, Camel reads every route file before it loads the routes, and logs a WARN for each file that has `//DEPS` lines.
+The Camel CLI reads [JBang dependencies](https://www.jbang.dev/documentation/guide/latest/dependencies.html) in the `//DEPS` comment style: a route file can name the extra Maven dependencies it needs, and `camel run` downloads them and adds them to the classpath. To find them, Camel reads every route file before it loads the routes, and logs a WARN for each file that has `//DEPS` lines.
 
 A `//DEPS` line is a comment in the comment style of the file, such as `//DEPS com.example:my-library:1.0` in a Java route and `#//DEPS com.example:my-library:1.0` in a YAML route. One line can name several coordinates, separated by spaces; a coordinate that ends with `@pom` is skipped, and a coordinate can use a JVM system property as `${name}` or `${name:default}`.
 

@@ -3,13 +3,13 @@
 > **Note**
 > The following guide uses the terminology from the [Site Reliability Engineer](https://sre.google/sre-book/service-level-objectives/) book.
 
-The Camel K operator exposes a monitoring endpoint, that publishes [metrics](operator.html#metrics) indicating the _level of service_ provided to its users. These metrics materialize the Service Level Indicators (SLIs) for the Camel K operator.
+The Camel K operator exposes a monitoring endpoint, that publishes [metrics](operator.md#metrics) indicating the _level of service_ provided to its users. These metrics materialize the Service Level Indicators (SLIs) for the Camel K operator.
 
-Service Level Objectives (SLOs) can be defined based on these SLIs. The [default alerts](operator.html#alerting) created for the Camel K operator query the SLIs corresponding metrics, and match the SLOs for the Camel K operator, so that they fire up as soon as the _level of service_ is not met, and preemptive measures can be taken before beaching the Service Level Agreement (SLA) for the Camel K operator.
+Service Level Objectives (SLOs) can be defined based on these SLIs. The [default alerts](operator.md#alerting) created for the Camel K operator query the SLIs corresponding metrics, and match the SLOs for the Camel K operator, so that they fire up as soon as the _level of service_ is not met, and preemptive measures can be taken before beaching the Service Level Agreement (SLA) for the Camel K operator.
 
 ## Operator SOPs
 
-The following section lists the Standard Operating Procedures (SOPs), corresponding to the [default alerts](operator.html#alerting), created for the Camel K operator. It assumes the operator has been installed according to the [installation](operator.html#installation) section from the operator monitoring documentation.
+The following section lists the Standard Operating Procedures (SOPs), corresponding to the [default alerts](operator.md#alerting), created for the Camel K operator. It assumes the operator has been installed according to the [installation](operator.md#installation) section from the operator monitoring documentation.
 
 It documents the recommended troubleshooting actions, to be performed when a particular alert fires. It is meant to be a living document, to be improved iteratively over time, as users face problematic situations, and actions to troubleshoot and solve them are perfected.
 

@@ -1,6 +1,6 @@
 # EIPs
 
-Camel supports most of the [Enterprise Integration Patterns](http://www.eaipatterns.com/toc.md) from the excellent book by Gregor Hohpe and Bobby Woolf.
+Camel supports most of the [Enterprise Integration Patterns](http://www.eaipatterns.com/toc.html) from the excellent book by Gregor Hohpe and Bobby Woolf.
 
 > **Tip**
 > If you come from an AI, data engineering, or modern distributed systems background, see [AI Patterns](ai-patterns.md) for a mapping of common terms like fan-out, scatter-gather, and retry to the corresponding Camel EIPs.

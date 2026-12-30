@@ -76,7 +76,7 @@ Route
 ```
 
 > **Warning**
-> When using XML routes with beans, it is sometime needed to refer to class name, for instance `beanType=org.apache.SomeClass`. In such cases, it might be needed to register the class for reflection in native mode. Refer to the [Native mode](native-mode.html#reflection) user guide for more information.
+> When using XML routes with beans, it is sometime needed to refer to class name, for instance `beanType=org.apache.SomeClass`. In such cases, it might be needed to register the class for reflection in native mode. Refer to the [Native mode](native-mode.md#reflection) user guide for more information.
 
 > **Warning**
 > Spring XML with `<beans>` or Blueprint XML with `<blueprint>` elements are not supported.

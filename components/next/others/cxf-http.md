@@ -15,7 +15,7 @@ When running in JEE application servers then a _Servlet_ transport can be used. 
 
 Using CXF with Spring Boot or Quarkus comes automatic integrated with the embedded HTTP server.
 
-See more details in the [CXF Transport](https://cxf.apache.org/docs/http-transport.md) documentation.
+See more details in the [CXF Transport](https://cxf.apache.org/docs/http-transport.html) documentation.
 
 ### Camel JBang and Camel Main: the platform-http server
 
@@ -155,7 +155,7 @@ For HTTPS, set the `sslContextParameters` and `hostnameVerifier` options of the 
 
 ## How to switch the CXF producer between HTTP and HTTPS without touching the Spring configuration?
 
-You can find general information on how to secure the HTTP client of CXF with HTTPS in the [Apache CXF Client HTTP transport documentation](http://cxf.apache.org/docs/client-http-transport-including-ssl-support.md).
+You can find general information on how to secure the HTTP client of CXF with HTTPS in the [Apache CXF Client HTTP transport documentation](http://cxf.apache.org/docs/client-http-transport-including-ssl-support.html).
 
 The `http:conduit` configures the HTTP client that a Camel CXF producer uses to call the web service. Here a conduit sets up TLS, and an external properties file holds the environment-specific settings, in Spring XML:
 

@@ -5,9 +5,9 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-500 entries in this guide:
+501 entries in this guide:
 
--   190 Breaking
+-   191 Breaking
 -   275 Behavior change
 -   22 Deprecation
 -   13 Good to know
@@ -246,7 +246,7 @@ The `intercept` is now also kept when a route is created again from its definiti
 
 Behavior change
 
-The [interceptSendToEndpoint](../components/4.22.x/eips/intercept.html#Intercept-InterceptSendToEndpoint) now also intercepts when the steps of an `onException` send to the endpoint, as it does for the other sends to the endpoint. Before, a send from `onException` in the same route went to the endpoint without the interceptor, also with `skipSendToOriginalEndpoint`. A route that uses `interceptSendToEndpoint` on an endpoint that its `onException` sends to, such as a dead letter queue, now runs the interceptor for those sends too.
+The [interceptSendToEndpoint](../components/4.22.x/eips/intercept.md#Intercept-InterceptSendToEndpoint) now also intercepts when the steps of an `onException` send to the endpoint, as it does for the other sends to the endpoint. Before, a send from `onException` in the same route went to the endpoint without the interceptor, also with `skipSendToOriginalEndpoint`. A route that uses `interceptSendToEndpoint` on an endpoint that its `onException` sends to, such as a dead letter queue, now runs the interceptor for those sends too.
 
 ### camel-core - Java DSL: clearer errors for blocks that are not closed or are empty, and for a null Processor
 
@@ -272,6 +272,12 @@ The `java(String)` method that creates a bean with a script, such as `templateBe
 The `joor(String)` method of the same DSL is deprecated: use `java(String)`.
 
 The catalog no longer has the `joor` model, and `joor` is no longer a value of the `languageName` option of the [Language](../components/4.22.x/language-component.md) component and of the `language` option of the [Control Bus](../components/4.22.x/controlbus-component.md) component. Use `java`.
+
+### camel-core - nested onCompletion is rejected
+
+Breaking
+
+Chaining a second `onCompletion()` onto an `onCompletion()` (for example a global `onCompletion()` or one on a `routeConfiguration()`, with or without `end()`, or inside a route without closing the first one with `end()`), or an `onCompletion` nested inside another `onCompletion` in XML or YAML routes and route configurations, did not run as its own completion callback. This now throws an `IllegalArgumentException`. Write each global or route configuration `onCompletion` as its own statement, and inside a route close the previous `onCompletion()` with `end()` before starting the next one.
 
 ### camel-core - Resequence EIP and camel-mock: two numbers are compared with their decimals
 
@@ -547,7 +553,7 @@ Behavior change
 
 Breaking
 
-A `KeyValueRepository` now stores a `String`, a `byte[]` or `null`, and nothing else. Every store, in memory or not, rejects a value of another type with an `IllegalArgumentException` (`The value must be a String or byte[], but was Integer`). The stores that keep their data outside the JVM (`JdbcKeyValueRepository`, `JpaKeyValueRepository`, `CassandraKeyValueRepository`, `KafkaKeyValueRepository`, `HazelcastKeyValueRepository`, `RedisKeyValueRepository` and `InfinispanRemoteKeyValueRepository`) no longer use Java serialization: they store a `String` as its UTF-8 text and a `byte[]` as it is, with the type of the value next to it. See [Value types](key-value-repository.html#_value_types).
+A `KeyValueRepository` now stores a `String`, a `byte[]` or `null`, and nothing else. Every store, in memory or not, rejects a value of another type with an `IllegalArgumentException` (`The value must be a String or byte[], but was Integer`). The stores that keep their data outside the JVM (`JdbcKeyValueRepository`, `JpaKeyValueRepository`, `CassandraKeyValueRepository`, `KafkaKeyValueRepository`, `HazelcastKeyValueRepository`, `RedisKeyValueRepository` and `InfinispanRemoteKeyValueRepository`) no longer use Java serialization: they store a `String` as its UTF-8 text and a `byte[]` as it is, with the type of the value next to it. See [Value types](key-value-repository.md#_value_types).
 
 The values that Camel 4.23 and 4.24 stored in these stores cannot be read anymore: clear the stores when you upgrade. Entries without a time to live never expire, and Hazelcast and Infinispan would return an old value as its Java-serialized bytes. Stop all the instances that share a store before you change it, as Camel 4.23 or 4.24 and 4.25 cannot read each other’s entries. For an idempotent consumer, read the Idempotent Consumer notes below before you clear anything:
 
@@ -572,7 +578,7 @@ The values that Camel 4.23 and 4.24 stored in these stores cannot be read anymor
 -   Ehcache and JCache (in memory, but a cache may also be off-heap, on disk or on other nodes): `EhcacheKeyValueRepository` and `JCacheKeyValueRepository` now keep a `String` in the cache (the expiry time, the type and the value, with a `byte[]` in Base64) instead of a `KeyValueTtlValue` object, so that the cache never serializes an object of another class. A cache you configure yourself, such as in an Ehcache `CacheManager` or XML configuration, or a JCache configuration with types, must have `String` values instead of `KeyValueTtlValue`: Ehcache fails to start the repository otherwise, and a JCache provider fails on the first access. Clear a cache that outlives the application (on disk or on other nodes). As in Redis, an old entry fails a `get` or `putIfAbsent` with an error that says so, a `put` or `delete` replaces it, and `keys()` lists it. `KeyValueTtlValue` is no longer `Serializable` and no longer overrides `equals` and `hashCode`; its constructor rejects a value other than a `String`, a `byte[]` or `null`, and it has new `encode()`, `decode(Object, String)` and `tryDecode(Object)` methods.
     
 
-The `deserializationFilter` option of the stores outside the JVM (not Ehcache and JCache, which never had one) is removed, as they no longer deserialize anything. `KeyValueAggregationRepository` now stores each exchange as JSON text, without Java serialization, in any store other than `MemoryKeyValueRepository` (its default, which keeps the exchanges as objects), also in an in-memory store such as Caffeine, Ehcache or JCache, for example a single repository bean that the aggregator discovers. The body of the aggregated exchange must be a `String`, a `byte[]`, a number such as an `Integer`, a `Long` or a `BigDecimal`, a `Boolean`, a `Character`, a `Date`, or a collection or a map with `String` keys of these: another body, such as a class of your application, now fails the exchange with a `RuntimeExchangeException`, so convert it in the aggregation strategy. Headers, exchange properties and variables are filtered as before, and `allowSerializedHeaders` still keeps a `byte[]`, a collection or a map of these, but no longer a class of your application, nor a JDK class that has no JSON form here, such as a `UUID`, a `java.time` type or an enum. A `Number` other than the boxed JDK types and `BigInteger`/`BigDecimal`, such as an `AtomicLong`, is now skipped with a WARN also without `allowSerializedHeaders`. The exception of the exchange is read back as a `RuntimeCamelException` with the class name and message of the original. An entry that the store returns but that is not such JSON text is ignored with a WARN. An aggregation strategy that keeps its aggregate in the `CamelGroupedExchange` exchange property (such as `GroupedBodyAggregationStrategy`) now fails the exchange with a `RuntimeExchangeException` when that property cannot be stored (the filter drops it, or it has no JSON form, as the `List<Exchange>` of `GroupedExchangeAggregationStrategy`), instead of silently starting a new group at the next message. See [Value types](key-value-repository.html#_value_types).
+The `deserializationFilter` option of the stores outside the JVM (not Ehcache and JCache, which never had one) is removed, as they no longer deserialize anything. `KeyValueAggregationRepository` now stores each exchange as JSON text, without Java serialization, in any store other than `MemoryKeyValueRepository` (its default, which keeps the exchanges as objects), also in an in-memory store such as Caffeine, Ehcache or JCache, for example a single repository bean that the aggregator discovers. The body of the aggregated exchange must be a `String`, a `byte[]`, a number such as an `Integer`, a `Long` or a `BigDecimal`, a `Boolean`, a `Character`, a `Date`, or a collection or a map with `String` keys of these: another body, such as a class of your application, now fails the exchange with a `RuntimeExchangeException`, so convert it in the aggregation strategy. Headers, exchange properties and variables are filtered as before, and `allowSerializedHeaders` still keeps a `byte[]`, a collection or a map of these, but no longer a class of your application, nor a JDK class that has no JSON form here, such as a `UUID`, a `java.time` type or an enum. A `Number` other than the boxed JDK types and `BigInteger`/`BigDecimal`, such as an `AtomicLong`, is now skipped with a WARN also without `allowSerializedHeaders`. The exception of the exchange is read back as a `RuntimeCamelException` with the class name and message of the original. An entry that the store returns but that is not such JSON text is ignored with a WARN. An aggregation strategy that keeps its aggregate in the `CamelGroupedExchange` exchange property (such as `GroupedBodyAggregationStrategy`) now fails the exchange with a `RuntimeExchangeException` when that property cannot be stored (the filter drops it, or it has no JSON form, as the `List<Exchange>` of `GroupedExchangeAggregationStrategy`), instead of silently starting a new group at the next message. See [Value types](key-value-repository.md#_value_types).
 
 The Java serialization methods of `KeyValueRepositoryHelper` (`serialize`, `serializeToByteBuffer` and the `deserialize` methods) are removed, as neither a `KeyValueRepository` nor `KeyValueAggregationRepository` uses Java serialization anymore. A custom store keeps working with the bytes of `KeyValueRepositoryHelper.toBytes` and `KeyValueRepositoryHelper.fromBytes`.
 
@@ -1549,7 +1555,7 @@ A DataWeave script that Camel converts to DataSonnet gave another result than Da
 
 These cases now fail when the script runs, as in DataWeave, and gave a result with `null` in it before: `null` in `++`, a string interpolation (`"x$(payload.missing)"`), a dynamic key, `joinBy`, `sum`, `avg`, `min` or `max`, and a coercion of `null` such as `payload.missing as String`. Add a `default` to such an expression: `payload.missing default ""`.
 
-These cases now fail when the route starts, as Camel cannot convert them: a secure property (`p("secure::db.user")`, which gave the text `:db.user`), subtracting two dates, and comparing a date with a string literal. Read a secure property from a vault in the route instead, see [Configuration Security using Vaults](security.html#_configuration_security_using_vaults).
+These cases now fail when the route starts, as Camel cannot convert them: a secure property (`p("secure::db.user")`, which gave the text `:db.user`), subtracting two dates, and comparing a date with a string literal. Read a secure property from a vault in the route instead, see [Configuration Security using Vaults](security.md#_configuration_security_using_vaults).
 
 A DataSonnet script that `camel transform dataweave` of an older version generated still works, and keeps its old results in most of these cases. Generate it again for the new results. The new script needs Camel 4.25 or newer.
 
@@ -3281,7 +3287,7 @@ A route that connects to a local server that does not use TLS, such as Pinecone 
 
 Good to know
 
-A consumer can now be restricted to the HTTP QUERY method ([RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.md)), a safe and idempotent request with a body, with `httpMethodRestrict=QUERY`. Before, such a route failed at startup with `camel-platform-http-vertx`. With Spring Boot it started, but a QUERY to it got a 500 response (a 404 with Spring Boot 4.1).
+A consumer can now be restricted to the HTTP QUERY method ([RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html)), a safe and idempotent request with a body, with `httpMethodRestrict=QUERY`. Before, such a route failed at startup with `camel-platform-http-vertx`. With Spring Boot it started, but a QUERY to it got a 500 response (a 404 with Spring Boot 4.1).
 
 Existing routes answer the same requests as before. With `camel-platform-http-vertx`, a route without `httpMethodRestrict` accepts any method, so it already got a QUERY. By default, a QUERY with a form as its body is still answered with a 500 response there.
 
@@ -4551,7 +4557,7 @@ Note that `camel.jbang.prompt=true` and `camel.jbang.jfr=true` in a file are ign
 
 Breaking
 
-`camel run` and the other Camel CLI commands now use the Kamelet catalog 4.24.0 (Camel 4.24 used 4.23.0). This release removes Kamelets such as `mqtt-source`, `mqtt-sink`, `minio-source`, `dropbox-source`, `twitter-search-source` and the demo Kamelets `chuck-norris-source` and `wttrin-source`, and an integration that uses one fails to start with a Kamelet not found error. The [Kamelets entries of the 4.24 upgrade guide](camel-4x-upgrade-guide-4_24.html#_kamelets_removed_kamelets) list the removed Kamelets and what to use instead. To keep the old catalog, run with `--kamelets-version=4.23.0`, or set `camel.jbang.kameletsVersion=4.23.0` in `application.properties`.
+`camel run` and the other Camel CLI commands now use the Kamelet catalog 4.24.0 (Camel 4.24 used 4.23.0). This release removes Kamelets such as `mqtt-source`, `mqtt-sink`, `minio-source`, `dropbox-source`, `twitter-search-source` and the demo Kamelets `chuck-norris-source` and `wttrin-source`, and an integration that uses one fails to start with a Kamelet not found error. The [Kamelets entries of the 4.24 upgrade guide](camel-4x-upgrade-guide-4_24.md#_kamelets_removed_kamelets) list the removed Kamelets and what to use instead. To keep the old catalog, run with `--kamelets-version=4.23.0`, or set `camel.jbang.kameletsVersion=4.23.0` in `application.properties`.
 
 ### Camel CLI - the Azure Storage Queue dev service runs on Floci AZ
 

@@ -211,7 +211,7 @@ Bind it as a bean in the registry, and use it as `${shout}` (the message body is
 context.getRegistry().bind("shout", new ShoutFunction());
 ```
 
-The name must not clash with a built-in function (`PluginHelper.getSimpleFunctionRegistry(context)` lists them with `getCoreFunctionNames()`). See [Adding custom functions to Simple language](../components/4.22.x/languages/simple-advanced.html#_adding_custom_functions_to_simple_language) for functions built from expressions and in Groovy.
+The name must not clash with a built-in function (`PluginHelper.getSimpleFunctionRegistry(context)` lists them with `getCoreFunctionNames()`). See [Adding custom functions to Simple language](../components/4.22.x/languages/simple-advanced.md#_adding_custom_functions_to_simple_language) for functions built from expressions and in Groovy.
 
 ## PeriodTaskScheduler
 

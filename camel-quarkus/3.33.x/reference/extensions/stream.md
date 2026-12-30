@@ -28,4 +28,4 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 
 ## Additional Camel Quarkus configuration
 
--   Check the [Character encodings section](../../user-guide/native-mode.html#charsets) of the Native mode guide if you want to use non-default encodings for the stream endpoint `encoding` URI parameter.
+-   Check the [Character encodings section](../../user-guide/native-mode.md#charsets) of the Native mode guide if you want to use non-default encodings for the stream endpoint `encoding` URI parameter.

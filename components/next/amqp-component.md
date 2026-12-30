@@ -1054,7 +1054,7 @@ AMQPComponent amqp = AMQPComponent.amqpComponent("amqp://localhost:5672?amqp.tra
 camel.component.amqp.broker-url = amqp://localhost:5672?amqp.traceFrames=true
 ```
 
-For reference, take a look at the [QPID JMS client configuration](https://qpid.apache.org/releases/qpid-jms-2.11.0/docs/index.md)
+For reference, take a look at the [QPID JMS client configuration](https://qpid.apache.org/releases/qpid-jms-2.11.0/docs/index.html)
 
 ### Connecting to several brokers (failover)
 

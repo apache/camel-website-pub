@@ -40,7 +40,7 @@ Set the default locale to `en-US` in `application.properties`:
 quarkus.default-locale=en-US
 ```
 
-See also [Locale in native mode](../../user-guide/native-mode.html#locale).
+See also [Locale in native mode](../../user-guide/native-mode.md#locale).
 
 ## SSL in native mode
 

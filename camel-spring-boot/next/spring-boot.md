@@ -52,7 +52,7 @@ You can customize the Camel application in the `application.properties` or `appl
 
 ## Spring Boot Auto-Configuration
 
-The `camel.main.*` options have the same names as the options of Camel Main. They are listed in [Camel Main configuration options](../../components/4.22.x/others/main.html#_configuration_options), together with the other groups such as `camel.routecontroller.*` and `camel.health.*`. That page marks the groups that are only for Camel Main standalone. Some `camel.main.*` options are not used on Spring Boot either, see [Removed configuration prefixes](#_removed_configuration_prefixes).
+The `camel.main.*` options have the same names as the options of Camel Main. They are listed in [Camel Main configuration options](../../components/4.22.x/others/main.md#_configuration_options), together with the other groups such as `camel.routecontroller.*` and `camel.health.*`. That page marks the groups that are only for Camel Main standalone. Some `camel.main.*` options are not used on Spring Boot either, see [Removed configuration prefixes](#_removed_configuration_prefixes).
 
 The options of the components, data formats and languages, such as `camel.component.file.*`, are listed on the page of their starter. See the [List of starters](list.md).
 
@@ -459,7 +459,7 @@ For testing, Maven users will need to add the following dependencies to their `p
 </dependency>
 ```
 
-To test a Camel Spring Boot application, annotate your test class(es) with `@CamelSpringBootTest`. This brings Camel’s Spring Test support to your application, so that you can write tests using [Spring Boot test conventions](https://docs.spring.io/spring-boot/docs/current/reference/html/boot-features-testing.md).
+To test a Camel Spring Boot application, annotate your test class(es) with `@CamelSpringBootTest`. This brings Camel’s Spring Test support to your application, so that you can write tests using [Spring Boot test conventions](https://docs.spring.io/spring-boot/docs/current/reference/html/boot-features-testing.html).
 
 To get the `CamelContext` or `ProducerTemplate`, you can inject them into the class in the normal Spring manner, using `@Autowired`.
 
@@ -509,7 +509,7 @@ management.endpoint.health.show-details=always
 camel.health.exposure-level=full
 ```
 
-The Camel Observability Services starter sets `show-details` to `when-authorized`, see [Health detail exposure](starters/observability-services.html#_health_detail_exposure).
+The Camel Observability Services starter sets `show-details` to `when-authorized`, see [Health detail exposure](starters/observability-services.md#_health_detail_exposure).
 
 ## Camel Asynchronous Health Checks
 

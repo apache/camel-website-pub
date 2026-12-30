@@ -32,7 +32,7 @@ JDK Mission Control (Click to enlarge)
 
 If we sort the events by duration in the JDK mission control, we can see that there are 4 events that take over 2 seconds, and this helps us pin-point to where the bottleneck is located.
 
-There are more details on this [blog post](http://www.davsclaus.com/2021/01/apache-camel-38-and-java-flight-recorder.md).
+There are more details on this [blog post](http://www.davsclaus.com/2021/01/apache-camel-38-and-java-flight-recorder.html).
 
 ### Optimized core
 

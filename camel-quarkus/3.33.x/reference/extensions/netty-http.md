@@ -28,7 +28,7 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 
 ## transferException option in native mode
 
-To use the `transferException` option in native mode, you must enable support for object serialization. Refer to the [native mode user guide](../../user-guide/native-mode.html#serialization) for more information.
+To use the `transferException` option in native mode, you must enable support for object serialization. Refer to the [native mode user guide](../../user-guide/native-mode.md#serialization) for more information.
 
 You will also need to enable serialization for the exception classes that you intend to serialize. For example.
 
@@ -38,4 +38,4 @@ You will also need to enable serialization for the exception classes that you in
 
 ## Additional Camel Quarkus configuration
 
--   Check the [Character encodings section](../../user-guide/native-mode.html#charsets) of the Native mode guide if you expect your application to send or receive requests using non-default encodings.
+-   Check the [Character encodings section](../../user-guide/native-mode.md#charsets) of the Native mode guide if you expect your application to send or receive requests using non-default encodings.

@@ -4,7 +4,7 @@
 > **Deprecated:** This tokenizer is deprecated and may be removed in a future release.
 
 > **Warning**
-> The Tokenizer EIP is deprecated: use the [Chunk EIP](chunker-eip.md) instead, which packs the parts of the text into segments of at most `maxSegmentSize`, with an overlap, and can parse documents such as PDF files. See [Migrating from the Tokenizer EIP](chunker-eip.html#_migrating_from_the_tokenizer_eip).
+> The Tokenizer EIP is deprecated: use the [Chunk EIP](chunker-eip.md) instead, which packs the parts of the text into segments of at most `maxSegmentSize`, with an overlap, and can parse documents such as PDF files. See [Migrating from the Tokenizer EIP](chunker-eip.md#_migrating_from_the_tokenizer_eip).
 
 The Tokenizer EIP provides support to tokenize (chunk) larger blocks of text into text segments that can be used when interacting with LLMs. Tokenization is particularly helpful when used with [vector databases](https://en.wikipedia.org/wiki/Vector_database) to provide better and more contextual search results for [retrieval-augmented generation (RAG)](https://en.wikipedia.org/wiki/Retrieval-augmented_generation).
 
@@ -114,6 +114,10 @@ from("direct:start")
               - to:
                   uri: mock:result
 ```
+
+The route above, drawn by Camel:
+
+![Diagram: from direct:start to the tokenizer, and then a split with mock:result in it](_images/eip/route-tokenizer.png)
 
 ### Tokenize by tokens
 

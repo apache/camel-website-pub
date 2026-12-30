@@ -78,7 +78,7 @@ Early vault resolution is a startup-time operation. It resolves the configured p
 
 Spring Boot’s file-based SSL Bundle reload watches configured files. A Vault value resolved at startup is not a file, so changing the secret in the Vault does not by itself trigger Spring Boot’s file watcher. Likewise, `camel.component.http.ssl-bundle-hot-reload` reacts to Spring’s SSL Bundle update notifications; it does not poll or subscribe to Vault changes. Configure the Camel Vault refresh integration described below to drive Vault-backed rotation. Do not rely on `reload-on-update` for a bundle that mixes Vault-backed values with file-watched material: a file-triggered rebuild can bind the original startup values again.
 
-For the full set of supported JKS and PEM bundle options, see the [Spring Boot SSL documentation](https://docs.spring.io/spring-boot/reference/features/ssl.md).
+For the full set of supported JKS and PEM bundle options, see the [Spring Boot SSL documentation](https://docs.spring.io/spring-boot/reference/features/ssl.html).
 
 ## Refreshing SSL Bundles When Vault Secrets Rotate
 

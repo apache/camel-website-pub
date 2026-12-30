@@ -19,7 +19,7 @@ The profile is the `camel.main.profile` option. Its values are `dev`, `test` and
 | Runtime | How to set the profile | Default |
 | --- | --- | --- |
 | Camel Main | `camel.main.profile=prod` in `application.properties`, the JVM system property `-Dcamel.main.profile=prod`, the environment variable `CAMEL_MAIN_PROFILE=prod`, or in Java `main.configure().withProfile("prod")` | no profile |
-| Camel CLI | `camel run --profile=prod` (see [Using profiles](camel-jbang-running.html#_using_profiles)) | `dev` |
+| Camel CLI | `camel run --profile=prod` (see [Using profiles](camel-jbang-running.md#_using_profiles)) | `dev` |
 | Camel Spring Boot | `camel.main.profile=prod` in the Spring Boot configuration | no profile |
 | Camel Quarkus | `camel.main.profile=prod` in the Quarkus configuration | `dev` in Quarkus dev mode, else no profile |
 

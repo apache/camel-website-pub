@@ -159,7 +159,7 @@ A few tips for a tape that reads well:
     
 
 > **Tip**
-> Give each demo its own theme, so the GIFs on a page do not all look the same. `--theme` sets the theme for that run only and leaves your saved theme as it is, as in `camel tui orders --theme=tokyo-night --record=demo.tape`, and a `Theme "nord"` line in the tape switches it during the recording. Light themes such as `catppuccin-latte` stand out between dark ones. See [Theme](camel-jbang-tui-settings.html#_theme) for the list. In a demo of the AI or shell panel, `--panel-theme` gives that panel a theme of its own for the run, such as `--panel-theme=light` on a dark theme, so the viewer sees where the panel starts.
+> Give each demo its own theme, so the GIFs on a page do not all look the same. `--theme` sets the theme for that run only and leaves your saved theme as it is, as in `camel tui orders --theme=tokyo-night --record=demo.tape`, and a `Theme "nord"` line in the tape switches it during the recording. Light themes such as `catppuccin-latte` stand out between dark ones. See [Theme](camel-jbang-tui-settings.md#_theme) for the list. In a demo of the AI or shell panel, `--panel-theme` gives that panel a theme of its own for the run, such as `--panel-theme=light` on a dark theme, so the viewer sees where the panel starts.
 
 > **Tip**
 > An AI agent can write and run the tape itself: the commands for the TUI are the same as the [MCP tools](camel-jbang-tui-ai-agents.md) of the TUI (`tui_show_caption`, `tui_locate` with `tui_draw_shape`, `tui_navigate`, `tui_action` and `tui_set_theme`), and `tui_get_screen` tells what text to `Wait` for. Run the tape, read the `Tape:` warnings, fix the tape, and run it again.

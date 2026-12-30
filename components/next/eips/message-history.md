@@ -1,6 +1,6 @@
 # Message History
 
-Camel supports the [Message History](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageHistory.md) from the [EIP patterns](enterprise-integration-patterns.md) book.
+Camel supports the [Message History](https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageHistory.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
 
 The Message History from the EIP patterns allows for analyzing and debugging the flow of messages in a loosely coupled system.
 
