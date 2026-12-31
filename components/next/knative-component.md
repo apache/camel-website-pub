@@ -246,7 +246,10 @@ from("timer:tick")
         - transformDataType:
             toType: http:application-cloudevents
         - to:
-            uri: knative:event/default?kind=Broker&name=default
+            uri: knative:event/default
+            parameters:
+              kind: Broker
+              name: default
 ```
 
 The Knative eventing broker uses CloudEvents data format by default. This is why we transform the data with the given data type before sending the request to the broker. The data type will set proper CloudEvent attributes like event type, id, source, subject and so on.
@@ -392,7 +395,10 @@ from("knative:event/default?kind=Broker&name=default")
 ```yaml
 - route:
     from:
-      uri: knative:event/default?kind=Broker&name=default
+      uri: knative:event/default
+      parameters:
+        kind: Broker
+        name: default
       steps:
         - log:
             message: "Received event: ${body}"
@@ -464,7 +470,7 @@ from("knative:channel/messages")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

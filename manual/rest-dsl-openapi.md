@@ -6,6 +6,8 @@ The [Rest DSL](rest-dsl.md) supports a _contract-first_ approach using a vanilla
 
 The Rest DSL OpenAPI is a facade that builds [Rest OpenAPI](../components/4.22.x/rest-openapi-component.md) endpoint as consumer for Camel routes. The actual HTTP transport is leveraged by using the [Platform HTTP](../components/4.22.x/platform-http-component.md), so it plugs into Camel Spring Boot, Camel Quarkus, or runs standalone with Camel Main.
 
+To generate the Rest DSL as source code from the specification instead, use the [Camel REST DSL OpenApi Maven Plugin](camel-restdsl-openapi-plugin.md).
+
 ### Limitations
 
 Camel does not support websockets from the OpenAPI 3.1 specification. OpenAPI security schemes and operation security requirements are not interpreted from the specification; configure any Camel endpoint security explicitly.
@@ -117,7 +119,7 @@ public void configure() throws Exception {
     rest().openApi("petstore-v3.json");
 
     from("direct:getUserByName")
-       ... // do something here
+        .to("bean:userService"); // do something here
 }
 ```
 

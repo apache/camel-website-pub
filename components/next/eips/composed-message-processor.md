@@ -1,87 +1,105 @@
 # Composed Message Processor
 
-Camel supports the [Composed Message Processor](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DistributionAggregate.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
-
-How can you maintain the overall message flow when processing a message consisting of multiple elements, each of which may require different processing?
+An order has many items, and each item needs other steps. A composed message processor splits the message, sends each part to where it belongs, and makes one message of the answers. It is the [Composed Message Processor](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DistributionAggregate.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![A new order is split, a router sends each item to the widget or the gadget inventory, and an aggregator makes one validated order of the answers](_images/eip/DistributionAggregate.gif)
 
-Use Composed Message Processor to process a composite message. The Composed Message Processor splits the message up, routes the sub-messages to the appropriate destinations and re-aggregates the responses back into a single message.
-
-With Camel, this pattern is implemented by the [Splitter](split-eip.md) which has built-in aggregation to re-aggregate the responses back into a single message.
+In Camel, a [Split](split-eip.md) with an aggregation strategy does all of this.
 
 ## Example
 
-This example uses the [Split](split-eip.md) EIP as composed message processor to process each split message, aggregate and return a single combined response.
-
-The route and the code comments below explain how you can use the [Split](split-eip.md) EIP to split each message to sub-message which are processed individually and then combined back into a single response message via the custom `AggregationStrategy` (`myStrategy`), as the output from the Split EIP.
+The body is a list of items. The widgets and the gadgets have different services. At the end, there is a list with all the answers:
 
 **Java**
 
 ```java
-// this routes starts from the direct:start endpoint
-// the body is then split based on @ separator
-// the splitter in Camel supports InOut as well, and for that we need
-// to be able to aggregate what response we need to send back, so we provide our
-// own strategy with the class MyOrderStrategy which has been registered as a bean
-// with id myStrategy.
-from("direct:start")
-    .split(simple("${split(@)}")).aggregationStrategy("myStrategy")
-        // each split message is then send to this bean where we can process it
-        .to("bean:MyOrderService?method=handleOrder")
-        // this is important to end the splitter route as we do not want to do more routing
-        // on each split message
+from("direct:order")
+    .split(body(), new GroupedBodyAggregationStrategy())
+        .choice()
+            .when(simple("${body} startsWith 'widget'"))
+                .to("direct:widgetInventory")
+            .otherwise()
+                .to("direct:gadgetInventory")
+        .end()
     .end()
-    // after we have split and handled each message, we want to send a single combined
-    // response back to the original caller, so we let this bean build it for us
-    // this bean will receive the result of the aggregate strategy
-    .to("bean:MyOrderService?method=buildCombinedResponse")
+    .to("direct:validatedOrder");
 ```
 
 **XML**
 
 ```xml
-<route>
-    <from uri="direct:start"/>
-    <split aggregationStrategy="myStrategy">
-        <simple>${split(@)}</simple>
-        <to uri="bean:MyOrderService?method=handleOrder"/>
+<camel>
+
+  <bean name="toList"
+        type="org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"/>
+
+  <route>
+    <from uri="direct:order"/>
+    <split aggregationStrategy="toList">
+      <simple>${body}</simple>
+      <choice>
+        <when>
+          <simple>${body} startsWith 'widget'</simple>
+          <to uri="direct:widgetInventory"/>
+        </when>
+        <otherwise>
+          <to uri="direct:gadgetInventory"/>
+        </otherwise>
+      </choice>
     </split>
-    <to uri="bean:MyOrderService?method=buildCombinedResponse"/>
-</route>
+    <to uri="direct:validatedOrder"/>
+  </route>
+
+</camel>
 ```
 
 **YAML**
 
 ```yaml
+- beans:
+    - name: toList
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
 - route:
     from:
-      uri: direct
-      parameters:
-        name: start
+      uri: direct:order
       steps:
         - split:
-            aggregationStrategy: myStrategy
+            aggregationStrategy: toList
             expression:
               simple:
-                expression: "${split(@)}"
+                expression: "${body}"
             steps:
-              - to:
-                  uri: bean
-                  parameters:
-                    beanName: MyOrderService
-                    method: handleOrder
+              - choice:
+                  when:
+                    - expression:
+                        simple:
+                          expression: "${body} startsWith 'widget'"
+                      steps:
+                        - to:
+                            uri: direct:widgetInventory
+                  otherwise:
+                    steps:
+                      - to:
+                          uri: direct:gadgetInventory
         - to:
-            uri: bean
-            parameters:
-              beanName: MyOrderService
-              method: buildCombinedResponse
+            uri: direct:validatedOrder
 ```
 
 The route above, drawn by Camel:
 
-![Diagram: from direct:start to a split with the bean that handles an order item in it, and then to the bean that builds the combined response](_images/eip/route-composed-message-processor.png)
+![Diagram: from direct:order to a split, with a choice in it that sends an item to the widget or the gadget inventory, and then to direct:validatedOrder](_images/eip/route-composed-message-processor.png)
 
-## More details
+-   The [Choice](choice-eip.md) is the router. When all items take the same steps, leave it out.
+    
+-   `GroupedBodyAggregationStrategy` makes a list. For another result, such as one JSON document, write your own [aggregation strategy](aggregate-eip.md).
+    
+-   To ask the services at the same time, set `parallelProcessing` of the Split.
+    
 
-See the [Splitter](split-eip.md) EIP.
+## See Also
+
+-   [Split](split-eip.md), for all its options, and what happens when a part fails
+    
+-   [Scatter-Gather](scatter-gather.md), to send the same message to many services, and join the answers
+    
+-   [Aggregate](aggregate-eip.md), to join messages that come one after the other

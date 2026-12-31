@@ -1,21 +1,50 @@
 # Grok
 
-**Since Camel 3.0**
-
 This component provides dataformat for processing inputs with grok patterns. Grok patterns are used to process unstructured data into structured objects: a `Map<String, Object>` of the captures for one match, a `List` of such Maps for several matches, or no body when nothing matches. With a split, as in the examples below, an input with one match gives a `Map` whose entries are split one by one.
 
 This component is based on the [Java Grok library](https://github.com/thekrakken/java-grok)
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Monitoring
+-   **Use it as**: `grok` in `unmarshal` only
+-   **Status**: Stable, since Camel 3.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/grok.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/grok.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-grok</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-grok-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-grok</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-grok` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (4) | [Message Body](#_generated_body)
 
 ## Usage
 
@@ -91,10 +120,14 @@ from("file://apacheLogs")
             grok:
               pattern: "%{COMBINEDAPACHELOG}"
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - filter:
-                  simple: "${body[response]} starts with '4'"
+                  expression:
+                    simple:
+                      expression: "${body[response]} starts with '4'"
                   steps:
                     - to:
                         uri: log:4xx
@@ -106,7 +139,7 @@ This component comes with preregistered patterns, which are based on Logstash pa
 
 ### Custom patterns
 
-Camel Grok DataFormat supports pluggable patterns, which are auto loaded from Camel Registry. You can register patterns with Java DSL and Spring DSL:
+Camel Grok DataFormat supports pluggable patterns, which are auto loaded from Camel Registry. You can register patterns in Java, or as a bean:
 
 _Java-only: registering a custom Grok pattern_
 
@@ -118,17 +151,17 @@ from("direct:in")
     .to("log:out");
 ```
 
-In Spring XML, you register the custom pattern as a bean:
+In XML, you register the custom pattern as a bean:
 
-_XML-only: Spring XML bean registration_
+_XML-only: bean registration_
 
 ```xml
-<beans>
-    <bean id="myCustomPatternBean" class="org.apache.camel.component.grok.GrokPattern">
-        <constructor-arg value="FOOBAR"/>
-        <constructor-arg value="foo|bar"/>
-    </bean>
-</beans>
+<bean name="myCustomPatternBean" type="org.apache.camel.component.grok.GrokPattern">
+  <constructors>
+    <constructor index="0" value="FOOBAR"/>
+    <constructor index="1" value="foo|bar"/>
+  </constructors>
+</bean>
 ```
 
 ## Grok Data format Options

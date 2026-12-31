@@ -194,16 +194,24 @@ from("direct:createAndRun")
       steps:
         - setHeader:
             name: CamelAwsEC2ImageId
-            constant: "ami-fd65ba94"
+            expression:
+              constant:
+                expression: "ami-fd65ba94"
         - setHeader:
             name: CamelAwsEC2InstanceType
-            constant: "t2.micro"
+            expression:
+              constant:
+                expression: "t2.micro"
         - setHeader:
             name: CamelAwsEC2InstanceMinCount
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - setHeader:
             name: CamelAwsEC2InstanceMaxCount
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - to:
             uri: aws2-ec2://TestDomain
             parameters:
@@ -271,7 +279,7 @@ In this way, you’ll pass the request directly without the need of passing head
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

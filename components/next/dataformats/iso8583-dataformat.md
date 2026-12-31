@@ -1,10 +1,50 @@
 # ISO-8583
 
-**Since Camel 4.14**
-
 This iso8583 data format supports reading and writing ISO-8583 messages (using the j8583 parser library).
 
 ISO-8583 is a message format used for credit card transactions, banking and other commercial interaction between different systems. It has an ASCII variant and a binary one, and it is somewhat convoluted and difficult to implement.
+
+-   **Category**: Finance
+-   **Use it as**: `iso8583` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 4.14
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/iso8583.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/iso8583.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-iso8583</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-iso8583-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-iso8583</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-iso8583` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (3) | [Message Body](#_generated_body)
 
 ## ISO-8583 Options
 
@@ -82,7 +122,9 @@ from("direct:payment")
       steps:
         - setHeader:
             name: CamelIso8583IsoType
-            constant: "0200"
+            expression:
+              constant:
+                expression: "0200"
         - unmarshal:
             iso8583: {}
         - to:
@@ -143,15 +185,17 @@ from("jms:queue:payment:response")
             iso8583:
               isoType: "0210"
         - transform:
-            simple: |
-              {
-                "op": "${body.getAt(3).value}",
-                "amount": ${body.getAt(4).value.toPlainString},
-                "ref": "${body.getAt(37).value}",
-                "response": "${body.getAt(39).value}",
-                "terminal": "${body.getAt(41).value}",
-                "currency": "${body.getAt(49).value}"
-              }
+            expression:
+              simple:
+                expression: |
+                  {
+                    "op": "${body.getAt(3).value}",
+                    "amount": ${body.getAt(4).value.toPlainString},
+                    "ref": "${body.getAt(37).value}",
+                    "response": "${body.getAt(39).value}",
+                    "terminal": "${body.getAt(41).value}",
+                    "currency": "${body.getAt(49).value}"
+                  }
         - to:
             uri: direct:payementResponse
 ```
@@ -180,18 +224,3 @@ from("jms:queue:payment:response")
 ## More Information
 
 Find more information see the [J8583 project](http://j8583.sourceforge.net/) and the [J8583 source code](https://bitbucket.org/chochos/j8583/src/master/).
-
-## Dependencies
-
-To use ISO-8583 in your camel routes, you need to add the dependency on **camel-iso8583** which implements this data format.
-
-If you use maven, you could add the following to your `pom.xml`, substituting the version number for the latest and greatest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-iso8583</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-```

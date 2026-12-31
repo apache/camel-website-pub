@@ -1,70 +1,22 @@
 # Loop
 
-The Loop EIP allows for processing a message a number of times, possibly in a different way for each iteration.
+The Loop EIP runs some steps several times for the same message.
 
-## Options
+ 
+| Mode | How it runs |
+| --- | --- |
+| Default | A fixed number of times. Each round starts with the result of the round before. |
+| `copy` | A fixed number of times. Each round starts with the original message. |
+| `doWhile` | As long as a predicate is `true`. It is checked before each round, so there can be no round at all. |
 
-The Loop eip supports the following options which are listed below.
+-   To process each element of a list, use [Split](split-eip.md). It can also run in parallel, and collects the results.
+    
+-   To try again when something fails, use the [redelivery of the error handler](../../../manual/error-handler.md).
+    
 
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **expression** | **Required** The expression that determines the number of times to loop. The result is converted to an integer. |  | ExpressionDefinition |
-| **copy** | If enabled, a copy of the input Exchange is used for each iteration. That means each iteration will start from a copy of the same message. | false | Boolean |
-| **doWhile** | Enables the while loop that loops until the predicate evaluates to false or null. | false | Boolean |
-| **breakOnShutdown** | If enabled, the loop will not iterate until it reaches the end when Camel is shut down. | false | Boolean |
-| **onPrepare** | Uses a processor when preparing the exchange for each loop iteration. This can be used to deep-clone messages, or any custom logic needed before the looping executes. |  | Processor |
-| **outputs** | **Required** |  | List |
+## Looping a Number of Times
 
-## Message Body
-
-The message body at each side of the Loop EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP output** | what its steps end with | What the last iteration ends with. |
-| **Steps** | `unchanged` | The first iteration starts with the body; each next one with what the last ended with, or with the body again with copy. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Loop eip supports the following exchange properties which are listed below.
-
-The exchange properties are set on the `Exchange` by the EIP, unless otherwise specified in the description. This means those properties are available after this EIP has completed processing the `Exchange`.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelLoopIndex** | Index of the current iteration (0 based). |  | int |
-| **CamelLoopSize** | Total number of loops. This is not available if running the loop in while loop mode. |  | int |
-
-## Looping modes
-
-The Loop EIP can run in three modes: default, copy, or while mode.
-
-In default mode the Loop EIP uses the same `Exchange` instance throughout the looping. So the result from the previous iteration will be used for the next iteration.
-
-In the copy mode, then the Loop EIP uses a copy of the original `Exchange` in each iteration. So the result from the previous iteration will **not** be used for the next iteration.
-
-In the while mode, then the Loop EIP will keep looping until the expression evaluates to `false` or `null`. The predicate is evaluated before every iteration, also before the first one. So if the predicate is `false` from the start, the loop body does not run at all.
-
-> **Note**
-> The Loop EIP is not intended to be looping a very high number. So keep the number of loops to a reasonable number such as 10000 or less. A very high number can degrade performance.
-
-## Example
-
-The following example shows how to take a request from the `direct:x` endpoint, then send the message repetitively to `mock:result`.
-
-The number of times the message is sent is either passed as an argument to `loop`, or determined at runtime by evaluating an expression.
-
-The [Expression](../../../manual/expression.md) **must** evaluate to an `int`, otherwise a `RuntimeCamelException` is thrown.
-
-Pass loop count as an argument:
+This route sends the message to `mock:result` 8 times:
 
 **Java**
 
@@ -102,9 +54,9 @@ from("direct:a")
                   uri: mock:result
 ```
 
-The number of iterations can come from a property placeholder: `loop().constant("{{device.count}}")` in Java, and `{{device.count}}` as the `constant` in XML and YAML. The placeholder is resolved when the route is created. `loop(int)` takes a Java `int`, so it cannot take a placeholder.
+The number of rounds can come from a property: `loop().constant("{{device.count}}")` in Java, and `{{device.count}}` as the `constant` in XML and YAML. The placeholder is resolved when the route is created.
 
-You can also use a Camel language such as `header` that provides information how many times to loop:
+It can also come from the message, with any [language](../languages/index.md). Here, it is in a header:
 
 **Java**
 
@@ -142,7 +94,7 @@ from("direct:b")
                   uri: mock:result
 ```
 
-If you work with XML then you can use [XPath](../languages/xpath-language.md) language:
+Or in the attribute `times` of an XML document:
 
 **Java**
 
@@ -180,18 +132,27 @@ from("direct:c")
                   uri: mock:result
 ```
 
-## Using copy mode
+The result of the expression must be a whole number, otherwise the exchange fails. With 0 or a negative number, there is no round.
 
-Now suppose we send a message to direct:start endpoint containing the letter A. The output of processing this route will be that, each mock:loop endpoint will receive AB as the message.
+> **Note**
+> Loop is not made for a very high number of rounds. Stay below 10,000.
+
+## Which Round Is It?
+
+In the loop, the exchange property `CamelLoopIndex` has the number of the round. The first one is 0. `CamelLoopSize` has the number of all rounds. A `doWhile` loop has no size, as nobody knows it before the end.
+
+In Simple, these are `${exchangeProperty.CamelLoopIndex}` and `${exchangeProperty.CamelLoopSize}`.
+
+## Copy Mode
+
+This route adds a B to the text in each round. With `copy`, `mock:loop` gets `AB` three times when the message is `A`:
 
 **Java**
 
 ```java
 from("direct:start")
-    // instruct loop to use copy mode, which mean it will use a copy of the input exchange
-    // for each loop iteration, instead of keep using the same exchange all over
     .loop(3).copy()
-        .transform(body().append("B"))
+        .setBody(simple("${body}B"))
         .to("mock:loop")
     .end() // end loop
     .to("mock:result");
@@ -205,9 +166,9 @@ from("direct:start")
   <!-- enable copy mode for loop eip -->
   <loop copy="true">
     <constant>3</constant>
-    <transform>
+    <setBody>
       <simple>${body}B</simple>
-    </transform>
+    </setBody>
     <to uri="mock:loop"/>
   </loop>
   <to uri="mock:result"/>
@@ -227,7 +188,7 @@ from("direct:start")
               constant:
                 expression: "3"
             steps:
-              - transform:
+              - setBody:
                   expression:
                     simple:
                       expression: "${body}B"
@@ -237,21 +198,104 @@ from("direct:start")
             uri: mock:result
 ```
 
+Without `copy`, it gets `AB`, `ABB` and `ABBB`.
+
 The route above, drawn by Camel:
 
 ![Diagram: from direct:start to a loop of 3 with a transform and mock:loop in it, and then to mock:result](_images/eip/route-loop.png)
 
-However, if we do **not** enable copy mode, then mock:loop will receive `_"AB"_`, `_"ABB"_`, `_"ABBB"_`, etc. messages.
+## Collecting the Results
 
-## Collecting the result of each iteration
+After the loop, the message is the one of the last round. To keep something of each round, add it to a [variable](../../../manual/variables.md). This route ends with the body `page 0;page 1;page 2;`:
 
-The Loop EIP does not collect the messages of its iterations. Each iteration continues with the message that the previous one left (or a copy of the input message in copy mode), and after the loop the message is the one of the last iteration. To keep a result of each iteration, use the default mode (not copy mode), add the result to a list in a variable in the loop body (for example with a processor after a `pollEnrich`), and set the body from that variable after the loop. A Multicast around the Loop does not help, as the whole Loop is one output of the Multicast.
+**Java**
 
-## Looping using while
+```java
+from("direct:start")
+    .setVariable("all", constant(""))
+    .loop(3)
+        .setBody(simple("page ${exchangeProperty.CamelLoopIndex}"))
+        .setVariable("all", simple("${variable.all}${body};"))
+    .end()
+    .setBody(variable("all"))
+    .to("mock:result");
+```
 
-The loop can act like a while loop that loops until the expression evaluates to `false` or `null`. Despite the name `loopDoWhile`, it works like a Java `while` loop, not a `do …​ while` loop: the predicate is evaluated before every iteration, so the loop can run zero times.
+**XML**
 
-For example, the route below loops while the length of the message body is five or fewer characters. Notice that the DSL uses `loopDoWhile`.
+```xml
+<route>
+    <from uri="direct:start"/>
+    <setVariable name="all">
+        <constant></constant>
+    </setVariable>
+    <loop>
+        <constant>3</constant>
+        <setBody>
+            <simple>page ${exchangeProperty.CamelLoopIndex}</simple>
+        </setBody>
+        <setVariable name="all">
+            <simple>${variable.all}${body};</simple>
+        </setVariable>
+    </loop>
+    <setBody>
+        <variable>all</variable>
+    </setBody>
+    <to uri="mock:result"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setVariable:
+            name: all
+            expression:
+              constant:
+                expression: ""
+        - loop:
+            expression:
+              constant:
+                expression: "3"
+            steps:
+              - setBody:
+                  expression:
+                    simple:
+                      expression: "page ${exchangeProperty.CamelLoopIndex}"
+              - setVariable:
+                  name: all
+                  expression:
+                    simple:
+                      expression: "${variable.all}${body};"
+        - setBody:
+            expression:
+              variable:
+                expression: all
+        - to:
+            uri: mock:result
+```
+
+This works in the default mode only: in copy mode, each round also starts with the original variables.
+
+When you know the rounds before the start, a [Split](split-eip.md) with an aggregation strategy does it for you. In Java, this gives a list with the result of each number from 1 to 3:
+
+_Java-only: a split over a range of numbers_
+
+```java
+from("direct:start")
+    .split(simple("${range(1,4)}"), AggregationStrategies.groupedBody())
+        .setBody(simple("page ${body}"))
+    .end()
+    .to("mock:result");
+```
+
+## Looping While Something Is True
+
+This route loops while the text has five or fewer characters. In Java, use `loopDoWhile`:
 
 **Java**
 
@@ -259,7 +303,7 @@ For example, the route below loops while the length of the message body is five 
 from("direct:start")
     .loopDoWhile(simple("${body.length} <= 5"))
         .to("mock:loop")
-        .transform(body().append("A"))
+        .setBody(simple("${body}A"))
     .end() // end loop
     .to("mock:result");
 ```
@@ -274,9 +318,9 @@ Notice that the while loop is turned on using the `doWhile` attribute.
   <loop doWhile="true">
     <simple>${body.length} &lt;= 5</simple>
     <to uri="mock:loop"/>
-    <transform>
-      <simple>A${body}</simple>
-    </transform>
+    <setBody>
+      <simple>${body}A</simple>
+    </setBody>
   </loop>
   <to uri="mock:result"/>
 </route>
@@ -297,13 +341,18 @@ Notice that the while loop is turned on using the `doWhile` attribute.
             steps:
               - to:
                   uri: mock:loop
-              - transform:
+              - setBody:
                   expression:
                     simple:
-                      expression: "A${body}"
+                      expression: "${body}A"
         - to:
             uri: mock:result
 ```
+
+Despite the name, it is a `while` loop as in Java, and not `do …​ while`: when the predicate is `false` at the start, the steps do not run.
+
+> **Warning**
+> A loop with a predicate that is always `true` never ends. Make sure that a step in the loop changes the result.
 
 ### Running the body once before the predicate is checked
 
@@ -356,3 +405,44 @@ from("direct:start")
         - to:
             uri: mock:result
 ```
+
+## Options
+
+The Loop eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **expression** | **Required** The expression that determines the number of times to loop. The result is converted to an integer. |  | ExpressionDefinition |
+| **copy** | If enabled, a copy of the input Exchange is used for each iteration. That means each iteration will start from a copy of the same message. | false | Boolean |
+| **doWhile** | Enables the while loop that loops until the predicate evaluates to false or null. | false | Boolean |
+| **breakOnShutdown** | If enabled, the loop will not iterate until it reaches the end when Camel is shut down. | false | Boolean |
+| **onPrepare** | Uses a processor when preparing the exchange for each loop iteration. This can be used to deep-clone messages, or any custom logic needed before the looping executes. |  | Processor |
+| **outputs** | **Required** |  | List |
+
+## Message Body
+
+The message body at each side of the Loop EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | what its steps end with | What the last iteration ends with. |
+| **Steps** | `unchanged` | The first iteration starts with the body; each next one with what the last ended with, or with the body again with copy. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
+
+## Exchange properties
+
+The Loop eip supports the following exchange properties which are listed below.
+
+The exchange properties are set on the `Exchange` by the EIP, unless otherwise specified in the description. This means those properties are available after this EIP has completed processing the `Exchange`.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelLoopIndex** | Index of the current iteration (0 based). |  | int |
+| **CamelLoopSize** | Total number of loops. This is not available if running the loop in while loop mode. |  | int |

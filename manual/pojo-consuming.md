@@ -1,125 +1,106 @@
-# POJO Consuming
+# Receiving Messages in a Java Class
 
-To consume a message you use the `@Consume` annotation to mark a particular method of a bean as being a consumer method. The value of the annotation defines the Camel [Endpoint](endpoint.md) to consume from.
-
-> **Important**
-> The `@Consume` POJO annotations are not part of any Camel routes, and you cannot use [errorHandler](error-handler.md) or [onException](exception-clause.md) with this.
-
-For example lets invoke the `onCheese()` method with the String body of the inbound JMS message from ActiveMQ on the cheese queue; this will use the [Type Converter](type-converter.md) to convert the JMS payload to `String` as declared in the method signature.
-
-_Java-only: consuming messages using @Consume annotation_
+With `@Consume` on a method, Camel calls the method for each message. No route is needed. This is also called _POJO consuming_.
 
 ```java
-public class Foo {
+@BindToRegistry("orders")
+public class OrderService {
 
-  @Consume("activemq:cheese")
-  public void onCheese(String name) {
-    // do something here
-  }
+    @Consume("jms:queue:orders")
+    public void onOrder(String body, @Header("customer") String customer) {
+        LOG.info("Order of {}: {}", customer, body);
+    }
 }
 ```
 
-The [Bean Binding](bean-binding.md) is then used to convert the inbound [Message](../components/4.22.x/eips/message.md) to the parameter list used to invoke the method.
-
-This basically creates a route that looks kinda like this (based on the example above):
-
-_Java-only: equivalent route created by the @Consume annotation_
+It does the same as this route:
 
 ```java
-from("activemq:cheese").bean(Foo.class, "onCheese");
+from("jms:queue:orders")
+    .bean(OrderService.class, "onOrder");
 ```
 
-## Using a property to define the endpoint
+The parameters get their values as in every [Java method that Camel calls](bean-binding.md): the first one is the body, and the others need an annotation. When the sender waits for an answer, the return value is the answer.
 
-The following annotations `@Consume`, `@Produce`, `@EndpointInject`, provides a `property` attribute you can use to define the endpoint uri as a property on the bean. Then Camel will use the getter method to access the property.
+The class must be a bean that Camel knows: with `@BindToRegistry` for Camel Main and the Camel CLI, or a bean of Spring Boot (`@Component`) or Quarkus (`@ApplicationScoped`).
 
-For example:
+## Errors
 
-_Java-only: using a property to define the @Consume endpoint_
+> **Warning**
+> The method is not part of a route, so there is no [error handler](error-handler.md), no [`onException`](exception-clause.md) and no redelivery.
+
+When the method throws an exception, it goes back to the endpoint. SEDA logs a warning, and the message is lost. With `direct`, the caller gets the exception. A broker can deliver the message again, when the endpoint uses transactions. So for messages that must not get lost, use a route.
+
+## Only some messages
+
+With `predicate`, the method gets only the messages for which a [Simple](../components/4.22.x/languages/simple-language.md) expression is true:
 
 ```java
-public class MyService {
+@Consume(value = "seda:orders", predicate = "${header.total} > 1000")
+public void onBigOrder(String body) {
+    LOG.info("Big: {}", body);
+}
 
-  private String serviceEndpoint;
-
-  public void setServiceEndpoint(String uri) {
-     this.serviceEndpoint = uri;
-  }
-
-  public String getServiceEndpoint() { (1)
-     return serviceEndpoint;
-  }
-
-  @Consume(property = "serviceEndpoint") (2)
-  public void onService(String input) {
-     // do something
-  }
+@Consume(value = "seda:orders", predicate = "${header.total} <= 1000")
+public void onOrder(String body) {
+    LOG.info("Normal: {}", body);
 }
 ```
 
-<table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>the getter for the property</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>refers to the name of the property</td></tr></tbody></table>
+The first method that fits gets the message. A message that no method wants is dropped, without an error.
 
-The bean `MyService` has a property named `serviceEndpoint` which has getter/setter for the property. Now we want to use the bean for [POJO Consuming](#), and hence why we use `@Consume` in the `onService` method. Notice how we use the `property = "serviceEndpoint"` to configure the property that has the endpoint url.
+## The endpoint from the configuration
 
-**XML**
-
-```xml
-<bean name="myService" type="com.foo.MyService">
-    <properties>
-        <property key="serviceEndpoint" value="activemq:queue:foo"/>
-    </properties>
-</bean>
-```
-
-**YAML**
-
-```yaml
-- beans:
-    - name: myService
-      type: com.foo.MyService
-      properties:
-        serviceEndpoint: activemq:queue:foo
-```
-
-This allows you to configure the bean without with any dependency injection style.
-
-### Advanced use with property naming convention
-
-Camel offers a naming convention which allows you to not have to explicit name the property. Camel uses this algorithm to find the getter method. The method must be a `getXXX` method.
-
-1.  Use the property name if explicit given
-    
-2.  If no property name was configured, then use the method name
-    
-3.  Try to get the property with name**Endpoint** (e.g. with Endpoint as postfix)
-    
-4.  Try to get the property with the name as is (e.g. no postfix or postfix)
-    
-5.  If the property name starts with **on** then omit that, and try step 3 and 4 again.
-    
-
-So in the example above, we could have defined the `@Consume` annotation as:
-
-_Java-only: using shortened property name with @Consume_
+Use a [property placeholder](using-propertyplaceholder.md) in the URI:
 
 ```java
-  @Consume(property = "service")
-  public void onService(String input) {
+@Consume("{{orders.queue}}")
+public void onOrder(String body) {
 ```
 
-Now the property is named "service" which then would match step 3 from the algorithm, and have Camel invoke the `getServiceEndpoint` method.
-
-We could also have omitted the property attribute, to make it implicit:
-
-_Java-only: using implicit property resolution with @Consume_
+When one class is used for several beans, each with its own endpoint, the bean can say the URI itself. `property` is the name of the getter, without `get`:
 
 ```java
-  @Consume
-  public void onService(String input) {
+public class OrderService {
+
+    private final String queue;
+
+    public OrderService(String queue) {
+        this.queue = queue;
+    }
+
+    public String getQueue() {
+        return queue;
+    }
+
+    @Consume(property = "queue")
+    public void onOrder(String body) {
+        LOG.info("Order from {}: {}", queue, body);
+    }
+}
 ```
 
-Now Camel matches step 5, and loses the prefix **on** in the name, and looks for 'service' as the property. And because there is a `getServiceEndpoint` method, Camel will use this method.
+```java
+@BindToRegistry
+public class OrderBeans {
 
-## See Also
+    @BindToRegistry(beanPostProcess = true)
+    public OrderService shop() {
+        return new OrderService("jms:queue:shop");
+    }
 
--   [POJO producing](pojo-producing.md)
+    @BindToRegistry(beanPostProcess = true)
+    public OrderService web() {
+        return new OrderService("jms:queue:web");
+    }
+}
+```
+
+`beanPostProcess = true` is needed, so Camel looks for `@Consume` and other annotations in the bean that the method returns.
+
+> **Note**
+> This does not work for a bean whose properties are set with `camel.beans`, or in YAML or XML, as Camel reads the URI before it sets them ([CAMEL-29079](https://issues.apache.org/jira/browse/CAMEL-29079)). Use a placeholder for these.
+
+`@Produce` has this attribute too.
+
+`property` can also be left out. Then Camel looks for a getter with the name of the method: for `onOrder`, these are `getOnOrderEndpoint`, `getOnOrder`, `getOrderEndpoint` and `getOrder`.

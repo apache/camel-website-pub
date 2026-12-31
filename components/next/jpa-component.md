@@ -2,6 +2,9 @@
 
 The JPA component enables you to store and retrieve Java objects from persistent storage using EJB 3’s Java Persistence Architecture (JPA). JPA is a standard interface layer that wraps Object/Relational Mapping (ORM) products such as OpenJPA, Hibernate, TopLink, and so on.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_relational_databases) for relational databases.
+
 -   **Category**: Database
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
@@ -224,8 +227,10 @@ It’s strongly advised to configure the JPA component to use a specific `Entity
 For example, you can instantiate a JPA component that references the `myEMFactory` entity manager factory, as follows:
 
 ```xml
-<bean id="jpa" class="org.apache.camel.component.jpa.JpaComponent">
-   <property name="entityManagerFactory" ref="myEMFactory"/>
+<bean name="jpa" type="org.apache.camel.component.jpa.JpaComponent">
+  <properties>
+    <property key="entityManagerFactory" value="#bean:myEMFactory"/>
+  </properties>
 </bean>
 ```
 
@@ -242,9 +247,11 @@ The `TransactionStrategy` from the Registry is used whatever the `EntityManagerF
 If there is more than one `TransactionStrategy` in the Registry, none of them is used, and Camel logs a WARN. In such cases you might want to instantiate and explicitly configure a JPA component that references the `myTransactionStrategy` transaction strategy, as follows:
 
 ```xml
-<bean id="jpa" class="org.apache.camel.component.jpa.JpaComponent">
-   <property name="entityManagerFactory" ref="myEMFactory"/>
-   <property name="transactionStrategy" ref="myTransactionStrategy"/>
+<bean name="jpa" type="org.apache.camel.component.jpa.JpaComponent">
+  <properties>
+    <property key="entityManagerFactory" value="#bean:myEMFactory"/>
+    <property key="transactionStrategy" value="#bean:myTransactionStrategy"/>
+  </properties>
 </bean>
 ```
 
@@ -609,12 +616,14 @@ Procedure
 2.  Configure the `org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository` bean, referencing the `EntityManagerFactory` built from that persistence unit:
     
     ```xml
-    <bean id="jpaStore" class="org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository">
+    <bean name="jpaStore" type="org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository">
+      <constructors>
         <!-- Here we refer to the entityManagerFactory -->
-        <constructor-arg index="0" ref="entityManagerFactory"/>
+        <constructor index="0" value="#bean:entityManagerFactory"/>
         <!-- This 2nd parameter is the name (a category name).
              You can have different repositories with different names -->
-        <constructor-arg index="1" value="myProcessorName"/>
+        <constructor index="1" value="myProcessorName"/>
+      </constructors>
     </bean>
     ```
     
@@ -708,7 +717,7 @@ The problem here is that the source has been compiled or recompiled through your
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

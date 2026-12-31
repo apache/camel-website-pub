@@ -2,6 +2,9 @@
 
 The JCache component enables you to perform caching operations using JSR107/JCache as cache implementation.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_remembering_something) for caches.
+
 -   **Category**: Cache, Clustering
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 2.17
@@ -91,7 +94,9 @@ from("direct:put")
               constant:
                 expression: "123"
         - to:
-            uri: jcache:orders?action=PUT
+            uri: jcache:orders
+            parameters:
+              action: PUT
 ```
 
 Reading a value back, the operation chosen by the header:
@@ -170,7 +175,9 @@ from("jcache:orders?filteredEvents=EXPIRED")
 ```yaml
 - route:
     from:
-      uri: jcache:orders?filteredEvents=EXPIRED
+      uri: jcache:orders
+      parameters:
+        filteredEvents: EXPIRED
       steps:
         - log:
             message: "Order ${header.CamelJCacheKey} was ${header.CamelJCacheEventType}: ${body}"
@@ -294,8 +301,8 @@ configuration.setExpiryPolicyFactory(CreatedExpiryPolicy.factoryOf(new Duration(
 
 JCachePolicy jcachePolicy = new JCachePolicy();
 jcachePolicy.setCacheConfiguration(configuration);
-jcachePolicy.setCacheName("orders")
-jcachePolicy.setKeyExpression(simple("${header.orderId}))
+jcachePolicy.setCacheName("orders");
+jcachePolicy.setKeyExpression(simple("${header.orderId}"));
 
 //The cache key is taken from "orderId" header.
 from("direct:get-orders")
@@ -312,7 +319,7 @@ The `JCachePolicy` can be configured with an `Expression` that can per `Exchange
 
 ### Use JCachePolicy in an XML route
 
-In Camel XML DSL, we need a named reference to the JCachePolicy instance (registered in CamelContext or simply in Spring). We have to wrap the route between `<policy>…​</policy>` tags after `<from>`.
+In Camel XML DSL, we need a named reference to the JCachePolicy instance (registered in the Camel registry). We have to wrap the route between `<policy>…​</policy>` tags after `<from>`.
 
 **Java**
 
@@ -326,16 +333,14 @@ from("direct:get-order")
 **XML**
 
 ```xml
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:get-order"/>
-        <policy ref="jCachePolicy" >
-            <setBody>
-                <method ref="orderService" method="findOrderById(${body})"/>
-            </setBody>
-        </policy>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:get-order"/>
+    <policy ref="jCachePolicy" >
+        <setBody>
+            <method ref="orderService" method="findOrderById(${body})"/>
+        </setBody>
+    </policy>
+</route>
 ```
 
 **YAML**
@@ -349,9 +354,10 @@ from("direct:get-order")
             ref: jCachePolicy
             steps:
               - setBody:
-                  method:
-                    ref: orderService
-                    method: "findOrderById(${body})"
+                  expression:
+                    method:
+                      ref: orderService
+                      method: "findOrderById(${body})"
 ```
 
 See this example when only a part of the route is wrapped:
@@ -371,19 +377,17 @@ from("direct:get-order")
 **XML**
 
 ```xml
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:get-order"/>
-        <log message="Start - This is always called. body:${body}"/>
-        <policy ref="jCachePolicy" >
-            <log message="Executing route, not found in cache. body:${body}"/>
-            <setBody>
-                <method ref="orderService" method="findOrderById(${body})"/>
-            </setBody>
-        </policy>
-        <log message="End - This is always called. body:${body}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:get-order"/>
+    <log message="Start - This is always called. body:${body}"/>
+    <policy ref="jCachePolicy" >
+        <log message="Executing route, not found in cache. body:${body}"/>
+        <setBody>
+            <method ref="orderService" method="findOrderById(${body})"/>
+        </setBody>
+    </policy>
+    <log message="End - This is always called. body:${body}"/>
+</route>
 ```
 
 **YAML**
@@ -401,25 +405,25 @@ from("direct:get-order")
               - log:
                   message: "Executing route, not found in cache. body:${body}"
               - setBody:
-                  method:
-                    ref: orderService
-                    method: "findOrderById(${body})"
+                  expression:
+                    method:
+                      ref: orderService
+                      method: "findOrderById(${body})"
         - log:
             message: "End - This is always called. body:${body}"
 ```
 
-### Define CachePolicy in Spring
+### Define CachePolicy as a bean
 
-It’s more convenient to create a JCachePolicy in Java, especially within a RouteBuilder using the Camel DSL expressions, but see this example to define it in a Spring XML:
+It’s more convenient to create a JCachePolicy in Java, especially within a RouteBuilder using the Camel DSL expressions, but see this example to define it in XML:
 
 ```xml
-<bean id="jCachePolicy" class="org.apache.camel.component.jcache.policy.JCachePolicy">
-    <property name="cacheName" value="spring"/>
-    <property name="keyExpression">
-        <bean class="org.apache.camel.model.language.SimpleExpression">
-            <property name="expression" value="${header.mykey}"/>
-        </bean>
-    </property>
+<bean name="jCachePolicy" type="org.apache.camel.component.jcache.policy.JCachePolicy">
+  <properties>
+    <property key="cacheName" value="spring"/>
+    <property key="keyExpression" value="#class:org.apache.camel.model.language.SimpleExpression"/>
+    <property key="keyExpression.expression" value="${header.mykey}"/>
+  </properties>
 </bean>
 ```
 
@@ -455,7 +459,7 @@ In case of an exception during the route, the error handled is called as always.
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -116,13 +116,9 @@ And use it, with `pem:` in front:
 camel.ssl.keyStore = pem:{{env:TLS_CRT}}{{env:TLS_KEY}}
 ```
 
-`camel.ssl.trustStore = pem:{{env:CA_CRT}}` works in the same way. The text can also come from a [vault](security.md#_configuration_security_using_vaults).
+`camel.ssl.trustStore = pem:{{env:CA_CRT}}` works in the same way. The text can also come from a [vault](vaults.md).
 
-With the [production profile](security-policy.md), Camel takes a value that starts with `pem:` for a secret in plain text, also when the text comes from the environment, and does not start. Allow these properties by name:
-
-```properties
-camel.security.allowedProperties = camel.ssl.keyStore,camel.ssl.trustStore
-```
+The [production profile](security-policy.md) refuses secrets in plain text. It accepts these values, as they are only made of placeholders, and refuses a key that is written in the file.
 
 > **Note**
 > Camel reads the certificates at startup. After a renewal, restart the application, before the old certificate ends.

@@ -33,7 +33,7 @@ Some components only have a few options, and others may have many. Because compo
 
 You can configure components using:
 
--   the [Component DSL](../../manual/component-dsl.md).
+-   the [Component DSL](../../manual/java-dsl-builders.md).
     
 -   in a configuration file (`application.properties`, `*.yaml` files, etc).
     
@@ -44,7 +44,7 @@ You can configure components using:
 
 You usually spend more time setting up endpoints because they have many options. These options help you customize what you want the endpoint to do. The options are also categorized into whether the endpoint is used as a consumer (_from_), as a producer (_to_), or both.
 
-Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
+Configuring endpoints is most often done directly in the endpoint URI as _path_ and _query_ parameters. You can also use the [Endpoint DSL](../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../manual/java-dsl-builders.md) as a _type safe_ way of configuring endpoints and data formats in Java.
 
 A good practice when configuring options is to use [Property Placeholders](../../manual/using-propertyplaceholder.md).
 

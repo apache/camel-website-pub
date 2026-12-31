@@ -1,6 +1,125 @@
 # Convert Variable To
 
-The ConvertVariableTo EIP allows you to convert a variable to a different type.
+Converts a variable to another Java type, with the [type converters](../../../manual/type-converter.md) of Camel. For the body, use [Convert Body To](convertBodyTo-eip.md).
+
+## Example
+
+The variable `amount` is text. After this step, it is a number:
+
+**Java**
+
+```java
+from("seda:foo")
+    .convertVariableTo("amount", Integer.class)
+    .log("The amount is ${variable.amount}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="seda:foo"/>
+  <convertVariableTo name="amount" type="Integer"/>
+  <log message="The amount is ${variable.amount}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: seda:foo
+      steps:
+        - convertVariableTo:
+            name: amount
+            type: Integer
+        - log:
+            message: "The amount is ${variable.amount}"
+```
+
+ 
+| `type` | What it means |
+| --- | --- |
+| `String`, `byte[]`, `int`, `Integer`, `long`, `boolean` and other basic types | The short name is enough |
+| `java.io.InputStream`, `org.w3c.dom.Document`, `com.acme.Order` | All other classes need the full name |
+
+When the conversion is not possible, the message fails. When there is no such variable, nothing happens.
+
+## Keep the Old Variable
+
+With `toName`, the result goes to another variable, and the old one stays:
+
+**Java**
+
+```java
+from("seda:foo")
+    .convertVariableTo("amount", "number", Integer.class)
+    .log("The amount is ${variable.number}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="seda:foo"/>
+  <convertVariableTo name="amount" toName="number" type="Integer"/>
+  <log message="The amount is ${variable.number}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: seda:foo
+      steps:
+        - convertVariableTo:
+            name: amount
+            toName: number
+            type: Integer
+        - log:
+            message: "The amount is ${variable.number}"
+```
+
+## A Name That Depends on the Message
+
+The name can be a [Simple](../languages/simple-language.md) expression. Here, the variable `region` has the value `emea`, so the variable `emea` is converted:
+
+**Java**
+
+```java
+from("seda:foo")
+    .convertVariableTo("${variable.region}", String.class)
+    .log("Order from EMEA: ${variable.emea}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="seda:foo"/>
+  <convertVariableTo name="${variable.region}" type="String"/>
+  <log message="Order from EMEA: ${variable.emea}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: seda:foo
+      steps:
+        - convertVariableTo:
+            name: "${variable.region}"
+            type: String
+        - log:
+            message: "Order from EMEA: ${variable.emea}"
+```
+
+## Options
 
 The Convert Variable To eip supports the following options which are listed below.
 
@@ -26,128 +145,3 @@ The message body at each side of the Convert Variable To EIP: _EIP input_ is the
 | **EIP output** | `unchanged` | Converts a variable: the body stays as it was. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-> **Note**
-> The type is a FQN class name (fully qualified), so for example `java.lang.String`, `com.foo.MyBean` etc. However, Camel has shorthand for common Java types, most noticeable `String` can be used instead of `java.lang.String`. You can also use `byte[]` for a byte array.
-
-## Example
-
-For example, to convert the foo variable to `String`:
-
-**Java**
-
-```java
-from("seda:foo")
-  .convertVariableTo("foo", String.class)
-  .log("The variable content: ${variable.foo}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="seda:foo"/>
-  <convertVariableTo name="foo" type="String"/>
-  <log message="The variable content: ${variable.foo}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: seda:foo
-      steps:
-        - convertVariableTo:
-            name: foo
-            type: String
-        - log:
-            message: "The variable content: ${variable.foo}"
-```
-
-### Convert to another variable
-
-By default, the converted value is replaced in the existing variable. However, you can tell Camel to store the result into another variable, such as shown below where the value is stored in the `bar` variable:
-
-**Java**
-
-```java
-from("seda:foo")
-  .convertVariableTo("foo", "bar", String.class)
-  .log("The variable content: ${variable.bar}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="seda:foo"/>
-  <convertVariableTo name="foo" toName="bar" type="String"/>
-  <log message="The variable content: ${variable.bar}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: seda:foo
-      steps:
-        - convertVariableTo:
-            name: foo
-            toName: bar
-            type: String
-        - log:
-            message: "The variable content: ${variable.bar}"
-```
-
-### Dynamic variable name
-
-The ConvertVariableTo supports using [Simple](../../4.22.x/languages/simple-language.md) language for dynamic variable name.
-
-Suppose you have multiple variables:
-
--   `region`
-    
--   `emea`
-    
--   `na`
-    
--   `pacific`
-    
-
-And that region points to either `emea`, `na` or `pacific` which has some order details. Then you can use dynamic variable to convert the header of choice. Now suppose that the region variable has value `emea`:
-
-**Java**
-
-```java
-from("seda:foo")
-  .convertVariableTo("${variable.region}", String.class)
-  .log("Order from EMEA: ${variable.emea}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="seda:foo"/>
-  <convertVariableTo name="${variable.region}" type="String"/>
-  <log message="Order from EMEA: ${variable.emea}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: seda:foo
-      steps:
-        - convertVariableTo:
-            name: ${variable.region}
-            type: String
-        - log:
-            message: "Order from EMEA: ${variable.emea}"
-```

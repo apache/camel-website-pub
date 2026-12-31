@@ -1,12 +1,98 @@
 # Contributing
 
-## Contributing to Apache Camel
+Thank you for your interest in contributing to Apache Camel. Everyone is welcome to take part.
 
-Thank you for your interest in contributing to Apache Camel.
+A code change goes like this:
 
-Our community encourages and welcomes everyone to participate.
+1.  [Find something to work on](#_finding_something_to_work_on), or [report what does not work](#_reporting_a_bug_or_problem).
+    
+2.  For a large change, [open a Jira ticket and talk about your plan first](#_larger_or_far_reaching_code_contributions).
+    
+3.  [Fork the repository, and create a branch](#_working_on_the_code).
+    
+4.  Change the code [with a test](#_testing_the_changes), and the documentation when the behavior changes.
+    
+5.  [Build](#_building_the_code) the modules you changed without `-Dquickly`. This runs the tests and [formats the code](#_formatting_the_code).
+    
+6.  [Open a pull request](#_submitting_your_contribution), and answer the questions of the reviewers.
+    
 
-The [Contributing expectations document](contributing-expectations.md) describes how to contribute and what our expectations are.
+For a change of the documentation, start with [Working on the documentation](#_working_on_the_documentation).
+
+## Expectations
+
+We want a safe and friendly community, so we ask the following of everyone who contributes.
+
+### Valid Profile Requirements
+
+To ensure the integrity of our project, all contributors are required to have a valid profile. A valid profile means:
+
+-   Your real name is provided
+    
+-   You have a legitimate email address associated with your profile
+    
+-   If you created your account recently (within the last month), please reach out to us on the [#camel-core-dev channel on Zulip](https://camel.zulipchat.com) to confirm your identity before making any contributions
+    
+
+> **Note**
+> Everyone who participates in an Apache Community must follow the [ASF Code of Conduct](https://www.apache.org/foundation/policies/conduct). Please make sure you read it before contributing.
+
+### Small contributions
+
+To maintain the quality and coherence of our project, we expect contributions to be **focused and small** in scope. This means that each contribution should:
+
+-   Address a single specific issue or feature
+    
+-   Be limited in size and complexity to avoid overwhelming other contributors or the community as a whole
+    
+
+### Larger or far-reaching code contributions
+
+Inevitably, some changes may be far-reaching or may require adding a significant amount of code.
+
+> **Note**
+> Larger contributions, regardless of being to existing code or new code, also require opening a ticket on [Jira](https://issues.apache.org/jira/projects/CAMEL/summary).
+
+For larger contributions to **existing code** that **require significant changes** or have far-reaching implications, please discuss your plans with us in advance. You can do this by:
+
+-   Posting on our dev mailing list to gather feedback and input from the community
+    
+-   Joining discussions on the Zulip chat to ensure everyone is aligned on the proposal
+    
+
+For larger contributions of **new code**, such as a new component or feature, that are more isolated from the rest of the code, it is easier to get them accepted. For these, the Jira ticket may be enough.
+
+These measures are in place due to recent social-based attacks on open-source projects. By following these guidelines, we can:
+
+-   Increase security by limiting potential vulnerabilities
+    
+-   Foster a sense of trust and accountability within our community
+    
+-   Encourage open and transparent communication among contributors
+    
+
+We appreciate your understanding and cooperation in maintaining a safe and productive environment for everyone involved in the project.
+
+If you have any questions or concerns about these expectations, please don’t hesitate to reach out to us on the Zulip chat or dev mailing list.
+
+## Finding something to work on
+
+You do not have to be an expert, and a community is much more than code:
+
+-   Read the documentation. When something confuses you, tell us, or suggest a better text.
+    
+-   Look at the [issues that are easy to resolve](https://issues.apache.org/jira/issues/?filter=12348073), and the [issues that need help](https://issues.apache.org/jira/issues/?filter=12348074).
+    
+-   Look at the [issue tracker](https://issues.apache.org/jira/browse/CAMEL) for other bugs, wishes and planned work.
+    
+-   Fix something that you ran into yourself.
+    
+
+Leave a comment on the issue, so that others know you work on it.
+
+When you are not sure how to start, ask. Say what you want to change, what you tried, and what did not work. One or two sentences are enough.
+
+Camel often takes part in [Google Summer of Code](https://summerofcode.withgoogle.com/) and [Outreachy](https://www.outreachy.org/). To join one of these, follow the rules and the schedule of the program.
 
 ## Getting in touch
 
@@ -119,8 +205,7 @@ cd camel
 Then, create a branch to work on your changes:
 
 ```bash
-git branch my-new-feature
-git checkout my-new-feature
+git switch -c my-new-feature
 ```
 
 > **Note**
@@ -192,17 +277,21 @@ mvn clean install -Psourcecheck
 
 ## Submitting your contribution
 
-We gladly accept patches if you can find ways to improve, tune, or fix Camel in some way.
-
-Make sure you have followed the steps and guidelines outlined in this document. For larger changes, make sure that you have discussed them on the developer’s mailing list or in the Jira issue tracker beforehand.
-
-To get the best response from the team, make sure that the reasoning behind the contribution you wish to make is clear: outline the problem and explain your solution for it. Describe any changes you have made for which you are unaware or unsure of any consequences or side effects.
-
-Be mindful of the source checks, formatting, and structure of the git commit message we abide by. In particular, if there is a JIRA issue, reference it in the first line of your commit message, for example:
+Open a pull request (PR) on GitHub, in the browser or with the [GitHub CLI](https://cli.github.com/manual/gh_pr_create):
 
 ```bash
-CAMEL-9999: Some message goes here
+git push -u origin my-new-feature
+gh pr create --title "CAMEL-9999: My new awesome Camel feature" --body "This introduces the new awesome feature described on CAMEL-9999"
 ```
+
+-   When there is a Jira issue, put its number at the start of the title and of the commit message, such as `CAMEL-9999: Some message goes here`.
+    
+-   Say what the problem is, how your change solves it, and why you chose this way.
+    
+-   Name everything you are not sure about, such as side effects.
+    
+
+GitHub Actions builds the pull request, and runs the tests. One or more of the [Camel committers](/community/team/) review it. They may ask questions, or ask for changes.
 
 ### Making a good contribution
 
@@ -230,103 +319,36 @@ CAMEL-9999: Some message goes here
 
 Following these guidelines will help you in getting your contribution accepted.
 
-### Submitting your changes via Pull Request
+### Rebase the code
 
-The preferred way to submit your changes is by opening a pull request (PR) on GitHub.
-
-You can open a pull request via GitHub website or using the [GitHub CLI](https://cli.github.com/manual/gh_pr_create). You can find many resources online explaining how to work on GitHub projects and how to submit work to these projects.
-
-After your PR is opened, it will be reviewed by one or more of the [Camel committers](/community/team/). They will evaluate if the code complies with ASF guidelines, appropriateness and correctness of the code. Eventually, they may ask questions, raise concerns and provide comments.
-
-To open a PR using the CLI, you can use a command similar to the following:
+Reviewers may ask you to rebase, when your branch started from a version of Camel that is too old:
 
 ```bash
-gh pr create --title "CAMEL-9999: My new awesome Camel feature" --body "This introduces the new awesome feature described on CAMEL-9999"
+# Get the latest changes of Camel (git remote -v shows if you have the upstream remote)
+git fetch upstream
+
+# Put your commits on top of them (replace your-branch with the branch you are working on)
+git rebase upstream/main your-branch
+
+# Update the pull request
+git push --force-with-lease origin your-branch
 ```
 
-The code will be tested automatically. The access to the build and test logs is restricted, but you can ask the committers to provide them for you in case of test failures.
-
-### Submitting your changes via Patches
-
-#### Manual patch files
-
-For smaller patches, you may also submit a patch file instead of using a Pull Request. To do this:
-
--   [Create a new JIRA issue](https://issues.apache.org/jira/browse/CAMEL)
-    
--   Attach the patch or tarball as an attachment
-    
--   **Tick the Patch Attached** button on the issue
-    
-
-Most IDEs can create nice patches now very easily. Then save the patch as a file and attach it to the corresponding JIRA issue.
-
-If you prefer working on the command line, try the following to create the patch:
-
-```bash
-diff -u Main.java.orig Main.java >> patchfile.txt
-```
-
-or,
-
-```bash
-git diff --no-prefix > patchfile.txt
-```
-
-### Adjusting your contribution
-
-The Apache Camel project uses Git to track changes and control the versions. Although it is a rather complex versioning system, there is a vast amount of [material available on the web](https://git-scm.com/book/en/v2). Some basic understanding of Git is necessary for contributing with Apache Camel.
-
-In some cases, the reviewers may ask for certain things involving Git to be done prior to merging your code.
-
-The sections below describe how to use the git command-line perform some of the tasks that reviewers may ask.
-
-> **Note**
-> Some operations may also be done using the user interfaces provided by IDEs such as IntelliJ.
-
-#### Rebase the code
-
-A common request is for the user to rebase the code. Reviewers typically ask for this when the HEAD (last commit) used for creating the contribution (i.e.; the code on your fork) is too outdated compared to the current version in the Camel upstream repository.
-
-You can usually do this by running the following set of commands:
-
-```bash
-# Checkout to the main branch
-git checkout main
-
-# Fetch the latest changes from main (make sure you have the upstream remote - check using the command git remote -v)
-git pull --rebase upstream main
-
-# Checkout the branch where you have your changes (replace your-branch with the branch you are working on)
-git rebase main your-branch
-```
-
-#### Edit the commit message
+### Edit the commit message
 
 ```bash
 # Amend the commit. This opens the default text editor (usually vim) so you can write the commit message.
 git commit --amend
 
 # After saving the changes, push them to the repository (replace your-branch with the branch you are working on)
-git push -f origin your-branch
+git push --force-with-lease origin your-branch
 ```
 
-## Watching your Contribution
+## After the merge
 
-### Continuous Integration
+The [continuous integration of Apache](https://ci-builds.apache.org/job/Camel/) builds Camel again after the merge, also with other JDKs and on other platforms (such as PowerPC and s390x). Look there to see that your change has no side effects.
 
-After the code was integrated into the Camel repository, you can watch the [Apache Continuous Integration](https://ci-builds.apache.org/job/Camel/) instance to double-check that it worked and no side effects were introduced. You can watch the following jobs:
-
--   [Camel Core (Build and test)](https://ci-builds.apache.org/job/Camel/job/Camel%20Core%20\(Build%20and%20test\)/)
-    
-
-Our CI has many other jobs, covering different JDKs, platforms (x86, PowerPC, s390x, etc,) and projects. If in doubt, ask.
-
-### Automated Code Analysis
-
-As part of our [Continuous Integration](https://ci-builds.apache.org/job/Camel/), the code is automatically analyzed for issues using a [SonarQube instance](https://sonarcloud.io/project/overview?id=apache_camel) managed by the ASF Infra.
-
-Apache Camel Committers and contributors are encouraged to analyze the quality reports and suggest fixes and improvements.
+The code is also analyzed with [SonarQube](https://sonarcloud.io/project/overview?id=apache_camel). You are welcome to look at its reports, and to suggest fixes.
 
 ## AI-assisted contributions
 

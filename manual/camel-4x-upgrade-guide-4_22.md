@@ -5,10 +5,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-313 entries in this guide:
+314 entries in this guide:
 
 -   144 Breaking
--   149 Behavior change
+-   150 Behavior change
 -   8 Deprecation
 -   12 Good to know
 
@@ -81,6 +81,12 @@ Breaking
 When the agent card of the remote agent requires a security scheme, the producer now sends only the credential configured on the endpoint (`bearerToken`, `apiKey` or `oauthProfile`). Before, when no credential was configured for the scheme, the producer took the `Authorization` header, the `Cookie` header, or the header named by an `apiKey` scheme of the card, from the message and sent it to the remote agent. A header on the message no longer satisfies a security requirement of the card. When no alternative requirement of the card can be satisfied, the call fails with an exception that names the scheme.
 
 If a route relied on such a header on the message to authenticate to the remote agent, configure `bearerToken`, `apiKey` or `oauthProfile` on the endpoint instead. A custom `A2ASecuritySchemeHandler` now contributes only the credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are not added to the request.
+
+### camel-as2 - server/listen: Disposition-Notification-Options without an importance
+
+Behavior change
+
+A `Disposition-Notification-Options` parameter that leaves out the importance of RFC 4130 section 7.3 (`signed-receipt-micalg=sha-512` instead of `signed-receipt-micalg=optional, sha-512`) is now read as the values it carries. Before, the first value was read as the importance and dropped, so the `Received-Content-MIC` of the MDN used the next algorithm, or `sha1` when there was none; and a parameter without an importance swallowed the parameter after it, which could leave `signed-receipt-micalg` unread and close the connection with a `NullPointerException` and no MDN. A header without `signed-receipt-micalg` now gets an MDN with a `sha1` MIC instead of no answer. The same applies to `signed-receipt-protocol=pkcs7-signature` without an importance: its value is now kept, instead of being dropped or swallowing the `signed-receipt-micalg` after it.
 
 ### camel-as2 - the sslContextParameters of the component are used
 

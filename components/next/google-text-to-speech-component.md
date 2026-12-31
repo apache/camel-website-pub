@@ -181,7 +181,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: "Hello, how are you today?"
+            expression:
+              constant:
+                expression: "Hello, how are you today?"
         - to:
             uri: google-text-to-speech://synthesize
             parameters:
@@ -231,7 +233,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: "Bonjour, comment allez-vous?"
+            expression:
+              constant:
+                expression: "Bonjour, comment allez-vous?"
         - to:
             uri: google-text-to-speech://synthesize
             parameters:
@@ -383,10 +387,14 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: Hello world
+            expression:
+              constant:
+                expression: Hello world
         - setHeader:
             name: CamelGoogleCloudTextToSpeechOperation
-            constant: synthesize
+            expression:
+              constant:
+                expression: synthesize
         - to:
             uri: google-text-to-speech://listVoices
             parameters:
@@ -401,7 +409,7 @@ from("direct:start")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

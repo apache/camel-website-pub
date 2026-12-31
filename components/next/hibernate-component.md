@@ -385,14 +385,14 @@ The component does not use `camel-jpa`, Jakarta Persistence, Spring `PlatformTra
 
 ### Selection query
 
-Java
+**Java**
 
 ```java
 from("direct:findEntities")
     .to("hibernate:com.example.MyEntity?selectionQuery=from MyEntity where status = :status");
 ```
 
-XML
+**XML**
 
 ```xml
 <route>
@@ -401,7 +401,7 @@ XML
 </route>
 ```
 
-YAML
+**YAML**
 
 ```yaml
 - route:
@@ -416,14 +416,14 @@ YAML
 
 ### Mutation query
 
-Java
+**Java**
 
 ```java
 from("direct:updateEntities")
     .to("hibernate:com.example.MyEntity?mutationQuery=update MyEntity set status = :status where id = :id");
 ```
 
-XML
+**XML**
 
 ```xml
 <route>
@@ -432,7 +432,7 @@ XML
 </route>
 ```
 
-YAML
+**YAML**
 
 ```yaml
 - route:
@@ -447,14 +447,14 @@ YAML
 
 ### Stateless insert
 
-Java
+**Java**
 
 ```java
 from("direct:insertEntity")
     .to("hibernate:com.example.MyEntity?statelessOperation=insert");
 ```
 
-XML
+**XML**
 
 ```xml
 <route>
@@ -463,7 +463,7 @@ XML
 </route>
 ```
 
-YAML
+**YAML**
 
 ```yaml
 - route:
@@ -478,14 +478,14 @@ YAML
 
 ### Stateless upsert
 
-Java
+**Java**
 
 ```java
 from("direct:upsertEntity")
     .to("hibernate:com.example.MyEntity?statelessOperation=upsert");
 ```
 
-XML
+**XML**
 
 ```xml
 <route>
@@ -494,7 +494,7 @@ XML
 </route>
 ```
 
-YAML
+**YAML**
 
 ```yaml
 - route:
@@ -509,14 +509,14 @@ YAML
 
 ### Polling consumer
 
-Java
+**Java**
 
 ```java
 from("hibernate:com.example.MyEntity?selectionQuery=from MyEntity&maximumResults=100&initialDelay=1000&delay=5000")
     .to("direct:processEntity");
 ```
 
-XML
+**XML**
 
 ```xml
 <route>
@@ -525,7 +525,7 @@ XML
 </route>
 ```
 
-YAML
+**YAML**
 
 ```yaml
 - route:
@@ -543,14 +543,14 @@ YAML
 
 ### Competing consumers with SKIP LOCKED
 
-Java
+**Java**
 
 ```java
 from("hibernate:com.example.MyEntity?selectionQuery=from MyEntity&skipLocked=true&maximumResults=100")
     .to("direct:processEntity");
 ```
 
-XML
+**XML**
 
 ```xml
 <route>
@@ -559,7 +559,7 @@ XML
 </route>
 ```
 
-YAML
+**YAML**
 
 ```yaml
 - route:
@@ -576,7 +576,7 @@ YAML
 
 ### Streaming
 
-Java
+**Java**
 
 ```java
 from("direct:streamEntities")
@@ -591,7 +591,7 @@ from("direct:streamEntities")
     });
 ```
 
-XML
+**XML**
 
 ```xml
 <route>
@@ -600,7 +600,7 @@ XML
 </route>
 ```
 
-YAML
+**YAML**
 
 ```yaml
 - route:
@@ -616,7 +616,7 @@ YAML
 
 ### Native Hibernate SessionFactory configuration
 
-Java
+**Java**
 
 ```java
 HibernateComponent component = new HibernateComponent();
@@ -627,15 +627,17 @@ from("direct:findEntities")
     .to("hibernate:com.example.MyEntity?selectionQuery=from MyEntity");
 ```
 
-XML
+**XML**
 
 ```xml
-<bean id="hibernate" class="org.apache.camel.component.hibernate.HibernateComponent">
-    <property name="sessionFactory" ref="sessionFactory"/>
+<bean name="hibernate" type="org.apache.camel.component.hibernate.HibernateComponent">
+  <properties>
+    <property key="sessionFactory" value="#bean:sessionFactory"/>
+  </properties>
 </bean>
 ```
 
-YAML
+**YAML**
 
 ```yaml
 - route:
@@ -650,7 +652,7 @@ YAML
 
 ### Bootstrapping a SessionFactory
 
-Java
+**Java**
 
 ```java
 HibernateComponent component = new HibernateComponent();
@@ -662,21 +664,7 @@ component.setSchemaAction("update");
 context.addComponent("hibernate", component);
 ```
 
-XML
-
-```xml
-<bean id="hibernate" class="org.apache.camel.component.hibernate.HibernateComponent">
-    <property name="dataSource" ref="dataSource"/>
-    <property name="entityClasses">
-        <array>
-            <value>com.example.MyEntity</value>
-        </array>
-    </property>
-    <property name="schemaAction" value="update"/>
-</bean>
-```
-
-YAML
+**YAML**
 
 ```yaml
 - route:
@@ -737,7 +725,7 @@ The following features are intentionally not part of the current implementation:
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

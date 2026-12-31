@@ -149,7 +149,7 @@ These features help you test a route as it is, when you cannot or will not chang
 | Name | Description |
 | --- | --- |
 | [NotifyBuilder](notify-builder.md) | Waits until a condition on the routed exchanges occurs, such as "the route has completed five messages". You can combine conditions. |
-| [AdviceWith](advice-with.md) | Changes (_advises_) an existing route before the test, in the style of a [RouteBuilder](route-builder.md). For example, replace the input endpoint, send to a [Mock](../components/4.22.x/mock-component.md) endpoint (or send to it instead of the real one), or remove a step. |
+| [AdviceWith](advice-with.md) | Changes (_advises_) an existing route before the test, in the style of a [RouteBuilder](java-dsl.md). For example, replace the input endpoint, send to a [Mock](../components/4.22.x/mock-component.md) endpoint (or send to it instead of the real one), or remove a step. |
 
 ## Integration testing
 

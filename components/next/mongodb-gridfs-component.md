@@ -147,7 +147,7 @@ A failure that the route handles, such as with a dead letter channel or `onExcep
 
 ### Example route
 
-The following route defined in Spring XML executes the operation [**findOne**](#) on a collection.
+The following route executes the operation [**findOne**](#) on a collection.
 
 **Get a file from GridFS**
 
@@ -186,26 +186,43 @@ from("direct:start")
             uri: direct:result
 ```
 
-### Configuration of a database in Spring XML
+### Configuration of a database
 
-The following Spring XML creates a bean defining the connection to a MongoDB instance.
+The `mongoBean` of the examples is a `MongoClient`, made with the URL of the MongoDB instance:
+
+**Application Properties**
+
+```properties
+camel.beans.mongoBean = #class:com.mongodb.client.MongoClients#create('mongodb://localhost:27017')
+```
+
+**XML**
 
 ```xml
-<beans xmlns="http://www.springframework.org/schema/beans"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
-    <bean id="mongoBean" class="com.mongodb.Mongo">
-        <constructor-arg name="host" value="${mongodb.host}" />
-        <constructor-arg name="port" value="${mongodb.port}" />
-    </bean>
-</beans>
+<bean name="mongoBean" type="com.mongodb.client.MongoClients" factoryMethod="create" destroyMethod="close">
+  <constructors>
+    <constructor index="0" value="mongodb://localhost:27017"/>
+  </constructors>
+</bean>
+```
+
+**YAML**
+
+```yaml
+- beans:
+    - name: mongoBean
+      type: com.mongodb.client.MongoClients
+      factoryMethod: create
+      destroyMethod: close
+      constructors:
+        0: mongodb://localhost:27017
 ```
 
 ## Configuring Options
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

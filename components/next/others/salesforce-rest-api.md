@@ -222,9 +222,12 @@ from("direct:fetchRecentItems")
         - to:
             uri: salesforce:recent
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
-              - log: "${body.name} at ${body.attributes.url}"
+              - log:
+                  message: "${body.name} at ${body.attributes.url}"
 ```
 
 ## Describe Global
@@ -543,10 +546,14 @@ from("direct:example1")
       steps:
         - setHeader:
             name: approval.ContextId
-            simple: "${body['contextId']}"
+            expression:
+              simple:
+                expression: "${body['contextId']}"
         - setHeader:
             name: approval.NextApproverIds
-            simple: "${body['nextApproverIds']}"
+            expression:
+              simple:
+                expression: "${body['nextApproverIds']}"
         - to:
             uri: salesforce:approval
             parameters:
@@ -752,7 +759,7 @@ Let’s look at an example:
 _Java-only: uses `SObjectBatch` builders and ProducerTemplate_
 
 ```java
-final String acountId = ...
+final String accountId = ...
 final SObjectBatch batch = new SObjectBatch("53.0");
 
 final Account updates = new Account();

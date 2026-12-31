@@ -48,6 +48,22 @@ Where **name** is the database name.
 
 The `operation` option of the endpoint, or the `CamelNeo4jOperation` header, selects the operation, such as `neo4j:test?operation=RETRIEVE_NODES`. The header, when set, wins over the option, so one endpoint can also run several operations. Without either, the producer fails.
 
+## Connect and log in
+
+Set the server and the login once, in `application.properties`. All endpoints use them:
+
+```properties
+camel.component.neo4j.databaseUrl = neo4j://neo4j.example.com:7687
+camel.component.neo4j.username = neo4j
+camel.component.neo4j.password = {{env:NEO4J_PASSWORD}}
+```
+
+For TLS, use `neo4j+s://` in the address.
+
+There are two other ways to log in: `token` for single sign-on, and `kerberosAuthTicket`. When several are set, `kerberosAuthTicket` wins, then `token`.
+
+With a wrong password, the route starts, and the first message fails: `The client is unauthorized due to authentication failure`.
+
 ## Graph database usage - simple operations
 
 ### Create a Node
@@ -378,7 +394,7 @@ from("direct:search")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

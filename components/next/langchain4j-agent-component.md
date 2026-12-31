@@ -363,19 +363,27 @@ _YAML DSL: the same agent and guardrail route_
       steps:
         - choice:
             when:
-              - simple: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
+              - expression:
+                  simple:
+                    expression: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
                 steps:
                   - setHeader:
                       name: CamelAiGuardrailOutcome
-                      constant: failure
+                      expression:
+                        constant:
+                          expression: failure
                   - setHeader:
                       name: CamelAiGuardrailMessage
-                      constant: SSN is not allowed
+                      expression:
+                        constant:
+                          expression: SSN is not allowed
             otherwise:
               steps:
                 - setHeader:
                     name: CamelAiGuardrailOutcome
-                    constant: success
+                    expression:
+                      constant:
+                        expression: success
 ```
 
 The route guardrails run before the guardrail classes of the `AgentConfiguration` (`withInputGuardrailClasses`, `withOutputGuardrailClasses`), which get the rewritten text. They replace the guardrail instances that an `aiServicesCustomizer` sets, only for the types (input, output) that the tags have routes of.
@@ -521,7 +529,7 @@ _Java-only: LangChain4j `ChatMemoryProvider` and `AgentConfiguration` setup_
 
 ```java
 // Create chat model (same as above)
-ChatModel chatModel = OpenAiChatModel.builder()...
+ChatModel chatModel = ...
 
 // Create memory provider
 ChatMemoryProvider memoryProvider = memoryId -> MessageWindowChatMemory.builder()
@@ -1395,7 +1403,7 @@ For more details on specific features, see:
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -220,9 +220,13 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelGoogleCloudStorageObjectName
-            constant: camel.txt
+            expression:
+              constant:
+                expression: camel.txt
         - setBody:
-            constant: "Camel rocks!"
+            expression:
+              constant:
+                expression: "Camel rocks!"
         - to:
             uri: google-storage://myCamelBucket
             parameters:
@@ -275,13 +279,19 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelGoogleCloudStorageObjectName
-            constant: camel.txt
+            expression:
+              constant:
+                expression: camel.txt
         - setHeader:
             name: CamelGoogleCloudStorageDestinationBucketName
-            constant: myCamelBucket_dest
+            expression:
+              constant:
+                expression: myCamelBucket_dest
         - setHeader:
             name: CamelGoogleCloudStorageDestinationObjectName
-            constant: camel_copy.txt
+            expression:
+              constant:
+                expression: camel_copy.txt
         - to:
             uri: google-storage://myCamelBucket
             parameters:
@@ -327,7 +337,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelGoogleCloudStorageObjectName
-            constant: camel.txt
+            expression:
+              constant:
+                expression: camel.txt
         - to:
             uri: google-storage://myCamelBucket
             parameters:
@@ -490,7 +502,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelGoogleCloudStorageObjectName
-            constant: camel.txt
+            expression:
+              constant:
+                expression: camel.txt
         - to:
             uri: google-storage://myCamelBucket
             parameters:
@@ -540,10 +554,14 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelGoogleCloudStorageObjectName
-            constant: camel.txt
+            expression:
+              constant:
+                expression: camel.txt
         - setHeader:
             name: CamelGoogleCloudStorageDownloadLinkExpirationTime
-            constant: "86400000"
+            expression:
+              constant:
+                expression: "86400000"
         - to:
             uri: google-storage://myCamelBucket
             parameters:
@@ -618,7 +636,7 @@ The consumer deletes or moves the object it consumed, whatever the route does wi
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

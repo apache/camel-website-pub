@@ -1,8 +1,48 @@
 # SWIFT MT
 
-**Since Camel 3.20**
-
 The SWIFT MT data format is used to encode and decode SWIFT MT messages. The data format leverages the library [Prowide Core](https://github.com/prowide/prowide-core) to encode and decode SWIFT MT messages.
+
+-   **Category**: Finance
+-   **Use it as**: `swiftMt` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 3.20
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/swift.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/swift.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-swift</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-swift-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-swift</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-swift` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (1) | [Message Body](#_generated_body)
 
 ## Options
 
@@ -37,17 +77,16 @@ A Prowide MT message, such as an MT103, as unmarshal gives. The body is not conv
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
 
-In Spring DSL, you configure the data format using this tag:
+In XML, define a data format with its options once in `dataFormats`:
 
-_XML-only: Spring XML data format configuration_
+_XML-only: a data format to use in several routes_
 
 ```xml
-<camelContext>
-    <dataFormats>
-        <swiftMt id="swiftInJson" writeInJson="true"/>
-    </dataFormats>
-    ...
-</camelContext>
+<camel>
+  <dataFormats>
+    <swiftMt id="swiftInJson" writeInJson="true"/>
+  </dataFormats>
+</camel>
 ```
 
 Then you can use it later by its reference:
@@ -204,17 +243,3 @@ The SWIFT MT and [SWIFT MX](swiftMx-dataformat.md) data formats read and write m
 To convert a message, such as an MT103 into a pacs.008, unmarshal it with SWIFT MT, map the fields to an ISO 20022 model class such as `MxPacs00800108` in your own bean or processor, and marshal the result with SWIFT MX. The other direction works the same way, starting with SWIFT MX.
 
 Translation that follows the official SWIFT mapping rules is outside the scope of Camel. Use a dedicated translation product or service for that.
-
-## Dependencies
-
-To use SWIFT MT in your Camel routes, you need to add a dependency on **camel-swift** which implements this data format.
-
-If you use Maven, you can add the following to your `pom.xml`:
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-swift</artifactId>
-  <version>x.x.x</version>  <!-- use the same version as your Camel core version -->
-</dependency>
-```

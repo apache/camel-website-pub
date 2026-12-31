@@ -2,6 +2,9 @@
 
 The Simple JMS Component is a JMS component that only uses JMS APIs and no third-party framework such as Spring JMS.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_message_brokers) for message brokers.
+
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 2.19
@@ -73,7 +76,7 @@ You append query options to the URI using the following format, `?option=value&o
 
 ## Usage
 
-The component was reworked from Camel 3.8 onwards to be similar to the existing Camel JMS component that is based on Spring JMS.
+The component is similar to the Camel JMS component, which is based on Spring JMS.
 
 The reason is to offer many of the same features and functionality from the JMS component, but for users that require lightweight without having to include the Spring Framework.
 
@@ -141,7 +144,7 @@ _Java-only: programmatic header manipulation with Exchange API_
 ```java
 public void setJmsHeader(Exchange exchange) {
    String id = ....
-   exchange.getIn().setHeader("CamelJmsDestinationName", "order:" + id");
+   exchange.getIn().setHeader("CamelJmsDestinationName", "order:" + id);
 }
 ```
 
@@ -310,7 +313,7 @@ The batch consumer never sends a reply, so a `JMSReplyTo` on the incoming messag
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -13,7 +13,7 @@ Camel has support for message transformation using several techniques. One such 
 
 ## Supported data formats
 
-There are more than 40 different data formats that support formats such as XML, CSV, JSON, YAML, Avro, Protobuf, and many more. See the list of [Data Formats](../components/4.22.x/dataformats/index.md).
+There are more than 40 different data formats that support formats such as XML, CSV, JSON, YAML, Avro, Protobuf, and many more. See the list of [Data Formats](../components/4.22.x/dataformats/index.md). See [Which one should I use](choosing.md#_data_formats) for help to pick one.
 
 ### JSON
 
@@ -111,4 +111,4 @@ In Camel Main, Spring Boot and Quarkus, set the options of a data format in the 
 
 ## See Also
 
--   [Data Format DSL](dataformat-dsl.md)
+-   [Data Format DSL](java-dsl-builders.md#_data_format_dsl)

@@ -164,13 +164,13 @@ Mind that the queue must be exclusive to each and every endpoint. So if you have
 _Java-only: uses `to(ExchangePattern.InOut, …​)` for the request-reply pattern_
 
 ```java
-from(xxx)
-.to(ExchangePattern.InOut, "activemq:queue:foo?replyTo=bar&replyToType=Exclusive")
-.to(yyy)
+from("direct:foo")
+    .to(ExchangePattern.InOut, "activemq:queue:foo?replyTo=bar&replyToType=Exclusive")
+    .to("direct:fooReply");
 
-from(aaa)
-.to(ExchangePattern.InOut, "activemq:queue:order?replyTo=order.reply&replyToType=Exclusive")
-.to(bbb)
+from("direct:order")
+    .to(ExchangePattern.InOut, "activemq:queue:order?replyTo=order.reply&replyToType=Exclusive")
+    .to("direct:orderReply");
 ```
 
 The same applies if you run in a clustered environment. Then each node in the cluster must use a unique reply queue name. As otherwise, each node in the cluster may pick up messages intended as a reply on another node. For clustered environments, it’s recommended to use shared reply queues instead.
@@ -201,7 +201,9 @@ from("platform-http:/orders")
             parameters:
               exchangePattern: InOnly
         - setBody:
-            constant: Accepted
+            expression:
+              constant:
+                expression: Accepted
 ```
 
 The option `disableReplyTo=true` also sends the message without waiting for a reply.
@@ -295,9 +297,10 @@ from("direct:someWhere")
       steps:
         - setHeader:
             name: CamelJmsRequestTimeout
-            method:
-              ref: serviceBean
-              method: whatIsTheTimeout
+            expression:
+              method:
+                ref: serviceBean
+                method: whatIsTheTimeout
         - to:
             uri: jms:queue:foo
             parameters:

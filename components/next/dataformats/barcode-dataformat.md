@@ -1,22 +1,48 @@
 # Barcode
 
-**Since Camel 2.14**
-
 The Barcode data format is based on the [zxing library](https://github.com/zxing/zxing). The goal of this component is to create a barcode image from a String (marshal) and a String from a barcode image (unmarshal). You’re free to use all features that zxing offers.
 
-## Dependencies
+-   **Category**: Image
+-   **Use it as**: `barcode` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.14
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/barcode.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/barcode.md) (JVM only)
 
-To use the barcode data format in your camel routes, you need to add a dependency on **camel-barcode** which implements this data format.
+Add the data format to your project:
 
-If you use maven, you could just add the following to your pom.xml, substituting the version number for the latest & greatest release (see the download page for the latest versions).
+**Maven**
 
 ```xml
 <dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-barcode</artifactId>
-  <version>x.x.x</version>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-barcode</artifactId>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-barcode-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-barcode</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-barcode` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (4) | [Message Body](#_generated_body)
 
 ## Barcode Options
 

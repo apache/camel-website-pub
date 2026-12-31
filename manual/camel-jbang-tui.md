@@ -130,7 +130,13 @@ Two panels can be opened on top of any tab: `F6` opens an [embedded shell](camel
 | [Getting Started](camel-jbang-tui-getting-started.md) | Your own routes, the built-in examples, opening a project, connecting Spring Boot and Quarkus applications |
 | [Source Editor](camel-jbang-tui-source-editor.md) | Reading and writing routes: checks as you type, quick fixes, fix with AI, completion, quick documentation, navigation, live run data |
 | [Diagram](camel-jbang-tui-diagram.md) | The architecture, topology and route views, external endpoints, metrics |
-| [Observing Integrations](camel-jbang-tui-observe.md) | About, log, timeline, message history, errors, routes and endpoints, spans, HTTP probe, health, chaos, CVE audit, Kafka, SQL, memory leaks, JFR, catalog, the other More tabs, and the keys of each tab |
+| [Observing Integrations](camel-jbang-tui-observe.md) | Which tab answers which question; about, log, timeline, message history, live tracing, routes and endpoints, spans |
+| [Errors and Health](camel-jbang-tui-errors.md) | Errors, health checks, HTTP probe, process |
+| [Testing an Integration](camel-jbang-tui-testing.md) | Chaos, tests, replay, transform |
+| [Dependencies and Upgrades](camel-jbang-tui-dependencies.md) | CVE audit, Maven dependencies, upgrade, catalog |
+| [More Tabs](camel-jbang-tui-more-tabs.md) | Kafka, SQL, memory leaks, JFR, and a table with the other tabs |
+| [Semantic](camel-jbang-tui-semantic.md) | The experts and definitions of the Semantic language |
+| [Keyboard Shortcuts](camel-jbang-tui-keys.md) | The keys of each tab |
 | [Ways to Use AI](camel-jbang-tui-ai-ways.md) | The AI panel, a coding agent over ACP, your agent over MCP, and `camel mcp`, side by side with a diagram |
 | [AI Panel](camel-jbang-tui-ai.md) | AI providers, slash commands, project overview, AI log |
 | [Local Models](camel-jbang-tui-local-models.md) | Ollama and OpenAI-compatible servers, the tool set for local models, what a question costs, the Ollama tab |
@@ -159,7 +165,7 @@ Two panels can be opened on top of any tab: `F6` opens an [embedded shell](camel
 | `Ctrl+C` | Quit at once |
 | `Esc` | Close the popup, go back, or return to the Overview tab |
 
-The keys of each tab are in the help of the tab (`F1`), and on the pages of the tabs: [Source](camel-jbang-tui-source-editor.md#_keyboard_shortcuts), [Diagram](camel-jbang-tui-diagram.md#_keyboard_shortcuts), and [the other tabs](camel-jbang-tui-observe.md#_keyboard_shortcuts).
+The keys of each tab are in the help of the tab (`F1`), and on the pages of the tabs: [Source](camel-jbang-tui-source-editor.md#_keyboard_shortcuts), [Diagram](camel-jbang-tui-diagram.md#_keyboard_shortcuts), and [the other tabs](camel-jbang-tui-keys.md).
 
 ### Run Menu (F10)
 

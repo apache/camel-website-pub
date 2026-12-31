@@ -1,10 +1,51 @@
 # Java
 
-**Since Camel 4.3**
-
 The Java language (uses jOOR library to compile Java code) allows using Java code in your Camel expression, with some limitations.
 
 The jOOR library integrates with the Java compiler and performs runtime compilation of Java code.
+
+-   **Category**: Java, Script
+-   **Use it as**: Expression or predicate: `java`
+-   **Status**: Stable, since Camel 4.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/joor.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/joor.md) (JVM and native)
+-   **Configure it**: `camel.language.java.*` in `application.properties`, see [the options](#_language_configuration)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-joor</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-joor-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-joor</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-joor` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (5) | [Language Configuration](#_language_configuration) (3) | [Message Body](#_generated_body)
 
 ## Java Options
 
@@ -481,17 +522,3 @@ _Java-only: lambda-based aggregation strategy expression_
 The Java Camel language is only supported as a block of Java code that gets compiled into a Java class with a single method. The code that you can write is therefore limited to a number of Java statements.
 
 The supported runtime is intended for Java standalone, Spring Boot, Camel Quarkus and other microservices runtimes. It is not supported on any kind of Java Application Server runtime.
-
-## Dependencies
-
-To use scripting languages in your camel routes, you need to add a dependency on **camel-joor**.
-
-If you use Maven you could add the following to your `pom.xml`, substituting the version number for the latest and greatest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-joor</artifactId>
-  <version>x.x.x</version>
-</dependency>
-```

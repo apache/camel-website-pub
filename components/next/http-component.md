@@ -2,11 +2,14 @@
 
 The HTTP component provides HTTP-based endpoints for calling external HTTP resources (as a client to call external servers using HTTP).
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_http) for HTTP.
+
 -   **Category**: HTTP
 -   **Use it as**: Producer only (`to`)
 -   **Status**: Stable, since Camel 2.3
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/http.md), [Quarkus](../../camel-quarkus/next/reference/extensions/http.md) (JVM and native)
--   **Secrets**: [`authBearerToken`](#_endpoint_query_option_authBearerToken), [`authPassword`](#_endpoint_query_option_authPassword), [`oauth2ClientSecret`](#_endpoint_query_option_oauth2ClientSecret), [`authUsername`](#_endpoint_query_option_authUsername) and [3 more](#_endpoint_options)  
+-   **Secrets**: [`authBearerToken`](#_endpoint_query_option_authBearerToken), [`authPassword`](#_endpoint_query_option_authPassword), [`oauth2ClientSecret`](#_endpoint_query_option_oauth2ClientSecret), [`authUsername`](#_endpoint_query_option_authUsername) and [3 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 
 Add the component to your project:
@@ -441,26 +444,22 @@ Camel will handle, according to the HTTP response code:
 
 The option, `throwExceptionOnFailure`, can be set to `false` to prevent the `HttpOperationFailedException` from being thrown for failed response codes. This allows you to get any response from the remote server.
 
-### Handling HTTP 429 Too Many Requests
+### Requests that are sent again on 429 and 503
 
-When a server responds with HTTP 429 (Too Many Requests) and includes a `Retry-After` header, the underlying Apache HttpClient 5 will automatically wait for the specified duration before retrying the request. If the server returns a long retry delay (for example, `Retry-After: 3600` for one hour), the HTTP component will appear to hang for that duration.
+When a server answers with 429 (Too Many Requests) or 503 (Service Unavailable), the Apache HttpClient that Camel uses sends the request again, once. The route only sees the second answer.
 
-To avoid this, you can disable automatic retries on the component:
+-   This is done for every method, also for a `POST`. If the server had already done the work before it answered with 503, the work is done twice.
+    
+-   The second request is sent after one second. If the answer has the header `Retry-After`, it is sent after that time. With `Retry-After: 3600`, the route seems to hang for one hour.
+    
 
-_Java-only: programmatic `HttpComponent` configuration_
+To get the first answer, and leave the retry to the [error handler](../../manual/error-handler.md) of the route, set `automaticRetriesDisabled` to `true`. This is an option of the component, not of the endpoint:
 
-```java
-HttpComponent httpComponent = context.getComponent("https", HttpComponent.class);
-httpComponent.setAutomaticRetriesDisabled(true);
+```properties
+camel.component.https.automatic-retries-disabled = true
 ```
 
-Or as a URI option on the endpoint:
-
-```text
-https://myhost/mypath?automaticRetriesDisabled=true
-```
-
-With automatic retries disabled, a 429 response is treated as an error and a `HttpOperationFailedException` is thrown immediately (unless `throwExceptionOnFailure=false`).
+The answers 429 and 503 then fail at once with an `HttpOperationFailedException`, unless `throwExceptionOnFailure=false` is set.
 
 ### Exceptions
 
@@ -537,7 +536,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelHttpUri
-            constant: "http://newhost"
+            expression:
+              constant:
+                expression: "http://newhost"
         - to:
             uri: http://oldhost
 ```
@@ -610,7 +611,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelHttpQuery
-            constant: "order=123&detail=short"
+            expression:
+              constant:
+                expression: "order=123&detail=short"
         - to:
             uri: http://oldhost
 ```
@@ -652,7 +655,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelHttpMethod
-            constant: POST
+            expression:
+              constant:
+                expression: POST
         - to:
             uri: http://www.google.com
         - to:
@@ -753,19 +758,6 @@ context.getGlobalOptions().put("http.proxyHost", "172.168.18.9");
 context.getGlobalOptions().put("http.proxyPort", "8080");
 ```
 
-Spring XML
-
-_XML-only: Spring XML global options configuration (deprecated)_
-
-```xml
-<camelContext>
-    <globalOptions>
-        <globalOption key="http.proxyHost" value="172.168.18.9"/>
-        <globalOption key="http.proxyPort" value="8080"/>
-    </globalOptions>
-</camelContext>
-```
-
 Camel uses these global options only when `useSystemProperties` is `false`, the default. The JVM system properties, such as `http.proxyHost`, are only used with `useSystemProperties=true`, see [Using System Properties](#_using_system_properties). The proxy options of the endpoint or the component, such as `proxyAuthHost` and `proxyAuthPort`, take precedence over both.
 
 There is also a `http.proxyScheme` property you can set to explicitly configure the scheme to use.
@@ -824,7 +816,9 @@ from("timer://foo?fixedRate=true&delay=0&period=10000")
             uri: http://www.google.com
         - setHeader:
             name: CamelFileName
-            constant: message.html
+            expression:
+              constant:
+                expression: message.html
         - to:
             uri: file:target/google
 ```
@@ -1181,22 +1175,20 @@ HttpComponent httpComponent = getContext().getComponent("https", HttpComponent.c
 httpComponent.setSslContextParameters(scp);
 ```
 
-Spring DSL based configuration of endpoint
+XML DSL based configuration of endpoint
 
-_XML-only: Spring XML SSL context parameters and endpoint reference_
+_XML-only: SSL context parameters and endpoint reference_
 
 ```xml
-  <camel:sslContextParameters
-      id="sslContextParameters">
-    <camel:keyManagers
-        keyPassword="keyPassword">
-      <camel:keyStore
-          resource="file:/users/home/server/keystore.jks"
-          password="keystorePassword"/>
-    </camel:keyManagers>
-  </camel:sslContextParameters>
+<camel>
+  <sslContextParameters id="sslContextParameters"
+                        keyStore="file:/users/home/server/keystore.jks" keystorePassword="keystorePassword"/>
 
-  <to uri="https://127.0.0.1/mail/?sslContextParameters=#sslContextParameters"/>
+  <route>
+    <from uri="direct:mail"/>
+    <to uri="https://127.0.0.1/mail/?sslContextParameters=#sslContextParameters"/>
+  </route>
+</camel>
 ```
 
 Configuring Apache HTTP Client Directly
@@ -1213,16 +1205,19 @@ HttpComponent httpComponent = getContext().getComponent("http", HttpComponent.cl
 httpComponent.setHttpClientConfigurer(new MyHttpClientConfigurer());
 ```
 
-If you are doing this using the Spring DSL, you can specify your `HttpClientConfigurer` using the URI. For example:
+You can also specify your `HttpClientConfigurer` as a bean in the URI. For example:
 
-_XML-only: Spring bean and endpoint reference for \`HttpClientConfigurer\`_
+_XML-only: bean and endpoint reference for \`HttpClientConfigurer\`_
 
 ```xml
-<bean id="myHttpClientConfigurer"
- class="my.https.HttpClientConfigurer">
-</bean>
+<camel>
+  <bean name="myHttpClientConfigurer" type="my.https.HttpClientConfigurer"/>
 
-<to uri="https://myhostname.com:443/myURL?httpClientConfigurer=#myHttpClientConfigurer"/>
+  <route>
+    <from uri="direct:start"/>
+    <to uri="https://myhostname.com:443/myURL?httpClientConfigurer=#myHttpClientConfigurer"/>
+  </route>
+</camel>
 ```
 
 Using HTTPS to authenticate gotchas
@@ -1301,7 +1296,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - toD:
-            uri: "https://${header.host}/orders?sslContextParameters=#mySSL"
+            uri: "https://${header.host}/orders"
+            parameters:
+              sslContextParameters: "#mySSL"
 ```
 
 To define `mySSL` in XML or YAML, see [JSSE Utility](../../manual/camel-configuration-utilities.md#_configuring_sslcontextparameters_in_xml_and_yaml_dsl).
@@ -1377,7 +1374,7 @@ from("jetty://http://myhost:9000/myservice/")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

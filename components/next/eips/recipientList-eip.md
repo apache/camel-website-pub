@@ -619,7 +619,7 @@ from("file:inbox")
 > **Warning**
 > The recipient list will not alter the original exchange pattern. So in the example above the exchange pattern will still be `InOnly` when the message is routed to the `file:outbox endpoint`. If you want to alter the exchange pattern permanently then use `.setExchangePattern` in the route.
 >
-> See more details at [Event Message](event-message.md) and [Request Reply](requestReply-eip.md) EIPs.
+> See more details at [Event Message](requestReply-eip.md#_event_message) and [Request Reply](requestReply-eip.md) EIPs.
 
 ## @RecipientList annotation
 

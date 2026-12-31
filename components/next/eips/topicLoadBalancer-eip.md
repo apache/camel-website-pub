@@ -1,6 +1,9 @@
 # Topic Load Balancer
 
-Topic mode for the [Load Balancer](loadBalance-eip.md) EIP. With this policy, then all destinations are selected.
+Topic mode for the [Load Balancer](loadBalance-eip.md) EIP. With this policy, all endpoints get a copy of the message.
+
+> **Note**
+> The endpoints get the message one after the other. When one fails, the exchange fails, and the endpoints after it do not get the message. To go on after a failure, or to collect the replies, use [Multicast](multicast-eip.md).
 
 ## Options
 

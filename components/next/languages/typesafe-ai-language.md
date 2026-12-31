@@ -1,8 +1,40 @@
 # TypeSafe AI
 
-**Since Camel 4.23**
-
 The TypeSafe AI language evaluates a plain-text question against selected exchange state using the [TypeSafe AI component](../typesafe-ai-component.md). It returns a Boolean from the Noul probability and a configured threshold. Each evaluation makes a synchronous remote request, may incur token charges, and preserves the message body. Use the component producer for structured questions, Choice classification, Score rubrics, or batching multiple questions in one request.
+
+-   **Category**: AI
+-   **Use it as**: Expression or predicate: `language` with the name `typesafe-ai`
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/typesafe-ai.md)
+-   **Configure it**: `camel.language.typesafe-ai.*` in `application.properties`, see [the options](#_language_configuration)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-typesafe-ai</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-typesafe-ai-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-typesafe-ai` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (3) | [Language Configuration](#_language_configuration) (5) | [Message Body](#_generated_body)
 
 ## Configuration
 
@@ -94,6 +126,8 @@ Per-use settings take precedence over language properties and endpoint defaults.
 ## Results and failures
 
 Each invocation selects fresh state and replaces `CamelTypeSafeAiResult` with the full response `JsonObject`. It clears the property before evaluation, preventing stale results after a failure. An uncertain result remains available when `TypeSafeAiUncertainResultException` is raised. HTTP, timeout and invalid-response failures propagate through Camel’s normal exception handling. They are distinct from a valid non-match. Repeated conditions, loops and redelivery can each make another request; bound them and account for latency and cost.
+
+## TypeSafe AI Options
 
 The TypeSafe AI language supports the following options which are listed below.
 

@@ -88,6 +88,22 @@ Endpoint prefix can be one of:
 > **Note**
 > This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
 
+## Connect and log in
+
+Set the server and the login once, in `application.properties`. All endpoints use them:
+
+```properties
+camel.component.fhir.serverUrl = https://fhir.example.com/r4
+camel.component.fhir.accessToken = {{env:FHIR_TOKEN}}
+```
+
+For a user name and password, set `username` and `password` in place of `accessToken`. When both are set, only the token is sent.
+
+> **Note**
+> Before Camel 4.25, only `serverUrl` worked on the component. Set the login on the endpoint there.
+
+With a wrong login, or without one, the route starts, and the first message fails: `HTTP 401 Unauthorized`.
+
 ## Usage
 
 The URI names the API and its method, such as `fhir://read/resourceById`. The parameters of the method are endpoint options, or headers that start with `CamelFhir.`, such as `CamelFhir.stringId`. The routes below create a patient from JSON, read a patient by its id, and search patients by family name:
@@ -147,7 +163,7 @@ After the call the message body is the result of the method: a `MethodOutcome` f
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -159,7 +159,7 @@ We mentioned above the schema, which can be used in case you need to perform adv
 _Java-only: accessing the Struct schema from a processor_
 
 ```java
-from("debezium-oracle:[name]?[options]])
+from("debezium-oracle:dbz-test")
     .process(exchange -> {
         final Struct bodyValue = exchange.getIn().getBody(Struct.class);
         final Schema schemaValue = bodyValue.schema();
@@ -178,7 +178,7 @@ from("debezium-oracle:[name]?[options]])
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

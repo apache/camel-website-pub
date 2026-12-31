@@ -2,17 +2,10 @@
 
 **Since Camel 2.21**
 
-The LRA module provides bindings of the [Saga EIP](../eips/saga-eip.md) with any [MicroProfile compatible LRA Coordinator](https://github.com/eclipse/microprofile-lra).
+With this module, the [Saga EIP](../eips/saga-eip.md) works in production, also over several applications. A coordinator that follows the [LRA specification](https://github.com/eclipse/microprofile-lra) of MicroProfile remembers the sagas, and calls your application to complete or compensate a step.
 
-The configuration of the LRA Saga Service, including how to sign the callbacks that the LRA coordinator sends to the participant, is described in the [Saga EIP](../eips/saga-eip.md) page.
+Read how to use it on the page of the Saga EIP:
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-lra</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-```
+-   [Start a coordinator, and add this module](../eips/saga-eip.md#_using_the_lra_saga_service), with the Camel CLI, Camel Main or Spring Boot
+    
+-   [Keep the callbacks of the coordinator safe](../eips/saga-eip.md#_signing_the_participant_callbacks)

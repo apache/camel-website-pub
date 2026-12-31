@@ -161,7 +161,9 @@ from("debezium-mongodb:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&m
             message: "    with the key ${headers.CamelDebeziumKey}"
         - choice:
             when:
-              - simple: "${headers.CamelDebeziumOperation} in 'c,u,r'"
+              - expression:
+                  simple:
+                    expression: "${headers.CamelDebeziumOperation} in 'c,u,r'"
                 steps:
                   - unmarshal:
                       json: {}
@@ -178,7 +180,7 @@ By default, the component will emit the events in the body String JSON format in
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -167,12 +167,7 @@ The `org.apache.camel.routepolicy.quartz.ScheduledRoutePolicy` of the [Quartz](.
 -   _Route resumption_: resumes the consumer of a suspended route, so it takes messages again.
     
 
-Camel provides two such policies:
-
--   [SimpleScheduledRoutePolicy](simplescheduledroutepolicy.md): schedules the routes with a Quartz simple trigger.
-    
--   [CronScheduledRoutePolicy](cronscheduledroutepolicy.md): schedules the routes with a Quartz cron trigger.
-    
+Camel provides two such policies: `CronScheduledRoutePolicy` for cron expressions, and `SimpleScheduledRoutePolicy` for a date. See [Scheduled Route Policy](scheduled-route-policy.md) for examples and all the options.
 
 ## Using RoutePolicy in Camel routes
 

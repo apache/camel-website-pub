@@ -1,7 +1,5 @@
 # CBOR
 
-**Since Camel 3.0**
-
 CBOR is a Data Format that uses the [Jackson library](https://github.com/FasterXML/jackson/) with the [CBOR extension](https://github.com/FasterXML/jackson-dataformats-binary/tree/master/cbor) to unmarshal a CBOR payload into Java objects or to marshal Java objects into a CBOR payload.
 
 **Java**
@@ -34,6 +32,48 @@ from("activemq:My.Queue")
         - to:
             uri: mqseries:Another.Queue
 ```
+
+-   **Category**: JSON, Binary
+-   **Use it as**: `cbor` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 3.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/cbor.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/cbor.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-cbor</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-cbor-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-cbor</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-cbor` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (10) | [Message Body](#_generated_body)
 
 ## Usage
 
@@ -83,11 +123,11 @@ The data format uses Jackson 3. A custom `ObjectMapper`, set on the data format 
 
 The defaults of data binding are those of Jackson 3. Use the `enableFeatures` and `disableFeatures` options to change them. The mapper that the data format creates keeps the CBOR encoding of Jackson 2, so data keeps decoding to the same values: negative `BigInteger` values use the encoding of Jackson 2, which is not the one of RFC 8949, and simple values are read as numbers. To use the encoding of Jackson 3, use a custom `CBORMapper`.
 
-## Using CBOR in Spring DSL
+## Using CBOR in the XML DSL
 
-When using Data Format in Spring DSL, you need to declare the data formats first. This is done in the **DataFormats** XML tag.
+To use a data format in several routes, declare it once. This is done in the `dataFormats` XML tag:
 
-_XML-only: Spring XML data format configuration_
+_XML-only: declaring a named data format_
 
 ```xml
 <dataFormats>
@@ -129,14 +169,4 @@ from("direct:back")
               ref: test
         - to:
             uri: mock:reverse
-```
-
-## Dependencies
-
-```xml
-<dependency>
-   <groupId>org.apache.camel</groupId>
-   <artifactId>camel-cbor</artifactId>
-   <version>x.x.x</version>
-</dependency>
 ```

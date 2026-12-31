@@ -127,7 +127,9 @@ from("direct:triggerRoute")
       uri: direct:triggerRoute
       steps:
         - setBody:
-            constant: '{"bucketName":"Bucket name","location":"Bucket location"}'
+            expression:
+              constant:
+                expression: '{"bucketName":"Bucket name","location":"Bucket location"}'
         - to:
             uri: hwcloud-obs:createBucket
             parameters:
@@ -174,7 +176,9 @@ from("direct:triggerRoute")
       uri: direct:triggerRoute
       steps:
         - setBody:
-            constant: '{"bucketName":"Bucket name","maxKeys":1000}'
+            expression:
+              constant:
+                expression: '{"bucketName":"Bucket name","maxKeys":1000}'
         - to:
             uri: hwcloud-obs:listObjects
             parameters:
@@ -190,9 +194,11 @@ Access key and secret keys are required to authenticate against the OBS cloud. Y
 Check the following code snippets:
 
 ```xml
-<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
-   <property name="accessKey" value="your_access_key" />
-   <property name="secretKey" value="your_secret_key" />
+<bean name="myServiceKeyConfig" type="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
+  <properties>
+    <property key="accessKey" value="your_access_key"/>
+    <property key="secretKey" value="your_secret_key"/>
+  </properties>
 </bean>
 ```
 
@@ -233,13 +239,19 @@ from("direct:triggerRoute")
       steps:
         - setProperty:
             name: CamelHwCloudObsOperation
-            constant: createBucket
+            expression:
+              constant:
+                expression: createBucket
         - setProperty:
             name: CamelHwCloudObsBucketName
-            constant: your_bucket_name
+            expression:
+              constant:
+                expression: your_bucket_name
         - setProperty:
             name: CamelHwCloudObsBucketLocation
-            constant: your_bucket_location
+            expression:
+              constant:
+                expression: your_bucket_location
         - to:
             uri: hwcloud-obs:createBucket
             parameters:
@@ -251,7 +263,7 @@ from("direct:triggerRoute")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

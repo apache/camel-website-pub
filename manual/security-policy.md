@@ -19,6 +19,8 @@ Camel checks four categories:
 
 A property belongs to the `secret` category when its name is a sensitive keyword (the same keywords that Camel masks in logs), or when its value starts with `RAW(`, `pem:`, `base64:` or `pem-base64:`. Add your own keywords with `camel.main.additionalSensitiveKeywords` (see [Masking sensitive values](security.md#_masking_sensitive_values)).
 
+Key material that comes only from placeholders, such as `pem:{{env:TLS_CRT}}{{env:TLS_KEY}}`, is not plain text and is not reported.
+
 The insecure options are the options of components, data formats and languages that are marked with a security category in their metadata. A property that configures a component, data format or language (such as `camel.component.netty.ssl`) is checked only against the options of that component, data format or language. So an option that merely has the same name as an insecure option of another component (such as the `ssl` option of camel-hivemq) is not flagged. Any other property (such as `camel.ssl.trustAllCertificates`) is checked by the option name.
 
 With Camel Main and the Camel CLI, the properties of the beans that route files define (the `beans` section of a YAML or XML DSL file) are checked once the routes are loaded. They are checked under the key of a bean configured from properties, `camel.beans.<name>.<property>`, such as `camel.beans.opaPolicy.failOpen`. Use the same key in `camel.security.allowedProperties` to allow one of them. Camel Spring Boot checks only the configuration properties, not the beans of route files.

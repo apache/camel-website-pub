@@ -149,12 +149,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{gcp:route}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{gcp:route}}"/>
+</route>
 ```
 
 **YAML**
@@ -182,12 +180,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{gcp:route:default}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{gcp:route:default}}"/>
+</route>
 ```
 
 **YAML**
@@ -228,12 +224,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{gcp:database#username}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{gcp:database#username}}"/>
+</route>
 ```
 
 **YAML**
@@ -261,12 +255,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{gcp:database#username:admin}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{gcp:database#username:admin}}"/>
+</route>
 ```
 
 **YAML**
@@ -294,12 +286,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{gcp:route@1}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{gcp:route@1}}"/>
+</route>
 ```
 
 **YAML**
@@ -325,12 +315,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{gcp:route:default@1}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{gcp:route:default@1}}"/>
+</route>
 ```
 
 **YAML**
@@ -356,12 +344,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{gcp:database#username:admin@1}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{gcp:database#username:admin@1}}"/>
+</route>
 ```
 
 **YAML**
@@ -567,9 +553,13 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelGoogleSecretManagerSecretId
-            constant: test
+            expression:
+              constant:
+                expression: test
         - setBody:
-            constant: hello
+            expression:
+              constant:
+                expression: hello
         - to:
             uri: google-secret-manager://myProject
             parameters:
@@ -646,7 +636,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelGoogleSecretManagerSecretId
-            constant: test
+            expression:
+              constant:
+                expression: test
         - to:
             uri: google-secret-manager://myProject
             parameters:
@@ -690,7 +682,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelGoogleSecretManagerSecretId
-            constant: test
+            expression:
+              constant:
+                expression: test
         - to:
             uri: google-secret-manager://myProject
             parameters:
@@ -730,7 +724,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelGoogleSecretManagerSecretId
-            constant: test
+            expression:
+              constant:
+                expression: test
         - to:
             uri: google-secret-manager://myProject
             parameters:
@@ -767,7 +763,7 @@ Then you’ll need to export the environment variable `GOOGLE_APPLICATION_CREDEN
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

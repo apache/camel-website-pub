@@ -30,7 +30,8 @@ The address of the consumer is then a path, served under `/services` (the `camel
       parameters:
         wsdlURL: classpath:orders.wsdl
       steps:
-        - to: direct:order
+        - to:
+            uri: direct:order
 ```
 
 The service is at `http://localhost:8080/services/orders`. An address with a scheme and a host, such as `http://0.0.0.0:9000/orders`, fails when the route starts. The cxf producer still takes a full URL.

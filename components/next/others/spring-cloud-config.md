@@ -100,7 +100,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: MyHeader
-            simple: "{{spring-config:custom.property}}"
+            expression:
+              simple:
+                expression: "{{spring-config:custom.property}}"
         - to:
             uri: log:info
 ```

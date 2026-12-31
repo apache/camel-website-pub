@@ -93,6 +93,64 @@ These options cannot change a `MongoClient` the endpoint did not create (set wit
 
 The `org.apache.camel.component.mongodb.SslAwareMongoClient` client, which the MongoDB Kamelets create as a bean, has the properties `hosts`, `username`, `password` (of a user defined in the `admin` database), `ssl`, `sslValidationEnabled` and `readPreference` (the same values as the endpoint option). The username and password are given as they are: the client percent-encodes them.
 
+## Connect and log in
+
+Unlike most components, MongoDB has its address and login on the _endpoint_, not on the component. `camel.component.mongodb.hosts` does not exist. Keep the values in `application.properties`, and refer to them:
+
+```properties
+mongo.hosts = mongo.example.com:27017
+mongo.username = orders
+mongo.password = {{env:MONGO_PASSWORD}}
+```
+
+**Java DSL**
+
+```java
+from("direct:save")
+    .to("mongodb:orders?database=shop&collection=orders&operation=insert"
+        + "&hosts={{mongo.hosts}}"
+        + "&username={{mongo.username}}&password=RAW({{mongo.password}})");
+```
+
+**XML DSL**
+
+```xml
+<route>
+    <from uri="direct:save"/>
+    <to uri="mongodb:orders?database=shop&amp;collection=orders&amp;operation=insert&amp;hosts={{mongo.hosts}}&amp;username={{mongo.username}}&amp;password=RAW({{mongo.password}})"/>
+</route>
+```
+
+**YAML DSL**
+
+```yaml
+- route:
+    from:
+      uri: direct:save
+      steps:
+        - to:
+            uri: mongodb:orders
+            parameters:
+              database: shop
+              collection: orders
+              operation: insert
+              hosts: "{{mongo.hosts}}"
+              username: "{{mongo.username}}"
+              password: "{{mongo.password}}"
+```
+
+Do you have one address with everything in it, such as from MongoDB Atlas? Use `connectionUriString` in place of the last three options.
+
+Each endpoint then has its own connections. With several endpoints, create one client for all of them, see [Binding a MongoClient bean](#MongoDB-ConfigurationofdatabaseinSpringXML).
+
+The user is looked up in the `admin` database. For a user in another database, set `authSource`.
+
+ 
+| The error has | It means |
+| --- | --- |
+| `Authentication failed` | The user or password is wrong, or the user is in another database. |
+| `requires authentication` | There is no login in the endpoint. |
+
 ## Usage
 
 ### Binding a MongoClient bean
@@ -107,12 +165,13 @@ MongoClient client = MongoClients.create(
 context.getRegistry().bind("myDb", client);
 ```
 
-**Spring XML**
+**XML**
 
 ```xml
-<bean id="myDb" class="com.mongodb.client.MongoClients" factory-method="create" destroy-method="close">
-  <constructor-arg type="java.lang.String"
-                   value="mongodb://localhost:27017/?w=majority&amp;readPreference=secondaryPreferred"/>
+<bean name="myDb" type="com.mongodb.client.MongoClients" factoryMethod="create" destroyMethod="close">
+  <constructors>
+    <constructor index="0" value="mongodb://localhost:27017/?w=majority&amp;readPreference=secondaryPreferred"/>
+  </constructors>
 </bean>
 ```
 
@@ -791,7 +850,9 @@ The pipeline can be a `List<Bson>`, or a JSON array of its stages as text: a `St
       uri: direct:aggregate
       steps:
         - setBody:
-            constant: '[{"$match": {"scientist": "Darwin"}}, {"$group": {"_id": "$scientist", "count": {"$sum": 1}}}]'
+            expression:
+              constant:
+                expression: '[{"$match": {"scientist": "Darwin"}}, {"$group": {"_id": "$scientist", "count": {"$sum": 1}}}]'
         - to:
             uri: mongodb:myDb
             parameters:
@@ -962,7 +1023,7 @@ The Camel MongoDB tailable cursor consumer takes care of all these tasks for you
 
 The consumer will remember the last value of this field, and whenever the cursor is to be regenerated, it will run the query with a filter like: `increasingField > lastValue`, so that only unread data is consumed.
 
-**Setting the increasing field:** Set the key of the increasing field on the endpoint URI `tailTrackIncreasingField` option. In Camel 2.10, it must be a top-level field in your data, as nested navigation for this field is not yet supported. That is, the "timestamp" field is okay, but `nested.timestamp` will not work. Please open a ticket in the Camel JIRA if you do require support for nested increasing fields.
+**Setting the increasing field:** Set the key of the increasing field on the endpoint URI `tailTrackIncreasingField` option. It must be a top-level field in your data: the "timestamp" field is okay, but `nested.timestamp` does not work.
 
 **Cursor regeneration delay:** One thing to note is that if new data is not already available upon initialisation, MongoDB will kill the cursor instantly. Since we don’t want to overwhelm the server in this case, a `cursorRegenerationDelay` option has been introduced (with a default value of 1000ms.), which you can modify to suit your needs.
 
@@ -1267,7 +1328,7 @@ The transformer sets the `Content-Type` header to `application/json` when it con
 
 ### Example route
 
-The following route defined in Spring XML executes the operation [getDbStats](#_getdbstats) on a collection.
+The following route executes the operation [getDbStats](#_getdbstats) on a collection.
 
 **Get DB stats for specified collection**
 
@@ -1311,7 +1372,7 @@ from("direct:start")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

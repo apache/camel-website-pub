@@ -285,7 +285,9 @@ from("file:tmp/test?fileName=test.txt")
       steps:
         - setHeader:
             name: CamelAwsS3Key
-            constant: testFile
+            expression:
+              constant:
+                expression: testFile
         - to:
             uri: aws2-s3://mybucket
             parameters:
@@ -444,7 +446,7 @@ For more details on specific features, see:
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

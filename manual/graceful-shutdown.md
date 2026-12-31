@@ -182,7 +182,7 @@ camelContext.getRouteController().stopRoute(routeId);
 > **Tip**
 > Routes can also be stopped via JMX or external tools such as [Hawtio](https://hawt.io/).
 
-To stop the application when its work is done, such as after a number of messages or when it is idle, see "Running until the work is done" in [Camel Main](../components/4.22.x/others/main.md).
+To stop the application when its work is done, such as after a number of messages or when it is idle, see "Running until the work is done" in [Camel Main](camel-main.md).
 
 ### Stopping and marking routes as failed due to an exception
 

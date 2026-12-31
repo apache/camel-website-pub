@@ -1,23 +1,10 @@
 # Failover Load Balancer
 
-This EIP allows using fail-over (in case of failures, the exchange will be tried on the next endpoint) with the [Load Balancer](loadBalance-eip.md) EIP.
-
-## Options
-
-The Failover Load Balancer eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **exception** | A list of class names for specific exceptions to monitor. If no exceptions are configured then all exceptions are monitored. |  | List |
-| **roundRobin** | Whether to use round robin mode. If enabled, the load balancer keeps state and continues with the next endpoint in a round robin fashion. If not, it always starts from the first endpoint for every message. | false | Boolean |
-| **sticky** | Whether to use sticky mode. If enabled, the load balancer keeps state and continues with the last known good endpoint. | false | Boolean |
-| **maximumFailoverAttempts** | A value to indicate after X failover attempts we should exhaust (give up). Use -1 to indicate never give up and continuously try to failover. Use 0 to never failover. Use e.g. 3 to failover at most 3 times before giving up. | \-1 | String |
-| **inheritErrorHandler** | Whether to inherit the error handler. If turned off, the load balancer will fail over immediately on an error instead of waiting for Camel error handler to exhaust retries. | true | Boolean |
+Sends the message to the first endpoint. When this fails, it tries the next one, until one works. It is a policy of the [Load Balance](loadBalance-eip.md) EIP.
 
 ## Example
 
-In the example below, calling the three http services is done with the load balancer:
+The route calls `service1`. When it is down, the route calls `service2`, and then `service3`:
 
 **Java**
 
@@ -34,13 +21,13 @@ from("direct:start")
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <loadBalance>
-        <failoverLoadBalancer/>
-        <to uri="http:service1"/>
-        <to uri="http:service2"/>
-        <to uri="http:service3"/>
-    </loadBalance>
+  <from uri="direct:start"/>
+  <loadBalance>
+    <failoverLoadBalancer/>
+    <to uri="http:service1"/>
+    <to uri="http:service2"/>
+    <to uri="http:service3"/>
+  </loadBalance>
 </route>
 ```
 
@@ -66,49 +53,56 @@ The route above, drawn by Camel:
 
 ![Diagram: from direct:start to a load balancer with service1, service2 and service3 next to each other](_images/eip/route-failoverLoadBalancer.png)
 
-In the default mode, the fail-over load balancer will always start with the first processor (i.e., "http:service1"). And in case this fails, then try the next, until either it succeeded or all of them failed. If all failed, then Camel will throw the caused exception which means the Exchange is failed.
+-   Each endpoint gets the original message, also when the one before has changed it.
+    
+-   When all of them fail, the exchange fails with the exception of the last one.
+    
+-   The error handler works for each endpoint. With 2 redeliveries, for example, Camel calls `service1` three times before it goes to `service2`. To go to the next one at once, set `inheritErrorHandler` to `false`, as in the examples below. The error handler then only sees when all of them fail, and tries the whole list again.
+    
 
 > **Tip**
-> To skip a service while it is down, put a circuit breaker in front of each service. See [Circuit breaker per endpoint in a failover load balancer](circuitBreaker-eip.md#_circuit_breaker_per_endpoint_in_a_failover_load_balancer).
+> This calls `service1` for each message, also while it is down. To skip it for some time, use a circuit breaker for each service. See [Circuit breaker per endpoint in a failover load balancer](circuitBreaker-eip.md#_circuit_breaker_per_endpoint_in_a_failover_load_balancer).
 
-### Using round-robin mode
+## Where to Start
 
-You can use the `roundRobin` mode to start again from the beginning, which then will keep trying until one succeed. To prevent endless retries, then it’s recommended to set a maximum fail-over value.
+  
+| Mode | The next message starts at | Good for |
+| --- | --- | --- |
+| The default | The first endpoint | A main service, and others only as a reserve |
+| `roundRobin` | The endpoint after the last one that was used | Services that are all the same, to also spread the load |
+| `sticky` | The last endpoint that worked | A main service and a reserve, without a slow call of the one that is down for each message |
+
+### Round Robin
+
+With `roundRobin`, Camel starts again with the first endpoint after the last one, so set a limit:
 
 **Java**
 
-Setting this in Java DSL is not _pretty_ as there are three parameters:
-
 ```java
 from("direct:start")
-    .loadBalance().failover(10, false, true)
+    .loadBalance().failover(5, false, true)
         .to("http:service1")
         .to("http:service2")
         .to("http:service3")
     .end();
 ```
 
-Where `10` is the maximum fail-over attempts, And `false` is a special feature related to inheriting error handler. The last parameter `true` is to use round-robin mode.
-
 **XML**
-
-In XML and YAML DSL it is easier.
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <loadBalance>
-        <failoverLoadBalancer inheritErrorHandler="false" roundRobin="true" maximumFailoverAttempts="10"/>
-        <to uri="http:service1"/>
-        <to uri="http:service2"/>
-        <to uri="http:service3"/>
-    </loadBalance>
+  <from uri="direct:start"/>
+  <loadBalance>
+    <failoverLoadBalancer roundRobin="true" inheritErrorHandler="false"
+                          maximumFailoverAttempts="5"/>
+    <to uri="http:service1"/>
+    <to uri="http:service2"/>
+    <to uri="http:service3"/>
+  </loadBalance>
 </route>
 ```
 
 **YAML**
-
-In XML and YAML DSL it is easier.
 
 ```yaml
 - route:
@@ -117,9 +111,9 @@ In XML and YAML DSL it is easier.
       steps:
         - loadBalance:
             failoverLoadBalancer:
-              inheritErrorHandler: false
-              maximumFailoverAttempts: "10"
               roundRobin: true
+              inheritErrorHandler: false
+              maximumFailoverAttempts: "5"
             steps:
               - to:
                   uri: http:service1
@@ -129,49 +123,41 @@ In XML and YAML DSL it is easier.
                   uri: http:service3
 ```
 
-### Using sticky mode
+In Java, the values are `maximumFailoverAttempts`, `inheritErrorHandler` and `roundRobin`. With 5, Camel tries 6 times: the first call, and 5 more.
 
-The sticky mode is used for remember the last known good endpoint, so the next exchange will start from there, instead from the beginning.
+> **Warning**
+> Without a limit, and when all the endpoints are down, Camel calls them again and again without a pause, and the message never ends.
 
-For example, support that http:service1 is down, and that service2 is up. With sticky mode enabled, then Camel will keep starting from service2 until it fails, and then try service3.
+### Sticky
 
-If sticky mode is not enabled (it’s disabled by default), then Camel will always start from the beginning, which means calling service1.
+When `service1` is down and `service2` works, the next messages go to `service2` at once. Camel stays there until `service2` fails, also when `service1` works again:
 
 **Java**
 
-Setting sticky mode in Java DSL is not _pretty_ as there are four parameters.
-
 ```java
 from("direct:start")
-    .loadBalance().failover(10, false, true, true)
+    .loadBalance().failover(-1, false, false, true)
         .to("http:service1")
         .to("http:service2")
         .to("http:service3")
     .end();
 ```
 
-> **Note**
-> The last `true` argument is to enable sticky mode.
-
 **XML**
-
-In XML and YAML DSL it is easier.
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <loadBalance>
-        <failoverLoadBalancer inheritErrorHandler="false" roundRobin="true" maximumFailoverAttempts="10" sticky="true"/>
-        <to uri="http:service1"/>
-        <to uri="http:service2"/>
-        <to uri="http:service3"/>
-    </loadBalance>
+  <from uri="direct:start"/>
+  <loadBalance>
+    <failoverLoadBalancer sticky="true" inheritErrorHandler="false"/>
+    <to uri="http:service1"/>
+    <to uri="http:service2"/>
+    <to uri="http:service3"/>
+  </loadBalance>
 </route>
 ```
 
 **YAML**
-
-In XML and YAML DSL it is easier.
 
 ```yaml
 - route:
@@ -180,10 +166,8 @@ In XML and YAML DSL it is easier.
       steps:
         - loadBalance:
             failoverLoadBalancer:
-              inheritErrorHandler: false
               sticky: true
-              maximumFailoverAttempts: "10"
-              roundRobin: true
+              inheritErrorHandler: false
             steps:
               - to:
                   uri: http:service1
@@ -193,15 +177,18 @@ In XML and YAML DSL it is easier.
                   uri: http:service3
 ```
 
-### Fail-over on specific exceptions
+In Java, `sticky` is the fourth value.
 
-The fail-over load balancer can be configured to only apply for a specific set of exceptions. Suppose you only want to fail-over in case of `java.io.Exception` or `HttpOperationFailedException` then you can do:
+## Only for Some Exceptions
+
+By default, every exception goes to the next endpoint. Often, this makes no sense for some of them: when the message itself is wrong, `service2` does not accept it either. Give the exceptions that go to the next endpoint. For all others, the exchange fails at once:
 
 **Java**
 
 ```java
 from("direct:start")
-    .loadBalance().failover(IOException.class, HttpOperationFailedException.class)
+    .loadBalance().failover(ConnectException.class,
+            SocketTimeoutException.class)
         .to("http:service1")
         .to("http:service2")
         .to("http:service3")
@@ -212,16 +199,16 @@ from("direct:start")
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <loadBalance>
-        <failoverLoadBalancer>
-            <exception>java.io.IOException</exception>
-            <exception>org.apache.camel.http.base.HttpOperationFailedException</exception>
-        </failoverLoadBalancer>
-        <to uri="http:service1"/>
-        <to uri="http:service2"/>
-        <to uri="http:service3"/>
-    </loadBalance>
+  <from uri="direct:start"/>
+  <loadBalance>
+    <failoverLoadBalancer>
+      <exception>java.net.ConnectException</exception>
+      <exception>java.net.SocketTimeoutException</exception>
+    </failoverLoadBalancer>
+    <to uri="http:service1"/>
+    <to uri="http:service2"/>
+    <to uri="http:service3"/>
+  </loadBalance>
 </route>
 ```
 
@@ -235,8 +222,8 @@ from("direct:start")
         - loadBalance:
             failoverLoadBalancer:
               exception:
-                - java.io.IOException
-                - org.apache.camel.http.base.HttpOperationFailedException
+                - java.net.ConnectException
+                - java.net.SocketTimeoutException
             steps:
               - to:
                   uri: http:service1
@@ -246,8 +233,27 @@ from("direct:start")
                   uri: http:service3
 ```
 
-The exception the attempt fails with and its causes are matched against these exceptions (the same as `onException` and `doCatch`). Suppressed exceptions are not matched. For example, an exception thrown in a `doFinally` block is added as a suppressed exception to the exception from the `doTry` block, so it does not cause a failover. And when an `onException` block or the `onWhen` of a `doCatch` fails with a new exception, the original exception is added as a suppressed exception to the new exception, so the new exception decides whether to fail over.
+As with [`onException`](../../../manual/exception-clause.md), Camel also looks at the causes of the exception, and subclasses count too.
 
-#### Failing over on some HTTP status codes
+### For Some HTTP Status Codes
 
-The failover is decided by the exception only. To fail over on some HTTP status codes only, make the HTTP endpoint fail only for those codes with its `okStatusCodeRange` option, and fail over on `HttpOperationFailedException`. For example, `to("http:service1?okStatusCodeRange=200-421,423-599")` fails, and so fails over, only on the status code 422.
+Each status code outside of 200 to 299 is an `HttpOperationFailedException`. To only go to the next service for errors of the server, tell the endpoint that the codes below 500 are fine:
+
+```text
+http:service1?okStatusCodeRange=200-499
+```
+
+After the load balancer, the header `CamelHttpResponseCode` has the status code, for the answers from 300 to 499 that the route must handle now.
+
+## Options
+
+The Failover Load Balancer eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **exception** | A list of class names for specific exceptions to monitor. If no exceptions are configured then all exceptions are monitored. |  | List |
+| **roundRobin** | Whether to use round robin mode. If enabled, the load balancer keeps state and continues with the next endpoint in a round robin fashion. If not, it always starts from the first endpoint for every message. | false | Boolean |
+| **sticky** | Whether to use sticky mode. If enabled, the load balancer keeps state and continues with the last known good endpoint. | false | Boolean |
+| **maximumFailoverAttempts** | A value to indicate after X failover attempts we should exhaust (give up). Use -1 to indicate never give up and continuously try to failover. Use 0 to never failover. Use e.g. 3 to failover at most 3 times before giving up. | \-1 | String |
+| **inheritErrorHandler** | Whether to inherit the error handler. If turned off, the load balancer will fail over immediately on an error instead of waiting for Camel error handler to exhaust retries. | true | Boolean |

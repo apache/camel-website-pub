@@ -22,6 +22,9 @@ This page is for advanced users: library and platform authors, and authors of te
 | `SimpleFunction` | Add a function to the [Simple](../components/4.22.x/languages/simple-language.md) language | A bean in the registry, or `SimpleFunctionRegistry.addFunction(…​)` |
 | `PeriodTaskScheduler` | Run a small task in the background, periodically | `PluginHelper.getPeriodTaskScheduler(camelContext).schedulePeriodTask(…​)` |
 | `RouteTemplateLoaderListener` | Be told before a route template (such as a Kamelet) is loaded from a resource | A single bean in the registry |
+| `UuidGenerator` | Choose how the ids of exchanges and messages are made | `camel.main.uuidGenerator` for the ones of Camel, or `camelContext.setUuidGenerator(…​)` |
+| `Injector` | Choose how Camel creates objects from a class | `camelContext.setInjector(…​)` |
+| `ClassResolver` and other resolvers | Load classes and resources in another way | See [Class and resource resolvers](#_class_and_resource_resolvers) |
 
 ## ContextServicePlugin
 
@@ -251,6 +254,63 @@ context.getRegistry().bind("templateListener", listener);
 ```
 
 An exception it throws is logged at WARN level and ignored.
+
+## UuidGenerator
+
+A `UuidGenerator` makes the ids of the exchanges and messages, and the other unique ids that Camel needs. Choose one of these in `application.properties`:
+
+```properties
+camel.main.uuidGenerator = simple
+```
+
+  
+| Value | Class | The ids |
+| --- | --- | --- |
+| `default` | `DefaultUuidGenerator` | 32 characters, such as `46570AE69697789-0000000000000001`. A part for the JVM, and a counter. |
+| `short` | `ShortUuidGenerator` | 16 characters, such as `41035-0000000001` |
+| `classic` | `ClassicUuidGenerator` | 32 characters or more, with the name of the host, such as `ID-myhost-1798662586023-0-2` |
+| `simple` | `SimpleUuidGenerator` | A counter: `1`, `2`, `3`. Easy to follow in the log of a test, but only unique in this `CamelContext`. |
+| `off` | `OffUuidGenerator` | No ids for exchanges. Only for performance tests. |
+|  | `RandomUuidGenerator` | A random UUID (type 4), such as `2d7ebcc9-c9d8-47c3-9488-c82c86073f34`. It has no name for the property, so set it with `setUuidGenerator`. |
+
+The classes are in the package `org.apache.camel.support`. For a generator of your own, implement `org.apache.camel.spi.UuidGenerator` and set it on the `CamelContext`:
+
+```java
+camelContext.setUuidGenerator(new MyCustomUuidGenerator());
+```
+
+With Camel Main and Spring Boot, a single bean of this type in the [registry](registry.md) is used too.
+
+## Injector
+
+The `Injector` creates the objects that Camel needs from a class, such as beans, processors and type converters, and injects their dependencies. A runtime such as Spring has its own injector, so its container creates these objects:
+
+ 
+| Injector | How it creates objects |
+| --- | --- |
+| `DefaultInjector` (core) | With the public no-arg constructor (or a static factory method), and then the Camel bean post processing, which handles annotations such as `@EndpointInject` and `@BindToRegistry`. It does not autowire constructor parameters. |
+| `SpringInjector` (`camel-spring`) | With the Spring bean factory, so Spring autowires the dependencies. |
+
+A custom injector is set with `CamelContext.setInjector(injector)`. Most applications never need one: the runtime (Camel Main, Spring Boot, Quarkus) sets up the right injector.
+
+Most applications never need one of their own. See [Bean Integration](bean-integration.md) for the annotations that the bean post processing handles.
+
+## Class and resource resolvers
+
+Camel loads classes and resources with resolvers. A platform with its own class loading, such as Spring Boot, has its own ones. The pluggable resolvers are in the `org.apache.camel.spi` package:
+
+ 
+| Resolver | What it does |
+| --- | --- |
+| `ClassResolver` | Loads classes and classpath resources for all of Camel, instead of `Class.forName()`. More class loaders can be added with `addClassLoader`. |
+| `FactoryFinderResolver` | Creates the `FactoryFinder` instances that find the factories in `META-INF/services/org/apache/camel/`, such as the components, languages and data formats by their name. |
+| `PackageScanClassResolver` | Scans packages on the classpath for classes, by annotation or by supertype. |
+| `PackageScanResourceResolver` | Scans packages on the classpath (or folders) for resources, such as route files. |
+| `ResourceResolver` | Loads a resource for one URI scheme, such as `file:`, `classpath:` or `http:`. A resolver for a new scheme is discovered from `META-INF/services/org/apache/camel/resource-resolver/<scheme>`. |
+
+To instruct Camel to use your own custom resolver, set it on the `CamelContext` (`setClassResolver`), or on its extension as a context plugin, such as `context.getCamelContextExtension().addContextPlugin(FactoryFinderResolver.class, myResolver)`.
+
+With Camel Main, a single `ClassResolver` or `FactoryFinderResolver` in the [Registry](registry.md) is detected and used automatically during startup.
 
 ## See also
 

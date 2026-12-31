@@ -1,10 +1,50 @@
 # PQC (Post-Quantum Cryptography)
 
-**Since Camel 4.16**
-
 The PQC data format supports encrypting and decrypting payload using Post Quantum Cryptography algorithms.
 
 [Back to PQC Component](../pqc-component.md)
+
+-   **Category**: Security
+-   **Use it as**: `pqc` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 4.16
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/pqc.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/pqc.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-pqc</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-pqc-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-pqc</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-pqc` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (6) | [Message Body](#_generated_body)
 
 ## PGC DataFormat Options
 
@@ -550,7 +590,7 @@ from("file:large-files?noop=true")
 
 Example test demonstrating round-trip encryption/decryption:
 
-_Java-only: JUnit 5 test for PQC DataFormat round-trip encryption_
+_Java-only: JUnit test for PQC DataFormat round-trip encryption_
 
 ```java
 @Test
@@ -570,11 +610,25 @@ void testPQCDataFormatRoundTrip() throws Exception {
     pqcFormat.setKeyEncapsulationAlgorithm("MLKEM");
     pqcFormat.setSymmetricKeyAlgorithm("AES");
 
-    from("direct:start")
-        .marshal(pqcFormat)
-        .to("mock:encrypted")
-        .unmarshal(pqcFormat)
-        .to("mock:decrypted");
+    context.addRoutes(new RouteBuilder() {
+        @Override
+        public void configure() {
+            from("direct:start")
+                .marshal(pqcFormat)
+                .to("mock:encrypted")
+                .unmarshal(pqcFormat)
+                .to("mock:decrypted");
+        }
+    });
+
+    MockEndpoint mock = getMockEndpoint("mock:decrypted");
+    mock.expectedMessageCount(1);
+    mock.message(0).body(String.class).isEqualTo("Hello World");
+
+    template.sendBody("direct:start", "Hello World");
+
+    mock.assertIsSatisfied();
+}
 ```
 
 ## Troubleshooting
@@ -612,33 +666,3 @@ void testPQCDataFormatRoundTrip() throws Exception {
     ```java
     from("file:large-files?noop=true").streamCache(true).marshal(pqcFormat)...
     ```
-    
-
-## Dependencies
-
-The PQC DataFormat is included in the camel-pqc component. Ensure you have:
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-pqc</artifactId>
-    <version>${camel.version}</version>
-</dependency>
-
-<!-- Bouncy Castle PQC provider -->
-<dependency>
-    <groupId>org.bouncycastle</groupId>
-    <artifactId>bcprov-jdk18on</artifactId>
-    <version>${bouncycastle.version}</version>
-</dependency>
-<dependency>
-    <groupId>org.bouncycastle</groupId>
-    <artifactId>bcpkix-jdk18on</artifactId>
-    <version>${bouncycastle.version}</version>
-</dependency>
-<dependency>
-    <groupId>org.bouncycastle</groupId>
-    <artifactId>bcpqc-jdk18on</artifactId>
-    <version>${bouncycastle.version}</version>
-</dependency>
-```

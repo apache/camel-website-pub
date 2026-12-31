@@ -1,7 +1,5 @@
 # Protobuf
 
-**Since Camel 2.2**
-
 Protobuf - Protocol Buffers
 
 "Protocol Buffers - Google’s data interchange format"
@@ -12,6 +10,48 @@ Camel provides a Data Format to serialize between Java and the Protocol Buffer p
 [Protobuf Implementation](https://github.com/google/protobuf)  
 
 [Protobuf Java Tutorial](https://developers.google.com/protocol-buffers/docs/javatutorial)
+
+-   **Category**: Binary
+-   **Use it as**: `protobuf` in `marshal` and `unmarshal`, with the `library` `GoogleProtobuf`
+-   **Status**: Stable, since Camel 2.2
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/protobuf.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/protobuf.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-protobuf</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-protobuf-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-protobuf</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-protobuf` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (5) | [Message Body](#_generated_body)
 
 ## Protobuf Options
 
@@ -264,19 +304,4 @@ from("direct:start")
               instanceClass: org.apache.camel.dataformat.protobuf.generated.AddressBookProtos$Person
         - to:
             uri: mock:result
-```
-
-## Dependencies
-
-To use Protobuf in your Camel routes, you need to add the dependency on **camel-protobuf**, which implements this data format.
-
-Example pom.xml for `camel-protobuf`
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-protobuf</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
 ```

@@ -140,7 +140,9 @@ from("rest:get:/api/documents")
         - policy:
             ref: adminPolicy
         - transform:
-            constant: "Admin access granted"
+            expression:
+              constant:
+                expression: "Admin access granted"
         - to:
             uri: mock:admin
 
@@ -151,7 +153,9 @@ from("rest:get:/api/documents")
         - policy:
             ref: userPolicy
         - transform:
-            constant: "User access granted"
+            expression:
+              constant:
+                expression: "User access granted"
         - to:
             uri: mock:user
 
@@ -211,18 +215,28 @@ from("direct:listLinks")
       steps:
         - setHeader:
             name: CamelKeycloakRealmName
-            constant: "myrealm"
+            expression:
+              constant:
+                expression: "myrealm"
         - setHeader:
             name: CamelKeycloakUserId
-            constant: "user-uuid"
+            expression:
+              constant:
+                expression: "user-uuid"
         - setHeader:
             name: CamelKeycloakIdentityProvider
-            constant: "google"
+            expression:
+              constant:
+                expression: "google"
         - setHeader:
             name: CamelKeycloakFederatedUserId
-            constant: "google-account-id"
+            expression:
+              constant:
+                expression: "google-account-id"
         - to:
-            uri: keycloak:admin?operation=addFederatedIdentity
+            uri: keycloak:admin
+            parameters:
+              operation: addFederatedIdentity
 ```
 
 ## Configuration Options
@@ -291,9 +305,13 @@ onException(CamelAuthorizationException.class)
     steps:
       - setHeader:
           name: "CamelHttpResponseCode"
-          constant: "403"
+          expression:
+            constant:
+              expression: "403"
       - transform:
-          constant: "Access denied"
+          expression:
+            constant:
+              expression: "Access denied"
 ```
 
 ## Running Integration Tests
@@ -552,7 +570,7 @@ Note: Full Authorization Services integration requires additional setup and is m
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

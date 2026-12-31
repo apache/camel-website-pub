@@ -139,7 +139,9 @@ from("direct:start")
         - marshal:
             json: {}
         - setBody:
-            simple: '{"processId":"processId","variables":${body}}'
+            expression:
+              simple:
+                expression: '{"processId":"processId","variables":${body}}'
         - to:
             uri: camunda://startProcess
 ```
@@ -203,7 +205,9 @@ from("direct:cancel")
       uri: direct:cancel
       steps:
         - setBody:
-            simple: '{"processInstanceKey": 123}'
+            expression:
+              simple:
+                expression: '{"processInstanceKey": 123}'
         - to:
             uri: camunda://cancelProcess
 ```
@@ -246,7 +250,9 @@ from("direct:message")
       uri: direct:message
       steps:
         - setBody:
-            simple: '{"name":"MessageName","correlationKey":"messageKey","timeToLive":100,"variables":{}}'
+            expression:
+              simple:
+                expression: '{"name":"MessageName","correlationKey":"messageKey","timeToLive":100,"variables":{}}'
         - to:
             uri: camunda://publishMessage
 ```
@@ -286,7 +292,9 @@ from("direct:deploy")
       steps:
         - setHeader:
             name: CamelCamundaResourceName
-            simple: "process.bpmn"
+            expression:
+              simple:
+                expression: "process.bpmn"
         - to:
             uri: camunda://deployResource
 ```
@@ -402,7 +410,9 @@ from("camunda://worker?jobType=myJobType&timeout=20")
         timeout: 20
       steps:
         - setBody:
-            simple: "${map('approved',true)}"
+            expression:
+              simple:
+                expression: "${map('approved',true)}"
         - to:
             uri: camunda://completeJob
 ```
@@ -439,10 +449,14 @@ from("camunda://worker?jobType=myJobType&timeout=20")
       steps:
         - setHeader:
             name: CamelCamundaErrorCode
-            constant: INVALID_DATA
+            expression:
+              constant:
+                expression: INVALID_DATA
         - setHeader:
             name: CamelCamundaErrorMessage
-            constant: "Data validation failed"
+            expression:
+              constant:
+                expression: "Data validation failed"
         - to:
             uri: camunda://throwError
 ```
@@ -483,7 +497,7 @@ The `camel-camunda` component is the successor of `camel-zeebe`. Key differences
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

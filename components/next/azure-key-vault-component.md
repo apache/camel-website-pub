@@ -117,12 +117,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{azure:route}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{azure:route}}"/>
+</route>
 ```
 
 **YAML**
@@ -150,12 +148,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{azure:route:default}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{azure:route:default}}"/>
+</route>
 ```
 
 **YAML**
@@ -196,12 +192,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{azure:database#username}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{azure:database#username}}"/>
+</route>
 ```
 
 **YAML**
@@ -229,12 +223,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{azure:database#username:admin}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{azure:database#username:admin}}"/>
+</route>
 ```
 
 **YAML**
@@ -262,12 +254,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{azure:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{azure:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
+</route>
 ```
 
 **YAML**
@@ -293,12 +283,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{azure:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{azure:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
+</route>
 ```
 
 **YAML**
@@ -324,12 +312,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{azure:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{azure:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
+</route>
 ```
 
 **YAML**
@@ -595,9 +581,13 @@ from("direct:createSecret")
       steps:
         - setHeader:
             name: CamelAzureKeyVaultSecretName
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - setBody:
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - to:
             uri: azure-key-vault://test123
             parameters:
@@ -638,7 +628,9 @@ from("direct:getSecret")
       steps:
         - setHeader:
             name: CamelAzureKeyVaultSecretName
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - to:
             uri: azure-key-vault://test123
             parameters:
@@ -680,7 +672,9 @@ from("direct:deleteSecret")
       steps:
         - setHeader:
             name: CamelAzureKeyVaultSecretName
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - to:
             uri: azure-key-vault://test123
             parameters:
@@ -722,7 +716,9 @@ from("direct:purgeDeletedSecret")
       steps:
         - setHeader:
             name: CamelAzureKeyVaultSecretName
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - to:
             uri: azure-key-vault://test123
             parameters:
@@ -752,7 +748,7 @@ foo = azure:databaseprod#password
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

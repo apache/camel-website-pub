@@ -418,7 +418,9 @@ Example — consumer in POJO mode for multimodal processing:
 ```yaml
 - route:
     from:
-      uri: a2a:classpath:agent-card.json?dataFormat=POJO
+      uri: a2a:classpath:agent-card.json
+      parameters:
+        dataFormat: POJO
       steps:
         - log:
             message: "Received ${body.parts().size()} parts"
@@ -436,7 +438,9 @@ Example — producer in RAW mode for proxying:
       uri: direct:proxy
       steps:
         - to:
-            uri: a2a:http://remote-agent:8080?dataFormat=RAW
+            uri: a2a:http://remote-agent:8080
+            parameters:
+              dataFormat: RAW
         - log:
             message: "Raw JSON: ${body}"
 ```
@@ -571,7 +575,7 @@ Add the HTTP server component you want as a runtime dependency. Consumer routes 
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

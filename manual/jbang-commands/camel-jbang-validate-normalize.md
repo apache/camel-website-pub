@@ -52,8 +52,11 @@ Given the following YAML route using classic shorthands:
       uri: timer:yaml
       steps:
         - setBody:
-            simple: "Hello Camel from ${routeId}"
-        - log: "${body}"
+            expression:
+              simple:
+                expression: "Hello Camel from ${routeId}"
+        - log:
+            message: "${body}"
 ```
 
 Running `camel validate normalize myroute.yaml` produces the canonical form:

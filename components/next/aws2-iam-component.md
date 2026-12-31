@@ -199,7 +199,9 @@ from("direct:createUser")
       steps:
         - setHeader:
             name: CamelAwsIAMUsername
-            constant: camel
+            expression:
+              constant:
+                expression: camel
         - to:
             uri: aws2-iam://test
             parameters:
@@ -239,7 +241,9 @@ from("direct:deleteUser")
       steps:
         - setHeader:
             name: CamelAwsIAMUsername
-            constant: camel
+            expression:
+              constant:
+                expression: camel
         - to:
             uri: aws2-iam://test
             parameters:
@@ -312,7 +316,9 @@ from("direct:createGroup")
       steps:
         - setHeader:
             name: CamelAwsIAMGroupName
-            constant: camel
+            expression:
+              constant:
+                expression: camel
         - to:
             uri: aws2-iam://test
             parameters:
@@ -352,7 +358,9 @@ from("direct:deleteGroup")
       steps:
         - setHeader:
             name: CamelAwsIAMGroupName
-            constant: camel
+            expression:
+              constant:
+                expression: camel
         - to:
             uri: aws2-iam://test
             parameters:
@@ -431,10 +439,14 @@ from("direct:createRole")
       steps:
         - setHeader:
             name: CamelAwsIAMRoleName
-            constant: myRole
+            expression:
+              constant:
+                expression: myRole
         - setHeader:
             name: CamelAwsIAMAssumeRolePolicyDocument
-            constant: "{...}"
+            expression:
+              constant:
+                expression: "{...}"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -474,7 +486,9 @@ from("direct:deleteRole")
       steps:
         - setHeader:
             name: CamelAwsIAMRoleName
-            constant: myRole
+            expression:
+              constant:
+                expression: myRole
         - to:
             uri: aws2-iam://test
             parameters:
@@ -514,7 +528,9 @@ from("direct:getRole")
       steps:
         - setHeader:
             name: CamelAwsIAMRoleName
-            constant: myRole
+            expression:
+              constant:
+                expression: myRole
         - to:
             uri: aws2-iam://test
             parameters:
@@ -593,10 +609,14 @@ from("direct:createPolicy")
       steps:
         - setHeader:
             name: CamelAwsIAMPolicyName
-            constant: myPolicy
+            expression:
+              constant:
+                expression: myPolicy
         - setHeader:
             name: CamelAwsIAMPolicyDocument
-            constant: "{...}"
+            expression:
+              constant:
+                expression: "{...}"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -636,7 +656,9 @@ from("direct:deletePolicy")
       steps:
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -676,7 +698,9 @@ from("direct:getPolicy")
       steps:
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -755,10 +779,14 @@ from("direct:attachUserPolicy")
       steps:
         - setHeader:
             name: CamelAwsIAMUsername
-            constant: camel
+            expression:
+              constant:
+                expression: camel
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -802,10 +830,14 @@ from("direct:detachUserPolicy")
       steps:
         - setHeader:
             name: CamelAwsIAMUsername
-            constant: camel
+            expression:
+              constant:
+                expression: camel
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -849,10 +881,14 @@ from("direct:attachGroupPolicy")
       steps:
         - setHeader:
             name: CamelAwsIAMGroupName
-            constant: myGroup
+            expression:
+              constant:
+                expression: myGroup
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -896,10 +932,14 @@ from("direct:detachGroupPolicy")
       steps:
         - setHeader:
             name: CamelAwsIAMGroupName
-            constant: myGroup
+            expression:
+              constant:
+                expression: myGroup
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -943,10 +983,14 @@ from("direct:attachRolePolicy")
       steps:
         - setHeader:
             name: CamelAwsIAMRoleName
-            constant: myRole
+            expression:
+              constant:
+                expression: myRole
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -990,10 +1034,14 @@ from("direct:detachRolePolicy")
       steps:
         - setHeader:
             name: CamelAwsIAMRoleName
-            constant: myRole
+            expression:
+              constant:
+                expression: myRole
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -1035,7 +1083,9 @@ from("direct:createInstanceProfile")
       steps:
         - setHeader:
             name: CamelAwsIAMInstanceProfileName
-            constant: myInstanceProfile
+            expression:
+              constant:
+                expression: myInstanceProfile
         - to:
             uri: aws2-iam://test
             parameters:
@@ -1075,7 +1125,9 @@ from("direct:deleteInstanceProfile")
       steps:
         - setHeader:
             name: CamelAwsIAMInstanceProfileName
-            constant: myInstanceProfile
+            expression:
+              constant:
+                expression: myInstanceProfile
         - to:
             uri: aws2-iam://test
             parameters:
@@ -1115,7 +1167,9 @@ from("direct:getInstanceProfile")
       steps:
         - setHeader:
             name: CamelAwsIAMInstanceProfileName
-            constant: myInstanceProfile
+            expression:
+              constant:
+                expression: myInstanceProfile
         - to:
             uri: aws2-iam://test
             parameters:
@@ -1192,10 +1246,14 @@ from("direct:addRoleToInstanceProfile")
       steps:
         - setHeader:
             name: CamelAwsIAMInstanceProfileName
-            constant: myInstanceProfile
+            expression:
+              constant:
+                expression: myInstanceProfile
         - setHeader:
             name: CamelAwsIAMRoleName
-            constant: myRole
+            expression:
+              constant:
+                expression: myRole
         - to:
             uri: aws2-iam://test
             parameters:
@@ -1239,10 +1297,14 @@ from("direct:removeRoleFromInstanceProfile")
       steps:
         - setHeader:
             name: CamelAwsIAMInstanceProfileName
-            constant: myInstanceProfile
+            expression:
+              constant:
+                expression: myInstanceProfile
         - setHeader:
             name: CamelAwsIAMRoleName
-            constant: myRole
+            expression:
+              constant:
+                expression: myRole
         - to:
             uri: aws2-iam://test
             parameters:
@@ -1268,7 +1330,7 @@ In this way, you’ll pass the request directly without the need of passing head
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

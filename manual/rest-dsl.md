@@ -142,7 +142,7 @@ A simple REST service can be defined as follows, where we use `- rest:` to defin
 
 ## Returning an HTTP status code
 
-A rest service answers with the HTTP status `200` by default (or `204` when there is no body). To answer with another status, such as a `404` for something that is not found or a `409` for a conflict, set the `CamelHttpResponseCode` header (`Exchange.HTTP_RESPONSE_CODE` in Java) in the route the service calls; the message body becomes the response body. A path parameter such as `{sku}` arrives as a header of the same name, and so does each query parameter (`?verbose=true` gives the header `verbose`). A bean can take them all with a `@Headers Map<String, Object>` parameter (see [Parameter Binding Annotations](parameter-binding-annotations.md)). The route below reads the `sku` header:
+A rest service answers with the HTTP status `200` by default (or `204` when there is no body). To answer with another status, such as a `404` for something that is not found or a `409` for a conflict, set the `CamelHttpResponseCode` header (`Exchange.HTTP_RESPONSE_CODE` in Java) in the route the service calls; the message body becomes the response body. A path parameter such as `{sku}` arrives as a header of the same name, and so does each query parameter (`?verbose=true` gives the header `verbose`). A bean can take them all with a `@Headers Map<String, Object>` parameter (see [Calling Java Methods](bean-binding.md)). The route below reads the `sku` header:
 
 **Java**
 

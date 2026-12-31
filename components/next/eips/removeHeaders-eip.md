@@ -1,52 +1,66 @@
 # Remove Headers
 
-The Remove Headers EIP allows you to remove one or more headers from the [Message](message.md), based on pattern syntax.
+Removes all headers whose names match a pattern. For one header, use [Remove Header](removeHeader-eip.md).
 
-## Options
+## Example
 
-The Remove Headers eip supports the following options which are listed below.
+This is the most common use. A web service calls another web service. The message still has the headers of the first request, such as `CamelHttpPath` and `CamelHttpQuery`, and the HTTP component would use them for the second one. So remove them:
 
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **pattern** | **Required** Name or pattern of headers to remove. The pattern supports exact match, wildcard (pattern ends with \*), and regular expression (all case-insensitive). |  | String |
-| **excludePattern** | Name or pattern of headers to not remove. The pattern supports exact match, wildcard (pattern ends with \*), and regular expression (all case-insensitive). To keep several headers, use a regular expression such as header1|header3. |  | String |
+**Java**
 
-## Message Body
+```java
+from("platform-http:/orders")
+    .removeHeaders("CamelHttp*")
+    .to("http:stock.acme.com/count");
+```
 
-The message body at each side of the Remove Headers EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+**XML**
 
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP output** | `unchanged` | Removes headers: the body stays as it was. |
+```xml
+<route>
+  <from uri="platform-http:/orders"/>
+  <removeHeaders pattern="CamelHttp*"/>
+  <to uri="http:stock.acme.com/count"/>
+</route>
+```
 
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
+**YAML**
 
-## Remove Headers by pattern
+```yaml
+- route:
+    from:
+      uri: platform-http:/orders
+      steps:
+        - removeHeaders:
+            pattern: "CamelHttp*"
+        - to:
+            uri: http:stock.acme.com/count
+```
 
-The Remove Headers EIP supports pattern matching by the following rules in the given order:
+Without this step, Camel would call the other service with the path and the method of the first request. When the URL is not valid then, the call fails with _Invalid url …​ If you are forwarding/bridging http endpoints, then enable the bridgeEndpoint option_.
 
--   match by exact name
-    
--   match by wildcard
-    
--   match by regular expression
-    
+The headers of the client, such as `Accept` or `Authorization`, are still in the message, and are sent to the other service. Remove them too when it must not get them.
 
-## Remove all headers
+## The Pattern
 
-To remove all headers you can use `*` as the pattern:
+ 
+| Pattern | What it removes |
+| --- | --- |
+| `myHeader` | This header |
+| `Camel*` | All headers that start with `Camel` |
+| `foo|bar.*` | What the regular expression matches, here `foo` and all headers that start with `bar` |
+| `*` | All headers |
+
+Upper and lower case do not matter.
+
+## Remove All Headers
 
 **Java**
 
 ```java
 from("seda:b")
-  .removeHeaders("*")
-  .to("mock:result");
+    .removeHeaders("*")
+    .to("mock:result");
 ```
 
 **XML**
@@ -72,52 +86,16 @@ from("seda:b")
             uri: mock:result
 ```
 
-## Remove all Camel headers
+## Keep Some Headers
 
-To remove all headers that start with `Camel` then use `Camel*` as shown:
-
-**Java**
-
-```java
-from("seda:b")
-  .removeHeaders("Camel*")
-  .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="seda:b"/>
-  <removeHeaders pattern="Camel*"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: seda:b
-      steps:
-        - removeHeaders: "Camel*"
-        - to:
-            uri: mock:result
-```
-
-## Keeping some headers
-
-The `excludePattern` option keeps the headers it matches, with the same rules as `pattern`. It is a single pattern: to keep several headers, use a regular expression with `|` (a comma does not separate patterns). In Java, you can also give several exclude patterns as arguments.
-
-The following removes all headers, except `header1`, `header3` and the headers that start with `Camel`:
+`excludePattern` says which headers stay. This removes all headers, except `header1`, `header3` and the ones that start with `Camel`:
 
 **Java**
 
 ```java
 from("seda:b")
-  .removeHeaders("*", "header1", "header3", "Camel*")
-  .to("mock:result");
+    .removeHeaders("*", "header1", "header3", "Camel*")
+    .to("mock:result");
 ```
 
 **XML**
@@ -145,24 +123,34 @@ from("seda:b")
 ```
 
 > **Note**
-> Inside a regular expression, `Camel*` means `Came` followed by any number of `l`: use `Camel.*` to match the headers that start with `Camel`.
+> `excludePattern` is one pattern. A comma does not work: for several names, write a regular expression with `|`. In a regular expression, write `Camel.*`, and not `Camel*`. In Java, you can give several patterns instead.
 
-## Leaking Camel headers when sending to an endpoint
+## Which Headers Are Sent
 
-When I send a message to a Camel endpoint such as the [Mail](../../4.22.x/mail-component.md) component, then the mail include some message headers I do not want. How can I avoid this?
+Most components do not send the headers that start with `Camel` to other systems. All others are sent when the system has headers too, such as HTTP, JMS, Kafka or a [mail](../mail-component.md). When a mail or a request has headers that you do not want, remove them before the `to`.
 
-This is a gotcha more people encounter. However, it’s very easy to solve. To remove all headers (see above) use a `*` expression:
+Related: [Remove Header](removeHeader-eip.md), [Remove Headers](#), [Remove Property](removeProperty-eip.md), [Remove Properties](removeProperties-eip.md) and [Remove Variable](removeVariable-eip.md).
 
-Most components will automatically remove all Camel specific headers (the header key starts with `Camel`) using the `DefaultHeaderFilterStrategy` which automatic removes these headers. However if you use a component that does not do this, such as a custom component, or a Camel component which has not been improved to do that, then you can remove all these Camel specific headers using `Camel*` with the `removeHeaders` EIP as shown previously on this page.
+## Options
 
-## See Also
+The Remove Headers eip supports the following options which are listed below.
 
-Camel provides the following EIPs for removing headers or exchange properties:
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **pattern** | **Required** Name or pattern of headers to remove. The pattern supports exact match, wildcard (pattern ends with \*), and regular expression (all case-insensitive). |  | String |
+| **excludePattern** | Name or pattern of headers to not remove. The pattern supports exact match, wildcard (pattern ends with \*), and regular expression (all case-insensitive). To keep several headers, use a regular expression such as header1|header3. |  | String |
 
--   [Remove Header](removeHeader-eip.md): To remove a single header
-    
--   [Remove Headers](#): To remove one or more message headers
-    
--   [Remove Property](removeProperty-eip.md): To remove a single exchange property
-    
--   [Remove Properties](removeProperties-eip.md): To remove one or more exchange properties
+## Message Body
+
+The message body at each side of the Remove Headers EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | `unchanged` | Removes headers: the body stays as it was. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).

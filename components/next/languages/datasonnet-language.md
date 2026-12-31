@@ -1,7 +1,5 @@
 # DataSonnet
 
-**Since Camel 3.7**
-
 Camel supports [DataSonnet](https://github.com/datasonnet/datasonnet-mapper) transformations to allow an [Expression](../../../manual/expression.md) or [Predicate](../../../manual/predicate.md) to be used in the [DSL](../../../manual/dsl.md).
 
 For example, you could use DataSonnet to create a Predicate in a [Message Filter](../eips/filter-eip.md) or as an Expression for a [Recipient List](../eips/recipientList-eip.md).
@@ -13,6 +11,49 @@ _Java-only: creating a DataSonnet expression_
 ```java
 datasonnet("someDSExpression");
 ```
+
+-   **Category**: Transformation, JSON
+-   **Use it as**: Expression or predicate: `datasonnet`
+-   **Reads**: The message body, or a header, variable or exchange property with [`source`](#_language_option_source)
+-   **Status**: Stable, since Camel 3.7
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/datasonnet.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/datasonnet.md) (JVM and native)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-datasonnet</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-datasonnet-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-datasonnet</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-datasonnet` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (6) | [Message Body](#_generated_body)
 
 ## DataSonnet Options
 
@@ -701,17 +742,3 @@ A decimal number of the result has 15 to 17 digits, where DataWeave has 34 (`1 /
 These constructs are not converted (the conversion fails): secure properties (`p("secure::name")`), a period from two dates (`date - date`), comparing a date with a string literal, a period added in a time zone that is not a literal, the other fields of the Mule variable `error`, the `update` operator, `try` (`dw::Runtime`), overloaded functions, `as` with a custom type, an alias of a DataWeave function (`import capitalize as cap from dw::core::Strings`), the `..@` selector, a namespace prefix that is not declared, and writer properties other than the ones listed above.
 
 A DataSonnet object can not repeat a key, so where DataWeave repeats a key in a JSON or Java output, the converted script gives an array of the values: for elements that repeat under the same name (in an XML input, such as `payload.order` with two `item` elements), and for the text of mixed content (`__text`). An XML output does repeat the elements.
-
-## Dependencies
-
-To use scripting languages in your camel routes, you need to add a dependency on **camel-datasonnet**.
-
-If you use Maven you could just add the following to your `pom.xml`, substituting the version number for the latest and greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-datasonnet</artifactId>
-  <version>x.x.x</version>
-</dependency>
-```

@@ -47,7 +47,7 @@ The first poll is one second after the route started. The next poll is half a se
 | `initialDelay` | `1000` | The time between the start of the route and the first poll. |
 | `delay` | `500` | The time between the end of a poll and the start of the next one. Some components have a longer default, see below. |
 | `useFixedDelay` | `true` | With `false`, the time counts from the _start_ of a poll. When a poll takes longer than the delay, the next one starts as soon as it is done. |
-| `repeatCount` | `0` | Poll only this many times. `0` is without a limit. The route stays started after the last poll. To stop the application when the work is done, see [Camel Main](../components/next/others/main.md#_running_until_the_work_is_done). |
+| `repeatCount` | `0` | Poll only this many times. `0` is without a limit. The route stays started after the last poll. To stop the application when the work is done, see [Camel Main](camel-main.md#_running_until_the_work_is_done). |
 | `startScheduler` | `true` | With `false`, the route starts but does not poll. Its health check is then DOWN, as the consumer never polled. To start a route later, use [`autoStartup`](configuring-route-startup-ordering-and-autostartup.md) instead. |
 | `timeUnit` | `MILLISECONDS` | The unit of `initialDelay` and `delay`, when they are only a number. |
 

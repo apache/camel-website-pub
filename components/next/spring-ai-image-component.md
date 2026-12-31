@@ -152,7 +152,9 @@ from("direct:generate")
               width: 512
               height: 512
         - to:
-            uri: file:output?fileName=generated.png
+            uri: file:output
+            parameters:
+              fileName: generated.png
 ```
 
 The `Image` → `byte[]` conversion decodes the base64 data automatically. Set `responseFormat=b64_json` when the provider returns a URL by default: the URL is not downloaded, so an `Image` with only a URL fails to convert to `byte[]` or `InputStream`, and the route fails instead of writing the URL text into the file.
@@ -215,7 +217,9 @@ from("direct:generate")
               width: 512
               height: 512
         - to:
-            uri: file:output?fileName=camel-image.png
+            uri: file:output
+            parameters:
+              fileName: camel-image.png
 ```
 
 ### Multiple Image Generation
@@ -255,7 +259,7 @@ The component registers automatic type converters for `Image` objects:
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

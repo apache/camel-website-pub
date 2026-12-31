@@ -1,182 +1,168 @@
 # Registry
 
-The `org.apache.camel.spi.Registry` API is a common API to lookup beans in any kind of runtime platform, whether you run Camel on Spring Boot, Quarkus, Standalone, Camel CLI or something else.
+Routes, components and options refer to Java objects by name: `bean:myService`, `#bean:myFilter`, `ref: myProcessor`. The registry is where Camel finds these objects. With Spring Boot and Quarkus, Camel looks for beans there first, and then in its own registry.
 
-Camel uses the `DefaultRegistry` that based on which runtime used will first look up beans from the runtime platform, and fallback to Camel’s own `SimpleRegistry`.
+## Example
 
-## Registry API
-
-The registry has two sets of APIs:
-
--   binding
-    
--   lookup
-    
-
-The binding API is used to add new beans into the registry. The lookup is used for looking up existing beans from the registry.
-
-### Binding API
-
-The binding API is as follows:
-
-_Java-only: the Registry binding API_
+This class adds itself to the registry, with the name `greeter`:
 
 ```java
-public interface Registry extends BeanRepository {
+import org.apache.camel.BindToRegistry;
 
-    /**
-     * Binds the bean to the repository (if possible).
-     * If the bean is CamelContextAware then the registry will automatically inject the context if possible.
-     *
-     * @param  id    the id of the bean
-     * @param  bean  the bean
-     */
-    void bind(String id, Object bean);
-
-    /**
-     * Binds the bean to the repository (if possible).
-     * Binding by id and type allows to bind multiple entries with the same id but with different type.
-     * If the bean is CamelContextAware then the registry will automatically inject the context if possible.
-     *
-     * @param  id    the id of the bean
-     * @param  type  the type of the bean to associate the binding
-     * @param  bean  the bean
-     */
-    void bind(String id, Class<?> type, Object bean);
-
+@BindToRegistry("greeter")
+public class Greeter {
+    public String hello(String name) {
+        return "Hello " + name;
+    }
 }
+```
+
+A route calls it by that name:
+
+**Java**
+
+```java
+from("direct:start")
+    .to("bean:greeter")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="direct:start"/>
+    <to uri="bean:greeter"/>
+    <log message="${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: bean:greeter
+        - log:
+            message: "${body}"
+```
+
+## Add a Bean
+
+ 
+| Where | How |
+| --- | --- |
+| Camel CLI, Camel Main | `@BindToRegistry` on a class, or on a method or a field of a `RouteBuilder` or a configuration class |
+| YAML and XML files | `beans`, see below |
+| `application.properties` | `camel.beans.greeter = #class:com.acme.Greeter` |
+| Spring Boot | `@Component("greeter")` on the class, or a method with `@Bean` |
+| Quarkus | `@Named("greeter")` and `@ApplicationScoped` on the class, or a method with `@Produces` and `@Named`. |
+| Java code | `camelContext.getRegistry().bind("greeter", new Greeter())` |
+| Classic Spring XML | Any `<bean>`, see [Spring XML](spring-xml-extensions.md) |
+
+In a YAML or an XML file, with a value for a setter and an init method:
+
+**XML**
+
+```xml
+<camel>
+    <bean name="pool" type="com.acme.Pool" initMethod="open" destroyMethod="shut">
+        <properties>
+            <property key="size" value="10"/>
+        </properties>
+    </bean>
+</camel>
+```
+
+**YAML**
+
+```yaml
+- beans:
+    - name: pool
+      type: com.acme.Pool
+      initMethod: open
+      destroyMethod: shut
+      properties:
+        size: 10
 ```
 
 > **Important**
-> The binding API will bind the bean to Camels internal registry, and not in the runtime (Spring Boot etc).
+> `bind` adds the bean to the registry of Camel only. `@Autowired` of Spring Boot and `@Inject` of Quarkus do not find it.
 
-If you, for example, need to add a bean to the `Registry` then you can easily do this from Java as follows:
+## The Options of @BindToRegistry
 
-_Java-only: binding a bean to the Registry_
-
-```java
-Object myFoo = ...
-camelContext.getRegistry().bind("foo", myFoo);
-```
-
-Then you can access the bean by the id, such as from a Camel route:
-
-_Java-only: using a bean from the Registry in a route_
+ 
+| Option | What it does |
+| --- | --- |
+| `value` | The name. Without it, this is the name of the method or the field, or the name of the class: `Greeter`, with a capital G. |
+| `initMethod`, `destroyMethod` | Methods to call after the bean is created, and when Camel stops. Without them, Camel calls `start` and `stop` of a Camel `Service`, and `close` of a `Closeable`. |
+| `lazy` | With `true`, the bean is created when something asks for it. The init and destroy methods are not used then. |
+| `beanPostProcess` | With `true`, Camel also fills in the fields with `@BeanInject` and `@PropertyInject` |
 
 ```java
-from("jms:cheese").bean("foo");
-```
+public class MyRoutes extends RouteBuilder {
 
-#### Binding in Spring XML
+    @BindToRegistry(initMethod = "open", destroyMethod = "shut")
+    public Pool ordersPool() {
+        return new Pool(10);
+    }
 
-If you use a [Spring XML](spring-xml-extensions.md) file, then any `<bean>` is handled by Spring itself, and registered into Spring bean container; which means there is no need to bind the bean from Camel also.
-
-#### Binding in Spring Boot
-
-When using Spring Boot, then you can also use annotations to declare beans such as with the `@Bean` annotation on the method that creates the bean:
-
-_Java-only: declaring a bean using Spring Boot @Bean annotation_
-
-```java
-@Bean
-public MyFoo foo() {
-    return new MyFoo();
+    @Override
+    public void configure() {
+        from("direct:start").to("bean:ordersPool");
+    }
 }
 ```
 
-This is a common functionality of Spring Boot, and you can find information about this in the Spring Boot project documentation.
-
-#### Binding in Quarkus
-
-Quarkus has similar functionality like Spring Boot to declare beans, which can be done with the `jakarta.enterprise.inject.Produces` and `jakarta.inject.Named` annotations:
-
-_Java-only: declaring a bean using Quarkus CDI annotations_
+## Add and Remove Beans in Java
 
 ```java
-@Produces @Named("foo")
-public MyFoo foo() {
-    return new MyFoo();
-}
+Registry registry = camelContext.getRegistry();
+
+// one object for all
+registry.bind("pool", new Pool(10));
+
+// with methods to call now, and when Camel stops
+registry.bind("pool2", new Pool(10), "open", "shut");
+
+// created when something asks for it, then the same one for all
+registry.bind("pool3", Pool.class, () -> new Pool(10));
+
+// a new object each time that something asks for it
+registry.bindAsPrototype("pool4", Pool.class, () -> new Pool(10));
+
+registry.unbind("pool");
 ```
-
-## Lookup API
-
-Registry is mostly used for looking up beans by their IDs, or by type. This is frequently used during startup of Camel where Camel is wiring up all components, endpoints, routes, processors, beans and so forth.
-
-The lookup API is the following methods:
-
-_Java-only: the BeanRepository lookup API_
-
-```java
-public interface BeanRepository {
-
-    /**
-     * Looks up a bean in the registry based purely on name, returning the bean or null if it could not be found.
-     *
-     * Important: Multiple beans of different types may be bound with the same name, and its encouraged to use the
-     * lookupByNameAndType(String, Class) to lookup the bean with a specific type, or to use any of the
-     * find methods.
-     *
-     * @param  name the name of the bean
-     * @return      the bean from the registry or null if it could not be found
-     */
-    Object lookupByName(String name);
-
-    /**
-     * Looks up a bean in the registry, returning the bean or null if it could not be found.
-     *
-     * @param  name the name of the bean
-     * @param  type the type of the required bean
-     * @return      the bean from the registry or null if it could not be found
-     */
-    <T> T lookupByNameAndType(String name, Class<T> type);
-
-    /**
-     * Finds beans in the registry by their type.
-     *
-     * @param  type the type of the beans
-     * @return      the types found, with their bean ids as the key. Returns an empty Map if none found.
-     */
-    <T> Map<String, T> findByTypeWithName(Class<T> type);
-
-    /**
-     * Finds beans in the registry by their type.
-     *
-     * @param  type the type of the beans
-     * @return      the types found. Returns an empty Set if none found.
-     */
-    <T> Set<T> findByType(Class<T> type);
-
-}
-```
-
-You can lookup beans from Java code as shown:
-
-_Java-only: looking up beans from the Registry_
-
-```java
-// lookup by id only
-Object foo = camelContext.getRegistry().lookupByName("foo");
-
-// lookup by type so there is no need for type casting
-MyFoo foo2 = camelContext.getRegistry().lookupByNameAndType("foo", MyFoo.class);
-```
-
-### Looking up beans
-
-You can also use dependency injection that will look up the bean via the Camel registry. If you use a runtime platform such as Spring Boot or Quarkus, then they come with their own functionality for this. Camel also has its own bean injection annotation `@BeanInject` which can be used when running Camel standalone.
 
 > **Note**
-> You can also use `@BeanInject` from Camel in Spring Boot or Quarkus; but this requires the class with the bean injection is _managed_ by Camel (such as a `RouteBuilder` class); which may not always be the case. Therefore, it is recommended to use the Spring Boot or Quarkus annotations.
+> The registry keeps the name _and_ the type. When you bind an object of another class with a name that exists, both are there, and `lookupByName` still returns the first one. Call `unbind` before.
 
-#### Lookup in Spring Boot
+## Find a Bean in Java
 
-When using Spring Boot, you can use Spring annotations such as `@Autowired` or `@Inject` for dependency injection.
+ 
+| Method of the registry | Returns |
+| --- | --- |
+| `lookupByName("greeter")` | The bean, or `null` |
+| `lookupByNameAndType("greeter", Greeter.class)` | The bean, with its type, or `null` |
+| `findSingleByType(Greeter.class)` | The bean, when there is _exactly_ one of this type, otherwise `null` |
+| `findByType(Greeter.class)` | All beans of this type |
+| `findByTypeWithName(Greeter.class)` | All beans of this type in a `Map`, with their names |
 
-#### Lookup in Quarkus
+In your own classes, let the bean be injected instead: `@Autowired` with Spring Boot, `@Inject` with Quarkus, and `@BeanInject` with the Camel CLI and Camel Main. See [Bean Integration](bean-integration.md).
 
-When using Quarkus, you can use CDI annotations such as `@Inject` and `@Named` for dependency injection.
+Many components also look for a bean by its type: when there is exactly one `DataSource` in the registry, the SQL component uses it, without any configuration. This is called _autowiring_. To turn it off for one component, set for example `camel.component.sql.autowired-enabled = false`.
 
-## More Information
+## See the Beans
 
-See [Bean Injection](bean-injection.md) and [Bean Integration](bean-integration.md) for more details on working with Beans in Camel.
+`camel get bean` lists the beans in the registry of a running application. To see the values of their properties, add `--properties`.
+
+## See Also
+
+-   [Bean Binding](bean-binding.md), how Camel chooses the method and its parameters
+    
+-   [Bean Integration](bean-integration.md), the annotations of Camel in Java classes
+    
+-   [Bean component](../components/4.22.x/bean-component.md)

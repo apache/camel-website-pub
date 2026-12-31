@@ -2,6 +2,9 @@
 
 The Servlet component provides HTTP-based endpoints for consuming HTTP requests that arrive at an HTTP endpoint that is bound to a published Servlet.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_http) for HTTP.
+
 -   **Category**: HTTP
 -   **Use it as**: Consumer only (`from`)
 -   **Status**: Stable, since Camel 2.0
@@ -214,7 +217,9 @@ from("servlet:hello")
       uri: servlet:hello
       steps:
         - setBody:
-            simple: "<b>Got Content-Type: ${header.Content-Type}, URI: ${header.CamelHttpUri}</b>"
+            expression:
+              simple:
+                expression: "<b>Got Content-Type: ${header.Content-Type}, URI: ${header.CamelHttpUri}</b>"
 ```
 
 ### Camel Servlet HTTP endpoint path
@@ -390,7 +395,7 @@ But it is **strongly advised** to use unique `servlet-name` for each Camel appli
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

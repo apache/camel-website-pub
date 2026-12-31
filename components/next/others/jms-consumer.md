@@ -35,12 +35,14 @@ camel.beans.durableCF.targetConnectionFactory = #bean:myConnectionFactory
 camel.beans.durableCF.clientId = orders-app
 ```
 
-**Spring XML**
+**XML**
 
 ```xml
-<bean id="durableCF" class="org.springframework.jms.connection.SingleConnectionFactory">
-  <property name="targetConnectionFactory" ref="myConnectionFactory"/>
-  <property name="clientId" value="orders-app"/>
+<bean name="durableCF" type="org.springframework.jms.connection.SingleConnectionFactory">
+  <properties>
+    <property key="targetConnectionFactory" value="#bean:myConnectionFactory"/>
+    <property key="clientId" value="orders-app"/>
+  </properties>
 </bean>
 ```
 

@@ -50,7 +50,7 @@ ref:someName[?options]
 
 Jump to: [Endpoint Options](#_generated_endpoint) (5) | [Component Options](#_generated_component) (3) | [Message Body](#_generated_body)
 
-Where **someName** is the name of an endpoint in the Registry (usually, but not always, the Spring registry). If you are using the Spring registry, `someName` would be the bean ID of an endpoint in the Spring registry.
+Where **someName** is the name of an endpoint in the Registry (usually, but not always, the Spring registry). If you are using the Spring registry, `someName` would be the bean ID of an endpoint in the registry.
 
 > **Note**
 > The producer and the consumer are created by the endpoint in the registry. The consumer options of a `ref` endpoint (`bridgeErrorHandler`, `exceptionHandler` and `exchangePattern`) have no effect: set them on the endpoint in the registry instead.
@@ -73,17 +73,6 @@ Exchange exchange = producer.createExchange();
 exchange.getIn().setBody(payloadToSend);
 // send the exchange
 producer.process(exchange);
-```
-
-With Spring XML, you could have a list of endpoints defined in the Registry such as:
-
-_XML-only: Spring XML endpoint registry definitions_
-
-```xml
-<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-    <endpoint id="normalOrder" uri="activemq:order.slow"/>
-    <endpoint id="bigspenderOrder" uri="activemq:order.high"/>
-</camelContext>
 ```
 
 ## Example
@@ -130,7 +119,7 @@ from("ref:endpoint1")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

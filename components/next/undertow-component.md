@@ -6,6 +6,9 @@ That is, the Undertow component behaves as a simple Web server. Undertow can als
 
 Since the component also supports WebSocket connections, it can serve as a drop-in replacement for the Camel websocket component or atmosphere-websocket component.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_http) for HTTP.
+
 -   **Category**: HTTP, Networking
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 2.16
@@ -376,7 +379,9 @@ from("undertow:ws://localhost:8080/myapp/mysocket")
       uri: undertow:ws://localhost:8080/myapp/mysocket
       steps:
         - transform:
-            simple: "Echo ${body}"
+            expression:
+              simple:
+                expression: "Echo ${body}"
         - to:
             uri: undertow:ws://localhost:8080/myapp/mysocket
 ```
@@ -385,7 +390,7 @@ from("undertow:ws://localhost:8080/myapp/mysocket")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

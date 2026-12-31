@@ -97,7 +97,10 @@ from("platform-http:/api")
       uri: platform-http:/api
       steps:
         - to:
-            uri: "spiffe:auth?operation=validateJwtSvid&audience=spiffe://example.org/api"
+            uri: "spiffe:auth"
+            parameters:
+              operation: validateJwtSvid
+              audience: spiffe://example.org/api
         # keep the verified caller as an exchange property
         - setProperty:
             name: subject

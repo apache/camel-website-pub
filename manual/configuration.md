@@ -46,4 +46,4 @@ A route then uses the topic without knowing its name:
 
 ## Secrets
 
-Do not keep passwords and tokens in `application.properties`. Read them from a vault, such as HashiCorp Vault, a cloud secrets manager or Kubernetes Secrets, see [Configuration security using vaults](security.md#_configuration_security_using_vaults).
+Do not keep passwords and tokens in `application.properties`. Read them from a vault, such as HashiCorp Vault, a cloud secrets manager or Kubernetes Secrets, see [Configuration security using vaults](vaults.md).

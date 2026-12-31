@@ -103,7 +103,7 @@ The error says where: `Failed to create route: work at: >>> to[…​] <<<` mark
 | It is stuck | `camel get inflight`: where, and for how long? `camel cmd thread-dump` | A call without a timeout. See [Inflight Exchanges](inflight-exchanges.md) and [Notice a silent backend](chaos-testing.md#_resilience_checklist_notice_a_silent_backend). |
 | It is slow | `camel top processor`: which step takes the time? | One slow call, and one message at a time. See [Performance](performance-and-clustering.md). |
 | Starting is slow | `camel get startup-recorder` | See [Startup Diagnostics](startup-diagnostics.md). |
-| Messages come twice, or are lost | The log of the broker, and restarts of the application | When the source forgets the message. See the page of the component, such as [Kafka commits](../components/next/others/kafka-commits.md). |
+| Messages come twice, or are lost | The log of the broker, and restarts of the application | When the source forgets the message. See the page of the component, such as [Kafka commits](../components/next/others/kafka-commits.md) and [Delivery Guarantees](delivery-guarantees.md). |
 | Memory grows | `camel get inflight`, and a heap dump | Large messages in memory, or groups of an [Aggregate](../components/4.22.x/eips/aggregate-eip.md) that never complete. See [Large payloads](large-payloads.md). |
 | Health says DOWN | `camel get health` | One consumer that is down makes the whole application not ready. See [Health Checks](health-check.md). |
 | It does not stop | The log: `Waiting as there are still 1 inflight and pending exchanges to complete` | A message is in progress. See [Graceful Shutdown](graceful-shutdown.md). |
@@ -116,7 +116,7 @@ The error says where: `Failed to create route: work at: >>> to[…​] <<<` mark
 | the errors, with the message that caused them | `camel get error` |
 | each step of each message, with body and headers | `camel trace`, or the [Tracer](tracer.md) |
 | one message, step by step | `camel debug` |
-| the errors on the route diagram | the [Errors tab](camel-jbang-tui-observe.md#_troubleshooting_errors) of the Camel TUI |
+| the errors on the route diagram | the [Errors tab](camel-jbang-tui-errors.md#_troubleshooting_errors) of the Camel TUI |
 | more of what one component does | `logging.level.org.apache.camel.component.http = DEBUG` |
 | an explanation in plain words | `camel ask "why do orders fail?"`, with an [AI provider](camel-jbang-ai-providers.md) |
 

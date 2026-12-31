@@ -1,7 +1,5 @@
 # Syslog
 
-**Since Camel 2.6**
-
 The Syslog dataformat is used for working with [RFC3164](http://www.ietf.org/rfc/rfc3164.txt) and RFC5424 messages.
 
 This component supports the following:
@@ -21,22 +19,53 @@ This component supports the following:
 -   Support for RFC5424 also.
     
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Monitoring
+-   **Use it as**: `syslog` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.6
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/syslog.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/syslog.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-syslog</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-syslog-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-syslog</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-syslog` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Message Body](#_generated_body)
 
 ## RFC3164 Syslog protocol
 
 Syslog uses the user datagram protocol (UDP) as its underlying transport layer mechanism. The UDP port that has been assigned to syslog is 514.
 
-To expose a Syslog listener service, we reuse the existing [Mina Component](../mina-component.md) or [Netty Component](../netty-component.md) where we just use the `Rfc3164SyslogDataFormat` to marshal and unmarshal messages. Notice that from **Camel 2.14** onwards the syslog dataformat is renamed to `SyslogDataFormat`.
+To expose a Syslog listener service, we reuse the existing [Mina Component](../mina-component.md) or [Netty Component](../netty-component.md) where we just use the `SyslogDataFormat` to marshal and unmarshal messages.
 
 ## Options
 
@@ -62,14 +91,11 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ## RFC5424 Syslog protocol
 
-**Since Camel 2.14**
-
 To expose a Syslog listener service, we reuse the existing [Mina Component](../mina-component.md) or [Netty Component](../netty-component.md) where we just use the `SyslogDataFormat` to marshal and unmarshal messages
 
 ### Exposing a Syslog listener
 
-In our Spring XML file, we configure an endpoint to listen for udp messages on port 10514, note that in netty we disable the defaultCodec, this  
-will allow a fallback to a NettyTypeConverter and delivers the message as an InputStream:
+The endpoint listens for UDP messages on port 10514. The default codec of Netty is disabled, so that the message is delivered as an `InputStream`:
 
 **Java**
 
@@ -82,19 +108,11 @@ from("netty:udp://localhost:10514?sync=false&allowDefaultCodec=false")
 **XML**
 
 ```xml
-<camelContext id="myCamel" xmlns="http://camel.apache.org/schema/spring">
-
-    <dataFormats>
-          <syslog id="mySyslog"/>
-    </dataFormats>
-
-    <route>
-          <from uri="netty:udp://localhost:10514?sync=false&amp;allowDefaultCodec=false"/>
-          <unmarshal><custom ref="mySyslog"/></unmarshal>
-          <to uri="mock:stop1"/>
-    </route>
-
-</camelContext>
+<route>
+  <from uri="netty:udp://localhost:10514?sync=false&amp;allowDefaultCodec=false"/>
+  <unmarshal><syslog/></unmarshal>
+  <to uri="mock:stop1"/>
+</route>
 ```
 
 **YAML**
@@ -126,19 +144,11 @@ from("mina:udp://localhost:10514")
 **XML**
 
 ```xml
-<camelContext id="myCamel" xmlns="http://camel.apache.org/schema/spring">
-
-    <dataFormats>
-          <syslog id="mySyslog"/>
-    </dataFormats>
-
-    <route>
-          <from uri="mina:udp://localhost:10514"/>
-          <unmarshal><custom ref="mySyslog"/></unmarshal>
-          <to uri="mock:stop1"/>
-    </route>
-
-</camelContext>
+<route>
+  <from uri="mina:udp://localhost:10514"/>
+  <unmarshal><syslog/></unmarshal>
+  <to uri="mock:stop1"/>
+</route>
 ```
 
 **YAML**
@@ -167,19 +177,11 @@ from("direct:syslogMessages")
 **XML**
 
 ```xml
-<camelContext id="myCamel" xmlns="http://camel.apache.org/schema/spring">
-
-    <dataFormats>
-        <syslog id="mySyslog"/>
-    </dataFormats>
-
-    <route>
-        <from uri="direct:syslogMessages"/>
-        <marshal><custom ref="mySyslog"/></marshal>
-        <to uri="mina:udp://remotehost:10514"/>
-    </route>
-
-</camelContext>
+<route>
+  <from uri="direct:syslogMessages"/>
+  <marshal><syslog/></marshal>
+  <to uri="mina:udp://remotehost:10514"/>
+</route>
 ```
 
 **YAML**

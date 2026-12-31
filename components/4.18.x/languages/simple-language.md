@@ -383,7 +383,7 @@ To use JVM system properties you use the `${sysenv.key}` function, such as `${sy
 
 You can get the current thread id by the `${threadId}` function, and the name via `${threadName}`.
 
-And you can generate unique IDs with the [Camel UUID Generator](../../../manual/uuidgenerator.md) by the `uuid` function. The generator supports different kinds `default`, `classic`, `short`, `simple` and `random`, such as `${uuid(random)}`.
+And you can generate unique IDs with the [Camel UUID Generator](../../../manual/extending-camel.md) by the `uuid` function. The generator supports different kinds `default`, `classic`, `short`, `simple` and `random`, such as `${uuid(random)}`.
 
 To load data from classpath, you can use the load function such as `$\{load(myrules.json)}`. If the file is not present on classpath, then an exception is thrown. However, you can mark the file as optional as follows: `$\{load(myrules.json?optional=true)}`, which will return `null` if the file does not exists.
 

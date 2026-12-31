@@ -144,6 +144,10 @@ In addition to individual route diagrams, Camel can generate _route topology dia
 
 External systems such as Kafka brokers, HTTP services, databases, and cloud services can be shown as separate nodes in the topology diagram. This makes it easy to see how your Camel routes interact with the outside world.
 
+These are the systems that a route consumes from, the ones it sends to (`to`, `toD`, `wireTap`), and the ones it gets data from while it routes a message (`enrich`, `pollEnrich`, `poll`). The arrow points from the route to the system, and up to the route for `pollEnrich` and `poll`, as the route only reads from the system.
+
+An address with an expression in it, such as `http:stock/items/${header.id}`, is shown as it is written. An address that is only an expression, such as `${header.target}`, is not shown, as the system is not known until there is a message.
+
 ### Endpoint Identity
 
 Some components use query parameters to identify different destinations. For example, `couchbase:http://host:8091?bucket=orders` and `couchbase:http://host:8091?bucket=invoices` target different buckets. Camel uses `endpointIdentity` metadata on component parameters to correctly match endpoints — two URIs that differ only in identity parameters are treated as different destinations in the topology.

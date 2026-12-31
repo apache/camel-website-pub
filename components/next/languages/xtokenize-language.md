@@ -1,23 +1,53 @@
 # XML Tokenize
 
-**Since Camel 2.14**
-
 The XML Tokenize language (xtokenize) is a tokenizer specifically designed for XML documents. Unlike the conventional [Tokenize language](tokenize-language.md), which is primarily a text-based tokenizer, XML Tokenize uses a StAX parser to interpret the XML structure while producing tokens.
 
 The conventional Tokenize language also provides an xml option for XML-aware tokenization (xml=true). This should not be confused with XML Tokenize: xtokenize uses different tokenization semantics and is intended for different use cases.
 
 Use xtokenize when XML structure or namespaces are important, or when you want a tokenizer specifically designed for XML documents. Use the conventional Tokenize language when you primarily need text-based tokenization and XML awareness is sufficient for your use case.
 
-Maven users will need to add the following dependency to their `pom.xml` for this language:
+-   **Category**: Core, XML
+-   **Use it as**: Expression or predicate: `xtokenize`
+-   **Reads**: The message body, or a header, variable or exchange property with [`source`](#_language_option_source)
+-   **Status**: Stable, since Camel 2.14
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/stax.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/stax.md) (JVM and native)
+
+Add the language to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-stax</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-stax-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-stax</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-stax` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (8) | [Message Body](#_generated_body)
 
 ## XML Tokenizer Options
 
@@ -123,7 +153,8 @@ from("file:inbox")
                 expression: "//c:order"
                 namespacesRef: "myNamespaces"
             steps:
-              - to: "mock:result"
+              - to:
+                  uri: "mock:result"
 ```
 
 Each prefix is configured as a `namespaces[prefix]` property on the bean, with the namespace URI as the value.
@@ -235,7 +266,7 @@ The `mode` option sets what each token holds:
 -   `t`: the text content of the element.
     
 
-The Split EIP page shows the token of each mode for one input, see [Streaming big XML payloads using XML Tokenize language](../eips/split-eip.md#_streaming_big_xml_payloads_using_xml_tokenize_language).
+The Split EIP page shows the token of each mode for one input, see [Streaming big XML payloads using XML Tokenize language](../eips/split-streaming.md#_streaming_big_xml_payloads_using_xml_tokenize_language).
 
 ## Grouping
 

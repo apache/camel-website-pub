@@ -42,6 +42,29 @@ The version comes from the BOM of your runtime, see [Adding Camel to an existing
 
 Jump to: [Endpoint Options](#_generated_endpoint) (30) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
+## Connect and log in
+
+`jmx:platform` needs no login. For another JVM, use its JMX service URL, with `user` and `password` on the endpoint. Keep the values in `application.properties`, and refer to them:
+
+```yaml
+- route:
+    from:
+      uri: jmx:service:jmx:rmi:///jndi/rmi://orders.example.com:1099/jmxrmi
+      parameters:
+        user: "{{jmx.user}}"
+        password: "{{jmx.password}}"
+        objectDomain: java.lang
+        key.type: Memory
+      steps:
+        - log:
+            message: "${body}"
+```
+
+> **Note**
+> `monitorType` works with `jmx:platform` only. With another JVM, you get the notifications that its MBeans send themselves.
+
+With a wrong login, the route does not start: `Authentication failed! Invalid username or password`. Without a login, it is `Username or password is null`.
+
 ## Usage
 
 The JMX consumer receives the notifications of an MBean. With `monitorType`, it creates a JMX monitor that watches an attribute, and sends a notification when the value crosses a threshold. `jmx:platform` is the MBean server of the JVM that runs Camel. The route below gets a notification when the JVM has more than 200 threads. The gauge sends it again only after the value has gone below `thresholdLow`:
@@ -70,7 +93,7 @@ The message body is the notification as XML. Set `format` to `raw` to get the no
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

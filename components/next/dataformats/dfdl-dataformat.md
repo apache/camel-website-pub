@@ -1,23 +1,52 @@
 # DFDL
 
-**Since Camel 4.11**
-
 The DFDL Data Format allows you to transform the fixed format data such as EDI message from/to XML using [Data Format Description Language](https://ogf.org/ogf/doku.php/standards/dfdl/dfdl.html), also known as DFDL. DFDL schema is an XML schema annotated with DFDL elements and attributes.
 
 While DFDL schema defines the XML representation of the data structure, it also defines how the conversion between the fixed format and XML is processed using DFDL annotations.
 
 This component uses [Apache Daffodil](https://daffodil.apache.org/) as an underlying DFDL implementation.
 
-Maven users will need to add the following dependency to their `pom.xml` for this data format:
+-   **Category**: XML, EDI
+-   **Use it as**: `dfdl` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 4.11
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/dfdl.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/dfdl.md) (JVM only)
+
+Add the data format to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-dfdl</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-dfdl-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-dfdl</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-dfdl` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (3) | [Message Body](#_generated_body)
 
 ## Usage
 

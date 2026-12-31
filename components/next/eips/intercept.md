@@ -10,7 +10,7 @@ Camel supports three kinds of interceptors:
     
 -   [`interceptFrom`](#Intercept-InterceptFrom) that intercepts only the incoming step (i.e., [from](from-eip.md))
     
--   [`interceptSendToEndpoint`](#Intercept-InterceptSendToEndpoint) that intercepts only when an [Exchange](../../../manual/exchange.md) is about to be sent to the given [endpoint](message-endpoint.md).
+-   [`interceptSendToEndpoint`](#Intercept-InterceptSendToEndpoint) that intercepts only when an [Exchange](../../../manual/exchange.md) is about to be sent to the given [endpoint](messaging-concepts.md#_message_endpoint).
     
 
 The `interceptSendToEndpoint` is dynamic hence it will also trigger if a dynamic URI is constructed that Camel was not aware of at startup time.
@@ -80,7 +80,7 @@ All these interceptors support the following features:
     
 -   `skip` when used with `interceptSendToEndpoint` will **skip** sending the message to the original intended endpoint.
     
--   `afterUri` when used with `interceptSendToEndpoint` allows to send the message to an [endpoint](message-endpoint.md) afterward. When `onWhen` is used, the `afterUri` only runs if the predicate matched.
+-   `afterUri` when used with `interceptSendToEndpoint` allows to send the message to an [endpoint](messaging-concepts.md#_message_endpoint) afterward. When `onWhen` is used, the `afterUri` only runs if the predicate matched.
     
 -   `interceptFrom` and `interceptSendToEndpoint` support endpoint URI pattern matching by exact uri, wildcard and regular expression. See further below for more details.
     
@@ -490,7 +490,7 @@ In a transacted route, `interceptFrom` runs before the transaction starts, so ou
 
 ## Using `interceptSendToEndpoint`
 
-You can also intercept when Apache Camel is sending a message to an [endpoint](message-endpoint.md).
+You can also intercept when Apache Camel is sending a message to an [endpoint](messaging-concepts.md#_message_endpoint).
 
 This can be used to do some custom processing before the message is sent to the intended destination.
 
@@ -502,7 +502,7 @@ The steps of an `interceptSendToEndpoint` do not intercept their own sends: with
 
 A [Predicate](../../../manual/predicate.md) can also be used to control when to intercept, which has been previously covered.
 
-The `afterUri` option, is used when you need to process the response message from the intended destination. This functionality was added later to the interceptor, in a way of sending to yet another [endpoint](message-endpoint.md). When the interceptor has an `onWhen` predicate that did not match, the message is sent to the intended destination, but not to the `afterUri`.
+The `afterUri` option, is used when you need to process the response message from the intended destination. This functionality was added later to the interceptor, in a way of sending to yet another [endpoint](messaging-concepts.md#_message_endpoint). When the interceptor has an `onWhen` predicate that did not match, the message is sent to the intended destination, but not to the `afterUri`.
 
 Let’s start with a basic example, where we want to intercept when a message is being sent to [kafka](../kafka-component.md):
 

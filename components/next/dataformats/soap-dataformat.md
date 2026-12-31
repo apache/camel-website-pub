@@ -1,12 +1,52 @@
 # SOAP
 
-**Since Camel 2.3**
-
 SOAP is a Data Format which uses JAXB2 and JAX-WS annotations to marshal and unmarshal SOAP payloads. It provides the basic features of Apache CXF without the need for the CXF Stack.
 
 **Namespace prefix mapping**
 
 See [JAXB](jaxb-dataformat.md) for details how you can control namespace prefix mappings when marshalling using SOAP data format.
+
+-   **Category**: XML, Web Service
+-   **Use it as**: `soap` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/soap.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/soap.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-soap</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-soap-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-soap</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-soap` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (7) | [Message Body](#_generated_body)
 
 ## SOAP Options
 
@@ -90,8 +130,6 @@ from("direct:start")
 
 ### Using SOAP 1.2
 
-**Since Camel 2.11**
-
 _Java-only: Java programmatic data format configuration_
 
 ```java
@@ -104,14 +142,16 @@ from("direct:start")
 
 When using XML DSL, there is a version attribute you can set on the <soap> element.
 
-_XML-only: Spring bean definition for ServiceInterfaceStrategy_
+_XML-only: bean definition for ServiceInterfaceStrategy_
 
 ```xml
-    <!-- Defining a ServiceInterfaceStrategy for retrieving the element name when marshalling -->
-    <bean id="myNameStrategy" class="org.apache.camel.dataformat.soap.name.ServiceInterfaceStrategy">
-        <constructor-arg value="com.example.customerservice.CustomerService"/>
-    <constructor-arg value="true"/>
-    </bean>
+<!-- Defining a ServiceInterfaceStrategy for retrieving the element name when marshalling -->
+<bean name="myNameStrategy" type="org.apache.camel.dataformat.soap.name.ServiceInterfaceStrategy">
+  <constructors>
+    <constructor index="0" value="com.example.customerservice.CustomerService"/>
+    <constructor index="1" value="true"/>
+  </constructors>
+</bean>
 ```
 
 And in the Camel route
@@ -177,8 +217,6 @@ Set `ignoreUnmarshalledHeaders` to `true` to turn this off in both directions: u
 
 ## Multi-part Messages
 
-**Since Camel 2.8.1**
-
 Multipart SOAP messages are supported by the `ServiceInterfaceStrategy`. The `ServiceInterfaceStrategy` must be initialized with a service interface definition that is annotated in accordance with JAX-WS 2.2 and meets the requirements of the Document Bare style. The target method must meet the following criteria, as per the JAX-WS specification: 1. it must have at most one `in` or `in/out` non-header parameter, 2. if it has a return type other than `void` it must have no `in/out` or `out` non-header parameters, 3. if it has a return type of `void` it must have at most one `in/out` or `out` non-header parameter.
 
 The `ServiceInterfaceStrategy` should be initialized with a boolean parameter that indicates whether the mapping strategy applies to the request parameters or response parameters.
@@ -192,7 +230,7 @@ SoapDataFormat soapDataFormat = new SoapDataFormat("com.example.customerservice.
 
 ### Holder Object mapping
 
-JAX-WS specifies the use of a type-parameterized `javax.xml.ws.Holder` object for `In/Out` and `Out` parameters. You may use an instance of the parameterized-type directly. The camel-soap DataFormat marshals Holder values in accordance with the JAXB mapping for the class of the `Holder`'s value. No mapping is provided for `Holder` objects in an unmarshalled response.
+JAX-WS specifies the use of a type-parameterized `jakarta.xml.ws.Holder` object for `In/Out` and `Out` parameters. You may use an instance of the parameterized-type directly. The camel-soap DataFormat marshals Holder values in accordance with the JAXB mapping for the class of the `Holder`'s value. No mapping is provided for `Holder` objects in an unmarshalled response.
 
 ## Examples
 
@@ -226,7 +264,7 @@ import org.apache.camel.component.bean.ProxyHelper;
 
 Endpoint startEndpoint = context.getEndpoint("direct:customerServiceClient");
 ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-// CustomerService below is the service endpoint interface, *not* the javax.xml.ws.Service subclass
+// CustomerService below is the service endpoint interface, *not* the jakarta.xml.ws.Service subclass
 CustomerService proxy = ProxyHelper.createProxy(startEndpoint, classLoader, CustomerService.class);
 GetCustomersByNameResponse response = proxy.getCustomersByName(new GetCustomersByName());
 ```
@@ -248,16 +286,4 @@ from("jms://queue:customerServiceQueue")
   .unmarshal(soapDF)
   .bean(serverBean)
   .marshal(soapDF);
-```
-
-## Dependencies
-
-To use the SOAP dataformat in your Camel routes, you need to add the following dependency to your `pom.xml`.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-soap</artifactId>
-  <version>x.y.z</version>
-</dependency>
 ```

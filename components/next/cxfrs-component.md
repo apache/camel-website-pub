@@ -92,8 +92,6 @@ _Java-only: inline exchange header manipulation_
 
 ### Consuming a REST Request - Simple Binding Style
 
-**Since Camel 2.11**
-
 The `Default` binding style is rather low-level, requiring the user to manually process the `MessageContentsList` object coming into the route. Thus, it tightly couples the route logic with the method signature and parameter indices of the JAX-RS operation. Somewhat inelegant, difficult and error-prone. When a route with the `Default` binding style does not set a reply body, the request `MessageContentsList` of one parameter is the response entity, and one without parameters replies with no content (204), unless the resource method returns a collection. A `MessageContentsList` of several parameters fails with HTTP 500, so set the reply body in the route.
 
 In contrast, the `SimpleConsumer` binding style performs the following mappings, to **make the request data more accessible** to you within the Camel Message:
@@ -141,10 +139,14 @@ from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
 ```yaml
 - route:
     from:
-      uri: "cxfrs:bean:rsServer?bindingStyle=SimpleConsumer"
+      uri: "cxfrs:bean:rsServer"
+      parameters:
+        bindingStyle: SimpleConsumer
       steps:
         - to:
-            uri: "log:TEST?showAll=true"
+            uri: "log:TEST"
+            parameters:
+              showAll: true
 ```
 
 ### Examples of request binding with different method signatures
@@ -209,10 +211,14 @@ from("direct:newCustomer")
 ```yaml
 - route:
     from:
-      uri: "cxfrs:bean:rsServer?bindingStyle=SimpleConsumer"
+      uri: "cxfrs:bean:rsServer"
+      parameters:
+        bindingStyle: SimpleConsumer
       steps:
         - recipientList:
-            simple: "direct:${header.CamelCxfOperationName}"
+            expression:
+              simple:
+                expression: "direct:${header.CamelCxfOperationName}"
 - route:
     from:
       uri: direct:newCustomer
@@ -388,7 +394,9 @@ We also support to specify the query parameters from cxfrs URI for the CXFRS htt
 _Java-only: Java test API (ProducerTemplate)_
 
 ```java
-Exchange exchange = template.send("cxfrs://http://localhost:9003/testQuery?httpClientAPI=true&q1=12&q2=13"
+Exchange exchange = template.send("cxfrs://http://localhost:9003/testQuery?httpClientAPI=true&q1=12&q2=13", ex -> {
+    ex.setPattern(ExchangePattern.InOut);
+});
 ```
 
 To support the Dynamical routing, you can override the URI’s query parameters by using the `CamelCxfRsQueryMap` header to set the parameter map for it.
@@ -542,7 +550,7 @@ The [CXF Platform HTTP](others/cxf-platform-http.md) module serves only `cxf` (S
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

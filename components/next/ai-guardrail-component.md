@@ -68,28 +68,37 @@ from("ai-guardrail:moderation?type=input&tags=support")
 **YAML**
 
 ```yaml
-- from:
-    uri: ai-guardrail:no-ssn
-    parameters:
-      type: input
-      tags: support
-      order: 10
-    steps:
-      - choice:
-          when:
-            - simple: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
+- route:
+    from:
+      uri: ai-guardrail:no-ssn
+      parameters:
+        type: input
+        tags: support
+        order: 10
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
+                steps:
+                  - setHeader:
+                      name: CamelAiGuardrailOutcome
+                      expression:
+                        constant:
+                          expression: failure
+                  - setHeader:
+                      name: CamelAiGuardrailMessage
+                      expression:
+                        constant:
+                          expression: SSN is not allowed
+            otherwise:
               steps:
                 - setHeader:
                     name: CamelAiGuardrailOutcome
-                    constant: failure
-                - setHeader:
-                    name: CamelAiGuardrailMessage
-                    constant: SSN is not allowed
-          otherwise:
-            steps:
-              - setHeader:
-                  name: CamelAiGuardrailOutcome
-                  constant: success
+                    expression:
+                      constant:
+                        expression: success
 ```
 
 ### Fail closed
@@ -220,7 +229,7 @@ The component cannot detect these, and the text passes:
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

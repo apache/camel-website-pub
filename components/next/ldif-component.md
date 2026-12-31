@@ -91,23 +91,23 @@ The URI, `ldif:ldapConnectionName`, references a bean with the ID, `ldapConnecti
 
 The component closes the connection after each message. When the bean is not a prototype, the next message uses the same connection: the component then binds it again, with the name and credentials of its `LdapConnectionConfig`, before the changes are applied.
 
-The `LdapConnection` bean may be defined as follows in Spring XML:
+In Spring Boot, the `LdapConnection` bean may be defined as follows:
 
-```xml
-<bean id="ldapConnectionOptions" class="org.apache.directory.ldap.client.api.LdapConnectionConfig">
-  <property name="ldapHost" value="${ldap.host}"/>
-  <property name="ldapPort" value="${ldap.port}"/>
-  <property name="name" value="${ldap.username}"/>
-  <property name="credentials" value="${ldap.password}"/>
-  <property name="useSsl" value="false"/>
-  <property name="useTls" value="false"/>
-</bean>
+_Java-only: a connection bean with the prototype scope_
 
-<bean id="ldapConnectionFactory" class="org.apache.directory.ldap.client.api.DefaultLdapConnectionFactory">
-  <constructor-arg index="0" ref="ldapConnectionOptions"/>
-</bean>
-
-<bean id="ldapConnection" factory-bean="ldapConnectionFactory" factory-method="newLdapConnection" scope="prototype"/>
+```java
+@Bean
+@Scope("prototype")
+public LdapConnection ldapConnection(
+        @Value("${ldap.host}") String host, @Value("${ldap.port}") int port,
+        @Value("${ldap.username}") String username, @Value("${ldap.password}") String password) {
+    LdapConnectionConfig config = new LdapConnectionConfig();
+    config.setLdapHost(host);
+    config.setLdapPort(port);
+    config.setName(username);
+    config.setCredentials(password);
+    return new DefaultLdapConnectionFactory(config).newLdapConnection();
+}
 ```
 
 In YAML, a Groovy script can make the connection:
@@ -130,7 +130,7 @@ A YAML bean is created once, and the component closes the connection after each 
 
 ## Examples
 
-Following on from the Spring configuration above, the code sample below sends LDIF content to the LDAP server, and checks the result of each entry.
+Following on from the configuration above, the code sample below sends LDIF content to the LDAP server, and checks the result of each entry.
 
 _Java-only: sending LDIF content using the ProducerTemplate_
 
@@ -165,7 +165,7 @@ The following YAML route applies each LDIF file of a folder to the server, with 
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

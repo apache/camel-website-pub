@@ -1,39 +1,12 @@
 # Throw Exception
 
-How can I throw an exception
+Throw Exception makes the message fail. Use it when the route finds out that something is wrong, such as an order without a customer.
 
-![Message expiration icon: a clock](_images/eip/MessageExpirationIcon.gif)
+The [error handler](../../../manual/error-handler.md) then deals with the exception as with any other one: `onException`, redelivery and the dead letter queue all work. To end the route without an error, use [Stop](stop-eip.md).
 
-Use a special processor to throw an exception.
+## Example
 
-## Options
-
-The Throw Exception eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **message** | The message text for the exception to be thrown. Supports simple language expressions. |  | String |
-| **exceptionType** | The fully qualified class name of the exception to throw. Used together with message. |  | String |
-| **ref** | Reference to an existing exception instance to lookup from the registry and throw. |  | String |
-
-## Message Body
-
-The message body at each side of the Throw Exception EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP output** | `unchanged` | Fails the exchange with the exception: the body stays as it was. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Using Throw Exception
-
-In a specific situation we want to fail processing the current message by throwing an exception. In the [Content-Based Router](choice-eip.md) below we use `throwException` in such a case.
+A message with the word Bye goes to `mock:bye`, and fails there. Give the class of the exception, and a message, which can use the [Simple](../languages/simple-language.md) language:
 
 **Java**
 
@@ -41,7 +14,7 @@ In a specific situation we want to fail processing the current message by throwi
 from("direct:start")
     .choice()
         .when(simple("${body} contains 'Hello'")).to("mock:hello")
-        .when(simple("${body} contains 'Bye'")).to("mock:bye").throwException(new IllegalArgumentException("Not allowed"))
+        .when(simple("${body} contains 'Bye'")).to("mock:bye").throwException(IllegalArgumentException.class, "Not allowed: ${body}")
         .otherwise().to("mock:other")
     .end()
 .to("mock:result");
@@ -74,8 +47,6 @@ In XML you specify the FQN class name via `exceptionType` and the `message` is t
 
 **YAML**
 
-In YML you specify the FQN class name via `exceptionType` and the `message` is the caused text to include in the exception.
-
 ```yaml
 - route:
     from:
@@ -96,8 +67,8 @@ In YML you specify the FQN class name via `exceptionType` and the `message` is t
                   - to:
                       uri: mock:bye
                   - throwException:
-                      exceptionType: "java.lang.IllegalArgumentException"
-                      message: "Not Allowed"
+                      exceptionType: java.lang.IllegalArgumentException
+                      message: "Not allowed: ${body}"
             otherwise:
               steps:
                 - to:
@@ -117,6 +88,37 @@ onException(IOException.class)
     .throwException(IllegalStateException.class, "Cannot process order ${header.orderId}");
 ```
 
+## Options
+
+The Throw Exception eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **message** | The message text for the exception to be thrown. Supports simple language expressions. |  | String |
+| **exceptionType** | The fully qualified class name of the exception to throw. Used together with message. |  | String |
+| **ref** | Reference to an existing exception instance to lookup from the registry and throw. |  | String |
+
+## Message Body
+
+The message body at each side of the Throw Exception EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | `unchanged` | Fails the exchange with the exception: the body stays as it was. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
+
 ## See Also
 
-See also the related [Stop](stop-eip.md) EIP.
+-   [Validate](validate-eip.md), to fail when the message does not match a condition
+    
+-   [Stop](stop-eip.md), to end the route without an error
+    
+-   [Rollback](rollback-eip.md), to roll a transaction back
+    
+-   [Error Handling](../../../manual/error-handler.md), what happens with the exception

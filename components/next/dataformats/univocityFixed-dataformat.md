@@ -1,33 +1,183 @@
 # uniVocity Fixed Length
 
-**Since Camel 2.15**
+This [Data Format](../../../manual/data-format.md) uses [uniVocity-parsers](https://www.univocity.com/pages/univocity_parsers_tutorial.html) to read and write files where each field has a fixed width.
 
-This [Data Format](../../../manual/data-format.md) uses [uniVocity-parsers](https://www.univocity.com/pages/univocity_parsers_tutorial.html) for reading and writing three kinds of tabular data text files:
+The same library also has a data format for [CSV](univocityCsv-dataformat.md) and for [TSV](univocityTsv-dataformat.md).
 
--   CSV (Comma Separated Values), where the values are separated by a symbol (usually a comma)
-    
--   fixed-width, where the values have known sizes
-    
--   TSV (Tabular Separated Values), where the fields are separated by a tabulation
-    
+-   **Category**: CSV
+-   **Use it as**: `univocityFixed` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.15
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/univocity-parsers.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/univocity-parsers.md) (JVM and native)
 
-Thus, there are three data formats based on uniVocity-parsers.
+Add the data format to your project:
 
-If you use Maven, you can add the following to your `pom.xml`, substituting the version number for the latest release.
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-univocity-parsers</artifactId>
-    <version>x.x.x</version>
 </dependency>
 ```
 
-## Options
+**Spring Boot**
 
-Most configuration options of the uniVocity-parsers are available in the data formats. If you want more information about a particular option, please refer to their [documentation page](https://www.univocity.com/pages/univocity_parsers_tutorial#settings).
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-univocity-parsers-starter</artifactId>
+</dependency>
+```
 
-The three data formats share common options and have dedicated ones, this section presents them all.
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-univocity-parsers</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-univocity-parsers` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (16) | [Message Body](#_generated_body)
+
+## The Fields
+
+A file with fixed widths does not say where a field ends, so you always set the length of each field, in the order of the file. Without them, every message fails with `The fieldLengths must have been defined`.
+
+The names of the fields are the keys of the maps, when you write a map or read into maps.
+
+## Write (Marshal)
+
+The body is a map for one line, or a list of maps for many lines. Another body fails.
+
+**Java**
+
+```java
+UniVocityHeader name = new UniVocityHeader();
+name.setName("name");
+name.setLength("6");
+UniVocityHeader qty = new UniVocityHeader();
+qty.setName("qty");
+qty.setLength("4");
+
+UniVocityFixedDataFormat fixed = new UniVocityFixedDataFormat();
+fixed.setHeaders(List.of(name, qty));
+
+from("direct:input")
+    .marshal(fixed)
+    .to("mock:result");
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="direct:input"/>
+    <marshal>
+        <univocityFixed>
+            <univocityHeader length="6">name</univocityHeader>
+            <univocityHeader length="4">qty</univocityHeader>
+        </univocityFixed>
+    </marshal>
+    <to uri="mock:result"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:input
+      steps:
+        - marshal:
+            univocityFixed:
+              univocityHeader:
+                - name: name
+                  length: "6"
+                - name: qty
+                  length: "4"
+        - to:
+            uri: mock:result
+```
+
+A map with the name `apple` and the quantity `5` gives this line, with spaces up to the length of each field:
+
+```text
+apple 5
+```
+
+To fill the fields with another character, set `padding`, such as `padding="_"`.
+
+## Read (Unmarshal)
+
+Each line becomes a list of its values. All values are strings, without the padding:
+
+**Java**
+
+```java
+UniVocityHeader name = new UniVocityHeader();
+name.setName("name");
+name.setLength("6");
+UniVocityHeader qty = new UniVocityHeader();
+qty.setName("qty");
+qty.setLength("4");
+
+UniVocityFixedDataFormat fixed = new UniVocityFixedDataFormat();
+fixed.setHeaders(List.of(name, qty));
+
+from("direct:input")
+    .unmarshal(fixed)
+    .to("mock:result");
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="direct:input"/>
+    <unmarshal>
+        <univocityFixed>
+            <univocityHeader length="6">name</univocityHeader>
+            <univocityHeader length="4">qty</univocityHeader>
+        </univocityFixed>
+    </unmarshal>
+    <to uri="mock:result"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:input
+      steps:
+        - unmarshal:
+            univocityFixed:
+              univocityHeader:
+                - name: name
+                  length: "6"
+                - name: qty
+                  length: "4"
+        - to:
+            uri: mock:result
+```
+
+The options change what you get:
+
+ 
+| Option | Result |
+| --- | --- |
+| none |  |
+| `asMap=true` | `[{name=apple, qty=5}, {name=kiwi, qty=1}]` |
+| `lazyLoad=true` | An iterator that reads the lines one by one, for large files. Use it with a streaming [Split](../eips/split-eip.md). It keeps the input stream open until the last line is read. When you stop earlier, call its `close` method. |
 
 ## Options
 
@@ -78,218 +228,3 @@ A List of the rows, each a List of its values (the first line too, unless header
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Marshalling usages
-
-The marshalling accepts either:
-
--   A list of maps (`List<Map<String, ?>>`), one for each line
-    
--   A single map (`Map<String, ?>`), for a single line
-    
-
-Any other body will throws an exception.
-
-### Usage example: marshalling a Map into CSV format
-
-**Java**
-
-```java
-from("direct:input")
-    .marshal().univocityCsv()
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:input"/>
-    <marshal>
-        <univocityCsv/>
-    </marshal>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:input
-      steps:
-        - marshal:
-            univocityCsv: {}
-        - to:
-            uri: mock:result
-```
-
-### Usage example: marshalling a Map into fixed-width format
-
-**Java**
-
-```java
-from("direct:input")
-    .marshal().univocityFixed()
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:input"/>
-    <marshal>
-        <univocityFixed padding="_">
-            <univocityHeader length="5"/>
-            <univocityHeader length="5"/>
-            <univocityHeader length="5"/>
-        </univocityFixed>
-    </marshal>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:input
-      steps:
-        - marshal:
-            univocityFixed:
-              padding: "_"
-        - to:
-            uri: mock:result
-```
-
-### Usage example: marshalling a Map into TSV format
-
-**Java**
-
-```java
-from("direct:input")
-    .marshal().univocityTsv()
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:input"/>
-    <marshal>
-        <univocityTsv/>
-    </marshal>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:input
-      steps:
-        - marshal:
-            univocityTsv: {}
-        - to:
-            uri: mock:result
-```
-
-## Unmarshalling usages
-
-The unmarshalling uses an `InputStream` in order to read the data.
-
-Each row produces either:
-
--   a list with all the values in it (`asMap` option with `false`);
-    
--   A map with all the values indexed by the headers (`asMap` option with `true`).
-    
-
-All the rows can either:
-
--   be collected at once into a list (`lazyLoad` option with `false`);
-    
--   be read on the fly using an iterator (`lazyLoad` option with `true`).
-    
-
-### Usage example: unmarshalling a CSV format into maps with automatic headers
-
-**Java**
-
-```java
-from("direct:input")
-    .unmarshal().univocityCsv()
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:input"/>
-    <unmarshal>
-        <univocityCsv headerExtractionEnabled="true" asMap="true"/>
-    </unmarshal>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:input
-      steps:
-        - unmarshal:
-            univocityCsv:
-              headerExtractionEnabled: true
-              asMap: true
-        - to:
-            uri: mock:result
-```
-
-### Usage example: unmarshalling a fixed-width format into lists
-
-**Java**
-
-```java
-from("direct:input")
-    .unmarshal().univocityFixed()
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:input"/>
-    <unmarshal>
-        <univocityFixed>
-            <univocityHeader length="5"/>
-            <univocityHeader length="5"/>
-            <univocityHeader length="5"/>
-        </univocityFixed>
-    </unmarshal>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:input
-      steps:
-        - unmarshal:
-            univocityFixed: {}
-        - to:
-            uri: mock:result
-```

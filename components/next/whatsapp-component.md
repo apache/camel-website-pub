@@ -80,7 +80,9 @@ In YAML, a plain-text body can be sent without scripting by setting the `recipie
       uri: direct:start
       steps:
         - setBody:
-            constant: "This is an auto-generated message from Camel"
+            expression:
+              constant:
+                expression: "This is an auto-generated message from Camel"
         - to:
             uri: "whatsapp:{{whatsapp.phone-number-id}}"
             parameters:
@@ -138,7 +140,7 @@ Refer to the [camel-webhook component](webhook-component.md) documentation for i
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

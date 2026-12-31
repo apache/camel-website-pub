@@ -2,11 +2,13 @@
 
 The Kubernetes Job component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute kubernetes Job operations.
 
+See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+
 -   **Category**: Container, Cloud
 -   **Use it as**: Producer only (`to`)
 -   **Status**: Stable, since Camel 2.23
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/kubernetes.md), [Quarkus](../../camel-quarkus/next/reference/extensions/kubernetes.md) (JVM and native)
--   **Secrets**: [`oauthToken`](#_endpoint_query_option_oauthToken), [`password`](#_endpoint_query_option_password), [`clientKeyAlgo`](#_endpoint_query_option_clientKeyAlgo), [`clientKeyData`](#_endpoint_query_option_clientKeyData) and [7 more](#_endpoint_options)  
+-   **Secrets**: [`oauthToken`](#_endpoint_query_option_oauthToken), [`password`](#_endpoint_query_option_password), [`clientKeyAlgo`](#_endpoint_query_option_clientKeyAlgo), [`clientKeyData`](#_endpoint_query_option_clientKeyData) and [7 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 
 Add the component to your project:
@@ -74,7 +76,7 @@ Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_g
 
 ```java
 from("direct:list")
-    .to("kubernetes-job:///?kubernetesClient=#kubernetesClient&operation=listJob")
+    .to("kubernetes-job:local?operation=listJob")
     .to("mock:result");
 ```
 
@@ -83,7 +85,7 @@ from("direct:list")
 ```xml
 <route>
   <from uri="direct:list"/>
-  <to uri="kubernetes-job:///?kubernetesClient=#kubernetesClient&amp;operation=listJob"/>
+  <to uri="kubernetes-job:local?operation=listJob"/>
   <to uri="mock:result"/>
 </route>
 ```
@@ -96,9 +98,8 @@ from("direct:list")
       uri: direct:list
       steps:
         - to:
-            uri: kubernetes-job:///
+            uri: kubernetes-job:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listJob
         - to:
             uri: mock:result
@@ -117,7 +118,7 @@ from("direct:listByLabels")
         exchange.getIn().setHeader("CamelKubernetesJobLabels",
             Map.of("key1", "value1", "key2", "value2"));
     })
-    .to("kubernetes-job:///?kubernetesClient=#kubernetesClient&operation=listJobByLabels")
+    .to("kubernetes-job:local?operation=listJobByLabels")
     .to("mock:result");
 ```
 
@@ -158,7 +159,7 @@ from("timer:foo?delay=1000&repeatCount=1")
         js.setTemplate(pts);
         exchange.getIn().setHeader("CamelKubernetesJobSpec", js);
     })
-    .to("kubernetes-job:///{{kubernetes-master-url}}?oauthToken={{kubernetes-oauth-token:}}&operation=createJob")
+    .to("kubernetes-job:local?operation=createJob")
     .log("Job created:")
     .to("log:output");
 ```
@@ -167,7 +168,7 @@ from("timer:foo?delay=1000&repeatCount=1")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

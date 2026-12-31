@@ -62,6 +62,27 @@ iggy:topic[?options]
 
 Jump to: [Endpoint Options](#_generated_endpoint) (32) | [Component Options](#_generated_component) (31) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
+## Connect and log in
+
+Set the server and the login once, in `application.properties`. All endpoints use them:
+
+```properties
+camel.component.iggy.host = iggy.example.com
+camel.component.iggy.port = 8090
+camel.component.iggy.username = orders
+camel.component.iggy.password = {{env:IGGY_PASSWORD}}
+```
+
+Iggy always needs a login. For TLS, set `tlsEnabled` to `true`. When the certificate comes from a private authority, give its certificate as a PEM file with `tlsCertificatePath`.
+
+A route with a wrong login does not start:
+
+ 
+| The error has | It means |
+| --- | --- |
+| `IggyMissingCredentialsException` | There is no user name or password. |
+| `INVALID_CREDENTIALS` | The user name or password is wrong. |
+
 ## Message body
 
 The producer sends a `byte[]`, an `InputStream`, a `ByteBuffer` or a file body as its bytes, unchanged. Any other body is converted to text and sent as UTF-8, so marshal a `Map` or a POJO first, or it is sent as its `toString()`. A `List` of `String` or of Iggy `Message` is sent as one message per element, and an Iggy `Message` as it is. An empty `List` sends nothing. No body, or a `List` with a `null` element, fails the exchange.
@@ -146,7 +167,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: "Message from Camel"
+            expression:
+              constant:
+                expression: "Message from Camel"
         - to:
             uri: iggy:my_topic
             parameters:
@@ -159,7 +182,7 @@ from("direct:start")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

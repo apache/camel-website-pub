@@ -515,8 +515,6 @@ Type: `InputStream`
 
 For example, the following producer endpoint uses the createBatch API to create a Job Batch. The in message must contain a body that can be converted into an `InputStream` (usually UTF-8 CSV or XML content from a file, etc.) and header fields 'jobId' for the Job and 'contentType' for the Job content type, which can be XML, CSV, ZIP\_XML or ZIP\_CSV. The put message body will contain `BatchInfo` on success, or throw a `SalesforceException` on error.
 
-_Java-only: endpoint URI snippet_
-
 ```java
-...to("salesforce:createBatch")..
+.to("salesforce:createBatch")
 ```

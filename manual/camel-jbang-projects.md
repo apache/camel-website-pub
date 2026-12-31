@@ -875,7 +875,7 @@ It lists:
 -   The notes of the [upgrade guides](camel-4x-upgrade-guide.md) about the components, data formats and languages that the project uses, the breaking changes first, and those about Camel itself. The other notes are only counted.
     
 
-Without a version, the project is checked against the Camel version of the Camel CLI, as `camel update run` updates to it. Give a line, such as `4.22`, for its newest release.
+Without a version, the project is checked against the Camel version of the Camel CLI, as `camel update run` updates to it. A version always has the form `x.y.z`, such as `4.22.3`: a release line, such as `4.22`, is refused, with the releases it has.
 
 What the project uses comes from the Camel dependencies of its `pom.xml` and from its route files. The project is not built, so a component that only another library brings in is not seen. The Camel version in use comes from the `pom.xml`, with its modules and parents, or from `camel.jbang.camel-version` in `application.properties`. When the files of a Maven project do not have it, it is looked up in the Maven repositories: in a parent outside of the project, and in the BOMs that the project imports, such as the `quarkus-camel-bom` of a Camel Quarkus project. You can also give it with `--from`, such as when you have already changed the version in the `pom.xml`:
 
@@ -896,7 +896,7 @@ camel update check 4.24.0 --from=4.18.2
 
 Passing tests do not show that a note does not apply: many changes are in behavior that the tests of a project do not cover. Check each note against the routes, the code and the configuration.
 
-The [Upgrade](camel-jbang-tui-observe.md#_upgrade) tab of the Camel TUI has the same report, for a running integration and for a project you open. An AI coding assistant gets it with the `camel_migration_check` tool of the [Camel MCP server](camel-jbang-mcp.md).
+The [Upgrade](camel-jbang-tui-dependencies.md#_upgrade) tab of the Camel TUI has the same report, for a running integration and for a project you open. An AI coding assistant gets it with the `camel_migration_check` tool of the [Camel MCP server](camel-jbang-mcp.md).
 
 What the upgrade brings comes from the catalog of the Camel CLI, so the check works offline when the project has its Camel version. Only for a Camel version that was released after the Camel CLI, the catalog of that version is downloaded. Use `camel dependency audit` to also check the other libraries of the project for known vulnerabilities.
 
@@ -907,6 +907,8 @@ To see whether an upgrade fixes some CVEs, and from which release on, name them:
 ```bash
 camel update check 4.18.6 --cve-id=CVE-2026-54512,CVE-2026-55831
 ```
+
+The numbers of the releases are then those of the named CVEs only: the releases can have others. All the later releases that are known are then checked, also those after the target (when they are many, the 12 that tell the most), to find each one that has the fix. A patch release can be newer than the next minor, which then does not have the fix: 4.22.3 has the fix of CVE-2026-111108, and so does 4.24.0, but 4.23.0 was released before it. The recommended release is the newest one of the line that has the fix, such as 4.22.3 for a fix that is in 4.22.1.
 
 Use `--cves` for all the known CVEs, of Camel itself and of the third-party libraries that its components bring, such as Kafka, Netty or Jackson. It has the numbers of the version in use, the newer releases of its line, the newest release of each later LTS line, and the target:
 
@@ -927,7 +929,7 @@ Known vulnerabilities from Camel 4.18.2 (property camel.version in pom.xml) to 4
  4.18.6     24      0         24         2    10      11    1
 ```
 
-Below the numbers it lists the CVEs that the upgrade fixes, each with the first of these releases that does not have it, and those that are left in the target. The numbers change over time, as new CVEs become known.
+Below the numbers it lists the CVEs that the upgrade fixes, each with the first of these releases that does not have it, and those that are left in the target. The releases that were not checked are named. The numbers change over time, as new CVEs become known.
 
 To see which libraries take a major step, such as from Kafka 3 to 4, add `--libraries` to the report of the upgrade. It also counts the CVEs of the libraries that the upgrade fixes, and lists those that are left:
 

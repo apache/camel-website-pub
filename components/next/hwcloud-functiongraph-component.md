@@ -87,9 +87,11 @@ Access key and secret keys are required to authenticate against cloud FunctionGr
 Check the following code snippets:
 
 ```xml
-<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
-   <property name="accessKey" value="your_access_key" />
-   <property name="secretKey" value="your_secret_key" />
+<bean name="myServiceKeyConfig" type="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
+  <properties>
+    <property key="accessKey" value="your_access_key"/>
+    <property key="secretKey" value="your_secret_key"/>
+  </properties>
 </bean>
 ```
 
@@ -130,13 +132,19 @@ from("direct:triggerRoute")
       steps:
         - setProperty:
             name: CamelHwCloudFgOperation
-            constant: invokeFunction
+            expression:
+              constant:
+                expression: invokeFunction
         - setProperty:
             name: CamelHwCloudFgFunction
-            constant: your_function_name
+            expression:
+              constant:
+                expression: your_function_name
         - setProperty:
             name: CamelHwCloudFgPackage
-            constant: your_function_package
+            expression:
+              constant:
+                expression: your_function_package
         - to:
             uri: hwcloud-functiongraph:invokeFunction
             parameters:
@@ -149,7 +157,7 @@ from("direct:triggerRoute")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

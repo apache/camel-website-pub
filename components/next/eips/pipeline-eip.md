@@ -1,124 +1,14 @@
 # Pipeline
 
-Camel supports the [Pipes and Filters](http://www.enterpriseintegrationpatterns.com/PipesAndFilters.html) from the [EIP patterns](enterprise-integration-patterns.md) in various ways.
+In a pipeline, a message goes through one step after the other, and the result of a step is the input of the next one, as with `|` in a Linux shell. It is the [Pipes and Filters](https://www.enterpriseintegrationpatterns.com/patterns/messaging/PipesAndFilters.html) pattern from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![An incoming order goes through the filters decrypt, authenticate and de-dup, connected by pipes, and comes out as a clean order](_images/eip/PipesAndFilters.gif)
 
-With Camel, you can separate your processing across multiple independent [Endpoints](../../../manual/endpoint.md) which can then be chained together.
+Every route is a pipeline already. You only need the Pipeline EIP to put some steps together where another EIP takes each step as a branch of its own.
 
-## Options
+## Example
 
-The Pipeline eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **outputs** | **Required** |  | List |
-
-## Message Body
-
-The message body at each side of the Pipeline EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP output** | what its steps end with | What its steps end with. |
-| **Steps** | `unchanged` | 
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Using pipeline
-
-You can create pipelines of logic using multiple [Endpoint](../../../manual/endpoint.md) or [Message Translator](message-translator.md) instances as follows:
-
-**Java**
-
-```java
-from("activemq:cheese")
-    .pipeline()
-        .to("bean:foo")
-        .to("bean:bar")
-        .to("activemq:wine");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="activemq:cheese"/>
-    <pipeline>
-        <to uri="bean:foo"/>
-        <to uri="bean:bar"/>
-        <to uri="activemq:wine"/>
-    </pipeline>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: activemq:cheese
-      steps:
-        - pipeline:
-            steps:
-              - to:
-                  uri: bean:foo
-              - to:
-                  uri: bean:bar
-              - to:
-                  uri: activemq:wine
-```
-
-Though a pipeline is the default mode of operation when you specify multiple outputs in Camel. Therefore, it’s much more common to see this with Camel:
-
-**Java**
-
-```java
-from("activemq:SomeQueue")
-    .to("bean:foo")
-    .to("bean:bar")
-    .to("activemq:OutputQueue");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="activemq:cheese"/>
-    <to uri="bean:foo"/>
-    <to uri="bean:bar"/>
-    <to uri="activemq:wine"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: activemq:SomeQueue
-      steps:
-        - to:
-            uri: bean:foo
-        - to:
-            uri: bean:bar
-        - to:
-            uri: activemq:OutputQueue
-```
-
-### Pipeline vs Multicast
-
-The opposite to `pipeline` is [`multicast`](multicast-eip.md). A [Multicast](multicast-eip.md) EIP routes a copy of the same message into each of its outputs, where these messages are processed independently. Pipeline EIP, however, will route the same message sequentially in the pipeline where the output from the previous step is input to the next. The same principle from the Linux shell with chaining commands together with pipe (`|`).
-
-### When using a pipeline is necessary
-
-Using a pipeline becomes necessary when you need to group together a series of steps into a single logical step. For example, in the example below where [Multicast](multicast-eip.md) EIP is in use, to process the same message in two different pipelines. The first pipeline calls the something bean, and the second pipeline calls the foo and bar beans and then routes the message to another queue.
+A [Multicast](multicast-eip.md) sends a copy of the message to each of its steps. Here, each branch has several steps, so each one is a pipeline. The first one calls a bean, and logs the result. The second one calls two beans, and sends the result to a queue:
 
 **Java**
 
@@ -187,6 +77,123 @@ Notice how we have to use `end()` to mark the end of the blocks.
             uri: log:result
 ```
 
+In Java, each block ends with `end()`.
+
 The route above, drawn by Camel:
 
 ![Diagram: from the queue SomeQueue to a multicast with two pipelines next to each other, each with its own steps below each other, and then to log:result](_images/eip/route-pipeline.png)
+
+## A Route Is a Pipeline
+
+This route has a pipeline with three steps:
+
+**Java**
+
+```java
+from("activemq:cheese")
+    .pipeline()
+        .to("bean:foo")
+        .to("bean:bar")
+        .to("activemq:wine");
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="activemq:cheese"/>
+    <pipeline>
+        <to uri="bean:foo"/>
+        <to uri="bean:bar"/>
+        <to uri="activemq:wine"/>
+    </pipeline>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: activemq:cheese
+      steps:
+        - pipeline:
+            steps:
+              - to:
+                  uri: bean:foo
+              - to:
+                  uri: bean:bar
+              - to:
+                  uri: activemq:wine
+```
+
+It does the same as the route without it, which is how you would write it:
+
+**Java**
+
+```java
+from("activemq:cheese")
+    .to("bean:foo")
+    .to("bean:bar")
+    .to("activemq:wine");
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="activemq:cheese"/>
+    <to uri="bean:foo"/>
+    <to uri="bean:bar"/>
+    <to uri="activemq:wine"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: activemq:cheese
+      steps:
+        - to:
+            uri: bean:foo
+        - to:
+            uri: bean:bar
+        - to:
+            uri: activemq:wine
+```
+
+## Pipeline or Multicast?
+
+  
+|  | Pipeline | [Multicast](multicast-eip.md) |
+| --- | --- | --- |
+| Each step gets | The result of the step before | A copy of the message that came in |
+| The steps run | One after the other | One after the other, or at the same time with `parallelProcessing` |
+| The route goes on with | The result of the last step | The result of the [aggregation strategy](aggregation-strategy.md), or of the last step when there is none |
+
+## Options
+
+The Pipeline eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **outputs** | **Required** |  | List |
+
+## Message Body
+
+The message body at each side of the Pipeline EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | what its steps end with | What its steps end with. |
+| **Steps** | `unchanged` | 
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).

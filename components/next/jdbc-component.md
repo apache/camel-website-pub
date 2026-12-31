@@ -5,6 +5,9 @@ The JDBC component enables you to access databases through JDBC, where SQL queri
 > **Note**
 > When you use Spring and need to support Spring Transactions, use the [Spring JDBC Component](spring-jdbc-component.md) instead of this one.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_relational_databases) for relational databases.
+
 -   **Category**: Database
 -   **Use it as**: Producer only (`to`)
 -   **Status**: Stable, since Camel 1.2
@@ -124,12 +127,18 @@ from("direct:projects")
       steps:
         - setHeader:
             name: lic
-            constant: ASF
+            expression:
+              constant:
+                expression: ASF
         - setHeader:
             name: min
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - setBody:
-            constant: "select * from projects where license = :?lic and id > :?min order by id"
+            expression:
+              constant:
+                expression: "select * from projects where license = :?lic and id > :?min order by id"
         - to:
             uri: jdbc:myDataSource
             parameters:
@@ -326,7 +335,9 @@ from("timer://foo?period=60000")
         period: "60000"
       steps:
         - setBody:
-            constant: "select * from customer"
+            expression:
+              constant:
+                expression: "select * from customer"
         - to:
             uri: jdbc:testdb
         - to:
@@ -436,7 +447,7 @@ Currently HikariCP and Agroal (Quarkus default) pools are supported for active e
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

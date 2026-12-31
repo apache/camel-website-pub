@@ -1,10 +1,50 @@
 # CSV
 
-**Since Camel 1.3**
-
 The CSV Data Format uses [Apache Commons CSV](http://commons.apache.org/proper/commons-csv/) to handle CSV payloads (Comma Separated Values) such as those exported/imported by Excel.
 
 It reads and writes CSV text only. It does not read or write Excel workbooks (`.xls` or `.xlsx` files): the `EXCEL` value of the `format` option is the CSV dialect that Excel uses when it saves a sheet as CSV.
+
+-   **Category**: CSV
+-   **Use it as**: `csv` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 1.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/csv.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/csv.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-csv</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-csv-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-csv</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-csv` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (29) | [Message Body](#_generated_body)
 
 ## Options
 
@@ -251,9 +291,7 @@ for (List<String> line : data) {
 
 ### Marshalling a List<Map> to CSV
 
-**Since Camel 2.1**
-
-If you have multiple rows of data you want to be marshalled into CSV format, you can now store the message payload as a `List<Map<String, Object>>` object where the list contains a Map for each row.
+If you have multiple rows of data you want to be marshalled into CSV format, you can store the message payload as a `List<Map<String, Object>>` object where the list contains a Map for each row.
 
 When `header` is set (and `headerDisabled` is false), its names are the columns, in that order (the names are trimmed, so `id, name` gives the columns `id` and `name`). Otherwise, the columns are the keys of the first Map, followed by the keys of later Maps that the first one does not have, in the order they first appear (the rows written before such a key appears have fewer fields). A Map without one of these keys gets a null value in that column, and no header line is written.
 
@@ -721,17 +759,3 @@ from("file:inbox")
 ```
 
 Each split message has one row as its body: a `Map` here, or a `List` of the values without `useMaps`.
-
-## Dependencies
-
-To use CSV in your Camel routes, you need to add a dependency on **camel-csv**, which implements this data format.
-
-If you use Maven, you can add the following to your pom.xml, substituting the version number for the latest and greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-csv</artifactId>
-  <version>x.x.x</version>
-</dependency>
-```

@@ -35,171 +35,13 @@ The `KeyValueRepository` interface extends `Service` and defines the following o
 
 TTL is specified as `java.time.Duration`. A `null`, zero, or negative duration means no expiration.
 
-The `putIfAbsent`, `replace`, and `delete(key, expected)` methods have default implementations that are **not atomic**. Backends that support native atomic operations override these for better concurrency guarantees — see the atomicity column in the table below.
+The `putIfAbsent`, `replace`, and `delete(key, expected)` methods have default implementations that are **not atomic**. Backends that support native atomic operations override these for better concurrency guarantees. See [Atomicity Guarantees](../components/next/eips/keyValueRepository.md#_atomicity_guarantees).
 
 ## Available Backends
 
-Camel provides the following `KeyValueRepository` implementations out of the box:
+Without a bean of your own, Camel keeps the entries in memory.
 
-    
-| Backend | Class | Module | TTL | Atomic CAS |
-| --- | --- | --- | --- | --- |
-| **Memory** (default) | `MemoryKeyValueRepository` | `camel-support` | Lazy eviction | Yes (`computeIfPresent`) |
-| **JDBC** | `JdbcKeyValueRepository` | `camel-sql` | `expires_at` column | Yes (primary key, `WHERE ITEM_VALUE = ?`) |
-| **JPA** | `JpaKeyValueRepository` | `camel-jpa` | `expiresAt` field | `putIfAbsent` only (primary key) |
-| **Cassandra** | `CassandraKeyValueRepository` | `camel-cassandraql` | Native `USING TTL` | Yes (lightweight transactions) |
-| **MongoDB** | `MongoDbKeyValueRepository` | `camel-mongodb` | TTL index on `expiresAt` | Yes (fully atomic) |
-| **Kafka** | `KafkaKeyValueRepository` | `camel-kafka` | Envelope timestamp | No (within one JVM only) |
-| **Caffeine** | `CaffeineKeyValueRepository` | `camel-caffeine` | Native per-entry `Expiry` | Yes (`computeIfPresent`) |
-| **Ehcache** | `EhcacheKeyValueRepository` | `camel-ehcache` | Lazy eviction | Yes (`Cache.replace`) |
-| **JCache (JSR-107)** | `JCacheKeyValueRepository` | `camel-jcache` | Lazy eviction | Depends on the provider |
-| **Hazelcast** | `HazelcastKeyValueRepository` | `camel-hazelcast` | Native per-entry | Yes (`IMap.replace`) |
-| **Redis** | `RedisKeyValueRepository` | `camel-redis` | Native key expiry | Yes (Lua scripts) |
-| **Infinispan** | `InfinispanRemoteKeyValueRepository` | `camel-infinispan` | Native lifespan | Yes (fully atomic) |
-
-### Memory (default)
-
-The default backend stores entries in a `ConcurrentHashMap` with lazy TTL eviction. No additional dependency is needed.
-
-```java
-KeyValueRepository repo = new MemoryKeyValueRepository();
-```
-
-### JDBC
-
-Stores entries in a relational database table via plain JDBC.
-
-```java
-JdbcKeyValueRepository repo = new JdbcKeyValueRepository();
-repo.setDataSource(myDataSource);
-repo.setTableName("MY_KEYVALUE");  // optional, defaults to "CAMEL_KEYVALUE"
-```
-
-The table is auto-created on startup if it does not exist. The value is stored as it is in the `ITEM_VALUE` column (text as UTF-8), and its type in the `VALUE_TYPE` column (see [Value types](#_value_types)). TTL is stored as an `EXPIRES_AT` epoch-millis column; expired entries are cleaned lazily on read.
-
-### JPA
-
-Stores entries using JPA with an `EntityManager`.
-
-```java
-JpaKeyValueRepository repo = new JpaKeyValueRepository();
-repo.setEntityManagerFactory(myEmf);
-```
-
-Uses a `KeyValueEntry` entity mapped to a `CAMEL_KEYVALUE` table, with the same columns as the JDBC backend (`ITEM_KEY`, `ITEM_VALUE`, `VALUE_TYPE` and `EXPIRES_AT`). Add the entity to your `persistence.xml` persistence unit. With Spring Boot, add its package, `org.apache.camel.processor.keyvalue.jpa`, to `@EntityScan` (with the package of your own entities, as `@EntityScan` replaces the default package).
-
-### Cassandra
-
-Stores entries in Apache Cassandra using the DataStax driver.
-
-```java
-CassandraKeyValueRepository repo = new CassandraKeyValueRepository();
-repo.setSession(cassandraSession);
-repo.setTable("camel_keyvalue");  // optional, defaults to "camel_keyvalue"
-```
-
-TTL uses Cassandra’s native `USING TTL` (converted from `Duration` to seconds). The table is not created by the repository; create it beforehand, with a `value_type` column for the type of the value:
-
-```sql
-CREATE TABLE camel_keyvalue (key text PRIMARY KEY, value blob, value_type text);
-```
-
-### MongoDB
-
-Stores each entry as a document in a MongoDB collection.
-
-```java
-MongoDbKeyValueRepository repo = new MongoDbKeyValueRepository(mongoClient, "myapp");
-repo.setCollectionName("camel_keyvalue");  // optional, defaults to "camel_keyvalue"
-```
-
-The repository creates a TTL index on the `expiresAt` field when it starts, so that MongoDB removes the expired entries. All CAS operations are atomic. Since Camel 4.25.
-
-### Kafka
-
-Uses a Kafka compacted topic as a persistent key-value store.
-
-```java
-KafkaKeyValueRepository repo = new KafkaKeyValueRepository();
-repo.setBootstrapServers("localhost:9092");
-repo.setTopic("camel-kvr");  // optional
-```
-
-Entries are replayed from the topic on startup into an in-memory `ConcurrentHashMap` cache. Each put record holds the type of the value, an epoch-millis expiry timestamp, and the value as it is. A put written by Camel 4.23 or 4.24, whose value is Java-serialized, is skipped with a WARN, and the cache keeps what it has for that key: clear the topic, or use a new one, when you upgrade.
-
-### Caffeine
-
-In-process cache with native per-entry TTL via Caffeine’s `Expiry` API.
-
-```java
-CaffeineKeyValueRepository repo = new CaffeineKeyValueRepository();
-repo.setMaximumSize(10000);  // optional, defaults to 10,000
-```
-
-Atomic CAS operations via `cache.asMap().computeIfPresent()`.
-
-### Ehcache
-
-Uses an Ehcache 3 `CacheManager`.
-
-```java
-EhcacheKeyValueRepository repo = new EhcacheKeyValueRepository();
-repo.setCacheManager(myCacheManager);
-repo.setCacheName("camel-kvr");
-```
-
-TTL is managed by storing the expiry time with each value, with lazy eviction on read (Ehcache 3 does not support per-entry TTL natively). A cache configured in the `CacheManager` must have `String` keys and `String` values.
-
-### JCache (JSR-107)
-
-Works with any JCache provider (Hazelcast, Ehcache, etc.).
-
-```java
-JCacheConfiguration cfg = new JCacheConfiguration();
-cfg.setCachingProvider("com.hazelcast.cache.HazelcastCachingProvider");
-
-JCacheKeyValueRepository repo = new JCacheKeyValueRepository();
-repo.setConfiguration(cfg);
-repo.setCacheName("camel-kvr");
-```
-
-### Hazelcast
-
-Distributed key-value store using Hazelcast `IMap`.
-
-```java
-HazelcastKeyValueRepository repo = new HazelcastKeyValueRepository();
-repo.setHazelcastInstance(myHzInstance);
-repo.setMapName("camel-kvr");  // optional
-```
-
-Supports native per-entry TTL and atomic CAS via `IMap.replace(K, V, V)`.
-
-### Redis
-
-Backed by the Redisson client.
-
-```java
-RedisKeyValueRepository repo = new RedisKeyValueRepository("localhost:6379");
-repo.setKeyPrefix("camel-kvr:");  // optional, defaults to "camel-kvr:"
-```
-
-Each write to an entry is a Lua script run by Redis, so `putIfAbsent`, `replace` and `delete(key, expected)` are atomic, including the TTL that `replace` sets.
-
-### Infinispan
-
-Backed by Infinispan HotRod `RemoteCacheManager`.
-
-```java
-InfinispanRemoteConfiguration cfg = new InfinispanRemoteConfiguration();
-cfg.setHosts("localhost:11222");
-
-InfinispanRemoteKeyValueRepository repo = new InfinispanRemoteKeyValueRepository();
-repo.setConfiguration(cfg);
-repo.setCacheName("camel-kvr");  // optional
-```
-
-Fully atomic CAS operations including `replace` with TTL in a single native call.
+There are 11 other stores: Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan, JDBC, JPA, Cassandra, MongoDB and Kafka. The page [KeyValueRepository Backends](../components/next/eips/keyValueRepository.md) compares them, and has the options and an example in Java, XML and YAML for each one. It also says which ones are safe with more than one node.
 
 ## Value types
 
@@ -262,7 +104,7 @@ With this single bean in the registry:
 No explicit wiring is needed.
 
 > **Note**
-> Every aggregator without an `aggregationRepository` wraps the same auto-discovered `KeyValueRepository`, and keeps its completed exchanges for recovery under its route id and aggregator id (`<routeId>/<id>`), so it recovers only its own. With a persistent store, set explicit route and aggregator ids: Camel generates them (`route1`, `aggregate1`) when they are not set, and they can change when routes are added or reordered between restarts. When several aggregators use one `KeyValueRepository` through explicit `KeyValueAggregationRepository` beans, create the beans with the `KeyValueAggregationRepository(repository, recoveryName)` constructor and a different name for each aggregator. Without a name, the completed exchanges of all the aggregators are kept under the same prefix, and each aggregator recovers, and sends again on its own route, the exchanges of the others.
+> With a persistent store, give the routes and aggregators that use it an id of your own. Camel finds the exchanges to recover by these ids. See [KeyValueAggregationRepository](../components/next/eips/keyValueRepository.md#_keyvalueaggregationrepository).
 
 ### Explicit wiring
 
@@ -277,11 +119,13 @@ IdempotentRepository idempotent = new KeyValueIdempotentRepository(store);
 AggregationRepository aggregation = new KeyValueAggregationRepository(store);
 ```
 
-### XML / YAML DSL
+The same in XML, here with Redis as the store:
 
 ```xml
 <bean name="kvStore" type="org.apache.camel.component.redis.RedisKeyValueRepository">
-    <property name="endpoint" value="localhost:6379"/>
+    <properties>
+        <property key="endpoint" value="localhost:6379"/>
+    </properties>
 </bean>
 
 <!-- Idempotent Consumer backed by Redis -->
@@ -291,6 +135,8 @@ AggregationRepository aggregation = new KeyValueAggregationRepository(store);
     </constructors>
 </bean>
 ```
+
+For routes that use them, in Java, XML and YAML, see [Using Adapters](../components/next/eips/keyValueRepository.md#_using_adapters_idempotent_consumer_and_aggregator).
 
 ## Writing a Custom Backend
 

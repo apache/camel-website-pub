@@ -126,13 +126,13 @@ from("direct:process-admin-event")
 - route:
     id: consume-admin-events
     from:
-      uri: >
-        keycloak:adminEvents?
-        realm=my-realm&
-        eventType=admin-events&
-        maxResults=50&
-        initialDelay=1000&
-        delay=5000
+      uri: keycloak:adminEvents
+      parameters:
+        realm: my-realm
+        eventType: admin-events
+        maxResults: 50
+        initialDelay: 1000
+        delay: 5000
       steps:
         - log:
             message: "Received admin event: ${body}"
@@ -245,13 +245,13 @@ from("direct:handle-failed-login")
 - route:
     id: consume-user-events
     from:
-      uri: >
-        keycloak:userEvents?
-        realm=my-realm&
-        eventType=events&
-        maxResults=50&
-        initialDelay=1000&
-        delay=5000
+      uri: keycloak:userEvents
+      parameters:
+        realm: my-realm
+        eventType: events
+        maxResults: 50
+        initialDelay: 1000
+        delay: 5000
       steps:
         - log:
             message: "Received user event: ${body}"
@@ -370,12 +370,12 @@ from("keycloak:userEvents"
 # Filter admin events by operation type
 - route:
     from:
-      uri: >
-        keycloak:adminEvents?
-        realm=my-realm&
-        eventType=admin-events&
-        operationTypes=CREATE,UPDATE,DELETE&
-        maxResults=100
+      uri: keycloak:adminEvents
+      parameters:
+        realm: my-realm
+        eventType: admin-events
+        operationTypes: CREATE,UPDATE,DELETE
+        maxResults: 100
       steps:
         - log:
             message: "Filtered admin event: ${body}"
@@ -383,12 +383,12 @@ from("keycloak:userEvents"
 # Filter user events by type
 - route:
     from:
-      uri: >
-        keycloak:userEvents?
-        realm=my-realm&
-        eventType=events&
-        types=LOGIN,LOGOUT,REGISTER&
-        maxResults=100
+      uri: keycloak:userEvents
+      parameters:
+        realm: my-realm
+        eventType: events
+        types: LOGIN,LOGOUT,REGISTER
+        maxResults: 100
       steps:
         - log:
             message: "Filtered user event: ${body}"
@@ -396,13 +396,13 @@ from("keycloak:userEvents"
 # Filter by date range
 - route:
     from:
-      uri: >
-        keycloak:adminEvents?
-        realm=my-realm&
-        eventType=admin-events&
-        dateFrom=1609459200000&
-        dateTo=1640995200000&
-        maxResults=100
+      uri: keycloak:adminEvents
+      parameters:
+        realm: my-realm
+        eventType: admin-events
+        dateFrom: 1609459200000
+        dateTo: 1640995200000
+        maxResults: 100
       steps:
         - log:
             message: "Events in date range: ${body}"
@@ -410,14 +410,14 @@ from("keycloak:userEvents"
 # Filter by user and client
 - route:
     from:
-      uri: >
-        keycloak:userEvents?
-        realm=my-realm&
-        eventType=events&
-        user=user-id-123&
-        client=my-client-id&
-        ipAddress=192.168.1.100&
-        maxResults=50
+      uri: keycloak:userEvents
+      parameters:
+        realm: my-realm
+        eventType: events
+        user: user-id-123
+        client: my-client-id
+        ipAddress: 192.168.1.100
+        maxResults: 50
       steps:
         - log:
             message: "Specific user events: ${body}"
@@ -469,12 +469,12 @@ from("keycloak:adminEvents"
 # Audit trail pattern
 - route:
     from:
-      uri: >
-        keycloak:adminEvents?
-        realm=my-realm&
-        eventType=admin-events&
-        maxResults=100&
-        delay=10000
+      uri: keycloak:adminEvents
+      parameters:
+        realm: my-realm
+        eventType: admin-events
+        maxResults: 100
+        delay: 10000
       steps:
         # build the audit record (every named parameter of the SQL insert needs a value, null included)
         - setBody:
@@ -545,13 +545,13 @@ from("keycloak:userEvents"
 # Security monitoring pattern
 - route:
     from:
-      uri: >
-        keycloak:userEvents?
-        realm=my-realm&
-        eventType=events&
-        types=LOGIN_ERROR,UPDATE_PASSWORD,UPDATE_EMAIL&
-        maxResults=50&
-        delay=5000
+      uri: keycloak:userEvents
+      parameters:
+        realm: my-realm
+        eventType: events
+        types: LOGIN_ERROR,UPDATE_PASSWORD,UPDATE_EMAIL
+        maxResults: 50
+        delay: 5000
       steps:
         - filter:
             expression:
@@ -614,23 +614,25 @@ from("keycloak:userEvents"
 # User activity analytics
 - route:
     from:
-      uri: >
-        keycloak:userEvents?
-        realm=my-realm&
-        eventType=events&
-        types=LOGIN,LOGOUT&
-        maxResults=100&
-        delay=60000
+      uri: keycloak:userEvents
+      parameters:
+        realm: my-realm
+        eventType: events
+        types: LOGIN,LOGOUT
+        maxResults: 100
+        delay: 60000
       steps:
         - setBody:
-            simple: >
-              {
-                "userId": "${body.userId}",
-                "eventType": "${body.type}",
-                "timestamp": ${body.time},
-                "ipAddress": "${body.ipAddress}",
-                "sessionId": "${body.sessionId}"
-              }
+            expression:
+              simple:
+                expression: >
+                  {
+                    "userId": "${body.userId}",
+                    "eventType": "${body.type}",
+                    "timestamp": ${body.time},
+                    "ipAddress": "${body.ipAddress}",
+                    "sessionId": "${body.sessionId}"
+                  }
         - to:
             uri: bean:analyticsService
             parameters:
@@ -757,27 +759,28 @@ from("direct:security-check")
 
 **YAML**
 
-```yaml
-# Component configuration
-camel:
-  component:
-    keycloak:
-      server-url: "http://localhost:8080"
-      realm: "master"
-      username: "admin"
-      password: "admin"
+The component is configured in `application.properties`:
 
-# Routes
+```properties
+camel.component.keycloak.serverUrl = http://localhost:8080
+camel.component.keycloak.realm = master
+camel.component.keycloak.username = admin
+camel.component.keycloak.password = admin
+```
+
+And the routes:
+
+```yaml
 - route:
     id: admin-events-audit
     from:
-      uri: >
-        keycloak:adminEvents?
-        realm=production-realm&
-        eventType=admin-events&
-        operationTypes=CREATE,UPDATE,DELETE&
-        maxResults=100&
-        delay=10000
+      uri: keycloak:adminEvents
+      parameters:
+        realm: production-realm
+        eventType: admin-events
+        operationTypes: CREATE,UPDATE,DELETE
+        maxResults: 100
+        delay: 10000
       steps:
         - log:
             message: "Admin event: ${body.operationType} on ${body.resourceType}"
@@ -787,13 +790,13 @@ camel:
 - route:
     id: user-activity-tracking
     from:
-      uri: >
-        keycloak:userEvents?
-        realm=production-realm&
-        eventType=events&
-        types=LOGIN,LOGOUT&
-        maxResults=50&
-        delay=30000
+      uri: keycloak:userEvents
+      parameters:
+        realm: production-realm
+        eventType: events
+        types: LOGIN,LOGOUT
+        maxResults: 50
+        delay: 30000
       steps:
         - log:
             message: "User activity: ${body.type} for user ${body.userId}"
@@ -803,13 +806,13 @@ camel:
 - route:
     id: security-monitoring
     from:
-      uri: >
-        keycloak:userEvents?
-        realm=production-realm&
-        eventType=events&
-        types=LOGIN_ERROR&
-        maxResults=100&
-        delay=5000
+      uri: keycloak:userEvents
+      parameters:
+        realm: production-realm
+        eventType: events
+        types: LOGIN_ERROR
+        maxResults: 100
+        delay: 5000
       steps:
         - log:
             message: "Failed login from IP: ${body.ipAddress}"

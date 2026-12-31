@@ -121,7 +121,9 @@ from("direct:put")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: put
+            expression:
+              constant:
+                expression: put
         - to:
             uri: hazelcast-map:foo
 ```
@@ -165,13 +167,19 @@ from("direct:put")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: put
+            expression:
+              constant:
+                expression: put
         - setHeader:
             name: CamelHazelcastObjectTtlValue
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - setHeader:
             name: CamelHazelcastObjectTtlUnit
-            constant: MINUTES
+            expression:
+              constant:
+                expression: MINUTES
         - to:
             uri: hazelcast-map:foo
 ```
@@ -209,7 +217,9 @@ from("direct:get")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: get
+            expression:
+              constant:
+                expression: get
         - to:
             uri: hazelcast-map:foo
         - to:
@@ -247,7 +257,9 @@ from("direct:update")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: update
+            expression:
+              constant:
+                expression: update
         - to:
             uri: hazelcast-map:foo
 ```
@@ -283,7 +295,9 @@ from("direct:delete")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: delete
+            expression:
+              constant:
+                expression: delete
         - to:
             uri: hazelcast-map:foo
 ```
@@ -321,7 +335,9 @@ from("direct:query")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: query
+            expression:
+              constant:
+                expression: query
         - to:
             uri: hazelcast-map:foo
         - to:
@@ -423,25 +439,33 @@ from("hazelcast-map:foo")
             message: "object..."
         - choice:
             when:
-              - simple: "${header.CamelHazelcastListenerAction} == 'added'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'added'"
                 steps:
                   - log:
                       message: "...added"
                   - to:
                       uri: mock:added
-              - simple: "${header.CamelHazelcastListenerAction} == 'evicted'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'evicted'"
                 steps:
                   - log:
                       message: "...evicted"
                   - to:
                       uri: mock:evicted
-              - simple: "${header.CamelHazelcastListenerAction} == 'updated'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'updated'"
                 steps:
                   - log:
                       message: "...updated"
                   - to:
                       uri: mock:updated
-              - simple: "${header.CamelHazelcastListenerAction} == 'removed'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'removed'"
                 steps:
                   - log:
                       message: "...removed"
@@ -457,7 +481,7 @@ from("hazelcast-map:foo")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

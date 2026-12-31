@@ -1,12 +1,43 @@
 # UBL
 
-**Since Camel 4.23**
-
 The UBL data format is used for marshalling and unmarshalling [UBL 2.1 (Universal Business Language)](https://docs.oasis-open.org/ubl/UBL-2.1.html) documents.
 
 UBL 2.1 is an OASIS standard that defines XML business document types such as invoices, credit notes, orders, despatch advice, and more. It is the document format used by the [Peppol e-invoicing network](https://peppol.org/) and is increasingly mandated across the EU (ViDA directive), and other countries.
 
 The data format uses the [ph-ubl](https://github.com/phax/ph-ubl) library by Philip Helger as the underlying JAXB binding layer. It supports all 65 UBL 2.1 document types and auto-detects the document type from the Java class name (when marshalling) or from the XML root element (when unmarshalling).
+
+-   **Category**: XML
+-   **Use it as**: `ubl` in `marshal` and `unmarshal`
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/ubl.md)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-ubl</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-ubl-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-ubl` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (1) | [Message Body](#_generated_body)
 
 ## UBL Options
 
@@ -166,19 +197,4 @@ from("direct:marshal")
               prettyPrint: true
         - to:
             uri: file:output
-```
-
-## Dependencies
-
-To use UBL in your Camel routes, you need to add the dependency on **camel-ubl** which implements this data format.
-
-If you use Maven, you could add the following to your `pom.xml`, substituting the version number for the latest and greatest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-ubl</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
 ```

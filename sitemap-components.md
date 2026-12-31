@@ -1,4 +1,4 @@
-urls[804]{loc,lastmod}:
+urls[807]{loc,lastmod}:
   https://camel.apache.org/components/next/ai-guardrail-component.md,
   https://camel.apache.org/components/next/ai-prompt-component.md,
   https://camel.apache.org/components/next/ai-resource-component.md,
@@ -18,9 +18,12 @@ urls[804]{loc,lastmod}:
   https://camel.apache.org/components/next/dataformats/toon-dataformat.md,
   https://camel.apache.org/components/next/dataformats/ubl-dataformat.md,
   https://camel.apache.org/components/next/dataformats/xsdJson-dataformat.md,
+  https://camel.apache.org/components/next/eips/aggregation-strategy.md,
   https://camel.apache.org/components/next/eips/cache-eip.md,
   https://camel.apache.org/components/next/eips/chunker-eip.md,
   https://camel.apache.org/components/next/eips/keyValueRepository.md,
+  https://camel.apache.org/components/next/eips/split-errors.md,
+  https://camel.apache.org/components/next/eips/split-streaming.md,
   https://camel.apache.org/components/next/eips/switch-eip.md,
   https://camel.apache.org/components/next/hibernate-component.md,
   https://camel.apache.org/components/next/hivemq-component.md,

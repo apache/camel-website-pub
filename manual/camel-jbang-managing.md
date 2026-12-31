@@ -413,7 +413,25 @@ camel cmd route-topology myApp
 camel cmd route-topology myApp --external
 ```
 
-The `--external` flag includes external systems (Kafka, databases, etc.) as nodes in the graph. With a `--theme`, the `--errors` flag also draws the error handling: the routes reached only while a failure is handled (such as the target of a dead letter channel), in a frame of their own below the routes, with where their failures come from. With `--external` as well, the external systems only they use are in the frame too. Routes created by Kamelets are hidden, as they are an implementation detail of the Kamelet; use `--kamelets` to include them. Both commands include live metrics by default — use `--metric=false` to disable.
+The `--external` flag includes external systems (Kafka, databases, etc.) as nodes in the graph. They are in the order of the routes that use them, so that few lines cross. An arrow that points up, to the route, is a system that the route reads from with a `pollEnrich` or a `poll`.
+
+With a `--theme`, the `--description` flag shows the description of a route instead of its id. An external system then has the description of the `to` (or `toD`, `wireTap`, `enrich`, `pollEnrich`, `poll`) that uses it, or of the `from` of the route, instead of its address. This helps when the address is a property placeholder:
+
+```yaml
+- route:
+    id: pay
+    description: Pay the order
+    from:
+      uri: direct:pay
+      steps:
+        - to:
+            uri: "{{payment.url}}"
+            description: Payment provider
+```
+
+In an image (`--output=topology.png`), an external system has an icon for what it is, such as HTTP, messaging or a database, and its protocol below its description.
+
+With a `--theme`, a route that is reached only while a failure is handled (such as the target of a dead letter channel) is at the right of the other routes, marked as a warning, and says which routes its failures come from. The `--errors` flag draws these routes in a frame of their own below the others instead, and in text also how the failures are handled. With `--external` as well, the external systems only they use are in the frame too. Routes created by Kamelets are hidden, as they are an implementation detail of the Kamelet; use `--kamelets` to include them. Both commands include live metrics by default — use `--metric=false` to disable.
 
 > **Tip**
 > The [Camel TUI](camel-jbang-tui.md) shows route diagrams and topology interactively.
@@ -935,7 +953,7 @@ camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/creat
 2 of 3 the same
 ```
 
-The command exits with `1` when a message is different, and with `2` when it refuses to replay, so a build can use it. The [Replay tab](camel-jbang-tui-observe.md#_replay) of the Camel TUI does the same with the report on the screen, and its [Inspect tab](camel-jbang-tui-observe.md#_recording_messages) records the messages. `--json` prints the outcome as JSON.
+The command exits with `1` when a message is different, and with `2` when it refuses to replay, so a build can use it. The [Replay tab](camel-jbang-tui-testing.md#_replay) of the Camel TUI does the same with the report on the screen, and its [Inspect tab](camel-jbang-tui-observe.md#_recording_messages) records the messages. `--json` prints the outcome as JSON.
 
 -   JSON is compared by its structure, so the order of the keys and the whitespace do not matter. Any other body is compared as text.
     
@@ -1110,6 +1128,50 @@ The limits are:
 -   Calls at the same time, with the same endpoint and the same message, can get the answer of each other.
     
 -   Only passwords in an endpoint are hidden, and with `--mask` sensitive headers. The answers are real data of your systems: do not commit them.
+    
+
+### Developing with recorded answers
+
+You can also use the recorded answers without a replay, to develop a route on your own machine without its database, queue and HTTP services. Start the integration with the folder of a recording:
+
+```bash
+camel run shop.camel.yaml --dev --stub-answers=recordings/orders
+```
+
+Then send it any message, such as with `curl` or `camel cmd send`. Each stub answers with what was recorded.
+
+-   Without `--stub` all remote components are stubs. With `--stub=sql,http` only those are, and the route calls the other systems for real.
+    
+-   The folder can also hold several recordings: `--stub-answers=recordings` uses `recordings/orders` and `recordings/returns`.
+    
+-   A stub waits as long as the real system took. `--stub-delay=none` turns that off, and with `--stub-delay=3` every system is three times as slow.
+    
+
+A stub looks at the recorded calls to the same endpoint, and gives the answer of the closest one. These count, in this order:
+
+1.  The headers that the endpoint refers to, such as `id` in `where id = :#id`.
+    
+2.  The body.
+    
+3.  The headers that the route had set, and then any other header.
+    
+
+When several are as close, they take turns. A recorded exception is thrown.
+
+The log says when an answer is not for the message that was sent, and when an endpoint has no recorded answer. The route then goes on with the message that it sent. It says so once for each endpoint:
+
+```
+sql://select * from customer where id = :#id was not recorded with this message: it gives the answer of the closest one, in 002.calls.json
+No recorded answer for http:stock/items/HAT: the route goes on with the message it sent
+```
+
+-   You can edit the files, for example to add a customer, or to see what the route does when a system fails. Start the integration again to use the changes.
+    
+-   The limits of a recording count here too (see [Replaying the answers of external systems](#_replaying_the_answers_of_external_systems)): a `pollEnrich` or a `poll` gets no answer.
+    
+-   It needs the default runtime, `--runtime=jbang`, and Camel 4.25 or newer.
+    
+-   `camel cmd replay` works as before: a replayed message gets the answers that were recorded with it.
     
 
 ### Comparing what a route sends

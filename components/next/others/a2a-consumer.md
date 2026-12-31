@@ -109,12 +109,12 @@ For simple or test agents, the card identity fields can be built from URI parame
 ```yaml
 - route:
     from:
-      uri: >-
-        a2a:weather-agent
-        ?name=Weather Agent
-        &description=Provides weather forecasts
-        &version=1.0.0
-        &validateAuth=false
+      uri: a2a:weather-agent
+      parameters:
+        name: Weather Agent
+        description: Provides weather forecasts
+        version: 1.0.0
+        validateAuth: false
       steps:
         - bean:
             ref: weatherService
@@ -420,7 +420,9 @@ Camel routes can group related work with the `a2aSubTask` EIP and emit progress 
             failIfNoTaskContext: true
             steps:
               - to:
-                  uri: "elasticsearch:docs?operation=Search"
+                  uri: "elasticsearch:docs"
+                  parameters:
+                    operation: Search
         - a2aSubTask:
             id: draft-answer-progress
             emitBefore: "Drafting answer..."

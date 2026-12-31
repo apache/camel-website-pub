@@ -118,7 +118,7 @@ _XML-only: using camel namespace prefix for CamelContext configuration_
 
 ## Additional configuration of Spring XML
 
-See more details at [Camel Spring XML Auto Configuration](../../manual/advanced-configuration-of-camelcontext-using-spring.md).
+See more details at [Additional configuration of Spring XML](../../manual/spring-xml-extensions.md#_additional_configuration_of_spring_xml).
 
 ### Using Java Code
 

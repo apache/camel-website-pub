@@ -118,15 +118,17 @@ from("direct:order")
 **XML**
 
 ```xml
-<bean id="esc" class="org.apache.velocity.tools.generic.EscapeTool"/>
+<camel>
+  <bean name="esc" type="org.apache.velocity.tools.generic.EscapeTool"/>
 
-<route>
-  <from uri="direct:order"/>
-  <setVariable name="esc">
-    <simple>${ref:esc}</simple>
-  </setVariable>
-  <to uri="velocity:com/acme/order.vm"/>
-</route>
+  <route>
+    <from uri="direct:order"/>
+    <setVariable name="esc">
+      <simple>${ref:esc}</simple>
+    </setVariable>
+    <to uri="velocity:com/acme/order.vm"/>
+  </route>
+</camel>
 ```
 
 **YAML**
@@ -449,7 +451,7 @@ _Java-only: unit test with Exchange API, ProducerTemplate, MockEndpoint assertio
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -47,7 +47,8 @@ camel.component.openai.api-key={{env:OPENAI_API_KEY}}
             expression:
               simple:
                 expression: "${semantic('damaged')}"
-        - to: direct:route-policy
+        - to:
+            uri: direct:route-policy
 ```
 
 `endpointUri` defaults to `openai:decisions`; set it before the first evaluation. Configure a Decisions model explicitly on the endpoint, for example `model=gpt-6-luna`. An endpoint without a model is rejected before inference. The selected endpoint/model must implement Decisions; OpenAI-compatible chat support alone is insufficient. There is no fallback to chat completion or structured prompting. When constructing the bean in Java, set its `CamelContext` before binding it to the registry. Every evaluation must explicitly name an expert. Capability inspection and declaration validation do not perform inference.

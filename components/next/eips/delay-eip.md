@@ -1,9 +1,209 @@
 # Delay
 
-The Delay EIP is used for delaying messages during routing.
+The Delay EIP holds a message for some time, and then the route goes on. Use it to give another system time to finish, or to wait between two tries.
+
+## Example
+
+The time is in milliseconds. Each message waits for one second:
+
+**Java**
+
+```java
+from("seda:b")
+    .delay(1000)
+    .to("mock:result");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="seda:b"/>
+  <delay>
+    <constant>1000</constant>
+  </delay>
+  <to uri="mock:result"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: seda:b
+      steps:
+        - delay:
+            expression:
+              constant:
+                expression: "1000"
+        - to:
+            uri: mock:result
+```
 
 > **Note**
-> The `delayer` option of a route or the `CamelContext` is not the Delay EIP. It is a debugging aid that sleeps before each step of the route. See [Delayer](../../../manual/delay-interceptor.md).
+> Write `5000`, and not `5s`. The Delay EIP does not know the short form yet, and the message fails ([CAMEL-29083](https://issues.apache.org/jira/browse/CAMEL-29083)).
+
+To delay every step of a route, to watch it while you test, use [the delayer](../../../manual/tracer.md#_using_delayer) instead.
+
+## A Time That Depends on the Message
+
+The time can be any [expression](../../../manual/expression.md). Here it is a random number between 1 and 5 seconds:
+
+**Java**
+
+```java
+from("seda:b")
+    .delay(simple("${random(1000,5000)}"))
+    .to("mock:result");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="seda:b"/>
+  <delay>
+    <simple>${random(1000,5000)}</simple>
+  </delay>
+  <to uri="mock:result"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: seda:b
+      steps:
+        - delay:
+            expression:
+              simple:
+                expression: "${random(1000,5000)}"
+        - to:
+            uri: mock:result
+```
+
+Or a [method of a bean](../languages/bean-language.md) computes it:
+
+**Java**
+
+```java
+from("seda:b")
+    .delay().method("waiting", "millis")
+    .to("mock:result");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="seda:b"/>
+  <delay>
+    <method ref="waiting" method="millis"/>
+  </delay>
+  <to uri="mock:result"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: seda:b
+      steps:
+        - delay:
+            expression:
+              method:
+                ref: waiting
+                method: millis
+        - to:
+            uri: mock:result
+```
+
+_Java-only: the bean_
+
+```java
+@BindToRegistry("waiting")
+public class Waiting {
+
+    public long millis(@Header("priority") String priority) {
+        return "high".equals(priority) ? 0 : 2000;
+    }
+}
+```
+
+When the result is `null`, 0 or less, the message does not wait.
+
+## Messages That Wait at the Same Time
+
+No thread is blocked while a message waits. Camel takes the next message from the queue, and that one waits too. When five messages come at the same time, and each one waits for a second, all five are done after about a second.
+
+This also means that they can overtake each other. To do one message after the other, use `syncDelayed` (`asyncDelayed=false`). The thread sleeps, and the five messages take five seconds:
+
+**Java**
+
+```java
+from("seda:b")
+    .delay(1000).syncDelayed()
+    .to("mock:result");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="seda:b"/>
+  <delay asyncDelayed="false">
+    <constant>1000</constant>
+  </delay>
+  <to uri="mock:result"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: seda:b
+      steps:
+        - delay:
+            asyncDelayed: false
+            expression:
+              constant:
+                expression: "1000"
+        - to:
+            uri: mock:result
+```
+
+Some consumers wait until the message is done before they take the next one, whatever the Delay EIP does. The [JMS](../jms-component.md) consumer does this, unless `asyncConsumer=true` is set. In a [transaction](transactional-client.md), the thread is always blocked.
+
+## Long Delays
+
+A message that waits is only in memory. When Camel stops, it waits for these messages, up to the [shutdown timeout](../../../manual/graceful-shutdown.md) of 45 seconds. When the application crashes, they are lost, unless the consumer reads them again.
+
+So use the Delay EIP for seconds, not for hours. For a long time, let the message broker hold the message: [JMS](../jms-component.md) has the option `deliveryDelay`, and [AWS SQS](../aws2-sqs-component.md) has `delaySeconds`.
+
+## Delay in a Loop
+
+In Java, the steps after `delay` belong to the delay, until `end()`. In most routes this makes no difference. In a [Loop](loop-eip.md), or in another block, close the delay first. Otherwise the next `end()` closes the delay, and not the loop:
+
+_Java-only: ask every 10 seconds until the job is done_
+
+```java
+from("direct:waitForJob")
+    .to("direct:getJobState")
+    .loopDoWhile(simple("${body} != 'DONE'"))
+        .delay(10000).end() (1)
+        .to("direct:getJobState")
+    .end() (2)
+    .log("The job is done");
+```
+
+<table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>The end of the delay</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>The end of the loop</td></tr></tbody></table>
 
 ## Options
 
@@ -30,197 +230,3 @@ The message body at each side of the Delay EIP: _EIP input_ is the body it needs
 | **EIP output** | `unchanged` | Waits: the body stays as it was. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Example
-
-The example below will delay all messages received on **seda:b** 1 second before sending them to **mock:result**.
-
-**Java**
-
-```java
-from("seda:b")
-  .delay(1000)
-  .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="seda:b"/>
-    <delay>
-        <constant>1000</constant>
-    </delay>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: seda:b
-      steps:
-        - delay:
-            expression:
-              constant: "1000"
-        - to:
-            uri: mock:result
-```
-
-Note that delay creates its own block, so some DSLs (including Java) require the delay block be closed:
-
-_Java-only: closing the delay block with end() in Java DSL_
-
-```java
-from("direct:delayBlockExample")
-    .to("direct:getJobState")
-    .loopDoWhile(simple("${body.state} == 'NOT_DONE'"))
-        .log(LoggingLevel.DEBUG, "Pausing")
-        .delay(10000)
-            .syncDelayed()
-        .end() // we must end the delay or else the log statement will be executed in each loop iteration
-        .to("direct:getJobState")
-    .end()
-    .log("and we're done");
-```
-
-The delayed value can be a dynamic [Expression](../../../manual/expression.md).
-
-For example, to delay a random between 1 and 5 seconds, we can use the [Simple](../languages/simple-language.md) language:
-
-**Java**
-
-```java
-from("seda:b")
-  .delay(simple("${random(1000,5000)}"))
-  .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="seda:b"/>
-    <delay>
-        <simple>${random(1000,5000)}</simple>
-    </delay>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: seda:b
-      steps:
-        - delay:
-            expression:
-              simple:
-                expression: "${random(1000,5000)}"
-        - to:
-            uri: mock:result
-```
-
-You can also call a [Bean Method](../languages/bean-language.md) to compute the delayed value from Java code:
-
-**Java**
-
-```java
-from("activemq:foo")
-  .delay().method("someBean", "computeDelay")
-  .to("activemq:bar");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="activemq:foo"/>
-    <delay>
-        <method ref="someBean" method="computeDelay"/>
-    </delay>
-    <to uri="activemq:bar"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: activemq
-      parameters:
-        destinationName: foo
-      steps:
-        - delay:
-            expression:
-              method:
-                ref: someBean
-                method: computeDelay
-        - to:
-            uri: activemq
-            parameters:
-              destinationName: bar
-```
-
-Then the bean would look something like this:
-
-_Java-only: bean class to compute the delay value_
-
-```java
-public class SomeBean {
-  public long computeDelay() {
-     long delay = 0;
-     // use java code to compute a delay value in millis
-     return delay;
- }
-}
-```
-
-## Asynchronous delaying
-
-The Delayer uses non-blocking asynchronous delaying by default (`asyncDelayed=true`). Camel schedules the rest of the routing on a scheduled thread pool (`ScheduledExecutorService`), and the Delayer does not block a thread while the message waits.
-
-The consumer thread is only free for other messages when the consumer of the route processes messages asynchronously. A consumer that waits for each message to complete still waits for the delayed message. For example, the JMS consumer does so unless `asyncConsumer=true` is set. A transacted exchange is always delayed synchronously.
-
-You use `syncDelayed()` (`asyncDelayed=false`) to block the thread while delaying instead:
-
-**Java**
-
-```java
-from("activemq:queue:foo")
-  .delay(1000).syncDelayed()
-  .to("activemq:aDelayedQueue");
-```
-
-**XML**
-
-```xml
-<route>
-   <from uri="activemq:queue:foo"/>
-   <delay asyncDelayed="false">
-       <constant>1000</constant>
-   </delay>
-   <to uri="activemq:aDelayedQueue"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: activemq:queue:foo
-      steps:
-        - delay:
-            expression:
-              constant:
-                expression: "1000"
-            asyncDelayed: false
-        - to:
-            uri: activemq:aDelayedQueue
-```

@@ -224,15 +224,15 @@ from("direct:orders")
 **XML**
 
 ```xml
-<!-- a small Expression class of the application, with the evaluate(Exchange) method of the Java tab -->
-<bean id="domainInput" class="com.example.orders.DomainInputExpression"/>
+<camel>
+  <!-- a small Expression class of the application, with the evaluate(Exchange) method of the Java tab -->
+  <bean name="domainInput" type="com.example.orders.DomainInputExpression"/>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:orders"/>
-        <to uri="opa:authz/orders/allow?inputExpression=#domainInput"/>
-    </route>
-</camelContext>
+  <route>
+    <from uri="direct:orders"/>
+    <to uri="opa:authz/orders/allow?inputExpression=#domainInput"/>
+  </route>
+</camel>
 ```
 
 **YAML**
@@ -646,7 +646,7 @@ See [Authorization observations](../../manual/authorization-observability.md) fo
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -1,24 +1,53 @@
 # Avro
 
-**Since Camel 2.14**
-
 This component provides a dataformat for avro, which allows serialization and deserialization of messages using Apache Avro’s binary dataformat. Since Camel 3.2 rpc functionality was moved into separate `camel-avro-rpc` component.
 
 > **Tip**
 > There is also `camel-jackson-avro` which is a more powerful Camel dataformat for using Avro.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+You can easily generate classes from a schema, using maven, ant etc. More details can be found at the [Apache Avro documentation](http://avro.apache.org/docs/current/).
+
+-   **Category**: Binary
+-   **Use it as**: `avro` in `marshal` and `unmarshal`, with the `library` `ApacheAvro`
+-   **Status**: Stable, since Camel 2.14
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/avro.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/avro.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-avro</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
 
-You can easily generate classes from a schema, using maven, ant etc. More details can be found at the [Apache Avro documentation](http://avro.apache.org/docs/current/).
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-avro-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-avro</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-avro` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (2) | [Message Body](#_generated_body)
 
 ## Avro Dataformat Options
 
@@ -110,21 +139,22 @@ from("direct:in")
 > **Important**
 > Set the library to `ApacheAvro` to use this data format. The default library is `Jackson`, which needs `camel-jackson-avro` or `camel-jackson3-avro` instead. Only the Java builder `dataFormat().avro()` has `ApacheAvro` as its default.
 
-An alternative can be to specify the dataformat inside the context and reference it from your route.
+You can also define the data format once, and refer to it by its id from the routes:
 
-_XML-only: Spring XML data format configuration_
+_XML-only: a data format to use in several routes_
 
 ```xml
-<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-     <dataFormats>
-        <avro id="avro" instanceClassName="org.apache.camel.dataformat.avro.Message" library="ApacheAvro"/>
-    </dataFormats>
-    <route>
-        <from uri="direct:in"/>
-        <marshal><custom ref="avro"/></marshal>
-        <to uri="log:out"/>
-    </route>
-</camelContext>
+<camel>
+  <dataFormats>
+      <avro id="avro" instanceClassName="org.apache.camel.dataformat.avro.Message" library="ApacheAvro"/>
+  </dataFormats>
+
+  <route>
+    <from uri="direct:in"/>
+    <marshal><custom ref="avro"/></marshal>
+    <to uri="log:out"/>
+  </route>
+</camel>
 ```
 
 In the same manner, you can unmarshal using the avro data format.

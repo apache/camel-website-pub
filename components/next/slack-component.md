@@ -68,19 +68,19 @@ To send a message contained in the message body, a pre-established [Slack incomi
 
 The producer sends the message body as the text of the message: bytes, a stream or a file are read as text. A `com.slack.api.model.Message` body is sent with its blocks and attachments. Marshal a Map or another object to text first, as it is otherwise sent as its `toString()`. The message body is unchanged after the call.
 
-### Configuring in Spring XML
+### Configuring the component
 
-The SlackComponent with XML must be configured as a Spring bean that contains the incoming webhook url or the app token for the integration as a parameter.
+Set the incoming webhook url, or the app token, on the component. All routes then use it:
 
-```xml
-<bean id="slack" class="org.apache.camel.component.slack.SlackComponent">
-    <property name="webhookUrl" value="https://hooks.slack.com/services/YOUR_TEAM_ID/YOUR_BOT_ID/YOUR_WEBHOOK_SECRET"/>
-    <property name="token" value="xoxb-YOUR_SLACK_APP_TOKEN"/>
-</bean>
+```properties
+camel.component.slack.webhookUrl = https://hooks.slack.com/services/YOUR_TEAM_ID/YOUR_BOT_ID/YOUR_WEBHOOK_SECRET
 ```
 
-> **Note**
-> for Java, you can configure this using Java code.
+or
+
+```properties
+camel.component.slack.token = xoxb-YOUR_SLACK_APP_TOKEN
+```
 
 ### Producer
 
@@ -251,7 +251,7 @@ The consumer looks up the conversation by its name, given as the channel without
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

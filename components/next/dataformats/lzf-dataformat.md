@@ -1,8 +1,48 @@
 # LZF Deflate Compression
 
-**Since Camel 2.17**
-
 The LZF [Data Format](../../../manual/data-format.md) is a message compression and decompression format. It uses the LZF deflate algorithm. Messages marshalled using LZF compression can be unmarshalled using LZF decompression just prior to being consumed at the endpoint. The compression capability is quite useful when you deal with large XML and text-based payloads or when you read messages previously compressed using LZF algorithm.
+
+-   **Category**: Compression
+-   **Use it as**: `lzf` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/lzf.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/lzf.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-lzf</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-lzf-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-lzf</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-lzf` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (1) | [Message Body](#_generated_body)
 
 ## Options
 
@@ -91,19 +131,4 @@ from("activemq:queue:MY_QUEUE").unmarshal().lzf().process(new UnCompressedMessag
             lzf: {}
         - process:
             ref: unCompressedMessageProcessor
-```
-
-## Dependencies
-
-To use LZF compression in your Camel routes, you need to add a dependency on **camel-lzf** which implements this data format.
-
-If you use Maven you can add the following to your `pom.xml`, substituting the version number for the latest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-lzf</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
 ```

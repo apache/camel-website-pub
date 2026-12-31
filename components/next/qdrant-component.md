@@ -57,6 +57,21 @@ Where **collection** represents a named set of points (vectors with a payload) d
 
 The `action` option of the endpoint, or the `CamelQdrantAction` header, selects the action, such as `qdrant:myCollection?action=SIMILARITY_SEARCH`. The header, when set, wins over the option, so one endpoint can also run several actions. Without either, the producer fails.
 
+## Connect and log in
+
+Set the server and the key once, in `application.properties`. All endpoints use them:
+
+```properties
+camel.component.qdrant.host = qdrant.example.com
+camel.component.qdrant.port = 6334
+camel.component.qdrant.apiKey = {{env:QDRANT_API_KEY}}
+camel.component.qdrant.tls = true
+```
+
+`port` is the gRPC port of Qdrant. The REST port `6333` does not work. Without `tls`, the key goes over the network in clear text.
+
+Without a key, the route starts, and the first message fails: `UNAUTHENTICATED: Must provide an API key or an Authorization bearer token`.
+
 ## Examples
 
 In YAML, a Groovy expression builds the request objects of the Qdrant client, such as `VectorParams` or `PointStruct`.
@@ -292,7 +307,7 @@ from("direct:in")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

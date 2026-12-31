@@ -349,7 +349,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureStorageQueueName
-            constant: overrideName
+            expression:
+              constant:
+                expression: overrideName
         - to:
             uri: azure-storage-queue://cameldev/test
             parameters:
@@ -389,7 +391,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureStorageQueueName
-            constant: overrideName
+            expression:
+              constant:
+                expression: overrideName
         - to:
             uri: azure-storage-queue://cameldev/test
             parameters:
@@ -429,7 +433,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureStorageQueueName
-            constant: overrideName
+            expression:
+              constant:
+                expression: overrideName
         - to:
             uri: azure-storage-queue://cameldev/test
             parameters:
@@ -468,7 +474,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: message to send
+            expression:
+              constant:
+                expression: message to send
         - to:
             uri: azure-storage-queue://cameldev/test
             parameters:
@@ -511,10 +519,14 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureStorageQueueMessageId
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - setHeader:
             name: CamelAzureStorageQueuePopReceipt
-            constant: PAAAAHEEERXXX-1
+            expression:
+              constant:
+                expression: PAAAAHEEERXXX-1
         - to:
             uri: azure-storage-queue://cameldev/test
             parameters:
@@ -635,13 +647,19 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: new message text
+            expression:
+              constant:
+                expression: new message text
         - setHeader:
             name: CamelAzureStorageQueueMessageId
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - setHeader:
             name: CamelAzureStorageQueuePopReceipt
-            constant: PAAAAHEEERXXX-1
+            expression:
+              constant:
+                expression: PAAAAHEEERXXX-1
         - to:
             uri: azure-storage-queue://cameldev/test
             parameters:
@@ -663,7 +681,7 @@ Whereby `accountName` is your Azure account name and `accessKey` is the access k
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

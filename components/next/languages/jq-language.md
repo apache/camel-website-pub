@@ -1,8 +1,49 @@
 # JQ
 
-**Since Camel 3.18**
-
 Camel supports [JQ](https://jqlang.github.io/jq/) to allow using [Expression](../../../manual/expression.md) or [Predicate](../../../manual/predicate.md) on JSON messages.
+
+-   **Category**: JSON, Transformation
+-   **Use it as**: Expression or predicate: `jq`
+-   **Reads**: The message body, or a header, variable or exchange property with [`source`](#_language_option_source)
+-   **Status**: Stable, since Camel 3.18
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/jq.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/jq.md) (JVM and native)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-jq</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jq-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-jq</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-jq` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (4) | [Message Body](#_generated_body)
 
 ## JQ Options
 
@@ -407,16 +448,4 @@ from("queue:books.new")
               steps:
                 - to:
                     uri: jms:queue:book.expensive
-```
-
-## Dependencies
-
-If you use Maven you could just add the following to your `pom.xml`, substituting the version number for the latest and greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-jq</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ```

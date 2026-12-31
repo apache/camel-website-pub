@@ -414,7 +414,8 @@ this.visibilityTimeout = dst.pick(List.of(2, 3, 5, 10));
 this.maxMessagesPerPoll = dst.pick(List.of(1, 2, 5, 10));
 this.concurrentConsumers = dst.pick(List.of(1, 2, 3));
 this.delay = dst.pick(List.of(100L, 500L, 1000L));
-dst.trace("world: visibilityTimeout=" + visibilityTimeout + " maxMessagesPerPoll=" + maxMessagesPerPoll + ...);
+dst.trace("world: visibilityTimeout=" + visibilityTimeout + " maxMessagesPerPoll=" + maxMessagesPerPoll
+          + " concurrentConsumers=" + concurrentConsumers + " delay=" + delay);
 ```
 
 This found CAMEL-25737: with `visibilityTimeout=1` the extender is always late. It is left out of the default set while that issue is open, and `-Ddst.sqs.visibilityTimeouts=1` puts it back. The seed of a run is scrambled (SplitMix64), so consecutive seeds draw unrelated configurations.

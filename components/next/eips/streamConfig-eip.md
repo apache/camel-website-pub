@@ -1,6 +1,6 @@
 # StreamConfig
 
-Configuring for [Resequence EIP](resequence-eip.md) in stream mode.
+The options of the [Resequence](resequence-eip.md) EIP in stream mode. That page has the examples.
 
 The StreamConfig eip supports the following options which are listed below.
 

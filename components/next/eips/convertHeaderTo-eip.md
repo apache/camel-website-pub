@@ -1,6 +1,125 @@
 # Convert Header To
 
-The ConvertHeaderTo EIP allows you to transform message header to a different type.
+Converts a header to another Java type, with the [type converters](../../../manual/type-converter.md) of Camel. For the body, use [Convert Body To](convertBodyTo-eip.md).
+
+## Example
+
+The header `amount` is text. After this step, it is a number:
+
+**Java**
+
+```java
+from("seda:foo")
+    .convertHeaderTo("amount", Integer.class)
+    .log("The amount is ${header.amount}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="seda:foo"/>
+  <convertHeaderTo name="amount" type="Integer"/>
+  <log message="The amount is ${header.amount}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: seda:foo
+      steps:
+        - convertHeaderTo:
+            name: amount
+            type: Integer
+        - log:
+            message: "The amount is ${header.amount}"
+```
+
+ 
+| `type` | What it means |
+| --- | --- |
+| `String`, `byte[]`, `int`, `Integer`, `long`, `boolean` and other basic types | The short name is enough |
+| `java.io.InputStream`, `org.w3c.dom.Document`, `com.acme.Order` | All other classes need the full name |
+
+When the conversion is not possible, the message fails. When there is no such header, nothing happens.
+
+## Keep the Old Header
+
+With `toName`, the result goes to another header, and the old one stays:
+
+**Java**
+
+```java
+from("seda:foo")
+    .convertHeaderTo("amount", "number", Integer.class)
+    .log("The amount is ${header.number}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="seda:foo"/>
+  <convertHeaderTo name="amount" toName="number" type="Integer"/>
+  <log message="The amount is ${header.number}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: seda:foo
+      steps:
+        - convertHeaderTo:
+            name: amount
+            toName: number
+            type: Integer
+        - log:
+            message: "The amount is ${header.number}"
+```
+
+## A Name That Depends on the Message
+
+The name can be a [Simple](../languages/simple-language.md) expression. Here, the header `region` has the value `emea`, so the header `emea` is converted:
+
+**Java**
+
+```java
+from("seda:foo")
+    .convertHeaderTo("${header.region}", String.class)
+    .log("Order from EMEA: ${header.emea}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="seda:foo"/>
+  <convertHeaderTo name="${header.region}" type="String"/>
+  <log message="Order from EMEA: ${header.emea}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: seda:foo
+      steps:
+        - convertHeaderTo:
+            name: "${header.region}"
+            type: String
+        - log:
+            message: "Order from EMEA: ${header.emea}"
+```
+
+## Options
 
 The Convert Header To eip supports the following options which are listed below.
 
@@ -26,128 +145,3 @@ The message body at each side of the Convert Header To EIP: _EIP input_ is the b
 | **EIP output** | `unchanged` | Converts a header: the body stays as it was. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-> **Note**
-> The type is a FQN class name (fully qualified), so for example `java.lang.String`, `com.foo.MyBean` etc. However, Camel has shorthand for common Java types, most noticeable `String` can be used instead of `java.lang.String`. You can also use `byte[]` for a byte array.
-
-## Example
-
-For example, to convert the foo header to `String`:
-
-**Java**
-
-```java
-from("seda:foo")
-  .convertHeaderTo("foo", String.class)
-  .log("The header content: ${header.foo}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="seda:foo"/>
-  <convertHeaderTo name="foo" type="String"/>
-  <log message="The header content: ${header.foo}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: seda:foo
-      steps:
-        - convertHeaderTo:
-            name: foo
-            type: String
-        - log:
-            message: "The header content: ${header.foo}"
-```
-
-### Convert to another header
-
-By default, the converted value is replaced in the existing header. However, you can tell Camel to store the result into another header, such as shown below where the value is stored in the `bar` header:
-
-**Java**
-
-```java
-from("seda:foo")
-  .convertHeaderTo("foo", "bar", String.class)
-  .log("The header content: ${header.bar}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="seda:foo"/>
-  <convertHeaderTo name="foo" toName="bar" type="String"/>
-  <log message="The header content: ${header.bar}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: seda:foo
-      steps:
-        - convertHeaderTo:
-            name: foo
-            toName: bar
-            type: String
-        - log:
-            message: "The header content: ${header.bar}"
-```
-
-### Dynamic header name
-
-The ConvertHeaderTo supports using [Simple](../../4.22.x/languages/simple-language.md) language for dynamic header name.
-
-Suppose you have multiple headers:
-
--   `region`
-    
--   `emea`
-    
--   `na`
-    
--   `pacific`
-    
-
-And that region points to either `emea`, `na` or `pacific`, which has some order details. Then you can use dynamic header to convert the header of choice. Now suppose that the region header has value `emea`:
-
-**Java**
-
-```java
-from("seda:foo")
-  .convertHeaderTo("${header.region}", String.class)
-  .log("Order from EMEA: ${header.emea}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="seda:foo"/>
-  <convertHeaderTo name="${header.region}" type="String"/>
-  <log message="Order from EMEA: ${header.emea}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: seda:foo
-      steps:
-        - convertHeaderTo:
-            name: ${header.region}
-            type: String
-        - log:
-            message: "Order from EMEA: ${header.emea}"
-```

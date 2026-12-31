@@ -198,7 +198,7 @@ The component can automatically calculate cosine similarity when a reference emb
 _Java-only: uses `List<Float>` variable for reference embedding_
 
 ```java
-List<Float> referenceEmbedding = /* previously computed embedding */;
+List<Float> referenceEmbedding = ... // previously computed embedding
 
 from("direct:compare")
     .setBody(constant("New text to compare"))
@@ -268,7 +268,9 @@ from("platform-http:/chat")
       uri: platform-http:/chat
       steps:
         - to:
-            uri: openai:moderation?moderationModel=omni-moderation-latest
+            uri: openai:moderation
+            parameters:
+              moderationModel: omni-moderation-latest
         - choice:
             when:
               - expression:
@@ -282,7 +284,9 @@ from("platform-http:/chat")
             otherwise:
               steps:
                 - to:
-                    uri: openai:chat-completion?model=gpt-5
+                    uri: openai:chat-completion
+                    parameters:
+                      model: gpt-5
 ```
 
 ### Moderating an Image
@@ -318,7 +322,9 @@ from("platform-http:/upload")
               simple:
                 expression: "${header.caption}"
         - to:
-            uri: openai:moderation?moderationModel=omni-moderation-latest
+            uri: openai:moderation
+            parameters:
+              moderationModel: omni-moderation-latest
         - choice:
             when:
               - expression:
@@ -553,7 +559,9 @@ from("file:inbox/voicemail?noop=true")
 ```yaml
 - route:
     from:
-      uri: file:inbox/voicemail?noop=true
+      uri: file:inbox/voicemail
+      parameters:
+        noop: true
       steps:
         - to:
             uri: openai:audio-translation
@@ -636,7 +644,9 @@ from("direct:speak")
               speechVoice: alloy
               speechResponseFormat: mp3
         - to:
-            uri: file:out?fileName=answer.mp3
+            uri: file:out
+            parameters:
+              fileName: answer.mp3
 ```
 
 ### Chaining Chat Completion into Speech
@@ -706,7 +716,9 @@ from("direct:product-image")
               imageModel: gpt-image-2.6-flare
               imageSize: 1024x1024
         - to:
-            uri: file:target/images?fileName=${header.productName}.png
+            uri: file:target/images
+            parameters:
+              fileName: "${header.productName}.png"
 ```
 
 The prompt can also come from the `imagePrompt` endpoint option or the `CamelOpenAIImagePrompt` header, which take precedence over the message body. That is useful when the body is already carrying something else, or when the prompt is a fixed part of the route.

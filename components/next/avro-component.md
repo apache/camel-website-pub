@@ -1,6 +1,6 @@
 # Avro RPC
 
-This component provides support for Apache Avro’s rpc, by providing producers and consumers endpoint for using avro over netty or http. Before Camel 3.2 this functionality was a part of camel-avro component.
+This component provides support for Apache Avro’s rpc, by providing producers and consumers endpoint for using avro over netty or http.
 
 -   **Category**: RPC
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -260,11 +260,15 @@ from("avro:netty:localhost:{{avroport}}?protocolClassName=org.apache.camel.avro.
       steps:
         - choice:
             when:
-              - simple: "${header.CamelAvroMessageName} == 'put'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelAvroMessageName} == 'put'"
                 steps:
                   - process:
                       ref: putProcessor
-              - simple: "${header.CamelAvroMessageName} == 'get'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelAvroMessageName} == 'get'"
                 steps:
                   - process:
                       ref: getProcessor
@@ -329,7 +333,7 @@ The default implementation available in `org.apache.camel:camel-avro-jetty` is b
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

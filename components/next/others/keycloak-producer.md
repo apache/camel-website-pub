@@ -242,7 +242,9 @@ template.sendBodyAndHeaders("keycloak:admin?operation=deleteRole", null, deleteR
       steps:
         - setHeader:
             name: CamelKeycloakRealmName
-            constant: "my-realm"
+            expression:
+              constant:
+                expression: "my-realm"
         - setHeader:
             name: CamelKeycloakRoleName
             expression:
@@ -267,7 +269,9 @@ template.sendBodyAndHeaders("keycloak:admin?operation=deleteRole", null, deleteR
       steps:
         - setHeader:
             name: CamelKeycloakRealmName
-            constant: "my-realm"
+            expression:
+              constant:
+                expression: "my-realm"
         - setHeader:
             name: CamelKeycloakUsername
             expression:
@@ -540,15 +544,17 @@ Map<String, Object> resourceResult = template.requestBodyAndHeaders(
                 expression: "${header.Authorization.substring(7)}"
         - setHeader:
             name: CamelKeycloakPermissionsOnly
-            constant: "true"
+            expression:
+              constant:
+                expression: "true"
         - to:
-            uri: >
-              keycloak:authz?
-              serverUrl={{keycloak.server-url}}&
-              realm={{keycloak.realm}}&
-              clientId={{keycloak.client-id}}&
-              clientSecret={{keycloak.client-secret}}&
-              operation=evaluatePermission
+            uri: keycloak:authz
+            parameters:
+              serverUrl: "{{keycloak.server-url}}"
+              realm: "{{keycloak.realm}}"
+              clientId: "{{keycloak.client-id}}"
+              clientSecret: "{{keycloak.client-secret}}"
+              operation: evaluatePermission
         - log:
             message: "User has ${body[permissionCount]} permissions, access granted: ${body[granted]}"
 ```
@@ -622,10 +628,14 @@ System.out.println("Failed: " + result.get("failed"));
       steps:
         - setHeader:
             name: CamelKeycloakRealmName
-            constant: "my-realm"
+            expression:
+              constant:
+                expression: "my-realm"
         - setHeader:
             name: CamelKeycloakContinueOnError
-            constant: "true"
+            expression:
+              constant:
+                expression: "true"
         - to:
             uri: keycloak:admin
             parameters:
@@ -691,7 +701,7 @@ All bulk operations return a consistent response format:
 
 ## Complete Producer Example
 
-Java
+**Java**
 
 ```java
 // Configure Keycloak component
@@ -736,7 +746,7 @@ from("direct:setup-user-environment")
     .transform().constant("User environment setup completed successfully");
 ```
 
-YAML
+**YAML**
 
 ```yaml
 # Complete Keycloak producer configuration
@@ -749,51 +759,67 @@ YAML
             message: "Setting up user environment..."
         - setHeader:
             name: CamelKeycloakRealmName
-            constant: "my-company"
+            expression:
+              constant:
+                expression: "my-company"
         - to:
             uri: keycloak:admin
             parameters:
               operation: createRealm
         - setHeader:
             name: CamelKeycloakRoleName
-            constant: "admin"
+            expression:
+              constant:
+                expression: "admin"
         - to:
             uri: keycloak:admin
             parameters:
               operation: createRole
         - setHeader:
             name: CamelKeycloakClientId
-            constant: "my-app"
+            expression:
+              constant:
+                expression: "my-app"
         - to:
             uri: keycloak:admin
             parameters:
               operation: createClient
         - setHeader:
             name: CamelKeycloakUsername
-            constant: "admin.user"
+            expression:
+              constant:
+                expression: "admin.user"
         - setHeader:
             name: CamelKeycloakUserEmail
-            constant: "admin@company.com"
+            expression:
+              constant:
+                expression: "admin@company.com"
         - to:
             uri: keycloak:admin
             parameters:
               operation: createUser
         - setHeader:
             name: CamelKeycloakUserPassword
-            constant: "admin123"
+            expression:
+              constant:
+                expression: "admin123"
         - to:
             uri: keycloak:admin
             parameters:
               operation: resetUserPassword
         - setHeader:
             name: CamelKeycloakRoleName
-            constant: "admin"
+            expression:
+              constant:
+                expression: "admin"
         - to:
             uri: keycloak:admin
             parameters:
               operation: assignRoleToUser
         - transform:
-            constant: "User environment setup completed successfully"
+            expression:
+              constant:
+                expression: "User environment setup completed successfully"
 ```
 
 The component configuration, in `application.properties`:

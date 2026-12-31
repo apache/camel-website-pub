@@ -671,7 +671,9 @@ from("direct:multiToolChat")
         description: Get current weather for a location
       steps:
         - setBody:
-            constant: Sunny
+            expression:
+              constant:
+                expression: Sunny
 
 - route:
     from:
@@ -681,7 +683,9 @@ from("direct:multiToolChat")
         description: Evaluate mathematical expressions
       steps:
         - setBody:
-            constant: "42"
+            expression:
+              constant:
+                expression: "42"
 
 - route:
     from:
@@ -691,7 +695,9 @@ from("direct:multiToolChat")
         description: Get current stock price
       steps:
         - setBody:
-            constant: "42"
+            expression:
+              constant:
+                expression: "42"
 
 # Chat endpoints with different tool combinations
 - route:
@@ -913,7 +919,9 @@ from("file:trusted")
       steps:
         - setHeader:
             name: CamelSpringAiChatMaxFileSize
-            constant: "10485760"
+            expression:
+              constant:
+                expression: "10485760"
         - to:
             uri: spring-ai-chat:vision
             parameters:
@@ -1578,7 +1586,7 @@ See [AI LLM integration guide](ai-llm-integration-guide.md#_structured_error_exc
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

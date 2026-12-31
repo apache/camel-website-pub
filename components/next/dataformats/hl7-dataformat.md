@@ -1,7 +1,5 @@
 # HL7
 
-**Since Camel 2.0**
-
 The HL7 component is used for working with the HL7 MLLP protocol and [HL7 v2 messages](http://www.hl7.org/implement/standards/product_brief.cfm?product_id=185) using the [HAPI library](https://hapifhir.github.io/hapi-hl7v2/).
 
 This component supports the following:
@@ -15,16 +13,47 @@ This component supports the following:
 -   HL7 DataFormat using the HAPI library
     
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+-   **Category**: Health
+-   **Use it as**: `hl7` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/hl7.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/hl7.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-hl7</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-hl7-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-hl7</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-hl7` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (3) | [Message Body](#_generated_body)
 
 ## HL7 MLLP protocol
 
@@ -52,50 +81,52 @@ The `maxFrameLength` limit counts from the start of the data up to the end bytes
 
 ### Exposing an HL7 listener using Mina
 
-In the Spring XML file, we configure a mina endpoint to listen for HL7 requests using TCP on port `8888`:
+The Mina endpoint listens for HL7 requests using TCP on port `8888`:
 
-_XML-only: Spring XML endpoint declaration for HL7 Mina listener_
-
-```xml
-<endpoint id="hl7MinaListener" uri="mina:tcp://localhost:8888?sync=true&amp;codec=#hl7codec"/>
+```text
+mina:tcp://localhost:8888?sync=true&codec=#hl7codec
 ```
 
-**sync=true** indicates that this listener is synchronous and therefore will return a HL7 response to the caller. The HL7 codec is set up with **codec=#hl7codec**. Note that `hl7codec` is just a Spring bean ID, so it could be named `mygreatcodecforhl7` or whatever. The codec is also set up in the Spring XML file:
+**sync=true** indicates that this listener is synchronous and therefore will return a HL7 response to the caller. The HL7 codec is set up with **codec=#hl7codec**. Note that `hl7codec` is just a bean ID, so it could be named `mygreatcodecforhl7` or whatever. The codec is a bean:
 
-_XML-only: Spring bean declaration for HL7 MLLP codec_
+_XML-only: bean declaration for HL7 MLLP codec_
 
 ```xml
-<bean id="hl7codec" class="org.apache.camel.component.hl7.HL7MLLPCodec">
-    <property name="charset" value="iso-8859-1"/>
+<bean name="hl7codec" type="org.apache.camel.component.hl7.HL7MLLPCodec">
+  <properties>
+    <property key="charset" value="iso-8859-1"/>
+  </properties>
 </bean>
 ```
 
 By default the codec accepts messages of any size. To limit the size of a message, set `maxFrameLength` (in bytes) on the codec; a longer message fails with a `ProtocolDecoderException` and the connection is closed (see `maxFrameLength` in the options above):
 
-_XML-only: Spring bean declaration for HL7 MLLP codec with a message size limit_
+_XML-only: bean declaration for HL7 MLLP codec with a message size limit_
 
 ```xml
-<bean id="hl7codec" class="org.apache.camel.component.hl7.HL7MLLPCodec">
-    <property name="charset" value="iso-8859-1"/>
-    <property name="maxFrameLength" value="1048576"/>
+<bean name="hl7codec" type="org.apache.camel.component.hl7.HL7MLLPCodec">
+  <properties>
+    <property key="charset" value="iso-8859-1"/>
+    <property key="maxFrameLength" value="1048576"/>
+  </properties>
 </bean>
 ```
 
-The endpoint **hl7MinaLlistener** can then be used in a route as a consumer, as this Java DSL example illustrates:
+A route can then consume from the endpoint:
 
-_Java-only: Java DSL with Spring bean endpoint reference_
+_Java-only: an HL7 listener_
 
 ```java
-from("hl7MinaListener")
+from("mina:tcp://localhost:8888?sync=true&codec=#hl7codec")
   .bean("patientLookupService");
 ```
 
-This is a basic route that will listen for HL7 and route it to a service named **patientLookupService**. This is also Spring bean ID, configured in the Spring XML as:
+This is a basic route that will listen for HL7 and route it to a service named **patientLookupService**. This is also a bean ID:
 
-_XML-only: Spring bean declaration for the patient lookup service_
+_XML-only: bean declaration for the patient lookup service_
 
 ```xml
-<bean id="patientLookupService" class="com.mycompany.healthcare.service.PatientLookupService"/>
+<bean name="patientLookupService" type="com.mycompany.healthcare.service.PatientLookupService"/>
 ```
 
 The business logic can be implemented in POJO classes that do not depend on Camel, as shown here:
@@ -113,46 +144,49 @@ public class PatientLookupService {
         String patientId = qrd.getWhoSubjectFilter(0).getIDNumber().getValue();
 
         // find patient data based on the patient id and create a HL7 model object with the response
-        Message response = ... create and set response data
-        return response
+        Message response = ... // create and set response data
+        return response;
     }
+}
 ```
 
-### Exposing an HL7 listener using Netty (available from Camel 2.15 onwards)
+### Exposing an HL7 listener using Netty
 
-In the Spring XML file, we configure a netty endpoint to listen for HL7 requests using TCP on port `8888`:
+The Netty endpoint listens for HL7 requests using TCP on port `8888`:
 
-_XML-only: Spring XML endpoint declaration for HL7 Netty listener_
-
-```xml
-<endpoint id="hl7NettyListener" uri="netty:tcp://localhost:8888?sync=true&amp;encoders=#hl7encoder&amp;decoders=#hl7decoder"/>
+```text
+netty:tcp://localhost:8888?sync=true&encoders=#hl7encoder&decoders=#hl7decoder
 ```
 
-**sync=true** indicates that this listener is synchronous and therefore will return a HL7 response to the caller. The HL7 codec is set up with **encoders=#hl7encoder\*and\*decoders=#hl7decoder**. Note that `hl7encoder` and `hl7decoder` are just bean IDs, so they could be named differently. The beans can be set in the Spring XML file:
+**sync=true** indicates that this listener is synchronous and therefore will return a HL7 response to the caller. The HL7 codec is set up with **encoders=#hl7encoder** and **decoders=#hl7decoder**. Note that `hl7encoder` and `hl7decoder` are just bean IDs, so they could be named differently. The beans are:
 
-_XML-only: Spring bean declarations for HL7 Netty encoder and decoder_
+_XML-only: bean declarations for HL7 Netty encoder and decoder_
 
 ```xml
-<bean id="hl7decoder" class="org.apache.camel.component.hl7.HL7MLLPNettyDecoderFactory"/>
-<bean id="hl7encoder" class="org.apache.camel.component.hl7.HL7MLLPNettyEncoderFactory"/>
+<camel>
+  <bean name="hl7decoder" type="org.apache.camel.component.hl7.HL7MLLPNettyDecoderFactory"/>
+  <bean name="hl7encoder" type="org.apache.camel.component.hl7.HL7MLLPNettyEncoderFactory"/>
+</camel>
 ```
 
 By default the decoder accepts messages of any size. To limit the size of a message, set `maxFrameLength` (in bytes) on the decoder factory; a longer message fails with a `TooLongFrameException` and the connection is closed (see `maxFrameLength` in the options above):
 
-_XML-only: Spring bean declaration for an HL7 Netty decoder with a message size limit_
+_XML-only: bean declaration for an HL7 Netty decoder with a message size limit_
 
 ```xml
-<bean id="hl7decoder" class="org.apache.camel.component.hl7.HL7MLLPNettyDecoderFactory">
-  <property name="maxFrameLength" value="1048576"/>
+<bean name="hl7decoder" type="org.apache.camel.component.hl7.HL7MLLPNettyDecoderFactory">
+  <properties>
+    <property key="maxFrameLength" value="1048576"/>
+  </properties>
 </bean>
 ```
 
-The endpoint **hl7NettyListener** can then be used in a route as a consumer, as this Java DSL example illustrates:
+A route can then consume from the endpoint:
 
-_Java-only: Java DSL with Spring bean endpoint reference_
+_Java-only: an HL7 listener_
 
 ```java
-from("hl7NettyListener")
+from("netty:tcp://localhost:8888?sync=true&encoders=#hl7encoder&decoders=#hl7decoder")
   .bean("patientLookupService");
 ```
 
@@ -419,8 +453,6 @@ All headers except `CamelHL7Context` are `String` types. If a header value is mi
 
 ## Dependencies
 
-To use HL7 in your Camel routes, you’ll need to add a dependency on **camel-hl7** listed above, which implements this data format.
-
 The HAPI library is split into a [base library](https://repo1.maven.org/maven2/ca/uhn/hapi/hapi-base) and several structure libraries, one for each HL7v2 message version:
 
 -   [v2.1 structures library](https://repo1.maven.org/maven2/ca/uhn/hapi/hapi-structures-v21)
@@ -446,13 +478,13 @@ By default `camel-hl7` only references the HAPI [base library](https://repo1.mav
 <dependency>
     <groupId>ca.uhn.hapi</groupId>
     <artifactId>hapi-structures-v24</artifactId>
-    <version>2.2</version>
-    <!-- use the same version as your hapi-base version -->
+    <version>x.x.x</version>
+    <!-- use the same version as the hapi-base that camel-hl7 depends on -->
 </dependency>
 <dependency>
     <groupId>ca.uhn.hapi</groupId>
     <artifactId>hapi-structures-v25</artifactId>
-    <version>2.2</version>
-    <!-- use the same version as your hapi-base version -->
+    <version>x.x.x</version>
+    <!-- use the same version as the hapi-base that camel-hl7 depends on -->
 </dependency>
 ```

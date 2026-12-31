@@ -1,10 +1,50 @@
 # Tar File
 
-**Since Camel 2.16**
-
 The Tar File Data Format is a message archiving format. Messages can be marshalled to Tar Files containing a single entry, and Tar Files containing a single entry can be unmarshalled to the original file contents. The Tar File is not compressed: for a `.tar.gz`, marshal it with the [gzipDeflater](gzipDeflater-dataformat.md) data format as well.
 
 There is also an aggregation strategy that can aggregate multiple messages into a single Tar File.
+
+-   **Category**: File, Compression
+-   **Use it as**: `tarFile` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.16
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/tarfile.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/tarfile.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-tarfile</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-tarfile-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-tarfile</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-tarfile` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (4) | [Message Body](#_generated_body)
 
 ## TarFile Options
 
@@ -151,7 +191,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelFileName
-            constant: report.txt
+            expression:
+              constant:
+                expression: report.txt
         - marshal:
             tarFile: {}
         - to:
@@ -304,19 +346,4 @@ _Java-only: Java TarAggregationStrategy class_
        .eagerCheckCompletion()
      .setHeader(Exchange.FILE_NAME, constant("reports.tar"))
    .to("file:output/directory");
-```
-
-## Dependencies
-
-To use Tar Files in your camel routes, you need to add a dependency on **camel-tarfile**, which implements this data format.
-
-If you use Maven you can add the following to your `pom.xml`, substituting the version number for the latest & greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-tarfile</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
 ```

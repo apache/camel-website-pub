@@ -2,6 +2,115 @@
 
 [Back to Simple Language](simple-language.md)
 
+## Find a Function
+
+Without an argument for the value, a function works on the message body: `${trim()}` is the same as `${trim(${body})}`.
+
+The message   
+| You want | Write | You get |
+| --- | --- | --- |
+| The body, a header, a variable, an exchange property | `${body}`, `${header.id}`, `${variable.total}`, `${exchangeProperty.source}` |  |
+| A field of the body, when it is a `Map` or an object | `${body.name}` | `Camel` |
+| An element of the body, when it is a `List` | `${body[0]}`, `${body[last]}` |  |
+| A default when there is no value | `${header.nick ?: 'none'}` | `none` |
+| One value or another | `${header.id > 40 ? 'big' : 'small'}` | `big`, when the header is 42 |
+| The body as another type | `${bodyAs(int)}` | `42`, as a number |
+| Whether there is a value | `${isEmpty(${header.x})}` | `true` |Text   
+| You want | Write | You get |
+| --- | --- | --- |
+| Remove the spaces around it | `${trim()}` | `hello` |
+| Upper case, lower case, or a capital first letter | `${uppercase()}`, `${lowercase()}`, `${capitalize()}` |  |
+| Replace text | `${replace(-,/)}` | `2026-12-30` gives `2026/12/30` |
+| The part before, after or between | `${substringBefore(:)}`, `${substringAfter(:)}`, `${substringBetween([,])}` | `key:value` gives `key` and `value` |
+| Leave out the first or last characters | `${substring(3)}`, `${substring(0,3)}` | `Hello World` gives `lo World` and `Hello Wo` |
+| Put values together | `${concat(${header.id},${body},-)}` | `42-x` |
+| Fill up to a width | `${pad(${body},-5,0)}` | `42` gives `00042` |
+| Look for text, in upper or lower case | `${contains(world)}` | `true`, for `Hello World` |
+| Make text safe in XML, HTML, JSON or SQL | `${escape(xml,'a<b')}` | `a&lt;b` |Lists and maps   
+| You want | Write | You get |
+| --- | --- | --- |
+| Text to a list, and back | `${split(;)}`, `${join(;)}` |  |
+| How many | `${size()}` | `3` |
+| Sort, or take out duplicates | `${sort()}`, `${distinct(a,b,a)}` | `[a, b]` |
+| Only some of the elements | `${filter(${body},${contains(a)})}` | `[ab, cd, ac]` gives `[ab, ac]` |
+| Change each element | `${forEach(${body},${uppercase()})}` | `[ab, cd]` gives `[AB, CD]` |
+| A new list or map | `${list(a,b)}`, `${map(id,42,name,Camel)}` | `[a, b]` and `{id=42, name=Camel}` |Numbers and dates   
+| You want | Write | You get |
+| --- | --- | --- |
+| Calculate | `${sum(${header.id},8)}`, `${max(4,9,2)}`, `${average(1,2,6)}` | `50`, `9`, `3` |
+| Round | `${round(3.14159,2)}` | `3.14` |
+| A random number | `${random(1,10)}` | From 1 to 9 |
+| The date or time now | `${date:now:yyyy-MM-dd}` | `2026-12-30` |
+| A date in a week, or yesterday | `${date:now+7d:yyyy-MM-dd}`, `${date:now-1d:yyyy-MM-dd}` |  |
+| The time in a time zone | `${date-with-timezone:now:UTC:HH:mm}` | `21:05` |JSON and XML   
+| You want | Write | You get |
+| --- | --- | --- |
+| A value of a JSON document | `${jsonpath($.name)}`, `${jq(.name)}`, `${simpleJsonpath(name)}` | The last one needs no extra dependency |
+| A value of an XML document | `${string:xpath(/order/item/text())}` | `Pen` |
+| An object to JSON | `${toJson(${body})}` | `{"name":"Camel"}` |
+| Easy to read, or on one line | `${pretty(${body})}`, `${compact()}` |  |Other   
+| You want | Write | You get |
+| --- | --- | --- |
+| A unique id | `${uuid(random)}` | `e548137a-93c8-4057-8493-22c7ef2b9159` |
+| A checksum | `${hash(${body})}` | SHA-256 as hex text |
+| An environment variable, or a property with a default | `${env.HOME}`, `${properties:timeout:30}` |  |
+| The error, in an error handler | `${exception.message}` |  |
+| The result of one function to the next | `${trim()} ~> ${uppercase()}` | `abc` with spaces around it gives `ABC` |
+
+The Camel CLI evaluates an expression without a route:
+
+```bash
+camel eval expression --isolated --language=simple --template='${uppercase()}' --body='hello'
+```
+
+See [Transforming Messages with Camel CLI](../../../manual/camel-jbang-transforming.md) for more.
+
+## All Functions From A to Z
+
+**A**   [`a2a`](#fn-a2a), [`abs`](#fn-abs), [`assert`](#fn-assert), [`attachment`](#fn-attachment), [`attachmentContent`](#fn-attachmentcontent), [`attachmentContentAs`](#fn-attachmentcontentas), [`attachmentContentAsText`](#fn-attachmentcontentastext), [`attachmentHeader`](#fn-attachmentheader), [`attachmentHeaderAs`](#fn-attachmentheaderas), [`attachments`](#fn-attachments), [`attachmentsKeys`](#fn-attachmentskeys), [`average`](#fn-average)
+
+**B**   [`base64Decode`](#fn-base64decode), [`base64Encode`](#fn-base64encode), [`bean`](#fn-bean), [`body`](#fn-body), [`bodyAs`](#fn-bodyas), [`bodyOneLine`](#fn-bodyoneline), [`bodyType`](#fn-bodytype)
+
+**C**   [`camelContext`](#fn-camelcontext), [`camelId`](#fn-camelid), [`canonicalXml`](#fn-canonicalxml), [`capitalize`](#fn-capitalize), [`ceil`](#fn-ceil), [`clearAttachments`](#fn-clearattachments), [`collate`](#fn-collate), [`compact`](#fn-compact), [`concat`](#fn-concat), [`contains`](#fn-contains), [`convertTo`](#fn-convertto)
+
+**D**   [`date`](#fn-date), [`date-with-timezone`](#fn-date-with-timezone), [`distinct`](#fn-distinct)
+
+**E**   [`empty`](#fn-empty), [`env`](#fn-env), [`escape`](#fn-escape), [`exception`](#fn-exception), [`exchange`](#fn-exchange), [`exchangeId`](#fn-exchangeid), [`exchangeProperty`](#fn-exchangeproperty)
+
+**F**   [`filter`](#fn-filter), [`floor`](#fn-floor), [`forEach`](#fn-foreach), [`fromRouteId`](#fn-fromrouteid), [`function`](#fn-function)
+
+**H**   [`hash`](#fn-hash), [`header`](#fn-header), [`headerAs`](#fn-headeras), [`headers`](#fn-headers), [`hostname`](#fn-hostname), [`htmlClean`](#fn-htmlclean), [`htmlDecode`](#fn-htmldecode), [`htmlParse`](#fn-htmlparse)
+
+**I**   [`id`](#fn-id), [`iif`](#fn-iif), [`isAlpha`](#fn-isalpha), [`isAlphaNumeric`](#fn-isalphanumeric), [`isEmpty`](#fn-isempty), [`isNumeric`](#fn-isnumeric), [`isValidJson`](#fn-isvalidjson), [`isValidXml`](#fn-isvalidxml)
+
+**J**   [`join`](#fn-join), [`jq`](#fn-jq), [`jsonpath`](#fn-jsonpath)
+
+**K**   [`kindOfType`](#fn-kindoftype)
+
+**L**   [`length`](#fn-length), [`list`](#fn-list), [`listAdd`](#fn-listadd), [`listRemove`](#fn-listremove), [`load`](#fn-load), [`logExchange`](#fn-logexchange), [`lowercase`](#fn-lowercase)
+
+**M**   [`mandatoryBodyAs`](#fn-mandatorybodyas), [`map`](#fn-map), [`mapAdd`](#fn-mapadd), [`mapRemove`](#fn-mapremove), [`max`](#fn-max), [`messageAs`](#fn-messageas), [`messageHistory`](#fn-messagehistory), [`messageTimestamp`](#fn-messagetimestamp), [`min`](#fn-min)
+
+**N**   [`newEmpty`](#fn-newempty), [`normalizeWhitespace`](#fn-normalizewhitespace), [`not`](#fn-not), [`null`](#fn-null)
+
+**O**   [`originalBody`](#fn-originalbody)
+
+**P**   [`pad`](#fn-pad), [`pretty`](#fn-pretty), [`prettyBody`](#fn-prettybody), [`properties`](#fn-properties), [`propertiesExist`](#fn-propertiesexist)
+
+**Q**   [`quote`](#fn-quote)
+
+**R**   [`random`](#fn-random), [`range`](#fn-range), [`ref`](#fn-ref), [`replace`](#fn-replace), [`reverse`](#fn-reverse), [`round`](#fn-round), [`routeGroup`](#fn-routegroup), [`routeId`](#fn-routeid)
+
+**S**   [`safeQuote`](#fn-safequote), [`semantic`](#fn-semantic), [`setAttachment`](#fn-setattachment), [`setHeader`](#fn-setheader), [`setVariable`](#fn-setvariable), [`shuffle`](#fn-shuffle), [`simpleJsonpath`](#fn-simplejsonpath), [`size`](#fn-size), [`skip`](#fn-skip), [`sort`](#fn-sort), [`split`](#fn-split), [`stepId`](#fn-stepid), [`stripXmlComments`](#fn-stripxmlcomments), [`stripXmlDeclaration`](#fn-stripxmldeclaration), [`stripXmlNamespaces`](#fn-stripxmlnamespaces), [`substring`](#fn-substring), [`substringAfter`](#fn-substringafter), [`substringBefore`](#fn-substringbefore), [`substringBetween`](#fn-substringbetween), [`sum`](#fn-sum), [`sys`](#fn-sys), [`sysenv`](#fn-sysenv)
+
+**T**   [`threadId`](#fn-threadid), [`threadName`](#fn-threadname), [`throwException`](#fn-throwexception), [`toJson`](#fn-tojson), [`toJsonBody`](#fn-tojsonbody), [`toPrettyJson`](#fn-toprettyjson), [`toPrettyJsonBody`](#fn-toprettyjsonbody), [`trim`](#fn-trim), [`type`](#fn-type)
+
+**U**   [`unescape`](#fn-unescape), [`unquote`](#fn-unquote), [`uppercase`](#fn-uppercase), [`uuid`](#fn-uuid)
+
+**V**   [`val`](#fn-val), [`variable`](#fn-variable), [`variableAs`](#fn-variableas), [`variables`](#fn-variables)
+
+**X**   [`xpath`](#fn-xpath)
+
 ## Built-in Simple Functions
 
 The Simple language has many built-in functions which allows access to various part of Camel and the current `Exchange`, the message payload such as body and headers, and much more.
@@ -150,11 +259,12 @@ from("direct:email")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:email
-    steps:
-      - log:
-          message: "Sending welcome email to customer ${header.id} with status ${variable.level}"
+- route:
+    from:
+      uri: direct:email
+      steps:
+        - log:
+            message: "Sending welcome email to customer ${header.id} with status ${variable.level}"
 ```
 
 > **Note**
@@ -389,7 +499,7 @@ To use OS environment variables you can also use the `${sysenv.key}` function (a
 
 You can get the current thread id by the `${threadId}` function (returns a numeric id), and the name via `${threadName}` (returns the thread name such as `Camel (camel-1) thread #1 - direct://start`).
 
-And you can generate unique IDs with the [Camel UUID Generator](../../../manual/uuidgenerator.md) by the `uuid` function. The generator supports different kinds `default`, `classic`, `short`, `simple` and `random`, such as `${uuid(random)}`. For example `${uuid}` returns a UUID like `ID-myhost-1234-1234567890-0-1`, and `${uuid(short)}` returns a shorter form. You can also bind a custom `UuidGenerator` to the registry and use it by name: `${uuid(myGenerator)}`.
+And you can generate unique IDs with the [Camel UUID Generator](../../../manual/extending-camel.md#_uuid_generator) by the `uuid` function. The generator supports different kinds `default`, `classic`, `short`, `simple` and `random`, such as `${uuid(random)}`. For example `${uuid}` returns an id like `6E23F27996D9DC6-0000000000000000`, `${uuid(classic)}` one with the host name such as `ID-myhost-1798664778500-0-1`, `${uuid(short)}` one such as `20358-0000000000`, and `${uuid(random)}` a standard random UUID. You can also bind a custom `UuidGenerator` to the registry and use it by name: `${uuid(myGenerator)}`.
 
 To load data from classpath, you can use the load function such as `$\{load(myrules.json)}`. If the file is not present on classpath, then an exception is thrown. However, you can mark the file as optional as follows: `$\{load(myrules.json?optional=true)}`, which will return `null` if the file does not exists.
 
@@ -610,12 +720,14 @@ from("direct:map")
       uri: direct:map
       steps:
         - transform:
-            simple: |-
-              {
-                "roll": ${jq(.id)},
-                "country": "${jq(.country // constant("sweden"))}",
-                "fullname": "${jq(.name)}"
-              }
+            expression:
+              simple:
+                expression: |-
+                  {
+                    "roll": ${jq(.id)},
+                    "country": "${jq(.country // constant("sweden"))}",
+                    "fullname": "${jq(.name)}"
+                  }
         - to:
             uri: log:data
 ```
@@ -661,12 +773,14 @@ from("direct:map")
       uri: direct:map
       steps:
         - transform:
-            simple: |-
-              {
-                "roll": ${jsonpath($.id)},
-                "years": ${jsonpath($.age)},
-                "fullname": "${jsonpath($.name)}"
-              }
+            expression:
+              simple:
+                expression: |-
+                  {
+                    "roll": ${jsonpath($.id)},
+                    "years": ${jsonpath($.age)},
+                    "fullname": "${jsonpath($.name)}"
+                  }
         - to:
             uri: log:data
 ```
@@ -724,12 +838,14 @@ from("direct:map")
       uri: direct:map
       steps:
         - transform:
-            simple: |-
-              {
-                "roll": ${simpleJsonpath(id)},
-                "years": ${simpleJsonpath(age)},
-                "fullname": "${simpleJsonpath(name)}"
-              }
+            expression:
+              simple:
+                expression: |-
+                  {
+                    "roll": ${simpleJsonpath(id)},
+                    "years": ${simpleJsonpath(age)},
+                    "fullname": "${simpleJsonpath(name)}"
+                  }
         - to:
             uri: log:data
 ```
@@ -866,12 +982,14 @@ from("direct:map")
       uri: direct:map
       steps:
         - transform:
-            simple: |-
-              {
-                "id": ${xpath(/order/@id)},
-                "item": "${xpath(/order/item)}",
-                "fullname": "${xpath(/order/first)} ${xpath(/order/last)}"
-              }
+            expression:
+              simple:
+                expression: |-
+                  {
+                    "id": ${xpath(/order/@id)},
+                    "item": "${xpath(/order/item)}",
+                    "fullname": "${xpath(/order/first)} ${xpath(/order/last)}"
+                  }
         - to:
             uri: log:data
 ```
@@ -973,7 +1091,7 @@ This requires having `camel-attachments` JAR on the classpath.
 | `setAttachment(key,exp)` | `null` | Sets an attachment with payload from the message body/expression. |
 | `clearAttachments` | `null` | Removes all existing attachments on the message. |
 
-The attachment functions are only used with components that supports `javax.attachments` APIs such as `camel-cxf`, `camel-http`, `camel-mail`, `camel-platform-http`, `camel-spring-ws`, etc.
+The attachment functions are only used with components that support attachments (`camel-attachments`), such as `camel-cxf`, `camel-http`, `camel-mail`, `camel-platform-http`, `camel-spring-ws`, etc.
 
 > **Note**
 > The _key_ is the attachment filename such as `mydata.xml` or an `int` to lookup by index (0 = first).

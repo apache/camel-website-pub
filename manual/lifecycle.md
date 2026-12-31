@@ -6,9 +6,9 @@ Many of Camel’s classes implement `Service` such as `CamelContext` along with 
 
 When you use Camel you typically have to start the `CamelContext` which will start all the various components and endpoints and activate the routing rules until the context is stopped again.
 
-`CamelContext.start()` returns as soon as Camel is started: it does not wait for messages. The thread pools that Camel creates, such as the ones of the consumers that poll, use daemon threads, which do not keep the JVM running. A `main` method that creates a `CamelContext`, calls `start()` and returns ends the JVM, often before the first poll, and without an error. Use `Main.run()` of [Camel Main](../components/4.22.x/others/main.md), which blocks until Camel is stopped, or run Camel in Spring Boot or Quarkus.
+`CamelContext.start()` returns as soon as Camel is started: it does not wait for messages. The thread pools that Camel creates, such as the ones of the consumers that poll, use daemon threads, which do not keep the JVM running. A `main` method that creates a `CamelContext`, calls `start()` and returns ends the JVM, often before the first poll, and without an error. Use `Main.run()` of [Camel Main](camel-main.md), which blocks until Camel is stopped, or run Camel in Spring Boot or Quarkus.
 
-To run Camel until a batch of work is done and then stop, see "Running until the work is done" in [Camel Main](../components/4.22.x/others/main.md).
+To run Camel until a batch of work is done and then stop, see "Running until the work is done" in [Camel Main](camel-main.md).
 
 ## CamelContext Lifecycle
 

@@ -116,24 +116,26 @@ from("direct:welcome")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:welcome
-    steps:
-      - transform:
-          simple:
-            expression: |-
-                $init{
-                  $greeting := ${uppercase('Hello ${body}')};
-                  $level := ${header.code > 999 ? 'Gold' : 'Silver'};
-                }init$
-                {
-                  "message": "$greeting",
-                  "status": "$level"
-                }
-      - to:
-          uri: kafka:welcome
-      - log:
-          message: "Sending welcome email to customer with status ${variable.level}"
+- route:
+    from:
+      uri: direct:welcome
+      steps:
+        - transform:
+            expression:
+              simple:
+                expression: |-
+                    $init{
+                      $greeting := ${uppercase('Hello ${body}')};
+                      $level := ${header.code > 999 ? 'Gold' : 'Silver'};
+                    }init$
+                    {
+                      "message": "$greeting",
+                      "status": "$level"
+                    }
+        - to:
+            uri: kafka:welcome
+        - log:
+            message: "Sending welcome email to customer with status ${variable.level}"
 ```
 
 Notice how we can refer to the variable (`$level`) in the log statement using the standard `${variable.xxx}` syntax.
@@ -225,7 +227,9 @@ from("seda:orders")
       uri: seda:orders
       steps:
         - filter:
-            simple: "${header.foo}"
+            expression:
+              simple:
+                expression: "${header.foo}"
             steps:
               - to:
                   uri: seda:fooOrders
@@ -263,7 +267,9 @@ from("direct:hello")
       uri: direct:hello
       steps:
         - transform:
-            simple: "Hello ${header.user} how are you?"
+            expression:
+              simple:
+                expression: "Hello ${header.user} how are you?"
         - to:
             uri: mock:reply
 ```
@@ -300,7 +306,9 @@ from("direct:hello")
       uri: direct:hello
       steps:
         - transform:
-            simple: "The today is ${date:now:yyyyMMdd} and it is a great day."
+            expression:
+              simple:
+                expression: "The today is ${date:now:yyyyMMdd} and it is a great day."
         - to:
             uri: mock:reply
 ```
@@ -335,7 +343,9 @@ from("direct:order")
       uri: direct:order
       steps:
         - transform:
-            simple: "OrderId: ${bean:orderIdGenerator}"
+            expression:
+              simple:
+                expression: "OrderId: ${bean:orderIdGenerator}"
         - to:
             uri: mock:reply
 ```
@@ -372,7 +382,9 @@ from("direct:order")
       uri: direct:order
       steps:
         - transform:
-            simple: "OrderId: ${bean:orderIdGenerator.generateId}"
+            expression:
+              simple:
+                expression: "OrderId: ${bean:orderIdGenerator.generateId}"
         - to:
             uri: mock:reply
 ```
@@ -407,7 +419,9 @@ from("direct:order")
       uri: direct:order
       steps:
         - transform:
-            simple: "OrderId: ${bean:orderIdGenerator?method=generateId}"
+            expression:
+              simple:
+                expression: "OrderId: ${bean:orderIdGenerator?method=generateId}"
         - to:
             uri: mock:reply
 ```
@@ -498,7 +512,9 @@ from("direct:order")
       uri: direct:order
       steps:
         - transform:
-            simple: "${replace(&quot; , &apos;)}"
+            expression:
+              simple:
+                expression: "${replace(&quot; , &apos;)}"
         - to:
             uri: mock:reply
 ```
@@ -615,9 +631,10 @@ from("direct:json")
       uri: direct:json
       steps:
         - setBody:
-            simple:
-              expression: "{ \"name\": \"Jack\", \"age\": 44 }"
-              pretty: true
+            expression:
+              simple:
+                expression: "{ \"name\": \"Jack\", \"age\": 44 }"
+                pretty: true
         - to:
             uri: mock:result
 ```
@@ -689,7 +706,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            simple: "Hello ${foo}"
+            expression:
+              simple:
+                expression: "Hello ${foo}"
         - to:
             uri: mock:result
 ```
@@ -744,9 +763,13 @@ from("direct:start")
       steps:
         - setVariable:
             name: msg
-            constant: "Moon"
+            expression:
+              constant:
+                expression: "Moon"
         - setBody:
-            simple: "Bye ${foo(${variable.msg})}"
+            expression:
+              simple:
+                expression: "Bye ${foo(${variable.msg})}"
         - to:
             uri: mock:result
 ```
@@ -786,9 +809,13 @@ from("direct:start")
       steps:
         - setVariable:
             name: msg
-            constant: "Moon"
+            expression:
+              constant:
+                expression: "Moon"
         - setBody:
-            simple: "Bye ${variable.msg} ~> ${foo}"
+            expression:
+              simple:
+                expression: "Bye ${variable.msg} ~> ${foo}"
         - to:
             uri: mock:result
 ```

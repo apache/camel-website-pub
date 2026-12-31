@@ -457,7 +457,7 @@ A `KafkaIdempotentRepository` has the following properties:
 > **Note**
 > The Kafka idempotent repository is eventually consistent. Each instance checks its own local cache, and sees the adds of the other instances only after it has polled them from the topic. Two instances can both accept the same key within that lag. It is not a lock for competing consumers: use a repository that adds atomically in a shared store, such as JDBC, Hazelcast, Infinispan (remote) or Redis, when two instances must never process the same key.
 
-The repository can be instantiated by defining the `topic` and `bootstrapServers`, or the `producerConfig` and `consumerConfig` property sets can be explicitly defined to enable features such as SSL/SASL. To use, this repository must be placed in the Camel registry, either manually or by registration as a bean in Spring, as it is `CamelContext` aware.
+The repository can be instantiated by defining the `topic` and `bootstrapServers`, or the `producerConfig` and `consumerConfig` property sets can be explicitly defined to enable features such as SSL/SASL. To use, this repository must be placed in the Camel registry, as it is `CamelContext` aware.
 
 Sample usage is as follows:
 
@@ -476,28 +476,26 @@ registry.put("insertDbIdemRepo", kafkaIdempotentRepository);
 _XML: registering the bean_
 
 ```xml
-<!-- simple -->
-<bean id="insertDbIdemRepo"
-  class="org.apache.camel.processor.idempotent.kafka.KafkaIdempotentRepository">
-  <property name="topic" value="idempotent-db-inserts"/>
-  <property name="bootstrapServers" value="localhost:9091"/>
+<bean name="insertDbIdemRepo" type="org.apache.camel.processor.idempotent.kafka.KafkaIdempotentRepository">
+  <properties>
+    <property key="topic" value="idempotent-db-inserts"/>
+    <property key="bootstrapServers" value="localhost:9091"/>
+  </properties>
 </bean>
+```
 
-<!-- complex -->
-<bean id="insertDbIdemRepo"
-  class="org.apache.camel.processor.idempotent.kafka.KafkaIdempotentRepository">
-  <property name="topic" value="idempotent-db-inserts"/>
-  <property name="maxCacheSize" value="10000"/>
-  <property name="consumerConfig">
-    <props>
-      <prop key="bootstrap.servers">localhost:9091</prop>
-    </props>
-  </property>
-  <property name="producerConfig">
-    <props>
-      <prop key="bootstrap.servers">localhost:9091</prop>
-    </props>
-  </property>
+With the properties of the Kafka clients:
+
+_XML: registering the bean with client properties_
+
+```xml
+<bean name="insertDbIdemRepo" type="org.apache.camel.processor.idempotent.kafka.KafkaIdempotentRepository">
+  <properties>
+    <property key="topic" value="idempotent-db-inserts"/>
+    <property key="maxCacheSize" value="10000"/>
+    <property key="consumerConfig[bootstrap.servers]" value="localhost:9091"/>
+    <property key="producerConfig[bootstrap.servers]" value="localhost:9091"/>
+  </properties>
 </bean>
 ```
 
@@ -532,7 +530,8 @@ from("direct:performInsert")
         - idempotentConsumer:
             idempotentRepository: "#insertDbIdemRepo"
             expression:
-              header: id
+              header:
+                expression: id
             steps:
               - to:
                   uri: "sql:INSERT INTO ..."

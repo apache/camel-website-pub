@@ -183,9 +183,13 @@ from("direct:enveloping")
       uri: direct:enveloping
       steps:
         - to:
-            uri: "xmlsecurity-sign://enveloping?keyAccessor=#accessor"
+            uri: "xmlsecurity-sign://enveloping"
+            parameters:
+              keyAccessor: "#accessor"
         - to:
-            uri: "xmlsecurity-verify://enveloping?keySelector=#selector"
+            uri: "xmlsecurity-verify://enveloping"
+            parameters:
+              keySelector: "#selector"
         - to:
             uri: mock:result
 ```
@@ -335,38 +339,49 @@ from("direct:detached")
       uri: direct:detached
       steps:
         - to:
-            uri: "xmlsecurity-sign://detached?keyAccessor=#keyAccessorBean&xpathsToIdAttributes=#xpathsToIdAttributesBean&schemaResourceUri=Test.xsd"
+            uri: "xmlsecurity-sign://detached"
+            parameters:
+              keyAccessor: "#keyAccessorBean"
+              xpathsToIdAttributes: "#xpathsToIdAttributesBean"
+              schemaResourceUri: Test.xsd
         - to:
-            uri: "xmlsecurity-verify://detached?keySelector=#keySelectorBean&schemaResourceUri=Test.xsd"
+            uri: "xmlsecurity-verify://detached"
+            parameters:
+              keySelector: "#keySelectorBean"
+              schemaResourceUri: Test.xsd
         - to:
             uri: mock:result
 ```
 
-**Spring Bean Configuration Example**
+**The filter as a bean**
+
+_XML-only: the bean for \`xpathsToIdAttributes\`_
 
 ```xml
-<bean id="xpathsToIdAttributesBean" class="java.util.ArrayList">
-      <constructor-arg type="java.util.Collection">
-          <list>
-              <bean
-                  class="org.apache.camel.component.xmlsecurity.api.XmlSignatureHelper"
-                  factory-method="getXpathFilter">
-                  <constructor-arg type="java.lang.String"
-                      value="/ns:root/a/@ID" />
-                  <constructor-arg>
-                      <map key-type="java.lang.String" value-type="java.lang.String">
-                          <entry key="ns" value="http://test" />
-                      </map>
-                  </constructor-arg>
-              </bean>
-          </list>
-      </constructor-arg>
+<camel>
+  <bean name="namespaces" type="java.util.Map" factoryMethod="of">
+    <constructors>
+      <constructor index="0" value="ns"/>
+      <constructor index="1" value="http://test"/>
+    </constructors>
   </bean>
+
+  <bean name="idFilter" type="org.apache.camel.component.xmlsecurity.api.XmlSignatureHelper" factoryMethod="getXpathFilter">
+    <constructors>
+      <constructor index="0" value="/ns:root/a/@ID"/>
+      <constructor index="1" value="#bean:namespaces"/>
+    </constructors>
+  </bean>
+
+  <bean name="xpathsToIdAttributesBean" type="java.util.List" factoryMethod="of">
+    <constructors>
+      <constructor index="0" value="#bean:idFilter"/>
+    </constructors>
+  </bean>
+</camel>
 ```
 
 ## XAdES-BES/EPES for the Signer Endpoint
-
-**Since Camel 2.15.0**
 
 [XML Advanced Electronic Signatures (XAdES)](http://www.etsi.org/deliver/etsi_ts/101900_101999/101903/01.04.02_60/ts_101903v010402p.pdf) defines extensions to XML Signature. This standard was defined by the [European Telecommunication Standards Institute](http://www.etsi.org/) and allows you to create signatures which are compliant to the [European Union Directive (1999/93/EC) on a Community framework for electronic signatures](http://eur-lex.europa.eu/LexUriServ/LexUriServ.do?uri=OJ:L:2000:013:0012:0020:EN:PDF). XAdES defines different sets of signature properties which are called signature forms. We support the signature forms **Basic Electronic Signature** (XAdES-BES) and **Explicit Policy Based Electronic Signature** (XAdES-EPES) for the Signer Endpoint. The forms **Electronic** **Signature with Validation Data** XAdES-T and XAdES-C are not supported.
 
@@ -401,7 +416,7 @@ You can configure the XAdES-BES/EPES properties via the bean `org.apache.camel.c
 _Java-only: programmatic XAdES signature properties configuration_
 
 ```java
-Keystore keystore = ... // load a keystore
+KeyStore keystore = ... // load a keystore
 DefaultKeyAccessor accessor = new DefaultKeyAccessor();
 accessor.setKeyStore(keystore);
 accessor.setPassword("password");
@@ -412,7 +427,7 @@ props.setNamespace("http://uri.etsi.org/01903/v1.3.2#"); // sets the namespace f
 props.setPrefix("etsi"); // sets the prefix for the XAdES elements, default value is "etsi"
 
 // signing certificate
-props.setKeystore(keystore));
+props.setKeystore(keystore);
 props.setAlias("cert_alias"); // specify the alias of the signing certificate in the keystore = signer key alias
 props.setDigestAlgorithmForSigningCertificate(DigestMethod.SHA256); // possible values for the algorithm are "http://www.w3.org/2000/09/xmldsig#sha1", "http://www.w3.org/2001/04/xmlenc#sha256", "http://www.w3.org/2001/04/xmldsig-more#sha384", "http://www.w3.org/2001/04/xmlenc#sha512", default value is "http://www.w3.org/2001/04/xmlenc#sha256"
 props.setSigningCertificateURIs(Collections.singletonList("http://certuri"));
@@ -477,40 +492,41 @@ from("direct:xades").to("xmlsecurity-sign://xades?keyAccessor=#keyAccessorDefaul
              .to("mock:result");
 ```
 
-**XAdES-BES/EPES Example in Spring XML**
+**XAdES-BES/EPES Example in XML**
 
-_XML-only: Spring bean configuration for XAdES signature properties_
+_XML-only: bean configuration for XAdES signature properties_
 
 ```xml
-...
-<from uri="direct:xades" />
-    <to
-        uri="xmlsecurity-sign://xades?keyAccessor=#accessorRsa&amp;properties=#xadesProperties" />
-    <to uri="mock:result" />
-...
-<bean id="xadesProperties"
-    class="org.apache.camel.component.xmlsecurity.api.XAdESSignatureProperties">
-    <!-- For more properties see the previous Java DSL example.
-         If you want to have a signing certificate then use the bean class DefaultXAdESSignatureProperties (see the previous Java DSL example). -->
-    <property name="signaturePolicy" value="ExplicitId" />
-    <property name="sigPolicyId" value="http://www.test.com/policy.pdf" />
-    <property name="sigPolicyIdDescription" value="factura" />
-    <property name="signaturePolicyDigestAlgorithm" value="http://www.w3.org/2000/09/xmldsig#sha1" />
-    <property name="signaturePolicyDigestValue" value="Ohixl6upD6av8N7pEvDABhEL1hM=" />
-    <property name="signerClaimedRoles" ref="signerClaimedRoles_XMLSigner" />
-    <property name="dataObjectFormatDescription" value="Factura electrónica" />
-    <property name="dataObjectFormatMimeType" value="text/xml" />
-</bean>
-<bean class="java.util.ArrayList" id="signerClaimedRoles_XMLSigner">
-    <constructor-arg>
-        <list>
-            <value>Emisor</value>
-            <value>&lt;ClaimedRole
-                xmlns=&quot;http://uri.etsi.org/01903/v1.3.2#&quot;&gt;&lt;test
-                xmlns=&quot;http://test.com/&quot;&gt;test&lt;/test&gt;&lt;/ClaimedRole&gt;</value>
-        </list>
-    </constructor-arg>
-</bean>
+<camel>
+  <!-- For more properties see the previous Java DSL example.
+       If you want to have a signing certificate then use the bean class DefaultXAdESSignatureProperties (see the previous Java DSL example). -->
+  <bean name="xadesProperties" type="org.apache.camel.component.xmlsecurity.api.XAdESSignatureProperties">
+    <properties>
+      <property key="signaturePolicy" value="ExplicitId"/>
+      <property key="sigPolicyId" value="http://www.test.com/policy.pdf"/>
+      <property key="sigPolicyIdDescription" value="factura"/>
+      <property key="signaturePolicyDigestAlgorithm" value="http://www.w3.org/2001/04/xmlenc#sha256"/>
+      <property key="signaturePolicyDigestValue" value="THE_BASE64_DIGEST_OF_THE_POLICY"/>
+      <property key="signerClaimedRoles" value="#bean:signerRoles"/>
+      <property key="dataObjectFormatDescription" value="Factura electrónica"/>
+      <property key="dataObjectFormatMimeType" value="text/xml"/>
+    </properties>
+  </bean>
+
+  <!-- a role is a text or an XML fragment -->
+  <bean name="signerRoles" type="java.util.List" factoryMethod="of">
+    <constructors>
+      <constructor index="0" value="Emisor"/>
+      <constructor index="1" value="&lt;ClaimedRole xmlns=&quot;http://uri.etsi.org/01903/v1.3.2#&quot;&gt;&lt;test xmlns=&quot;http://test.com/&quot;&gt;test&lt;/test&gt;&lt;/ClaimedRole&gt;"/>
+    </constructors>
+  </bean>
+
+  <route>
+    <from uri="direct:xades"/>
+    <to uri="xmlsecurity-sign:xades?keyAccessor=#accessorRsa&amp;properties=#xadesProperties"/>
+    <to uri="mock:result"/>
+  </route>
+</camel>
 ```
 
 ### Limitations with regard to XAdES version 1.4.2
@@ -540,7 +556,7 @@ _XML-only: Spring bean configuration for XAdES signature properties_
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

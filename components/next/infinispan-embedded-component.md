@@ -391,24 +391,24 @@ context.addRoutes(new RouteBuilder() {
 **XML**
 
 ```xml
-<bean id="infinispanRepo" class="org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedIdempotentRepository" destroy-method="stop">
-  <constructor-arg value="idempotent"/> (1)
-  <property name="configuration"> (2)
-    <bean class="org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedConfiguration">
-      <property name="configurationUri" value="classpath:infinispan.xml"/>
-    </bean>
-  </property>
-</bean>
+<camel>
+  <bean name="infinispanRepo" type="org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedIdempotentRepository" destroyMethod="stop">
+    <constructors>
+      <constructor index="0" value="idempotent"/> (1)
+    </constructors>
+    <properties>
+      <property key="configuration.configurationUri" value="classpath:infinispan.xml"/> (2)
+    </properties>
+  </bean>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:start" />
-        <idempotentConsumer idempotentRepository="infinispanRepo"> (3)
-            <header>MessageID</header>
-            <to uri="mock:result" />
-        </idempotentConsumer>
-    </route>
-</camelContext>
+  <route>
+    <from uri="direct:start"/>
+    <idempotentConsumer idempotentRepository="infinispanRepo"> (3)
+      <header>MessageID</header>
+      <to uri="mock:result"/>
+    </idempotentConsumer>
+  </route>
+</camel>
 ```
 
 1.  Set the name of the cache that will be used by the repository
@@ -480,28 +480,26 @@ context.addRoutes(new RouteBuilder() {
 **XML**
 
 ```xml
-<bean id="infinispanRepo" class="org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedAggregationRepository" destroy-method="stop">
-  <constructor-arg value="aggregation"/> (1)
-  <property name="configuration"> (2)
-    <bean class="org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedConfiguration">
-      <property name="configurationUri" value="classpath:infinispan.xml"/>
-    </bean>
-  </property>
-</bean>
+<camel>
+  <bean name="infinispanRepo" type="org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedAggregationRepository" destroyMethod="stop">
+    <constructors>
+      <constructor index="0" value="aggregation"/> (1)
+    </constructors>
+    <properties>
+      <property key="configuration.configurationUri" value="classpath:infinispan.xml"/> (2)
+    </properties>
+  </bean>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:start" />
-        <aggregate aggregationStrategy="myStrategy"
-                   completionSize="3"
-                   aggregationRepository="infinispanRepo"> (3)
-            <correlationExpression>
-                <header>MessageID</header>
-            </correlationExpression>
-            <to uri="mock:result"/>
-        </aggregate>
-    </route>
-</camelContext>
+  <route>
+    <from uri="direct:start"/>
+    <aggregate aggregationStrategy="myStrategy" completionSize="3" aggregationRepository="infinispanRepo"> (3)
+      <correlationExpression>
+        <header>MessageID</header>
+      </correlationExpression>
+      <to uri="mock:result"/>
+    </aggregate>
+  </route>
+</camel>
 ```
 
 1.  Set the name of the cache that will be used by the repository
@@ -546,7 +544,7 @@ context.addRoutes(new RouteBuilder() {
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

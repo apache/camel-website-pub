@@ -1,14 +1,10 @@
 # iCal
 
-**Since Camel 2.12**
-
 The ICal dataformat is used for working with [iCalendar](http://en.wikipedia.org/wiki/ICalendar) messages.
 
 A typical iCalendar message looks like:
 
-_Java-only: example of an iCalendar message format_
-
-```java
+```text
 BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//Events Calendar//iCal4j 1.0//EN
@@ -25,6 +21,48 @@ ATTENDEE;ROLE=OPT-PARTICIPANT;CN=Developer 2:mailto:dev2@mycompany.com
 END:VEVENT
 END:VCALENDAR
 ```
+
+-   **Category**: Calendar
+-   **Use it as**: `ical` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.12
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/ical.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/ical.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-ical</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-ical-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-ical</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-ical` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (1) | [Message Body](#_generated_body)
 
 ## Options
 
@@ -90,15 +128,4 @@ from("direct:ical-unmarshal")
             ical: {}
         - to:
             uri: mock:marshaled
-```
-
-Maven users will need to add the following dependency to their `pom.xml` for this component:
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ical</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
 ```

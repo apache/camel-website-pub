@@ -74,7 +74,7 @@ For a producer, the host is the server to connect to. For a consumer, the host i
 
 ### Registry-based Options
 
-Codec Handlers and SSL Keystores can be enlisted in the Registry, such as in the Spring XML file. The values that could be passed in are the following:
+Codec Handlers and SSL Keystores can be enlisted in the Registry, such as in an XML or YAML file. The values that could be passed in are the following:
 
  
 | Name | Description |
@@ -232,40 +232,28 @@ registry.bind("encoders", encoders);
 registry.bind("decoders", decoders);
 ```
 
-Spring’s native collections support can be used to specify the codec lists in an application context
+In XML, each codec is a bean:
 
 ```xml
-<util:list id="decoders" list-class="java.util.LinkedList">
-        <bean class="org.apache.camel.component.netty.ChannelHandlerFactories" factory-method="newLengthFieldBasedFrameDecoder">
-            <constructor-arg value="1048576"/>
-            <constructor-arg value="0"/>
-            <constructor-arg value="4"/>
-            <constructor-arg value="0"/>
-            <constructor-arg value="4"/>
-        </bean>
-        <bean class="io.netty.handler.codec.string.StringDecoder"/>
-    </util:list>
+<camel>
+  <bean name="length-encoder" type="io.netty.handler.codec.LengthFieldPrepender">
+    <constructors>
+      <constructor index="0" value="4"/>
+    </constructors>
+  </bean>
+  <bean name="string-encoder" type="io.netty.handler.codec.string.StringEncoder"/>
 
-    <util:list id="encoders" list-class="java.util.LinkedList">
-        <bean class="io.netty.handler.codec.LengthFieldPrepender">
-            <constructor-arg value="4"/>
-        </bean>
-        <bean class="io.netty.handler.codec.string.StringEncoder"/>
-    </util:list>
-
-    <bean id="length-encoder" class="io.netty.handler.codec.LengthFieldPrepender">
-        <constructor-arg value="4"/>
-    </bean>
-    <bean id="string-encoder" class="io.netty.handler.codec.string.StringEncoder"/>
-
-    <bean id="length-decoder" class="org.apache.camel.component.netty.ChannelHandlerFactories" factory-method="newLengthFieldBasedFrameDecoder">
-        <constructor-arg value="1048576"/>
-        <constructor-arg value="0"/>
-        <constructor-arg value="4"/>
-        <constructor-arg value="0"/>
-        <constructor-arg value="4"/>
-    </bean>
-    <bean id="string-decoder" class="io.netty.handler.codec.string.StringDecoder"/>
+  <bean name="length-decoder" type="org.apache.camel.component.netty.ChannelHandlerFactories" factoryMethod="newLengthFieldBasedFrameDecoder">
+    <constructors>
+      <constructor index="0" value="1048576"/>
+      <constructor index="1" value="0"/>
+      <constructor index="2" value="4"/>
+      <constructor index="3" value="0"/>
+      <constructor index="4" value="4"/>
+    </constructors>
+  </bean>
+  <bean name="string-decoder" type="io.netty.handler.codec.string.StringDecoder"/>
+</camel>
 ```
 
 The bean names can then be used in netty endpoint definitions either as a comma-separated list or contained in a list, e.g.:
@@ -353,10 +341,14 @@ from("netty:tcp://0.0.0.0:8080")
       uri: netty:tcp://0.0.0.0:8080
       steps:
         - setBody:
-            simple: "Bye ${body}"
+            expression:
+              simple:
+                expression: "Bye ${body}"
         - setHeader:
             name: CamelNettyCloseChannelWhenComplete
-            constant: "true"
+            expression:
+              constant:
+                expression: "true"
 ```
 
 Adding custom channel pipeline factories to gain complete control over a created pipeline
@@ -439,18 +431,20 @@ For a UDP consumer whose route can be slow, set `usingExecutorService=false`, so
 
 Netty has two kinds of thread pools: boss and worker. By default, each Netty consumer and producer has their private thread pools. If you want to reuse these thread pools among multiple consumers or producers, then the thread pools must be created and enlisted in the Registry.
 
-For example, using Spring XML we can create a shared worker thread pool using the `NettyWorkerPoolBuilder` with two worker threads as shown below:
+For example, we can create a shared worker thread pool using the `NettyWorkerPoolBuilder` with two worker threads as shown below:
 
 ```xml
-<!-- use the worker pool builder to help create the shared thread pool -->
-<bean id="poolBuilder" class="org.apache.camel.component.netty.NettyWorkerPoolBuilder">
-  <property name="workerCount" value="2"/>
-</bean>
+<camel>
+  <!-- use the worker pool builder to help create the shared thread pool -->
+  <bean name="poolBuilder" type="org.apache.camel.component.netty.NettyWorkerPoolBuilder">
+    <properties>
+      <property key="workerCount" value="2"/>
+    </properties>
+  </bean>
 
-<!-- the shared worker thread pool -->
-<bean id="sharedPool" class="io.netty.channel.EventLoopGroup"
-      factory-bean="poolBuilder" factory-method="build" destroy-method="shutdownGracefully">
-</bean>
+  <!-- the shared worker thread pool -->
+  <bean name="sharedPool" type="io.netty.channel.EventLoopGroup" factoryBean="poolBuilder" factoryMethod="build" destroyMethod="shutdownGracefully"/>
+</camel>
 ```
 
 > **Tip**
@@ -678,22 +672,18 @@ NettyComponent nettyComponent = getContext().getComponent("netty", NettyComponen
 nettyComponent.getConfiguration().setSslContextParameters(scp);
 ```
 
-Spring DSL based configuration of endpoint
+XML DSL based configuration of endpoint
 
 ```xml
-...
-  <camel:sslContextParameters
-      id="sslContextParameters">
-    <camel:keyManagers
-        keyPassword="keyPassword">
-      <camel:keyStore
-          resource="/users/home/server/keystore.jks"
-          password="keystorePassword"/>
-    </camel:keyManagers>
-  </camel:sslContextParameters>...
-...
-  <to uri="netty:tcp://0.0.0.0:5150?sync=true&amp;ssl=true&amp;sslContextParameters=#sslContextParameters"/>
-...
+<camel>
+  <sslContextParameters id="sslContextParameters"
+                        keyStore="/users/home/server/keystore.jks" keystorePassword="keystorePassword"/>
+
+  <route>
+    <from uri="netty:tcp://0.0.0.0:5150?sync=true&amp;ssl=true&amp;sslContextParameters=#sslContextParameters"/>
+    <to uri="bean:orderService"/>
+  </route>
+</camel>
 ```
 
 Using Basic SSL/TLS configuration on the Jetty Component
@@ -727,7 +717,7 @@ Remember to set `needClientAuth=true` to authenticate the client, otherwise `SSL
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

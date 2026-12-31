@@ -1,11 +1,51 @@
 # Thrift
 
-**Since Camel 2.20**
-
 Camel provides a Data Format to serialize between Java and the [Apache Thrift](https://thrift.apache.org/). Apache Thrift is language-neutral and platform-neutral, so messages produced by your Camel routes may be consumed by other language implementations.
 
 > **Note**
 > Check the [Apache Thrift Implementation](https://github.com/apache/thrift) for additional details.
+
+-   **Category**: Binary
+-   **Use it as**: `thrift` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.20
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/thrift.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/thrift.md) (JVM only)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-thrift</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-thrift-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-thrift</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-thrift` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (3) | [Message Body](#_generated_body)
 
 ## Thrift Options
 
@@ -206,17 +246,4 @@ from("direct:start")
               instanceClass: org.apache.camel.dataformat.thrift.generated.Work
         - to:
             uri: mock:result
-```
-
-## Dependencies
-
-To use Thrift in your Camel routes, you need to add a dependency on **camel-thrift**, which implements this data format.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-thrift</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
 ```

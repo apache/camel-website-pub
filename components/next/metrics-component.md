@@ -88,7 +88,9 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsName
-            constant: new.name
+            expression:
+              constant:
+                expression: new.name
         - to:
             uri: metrics:counter:name.not.used
         - to:
@@ -257,7 +259,9 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            constant: "417"
+            expression:
+              constant:
+                expression: "417"
         - to:
             uri: metrics:counter:simple.counter
             parameters:
@@ -298,7 +302,9 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            simple: "${body.length}"
+            expression:
+              simple:
+                expression: "${body.length}"
         - to:
             uri: metrics:counter:body.length
         - to:
@@ -427,7 +433,9 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsHistogramValue
-            constant: "992"
+            expression:
+              constant:
+                expression: "992"
         - to:
             uri: metrics:histogram:simple.histogram
             parameters:
@@ -558,7 +566,9 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsMeterMark
-            constant: "345"
+            expression:
+              constant:
+                expression: "345"
         - to:
             uri: metrics:meter:simple.meter
             parameters:
@@ -665,7 +675,9 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsTimerAction
-            constant: start
+            expression:
+              constant:
+                expression: start
         - to:
             uri: metrics:timer:simple.timer
         - to:
@@ -762,7 +774,9 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsGaugeSubject
-            constant: myUpdatedSubject
+            expression:
+              constant:
+                expression: myUpdatedSubject
         - to:
             uri: metrics:counter:simple.gauge
             parameters:
@@ -786,11 +800,11 @@ _Java-only: adding MetricsRoutePolicyFactory to CamelContext_
 context.addRoutePolicyFactory(new MetricsRoutePolicyFactory());
 ```
 
-And from XML DSL you define a <bean> as follows:
+In XML, define a `<bean>`:
 
 ```xml
-  <!-- use camel-metrics route policy to gather metrics for all routes -->
-  <bean id="metricsRoutePolicyFactory" class="org.apache.camel.component.metrics.routepolicy.MetricsRoutePolicyFactory"/>
+<!-- use camel-metrics route policy to gather metrics for all routes -->
+<bean name="metricsRoutePolicyFactory" type="org.apache.camel.component.metrics.routepolicy.MetricsRoutePolicyFactory"/>
 ```
 
 The `MetricsRoutePolicyFactory` and `MetricsRoutePolicy` supports the following options:
@@ -804,7 +818,7 @@ The `MetricsRoutePolicyFactory` and `MetricsRoutePolicy` supports the following 
 | metricsRegistry |  | Allow using a shared `com.codahale.metrics.MetricRegistry`. If none is provided, then the `metricRegistry` bean is used, or else a new registry that the route policies share (not the registry of the `metrics:` endpoints). |
 | rateUnit | TimeUnit.SECONDS | The unit to use for rate in the metrics reporter or when dumping the statistics as json. |
 | durationUnit | TimeUnit.MILLISECONDS | The unit to use for duration in the metrics reporter or when dumping the statistics as json. |
-| namePattern | `name.routeId.type` | **Camel 2.17:** The name pattern to use. Use dot as separators, but you can change that. The values `name`, `routeId`, and `type` will be replaced with actual value. Where `name` is the name of the CamelContext. `routeId` is the name of the route. And `type` is the value of responses. |
+| namePattern | `name.routeId.type` | The name pattern to use. Use dot as separators, but you can change that. The values `name`, `routeId`, and `type` will be replaced with actual value. Where `name` is the name of the CamelContext. `routeId` is the name of the route. And `type` is the value of responses. |
 
 From Java code you can get hold of the `com.codahale.metrics.MetricRegistry` from the `org.apache.camel.component.metrics.routepolicy.MetricsRegistryService` as shown below:
 
@@ -830,11 +844,11 @@ _Java-only: setting MetricsMessageHistoryFactory on CamelContext_
 context.setMessageHistoryFactory(new MetricsMessageHistoryFactory());
 ```
 
-And from XML DSL you define a <bean> as follows:
+In XML, define a `<bean>`:
 
 ```xml
-  <!-- use camel-metrics message history to gather metrics for all messages being routed -->
-  <bean id="metricsMessageHistoryFactory" class="org.apache.camel.component.metrics.messagehistory.MetricsMessageHistoryFactory"/>
+<!-- use camel-metrics message history to gather metrics for all messages being routed -->
+<bean name="metricsMessageHistoryFactory" type="org.apache.camel.component.metrics.messagehistory.MetricsMessageHistoryFactory"/>
 ```
 
 The following options are supported on the factory:
@@ -865,13 +879,13 @@ And the JMX API the MBean is registered in the `type=services` tree with `name=M
 
 ### InstrumentedThreadPoolFactory
 
-This factory allows you to gather performance information about Camel Thread Pools by injecting a `InstrumentedThreadPoolFactory` which collects information from the inside of Camel. See more details at Advanced configuration of CamelContext using Spring
+This factory allows you to gather performance information about Camel Thread Pools by injecting a `InstrumentedThreadPoolFactory` which collects information from the inside of Camel.
 
 ## Configuring Options
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

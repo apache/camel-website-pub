@@ -1,7 +1,5 @@
 # YAML SnakeYAML
 
-**Since Camel 2.17**
-
 YAML is a Data Format to marshal and unmarshal Java objects to and from [YAML](http://www.yaml.org/).
 
 For YAML to object marshalling, Camel provides integration with three popular YAML libraries:
@@ -10,6 +8,48 @@ For YAML to object marshalling, Camel provides integration with three popular YA
     
 
 Every library requires adding the special camel component (see "Dependency…​" paragraphs further down). By default Camel uses the SnakeYAML library.
+
+-   **Category**: YAML
+-   **Use it as**: `yaml` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/snakeyaml.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/snakeyaml.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-snakeyaml</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-snakeyaml-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-snakeyaml</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-snakeyaml` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (12) | [Message Body](#_generated_body)
 
 ## YAML Options
 
@@ -126,11 +166,11 @@ from("activemq:My.Queue")
   .to("mqseries:Another.Queue");
 ```
 
-## Using YAML in Spring DSL
+## Using YAML in the XML DSL
 
-When using Data Format in Spring DSL, you need to declare the data formats first. This is done in the **DataFormats** XML tag.
+To use a data format in several routes, declare it once. This is done in the `dataFormats` XML tag:
 
-_XML-only: Spring XML data format definitions with type filters_
+_XML-only: data formats with type filters_
 
 ```xml
 <dataFormats>
@@ -207,18 +247,4 @@ from("direct:unmarshal-safe")
               ref: snake-safe
         - to:
             uri: mock:unmarshal-safe
-```
-
-## Dependencies for SnakeYAML
-
-To use YAML in your camel routes, you need to add a dependency on `camel-snakeyaml` which implements this data format.
-
-If you use maven, you could add the following to your `pom.xml`, substituting the version number for the latest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-snakeyaml</artifactId>
-  <version>${camel-version}</version>
-</dependency>
 ```

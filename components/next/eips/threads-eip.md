@@ -1,12 +1,126 @@
 # Threads
 
-How can I decouple the continued routing of a message from the current thread?
+The Threads EIP hands the message to a thread pool. The next steps of the route run there, and several messages can be processed at the same time.
 
-![Service activator icon: a message that starts a service](_images/eip/MessagingAdapterIcon.gif)
+## Example
 
-Submit the message to a thread pool, which then is responsible for the continued routing of the message.
+Five threads do the slow work. The one thread of the [SEDA](../seda-component.md) consumer only hands over the messages:
 
-In Camel, this is implemented as the Threads EIP.
+**Java**
+
+```java
+from("seda:a")
+    .threads(5)
+    .to("bean:slowService");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="seda:a"/>
+  <threads poolSize="5"/>
+  <to uri="bean:slowService"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: seda:a
+      steps:
+        - threads:
+            poolSize: 5
+        - to:
+            uri: bean:slowService
+```
+
+The messages can overtake each other, as they are processed at the same time.
+
+> **Tip**
+> Many consumers can do this themselves, with an option such as `concurrentConsumers`. Look there first. The Threads EIP is for a consumer without such an option, or when only the last part of the route is slow.
+
+## Which Thread Runs a Route
+
+The consumer at the start of the route decides which thread routes a message:
+
+-   Most consumers route the message in their own thread, such as the JMS listener thread, the thread of the HTTP server, or the timer thread.
+    
+-   [Direct](../direct-component.md) has no thread of its own: the route runs in the thread of the caller that sends to the `direct` endpoint.
+    
+-   [SEDA](../seda-component.md) hands the message to the consumer threads of the SEDA endpoint.
+    
+-   The Threads EIP, and EIPs with `parallelProcessing` (such as [Split](split-eip.md) and [Multicast](multicast-eip.md)), hand the message to a thread pool.
+    
+
+In a transacted route, the Threads EIP does not hand off the message: the remaining steps run in the same thread, as the transaction is bound to that thread.
+
+> **Note**
+> The Threads EIP hands off the remaining steps to another thread, but a caller that waits for the message to complete still waits until these steps are done. For example, a Split or Multicast without `parallelProcessing` routes its parts one at a time: it starts the next part when the previous part is done, also when the part uses `threads`. A JMS consumer without `asyncConsumer=true` waits for the message to complete before it takes the next message, and an HTTP consumer waits for the reply to send it back to the client. To process messages at the same time, use `parallelProcessing` on the EIP, the concurrency options of the consumer (such as `concurrentConsumers` of [JMS](../jms-component.md) and SEDA), or `asyncConsumer=true` on JMS.
+
+## When All Threads Are Busy
+
+Messages wait in a queue in memory when all threads are busy. This is what happens when more and more messages come:
+
+  
+| Option | What happens | Default |
+| --- | --- | --- |
+| `poolSize` | Up to this number, each message gets a thread | 10 |
+| `maxQueueSize` | Then the messages wait in the queue. With `0` there is no queue. | 1000 |
+| `maxPoolSize` | When the queue is full, more threads start, up to this number | 20 |
+| `rejectedPolicy` | When there is nothing left, the thread that brings the message does the work itself (`CallerRuns`). This slows down the consumer, and no message is lost. | `CallerRuns` |
+
+So `threads(5)` can have more than five threads, but only when 1000 messages wait. To have never more than five, set both sizes. This pool also has a small queue:
+
+**Java**
+
+```java
+from("seda:a")
+    .threads(5).maxPoolSize(5).maxQueueSize(20)
+    .to("bean:slowService");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="seda:a"/>
+  <threads poolSize="5" maxPoolSize="5" maxQueueSize="20"/>
+  <to uri="bean:slowService"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: seda:a
+      steps:
+        - threads:
+            poolSize: 5
+            maxPoolSize: 5
+            maxQueueSize: 20
+        - to:
+            uri: bean:slowService
+```
+
+The other values of `rejectedPolicy` are:
+
+-   `Abort`: the message fails with a `RejectedExecutionException`, and the [error handler](../../../manual/error-handler.md) of the route handles it.
+    
+-   `Block`: the thread waits until there is room in the queue.
+    
+
+The policies `Discard` and `DiscardOldest` of the JDK, which drop messages without an error, are not supported.
+
+## Name and Share a Pool
+
+`threadName` gives the threads a name that you find in the log and in a thread dump. Without it, they are called _Threads_.
+
+To use one pool in many routes, or to change the defaults for all of them, see the [Threading Model](../../../manual/threading-model.md). Give the id of the pool, or of the thread pool profile, as `executorService`.
 
 ## Options
 
@@ -80,153 +194,3 @@ The message body at each side of the Threads EIP: _EIP input_ is the body it nee
 | **EIP output** | `unchanged` | Continues the routing on another thread: the body stays as it was. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Using Threads EIP
-
-The example below will add a Thread pool with a pool size of five threads before sending to `mock:result`.
-
-**Java**
-
-```java
-from("seda:a")
-  .threads(5)
-  .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="seda:a"/>
-    <threads poolSize="5"/>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: seda:a
-      steps:
-        - threads:
-            poolSize: 5
-        - to:
-            uri: mock:result
-```
-
-And to use a thread pool with a task queue of only 20 elements:
-
-**Java**
-
-```java
-from("seda:a")
-  .threads(5).maxQueueSize(20)
-  .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="seda:a"/>
-    <threads poolSize="5" maxQueueSize="20"/>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: seda:a
-      steps:
-        - threads:
-            poolSize: 5
-            maxQueueSize: 20
-        - to:
-            uri: mock:result
-```
-
-And you can also use a thread pool with no queue (meaning that a task cannot be pending on a queue):
-
-**Java**
-
-```java
-from("seda:a")
-  .threads(5).maxQueueSize(0)
-  .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="seda:a"/>
-    <threads poolSize="5" maxQueueSize="0"/>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: seda:a
-      steps:
-        - threads:
-            poolSize: 5
-            maxQueueSize: 0
-        - to:
-            uri: mock:result
-```
-
-### Which thread runs a route
-
-The consumer at the start of the route decides which thread routes a message:
-
--   Most consumers route the message in their own thread, such as the JMS listener thread, the thread of the HTTP server, or the timer thread.
-    
--   [Direct](../direct-component.md) has no thread of its own: the route runs in the thread of the caller that sends to the `direct` endpoint.
-    
--   [SEDA](../seda-component.md) hands the message to the consumer threads of the SEDA endpoint.
-    
--   The Threads EIP, and EIPs with `parallelProcessing` (such as [Split](split-eip.md) and [Multicast](multicast-eip.md)), hand the message to a thread pool.
-    
-
-In a transacted route, the Threads EIP does not hand off the message: the remaining steps run in the same thread, as the transaction is bound to that thread.
-
-> **Note**
-> The Threads EIP hands off the remaining steps to another thread, but a caller that waits for the message to complete still waits until these steps are done. For example, a Split or Multicast without `parallelProcessing` routes its parts one at a time: it starts the next part when the previous part is done, also when the part uses `threads`. A JMS consumer without `asyncConsumer=true` waits for the message to complete before it takes the next message, and an HTTP consumer waits for the reply to send it back to the client. To process messages at the same time, use `parallelProcessing` on the EIP, the concurrency options of the consumer (such as `concurrentConsumers` of [JMS](../jms-component.md) and SEDA), or `asyncConsumer=true` on JMS.
-
-### About rejected tasks
-
-The Threads EIP uses a thread pool which has a worker queue for tasks. When the worker queue is full, the pool starts more threads, up to `maxPoolSize`. When the queue is full and the pool has `maxPoolSize` threads, the task is rejected.
-
-You can customize how to react upon this using the `rejectedPolicy` and `callerRunsWhenRejected` options. The latter is used to easily switch between the two most common and recommended settings. Either let the current caller thread execute the task (i.e. it will become synchronous), but also give time for the thread pool to process its current tasks, without adding more tasks (self throttling). This is the default behavior.
-
-The `Abort` policy, means the task is rejected, and a `RejectedExecutionException` is thrown.
-
-> **Important**
-> The reject policy options `Discard` and `DiscardOldest` is deprecated in Camel 3.x and removed in Camel 4 onwards.
-
-### Default values
-
-The Threads EIP uses the default values from the default [Thread Pool Profile](../../../manual/threading-model.md). If the profile has not been altered, then the default profile is as follows:
-
-  
-| Option | Default | Description |
-| --- | --- | --- |
-| **poolSize** | `10` | Sets the default core pool size (minimum number of threads to keep in pool) |
-| **keepAliveTime** | `60` | Sets the default keep-alive time (in seconds) for inactive threads |
-| **maxPoolSize** | `20` | Sets the default maximum pool size |
-| **maxQueueSize** | `1000` | Sets the default maximum number of tasks in the work queue. Use `0` or `-1` for no work queue, or `Integer.MAX_VALUE` for an unbounded queue. |
-| **allowCoreThreadTimeOut** | `true` | Sets default whether to allow core threads to timeout |
-| **rejectedPolicy** | `CallerRuns` | Sets the default handler for tasks which cannot be executed by the thread pool. Has three options: `Abort`, `CallerRuns`, `Block`. |
-
-### See Also
-
-See [Threading Model](../../../manual/threading-model.md)

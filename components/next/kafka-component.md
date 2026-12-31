@@ -6,7 +6,7 @@ The Kafka component is used for communicating with [Apache Kafka](http://kafka.a
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 2.13
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/kafka.md), [Quarkus](../../camel-quarkus/next/reference/extensions/kafka.md) (JVM and native)
--   **Secrets**: [`oauthClientSecret`](#_endpoint_query_option_oauthClientSecret), [`saslJaasConfig`](#_endpoint_query_option_saslJaasConfig), [`saslPassword`](#_endpoint_query_option_saslPassword), [`schemaRegistryOauthClientSecret`](#_endpoint_query_option_schemaRegistryOauthClientSecret) and [4 more](#_endpoint_options)  
+-   **Secrets**: [`oauthClientSecret`](#_endpoint_query_option_oauthClientSecret), [`saslJaasConfig`](#_endpoint_query_option_saslJaasConfig), [`saslPassword`](#_endpoint_query_option_saslPassword), [`schemaRegistryOauthClientSecret`](#_endpoint_query_option_schemaRegistryOauthClientSecret) and [4 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 -   **Health checks**: [Supported](../../manual/health-check.md)
 -   **Run it locally**: `camel infra run kafka` ([Dev Services](../../manual/camel-jbang-dev-services.md))
@@ -513,7 +513,8 @@ from("direct:start")
             completionSize: 100
             completionTimeout: "1000"
             correlationExpression:
-              constant: "true"
+              constant:
+                expression: "true"
             steps:
               - to:
                   uri: kafka:my-topic
@@ -572,11 +573,16 @@ from("kafka:test?brokers=localhost:9092&groupId=my-group")
         brokers: "localhost:9092"
         groupId: my-group
       steps:
-        - log: "Message received from Kafka : ${body}"
-        - log: "    on the topic ${headers[CamelKafkaTopic]}"
-        - log: "    on the partition ${headers[CamelKafkaPartition]}"
-        - log: "    with the offset ${headers[CamelKafkaOffset]}"
-        - log: "    with the key ${headers[CamelKafkaKey]}"
+        - log:
+            message: "Message received from Kafka : ${body}"
+        - log:
+            message: "    on the topic ${headers[CamelKafkaTopic]}"
+        - log:
+            message: "    on the partition ${headers[CamelKafkaPartition]}"
+        - log:
+            message: "    with the offset ${headers[CamelKafkaOffset]}"
+        - log:
+            message: "    with the key ${headers[CamelKafkaKey]}"
 ```
 
 If you need to consume messages from multiple topics, you can use a comma separated list of topic names.
@@ -615,11 +621,16 @@ from("kafka:test,test1,test2?brokers=localhost:9092&groupId=my-group")
         brokers: "localhost:9092"
         groupId: my-group
       steps:
-        - log: "Message received from Kafka : ${body}"
-        - log: "    on the topic ${headers[CamelKafkaTopic]}"
-        - log: "    on the partition ${headers[CamelKafkaPartition]}"
-        - log: "    with the offset ${headers[CamelKafkaOffset]}"
-        - log: "    with the key ${headers[CamelKafkaKey]}"
+        - log:
+            message: "Message received from Kafka : ${body}"
+        - log:
+            message: "    on the topic ${headers[CamelKafkaTopic]}"
+        - log:
+            message: "    on the partition ${headers[CamelKafkaPartition]}"
+        - log:
+            message: "    with the offset ${headers[CamelKafkaOffset]}"
+        - log:
+            message: "    with the key ${headers[CamelKafkaKey]}"
 ```
 
 It’s also possible to subscribe to multiple topics giving a pattern as the topic name and using the `topicIsPattern` option.
@@ -659,11 +670,16 @@ from("kafka:test.*?brokers=localhost:9092&groupId=my-group&topicIsPattern=true")
         groupId: my-group
         topicIsPattern: true
       steps:
-        - log: "Message received from Kafka : ${body}"
-        - log: "    on the topic ${headers[CamelKafkaTopic]}"
-        - log: "    on the partition ${headers[CamelKafkaPartition]}"
-        - log: "    with the offset ${headers[CamelKafkaOffset]}"
-        - log: "    with the key ${headers[CamelKafkaKey]}"
+        - log:
+            message: "Message received from Kafka : ${body}"
+        - log:
+            message: "    on the topic ${headers[CamelKafkaTopic]}"
+        - log:
+            message: "    on the partition ${headers[CamelKafkaPartition]}"
+        - log:
+            message: "    with the offset ${headers[CamelKafkaOffset]}"
+        - log:
+            message: "    with the key ${headers[CamelKafkaKey]}"
 ```
 
 When consuming messages from Kafka, you can use your own offset management and not delegate this management to Kafka. To keep the offsets, the component needs a `StateRepository` implementation such as `FileStateRepository`. This bean should be available in the registry. Here how to use it :
@@ -749,10 +765,14 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: "Message from Camel"
+            expression:
+              constant:
+                expression: "Message from Camel"
         - setHeader:
             name: CamelKafkaKey
-            constant: "Camel"
+            expression:
+              constant:
+                expression: "Camel"
         - to:
             uri: kafka:test
             parameters:
@@ -766,7 +786,7 @@ from("direct:start")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

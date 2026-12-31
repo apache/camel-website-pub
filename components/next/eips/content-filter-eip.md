@@ -1,41 +1,42 @@
 # Content Filter
 
-Camel supports the [Content Filter](http://www.enterpriseintegrationpatterns.com/ContentFilter.html) from the [EIP patterns](enterprise-integration-patterns.md) using one of the following mechanisms in the routing logic to transform content from the inbound message.
+A message often has more data than the next system needs or may see. A content filter removes the rest. It is the [Content Filter](https://www.enterpriseintegrationpatterns.com/patterns/messaging/ContentFilter.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![A content filter receives a message with three parts and sends on a message with only one of them](_images/eip/ContentFilter.gif)
 
--   Using a [Message Translator](message-translator.md)
-    
--   Invoking a [Bean](bean-eip.md) with the filtering programmed in Java
-    
--   Using a [Processor](../../../manual/processor.md) with the filtering programmed in Java
-    
--   Using an [Expression](../../../manual/expression.md)
-    
+To drop whole messages, use [Filter](filter-eip.md) instead.
 
-## Message Content filtering using expression
+## What to Use
 
-Some languages like [XPath](../languages/xpath-language.md), and [XQuery](../languages/xquery-language.md) can be used to transform and filter content from messages.
+ 
+| To keep a part of | Use |
+| --- | --- |
+| JSON | [jq](../languages/jq-language.md), or [JSONPath](../languages/jsonpath-language.md) for a single value |
+| XML | [XPath](../languages/xpath-language.md) for some elements, or [XSLT](../xslt-component.md) for a new document |
+| Headers | [Remove Headers](removeHeaders-eip.md) |
+| A Java object | A method of a [bean](bean-eip.md) |
 
-In the example we use xpath to filter a XML message to select all the `<foo><bar>` elements:
+## Example with JSON
+
+The other system only needs the number and the city of a customer:
 
 **Java**
 
 ```java
-from("activemq:Input")
-  .setBody().xpath("//foo/bar")
-  .to("activemq:Output");
+from("direct:customer")
+    .transform().jq("{id: .id, city: .address.city}")
+    .to("direct:statistics");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="activemq:Input"/>
-  <setBody>
-    <xpath>//foo/bar</xpath>
-  </setBody>
-  <to uri="activemq:Output"/>
+  <from uri="direct:customer"/>
+  <transform>
+    <jq>{id: .id, city: .address.city}</jq>
+  </transform>
+  <to uri="direct:statistics"/>
 </route>
 ```
 
@@ -44,70 +45,107 @@ from("activemq:Input")
 ```yaml
 - route:
     from:
-      uri: activemq:Input
+      uri: direct:customer
       steps:
-        - setBody:
+        - transform:
+            expression:
+              jq:
+                expression: "{id: .id, city: .address.city}"
+        - to:
+            uri: direct:statistics
+```
+
+```json
+{
+  "id": 7,
+  "name": "Ann",
+  "email": "ann@acme.com",
+  "address": {"street": "Main St", "city": "Oslo"}
+}
+```
+
+is then:
+
+```json
+{"id": 7, "city": "Oslo"}
+```
+
+The `transform` changes the message for all steps after it. To keep the complete one for later, put it into a [variable](../../../manual/variables.md) first, or send a copy to another route with [Wire Tap](wireTap-eip.md).
+
+## Example with XML
+
+This keeps only the address of an order:
+
+**Java**
+
+```java
+from("direct:order")
+    .transform().xpath("/order/address")
+    .convertBodyTo(String.class)
+    .to("direct:shipping");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:order"/>
+  <transform>
+    <xpath>/order/address</xpath>
+  </transform>
+  <convertBodyTo type="String"/>
+  <to uri="direct:shipping"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - transform:
             expression:
               xpath:
-                expression: //foo/bar
+                expression: /order/address
+        - convertBodyTo:
+            type: String
         - to:
-            uri: activemq:Output
+            uri: direct:shipping
 ```
 
-## Message Content filtering using a Processor
+## Example with Java
 
-In this example, we add our own [Processor](../../../manual/processor.md) using explicit Java to filter the message:
+A method gets the complete object, and returns the smaller one:
 
-_Java-only: using an inline Processor to filter the message_
-
-```java
-from("direct:start")
-    .process(new Processor() {
-        public void process(Exchange exchange) {
-            String body = exchange.getMessage().getBody(String.class);
-            // do something with the body
-            // and replace it back
-            exchange.getMessage().setBody(body);
-        }
-    })
-    .to("mock:result");
-```
-
-In the Java code above we used an inlined `Processor` which is harder to do with XML or YAML DSL. A good practice is to use a class for your custom `Processor` which can then be referenced in the DSL:
-
-_Java-only: custom Processor class registered in the Registry_
+_Java-only: a bean that makes a smaller object_
 
 ```java
-@BindToRegistry("myProcessor")
-public class MyProcessor implements Processor {
+@BindToRegistry("customerFilter")
+public class CustomerFilter {
 
-    @Override
-    public void process(Exchange exchange) {
-        String body = exchange.getMessage().getBody(String.class);
-        // do something with the body
-        // and replace it back
-        exchange.getMessage().setBody(body);
+    public CustomerCity onlyCity(Customer customer) {
+        return new CustomerCity(customer.id(), customer.address().city());
     }
 }
 ```
 
-Then you can refer to this processor by its id.
-
 **Java**
 
 ```java
-from("direct:start")
-    .process("myProcessor")
-    .to("mock:result");
+from("direct:customer")
+    .bean("customerFilter", "onlyCity")
+    .to("direct:statistics");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <process ref="myProcessor"/>
-    <to uri="mock:result"/>
+  <from uri="direct:customer"/>
+  <bean ref="customerFilter" method="onlyCity"/>
+  <to uri="direct:statistics"/>
 </route>
 ```
 
@@ -116,46 +154,11 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
-      steps:
-        - process:
-            ref: myProcessor
-        - to:
-            uri: mock:result
-```
-
-## Message Content filtering using a Bean EIP
-
-We can use [Bean EIP](bean-eip.md) to use any Java method on any bean to act as a content filter:
-
-**Java**
-
-```java
-from("activemq:Input")
-    .bean("myBeanName", "doFilter")
-    .to("activemq:Output");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="activemq:Input"/>
-    <bean ref="myBeanName" method="doFilter"/>
-    <to uri="activemq:Output"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: activemq:Input
+      uri: direct:customer
       steps:
         - bean:
-            ref: myBeanName
-            method: doFilter
+            ref: customerFilter
+            method: onlyCity
         - to:
-            uri: activemq:Output
+            uri: direct:statistics
 ```

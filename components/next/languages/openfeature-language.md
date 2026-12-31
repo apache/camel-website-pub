@@ -1,22 +1,42 @@
 # OpenFeature
 
-**Since Camel 4.23**
-
 The OpenFeature language evaluates a feature flag as a boolean predicate, for use in EIP constructs such as `filter()`, `choice()`, and `validate()`.
 
 The expression string is the feature flag key.
 
-## Dependencies
+-   **Category**: Cloud
+-   **Use it as**: Expression or predicate: `language` with the name `openfeature`
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/openfeature.md)
+-   **Configure it**: `camel.language.openfeature.*` in `application.properties`, see [the options](#_language_configuration)
 
-This language is provided by the `camel-openfeature` component:
+Add the language to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-openfeature</artifactId>
-    <version>x.x.x</version>
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-openfeature-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-openfeature` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (3) | [Language Configuration](#_language_configuration) (1) | [Message Body](#_generated_body)
 
 ## Usage
 
@@ -241,3 +261,35 @@ Or with a custom provider bean:
 ```properties
 camel.component.openfeature.provider = #myFlagProvider
 ```
+
+## OpenFeature Options
+
+The OpenFeature language supports the following options which are listed below.
+
+   
+| Name | Default | Java Type | Description |
+| --- | --- | --- | --- |
+| **language** (common) |  | `String` | **Required** The name of the language to use. |
+| **trim** (advanced) | `true` | `Boolean` | Whether to trim the source code to remove leading and trailing whitespaces and line breaks. |
+| **resolveResource** (advanced) | `false` | `Boolean` | Whether a result of the expression that is a String starting with resource: is loaded as a resource and its content becomes the result, e.g. a script that returns resource:templates/order.json. The name has no scheme and is loaded from the classpath: camel run puts the files given on the command line on the classpath and export puts them in src/main/resources, so the same name works in both. A name with a scheme (file:, http: …​) or with .. fails. Let the route choose the name, such as a fixed folder with a name picked by the route, and do not take it straight from the message. Off by default; the resource: prefix on the expression text itself is always resolved. Applies to the expression used as a value, not as a predicate. |
+
+### Configuring the language
+
+The OpenFeature language itself has the following options, which apply to all its expressions. You set them in a configuration file such as `application.properties`, with the option name after the `camel.language.openfeature.` prefix.
+
+   
+| Name | Default | Java Type | Description |
+| --- | --- | --- | --- |
+| **endpoint** (common) | `openfeature:flags` | `String` | The openfeature endpoint that evaluates the flags. It inherits the camel.component.openfeature settings. |
+
+## Message Body
+
+The message body at each side of the OpenFeature language: _Expression input_ is the body its expressions can read, and _Expression result_ what they return.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **Expression input** | `any` | Not read: the expression is the flag key, and the targeting key and the context come from headers. |
+| **Expression result** | `text` or `value` | The value of a string flag as text, or of a boolean flag as a Boolean, and the defaultValue of the endpoint as text when the flag is missing or is another type. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).

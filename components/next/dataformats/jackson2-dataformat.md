@@ -1,7 +1,5 @@
 # JSON Jackson 2
 
-**Since Camel 2.0**
-
 Jackson is a Data Format that uses the [Jackson Library](https://github.com/FasterXML/jackson-core)
 
 **Java**
@@ -35,6 +33,48 @@ from("activemq:My.Queue")
         - to:
             uri: mqseries:Another.Queue
 ```
+
+-   **Category**: JSON
+-   **Use it as**: `json` in `marshal` and `unmarshal`, with the `library` `Jackson`
+-   **Status**: Stable, since Camel 2.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/jackson.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/jackson.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-jackson</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jackson-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-jackson</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-jackson` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (22) | [Message Body](#_generated_body)
 
 ## Jackson Options
 
@@ -363,18 +403,3 @@ camel.main.globalOptions[CamelJacksonTypeConverterToPojo] = true
 ```
 
 The `camel-jackson` type converter integrates with [JAXB](jaxb-dataformat.md) which means you can annotate POJO class with `JAXB` annotations that Jackson can use. You can also use Jackson’s own annotations in your POJO classes.
-
-## Dependencies
-
-To use Jackson in your Camel routes, you need to add the dependency on **camel-jackson**, which implements this data format.
-
-If you use Maven, you could add the following to your `pom.xml`, substituting the version number for the latest & greatest release:
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-jackson</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-```

@@ -282,7 +282,8 @@ from("direct:stream_chunks")
               streamOutputMode: chunks
         - split:
             expression:
-              simple: "${body}"
+              simple:
+                expression: "${body}"
             steps:
               - to:
                   uri: websocket:chat-output
@@ -527,7 +528,8 @@ from("direct:converse_stream_chunks")
               modelId: "anthropic.claude-3-sonnet-20240229-v1:0"
         - split:
             expression:
-              simple: "${body}"
+              simple:
+                expression: "${body}"
             steps:
               - to:
                   uri: websocket:chat-output
@@ -1057,11 +1059,16 @@ from("direct:moderated_conversation")
               guardrailIdentifier: abc123xyz
         - choice:
             when:
-              - simple: "${body} == 'GUARDRAIL_INTERVENED'"
+              - expression:
+                  simple:
+                    expression: "${body} == 'GUARDRAIL_INTERVENED'"
                 steps:
-                  - log: "Input blocked by guardrail"
+                  - log:
+                      message: "Input blocked by guardrail"
                   - setBody:
-                      constant: "Sorry, I cannot process this request."
+                      expression:
+                        constant:
+                          expression: "Sorry, I cannot process this request."
             otherwise:
               steps:
                 - to:
@@ -1072,7 +1079,8 @@ from("direct:moderated_conversation")
                       operation: converse
                       modelId: "anthropic.claude-3-sonnet-20240229-v1:0"
                       guardrailIdentifier: abc123xyz
-                - log: "Model response: ${body}"
+                - log:
+                    message: "Model response: ${body}"
         - to:
             uri: mock:result
 ```

@@ -1,162 +1,21 @@
 # Poll Enrich
 
-Camel supports the [Content Enricher](http://www.enterpriseintegrationpatterns.com/DataEnricher.html) from the [EIP patterns](enterprise-integration-patterns.md).
+The Poll Enrich EIP fetches one message from a place, such as a file or a queue, and adds it to the message that you have. It is the [Content Enricher](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DataEnricher.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![An enricher receives a basic message, gets the missing data from a resource, and sends on the enriched message](_images/eip/DataEnricher.gif)
 
-In Camel the Content Enricher can be done in several ways:
+## Example
 
--   Using [Enrich](enrich-eip.md) EIP, [Poll Enrich](#), or [Poll](poll-eip.md) EIP
-    
--   Using a [Message Translator](message-translator.md)
-    
--   Using a [Processor](../../../manual/processor.md) with the enrichment programmed in Java
-    
--   Using a [Bean](bean-eip.md) EIP with the enrichment programmed in Java
-    
-
-The most natural Camel approach is using [Enrich](enrich-eip.md) EIP, which comes as two kinds:
-
--   [Enrich](enrich-eip.md) EIP: This is the most common content enricher that uses a `Producer` to obtain the data. It is usually used for [Request Reply](requestReply-eip.md) messaging, for instance, to invoke an external web service.
-    
--   [Poll Enrich](#) EIP: Uses a [Polling Consumer](polling-consumer.md) to obtain the additional data. It is usually used for [Event Message](event-message.md) messaging, for instance, to read a file or download a file using [FTP](../ftp-component.md).
-    
-
-> **Note**
-> This page documents the Poll Enrich EIP.
-
-## Options
-
-The Poll Enrich eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **expression** | **Required** The expression to compute the endpoint URI to poll-enrich from. |  | ExpressionDefinition |
-| **variableReceive** | To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message. |  | String |
-| **aggregationStrategy** | Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing message. By default Camel will use the reply from the external service as outgoing message, but keeps the headers of the incoming message that the reply does not have. |  | AggregationStrategy |
-| **aggregationStrategyMethodName** | This option can be used to explicitly declare the method name to use, when using POJOs as the AggregationStrategy. |  | String |
-| **aggregationStrategyMethodAllowNull** | If this option is false then the aggregate method is not used if there was no data to enrich. If this option is true then null values is used as the oldExchange (when no data to enrich), when using POJOs as the AggregationStrategy. |  | String |
-| **aggregateOnException** | If this option is false then the aggregate method is not used if there was an exception thrown while trying to retrieve the data to enrich from the resource. Setting this option to true allows end users to control what to do if there was an exception in the aggregate method. | false | Boolean |
-| **timeout** | Timeout in millis when polling from the external service. A negative value waits until a message is available (could block indefinitely). Zero attempts to receive immediately without waiting. A positive value waits up to the given timeout. As the default (-1) can block indefinitely, it is recommended to set a timeout. | \-1 | String |
-| **cacheSize** | Sets the maximum size used by the ConsumerCache which is used to cache and reuse consumers when uris are reused. Use 0 for default cache size, or -1 to turn cache off. |  | Integer |
-| **ignoreInvalidEndpoint** | Whether to ignore an invalid endpoint URI when trying to create a consumer with that endpoint. | false | Boolean |
-| **allowOptimisedComponents** | Whether to allow components to optimise if they are PollDynamicAware. | true | Boolean |
-| **autoStartComponents** | Whether to auto startup components when poll enricher is starting up. | true | Boolean |
-| **allowedSchemes** | Sets an optional comma-separated allow-list of component schemes that the dynamic recipient may resolve to (e.g. http,https). When set, a dynamic endpoint whose scheme is not in the list is rejected. This is a defence-in-depth restriction, useful for low-code / Kamelet deployments; by default (unset) any scheme is allowed. |  | String |
-
-## Message Body
-
-The message body at each side of the Poll Enrich EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP output** | what the consumer of its endpoint receives | The message the consumer of the endpoint receives, with the default aggregation strategy, or null when none came before the timeout. With variableReceive it goes into the variable, and the body stays as it was.
--   With `variableReceive` set: `unchanged`
-    
-
-Not known when `aggregationStrategy` is set.
-
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Poll Enrich eip supports the following exchange properties which are listed below.
-
-The exchange properties are set on the `Exchange` by the EIP, unless otherwise specified in the description. This means those properties are available after this EIP has completed processing the `Exchange`.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelToEndpoint** | Endpoint URI where this Exchange is being sent to. |  | String |
-
-## Content enrichment using Poll Enrich EIP
-
-`pollEnrich` uses a [Polling Consumer](polling-consumer.md) to obtain the additional data. It is usually used for [Event Message](event-message.md) messaging, for instance, to read a file or download a file using FTP.
-
-The `pollEnrich` works just the same as `enrich`, however, as it uses a [Polling Consumer](polling-consumer.md), we have three methods when polling:
-
--   `receive`: Waits until a message is available and then returns it. **Warning** that this method could block indefinitely if no messages are available.
-    
--   `receiveNoWait`: Attempts to receive a message exchange immediately without waiting and returning `null` if a message exchange is not available yet.
-    
--   `receive(timeout)`: Attempts to receive a message exchange, waiting up to the given timeout to expire if a message is not yet available. Returns the message or `null` if the timeout expired.
-    
-
-### Poll Enrich with timeout
-
-It is good practice to use timeout value.
-
-By default, Camel will use the `receive` which may block until there is a message available. It is therefore recommended to always provide a timeout value, to make this clear that we may wait for a message until the timeout is hit.
-
-You can pass in a timeout value that determines which method to use:
-
--   if timeout is `-1` or other negative number then `receive` is selected (**Important:** the `receive` method may block if there is no message)
-    
--   if timeout is `0` then `receiveNoWait` is selected
-    
--   otherwise, `receive(timeout)` is selected
-    
-
-The timeout values are in milliseconds.
-
-For example, to read the file `data.txt` from the inbox directory, waiting up to 10 seconds for it. Without an `AggregationStrategy`, the body of the polled message becomes the message body, so here the content of the file. The message keeps its own headers and gets the headers of the polled message (such as `CamelFileName`), which win when both have the same header:
-
-**Java**
-
-```java
-from("direct:start")
-  .pollEnrich("file:inbox?fileName=data.txt", 10000)
-  .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <pollEnrich timeout="10000">
-    <constant>file:inbox?fileName=data.txt</constant>
-  </pollEnrich>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - pollEnrich:
-            timeout: "10000"
-            expression:
-              constant:
-                expression: file:inbox?fileName=data.txt
-        - to:
-            uri: mock:result
-```
-
-### Poll Enrich with Dynamic Endpoints
-
-Both `enrich` and `pollEnrich` supports using dynamic uris computed based on information from the current `Exchange`.
-
-For example, the body is an order as a Map, and the route reads the file of its customer into the variable `customer`, so the order stays the body:
+The body is an order as a `Map`. The route reads the file of its customer into the [variable](../../../manual/variables.md) `customer`, and the order stays the body:
 
 **Java**
 
 ```java
 from("direct:order")
-  .pollEnrich().simple("file:customers?fileName=${body[customer]}.json&noop=true&idempotent=false")
-    .timeout(5000).variableReceive("customer")
-  .log("Order ${body[orderId]} for customer ${variable.customer}");
+    .pollEnrich().simple("file:customers?fileName=${body[customer]}.json"
+            + "&noop=true&idempotent=false")
+        .timeout(5000).variableReceive("customer")
+    .log("Order ${body[orderId]} for customer ${variable.customer}");
 ```
 
 **XML**
@@ -188,95 +47,74 @@ from("direct:order")
             message: "Order ${body[orderId]} for customer ${variable.customer}"
 ```
 
-`noop=true` leaves the customer file where it is: without it, the file is moved into `customers/.camel` once it was read. `idempotent=false` lets the file be read again: `noop=true` alone turns on `idempotent`, so the endpoint remembers each file it has read and skips it the next time. Both options are needed. Otherwise, the next order of the same customer finds no file. The timeout ends the wait when there is no file: without a timeout, `pollEnrich` waits until the file is there, as the default timeout is `-1`. When no file is found within the timeout, the variable is `null`. The variable holds the content of the file as text: to read its fields, unmarshal it, such as `unmarshal` with `json` and both `variableSend` and `variableReceive` set to `customer`, and then `${variable.customer[name]}`.
+-   `noop=true` leaves the file in the folder. Otherwise, it is moved to `customers/.camel`.
+    
+-   `idempotent=false` lets Camel read the file again for the next order. With `noop=true` alone, each file is only read once.
+    
+-   `timeout` is important. See [below](#_poll_enrich_with_timeout).
+    
 
-Or to `pollEnrich` from an endpoint that uses a header to indicate a SEDA queue name:
+The variable has the content of the file as text. To read its fields, [unmarshal](unmarshal-eip.md) it as JSON, with `variableSend` and `variableReceive` set to `customer`. Then `${variable.customer[name]}` works.
 
-**Java**
+## Which One to Use
 
-```java
-from("direct:start")
-  .pollEnrich().simple("seda:${header.queueName}")
-  .to("direct:result");
-```
+ 
+| Use | When |
+| --- | --- |
+| [Enrich](enrich-eip.md) | You ask another system and it answers, such as a web service, a database or another route |
+| [Poll](poll-eip.md) | You fetch one message from a place, such as a file or a queue, and it replaces the body |
+| Poll Enrich | The same, but you want to merge the message with the one that you have |
+| [To](to-eip.md) | You ask another system, and the answer replaces the body, or goes into a variable |
 
-**XML**
+To add a value that is in the message already, use [Set Body](setBody-eip.md) or [Set Header](setHeader-eip.md). See also [Message Translator](message-translator.md).
 
-```xml
-<route>
-  <from uri="direct:start"/>
-  <pollEnrich>
-    <simple>seda:${header.queueName}</simple>
-  </pollEnrich>
-  <to uri="direct:result"/>
-</route>
-```
+## Always Set a Timeout
 
-**YAML**
+ 
+| `timeout` | What happens when there is no message |
+| --- | --- |
+| 5000 | Camel waits up to 5 seconds, and then the body is `null` |
+| 0 | Camel does not wait. The body is `null`. |
+| \-1 | Camel waits until there is a message. This can be for ever. |
 
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - pollEnrich:
-            expression:
-              simple:
-                expression: "seda:${header.queueName}"
-        - to:
-            uri: direct:result
-```
+The default is **\-1**, so without a `timeout`, a file that is not there stops the route.
 
-> **Tip**
-> See the `cacheSize` option for more details on _how much cache_ to use depending on how many or few unique endpoints are used.
+With `variableReceive`, the variable is `null`, and the body stays. With an aggregation strategy, the second exchange is `null`.
 
-### Using Poll Enrich
+## Merge the Two Messages
 
-The content enricher (`pollEnrich`) retrieves additional data from a _resource endpoint_ in order to enrich an incoming message (contained in the _original exchange_).
+To make a new body from both messages, write a method that takes both bodies. The second one is `null` when there was no message:
 
-An `AggregationStrategy` is used to combine the original exchange and the _resource exchange_. The first parameter of the `AggregationStrategy.aggregate(Exchange, Exchange)` method corresponds to the original exchange, the second parameter the resource exchange.
-
-Here’s an example for implementing an `AggregationStrategy`, which merges the two data together as a `String` with colon separator:
+_Java-only: the bean_
 
 ```java
-public class ExampleAggregationStrategy implements AggregationStrategy {
+@BindToRegistry("merger")
+public class Merger {
 
-    public Exchange aggregate(Exchange original, Exchange resource) {
-        // this is just an example, for real-world use-cases the
-        // aggregation strategy would be specific to the use-case
-
-        if (resource == null) {
-            return original;
-        }
-        Object oldBody = original.getIn().getBody();
-        Object newBody = resource.getIn().getBody();
-        original.getIn().setBody(oldBody + ":" + newBody);
-        return original;
+    public String merge(String original, String resource) {
+        return resource == null ? original : original + ":" + resource;
     }
-
 }
 ```
 
-You then use the `AggregationStrategy` with the `pollEnrich` in the following example, where Camel will poll a file (timeout 10 seconds). The `AggregationStrategy` is then used to merge the file with the existing `Exchange`.
+Camel only calls it without a message when `aggregationStrategyMethodAllowNull` is `true`:
 
 **Java**
 
 ```java
-AggregationStrategy aggregationStrategy = ...
-
 from("direct:start")
-  .pollEnrich("file:inbox?fileName=data.txt", 10000, aggregationStrategy)
-  .to("mock:result");
+    .pollEnrich().constant("file:inbox?fileName=data.txt").timeout(10000)
+        .aggregationStrategy("merger").aggregationStrategyMethodAllowNull(true)
+    .to("mock:result");
 ```
 
 **XML**
 
 ```xml
-<bean id="myStrategy" class="com.foo.ExampleAggregationStrategy"/>
-
 <route>
   <from uri="direct:start"/>
-  <pollEnrich timeout="10000" aggregationStrategy="myStrategy">
+  <pollEnrich timeout="10000" aggregationStrategy="merger"
+              aggregationStrategyMethodAllowNull="true">
     <constant>file:inbox?fileName=data.txt</constant>
   </pollEnrich>
   <to uri="mock:result"/>
@@ -291,8 +129,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - pollEnrich:
-            aggregationStrategy: myStrategy
-            timeout: "10000"
+            timeout: 10000
+            aggregationStrategy: merger
+            aggregationStrategyMethodAllowNull: true
             expression:
               constant:
                 expression: file:inbox?fileName=data.txt
@@ -300,90 +139,40 @@ from("direct:start")
             uri: mock:result
 ```
 
-### Using Poll Enrich with Rest DSL
+When you need the headers too, implement `AggregationStrategy`, as for [Enrich](enrich-eip.md#_merging_the_reply_with_an_aggregation_strategy). Its second exchange can be `null` here.
 
-You can also use `pollEnrich` with [Rest DSL](../../../manual/rest-dsl.md) to, for example, download a file from [AWS S3](../aws2-s3-component.md) as the response of an API call.
+Without a strategy and without `variableReceive`, the fetched message replaces the body. The message keeps its own headers, and gets the headers of the fetched message.
 
-**Java**
+## Which File Comes First
 
-```java
-rest("/report")
-  .get("/{id}/report")
-    .to("direct:report");
+Each call reads one file. When there are several and you did not give a `fileName`, it is the first one that Camel finds. To get the oldest one, sort the files, and set `eagerMaxMessagesPerPoll=false`. Otherwise, Camel stops looking after the first file, and there is nothing to sort:
 
-from("direct:report")
-  .pollEnrich("aws2-s3:xavier-dev?amazonS3Client=#s3client&deleteAfterRead=false&fileName=report-file.pdf", 5000);
+```text
+file:inbox?sortBy=file:modified&eagerMaxMessagesPerPoll=false
 ```
 
-**XML**
+This is the same for the components `ftp`, `sftp`, `smb` and `azure-files`.
 
-```xml
-<rest path="/report">
-    <get path="/{id}/report">
-      <to uri="direct:report"/>
-    </get>
-</rest>
+## When the File Is Moved or Deleted
 
-<route>
-  <from uri="direct:report"/>
-    <pollEnrich timeout="5000">
-        <constant>aws2-s3:xavier-dev?amazonS3Client=#s3client&amp;deleteAfterRead=false&amp;fileName=report-file.pdf</constant>
-    </pollEnrich>
-</route>
-```
+The file is moved, or deleted with `delete=true`, when the route is done with the message, and not right after the file is read. When the route fails, the file stays where it is, and can be read again.
 
-**YAML**
+Until then, no other `pollEnrich` gets this file, also not a second one for the same message.
 
-```yaml
-- rest:
-    path: /report
-    get:
-      - path: /{id}/report
-        to:
-          uri: direct:report
+## Expressions in the File Name
 
-- route:
-    from:
-      uri: direct:report
-      steps:
-        - pollEnrich:
-            expression:
-              constant:
-                expression: "aws2-s3:xavier-dev?amazonS3Client=#s3client&deleteAfterRead=false&fileName=report-file.pdf"
-            timeout: "5000"
-```
+ 
+| In `fileName` | It is evaluated on |
+| --- | --- |
+| `${body}`, `${header.id}`, `${variable.name}` | The message that you have |
+| `${file:onlyname.noext}`, `${date:file:yyyyMMdd}` and other file functions | Each file that Camel finds, to see if it is the right one |
 
-The timeout (5000 milliseconds) ends the wait when the file is not in the bucket; without a timeout, `pollEnrich` waits until it is there.
-
-Notice that the enriched endpoint is a constant, however, Camel also supports dynamic endpoints which is covered next.
-
-### Using Poll Enrich with file based components
-
-When using `poll` or `pollEnrich` with the file based components, then the `eagerMaxMessagesPerPoll` option has changed default from `false` to `true` from **Camel 4.13** onwards. Only use-cases where you need to sort the files first, requires to explicit set the option `eagerMaxMessagesPerPoll=false` to make Camel scan for all files first before sorting, and then `poll` or `pollEnrich` will then pick the top file after the sorting.
-
-This improves performance for use-cases without need for sorting first.
-
-#### When the polled file is moved or deleted
-
-`pollEnrich` hands the completion of the polled file over to the exchange that called it. The file is moved (by default to the `.camel` folder), deleted, or left in place with `noop=true`, only when that exchange completes. A read lock, when one is configured, is held until then too. Until that exchange completes, the consumer keeps the file in progress, so no other `pollEnrich` gets it again, from the same exchange or from another exchange that polls the same endpoint at the same time. With a timeout of `0`, that other exchange gets no file (a `null` body).
-
-#### The file name of a dynamic uri
-
-With the file based components (file, ftp, ftps, sftp, smb and azure-files), Camel reuses one endpoint for every message, and the consumer evaluates the `fileName` option when it looks for the file:
-
--   A `fileName` that uses the file functions, such as `${file:onlyname.noext}` or `${date:file:yyyyMMdd}`, is evaluated for each file found, as these functions read that file.
-    
--   Any other `fileName` is evaluated on the message being enriched: its body, headers, variables and exchange properties.
-    
-
-The example of the customer file in [Poll Enrich with Dynamic Endpoints](#_poll_enrich_with_dynamic_endpoints) uses a field of the body, `${body[customer]}`, in its `fileName`.
+Camel uses one endpoint for all these files. To have one for each name, set `allowOptimisedComponents` to `false`.
 
 > **Note**
-> Before Camel 4.24, `${body}` in the `fileName` was the file found, not the message being enriched, and only the headers, variables and exchange properties of the message could be used. With an older version, put the value in a header or a variable first.
+> Before Camel 4.24, `${body}` was the file. With an older version, put the value in a header or a variable first.
 
-To evaluate the whole uri on the message instead, with an endpoint for each file name, set `allowOptimisedComponents` to `false`.
-
-#### Reading all the files of a directory
+## Read All the Files of a Folder
 
 Each call of `pollEnrich` returns one message: one file, one mail of `imap`, or one JMS message. It does not read all the files of the directory. To read them all on demand, call it in a loop, as shown below, which works the same way for mails and JMS messages.
 
@@ -560,8 +349,57 @@ from("direct:pollOne")
             type: java.lang.String
 ```
 
-## See More
+## A File as the Answer of a Web Service
 
--   [Poll EIP](poll-eip.md)
+For this, [Poll](poll-eip.md#_using_poll_with_rest_dsl) is easier. That page has an example with the Rest DSL and AWS S3.
+
+## Options
+
+The Poll Enrich eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **expression** | **Required** The expression to compute the endpoint URI to poll-enrich from. |  | ExpressionDefinition |
+| **variableReceive** | To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message. |  | String |
+| **aggregationStrategy** | Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing message. By default Camel will use the reply from the external service as outgoing message, but keeps the headers of the incoming message that the reply does not have. |  | AggregationStrategy |
+| **aggregationStrategyMethodName** | This option can be used to explicitly declare the method name to use, when using POJOs as the AggregationStrategy. |  | String |
+| **aggregationStrategyMethodAllowNull** | If this option is false then the aggregate method is not used if there was no data to enrich. If this option is true then null values is used as the oldExchange (when no data to enrich), when using POJOs as the AggregationStrategy. |  | String |
+| **aggregateOnException** | If this option is false then the aggregate method is not used if there was an exception thrown while trying to retrieve the data to enrich from the resource. Setting this option to true allows end users to control what to do if there was an exception in the aggregate method. | false | Boolean |
+| **timeout** | Timeout in millis when polling from the external service. A negative value waits until a message is available (could block indefinitely). Zero attempts to receive immediately without waiting. A positive value waits up to the given timeout. As the default (-1) can block indefinitely, it is recommended to set a timeout. | \-1 | String |
+| **cacheSize** | Sets the maximum size used by the ConsumerCache which is used to cache and reuse consumers when uris are reused. Use 0 for default cache size, or -1 to turn cache off. |  | Integer |
+| **ignoreInvalidEndpoint** | Whether to ignore an invalid endpoint URI when trying to create a consumer with that endpoint. | false | Boolean |
+| **allowOptimisedComponents** | Whether to allow components to optimise if they are PollDynamicAware. | true | Boolean |
+| **autoStartComponents** | Whether to auto startup components when poll enricher is starting up. | true | Boolean |
+| **allowedSchemes** | Sets an optional comma-separated allow-list of component schemes that the dynamic recipient may resolve to (e.g. http,https). When set, a dynamic endpoint whose scheme is not in the list is rejected. This is a defence-in-depth restriction, useful for low-code / Kamelet deployments; by default (unset) any scheme is allowed. |  | String |
+
+## Message Body
+
+The message body at each side of the Poll Enrich EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | what the consumer of its endpoint receives | The message the consumer of the endpoint receives, with the default aggregation strategy, or null when none came before the timeout. With variableReceive it goes into the variable, and the body stays as it was.
+-   With `variableReceive` set: `unchanged`
     
--   [Enrich EIP](enrich-eip.md)
+
+Not known when `aggregationStrategy` is set.
+
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
+
+## Exchange properties
+
+The Poll Enrich eip supports the following exchange properties which are listed below.
+
+The exchange properties are set on the `Exchange` by the EIP, unless otherwise specified in the description. This means those properties are available after this EIP has completed processing the `Exchange`.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelToEndpoint** | Endpoint URI where this Exchange is being sent to. |  | String |

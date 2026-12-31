@@ -2,6 +2,9 @@
 
 The AMQP component supports the [AMQP 1.0 protocol](http://www.amqp.org/) using the JMS Client API of the [Qpid](http://qpid.apache.org/) project.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_message_brokers) for message brokers.
+
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 1.2
@@ -47,9 +50,7 @@ The version comes from the BOM of your runtime, see [Adding Camel to an existing
 
 ## URI format
 
-_Java-only: URI format syntax_
-
-```java
+```text
 amqp:[queue:|topic:]destinationName[?options]
 ```
 
@@ -248,13 +249,12 @@ Set `useTopicPrefix=false` on the component when the broker does not want the pr
 A `connectionFactory` that you set yourself is not changed by `useTopicPrefix`: set the prefix on it, as shown below:
 
 ```xml
-<bean id="amqp" class="org.apache.camel.component.amqp.AMQPComponent">
-  <property name="connectionFactory">
-    <bean class="org.apache.qpid.jms.JmsConnectionFactory">
-      <property name="remoteURI" value="amqp://localhost:5672"/>
-      <property name="topicPrefix" value="topic://"/>
-    </bean>
-  </property>
+<bean name="amqp" type="org.apache.camel.component.amqp.AMQPComponent">
+  <properties>
+    <property key="connectionFactory" value="#class:org.apache.qpid.jms.JmsConnectionFactory"/>
+    <property key="connectionFactory.remoteURI" value="amqp://localhost:5672"/>
+    <property key="connectionFactory.topicPrefix" value="topic://"/>
+  </properties>
 </bean>
 ```
 
@@ -262,7 +262,7 @@ A `connectionFactory` that you set yourself is not changed by `useTopicPrefix`: 
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

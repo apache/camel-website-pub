@@ -1,12 +1,172 @@
 # Validate
 
-The Validate EIP uses an [Expression](../../../manual/expression.md) or a [Predicate](../../../manual/predicate.md) to validate the contents of a message.
+Checks a message before the route works with it. When it is not valid, the route stops with an error.
 
-![Selective consumer icon: a consumer that checks a message before it takes it](_images/eip/MessageSelectorIcon.gif)
+## Example
 
-This is useful for ensuring that messages are valid before attempting to process them.
+The condition is a [predicate](../../../manual/predicate.md), here in [Simple](../languages/simple-language.md):
 
-When a message is **not** valid then a `PredicateValidationException` is thrown.
+**Java**
+
+```java
+from("direct:order")
+    .validate(simple("${header.amount} > 0"))
+    .to("direct:next");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:order"/>
+  <validate>
+    <simple>${header.amount} > 0</simple>
+  </validate>
+  <to uri="direct:next"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - validate:
+            expression:
+              simple:
+                expression: "${header.amount} > 0"
+        - to:
+            uri: direct:next
+```
+
+A regular expression can check the body, here for lines such as `ABC-1234`:
+
+**Java**
+
+```java
+from("direct:line")
+    .validate(simple("${body} regex '[A-Z]{3}-[0-9]{4}'"))
+    .to("direct:next");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:line"/>
+  <validate>
+    <simple>${body} regex '[A-Z]{3}-[0-9]{4}'</simple>
+  </validate>
+  <to uri="direct:next"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:line
+      steps:
+        - validate:
+            expression:
+              simple:
+                expression: "${body} regex '[A-Z]{3}-[0-9]{4}'"
+        - to:
+            uri: direct:next
+```
+
+## When the Message Is Not Valid
+
+The message fails with a `PredicateValidationException`, and the [error handler](../../../manual/error-handler.md) of the route handles it. A web service can answer with the status 400, _Bad Request_:
+
+**Java**
+
+```java
+onException(PredicateValidationException.class)
+    .handled(true)
+    .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(400))
+    .setBody(constant("The amount must be greater than 0"));
+
+from("platform-http:/order")
+    .validate(simple("${header.amount} > 0"))
+    .to("direct:next");
+```
+
+**XML**
+
+```xml
+<camel>
+
+  <routeConfiguration>
+    <onException>
+      <exception>org.apache.camel.support.processor.PredicateValidationException</exception>
+      <handled>
+        <constant>true</constant>
+      </handled>
+      <setHeader name="CamelHttpResponseCode">
+        <constant>400</constant>
+      </setHeader>
+      <setBody>
+        <constant>The amount must be greater than 0</constant>
+      </setBody>
+    </onException>
+  </routeConfiguration>
+
+  <route>
+    <from uri="platform-http:/order"/>
+    <validate>
+      <simple>${header.amount} > 0</simple>
+    </validate>
+    <to uri="direct:next"/>
+  </route>
+
+</camel>
+```
+
+**YAML**
+
+```yaml
+- onException:
+    exception:
+      - org.apache.camel.support.processor.PredicateValidationException
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - setHeader:
+          name: CamelHttpResponseCode
+          expression:
+            constant:
+              expression: "400"
+      - setBody:
+          expression:
+            constant:
+              expression: The amount must be greater than 0
+- route:
+    from:
+      uri: platform-http:/order
+      steps:
+        - validate:
+            expression:
+              simple:
+                expression: "${header.amount} > 0"
+        - to:
+            uri: direct:next
+```
+
+To fail with an exception of your own, write a class that implements `PredicateExceptionFactory`, and give the name of the bean as `predicateExceptionFactory`.
+
+## Other Ways to Check a Message
+
+ 
+| Use | When |
+| --- | --- |
+| [Filter](filter-eip.md) | A message that does not match is not an error, and is only left out |
+| [JSON Schema Validator](../json-validator-component.md), [Validator](../validator-component.md) | You have a schema for the JSON or XML document |
+| [Bean Validator](../bean-validator-component.md) | The body is a Java object with annotations such as `@NotNull` |
 
 ## Options
 
@@ -31,89 +191,3 @@ The message body at each side of the Validate EIP: _EIP input_ is the body it ne
 | **EIP output** | `unchanged` | Fails the exchange when the predicate does not match: the body stays as it was. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Using Validate EIP
-
-The route below will read the file contents and validate the message body against a regular expression.
-
-**Java**
-
-```java
-from("file:inbox")
-  .validate(bodyAs(String.class).regex("^\\w{10}\\,\\d{2}\\,\\w{24}$"))
-  .to("bean:myServiceBean.processLine");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="file:inbox"/>
-  <validate>
-    <simple>${body} regex '^\\w{10}\\,\\d{2}\\,\\w{24}$'</simple>
-  </validate>
-  <to uri="bean:myServiceBean?method=processLine"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - validate:
-            expression:
-              simple:
-                expression: "${body} regex '^\\w{10}\\,\\d{2}\\,\\w{24}$'"
-        - to:
-            uri: bean:myServiceBean
-            parameters:
-              method: processLine
-```
-
-Validate EIP is not limited to the message body. You can also validate the message header.
-
-**Java**
-
-```java
-from("file:inbox")
-  .validate(header("bar").isGreaterThan(100))
-  .to("bean:myServiceBean.processLine");
-```
-
-You can also use `validate` together with the [Simple](../../4.22.x/languages/simple-language.md) language.
-
-```java
-from("file:inbox")
-  .validate(simple("${header.bar} > 100"))
-  .to("bean:myServiceBean.processLine");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="file:inbox"/>
-  <validate>
-    <simple>${header.bar} &gt; 100</simple>
-  </validate>
-  <to uri="bean:myServiceBean?method=processLine"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - validate:
-            expression:
-              simple:
-                expression: "${header.bar} > 100"
-        - to:
-            uri: bean:myServiceBean.processLine
-```

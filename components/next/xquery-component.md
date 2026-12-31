@@ -74,8 +74,9 @@ from("queue:foo")
       uri: queue:foo
       steps:
         - filter:
-            xquery:
-              expression: //foo
+            expression:
+              xquery:
+                expression: //foo
             steps:
               - to:
                   uri: queue:bar
@@ -108,7 +109,7 @@ The IN message body will be set as the `contextItem`. Besides this, these Variab
 
 ### Using XML configuration
 
-If you prefer to configure your routes in your Spring XML file, then you can use XPath expressions as follows
+A route that filters with a namespace:
 
 **Java**
 
@@ -121,23 +122,13 @@ from("activemq:MyQueue")
 **XML**
 
 ```xml
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:foo="http://example.com/person"
-       xsi:schemaLocation="
-       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
-
-  <camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-    <route>
-      <from uri="activemq:MyQueue"/>
-      <filter>
-        <xquery>/foo:person[@name='James']</xquery>
-        <to uri="mqseries:SomeOtherQueue"/>
-      </filter>
-    </route>
-  </camelContext>
-</beans>
+<route xmlns:foo="http://example.com/person">
+  <from uri="activemq:MyQueue"/>
+  <filter>
+    <xquery>/foo:person[@name='James']</xquery>
+    <to uri="mqseries:SomeOtherQueue"/>
+  </filter>
+</route>
 ```
 
 **YAML**
@@ -148,8 +139,9 @@ from("activemq:MyQueue")
       uri: activemq:MyQueue
       steps:
         - filter:
-            xquery:
-              expression: "/foo:person[@name='James']"
+            expression:
+              xquery:
+                expression: "/foo:person[@name='James']"
             steps:
               - to:
                   uri: mqseries:SomeOtherQueue
@@ -180,13 +172,11 @@ from("activemq:MyQueue")
 **XML**
 
 ```xml
-<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-  <route>
-    <from uri="activemq:MyQueue"/>
-    <to uri="xquery:com/acme/someTransform.xquery"/>
-    <to uri="mqseries:SomeOtherQueue"/>
-  </route>
-</camelContext>
+<route>
+  <from uri="activemq:MyQueue"/>
+  <to uri="xquery:com/acme/someTransform.xquery"/>
+  <to uri="mqseries:SomeOtherQueue"/>
+</route>
 ```
 
 **YAML**
@@ -225,7 +215,7 @@ XQuery is a very powerful language for querying, searching, sorting and returnin
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

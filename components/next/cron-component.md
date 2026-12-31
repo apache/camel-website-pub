@@ -13,6 +13,9 @@ The following standard Camel components support the Cron endpoints:
 
 The Cron component is also supported in **Camel K**, which can use the Kubernetes scheduler to trigger the routes when required by the cron expression. Camel K does not require additional libraries to be plugged when using cron expressions compatible with Kubernetes cron syntax.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_something_that_runs_again_and_again) for timers.
+
 -   **Category**: Scheduling
 -   **Use it as**: Consumer only (`from`)
 -   **Status**: Stable, since Camel 3.1
@@ -91,8 +94,9 @@ from("cron:tab?schedule=0/1+*+*+*+*+?")
         schedule: "0/1+*+*+*+*+?"
       steps:
         - setBody:
-            constant:
-              expression: event
+            expression:
+              constant:
+                expression: event
         - to:
             uri: log:info
 ```
@@ -131,7 +135,7 @@ Other valid examples of schedule expressions are:
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

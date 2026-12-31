@@ -1,11 +1,51 @@
 # Fory
 
-**Since Camel 4.9**
-
 Fory is a Data Format that uses the [Fory Library](https://fory.apache.org/)
 
 > **Note**
 > Apache Fory is not supporting architecture using Big Endian (s390x, for instance).
+
+-   **Category**: Binary
+-   **Use it as**: `fory` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 4.9
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/fory.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/fory.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-fory</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-fory-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-fory</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-fory` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (4) | [Message Body](#_generated_body)
 
 ## Fory Options
 
@@ -56,19 +96,4 @@ Fory only serializes registered classes by default (`requireClassRegistration`).
               unmarshalType: com.example.Order
         - to:
             uri: mock:unmarshal
-```
-
-## Dependencies
-
-To use Fory in your camel routes, you need to add the dependency on **camel-fory** which implements this data format.
-
-If you use maven, you could add the following to your `pom.xml`, substituting the version number for the latest and greatest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-fory</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
 ```

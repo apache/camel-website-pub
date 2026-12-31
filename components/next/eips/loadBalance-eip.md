@@ -1,18 +1,75 @@
 # Load Balance
 
-The Load Balancer Pattern allows you to delegate to one of a number of endpoints using a variety of different load balancing policies.
+The Load Balance EIP has a list of endpoints, and sends each message to one of them. A policy says which one.
+
+## Example
+
+The messages go to the two services in turn:
+
+**Java**
+
+```java
+from("direct:start")
+    .loadBalance().roundRobin()
+        .to("http:service1")
+        .to("http:service2")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="direct:start"/>
+    <loadBalance>
+        <roundRobinLoadBalancer/>
+        <to uri="http:service1"/>
+        <to uri="http:service2"/>
+    </loadBalance>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - loadBalance:
+            roundRobinLoadBalancer: {}
+            steps:
+              - to:
+                  uri: http:service1
+              - to:
+                  uri: http:service2
+```
 
 ## Built-in load balancing policies
 
-Camel provides the following policies out-of-the-box:
+  
+| Policy | Which endpoint gets the message | When that endpoint fails |
+| --- | --- | --- |
+| [Failover](failoverLoadBalancer-eip.md) | The first one. With `roundRobin` or `sticky`, it starts at another one. | The message goes to the next endpoint |
+| [Round Robin](roundRobinLoadBalancer-eip.md) | Each one in turn | The exchange fails |
+| [Random](randomLoadBalancer-eip.md) | A random one | The exchange fails |
+| [Weighted](weightedLoadBalancer-eip.md) | More messages for the endpoints with a higher number | The exchange fails |
+| [Sticky](stickyLoadBalancer-eip.md) | The same one for all messages with the same key, such as a customer id | The exchange fails |
+| [Topic](topicLoadBalancer-eip.md) | All of them, one after the other | The exchange fails, and the endpoints after it do not get the message |
+| [Custom](customLoadBalancer-eip.md) | Your own code decides | Your own code decides |
 
- 
-| Policy | Description |
-| --- | --- |
-| [Custom Load Balancer](customLoadBalancer-eip.md) | To use a custom load balancer implementation. |
-| [Fail-over Load Balancer](failoverLoadBalancer-eip.md) | In case of failures, the exchange will be tried on the next endpoint. |
-| [Round Robin Load Balancer](roundRobinLoadBalancer-eip.md) | The destination endpoints are selected in a round-robin fashion. This is a well-known and classic policy, which spreads the load evenly. |
-| [Random Load Balancer](randomLoadBalancer-eip.md) | The destination endpoints are selected randomly. |
-| [Sticky Load Balancer](stickyLoadBalancer-eip.md) | Sticky load balancing using an [Expression](../../../manual/expression.md) to calculate a correlation key to perform the sticky load balancing. |
-| [Topic Load Balancer](topicLoadBalancer-eip.md) | Topic which sends to all destinations. |
-| [Weighted Loader Balancer](weightedLoadBalancer-eip.md) | Use a weighted load distribution ratio for each server with respect to others. |
+## When an Endpoint Is Down
+
+Only Failover tries another endpoint. The other policies do not know that an endpoint is down, and send it messages as before: with two endpoints and Round Robin, every second message fails.
+
+[Redelivery](../../../manual/error-handler.md) does not change this. The error handler tries the same endpoint again, not the next one.
+
+To spread the messages, and also skip an endpoint that fails, use [Failover with `roundRobin`](failoverLoadBalancer-eip.md#_using_round_robin_mode).
+
+## See Also
+
+-   [Multicast](multicast-eip.md), to send a message to several endpoints and collect the replies
+    
+-   [Recipient List](recipientList-eip.md), when the message says which endpoints get it
+    
+-   [Circuit Breaker](circuitBreaker-eip.md), to stop calling a service that is down

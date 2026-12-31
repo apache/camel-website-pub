@@ -139,36 +139,32 @@ CometdComponent commetdComponent = getContext().getComponent("cometds", CometdCo
 commetdComponent.setSslContextParameters(scp);
 ```
 
-**Spring XML**
+**XML**
 
 ```xml
-  <camel:sslContextParameters
-      id="sslContextParameters">
-    <camel:keyManagers
-        keyPassword="keyPassword">
-      <camel:keyStore
-          resource="/users/home/server/keystore.jks"
-          password="keystorePassword"/>
-    </camel:keyManagers>
-    <camel:trustManagers>
-      <camel:keyStore
-          resource="/users/home/server/keystore.jks"
-          password="keystorePassword"/>
-    </camel:trustManagers>
-  </camel:sslContextParameters>
-
-  <bean id="cometd" class="org.apache.camel.component.cometd.CometdComponent">
-    <property name="sslContextParameters" ref="sslContextParameters"/>
+<camel>
+  <bean name="cometds" type="org.apache.camel.component.cometd.CometdComponent">
+    <properties>
+      <property key="sslContextParameters" value="#bean:sslContextParameters"/>
+    </properties>
   </bean>
 
-  <to uri="cometds://127.0.0.1:443/service/test?baseResource=file:./target/test-classes/webapp&amp;timeout=240000&amp;interval=0&amp;maxInterval=30000&amp;multiFrameInterval=1500&amp;jsonCommented=true&amp;logLevel=2"/>...
+  <sslContextParameters id="sslContextParameters"
+                        keyStore="/users/home/server/keystore.jks" keystorePassword="keystorePassword"
+                        trustStore="/users/home/server/keystore.jks" trustStorePassword="keystorePassword"/>
+
+  <route>
+    <from uri="direct:start"/>
+    <to uri="cometds://127.0.0.1:443/service/test?baseResource=file:./target/test-classes/webapp&amp;timeout=240000&amp;interval=0&amp;maxInterval=30000&amp;multiFrameInterval=1500&amp;jsonCommented=true&amp;logLevel=2"/>
+  </route>
+</camel>
 ```
 
 ## Configuring Options
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

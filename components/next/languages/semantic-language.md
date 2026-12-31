@@ -1,8 +1,31 @@
 # Semantic Evaluation
 
-**Since Camel 4.23**
-
 The Semantic language invokes named evaluations through provider-independent experts. Each expert owns its operations, accepted inputs, evaluation parameters and result meaning. Boolean evaluations produce decisions, choice evaluations produce category strings, score evaluations produce numbers, and classification evaluations produce sets of labels. Calls are synchronous and may block while inference runs. Provider errors propagate through normal Camel error handling.
+
+-   **Category**: AI
+-   **Use it as**: Expression or predicate: `language` with the name `semantic`
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main
+-   **Configure it**: `camel.language.semantic.*` in `application.properties`, see [the options](#_language_configuration)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-semantic</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-semantic` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (3) | [Language Configuration](#_language_configuration) (1) | [Message Body](#_generated_body)
 
 ## Dependencies and providers
 
@@ -79,14 +102,18 @@ Use the Simple function `${semantic('evaluationName')}` or a semantic-language e
       steps:
         - choice:
             when:
-              - simple: "${semantic('injection')}"
+              - expression:
+                  simple:
+                    expression: "${semantic('injection')}"
                 steps:
-                  - to: direct:security-review
+                  - to:
+                      uri: direct:security-review
             otherwise:
               steps:
                 - switch:
                     selector:
-                      simple: "${semantic('department')}"
+                      simple:
+                        expression: "${semantic('department')}"
                     case:
                       - value: billing
                         uri: direct:billing
@@ -474,7 +501,7 @@ For sorting, evaluate `ref:urgency` once for each item and build a list containi
 
 ### Bounded semantic retry
 
-A boolean evaluation can supply the [retryWhile predicate](../../../manual/exception-advanced.md) for an exception clause. Ask whether another attempt is worthwhile using the current failure and selected request context. Restrict this to operations that are safe to retry.
+A boolean evaluation can supply the [retryWhile predicate](../../../manual/exception-redelivery.md) for an exception clause. Ask whether another attempt is worthwhile using the current failure and selected request context. Restrict this to operations that are safe to retry.
 
 > **Important**
 > `retryWhile` replaces the `maximumRedeliveries` decision. Check the retry budget inside the predicate, before calling the provider. A provider that always returns true must not cause unlimited retries or evaluations.
@@ -576,6 +603,8 @@ Implement `org.apache.camel.semantic.SemanticAdapter`, annotate the class with `
 The language checks the static operation contract and then calls `validate` for operation-specific parameter combinations and bean configuration before traffic. `validateInput` checks detailed message requirements before evaluation. `validateState` checks shared input once per expert group; use it for expensive checks such as image encoding. Its default implementation does nothing. All input checks in a batch run before any expert is invoked. `evaluate` returns a typed `SemanticResult` after applying the expert’s policy. A probability-only Boolean result is invalid: the expert must supply its Boolean verdict. Providers should also validate when their SPI is called directly. `evaluate` must be thread-safe, bound time and resource consumption, honor interruption and propagate operational failures without disclosing input or credentials. Implement `CamelContextAware` for context injection and Camel `Service` interfaces when the adapter owns resources. Configure the expert bean lifecycle through Camel bean initialization and destruction methods, or manage it explicitly in embedded applications. The language does not start or stop registry beans. Provider-specific component services remain under normal Camel lifecycle management.
 
 For TypeSafe AI, boolean, choice and score map to Noul, Choice and Score respectively. The adapter reuses the component endpoint’s managed HTTP client, including timeout, concurrency and cancellation. Routine integration tests use deterministic adapters and local HTTP fixtures; they do not establish a model’s classification quality.
+
+## Semantic Options
 
 The Semantic Evaluation language supports the following options which are listed below.
 

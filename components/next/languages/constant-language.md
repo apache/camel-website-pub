@@ -1,11 +1,18 @@
 # Constant
 
-**Since Camel 1.5**
-
 The Constant Expression Language is really just a way to use a constant value or object.
 
 > **Note**
 > This is a fixed constant value (or object) that is only set once during starting up the route, do not use this if you want dynamic values during routing.
+
+-   **Category**: Core
+-   **Use it as**: Expression or predicate: `constant`
+-   **Status**: Stable, since Camel 1.5
+-   **Runtimes**: All: Camel Main, Spring Boot, Quarkus
+
+The language is part of `camel-core`: there is nothing to add to your project.
+
+Jump to: [Options](#_language_options) (3) | [Message Body](#_generated_body)
 
 ## Constant Options
 
@@ -158,7 +165,3 @@ from("direct:stock")
 ```
 
 Use `resource:classpath:` for a file on the classpath, such as `resource:classpath:constant.txt`.
-
-## Dependencies
-
-The Constant language is part of **camel-core**.

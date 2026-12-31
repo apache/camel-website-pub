@@ -1,6 +1,9 @@
 # Weighted Load Balancer
 
-Weighted mode for [Load Balancer](loadBalance-eip.md) EIP. With this policy in case of failures, the exchange will be tried on the next endpoint.
+Weighted mode for [Load Balancer](loadBalance-eip.md) EIP. Each endpoint has a number, and gets that share of the messages.
+
+> **Note**
+> When an endpoint fails, the exchange fails. The message does not go to another endpoint. See [When an Endpoint Is Down](loadBalance-eip.md#_when_an_endpoint_is_down).
 
 ## Options
 
@@ -15,9 +18,9 @@ The Weighted Load Balancer eip supports the following options which are listed b
 
 ## Examples
 
-In this example, we want to send the most message to the first endpoint, then the second, and only a few to the last.
+In this example, most messages go to the first endpoint, and only a few to the last.
 
-The distribution ratio is `7 = 4 + 2 + 1`. This means that for every seventh message then 4 goes to the first, 2 for the second, and 1 for the last.
+The distribution ratio is `7 = 4 + 2 + 1`. Of every 7 messages, 4 go to the first endpoint, 2 to the second, and 1 to the last.
 
 Each ratio must be zero or a positive number. At least one ratio must be positive, and the sum must not be greater than `2147483647`. Otherwise, the route fails to start. An endpoint with ratio `0` does not receive any messages.
 
@@ -38,7 +41,7 @@ from("direct:start")
 <route>
     <from uri="direct:start"/>
       <loadBalance>
-        <weightedLoadBalancer distributionRatio="4 2 1"/>
+        <weightedLoadBalancer distributionRatio="4,2,1"/>
         <to uri="seda:x"/>
         <to uri="seda:y"/>
         <to uri="seda:z"/>

@@ -1,8 +1,48 @@
 # JAXB
 
-**Since Camel 1.0**
-
 JAXB is a Data Format which uses the JAXB XML marshalling standard to unmarshal an XML payload into Java objects or to marshal Java objects into an XML payload.
+
+-   **Category**: XML
+-   **Use it as**: `jaxb` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 1.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/jaxb.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/jaxb.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-jaxb</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jaxb-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-jaxb</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-jaxb` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (21) | [Message Body](#_generated_body)
 
 ## Options
 
@@ -94,7 +134,7 @@ from("activemq:My.Queue").
   to("mqseries:Another.Queue");
 ```
 
-You can, if you prefer, use a named reference to a data format which can then be defined in your Registry such as via your Spring XML file. e.g.
+You can, if you prefer, use a named reference to a data format which can then be defined in your Registry, or in the `dataFormats` of a YAML or XML file:
 
 _Java-only: Java DSL with named data format reference_
 
@@ -104,36 +144,30 @@ from("activemq:My.Queue").
   to("mqseries:Another.Queue");
 ```
 
-### Using Spring XML
+### Using the XML DSL
 
 The following example shows how to configure the `JaxbDataFormat` and use it in multiple routes.
 
-_XML-only: Spring XML bean and route configuration_
+_XML-only: one JAXB configuration for two routes_
 
 ```xml
-<beans xmlns="http://www.springframework.org/schema/beans"
-   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-   xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-    http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
+<camel>
+  <dataFormats>
+    <jaxb id="myJaxb" contextPath="org.apache.camel.example"/>
+  </dataFormats>
 
-  <bean id="myJaxb" class="org.apache.camel.converter.jaxb.JaxbDataFormat">
-    <property name="contextPath" value="org.apache.camel.example"/>
-  </bean>
+  <route>
+    <from uri="direct:start"/>
+    <marshal><custom ref="myJaxb"/></marshal>
+    <to uri="direct:marshalled"/>
+  </route>
 
-  <camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-      <from uri="direct:start"/>
-      <marshal><custom ref="myJaxb"/></marshal>
-      <to uri="direct:marshalled"/>
-    </route>
-    <route>
-      <from uri="direct:marshalled"/>
-      <unmarshal><custom ref="myJaxb"/></unmarshal>
-      <to uri="mock:result"/>
-    </route>
-  </camelContext>
-
-</beans>
+  <route>
+    <from uri="direct:marshalled"/>
+    <unmarshal><custom ref="myJaxb"/></unmarshal>
+    <to uri="mock:result"/>
+  </route>
+</camel>
 ```
 
 ### Using the YAML DSL
@@ -161,7 +195,7 @@ In the YAML DSL, you configure the data format on the `marshal` and `unmarshal` 
             uri: mock:result
 ```
 
-To use one configuration in many routes, define the data format once in `dataFormats` and refer to it by its id, as the Spring XML example does:
+To use one configuration in many routes, define the data format once in `dataFormats` and refer to it by its id, as the XML example does:
 
 ```yaml
 - dataFormats:
@@ -432,11 +466,16 @@ JaxbDataFormat customWriterFormat = new JaxbDataFormat("org.apache.camel.foo.bar
 customWriterFormat.setXmlStreamWriterWrapper(new TestXmlStreamWriter());
 ```
 
-The following example shows using the Spring DSL and also enabling Camel’s non-XML filtering:
+The following example shows this in XML, and also enables Camel’s non-XML filtering:
 
 ```xml
-<bean id="testXmlStreamWriterWrapper" class="org.apache.camel.jaxb.TestXmlStreamWriter"/>
-<jaxb filterNonXmlChars="true" contextPath="org.apache.camel.foo.bar" xmlStreamWriterWrapper="#testXmlStreamWriterWrapper" />
+<camel>
+  <bean name="testXmlStreamWriterWrapper" type="org.apache.camel.jaxb.TestXmlStreamWriter"/>
+
+  <dataFormats>
+    <jaxb id="myJaxb" contextPath="org.apache.camel.foo.bar" filterNonXmlChars="true" xmlStreamWriterWrapper="#testXmlStreamWriterWrapper"/>
+  </dataFormats>
+</camel>
 ```
 
 ### Working with the `ObjectFactory`
@@ -455,22 +494,26 @@ You can set up which encoding to use when you declare the `JaxbDataFormat`. You 
 
 When marshalling using [JAXB](#) or [SOAP](#) then the JAXB implementation will automatically assign namespace prefixes, such as `ns2`, `ns3`, `ns4` etc. To control this mapping, Camel allows you to refer to a map which contains the desired mapping.
 
-For example, in Spring XML we can define a `Map` with the mapping. In the mapping file below, we map SOAP to use soap as a prefix. While our custom namespace `[http://www.mycompany.com/foo/2](http://www.mycompany.com/foo/2)` is not using any prefix.
+For example, we can define a `Map` with the mapping as a bean. In the bean below, we map SOAP to use soap as a prefix. While our custom namespace `[http://www.mycompany.com/foo/2](http://www.mycompany.com/foo/2)` is not using any prefix.
 
 ```xml
- <util:map id="myMap">
-    <entry key="http://www.w3.org/2003/05/soap-envelope" value="soap"/>
+<bean name="myMap" type="java.util.Map" factoryMethod="of">
+  <constructors>
+    <constructor index="0" value="http://www.w3.org/2003/05/soap-envelope"/>
+    <constructor index="1" value="soap"/>
     <!-- we don't want any prefix for our namespace -->
-    <entry key="http://www.mycompany.com/foo/2" value=""/>
- </util:map>
+    <constructor index="2" value="http://www.mycompany.com/foo/2"/>
+    <constructor index="3" value=""/>
+  </constructors>
+</bean>
 ```
 
 To use this in JAXB or SOAP data formats, you refer to this map, using the `namespacePrefix` attribute as shown below. Then Camel will look up in the Registry a `java.util.Map` with the id `myMap`, which was what we defined above.
 
 ```xml
- <marshal>
-    <soap version="1.2" contextPath="com.mycompany.foo" namespacePrefix="myMap"/>
- </marshal>
+<marshal>
+  <soap version="1.2" contextPath="com.mycompany.foo" namespacePrefix="myMap"/>
+</marshal>
 ```
 
 ### Schema validation
@@ -561,18 +604,4 @@ The converter marshals with pretty print. To turn it off, set the global option 
 
 ```properties
 camel.main.globalOptions[CamelJaxbPrettyPrint] = false
-```
-
-## Dependencies
-
-To use JAXB in your Camel routes, you need to add a dependency on **camel-jaxb**, which implements this data format.
-
-If you use Maven, you could add the following to your `pom.xml`, substituting the version number for the latest & greatest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-jaxb</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ```

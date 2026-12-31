@@ -180,7 +180,7 @@ camel run orders.yaml --jfr
 camel run orders.yaml --jfr-profile=profile
 ```
 
-`--jfr-profile` picks the JFR settings of the JDK: `default` (low overhead) or `profile` (more detail), and implies `--jfr`. The same is set in `application.properties` with `camel.jbang.jfr=true` and `camel.jbang.jfr-profile`. The TUI JFR tab shows the recording while it runs, see [JFR Runtime Profiling](camel-jbang-tui-observe.md#_jfr_runtime_profiling).
+`--jfr-profile` picks the JFR settings of the JDK: `default` (low overhead) or `profile` (more detail), and implies `--jfr`. The same is set in `application.properties` with `camel.jbang.jfr=true` and `camel.jbang.jfr-profile`. The TUI JFR tab shows the recording while it runs, see [JFR Runtime Profiling](camel-jbang-tui-more-tabs.md#_jfr_runtime_profiling).
 
 ## Startup and route structure
 

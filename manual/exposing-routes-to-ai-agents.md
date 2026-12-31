@@ -51,7 +51,9 @@ A tool, a resource and a prompt for an order system, in one YAML file `orders.ca
         readOnlyHint: true
       steps:
         - setBody:
-            simple: "Order ${header.orderId} is shipped"
+            expression:
+              simple:
+                expression: "Order ${header.orderId} is shipped"
 - route:
     id: shipping-policy-resource
     from:
@@ -63,7 +65,9 @@ A tool, a resource and a prompt for an order system, in one YAML file `orders.ca
         mimeType: text/markdown
       steps:
         - setBody:
-            constant: "# Shipping\nOrders ship within two working days."
+            expression:
+              constant:
+                expression: "# Shipping\nOrders ship within two working days."
 - route:
     id: order-summary-prompt
     from:
@@ -75,7 +79,9 @@ A tool, a resource and a prompt for an order system, in one YAML file `orders.ca
         argument.orderId.required: true
       steps:
         - setBody:
-            simple: "Summarize order ${header.orderId}: its status and what the customer should expect next."
+            expression:
+              simple:
+                expression: "Summarize order ${header.orderId}: its status and what the customer should expect next."
 ```
 
 In a real integration the tool route calls the order system, for example with `sql`, `http` or `kafka`, and the resource route reads the document, for example with `pollEnrich` from `file` or with `aws2-s3`.
@@ -146,7 +152,9 @@ A tool can declare the shape of its result, so the client gets typed JSON (`stru
         outputParameter.status: string
       steps:
         - setBody:
-            simple: '{"orderId": "${header.orderId}", "status": "shipped"}'
+            expression:
+              simple:
+                expression: '{"orderId": "${header.orderId}", "status": "shipped"}'
 ```
 
 The tool then lists an `outputSchema`, and a call answers with `"structuredContent":{"orderId":"A-1001","status":"shipped"}`. See [Structured Tool Output](../components/next/ai-tool-component.md#_structured_tool_output_outputschema).
@@ -237,7 +245,9 @@ The [A2A](../components/4.22.x/a2a-component.md) component speaks the [Agent2Age
         validateAuth: false
       steps:
         - setBody:
-            simple: "You asked: ${body}"
+            expression:
+              simple:
+                expression: "You asked: ${body}"
 ```
 
 `validateAuth: false` is for a local test only. An agent on a network declares its security schemes in an agent card file and checks the callers with `apiKey`, `bearerToken` or `oauthProfile`; see the [A2A Consumer Guide](../components/4.22.x/others/a2a-consumer.md). Several agents are coordinated with the patterns you already know, such as `split`, `aggregate` and retries.

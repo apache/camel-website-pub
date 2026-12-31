@@ -46,6 +46,51 @@ The version comes from the BOM of your runtime, see [Adding Camel to an existing
 
 Jump to: [Endpoint Options](#_generated_endpoint) (16) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
+## Connect and log in
+
+The login is on the endpoint. The component has no options for it. Keep the token in `application.properties`, and refer to it:
+
+```properties
+graphql.token = {{env:GRAPHQL_TOKEN}}
+```
+
+**Java**
+
+```java
+from("direct:books")
+    .to("graphql:https://api.example.com/graphql?accessToken=RAW({{graphql.token}})&query={ books { id } }");
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="direct:books"/>
+    <to uri="graphql:https://api.example.com/graphql?accessToken=RAW({{graphql.token}})&amp;query={ books { id } }"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:books
+      steps:
+        - to:
+            uri: graphql:https://api.example.com/graphql
+            parameters:
+              accessToken: "{{graphql.token}}"
+              query: "{ books { id } }"
+```
+
+For a user name and password, set `username` and `password` in place of `accessToken`. They are sent only after the server has asked for them, so the server sees each request twice.
+
+With a wrong login, or without one, the message fails with `HTTP operation failed …​ with statusCode: 401`.
+
+> **Note**
+> Write a space between the braces at the end of the query, as here. When the endpoint also has a property placeholder, Camel takes `}}` for the end of one, and the route fails with `Missing {{ from the text`.
+
 ## Message Body
 
 If the `query`, `queryFile` and `queryHeader` parameters are not set, the body is the query: it must be text, bytes, a stream or a file, and another body (such as a `Map`) fails with an `InvalidPayloadException`. Otherwise, if the `variables` and `variablesHeader` parameters are not set and the body is a `Map` (such as a `JsonObject`), Camel will use it for the operation’s variables. Camel will store the GraphQL response from the external server on the message body, as a `String` of the JSON response, with the `data` and `errors` of GraphQL: errors in the response do not fail the exchange.
@@ -128,7 +173,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: "{books{id name}}"
+            expression:
+              constant:
+                expression: "{books{id name}}"
         - to:
             uri: graphql://http://example.com/graphql
 ```
@@ -164,7 +211,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: myQuery
-            constant: "{books{id name}}"
+            expression:
+              constant:
+                expression: "{books{id name}}"
         - to:
             uri: graphql://http://example.com/graphql
             parameters:
@@ -326,7 +375,7 @@ from("direct:start")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

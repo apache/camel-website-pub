@@ -99,7 +99,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - to:
             uri: google-firestore://users
             parameters:
@@ -180,10 +182,14 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: '{"name":"John Doe","email":"john@example.com","age":30,"active":true}'
+            expression:
+              constant:
+                expression: '{"name":"John Doe","email":"john@example.com","age":30,"active":true}'
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - to:
             uri: google-firestore://users
             parameters:
@@ -308,7 +314,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: '{"name":"John Doe","email":"john@example.com","age":30}'
+            expression:
+              constant:
+                expression: '{"name":"John Doe","email":"john@example.com","age":30}'
         - to:
             uri: google-firestore://users
             parameters:
@@ -355,10 +363,14 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: '{"name":"Jane Doe","email":"jane@example.com"}'
+            expression:
+              constant:
+                expression: '{"name":"Jane Doe","email":"jane@example.com"}'
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - to:
             uri: google-firestore://users
             parameters:
@@ -409,13 +421,19 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: '{"lastLogin":"2025-01-15T10:30:00Z"}'
+            expression:
+              constant:
+                expression: '{"lastLogin":"2025-01-15T10:30:00Z"}'
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - setHeader:
             name: CamelGoogleFirestoreMerge
-            constant: "true"
+            expression:
+              constant:
+                expression: "true"
         - to:
             uri: google-firestore://users
             parameters:
@@ -459,7 +477,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - to:
             uri: google-firestore://users
             parameters:
@@ -508,10 +528,14 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: '{"status":"active","updatedAt":"2025-01-15T10:30:00Z"}'
+            expression:
+              constant:
+                expression: '{"status":"active","updatedAt":"2025-01-15T10:30:00Z"}'
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - to:
             uri: google-firestore://users
             parameters:
@@ -555,7 +579,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - to:
             uri: google-firestore://users
             parameters:
@@ -597,7 +623,8 @@ from("direct:start")
             uri: google-firestore://users
             parameters:
               operation: listDocuments
-        - log: "Found ${body.size()} documents"
+        - log:
+            message: "Found ${body.size()} documents"
 ```
 
 The response body will contain a `List<Map<String, Object>>` with each document’s data. Each document includes `_id` and `_path` fields with the document ID and path.
@@ -653,19 +680,29 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelGoogleFirestoreQueryField
-            constant: age
+            expression:
+              constant:
+                expression: age
         - setHeader:
             name: CamelGoogleFirestoreQueryOperator
-            constant: ">="
+            expression:
+              constant:
+                expression: ">="
         - setHeader:
             name: CamelGoogleFirestoreQueryValue
-            constant: "21"
+            expression:
+              constant:
+                expression: "21"
         - setHeader:
             name: CamelGoogleFirestoreQueryLimit
-            constant: "10"
+            expression:
+              constant:
+                expression: "10"
         - setHeader:
             name: CamelGoogleFirestoreQueryOrderBy
-            constant: age
+            expression:
+              constant:
+                expression: age
         - to:
             uri: google-firestore://users
             parameters:
@@ -730,7 +767,8 @@ from("direct:start")
             uri: google-firestore://anyCollection
             parameters:
               operation: listCollections
-        - log: "Collections: ${body}"
+        - log:
+            message: "Collections: ${body}"
 ```
 
 To list subcollections under a specific document:
@@ -766,7 +804,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - to:
             uri: google-firestore://users
             parameters:
@@ -810,8 +850,10 @@ from("google-firestore://users?delay=30000")
       parameters:
         delay: 30000
       steps:
-        - log: "Document ID: ${header.CamelGoogleFirestoreResponseDocumentId}"
-        - log: "Document data: ${body}"
+        - log:
+            message: "Document ID: ${header.CamelGoogleFirestoreResponseDocumentId}"
+        - log:
+            message: "Document data: ${body}"
         - to:
             uri: mock:result
 ```
@@ -851,9 +893,12 @@ from("google-firestore://users?realtimeUpdates=true")
       parameters:
         realtimeUpdates: true
       steps:
-        - log: "Change type: ${header.CamelGoogleFirestoreChangeType}"
-        - log: "Document ID: ${header.CamelGoogleFirestoreResponseDocumentId}"
-        - log: "Document data: ${body}"
+        - log:
+            message: "Change type: ${header.CamelGoogleFirestoreChangeType}"
+        - log:
+            message: "Document ID: ${header.CamelGoogleFirestoreResponseDocumentId}"
+        - log:
+            message: "Document data: ${body}"
         - to:
             uri: mock:result
 ```
@@ -943,7 +988,9 @@ from("file:data/users?noop=true&include=.*\\.json")
       steps:
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            simple: "${file:name.noext}"
+            expression:
+              simple:
+                expression: "${file:name.noext}"
         - to:
             uri: google-firestore://users
             parameters:
@@ -986,7 +1033,9 @@ from("rest:post:/api/users")
             parameters:
               operation: createDocument
         - setBody:
-            simple: '{"id": "${header.CamelGoogleFirestoreResponseDocumentId}"}'
+            expression:
+              simple:
+                expression: '{"id": "${header.CamelGoogleFirestoreResponseDocumentId}"}'
 ```
 
 ### Supported Firestore Data Types
@@ -1094,7 +1143,7 @@ The component uses the following headers:
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

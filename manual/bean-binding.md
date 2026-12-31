@@ -1,374 +1,205 @@
-# Bean Binding
+# Calling Java Methods
 
-Bean Binding in Camel defines both which methods are invoked and also how the [Message](../components/4.22.x/eips/message.md) is converted into the parameters of the method invoked.
-
-> **Note**
-> This requires to include `camel-bean` as dependency on the classpath.
-
-## Choosing the method to invoke
-
-Camel chooses the method to invoke in this order:
-
-1.  If a method name is given (in the [DSL](dsl.md), or when using [POJO Consuming](pojo-consuming.md) or [POJO Producing](pojo-producing.md)), only methods with that name are candidates. Among overloaded methods of that name, you can select one with type qualifiers, such as `doSomething(String, int)`, or with parameter values (see below for more details). Use `doSomething()` to select the method without parameters.
-    
-2.  Without a method name, a method annotated with `@Handler` is selected. If two methods have `@Handler`, an `AmbiguousMethodCallException` is thrown.
-    
-3.  Without a method name and without `@Handler`, if the bean is a [Processor](processor.md), or can be converted to one with the [Type Converter](type-converter.md) mechanism, then this is used to process the message. You can use this mechanism to integrate Camel into other messaging or remoting frameworks without glue code: a type converter turns their listener into a `Processor`.
-    
-4.  A bean with a single method uses that method.
-    
-5.  Without a method name, getters, setters and methods without parameters are not candidates.
-    
-6.  A single method with Camel binding on its parameters is selected. That is a parameter with an annotation such as `@Body` or `@Header`, or of a type such as `Exchange` or `Message`.
-    
-7.  A single method with parameters, and no method with Camel binding, is selected. The type of the body does not matter: Camel converts the body to the type of the parameter.
-    
-8.  Otherwise, Camel looks for a method whose parameter matches the type of the body. If no method matches, Camel tries the methods whose parameter type the body can be converted to.
-    
-9.  If Camel still cannot choose a single method, an `AmbiguousMethodCallException` is thrown.
-    
-
-More rules:
-
--   you can also use `Exchange` as the parameter itself
-    
--   the return type cannot be `Exchange`. However, you can use `Exchange` as input parameter, and let the method be `void`, or return some other Object type (cannot be `Exchange`).
-    
--   if the bean class is private (or package-private), interface methods will be preferred since Camel can’t invoke class methods on such beans
-    
-
-> **Tip**
-> When a route calls a bean without a method name, adding a public method to that bean can change which method Camel chooses, or make the call ambiguous. Give the method name in the route to avoid this.
-
-By default, the return value is set in the outbound message body.
-
-## Asynchronous processing
-
-You can return a `CompletionStage` implementation (e.g. `CompletableFuture`) to implement asynchronous processing.
-
-Please be sure to properly complete the CompletionStage with the result or exception, including any timeout handling. Exchange processing would wait for completion and would not impose any timeouts automatically. It’s extremely useful to monitor `org.apache.camel.spi.InflightRepository` for any hanging messages.
-
-Note that completing with `"null"` won’t set out body message body to `null`, but would keep message intact. This is useful to support methods that don’t modify exchange and return `CompletableFuture<Void>`. To set body to null, just add `Exchange` method parameter and directly modify exchange messages.
-
-Examples:
-
-Simple asynchronous processor, modifying message body.
-
-_Java-only: async method signature_
+A route can call a method of any Java class. The class needs nothing from Camel: Camel takes the parameters from the message, and the return value becomes the new body.
 
 ```java
-public CompletableFuture<String> doSomethingAsync(String body)
-```
+@BindToRegistry("orders")
+public class OrderService {
 
-Composite processor that do not modify exchange
-
-_Java-only: composite async method_
-
-```java
- public CompletableFuture<Void> doSomethingAsync(String body) {
-     return CompletableFuture.allOf(doA(body), doB(body), doC());
- }
-```
-
-## Parameter binding
-
-When a method has been chosen for invocation, Camel will bind to the parameters of the method.
-
-The following Camel-specific types are automatically bound:
-
--   `org.apache.camel.Exchange`
-    
--   `org.apache.camel.Message`
-    
--   `org.apache.camel.CamelContext`
-    
--   `org.apache.camel.TypeConverter`
-    
--   `org.apache.camel.spi.Registry`
-    
--   `java.lang.Exception`
-    
-
-So, if you declare any of these types, they will be provided by Camel. **Note that `Exception` will bind to the caught exception in the [Exchange](exchange.md)** - so it’s often usable if you employ a [Bean](../components/4.22.x/bean-component.md) to handle, e.g., an `onException` route.
-
-What is most interesting is that Camel will also try to bind the body of the [Exchange](exchange.md) to the first parameter of the method signature (albeit not any of the types above). So if, for instance, we declare a parameter as `String body`, then Camel will bind the message body to this type. Camel will also automatically convert to the type declared in the method signature.
-
-Let’s review some examples:
-
-Below is a simple method with a body binding. Camel will bind the IN body to the `body` parameter and convert it to a `String`.
-
-_Java-only: method signature with body binding_
-
-```java
-public String doSomething(String body)
-```
-
-In the following sample we got one of the automatically bound types as well. For instance, a `Registry` that we can use to lookup beans.
-
-_Java-only: method signature with Registry parameter_
-
-```java
-public String doSomething(String body, Registry registry)
-```
-
-We can use [Exchange](exchange.md) as well:
-
-_Java-only: method signature with Exchange parameter_
-
-```java
-public String doSomething(String body, Exchange exchange)
-```
-
-You can also have multiple types:
-
-_Java-only: method signature with multiple parameter types_
-
-```java
-public String doSomething(String body, Exchange exchange, TypeConverter converter)
-```
-
-And imagine you use a [Pojo](../components/4.22.x/bean-component.md) to handle a given custom exception `InvalidOrderException` - we can then bind that as well:
-
-_Java-only: method signature with exception binding_
-
-```java
-public String badOrder(String body, InvalidOrderException invalid)
-```
-
-Notice that we can bind to it even if we use a subtype of `java.lang.Exception` as Camel still knows it’s an exception and can bind the cause (if any exists).
-
-So what about headers and other stuff? Well, now it gets a bit tricky. We can use annotations to help us or specify the binding in the method name option.
-
-See the following sections for more detail.
-
-## Binding Annotations
-
-You can use the [Parameter Binding Annotations](parameter-binding-annotations.md) to customize how parameter values are created from the [Message](../components/4.22.x/eips/message.md)
-
-### Examples
-
-For example, a [Bean](../components/4.22.x/eips/bean-eip.md) such as:
-
-_Java-only: bean class with method binding_
-
-```java
-public class Bar {
-    public String doSomething(String body) {
-        // process the in body and return whatever you want
-        return "Bye World";
+    public String confirm(String body, @Header("customer") String customer) {
+        return "Thank you " + customer + " for: " + body;
     }
 }
 ```
-
-Or the Exchange example:
-
-_Java-only: bean class with Exchange parameter_
-
-```java
- public class Bar {
-     public void doSomething(Exchange exchange) {
-         // process the exchange
-         exchange.getIn().setBody("Bye World");
-     }
- }
-```
-
-### Using @Handler
-
-You can mark a method in your bean with the `@Handler` annotation to indicate that this method should be used for [Bean Binding](#).
-
-This has an advantage as you don’t need to specify a method name in the Camel route, and therefore do not run into problems after renaming the method in an IDE that can’t find all its references.
-
-_Java-only: bean class with @Handler annotation_
-
-```java
-public class Bar {
-    @Handler
-    public String doSomething(String body) {
-        // process the in body and return whatever you want
-        return "Bye World";
-    }
-}
-```
-
-## Parameter binding using method option
-
-Camel uses the following rules to determine if it’s a parameter value in the method option
-
--   The value is either `true` or `false` which denotes a boolean value
-    
--   The value is a numeric value such as `123` or `7`
-    
--   The value is a String enclosed with either single or double quotes
-    
--   The value is null which denotes a `null` value
-    
--   It can be evaluated using the [Simple](../components/4.22.x/languages/simple-language.md) language, which means you can use, e.g., `${body}`, `${header.foo}` and others [Simple](../components/4.22.x/languages/simple-language.md) tokens. Notice the tokens must be enclosed with `${ }`. A comma inside the `${ }`, such as in `${body.substring(0, 3)}`, is part of the parameter.
-    
--   The value ends with `.class` then it’s a type declaration instead - see the next section about specifying types for overloaded methods.
-    
-
-Any other value is also evaluated with the [Simple](../components/4.22.x/languages/simple-language.md) language, so a word without quotes is passed as that text: `echo(World)` passes the String `World`. It is not a Java variable. To pass a value known when you build the route, concatenate it into the method option, or use a property placeholder such as `echo({{greeting}})`.
-
-Do not put quotes around a Simple expression when the parameter is not a String. For example, `'${header.order}'` passes the header as text, and the call fails when that text cannot be converted to the parameter type. Write `${header.order}` to pass the header object itself.
-
-When a method is overloaded, such as `refresh()` and `refresh(Writer)`, the name alone (`refresh`) selects the overload with a parameter and binds the message body to it. Write `refresh()` to call the overload without parameters.
-
-When invoking a [Bean](../components/4.22.x/eips/bean-eip.md) you can instruct Camel to invoke a specific method by providing the method name:
-
-_Java-only: specifying method name on bean call_
-
-```java
-.bean(OrderService.class, "doSomething")
-```
-
-Here we tell Camel to invoke the `_doSomething_` method. Camel handles the parameters' binding. Now suppose the method has 2 parameters, and the second parameter is a boolean where we want to pass in a true value:
-
-_Java-only: method signature with boolean parameter_
-
-```java
-public void doSomething(String payload, boolean highPriority) {
-    ...
-}
-```
-
-This can be done as follows:
-
-_Java-only: bean binding with wildcard and fixed parameter_
-
-```java
-.bean(OrderService.class, "doSomething(*, true)")
-```
-
-In the example above, we defined the first parameter using the wild card symbol `*`, which tells Camel to bind this parameter to any type, and let Camel figure this out. The second parameter has a fixed value of `true`. Instead of the wildcard symbol, we can instruct Camel to use the message body as shown:
 
 **Java**
 
 ```java
-.bean(OrderService.class, "doSomething(${body}, true)")
+from("direct:order")
+    .to("bean:orders?method=confirm")
+    .to("log:mail");
 ```
 
 **XML**
 
 ```xml
-<bean beanType="com.foo.OrderService" method="doSomething(${body}, true)"/>
+<route>
+    <from uri="direct:order"/>
+    <to uri="bean:orders?method=confirm"/>
+    <to uri="log:mail"/>
+</route>
 ```
 
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:start
-    steps:
-      - bean:
-          beanType: com.foo.OrderService
-          method: "doSomething(${body}, true)"
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - to:
+            uri: bean:orders
+            parameters:
+              method: confirm
+        - to:
+            uri: log:mail
 ```
 
-The syntax of the parameters is using the [Simple](../components/4.22.x/languages/simple-language.md) language so we have to use `${ }` placeholders in the body to refer to the message body.
+This is called _bean binding_. It works in the same way for the [Bean](../components/4.22.x/bean-component.md) component above, the [Bean](../components/4.22.x/eips/bean-eip.md) EIP (`.bean(OrderService.class, "confirm")`), the [Bean Method](../components/4.22.x/languages/bean-language.md) language, and methods with [`@Consume`](pojo-consuming.md). The artifact is `camel-bean`.
 
-The value of a Simple expression such as `${body}` or `${header.foo}` is passed to the method as-is. Quotes in the value are kept, and a value that is the text `null` is passed as that text. Only a parameter written as a quoted String, such as `'World'`, has its quotes removed, and only the parameter `null` (without quotes) is a `null` value.
+## What each parameter gets
 
-If you want to pass in a `null` value, then you can explicitly define this in the method option as shown below:
+ 
+| Parameter | What it gets |
+| --- | --- |
+| The first one without an annotation | The body, converted to the type of the parameter |
+| `@Body` | The body, when it is not the first parameter |
+| `@Header("customer")` | The [header](exchange.md) with this name. `@Headers Map<String, Object>` is for all of them. |
+| `@Variable("total")` | The [variable](variables.md). `@Variables Map<String, Object>` is for all of them. |
+| `@ExchangeProperty("batch")` | The exchange property. `@ExchangeProperties Map<String, Object>` is for all of them. |
+| `@ExchangeException OrderException` | The exception that `onException` or `doCatch` handles, when it is of this type or has a cause of this type. For any exception, `Exception` without the annotation is enough. |
+| `Exchange`, `Message`, `CamelContext`, `TypeConverter`, `Registry` | This object |
+| `@Simple("${header.total}")`, `@XPath("/order/id")`, `@JsonPath("$.id")`, `@Groovy`, `@Bean` and others | The result of the expression. See [below](#_expressions_as_parameters). |
+| Any other | `null` |
+> **Warning**
+> Only the first parameter gets the body. In `confirm(String body, String customer)`, `customer` is always `null`, without an error. Give it an annotation, or say it in the route as [below](#_say_the_parameters_in_the_route).
 
-_Java-only: bean binding with null parameter_
+Camel converts each value to the type of the parameter with the [type converters](type-converter.md). When it cannot, the call fails. A header that is not there is `null`. For a parameter such as `int`, which cannot be `null`, this fails too. Use `Integer`.
+
+## What happens with the result
+
+ 
+| The method | What happens |
+| --- | --- |
+| returns a value | It becomes the body. The headers stay. |
+| returns `null` | The body is `null`. |
+| is `void` | The message stays as it is, unless the method changes it with an `Exchange` parameter. |
+| returns a `CompletableFuture` | Camel does not block the thread. The route goes on when the result is there, and the result becomes the body. With `CompletableFuture<Void>`, or a result that is `null`, the message stays as it is. |
+| throws an exception | The [error handler](error-handler.md) of the route handles it. |
+
+A method cannot return an `Exchange`: Camel does not find such a method.
+
+> **Caution**
+> Camel waits for a `CompletableFuture` as long as it takes. Set a time limit in your code, such as with `orTimeout(30, TimeUnit.SECONDS)`. `camel get inflight` shows the messages that wait.
+
+A method that returns a `boolean` can be a condition too, such as in a [Filter](../components/4.22.x/eips/filter-eip.md): `.filter(method(OrderService.class, "isBig"))`.
+
+## Which method Camel calls
+
+Best give the name of the method in the route. When someone adds a method to the class later, the route still calls the right one.
+
+Without a name, Camel looks for one in this order:
+
+1.  A method with the annotation `@Handler`.
+    
+2.  When the class is a [`Processor`](processor.md), its `process` method.
+    
+3.  The only method of the class.
+    
+4.  The only method that has a parameter with a Camel annotation, or of a type such as `Exchange`.
+    
+5.  The only method with parameters.
+    
+6.  A method whose parameter has the type of the body, or a type that the body can be converted to.
+    
+
+Getters, setters and methods without parameters do not count when there are several. When more than one method is left, the call fails with an `AmbiguousMethodCallException`.
+
+The method must be public. When the class is not public, Camel can only call methods of its interfaces.
 
 ```java
-.to("bean:orderService?method=doSomething(null, true)")
+public class OrderService {
+
+    @Handler // the route can say only: bean:orders
+    public String confirm(String body) {
+        return "Thank you for: " + body;
+    }
+
+    public String cancel(String body) {
+        return "Cancelled: " + body;
+    }
+}
 ```
 
-Specifying `null` as a parameter value instructs Camel to force passing a `null` value.
+## Say the parameters in the route
 
-Besides the message body, you can pass in the message headers as a `java.util.Map`:
+When you cannot change the class, or do not want Camel annotations in it, write the values after the method name:
 
-_Java-only: bean binding with headers map parameter_
+**Java**
 
 ```java
-.bean(OrderService.class, "doSomethingWithHeaders(${body}, ${headers})")
+from("direct:order")
+    .bean(OrderService.class, "confirm(${body}, ${header.customer})")
+    .to("log:mail");
 ```
 
-You can also pass in other fixed values besides booleans. For example, you can pass in a String and an integer:
+**XML**
 
-_Java-only: bean binding with String and integer parameters_
+```xml
+<route>
+    <from uri="direct:order"/>
+    <bean beanType="com.foo.OrderService" method="confirm(${body}, ${header.customer})"/>
+    <to uri="log:mail"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - bean:
+            beanType: com.foo.OrderService
+            method: "confirm(${body}, ${header.customer})"
+        - to:
+            uri: log:mail
+```
+
+ 
+| Value | What the method gets |
+| --- | --- |
+| `${body}`, `${header.customer}`, `${body.items}` | The result of the [Simple](../components/4.22.x/languages/simple-language.md) expression, as an object and not as text |
+| `*` | What it would get without this, such as the body for the first parameter |
+| `'World'`, `"World"` or `World` | This text |
+| `5`, `true`, `null` | The number, the boolean, or `null` |
+| `{{shop.name}}` | The [property](using-propertyplaceholder.md) |
+> **Note**
+> Do not put quotes around an expression. `'${body}'` turns the body into text, and the call fails when the parameter is an `Order`.
+
+Java variables do not work here, as this is only text: `"confirm(body)"` passes the word `body`.
+
+## Several methods with the same name
+
+Say the types of the parameters, each with `.class` at the end:
+
+ 
+| Method in the route | Camel calls |
+| --- | --- |
+| `hello(String.class)` | `hello(String)` |
+| `hello(String.class, int.class)` | `hello(String, int)`. The second parameter needs an annotation. |
+| `hello(*, *)` | The one with two parameters |
+| `hello()` | The one without parameters. Only `hello` calls the one that has a parameter, and gives it the body. |
+| `hello(com.foo.Order.class)` | `hello(Order)`, with `Order` from this package. Without the package, any class with the name `Order` fits. |
+| `hello(String.class ${header.name}, int.class 5)` | `hello(String, int)`, with these values |
+
+## Expressions as parameters
+
+Most [languages](languages.md) have an annotation for a parameter. This method gets two values of a JSON message, and not the message:
 
 ```java
-.bean(MyBean.class, "echo('World', 5)")
+import org.apache.camel.jsonpath.JsonPath;
+
+public class OrderService {
+
+    public String confirm(@JsonPath("$.customer") String customer,
+                          @JsonPath("$.total") int total) {
+        return customer + " pays " + total;
+    }
+}
 ```
 
-In the example above, we invoke the echo method with two parameters. The first has the content 'World' (without quotes), and the second has the value of 5. Camel will automatically convert these values to the parameters' types.
+Add the artifact of the language, here `camel-jsonpath`. Import the annotation from the package of the language: `org.apache.camel.language.simple.Simple`, `org.apache.camel.language.xpath.XPath`, `org.apache.camel.language.groovy.Groovy`.
 
-Having the power of the [Simple](../components/4.22.x/languages/simple-language.md) language allows us to bind to message headers and other values such as:
-
-_Java-only: bean binding with header value parameter_
-
-```java
-.bean(OrderService.class, "doSomething(${body}, ${header.high})")
-```
-
-You can also use the OGNL support of the [Simple](../components/4.22.x/languages/simple-language.md) expression language. Now suppose the message body is an object that has a method named `asXml`. To invoke the `asXml` method we can do as follows:
-
-_Java-only: bean binding with OGNL expression_
-
-```java
-.bean(OrderService.class, "doSomething(${body.asXml}, ${header.high})")
-```
-
-Instead of using `.bean` as shown in the examples above, you may want to use `.to` instead as shown:
-
-_Java-only: bean binding using .to() with method parameter_
-
-```java
-.to("bean:orderService?method=doSomething(${body.asXml}, ${header.high})")
-```
-
-### Using type qualifiers to select among overloaded methods
-
-If you have a [Bean](../components/4.22.x/eips/bean-eip.md) with overloaded methods, you can specify parameter types (must use `.class` style, e.g. `com.foo.MyClass.class`) in the method name so Camel can match the method you intend to use.
-
-For example, if `MyBean` has overloaded `hello` methods, you select the method with one `String` parameter as follows:
-
-_Java-only: bean binding with type qualifier_
-
-```java
- from("direct:start")
-    .bean(MyBean.class, "hello(String.class)")
-    .to("mock:result");
-```
-
-If we want to use the `hello` method which has two parameters, we can do as follows in the Camel route:
-
-_Java-only: bean binding with multiple type qualifiers_
-
-```java
-from("direct:start")
-    .bean(MyBean.class, "hello(String.class, String.class)")
-    .to("mock:result");
-```
-
-We can also use a `*` as wildcard, so we can just say we want to execute the method with two parameters we do:
-
-_Java-only: bean binding with wildcard type qualifiers_
-
-```java
- from("direct:start")
-    .bean(MyBean.class, "hello(*,*)")
-    .to("mock:result");
-```
-
-By default, Camel will match the type name using the simple name, e.g., any leading package name will be disregarded. However, if you want to match using the FQN, then specify the FQN type and Camel will leverage that. So if you have a parameter of type `com.foo.MyOrder` and you want to match against the FQN, and **not** the simple name "MyOrder", then follow this example:
-
-_Java-only: bean binding with fully qualified type name_
-
-```java
-.bean(OrderService.class, "doSomething(com.foo.MyOrder.class)")
-```
-
-### Declaring parameter type and value
-
-You can declare both the type and the value of a parameter in the method name option, with the _name.class value_ syntax:
-
-```text
-doSomething(com.foo.MyOrder.class ${body}, boolean.class ${header.high}, int.class 123)
-```
-
-Notice that you **MUST** use `name.class` when declaring the type, also for String, int, boolean, etc.
+`@Bean(ref = "ids", method = "next")` calls a method of another bean, and passes its result.

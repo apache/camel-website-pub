@@ -2,6 +2,8 @@
 
 `KeyValueRepository` is the unified storage SPI used by the [Cache EIP](cache-eip.md), [Idempotent Consumer](idempotentConsumer-eip.md), and [Aggregator](aggregate-eip.md) patterns. It provides a simple `get / put / delete / clear` contract — plus an optional atomic `putIfAbsent` — that Camel maps onto many storage technologies through pluggable backend implementations.
 
+For the interface itself, the types of the values, and how to write a backend of your own, see [KeyValueRepository](../../../manual/key-value-repository.md) in the user manual.
+
 Choosing the right backend is typically a matter of:
 
 -   **Scope** — in-process memory, distributed in-memory, durable on-disk, or remote service.
@@ -535,6 +537,8 @@ public KeyValueRepository jpaKvr(EntityManagerFactory emf) {
         sharedEntityManager: true
 ```
 
+The entity is `org.apache.camel.processor.keyvalue.jpa.KeyValueEntry`, with the table `CAMEL_KEYVALUE` and the same columns as [JDBC](#_jdbckeyvaluerepository). Add it to the persistence unit in `persistence.xml`. With Spring Boot, add its package to `@EntityScan`, together with the package of your own entities, as `@EntityScan` replaces the default package.
+
 > **Note**
 > `JpaKeyValueRepository.putIfAbsent` relies on the primary key of the table: when concurrent inserts of the same key fail with a constraint violation, the transaction is rolled back and the key is read again in a new transaction, which returns the value stored by the other caller. After three failed inserts the `PersistenceException` is thrown. When `putIfAbsent` runs in a transaction of the caller, the failed insert marks that transaction for rollback, so the caller’s transaction fails.
 
@@ -726,7 +730,9 @@ public KeyValueRepository kafkaKvr() {
 > **Important**
 > The Kafka backend reconstructs its state by replaying the topic log on startup. This means startup time scales with topic size. Use a [log-compacted topic](https://kafka.apache.org/documentation/#topicconfigs_cleanup.policy) (`cleanup.policy=compact`) to keep the log bounded.
 
-The expiry time is written to the topic with each value, and an expired entry counts as absent. `putIfAbsent` is **not** atomic: reads and writes go through the local in-memory replica with no distributed locking.
+The expiry time is written to the topic with each value, and an expired entry counts as absent. Values that Camel 4.23 or 4.24 wrote are skipped with a WARN in the log, as they are in another format. Clear the topic, or use a new one, when you upgrade.
+
+`putIfAbsent` is **not** atomic: reads and writes go through the local in-memory replica with no distributed locking.
 
 ## Atomicity Guarantees
 
@@ -853,14 +859,18 @@ from("jms:queue:orders")
 **YAML DSL**
 
 ```yaml
-- from:
-    uri: jms:queue:orders
-    steps:
-      - idempotentConsumer:
-          header: JMSMessageID
-          idempotentRepository: idempotentRepo
-          steps:
-            - to: direct:processOrder
+- route:
+    from:
+      uri: jms:queue:orders
+      steps:
+        - idempotentConsumer:
+            expression:
+              header:
+                expression: JMSMessageID
+            idempotentRepository: idempotentRepo
+            steps:
+              - to:
+                  uri: direct:processOrder
 ```
 
 ### KeyValueAggregationRepository
@@ -915,17 +925,20 @@ from("direct:start")
 **YAML DSL**
 
 ```yaml
-- from:
-    uri: direct:start
-    steps:
-      - aggregate:
-          correlationExpression:
-            header: orderId
-          aggregationStrategy: groupedBodyStrategy
-          aggregationRepository: aggregationRepo
-          completionSize: 10
-          steps:
-            - to: direct:process
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - aggregate:
+            correlationExpression:
+              header:
+                expression: orderId
+            aggregationStrategy: groupedBodyStrategy
+            aggregationRepository: aggregationRepo
+            completionSize: 10
+            steps:
+              - to:
+                  uri: direct:process
 ```
 
 > **Note**

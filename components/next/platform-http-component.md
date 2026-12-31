@@ -2,6 +2,9 @@
 
 The Platform HTTP is used to allow Camel to use the existing HTTP server from the runtime. For example, when running Camel on Spring Boot, Quarkus, or other runtimes.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_http) for HTTP.
+
 -   **Category**: HTTP
 -   **Use it as**: Consumer only (`from`)
 -   **Status**: Stable, since Camel 3.0
@@ -201,7 +204,8 @@ from("platform-http:/orders?httpMethodRestrict=QUERY&consumes=application/json")
         - setHeader:
             name: Accept-Query
             expression:
-              constant: application/json
+              constant:
+                expression: application/json
 ```
 
 With the `camel-platform-http-vertx` engine, a consumer without `httpMethodRestrict` accepts any method, and so QUERY too. As QUERY is safe and idempotent, a client or a proxy may repeat it, and a route that serves it should not change data.
@@ -268,7 +272,7 @@ Each file is an attachment of the message, keyed by its form field name. When se
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

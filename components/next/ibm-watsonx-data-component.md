@@ -294,10 +294,14 @@ from("direct:createSchema")
       steps:
         - setHeader:
             name: CamelIBMWatsonxDataSchemaName
-            constant: new_schema
+            expression:
+              constant:
+                expression: new_schema
         - setHeader:
             name: CamelIBMWatsonxDataCustomPath
-            constant: "s3a://my-bucket/new_schema"
+            expression:
+              constant:
+                expression: "s3a://my-bucket/new_schema"
         - to:
             uri: ibm-watsonx-data:lakehouse
             parameters:
@@ -349,9 +353,13 @@ from("direct:renameTable")
       steps:
         - setHeader:
             name: CamelIBMWatsonxDataTableName
-            constant: orders
+            expression:
+              constant:
+                expression: orders
         - setBody:
-            constant: '{"name": "orders_v2"}'
+            expression:
+              constant:
+                expression: '{"name": "orders_v2"}'
         - to:
             uri: ibm-watsonx-data:lakehouse
             parameters:
@@ -380,7 +388,7 @@ from("direct:dynamic")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

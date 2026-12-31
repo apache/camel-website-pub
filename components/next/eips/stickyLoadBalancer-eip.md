@@ -2,7 +2,12 @@
 
 Sticky mode for the [Load Balancer](loadBalance-eip.md) EIP.
 
-A stick mode means that a correlation key (calculated as [Expression](../../../manual/expression.md)) is used to determine the destination. This allows routing all messages with the same key to the same destination.
+Sticky mode means that a correlation key (calculated as [Expression](../../../manual/expression.md)) is used to determine the destination. This allows routing all messages with the same key to the same destination.
+
+The first message with a new key goes to the next endpoint in turn. Camel remembers this in memory: it starts anew when the application restarts, and each instance of the application has its own memory.
+
+> **Note**
+> When an endpoint fails, the exchange fails. The message does not go to another endpoint. See [When an Endpoint Is Down](loadBalance-eip.md#_when_an_endpoint_is_down).
 
 ## Options
 

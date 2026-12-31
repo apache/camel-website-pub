@@ -131,9 +131,13 @@ from("timer:messages?period=10000")
       steps:
         - setHeader:
             name: CamelMessageTimestamp
-            simple: "${date:now:timestamp}"
+            expression:
+              simple:
+                expression: "${date:now:timestamp}"
         - setBody:
-            constant: Message with timestamp
+            expression:
+              constant:
+                expression: Message with timestamp
         - to:
             uri: aws2-s3://my-bucket
             parameters:
@@ -178,9 +182,13 @@ from("direct:timestamped")
       steps:
         - setHeader:
             name: MyTimestamp
-            simple: "${date:now:timestamp}"
+            expression:
+              simple:
+                expression: "${date:now:timestamp}"
         - setBody:
-            constant: Custom timestamped message
+            expression:
+              constant:
+                expression: Custom timestamped message
         - to:
             uri: aws2-s3://my-bucket
             parameters:
@@ -226,9 +234,13 @@ from("direct:large-timestamped")
       steps:
         - setHeader:
             name: CamelMessageTimestamp
-            simple: "${date:now:timestamp}"
+            expression:
+              simple:
+                expression: "${date:now:timestamp}"
         - setBody:
-            constant: "Large message content..."
+            expression:
+              constant:
+                expression: "Large message content..."
         - to:
             uri: aws2-s3://my-bucket
             parameters:

@@ -1,37 +1,13 @@
 # Set Property
 
-The SetProperty EIP is used for setting an [Exchange](../../../manual/exchange.md) property.
+An exchange property keeps a value next to the message, for as long as the exchange lives. Camel uses them for the state of the EIPs, such as `CamelSplitIndex`. For your own data, a [variable](setVariable-eip.md) is the better choice. See [Headers, exchange properties or variables](../../../manual/exchange.md#_headers_exchange_properties_or_variables).
 
 > **Note**
-> An `Exchange` property is a key/value set as a `Map` on the `org.apache.camel.Exchange` instance. This is **not** for setting [property placeholders](../../../manual/using-propertyplaceholder.md).
-
-## Options
-
-The Set Property eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **name** | **Required** Name of exchange property to set a new value. The simple language can be used to define a dynamic evaluated property name. Otherwise a constant name will be used. |  | String |
-| **expression** | **Required** The expression whose result is used as the exchange property value. |  | ExpressionDefinition |
-
-## Message Body
-
-The message body at each side of the Set Property EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP output** | `unchanged` | Sets an exchange property: the body stays as it was. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
+> These are not the [property placeholders](../../../manual/using-propertyplaceholder.md) from `application.properties`.
 
 ## Example
 
-The following example shows how to set a property on the exchange in a Camel route:
+This sets the property to a [constant](../languages/constant-language.md) value:
 
 **Java**
 
@@ -150,3 +126,27 @@ from("direct:a")
         - to:
             uri: direct:b
 ```
+
+## Options
+
+The Set Property eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **name** | **Required** Name of exchange property to set a new value. The simple language can be used to define a dynamic evaluated property name. Otherwise a constant name will be used. |  | String |
+| **expression** | **Required** The expression whose result is used as the exchange property value. |  | ExpressionDefinition |
+
+## Message Body
+
+The message body at each side of the Set Property EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | `unchanged` | Sets an exchange property: the body stays as it was. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).

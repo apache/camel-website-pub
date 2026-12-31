@@ -1,6 +1,6 @@
 # Endpoints
 
-Camel supports the [Message Endpoint](../components/4.22.x/eips/message-endpoint.md) pattern using the [Endpoint](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html) interface.
+Camel supports the [Message Endpoint](../components/next/eips/messaging-concepts.md#_message_endpoint) pattern using the [Endpoint](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html) interface.
 
 Endpoints are created by a [Component](component.md) and these endpoints are referred to in the [DSL](dsl.md) via their endpoint [URIs](uris.md).
 
@@ -106,7 +106,7 @@ If you try and use one of the Camel [URIs](uris.md) in an XML DSL using the URI 
 
 ```xml
 <route>
-  <from uri="direct:start?paramA=1&paramB=2"/>
+  <from uri="file:inbox?delete=true&delay=5000"/>
   <to uri="mock:result"/>
 </route>
 ```
@@ -114,7 +114,7 @@ If you try and use one of the Camel [URIs](uris.md) in an XML DSL using the URI 
 you might get errors such as…​
 
 ```
-Caused by: org.xml.sax.SAXParseException: The reference to entity "paramB" must end with the ';' delimiter.
+Caused by: org.xml.sax.SAXParseException: The reference to entity "delay" must end with the ';' delimiter.
   at com.sun.org.apache.xerces.internal.util.ErrorHandlerWrapper.createSAXParseException(ErrorHandlerWrapper.java:236)
   at
 ```
@@ -132,12 +132,12 @@ So if you write the following XML it should work…​
 
 ```xml
 <route>
-  <from uri="direct:start?paramA=1&amp;paramB=2"/>
+  <from uri="file:inbox?delete=true&amp;delay=5000"/>
   <to uri="mock:result"/>
 </route>
 ```
 
-If you do not escape the & sign, then you can `org.xml.sax.SAXParseException` or other kind of XML parsing errors.
+If you do not escape the & sign, then you can get an `org.xml.sax.SAXParseException` or other kind of XML parsing errors.
 
 In the URIs used for specifying Camel endpoints, the `&` is used to separate the parameters. However, `&` also is a reserved character in XML.
 
@@ -368,7 +368,9 @@ from("timer:foo?period=45m").to("log:foo");
 ```yaml
 - route:
     from:
-      uri: timer:foo?period=45m
+      uri: timer:foo
+      parameters:
+        period: 45m
       steps:
         - to:
             uri: log:foo
@@ -408,19 +410,25 @@ from("timer:bar?period=3h45m58s").to("log:bar");
 ```yaml
 - route:
     from:
-      uri: timer:foo?period=1h15m
+      uri: timer:foo
+      parameters:
+        period: 1h15m
       steps:
         - to:
             uri: log:foo
 - route:
     from:
-      uri: timer:bar?period=2h30s
+      uri: timer:bar
+      parameters:
+        period: 2h30s
       steps:
         - to:
             uri: log:bar
 - route:
     from:
-      uri: timer:bar?period=3h45m58s
+      uri: timer:bar
+      parameters:
+        period: 3h45m58s
       steps:
         - to:
             uri: log:bar
@@ -457,7 +465,9 @@ from("timer:foo?period=45minutes").to("log:foo");
 ```yaml
 - route:
     from:
-      uri: timer:foo?period=45minutes
+      uri: timer:foo
+      parameters:
+        period: 45minutes
       steps:
         - to:
             uri: log:foo
@@ -471,6 +481,6 @@ From an `Endpoint` you can use the following Java API methods to create producer
 
 -   [`createProducer()`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html#createProducer\(\)) will create a [Producer](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Producer.html) for sending message exchanges to the endpoint.
     
--   [`createConsumer()`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html#createConsumer\(org.apache.camel.Processor\)) implements the [Event Driven Consumer](../components/4.22.x/eips/eventDrivenConsumer-eip.md) pattern for consuming message exchanges from the endpoint via a [Processor](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.html) when creating a [Consumer](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Consumer.html).
+-   [`createConsumer()`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html#createConsumer\(org.apache.camel.Processor\)) implements the [Event Driven Consumer](../components/next/eips/messaging-concepts.md#_event_driven_consumer) pattern for consuming message exchanges from the endpoint via a [Processor](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.html) when creating a [Consumer](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Consumer.html).
     
 -   [`createPollingConsumer()`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html#createPollingConsumer\(\)) implements the [Polling Consumer](../components/4.22.x/eips/polling-consumer.md) pattern for consuming message exchanges from the endpoint via a [PollingConsumer](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/PollingConsumer.html).

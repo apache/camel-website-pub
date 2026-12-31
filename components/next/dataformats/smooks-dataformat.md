@@ -1,19 +1,48 @@
 # Smooks
 
-**Since Camel 4.9**
-
 The Smooks Data Format uses [Smooks](https://www.smooks.org/) to transform from one data format to another and back again. A configuration for a Smooks Data Format should not allocate system resources because the data format does not close those resources. Use this data format when you are primarily interested in transformation and binding; not other Smooks features like routing. The latter should be done with the [Smooks component](../../4.22.x/smooks-component.md).
 
-Maven users will need to add the following dependency to their `pom.xml` for this data format:
+-   **Category**: EDI, XML, CSV, JSON
+-   **Use it as**: `smooks` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 4.9
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/smooks.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/smooks.md) (JVM only)
+
+Add the data format to your project:
+
+**Maven**
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-smooks</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-smooks-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-smooks</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-smooks` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (2) | [Message Body](#_generated_body)
 
 ## Usage
 

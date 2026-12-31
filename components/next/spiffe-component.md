@@ -89,7 +89,10 @@ Validate an incoming bearer token on a `platform-http` route, without a bean to 
         # the Authorization: Bearer <token> header is picked up automatically; validation replaces the body with the
         # JwtSvid, so this fits a request whose payload is not needed afterwards
         - to:
-            uri: "spiffe:auth?operation=validateJwtSvid&audience=spiffe://example.org/api"
+            uri: "spiffe:auth"
+            parameters:
+              operation: validateJwtSvid
+              audience: spiffe://example.org/api
         # the token is a credential; drop it before the exchange goes further
         - removeHeaders:
             pattern: "Authorization"
@@ -135,12 +138,18 @@ from("platform-http:/orders")
       uri: platform-http:/orders
       steps:
         - to:
-            uri: "spiffe:auth?operation=validateJwtSvid&audience=spiffe://example.org/orders&preserveBody=true"
+            uri: "spiffe:auth"
+            parameters:
+              operation: validateJwtSvid
+              audience: spiffe://example.org/orders
+              preserveBody: true
         - removeHeaders:
             pattern: Authorization
         - setProperty:
             name: subject
-            simple: "${exchangeProperty.CamelSpiffeJwtIdentity.spiffeId}"
+            expression:
+              simple:
+                expression: "${exchangeProperty.CamelSpiffeJwtIdentity.spiffeId}"
         - to:
             uri: direct:handleOrder
 ```
@@ -168,17 +177,22 @@ from("platform-http:/orders")
 **XML**
 
 ```xml
-<bean id="jwtPolicy" class="org.apache.camel.component.spiffe.SpiffeJwtSecurityPolicy">
-  <property name="audience" value="spiffe://example.org/orders"/>
-  <property name="acceptedSpiffeIds" value="spiffe://example.org/frontend"/>
-</bean>
-<route>
-  <from uri="platform-http:/orders"/>
-  <policy ref="jwtPolicy">
-    <removeHeaders pattern="Authorization"/>
-    <to uri="direct:handleOrder"/>
-  </policy>
-</route>
+<camel>
+  <bean name="jwtPolicy" type="org.apache.camel.component.spiffe.SpiffeJwtSecurityPolicy">
+    <properties>
+      <property key="audience" value="spiffe://example.org/orders"/>
+      <property key="acceptedSpiffeIds" value="spiffe://example.org/frontend"/>
+    </properties>
+  </bean>
+
+  <route>
+    <from uri="platform-http:/orders"/>
+    <policy ref="jwtPolicy">
+      <removeHeaders pattern="Authorization"/>
+      <to uri="direct:handleOrder"/>
+    </policy>
+  </route>
+</camel>
 ```
 
 **YAML**
@@ -276,7 +290,11 @@ from("direct:identity")
       uri: direct:identity
       steps:
         - to:
-            uri: "spiffe:identity?operation=fetchX509Svid&localSpiffeId=spiffe://example.org/billing&x509Response=id"
+            uri: "spiffe:identity"
+            parameters:
+              operation: fetchX509Svid
+              localSpiffeId: spiffe://example.org/billing
+              x509Response: id
 ```
 
 The selected identity’s normal `x509Response` behavior and identity/expiry headers still apply. A fetch selects from the current Workload API context, so a rotated certificate for that same identity is picked up on the next fetch. If the identity disappears, the fetch fails and clears its identity/expiry outputs.
@@ -298,14 +316,19 @@ from("direct:callBackend")
 **XML**
 
 ```xml
-<bean id="billingSsl" class="org.apache.camel.component.spiffe.SpiffeSSLContextParameters">
-  <property name="localSpiffeId" value="spiffe://example.org/billing"/>
-  <property name="acceptedSpiffeIds" value="spiffe://example.org/backend"/>
-</bean>
-<route>
-  <from uri="direct:callBackend"/>
-  <to uri="https://backend.example.org/api?sslContextParameters=#billingSsl"/>
-</route>
+<camel>
+  <bean name="billingSsl" type="org.apache.camel.component.spiffe.SpiffeSSLContextParameters">
+    <properties>
+      <property key="localSpiffeId" value="spiffe://example.org/billing"/>
+      <property key="acceptedSpiffeIds" value="spiffe://example.org/backend"/>
+    </properties>
+  </bean>
+
+  <route>
+    <from uri="direct:callBackend"/>
+    <to uri="https://backend.example.org/api?sslContextParameters=#billingSsl"/>
+  </route>
+</camel>
 ```
 
 **YAML**
@@ -322,7 +345,9 @@ from("direct:callBackend")
       uri: direct:callBackend
       steps:
         - to:
-            uri: "https://backend.example.org/api?sslContextParameters=#billingSsl"
+            uri: "https://backend.example.org/api"
+            parameters:
+              sslContextParameters: "#billingSsl"
 ```
 
 The TLS source reselects on every Workload API update and retains only the configured identity. It refuses to start if that identity is initially absent. If a later update removes it, reads of the local TLS identity fail clearly; the source does not retain the old selected credential or silently choose another. A subsequent update restoring the configured identity makes its new credential available again. Existing established TLS sessions are not terminated by changing the source; this selection applies when JSSE asks for the local identity. Configure `localSpiffeId` before creating the SSL context; changing the bean afterwards does not replace its cached context. Leaving the option unset preserves the SDK’s default selection.
@@ -506,7 +531,7 @@ See [Authorization observations](../../manual/authorization-observability.md) fo
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

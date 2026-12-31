@@ -304,7 +304,9 @@ from("direct:createCustomerJson")
       uri: direct:createCustomerJson
       steps:
         - setBody:
-            constant: '{"email": "customer@example.com", "name": "John Doe", "description": "New customer"}'
+            expression:
+              constant:
+                expression: '{"email": "customer@example.com", "name": "John Doe", "description": "New customer"}'
         - to:
             uri: stripe:customers
             parameters:
@@ -407,10 +409,14 @@ from("direct:getCustomer")
       steps:
         - setHeader:
             name: CamelStripeObjectId
-            constant: "cus_xxxxx"
+            expression:
+              constant:
+                expression: "cus_xxxxx"
         - setHeader:
             name: CamelStripeMethod
-            constant: "retrieve"
+            expression:
+              constant:
+                expression: "retrieve"
         - to:
             uri: stripe:customers
             parameters:
@@ -522,10 +528,14 @@ from("direct:cancelPayment")
       steps:
         - setHeader:
             name: CamelStripeObjectId
-            simple: "${header.paymentIntentId}"
+            expression:
+              simple:
+                expression: "${header.paymentIntentId}"
         - setHeader:
             name: CamelStripeMethod
-            constant: "cancel"
+            expression:
+              constant:
+                expression: "cancel"
         - to:
             uri: stripe:paymentIntents
             parameters:
@@ -749,7 +759,7 @@ from("direct:createPayment")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

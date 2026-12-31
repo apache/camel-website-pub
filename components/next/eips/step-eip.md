@@ -1,70 +1,23 @@
 # Step
 
-Camel supports the [Pipes and Filters](http://www.enterpriseintegrationpatterns.com/PipesAndFilters.html) from the [EIP patterns](enterprise-integration-patterns.md) in various ways.
+A Step gives a name to some steps of a route. It does not change what the route does. It is for management and monitoring: a long route has a few steps such as `validate` and `enrich`, and each of them has its own statistics.
 
-![An incoming order goes through the filters decrypt, authenticate and de-dup, connected by pipes, and comes out as a clean order](_images/eip/PipesAndFilters.gif)
+So there are statistics on four levels:
 
-With Camel, you can group your processing across multiple independent EIPs which can then be chained together in a logical unit, called a _step_.
-
-A step groups together the child processors into a single composite unit. This allows capturing metrics at a group level which can make management and monitoring of Camel routes easier by using higher-level abstractions. You can also think this as a middle-level between the route and each processor in the routes.
-
-You may want to do this when you have large routes and want to break up the routes into logical steps.
-
-This means you can monitor your Camel applications and gather statistics at 4-tiers:
-
--   context level
+1.  the application (the CamelContext)
     
-    -   route(s) level
-        
-        -   step(s) level
-            
-            -   processor(s) level
-                
-            
-        
+2.  each route
+    
+3.  each Step
+    
+4.  each processor
     
 
-## Options
+## Example
 
-The Step eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **outputs** | **Required** |  | List |
-
-## Message Body
-
-The message body at each side of the Step EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP output** | what its steps end with | What its steps end with. |
-| **Steps** | `unchanged` | 
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Exchange properties
-
-The Step eip supports the following exchange properties which are listed below.
-
-The exchange properties are set on the `Exchange` by the EIP, unless otherwise specified in the description. This means those properties are available after this EIP has completed processing the `Exchange`.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **CamelStepId** | The id of the Step EIP. |  | String |
-
-## Using Step EIP
+The bean and the queue are the step `foo`:
 
 **Java**
-
-In Java, you use `step` to group together sub nodes as shown:
 
 ```java
 from("activemq:SomeQueue")
@@ -74,8 +27,6 @@ from("activemq:SomeQueue")
     .end()
     .to("direct:bar");
 ```
-
-As you can see this groups together `.bean("foo")` and `.to("activemq:OutputQueue")` into a logical unit with the name foo.
 
 **XML**
 
@@ -94,8 +45,6 @@ In XML, you use the `<step>` tag:
 
 **YAML**
 
-In YAML, you use the `step:` node, **not** `steps:`.
-
 ```yaml
 - route:
     from:
@@ -112,11 +61,14 @@ In YAML, you use the `step:` node, **not** `steps:`.
             uri: direct:bar
 ```
 
+> **Note**
+> In YAML, `step` is the EIP, and `steps` is the list of what is in it.
+
 The route above, drawn by Camel:
 
 ![Diagram: from the queue SomeQueue to a step with a bean and the queue OutputQueue in it, and then to direct:bar](_images/eip/route-step.png)
 
-You can have multiple steps:
+A route can have many of them:
 
 **Java**
 
@@ -171,6 +123,44 @@ from("activemq:SomeQueue")
                   uri: log:Something
 ```
 
-### JMX Management of Step EIP
+## Statistics
 
-Each Step EIP is registered in JMX under the `type=steps` tree, which allows monitoring all the steps in the CamelContext. It is also possible to dump statistics in XML format by the `dumpStepStatsAsXml` operations on the `CamelContext` or `Route` mbeans.
+Each Step is an MBean in [JMX](../../../manual/jmx.md), under `type=steps`, with the number of messages and failures, and the processing times. The operation `dumpStepStatsAsXml` of the MBeans of the CamelContext and of the route returns the statistics of all the steps as XML.
+
+In the route, the exchange property `CamelStepId` has the id of the current step, for example for a log message: `${exchangeProperty.CamelStepId}`.
+
+## Options
+
+The Step eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **outputs** | **Required** |  | List |
+
+## Message Body
+
+The message body at each side of the Step EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | what its steps end with | What its steps end with. |
+| **Steps** | `unchanged` | 
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
+
+## Exchange properties
+
+The Step eip supports the following exchange properties which are listed below.
+
+The exchange properties are set on the `Exchange` by the EIP, unless otherwise specified in the description. This means those properties are available after this EIP has completed processing the `Exchange`.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelStepId** | The id of the Step EIP. |  | String |

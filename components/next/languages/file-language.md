@@ -1,11 +1,18 @@
 # File
 
-**Since Camel 1.1**
-
 The File Expression Language is an extension to the [Simple](simple-language.md) language, adding file related capabilities. These capabilities are related to common use cases working with file path and names. The goal is to allow expressions to be used with the [File](../../4.22.x/file-component.md) and [FTP](../../4.22.x/ftp-component.md) components for setting dynamic file patterns for both consumer and producer.
 
 > **Note**
 > The file language is merged with [Simple](simple-language.md) language, which means you can use all the file syntax directly within the simple language.
+
+-   **Category**: Core, Java
+-   **Use it as**: Expression or predicate: `language` with the name `file`
+-   **Status**: Stable, since Camel 1.1
+-   **Runtimes**: All: Camel Main, Spring Boot, Quarkus
+
+The language is part of `camel-core`: there is nothing to add to your project.
+
+Jump to: [Options](#_language_options) (6) | [Message Body](#_generated_body)
 
 ## File Language options
 
@@ -140,7 +147,3 @@ fileName="uniquefile-${bean:myguidgenerator.generateid}.txt"
 ```
 
 Of course, all this can be combined in one expression where you can use the [File Language](#), [Simple](#) and the [Bean](../../4.22.x/bean-component.md) language in one combined expression. This is pretty powerful for those common file path patterns.
-
-## Dependencies
-
-The File language is part of **camel-core**.

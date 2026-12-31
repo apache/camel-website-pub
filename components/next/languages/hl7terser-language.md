@@ -1,8 +1,49 @@
 # HL7 Terser
 
-**Since Camel 2.11**
-
 [HAPI](https://hapifhir.github.io/hapi-hl7v2/) provides a [Terser](https://hapifhir.github.io/hapi-hl7v2/base/apidocs/ca/uhn/hl7v2/util/Terser.html) class that provides access to fields using a commonly used terse location specification syntax. The HL7 Terser language allows using this syntax to extract values from HL7 messages and to use them as expressions and predicates for filtering, content-based routing, etc.
+
+-   **Category**: HL7, Health
+-   **Use it as**: Expression or predicate: `hl7terser`
+-   **Reads**: The message body, or a header, variable or exchange property with [`source`](#_language_option_source)
+-   **Status**: Stable, since Camel 2.11
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/hl7.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/hl7.md) (JVM and native)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-hl7</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-hl7-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-hl7</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-hl7` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (4) | [Message Body](#_generated_body)
 
 ## HL7 Terser Language options
 
@@ -84,7 +125,7 @@ _Java-only: HL7 Terser expression builder API for filtering_
 
 ```java
 from("direct:test2")
-   .filter(hl7terser("QRD-8(0)-1").isEqualTo(header("PATIENT_ID"))
+   .filter(hl7terser("QRD-8(0)-1").isEqualTo(header("PATIENT_ID")))
    .to("mock:test2");
 ```
 
@@ -184,5 +225,5 @@ import ca.uhn.hl7v2.ErrorCode;
 
 // In process block
 exchange.setProperty("CamelMllpAcknowledgement",
-  ack(AcknowledgmentCode.AR, "Server didn't accept this message", ErrorCode.UNKNOWN_KEY_IDENTIFIER).evaluate(exchange, Object.class)
+  ack(AcknowledgmentCode.AR, "Server didn't accept this message", ErrorCode.UNKNOWN_KEY_IDENTIFIER).evaluate(exchange, Object.class));
 ```

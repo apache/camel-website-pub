@@ -1,28 +1,67 @@
 # Exchange Pattern
 
-There are two _Message Exchange Patterns_ (MEP) you can use in messaging.
+The _exchange pattern_ says if someone waits for an answer:
 
-From the [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md) they are:
+  
+| Pattern | What it means | Such as |
+| --- | --- | --- |
+| `InOnly` | Send the message and go on. Nobody waits. | An event, a file, a message on a queue |
+| `InOut` | Send the message and wait for the answer. | An HTTP call, a question to a service over a queue |
 
--   [Event Message](../components/4.22.x/eips/event-message.md) (or one-way)
-    
--   [Request Reply](../components/4.22.x/eips/requestReply-eip.md)
-    
+This matters when a route gets its message from a caller that waits, and only wants to put it on a queue. This web service accepts an order and answers at once:
 
-In Camel, we have an `org.apache.camel.ExchangePattern` enumeration which can be configured on the **exchangePattern** property on the Message Exchange indicating if a message exchange is a one way [Event Message](../components/4.22.x/eips/event-message.md) (**InOnly**) or a [Request Reply](../components/4.22.x/eips/requestReply-eip.md) message exchange (**InOut**).
+**Java**
 
-## How Exchange Pattern Works
-
-The exchange pattern is a contract between the route and the **component endpoint**. It tells the component whether the caller expects a reply (`InOut`) or not (`InOnly`).
-
-The exchange pattern does **not** affect how EIPs and processors work within the route. Processors such as `setBody`, `transform`, `process`, and `bean` always operate on the current message body regardless of the exchange pattern. The pattern only matters when the exchange reaches a **producer endpoint** (i.e., a `to` step) that acts on it.
-
-Most components have a fixed exchange pattern — for example, [HTTP](../components/4.22.x/http-component.md) is always `InOut` (request/reply) and [Kafka](../components/4.22.x/kafka-component.md) is always `InOnly` (fire-and-forget). For these components the exchange pattern setting has no effect.
-
-The exchange pattern is historically used by a limited set of components that support **both** `InOnly` and `InOut`, such as [JMS](../components/4.22.x/jms-component.md), [SEDA](../components/4.22.x/seda-component.md), and [AMQP](../components/4.22.x/amqp-component.md). These components use the pattern to decide between fire-and-forget and request/reply messaging. For example, with JMS `InOnly` sends a message to a queue without waiting for a reply, while `InOut` sets up a temporary reply queue (via `JMSReplyTo`) and waits for a response. An exchange created by a consumer that answers its caller, such as HTTP, REST or platform-http, or by a `request` method of a `ProducerTemplate`, is `InOut`. So a `to("jms:queue:foo")` in its route waits for a reply, up to the `requestTimeout` of the endpoint. Use `jms:queue:foo?exchangePattern=InOnly` when no reply is expected.
-
-For example to override the default pattern on a [JMS](../components/4.22.x/jms-component.md) endpoint you could use the `exchangePattern` parameter in the Endpoint [URI](uris.md) as shown:
-
-```text
-jms:myQueue?exchangePattern=InOut
+```java
+from("platform-http:/orders")
+    .to(ExchangePattern.InOnly, "jms:queue:orders")
+    .setBody(constant("Thank you"));
 ```
+
+**XML**
+
+```xml
+<route>
+    <from uri="platform-http:/orders"/>
+    <to uri="jms:queue:orders" pattern="InOnly"/>
+    <setBody>
+        <constant>Thank you</constant>
+    </setBody>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/orders
+      steps:
+        - to:
+            uri: jms:queue:orders
+            pattern: InOnly
+        - setBody:
+            expression:
+              constant:
+                expression: Thank you
+```
+
+> **Important**
+> Without `InOnly`, the JMS endpoint waits for an answer on a reply queue, as the HTTP client does wait for one. When nobody answers, the call fails after 20 seconds with an `ExchangeTimedOutException`.
+
+## Where the pattern comes from, and who looks at it
+
+The start of the route sets the pattern: `InOut` for `platform-http` and others that answer their caller, and `InOnly` for a file, a timer or Kafka. It goes with the message through the whole route, also into other routes. `${exchange.pattern}` shows it in a [log](../components/4.22.x/eips/log-eip.md).
+
+Only the endpoints that a route sends to look at it, and only the ones that can do both, such as JMS and SEDA. HTTP always waits for the answer, and Kafka never does. Steps such as `setBody`, `bean` or a [processor](processor.md) change the message in the same way with both patterns.
+
+The page [Request Reply and Event Message](../components/4.22.x/eips/requestReply-eip.md) has the tables: which pattern each kind of consumer sets, what each component does with it, and how long it waits.
+
+## Change the pattern
+
+ 
+| For | Use |
+| --- | --- |
+| One step | `.to(ExchangePattern.InOnly, "jms:queue:orders")`, or `pattern` in XML and YAML. The steps after it have the pattern from before. |
+| One endpoint | The option `exchangePattern`: `jms:queue:orders?exchangePattern=InOnly` |
+| The rest of the route | [`setExchangePattern`](../components/next/eips/requestReply-eip.md#_using_setexchangepattern_eip) |

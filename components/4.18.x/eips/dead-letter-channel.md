@@ -222,7 +222,7 @@ And in XML DSL, you specify a bean id via `onRedeliveryRef` on the `<errorHandle
 ```
 
 > **Tip**
-> Camel also supports [onException](../../../manual/exception-clause.md) to use `onRedeliver`. This means you can do special on redelivery for different exceptions, as opposed to `onRedelivery` set on Dead Letter Channel (or [Default Error Handler](../../../manual/defaulterrorhandler.md)) can be viewed as global scoped.
+> Camel also supports [onException](../../../manual/exception-clause.md) to use `onRedeliver`. This means you can do special on redelivery for different exceptions, as opposed to `onRedelivery` set on Dead Letter Channel (or [Default Error Handler](../../../manual/error-handler.md)) can be viewed as global scoped.
 
 ### Calling a processor before sending a message to the dead letter queue using OnPrepareFailure
 

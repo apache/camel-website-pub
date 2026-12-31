@@ -2,6 +2,9 @@
 
 The Caffeine Cache component enables you to perform caching operations using the simple cache from Caffeine.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_remembering_something) for caches.
+
 -   **Category**: Cache, Clustering
 -   **Use it as**: Producer only (`to`)
 -   **Status**: Stable, since Camel 2.20
@@ -116,7 +119,7 @@ In this way, you’ll work always on the same cache in the registry.
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

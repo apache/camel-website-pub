@@ -1,8 +1,15 @@
 # Variable
 
-**Since Camel 4.4**
-
 The Variable Expression Language allows you to extract values of named variables.
+
+-   **Category**: Core
+-   **Use it as**: Expression or predicate: `variable`
+-   **Status**: Stable, since Camel 4.4
+-   **Runtimes**: All: Camel Main, Spring Boot, Quarkus
+
+The language is part of `camel-core`: there is nothing to add to your project.
+
+Jump to: [Options](#_language_options) (2) | [Message Body](#_generated_body)
 
 ## Variable Options
 
@@ -60,7 +67,3 @@ from("direct:a").recipientList(variable("myVar"));
 ```
 
 In this case, the list of recipients are contained in the variable 'myVar'.
-
-## Dependencies
-
-The Header language is part of **camel-core**.

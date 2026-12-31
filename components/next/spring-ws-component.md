@@ -1,6 +1,6 @@
 # Spring WebService
 
-The Spring WS component allows you to integrate with [Spring Web Services](https://docs.spring.io/spring-ws/docs/4.0.x/reference/html/). It offers both _client_\-side support, for accessing web services, and _server_\-side support for creating your own contract-first web services.
+The Spring WS component allows you to integrate with [Spring Web Services](https://docs.spring.io/spring-ws/docs/current/reference/html/). It offers both _client_\-side support, for accessing web services, and _server_\-side support for creating your own contract-first web services.
 
 -   **Category**: Web Service
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -55,7 +55,7 @@ To expose a web service **mapping-type** needs to be set to any of the following
 | `uri` | To map web service requests that target a specific URI. |
 | `uripath` | To map web service requests that target a specific path in URI. |
 | `xpathresult` | Used to map web service requests based on the evaluation of an XPath `expression` against the incoming message. The result of the evaluation should match the XPath result specified in the endpoint URI. |
-| `beanname` | Allows you to reference an `org.apache.camel.component.spring.ws.bean.CamelEndpointDispatcher` object to integrate with existing (legacy) [endpoint mappings](https://docs.spring.io/spring-ws/docs/4.0.x/reference/html/#server-endpoint-mapping) like `PayloadRootQNameEndpointMapping`, `SoapActionEndpointMapping`, etc. |
+| `beanname` | Allows you to reference an `org.apache.camel.component.spring.ws.bean.CamelEndpointDispatcher` object to integrate with existing (legacy) [endpoint mappings](https://docs.spring.io/spring-ws/docs/current/reference/html/#server-endpoint-mapping) like `PayloadRootQNameEndpointMapping`, `SoapActionEndpointMapping`, etc. |
 
 As a consumer, the **address** should contain a value relevant to the specified mapping-type (e.g. a SOAP action, XPath expression). As a producer, the address should be set to the URI of the web service your calling upon.
 
@@ -278,12 +278,13 @@ exchange.getMessage(AttachmentMessage.class).addAttachment("myAttachment", new D
 
 The header transformation filter (`HeaderTransformationMessageFilter`) can be used to transform the soap header for a soap request. If you want to use the header transformation filter, see the below example:
 
-_XML-only: Spring bean definition for HeaderTransformationMessageFilter_
+_Java-only: a bean of the filter_
 
-```xml
-<bean id="headerTransformationFilter" class="org.apache.camel.component.spring.ws.filter.impl.HeaderTransformationMessageFilter">
-    <constructor-arg index="0" value="org/apache/camel/component/spring/ws/soap-header-transform.xslt"/>
-</bean>
+```java
+@Bean
+public HeaderTransformationMessageFilter headerTransformationFilter() {
+    return new HeaderTransformationMessageFilter("org/apache/camel/component/spring/ws/soap-header-transform.xslt");
+}
 ```
 
 Use the bean defined above in the camel endpoint
@@ -323,13 +324,18 @@ from("direct:stockQuoteWebserviceHeaderTransformation")
 
 If you need to provide your custom processing of either headers or attachments, extend existing `BasicMessageFilter` and override the appropriate methods or write a brand-new implementation of the `MessageFilter` interface. To use your custom filter, add this into your spring context:
 
-You can specify either a global a or a local message filter as follows:
+You can specify either a global or a local message filter as follows:
 
 -   the global custom filter that provides the global configuration for all Spring-WS endpoints
     
 
-```xml
-<bean id="messageFilter" class="your.domain.myMessageFiler" scope="singleton" />
+_Java-only: the message filter of all endpoints_
+
+```java
+@Bean
+public MessageFilter messageFilter() {
+    return new MyMessageFilter();
+}
 ```
 
 -   the local messageFilter directly on the endpoint as follows:
@@ -340,8 +346,6 @@ _Java-only: endpoint URI fragment with bean reference_
 ```java
 to("spring-ws:http://yourdomain.com?messageFilter=#myEndpointSpecificMessageFilter");
 ```
-
-For more information, see [CAMEL-5724](https://issues.apache.org/jira/browse/CAMEL-5724)
 
 If you want to create your own `MessageFilter`, consider overriding the following methods in the default implementation of `MessageFilter` in class `BasicMessageFilter`:
 
@@ -393,18 +397,17 @@ from("direct:example")
               messageSender: "#messageSender"
 ```
 
-Spring configuration:
+For example, a message sender that logs in with HTTP Basic authentication (this needs `org.apache.httpcomponents.client5:httpclient5`):
 
-```xml
-<!-- authenticate using HTTP Basic Authentication -->
-<bean id="messageSender" class="org.springframework.ws.transport.http.HttpComponentsMessageSender">
-    <property name="credentials">
-        <bean class="org.apache.commons.httpclient.UsernamePasswordCredentials">
-            <constructor-arg index="0" value="admin"/>
-            <constructor-arg index="1" value="secret"/>
-        </bean>
-    </property>
-</bean>
+_Java-only: message sender with HTTP Basic authentication_
+
+```java
+@Bean
+public HttpComponents5MessageSender messageSender(@Value("${orders.password}") String password) {
+    HttpComponents5MessageSender sender = new HttpComponents5MessageSender();
+    sender.setCredentials(new UsernamePasswordCredentials("admin", password.toCharArray()));
+    return sender;
+}
 ```
 
 ### Observability
@@ -507,44 +510,42 @@ The `namespace` and the `operation.name` of these observations are `none` for th
 
 ### Exposing web services
 
-To expose a web service using this component, you first need to set up a [MessageDispatcher](https://docs.spring.io/spring-ws/docs/4.0.x/reference/html/#_the_messagedispatcher) to look for endpoint mappings in a Spring XML file. If you plan on running inside a servlet container, you probably want to use a `MessageDispatcherServlet` configured in `web.xml`.
+To expose a web service, Spring WS needs its [MessageDispatcher](https://docs.spring.io/spring-ws/docs/current/reference/html/#_the_messagedispatcher) as a servlet, and a `CamelEndpointMapping` bean, which dispatches the web service requests to your routes:
 
-By default, the `MessageDispatcherServlet` will look for a Spring XML named `/WEB-INF/spring-ws-servlet.xml`. To use Camel with Spring-WS the only mandatory bean in that XML file is `CamelEndpointMapping`. This bean allows the `MessageDispatcher` to dispatch web service requests to your routes.
+_Java-only: the servlet of Spring WS, the endpoint mapping of Camel, and a WSDL made from a schema_
 
-_web.xml_
+```java
+@Configuration
+public class WebServiceConfig {
 
-```xml
-<web-app>
-    <servlet>
-        <servlet-name>spring-ws</servlet-name>
-        <servlet-class>org.springframework.ws.transport.http.MessageDispatcherServlet</servlet-class>
-        <load-on-startup>1</load-on-startup>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>spring-ws</servlet-name>
-        <url-pattern>/*</url-pattern>
-    </servlet-mapping>
-</web-app>
+    @Bean
+    public ServletRegistrationBean<MessageDispatcherServlet> messageDispatcherServlet(ApplicationContext context) {
+        MessageDispatcherServlet servlet = new MessageDispatcherServlet();
+        servlet.setApplicationContext(context);
+        servlet.setTransformWsdlLocations(true);
+        return new ServletRegistrationBean<>(servlet, "/ws/*");
+    }
+
+    @Bean
+    public CamelEndpointMapping endpointMapping() {
+        return new CamelEndpointMapping();
+    }
+
+    @Bean
+    public DefaultWsdl11Definition wsdl() {
+        DefaultWsdl11Definition definition = new DefaultWsdl11Definition();
+        definition.setSchema(new SimpleXsdSchema(new ClassPathResource("foobar.xsd")));
+        definition.setPortTypeName("FooBar");
+        definition.setLocationUri("/ws");
+        definition.setTargetNamespace("http://example.com/");
+        return definition;
+    }
+}
 ```
 
-_spring-ws-servlet.xml_
+`ServletRegistrationBean` is a class of Spring Boot. The WSDL is served by the name of its bean, here at `/ws/wsdl.wsdl`.
 
-```xml
-<bean id="endpointMapping" class="org.apache.camel.component.spring.ws.bean.CamelEndpointMapping" />
-
-<bean id="wsdl" class="org.springframework.ws.wsdl.wsdl11.DefaultWsdl11Definition">
-    <property name="schema">
-        <bean class="org.springframework.xml.xsd.SimpleXsdSchema">
-            <property name="xsd" value="/WEB-INF/foobar.xsd"/>
-        </bean>
-    </property>
-    <property name="portTypeName" value="FooBar"/>
-    <property name="locationUri" value="/"/>
-    <property name="targetNamespace" value="http://example.com/"/>
-</bean>
-```
-
-More information on setting up Spring-WS can be found in [Writing Contract-First Web Services](https://docs.spring.io/spring-ws/docs/4.0.x/reference/html/#tutorial). Basically paragraph 3.6 "Implementing the Endpoint" is handled by this component (specifically paragraph 3.6.2 "Routing the Message to the Endpoint" is where `CamelEndpointMapping` comes in). Also remember to check out the Spring Web Services Example included in the Camel distribution.
+More information on setting up Spring-WS can be found in [Writing Contract-First Web Services](https://docs.spring.io/spring-ws/docs/current/reference/html/#tutorial). This component replaces the part about implementing the endpoint, and `CamelEndpointMapping` the part about routing the message to the endpoint.
 
 The body of the message at the end of the route is the payload of the reply, and it is converted to a `javax.xml.transform.Source` as for the producer. A `null` body gives an empty SOAP body. A body that does not convert, such as a `Map`, gives a SOAP fault with the conversion error.
 
@@ -691,34 +692,46 @@ from("spring-ws:xpathresult:abc?expression=//foobar&endpointMapping=#endpointMap
 
 ### Alternative configuration, using existing endpoint mappings
 
-For every endpoint with mapping-type `beanname` one bean of type `CamelEndpointDispatcher` with a corresponding name is required in the `Registry`/`ApplicationContext`. This bean acts as a bridge between the Camel endpoint and an existing [endpoint mapping](https://docs.spring.io/spring-ws/docs/4.0.x/reference/html/#server-endpoint-mapping) like `PayloadRootQNameEndpointMapping`.
+For every endpoint with mapping-type `beanname` one bean of type `CamelEndpointDispatcher` with a corresponding name is required in the `Registry`/`ApplicationContext`. This bean acts as a bridge between the Camel endpoint and an existing [endpoint mapping](https://docs.spring.io/spring-ws/docs/current/reference/html/#server-endpoint-mapping) like `PayloadRootQNameEndpointMapping`.
 
 > **Note**
-> The use of the `beanname` mapping-type is primarily meant for (legacy) situations where you’re already using Spring-WS and have endpoint mappings defined in a Spring XML file. The `beanname` mapping-type allows you to wire your Camel route into an existing endpoint mapping. When you’re starting from scratch, it’s recommended to define your endpoint mappings as Camel URI’s (as illustrated above with `endpointMapping`) since it requires less configuration and is more expressive. Alternatively, you could use vanilla Spring-WS with the help of annotations.
+> The use of the `beanname` mapping-type is primarily meant for (legacy) situations where you’re already using Spring-WS and have endpoint mappings defined. The `beanname` mapping-type allows you to wire your Camel route into an existing endpoint mapping. When you’re starting from scratch, it’s recommended to define your endpoint mappings as Camel URI’s (as illustrated above with `endpointMapping`) since it requires less configuration and is more expressive. Alternatively, you could use vanilla Spring-WS with the help of annotations.
 
 An example of a route using `beanname`:
 
-_XML-only: Spring XML with legacy endpoint mapping and CamelEndpointDispatcher beans_
+_Java-only: a route behind an existing endpoint mapping_
 
-```xml
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="spring-ws:beanname:QuoteEndpointDispatcher" />
-        <to uri="mock:example" />
-    </route>
-</camelContext>
+```java
+@Bean
+public RouteBuilder quoteRoute() {
+    return new RouteBuilder() {
+        @Override
+        public void configure() {
+            from("spring-ws:beanname:QuoteEndpointDispatcher")
+                .to("mock:example");
+        }
+    };
+}
 
-<bean id="legacyEndpointMapping" class="org.springframework.ws.server.endpoint.mapping.PayloadRootQNameEndpointMapping">
-    <property name="mappings">
-        <props>
-            <prop key="{http://example.com/}GetFuture">FutureEndpointDispatcher</prop>
-            <prop key="{http://example.com/}GetQuote">QuoteEndpointDispatcher</prop>
-        </props>
-    </property>
-</bean>
+@Bean
+public PayloadRootQNameEndpointMapping legacyEndpointMapping() {
+    PayloadRootQNameEndpointMapping mapping = new PayloadRootQNameEndpointMapping();
+    Properties mappings = new Properties();
+    mappings.setProperty("{http://example.com/}GetFuture", "FutureEndpointDispatcher");
+    mappings.setProperty("{http://example.com/}GetQuote", "QuoteEndpointDispatcher");
+    mapping.setMappings(mappings);
+    return mapping;
+}
 
-<bean id="QuoteEndpointDispatcher" class="org.apache.camel.component.spring.ws.bean.CamelEndpointDispatcher" />
-<bean id="FutureEndpointDispatcher" class="org.apache.camel.component.spring.ws.bean.CamelEndpointDispatcher" />
+@Bean("QuoteEndpointDispatcher")
+public CamelEndpointDispatcher quoteEndpointDispatcher() {
+    return new CamelEndpointDispatcher();
+}
+
+@Bean("FutureEndpointDispatcher")
+public CamelEndpointDispatcher futureEndpointDispatcher() {
+    return new CamelEndpointDispatcher();
+}
 ```
 
 ### POJO (un)marshalling
@@ -751,7 +764,7 @@ from("spring-ws:rootqname:{http://example.com/}GetFoo?endpointMapping=#endpointM
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

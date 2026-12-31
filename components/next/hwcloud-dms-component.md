@@ -6,7 +6,7 @@ Huawei Cloud Distributed Message Service (DMS) component allows you to integrate
 -   **Use it as**: Producer only (`to`)
 -   **Status**: Stable, since Camel 3.12
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/huaweicloud-dms.md)
--   **Secrets**: [`kafkaManagerPassword`](#_endpoint_query_option_kafkaManagerPassword), [`password`](#_endpoint_query_option_password), [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey) and [3 more](#_endpoint_options)  
+-   **Secrets**: [`kafkaManagerPassword`](#_endpoint_query_option_kafkaManagerPassword), [`password`](#_endpoint_query_option_password), [`accessKey`](#_endpoint_query_option_accessKey), [`secretKey`](#_endpoint_query_option_secretKey) and [3 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 
 Add the component to your project:
@@ -100,7 +100,8 @@ _Java-only: requires SDK CreateInstanceRequestBody builder_
 
 ```java
 from("direct:triggerRoute")
- .setBody(constant(new CreateInstanceRequestBody().withName("new-instance").withDescription("description").with*)) // add remaining options
+ // set the other options with their own with methods
+ .setBody(constant(new CreateInstanceRequestBody().withName("new-instance").withDescription("description")))
  .to("hwcloud-dms:createInstance?region=cn-north-4&accessKey=********&secretKey=********&projectId=*******")
 ```
 
@@ -132,7 +133,9 @@ from("direct:triggerRoute")
       uri: direct:triggerRoute
       steps:
         - setBody:
-            constant: '{"name":"new-instance","description":"description"}'
+            expression:
+              constant:
+                expression: '{"name":"new-instance","description":"description"}'
         - to:
             uri: hwcloud-dms:createInstance
             parameters:
@@ -152,7 +155,8 @@ _Java-only: requires SDK UpdateInstanceRequestBody builder_
 
 ```java
 from("direct:triggerRoute")
- .setBody(constant(new UpdateInstanceRequestBody().withName("new-instance").withDescription("description").with*)) // add remaining options
+ // set the other options with their own with methods
+ .setBody(constant(new UpdateInstanceRequestBody().withName("new-instance").withDescription("description")))
  .to("hwcloud-dms:updateInstance?instanceId=******&region=cn-north-4&accessKey=********&secretKey=********&projectId=*******")
 ```
 
@@ -184,7 +188,9 @@ from("direct:triggerRoute")
       uri: direct:triggerRoute
       steps:
         - setBody:
-            constant: '{"name":"new-instance","description":"description"}'
+            expression:
+              constant:
+                expression: '{"name":"new-instance","description":"description"}'
         - to:
             uri: hwcloud-dms:updateInstance
             parameters:
@@ -202,9 +208,11 @@ Access key and secret keys are required to authenticate against cloud DMS servic
 Check the following code snippets:
 
 ```xml
-<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
-   <property name="accessKey" value="your_access_key" />
-   <property name="secretKey" value="your_secret_key" />
+<bean name="myServiceKeyConfig" type="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
+  <properties>
+    <property key="accessKey" value="your_access_key"/>
+    <property key="secretKey" value="your_secret_key"/>
+  </properties>
 </bean>
 ```
 
@@ -242,7 +250,7 @@ from("direct:triggerRoute")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

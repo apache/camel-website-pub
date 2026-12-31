@@ -163,7 +163,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: DatabasePassword
-            simple: "{{cyberark:db/password}}"
+            expression:
+              simple:
+                expression: "{{cyberark:db/password}}"
         - to:
             uri: direct:next
 ```
@@ -199,7 +201,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: Password
-            simple: "{{cyberark:db/password:defaultPassword}}"
+            expression:
+              simple:
+                expression: "{{cyberark:db/password:defaultPassword}}"
         - to:
             uri: direct:next
 ```
@@ -241,10 +245,14 @@ from("direct:start")
       steps:
         - setHeader:
             name: Username
-            simple: "{{cyberark:database#username}}"
+            expression:
+              simple:
+                expression: "{{cyberark:database#username}}"
         - setHeader:
             name: Password
-            simple: "{{cyberark:database#password}}"
+            expression:
+              simple:
+                expression: "{{cyberark:database#password}}"
         - to:
             uri: direct:next
 ```
@@ -326,7 +334,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelCyberArkVaultSecretId
-            simple: "${header.secretName}"
+            expression:
+              simple:
+                expression: "${header.secretName}"
         - to:
             uri: cyberark-vault:secret
             parameters:
@@ -375,7 +385,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelCyberArkVaultSecretVersion
-            constant: "3"
+            expression:
+              constant:
+                expression: "3"
         - to:
             uri: cyberark-vault:secret
             parameters:
@@ -424,7 +436,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: mySecretValue123
+            expression:
+              constant:
+                expression: mySecretValue123
         - to:
             uri: cyberark-vault:secret
             parameters:
@@ -475,10 +489,14 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelCyberArkVaultSecretValue
-            constant: myNewPassword
+            expression:
+              constant:
+                expression: myNewPassword
         - setHeader:
             name: CamelCyberArkVaultSecretId
-            constant: db/password
+            expression:
+              constant:
+                expression: db/password
         - to:
             uri: cyberark-vault:secret
             parameters:
@@ -527,10 +545,14 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            simple: "${header.newSecretValue}"
+            expression:
+              simple:
+                expression: "${header.newSecretValue}"
         - setHeader:
             name: CamelCyberArkVaultSecretId
-            simple: "${header.secretPath}"
+            expression:
+              simple:
+                expression: "${header.secretPath}"
         - to:
             uri: cyberark-vault:secret
             parameters:
@@ -721,7 +743,7 @@ mvn clean verify -Dit.test=CyberArkVaultProducerIT \
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

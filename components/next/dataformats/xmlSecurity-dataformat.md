@@ -1,15 +1,56 @@
 # XML Security
 
-**Since Camel 2.0**
-
 The XMLSecurity Data Format facilitates encryption and decryption of XML payloads at the Document, Element, and Element Content levels (including simultaneous multi-node encryption/decryption using XPath). To sign messages using the XML Signature specification, please see the Camel XML Security component.
 
 The encryption capability is based on formats supported using the Apache XML Security (Santuario) project. Symmetric encryption/decryption is currently supported using Triple-DES and AES (128, 192, and 256) encryption formats. Additional formats can be easily added later as needed. This capability allows Camel users to encrypt/decrypt payloads while being dispatched or received along a route.
 
-**Since Camel 2.9**  
 The XMLSecurity Data Format supports asymmetric key encryption. In this encryption model, a symmetric key is generated and used to perform XML content encryption or decryption. This "content encryption key" is then itself encrypted using an asymmetric encryption algorithm that leverages the recipient’s public key as the "key encryption key". Use of an asymmetric key encryption algorithm ensures that only the holder of the recipient’s private key can access the generated symmetric encryption key. Thus, only the private key holder can decode the message. The XMLSecurity Data Format handles all the logic required to encrypt and decrypt the message content and encryption key(s) using asymmetric key encryption.
 
 The XMLSecurity Data Format also has improved support for namespaces when processing the XPath queries that select content for encryption. A namespace definition mapping can be included as part of the data format configuration. This enables true namespace matching, even if the prefix values in the XPath query and the target XML document are not equivalent strings.
+
+-   **Category**: Security, XML
+-   **Use it as**: `xmlSecurity` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/xmlsecurity.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/xmlsecurity.md) (JVM and native)
+-   **Secrets**: [`keyPassword`](#_dataformat_option_keyPassword), [`passPhrase`](#_dataformat_option_passPhrase), [`passPhraseByte`](#_dataformat_option_passPhraseByte)  
+    Keep them in [property placeholders](../../../manual/using-propertyplaceholder.md) or a [vault](../../../manual/security.md#_configuration_security_using_vaults)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-xmlsecurity</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-xmlsecurity-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-xmlsecurity</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-xmlsecurity` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (13) | [Message Body](#_generated_body)
 
 ## XMLSecurity Options
 
@@ -423,7 +464,3 @@ from("direct:encrypted")
         - to:
             uri: mock:decrypted
 ```
-
-## Dependencies
-
-This data format is provided within the **camel-xmlsecurity** component.

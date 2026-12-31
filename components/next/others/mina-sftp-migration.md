@@ -86,7 +86,7 @@ These JSch parameters are accepted for backward compatibility but ignored with a
 
 ```java
 // Before (sftp with JSch-specific parameters)
-from("sftp://user@host/path?existDirCheckUsingLs=false&jschLoggingLevel=WARN")
+from("sftp://user@host/path?existDirCheckUsingLs=false&jschLoggingLevel=WARN");
 
 // After (mina-sftp) - remove JSch-specific parameters
 from("mina-sftp://user@host/path")

@@ -2,13 +2,6 @@
 
 This EIP allows you to use your own [Load Balancer](loadBalance-eip.md) implementation.
 
-The Custom Load Balancer eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **ref** | **Required** Refers to the custom load balancer to lookup from the registry. |  | String |
-
 ## Example
 
 An example using Java DSL:
@@ -28,10 +21,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<!-- this is the implementation of our custom load balancer -->
-<bean id="myBalancer" class="com.foo.MyLoadBalancer"/>
+<camel>
+  <!-- this is the implementation of our custom load balancer -->
+  <bean name="myBalancer" type="com.foo.MyLoadBalancer"/>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
   <route>
     <from uri="direct:start"/>
     <loadBalance>
@@ -43,7 +36,7 @@ from("direct:start")
       <to uri="seda:z"/>
     </loadBalance>
   </route>
-</camelContext>
+</camel>
 ```
 
 **YAML**
@@ -69,26 +62,35 @@ from("direct:start")
 
 ### Implementing a custom Load Balancer
 
-To implement a custom load balancer, you can extend some support classes such as `LoadBalancerSupport` and `SimpleLoadBalancerSupport`. The former supports the asynchronous routing engine, and the latter does not. Here is an example of a custom load balancer implementation:
+Extend `org.apache.camel.processor.loadbalancer.LoadBalancerSupport`. The method `getProcessors` gives the endpoints, in the order of the route. This load balancer chooses one by the message body:
 
 ```java
-public static class MyLoadBalancer extends LoadBalancerSupport {
+@BindToRegistry("myBalancer")
+public class MyLoadBalancer extends LoadBalancerSupport {
 
+    @Override
     public boolean process(Exchange exchange, AsyncCallback callback) {
-        String body = exchange.getIn().getBody(String.class);
-        try {
-            if ("x".equals(body)) {
-                getProcessors().get(0).process(exchange);
-            } else if ("y".equals(body)) {
-                getProcessors().get(1).process(exchange);
-            } else {
-                getProcessors().get(2).process(exchange);
-            }
-        } catch (Exception e) {
-            exchange.setException(e);
+        String body = exchange.getMessage().getBody(String.class);
+        int index;
+        if ("x".equals(body)) {
+            index = 0;
+        } else if ("y".equals(body)) {
+            index = 1;
+        } else {
+            index = 2;
         }
-        callback.done(true);
-        return true;
+        return getProcessors().get(index).process(exchange, callback);
     }
 }
 ```
+
+Return what the endpoint returns, and do not call the callback yourself: the endpoint calls it when it is done.
+
+## Options
+
+The Custom Load Balancer eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **ref** | **Required** Refers to the custom load balancer to lookup from the registry. |  | String |

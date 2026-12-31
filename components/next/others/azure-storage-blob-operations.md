@@ -262,13 +262,19 @@ from("direct:copyBlob")
       steps:
         - setHeader:
             name: CamelAzureStorageBlobBlobName
-            constant: file.txt
+            expression:
+              constant:
+                expression: file.txt
         - setHeader:
             name: CamelAzureStorageBlobSourceBlobContainerName
-            constant: containerblob1
+            expression:
+              constant:
+                expression: containerblob1
         - setHeader:
             name: CamelAzureStorageBlobSourceBlobAccountName
-            constant: account
+            expression:
+              constant:
+                expression: account
         - to:
             uri: azure-storage-blob://account/containerblob2
             parameters:
@@ -357,7 +363,9 @@ from("direct:readSnapshot")
       steps:
         - setHeader:
             name: CamelAzureStorageBlobSnapshotId
-            constant: "2026-04-15T10:00:00.0000000Z"
+            expression:
+              constant:
+                expression: "2026-04-15T10:00:00.0000000Z"
         - to:
             uri: azure-storage-blob://camelazure/container1
             parameters:
@@ -403,7 +411,9 @@ from("direct:readVersion")
       steps:
         - setHeader:
             name: CamelAzureStorageBlobVersionId
-            constant: "2026-04-15T10:00:00.0000000Z"
+            expression:
+              constant:
+                expression: "2026-04-15T10:00:00.0000000Z"
         - to:
             uri: azure-storage-blob://camelazure/container1
             parameters:

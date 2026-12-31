@@ -4,12 +4,15 @@ The MINA SFTP component provides access to remote file systems over the SFTP pro
 
 This component is designed as a near drop-in replacement for the JSch-based `sftp` component, requiring only a URI scheme change from `sftp://` to `mina-sftp://`. Most configuration options remain the same for supported features.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_files_on_another_machine) for files on another machine.
+
 -   **Category**: File
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
 -   **Status**: Stable, since Camel 4.18
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/mina-sftp.md), [Quarkus](../../camel-quarkus/next/reference/extensions/mina-sftp.md) (JVM and native)
--   **Secrets**: [`password`](#_endpoint_query_option_password), [`privateKey`](#_endpoint_query_option_privateKey), [`keyPair`](#_endpoint_query_option_keyPair), [`knownHosts`](#_endpoint_query_option_knownHosts) and [7 more](#_endpoint_options)  
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`privateKey`](#_endpoint_query_option_privateKey), [`keyPair`](#_endpoint_query_option_keyPair), [`knownHosts`](#_endpoint_query_option_knownHosts) and [7 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 -   **Health checks**: [Supported](../../manual/health-check.md)
 -   **Run it locally**: `camel infra run sftp` ([Dev Services](../../manual/camel-jbang-dev-services.md))
@@ -637,7 +640,7 @@ Supported encodings include GBK, GB2312, Shift-JIS, EUC-JP, ISO-8859-1, and Wind
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

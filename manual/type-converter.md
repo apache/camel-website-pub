@@ -185,13 +185,14 @@ For example in `camel-xml-jaxp` the `XmlConverter` has several `@Converter` meth
 The following code shows snippet of the source code generated bulk class. As you can see we have the `Document` method before the `Node` method below:
 
 ```java
-        } else if (to == javax.xml.transform.dom.DOMSource.class) {
-            if (value instanceof org.w3c.dom.Document) {
-                return getXmlConverter().toDOMSource((org.w3c.dom.Document) value);
-            }
-            if (value instanceof org.w3c.dom.Node) {
-                return getXmlConverter().toDOMSource((org.w3c.dom.Node) value);
-            }
+if (to == javax.xml.transform.dom.DOMSource.class) {
+    if (value instanceof org.w3c.dom.Document) {
+        return getXmlConverter().toDOMSource((org.w3c.dom.Document) value);
+    }
+    if (value instanceof org.w3c.dom.Node) {
+        return getXmlConverter().toDOMSource((org.w3c.dom.Node) value);
+    }
+}
 ```
 
 ### Discovering Type Converters by scanning the classpath

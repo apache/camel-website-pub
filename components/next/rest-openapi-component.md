@@ -14,6 +14,9 @@ The REST OpenApi configures rest producers from [OpenApi](https://www.openapis.o
 > **Important**
 > Only OpenAPI spec version 3.x is supported. You cannot use the old Swagger 2.0 spec.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_http) for HTTP.
+
 -   **Category**: REST, API
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 3.1
@@ -119,7 +122,9 @@ from("direct:getPetById")
       uri: direct:getPetById
       steps:
         - setBody:
-            simple: '{"id": ${header.petId}, "name": "Rex"}'
+            expression:
+              simple:
+                expression: '{"id": ${header.petId}, "name": "Rex"}'
 ```
 
 ### Calling an operation of an API
@@ -451,7 +456,7 @@ String getPetJsonById(int petId) {
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

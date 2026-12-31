@@ -1,12 +1,43 @@
 # TOON
 
-**Since Camel 4.23**
-
 The TOON data format marshals JSON-compatible Java values to [TOON (Token-Oriented Object Notation)](https://github.com/toon-format/spec) and unmarshals TOON text back to a Java object graph.
 
 TOON is a compact, human-readable encoding of the JSON data model. It is designed as an alternative textual representation of JSON values rather than as a general-purpose serialization format. This Camel data format is a **Preview** component for Camel 4.23.x.
 
 The implementation uses the official Java library [JToon](https://github.com/toon-format/toon-java). Camel does not implement a TOON parser or encoder of its own.
+
+-   **Category**: JSON, AI
+-   **Use it as**: `toon` in `marshal` and `unmarshal`
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/toon.md)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-toon</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-toon-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-toon` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (4) | [Message Body](#_generated_body)
 
 ## TOON Options
 
@@ -172,17 +203,4 @@ from("direct:toonToObject")
         Object graph = exchange.getMessage().getBody();
         // typically a Map, List, or JSON scalar
     });
-```
-
-## Dependencies
-
-Maven users need to add the following dependency:
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-toon</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
 ```

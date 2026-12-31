@@ -1,10 +1,50 @@
 # Groovy XML
 
-**Since Camel 4.15**
-
 The Groovy XML data format is a basic data format to transform XML to Groovy Node objects, and back to XML. This is convenient when working with XML and using Groovy for data manipulation.
 
 This data format is limited in functionality but intended to be easier to use. There are none or only a few options to configure.
+
+-   **Category**: XML
+-   **Use it as**: `groovyXml` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 4.15
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/groovy.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/groovy.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-groovy</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-groovy-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-groovy</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-groovy` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (1) | [Message Body](#_generated_body)
 
 ## Groovy XML Options
 
@@ -85,17 +125,3 @@ For example to transform from XML to Groovy Node:
 This will transform the XML into a Groovy Node object which can be manipulated using Java and Groovy code.
 
 To convert back to XML you just use the opposite direction with _marshal_.
-
-## Dependencies
-
-To use the data format in your camel routes, you need to add a dependency on **camel-groovy** which implements this data format.
-
-If you use maven, you could just add the following to your pom.xml, substituting the version number for the latest & greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-groovy</artifactId>
-  <version>x.x.x</version>
-</dependency>
-```

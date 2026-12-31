@@ -178,7 +178,7 @@ As a general example on using the operations in this salesforce component, the f
 _Java-only: endpoint URI snippet_
 
 ```java
-...to("salesforce:upsertSObject?sObjectIdName=Name")...
+.to("salesforce:upsertSObject?sObjectIdName=Name")
 ```
 
 #### Supplying operation parameters as message headers
@@ -471,7 +471,7 @@ Please refer to [README.md](https://github.com/apache/camel/tree/main/components
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

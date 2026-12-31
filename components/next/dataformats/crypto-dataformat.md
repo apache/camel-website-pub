@@ -1,8 +1,48 @@
 # Crypto (Java Cryptographic Extension)
 
-**Since Camel 2.3**
-
 The Crypto Data Format integrates the Java Cryptographic Extension into Camel, allowing simple and flexible encryption and decryption of messages using Camel’s familiar marshall and unmarshal formatting mechanism. It assumes marshaling to mean encryption to ciphertext and unmarshalling to mean decryption back to the original plaintext. This data format implements only symmetric (shared-key) encryption and decryption.
+
+-   **Category**: Security
+-   **Use it as**: `crypto` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/crypto.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/crypto.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-crypto</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-crypto-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-crypto</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-crypto` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (9) | [Message Body](#_generated_body)
 
 ## CryptoDataFormat Options
 
@@ -242,17 +282,4 @@ from("direct:key-in-header-decrypt")
             name: CamelCryptoKey
         - to:
             uri: mock:decrypted
-```
-
-## Dependencies
-
-To use the [Crypto](../crypto-component.md) dataformat in your camel routes, you need to add the following dependency to your pom.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-crypto</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
 ```

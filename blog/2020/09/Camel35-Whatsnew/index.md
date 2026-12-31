@@ -53,7 +53,7 @@ public LambdaRouteBuilder myRoute() {
 
 Notice you can only define 1 route per lambda route builder (you can have many `@Bean` methods). The regular `RouteBuilder` can define as many routes you want in the same builder.
 
-See more details at the [LambdaRouteBuilder](../../../../manual/lambda-route-builder.md) documentation.
+See more details at the [LambdaRouteBuilder](../../../../manual/java-dsl.md#_routes_using_java_lambda_style) documentation.
 
 ### Parameterize routes
 

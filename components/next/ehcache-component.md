@@ -4,6 +4,9 @@ The Ehcache component enables you to perform caching operations using Ehcache 3 
 
 The Cache consumer is an event based consumer and can be used to listen and respond to specific cache activities.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_remembering_something) for caches.
+
 -   **Category**: Cache, Clustering
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 2.18
@@ -237,7 +240,7 @@ public class EhcacheAggregationRepositoryRoutesTest extends CamelTestSupport {
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

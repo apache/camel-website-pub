@@ -1,8 +1,15 @@
 # ExchangeProperty
 
-**Since Camel 2.0**
-
 The ExchangeProperty Expression Language allows you to extract values of named exchange properties.
+
+-   **Category**: Core
+-   **Use it as**: Expression or predicate: `exchangeProperty`
+-   **Status**: Stable, since Camel 2.0
+-   **Runtimes**: All: Camel Main, Spring Boot, Quarkus
+
+The language is part of `camel-core`: there is nothing to add to your project.
+
+Jump to: [Options](#_language_options) (2) | [Message Body](#_generated_body)
 
 ## Exchange Property Options
 
@@ -60,7 +67,3 @@ from("direct:a").recipientList(exchangeProperty("myProperty"));
 ```
 
 In this case, the list of recipients are contained in the property 'myProperty'.
-
-## Dependencies
-
-The ExchangeProperty language is part of **camel-core**.

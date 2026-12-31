@@ -188,12 +188,18 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsSesSubject
-            constant: "This is my subject"
+            expression:
+              constant:
+                expression: "This is my subject"
         - setHeader:
             name: CamelAwsSesTo
-            constant: "to@example.com"
+            expression:
+              constant:
+                expression: "to@example.com"
         - setBody:
-            constant: "This is my message text."
+            expression:
+              constant:
+                expression: "This is my message text."
         - to:
             uri: aws2-ses://from@example.com
             parameters:
@@ -205,7 +211,7 @@ from("direct:start")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

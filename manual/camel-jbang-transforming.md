@@ -500,7 +500,7 @@ camel eval expression myApp --language=simple --template='${header.myHeader}' --
 Use `--predicate` to evaluate as a boolean predicate instead of a value expression, and `--header` and `--variable` (repeatable, as `key=value`) to set the headers and variables of the sample message.
 
 > **Tip**
-> In the Camel TUI, the [Transform tab](camel-jbang-tui-observe.md#_transform) shows the sample, the expression and its output side by side, and runs the expression as you type, with data formats as steps before and after it.
+> In the Camel TUI, the [Transform tab](camel-jbang-tui-testing.md#_transform) shows the sample, the expression and its output side by side, and runs the expression as you type, with data formats as steps before and after it.
 
 ![A message of History tried in three steps: unmarshal json, a groovy script that reads its header CamelFileName, and marshal jacksonXml, all run in the integration; the panes show step 3, with the output of step 2 as its Before and the XML as its After](_images/jbang/camel-tui-observe-transform.png)
 

@@ -2,6 +2,9 @@
 
 The XSLT component allows you to process a message using an [XSLT](http://www.w3.org/TR/xslt) template. This can be ideal when using Templating to generate response for requests.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_transforming_a_message) for transformations.
+
 -   **Category**: Core, Transformation
 -   **Use it as**: Producer only (`to`)
 -   **Status**: Stable, since Camel 1.3
@@ -219,7 +222,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: myParam
-            constant: "42"
+            expression:
+              constant:
+                expression: "42"
         - to:
             uri: xslt:MyTransform.xsl
 ```
@@ -254,7 +259,9 @@ from("direct:start")
       steps:
         - setVariable:
             name: myParam
-            constant: "42"
+            expression:
+              constant:
+                expression: "42"
         - to:
             uri: xslt:MyTransform.xsl
 ```
@@ -283,9 +290,9 @@ The parameter also needs to be declared in the top level of the XSLT for it to b
 >
 > Separately, Camel’s default XSLT transformer factory already denies external resource access — it sets `ACCESS_EXTERNAL_DTD` and `ACCESS_EXTERNAL_STYLESHEET` to the empty (deny-all) value. Since Camel 4.23 the always-installed resolver honours that setting, so when `document()` resolves an external `http:`, `https:`, `ftp:` or `file:` URI at transform time the reference is refused by default: the transform fails with a document-retrieval error (and the reason is logged as a warning) instead of reading the resource. This includes a **relative** `document()` when the stylesheet itself was loaded from `file:` (it resolves to a `file:` URI beside the stylesheet); stylesheets loaded from `classpath:` are unaffected, since a relative `document()` there resolves to a `classpath:` URI. To permit specific external protocols, supply your own `TransformerFactory` (through the `transformerFactory` option) whose `ACCESS_EXTERNAL_STYLESHEET` allows them — set the attribute to a comma-separated protocol list (such as `file` or `http,https`) or to `all`. Camel’s internal `classpath:`, `ref:` and `bean:` schemes are resource lookups outside the JAXP external-access model and remain available. A stylesheet’s `xsl:include` / `xsl:import` references are resolved when the stylesheet is compiled (they are part of the route definition) and are not affected by this runtime check.
 
-## Spring XML versions
+## Between two queues
 
-To use the above examples in Spring XML, you would use something like the following code:
+This route transforms the messages of a queue, and sends the result to another queue:
 
 **Java**
 
@@ -298,13 +305,11 @@ from("activemq:My.Queue")
 **XML**
 
 ```xml
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-  <route>
-    <from uri="activemq:My.Queue"/>
-    <to uri="xslt:org/apache/camel/spring/processor/example.xsl"/>
-    <to uri="activemq:Another.Queue"/>
-  </route>
-</camelContext>
+<route>
+  <from uri="activemq:My.Queue"/>
+  <to uri="xslt:org/apache/camel/spring/processor/example.xsl"/>
+  <to uri="activemq:Another.Queue"/>
+</route>
 ```
 
 **YAML**
@@ -386,7 +391,9 @@ from("direct:transform")
       steps:
         - setHeader:
             name: CamelXsltResourceUri
-            simple: "file:styles/${header.region}.xsl"
+            expression:
+              simple:
+                expression: "file:styles/${header.region}.xsl"
         - to:
             uri: xslt:template.xsl
             parameters:
@@ -434,7 +441,7 @@ The exception is stored on the Exchange as a warning with the key `Exchange.XSLT
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

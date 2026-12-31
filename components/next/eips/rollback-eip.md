@@ -1,44 +1,26 @@
 # Rollback
 
-The Rollback EIP is used for marking an [Exchange](../../../manual/exchange.md) to rollback and stop continue routing the message.
+Rollback stops the message, and tells the transaction to roll back. Use it in a route with [transactions](transactional-client.md), when the route finds out by itself that the message must not be processed. When a step fails with an exception, the transaction rolls back anyway, and you do not need this EIP.
 
-## Options
+ 
+| Use | What happens |
+| --- | --- |
+| `rollback("message")` | The exchange fails with a `RollbackExchangeException` with your message. The transaction rolls back. |
+| `markRollbackOnly()` | The exchange stops without an exception. The transaction rolls back. |
+| `markRollbackOnlyLast()` | The same, but with a transaction in a transaction, only the inner one rolls back. See [Transactional Client](transactional-client.md). |
 
-The Rollback eip supports the following options which are listed below.
+In all three cases, the next steps do not run, also not those of a route that calls this one with [Direct](../direct-component.md).
 
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **message** | The message to set on the exception when rolling back. |  | String |
-| **markRollbackOnly** | If enabled then only the current transaction is marked for rollback. No exception is thrown and the route continues to execute. | false | Boolean |
-| **markRollbackOnlyLast** | If enabled then only the last sub-transaction (from the last transacted EIP) is marked for rollback. This allows partial rollbacks in nested transaction scenarios. | false | Boolean |
+## Example
 
-## Message Body
-
-The message body at each side of the Rollback EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP output** | `unchanged` | Marks the exchange for rollback: the body stays as it was. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Using Rollback
-
-We want to test a message for some conditions and force a rollback if a message may be faulty.
-
-In Java DSL we can do:
+A message with the word error rolls back:
 
 **Java**
 
 ```java
 from("direct:start")
     .choice().when(body().contains("error"))
-        .rollback("That do not work")
+        .rollback("That does not work")
     .otherwise()
         .to("direct:continue");
 ```
@@ -51,7 +33,7 @@ from("direct:start")
     <choice>
         <when>
             <simple>${body} contains 'error'</simple>
-            <rollback message="That do not work"/>
+            <rollback message="That does not work"/>
         </when>
         <otherwise>
             <to uri="direct:continue"/>
@@ -74,20 +56,18 @@ from("direct:start")
                     expression: "${body} contains 'error'"
                 steps:
                   - rollback:
-                      message: That do not work
+                      message: That does not work
             otherwise:
               steps:
                 - to:
                     uri: direct:continue
 ```
 
-When Camel is rolling back, then a `RollbackExchangeException` is thrown with the cause message `_"That do not work"_`.
+The exchange fails with the exception `RollbackExchangeException: That does not work`.
 
-### Marking for Rollback only
+## Rolling Back Without an Exception
 
-When a message is rolled back, then Camel will by default throw a `RollbackExchangeException` to cause the message to fail and rollback.
-
-This behavior can be modified to only mark for rollback, and not throw the exception.
+With `markRollbackOnly`, there is no exception, so nothing is logged as an error, and the caller of the route does not get one:
 
 **Java**
 
@@ -137,8 +117,39 @@ from("direct:start")
                     uri: direct:continue
 ```
 
-Then no exception is thrown, but the message is marked to rollback and stopped routing.
+## Rollback in Do Try
 
-### Using Rollback with Transactions
+In a [Do Try](doTry-eip.md), a `doCatch` for `RollbackExchangeException` runs its steps, but it does not undo the rollback: after the block, the exchange fails with the same exception.
 
-Rollback can be used together with [transactions](transactional-client.md). For more details, see [Transaction Client](transactional-client.md) EIP.
+## Options
+
+The Rollback eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **message** | The message to set on the exception when rolling back. |  | String |
+| **markRollbackOnly** | If enabled then only the current transaction is marked for rollback. No exception is thrown and the route continues to execute. | false | Boolean |
+| **markRollbackOnlyLast** | If enabled then only the last sub-transaction (from the last transacted EIP) is marked for rollback. This allows partial rollbacks in nested transaction scenarios. | false | Boolean |
+
+## Message Body
+
+The message body at each side of the Rollback EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | `unchanged` | Marks the exchange for rollback: the body stays as it was. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
+
+## See Also
+
+-   [Transactional Client](transactional-client.md), the guide for transactions
+    
+-   [Throw Exception](throwException-eip.md), to fail with an exception of your own
+    
+-   [Stop](stop-eip.md), to end the route without an error

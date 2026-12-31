@@ -236,14 +236,14 @@ $ camel get circuit-breaker
     
 -   **Each instance has its own state.** With 5 instances, each one finds out by itself that the service is down. The state is also gone when the route or the application restarts.
     
--   **It is not a retry.** The error handler of the route does not redeliver a call in a circuit breaker, unless you set `inheritErrorHandler: true`. See [Camel’s Error Handler and Circuit Breaker EIP](../components/4.22.x/eips/resilience4j-eip.md#_camels_error_handler_and_circuit_breaker_eip).
+-   **It is not a retry.** The error handler of the route does not redeliver a call in a circuit breaker, unless you set `inheritErrorHandler: true`. See [Error Handling and Redelivery](../components/next/eips/circuitBreaker-eip.md#_camels_error_handler_and_circuit_breaker_eip).
     
 -   **Messages from a queue can wait.** When the messages do not have to be handled now, it is often better to stop consuming while the service is down than to run a fallback for each. Use the [ThrottlingExceptionRoutePolicy](route-policy.md#_throttlingexceptionroutepolicy), which is a circuit breaker for the consumer.
     
 
 ## Resilience4j or Fault Tolerance
 
-`camel-resilience4j` works on all runtimes. `camel-microprofile-fault-tolerance` is for Camel Quarkus and Camel Main, and has fewer options, set with `faultToleranceConfiguration` or `camel.faulttolerance.` properties. The same settings have other names and defaults:
+`camel-resilience4j` is for Camel Main and Spring Boot. `camel-microprofile-fault-tolerance` is for Quarkus and Camel Main, and has fewer options, set with `faultToleranceConfiguration` or `camel.faulttolerance.` properties. The same settings have other names and defaults:
 
   
 | Setting | Resilience4j | Fault Tolerance |

@@ -69,10 +69,12 @@ YAML::
 +
 [source,yaml]
 -----
-- from:
-    uri: timer:tick
-    steps:
-      - to: log:tick
+- route:
+    from:
+      uri: timer:tick
+      steps:
+        - to:
+            uri: log:tick
 -----
 ====
 ```

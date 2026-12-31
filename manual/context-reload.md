@@ -2,7 +2,7 @@
 
 The context reload functionality in Camel is capable of reloading all existing routes and property placeholders upon an external triggered event.
 
-For example, if you are using [AWS Secrets](../components/4.22.x/aws-secrets-manager-component.md), then enabling context-reload would then reload Camel routes upon a secret is updated in AWS.
+For example, if you are using [AWS Secrets](../components/4.22.x/aws-secrets-manager-component.md), then enabling context-reload would then reload Camel routes upon a secret is updated in AWS. See [When a secret changes](vaults.md#_when_a_secret_changes) for how to turn this on for each vault, and for what happens to a database password.
 
 The context reload refreshes the following on reload:
 
@@ -80,4 +80,6 @@ The callback is advisory: it says that a reload was triggered, not which secrets
 
 ## See Also
 
-See related [Route Reload](route-reload.md).
+-   [Route Reload](route-reload.md)
+    
+-   [Secrets and Vaults](vaults.md)

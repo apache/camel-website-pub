@@ -99,7 +99,9 @@ from("direct:add")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: add
+            expression:
+              constant:
+                expression: add
         - to:
             uri: hazelcast-list:bar
 ```
@@ -137,7 +139,9 @@ from("direct:get")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: get
+            expression:
+              constant:
+                expression: get
         - to:
             uri: hazelcast-list:bar
         - to:
@@ -175,7 +179,9 @@ from("direct:set")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: setvalue
+            expression:
+              constant:
+                expression: setvalue
         - to:
             uri: hazelcast-list:bar
 ```
@@ -211,7 +217,9 @@ from("direct:removevalue")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: removevalue
+            expression:
+              constant:
+                expression: removevalue
         - to:
             uri: hazelcast-list:bar
 ```
@@ -273,13 +281,17 @@ from("hazelcast-list:mm")
             message: "object..."
         - choice:
             when:
-              - simple: "${header.CamelHazelcastListenerAction} == 'added'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'added'"
                 steps:
                   - log:
                       message: "...added"
                   - to:
                       uri: mock:added
-              - simple: "${header.CamelHazelcastListenerAction} == 'removed'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'removed'"
                 steps:
                   - log:
                       message: "...removed"
@@ -295,7 +307,7 @@ from("hazelcast-list:mm")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -105,10 +105,14 @@ from("google-mail-stream:0")
       steps:
         - setVariable:
             name: addLabels
-            constant: "Work"
+            expression:
+              constant:
+                expression: "Work"
         - setVariable:
             name: removeLabels
-            constant: "INBOX,UNREAD"
+            expression:
+              constant:
+                expression: "INBOX,UNREAD"
         - transformDataType:
             toType: "google-mail:update-message-labels"
         - to:
@@ -202,7 +206,9 @@ from("direct:newDraft")
       uri: "google-mail-stream:0"
       steps:
         - setBody:
-            constant: "Thank you for your message. I will respond soon."
+            expression:
+              constant:
+                expression: "Thank you for your message. I will respond soon."
         - transformDataType:
             toType: "google-mail:draft"
         - to:
@@ -217,16 +223,24 @@ from("direct:newDraft")
       uri: "direct:newDraft"
       steps:
         - setBody:
-            constant: "This is a new draft message"
+            expression:
+              constant:
+                expression: "This is a new draft message"
         - setHeader:
             name: CamelGoogleMailStreamFrom
-            constant: "sender@example.com"
+            expression:
+              constant:
+                expression: "sender@example.com"
         - setHeader:
             name: CamelGoogleMailStreamTo
-            constant: "recipient@example.com"
+            expression:
+              constant:
+                expression: "recipient@example.com"
         - setHeader:
             name: CamelGoogleMailStreamSubject
-            constant: "New Draft"
+            expression:
+              constant:
+                expression: "New Draft"
         - transformDataType:
             toType: "google-mail:draft"
         - to:
@@ -277,7 +291,7 @@ For more information on the endpoints and options see API documentation at: [htt
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

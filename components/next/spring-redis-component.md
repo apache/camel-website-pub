@@ -7,6 +7,9 @@ This component allows sending and receiving messages from [Redis](https://redis.
 >
 > To use this component, you must have a Redis server running.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_remembering_something) for caches.
+
 -   **Category**: Cache
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 2.11
@@ -55,6 +58,82 @@ spring-redis://host:port[?options]
 ```
 
 Jump to: [Endpoint Options](#_generated_endpoint) (13) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (30) | [Message Body](#_generated_body)
+
+## Connect and log in
+
+Without a password, the host and the port in the URI are enough. There is no option for a password. For a server with a login, make a bean with the connection, and name it on the endpoint:
+
+**Java**
+
+```java
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.PropertyInject;
+import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
+import org.springframework.data.redis.connection.jedis.JedisConnectionFactory;
+
+public class RedisBeans {
+
+    @BindToRegistry(value = "redisConnection", initMethod = "afterPropertiesSet", destroyMethod = "destroy")
+    public JedisConnectionFactory redisConnection(@PropertyInject("redis.password") String password) {
+        RedisStandaloneConfiguration config = new RedisStandaloneConfiguration("redis.example.com", 6379);
+        config.setPassword(password);
+        return new JedisConnectionFactory(config);
+    }
+}
+```
+
+**YAML**
+
+```yaml
+- beans:
+    - name: redisPassword
+      type: org.springframework.data.redis.connection.RedisPassword
+      factoryMethod: of
+      constructors:
+        0: "{{redis.password}}"
+    - name: redisConfig
+      type: org.springframework.data.redis.connection.RedisStandaloneConfiguration
+      properties:
+        hostName: redis.example.com
+        port: 6379
+        password: "#bean:redisPassword"
+    - name: redisConnection
+      type: org.springframework.data.redis.connection.jedis.JedisConnectionFactory
+      constructors:
+        0: "#bean:redisConfig"
+      initMethod: afterPropertiesSet
+      destroyMethod: destroy
+```
+
+Then use it. The host and port of the URI are not used any more:
+
+```yaml
+- route:
+    from:
+      uri: direct:save
+      steps:
+        - to:
+            uri: spring-redis:redis.example.com:6379
+            parameters:
+              command: SET
+              connectionFactory: "#redisConnection"
+```
+
+And in `application.properties`:
+
+```properties
+redis.password = {{env:REDIS_PASSWORD}}
+# only for the Camel CLI: the classes of the beans are needed before the routes are read
+camel.jbang.dependencies = camel:spring-redis
+```
+
+The bean is also the place for a user name, another database, TLS, a cluster or sentinels, see the [documentation of Spring Data Redis](https://docs.spring.io/spring-data/redis/reference/redis/connection-modes.html).
+
+ 
+| The error has | It means |
+| --- | --- |
+| `NOAUTH Authentication required` | The endpoint has no `connectionFactory`, or the bean has no password. |
+| `WRONGPASS` | The password or the user is wrong. |
 
 ## Usage
 
@@ -417,7 +496,7 @@ The JSON commands use the same keys as the other commands of the endpoint, so `E
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

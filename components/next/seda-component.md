@@ -12,6 +12,9 @@ Note that queues are only visible within the same CamelContext.
 >
 > The [Direct](direct-component.md) component provides synchronous invocation (uses no threading; it directly invokes the consumer when sending) of any consumers when a producer sends a message exchange.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_from_one_route_to_another) for calls between routes.
+
 -   **Category**: Core, Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 1.1
@@ -68,16 +71,22 @@ Where _someId_ can be any string that uniquely identifies the endpoint within th
 
 By default, the SEDA component always instantiates a `LinkedBlockingQueue`, but you can use different implementation, you can reference your own `BlockingQueue` implementation, in this case the size option is not used:
 
-_XML-only: Spring bean definition for custom BlockingQueue_
+_XML-only: bean definition for custom BlockingQueue_
 
 ```xml
-<bean id="arrayQueue" class="java.util.ArrayBlockingQueue">
-  <constructor-arg index="0" value="10" /><!-- size -->
-  <constructor-arg index="1" value="true" /><!-- fairness -->
-</bean>
+<camel>
+  <bean name="arrayQueue" type="java.util.concurrent.ArrayBlockingQueue">
+    <constructors>
+      <constructor index="0" value="10"/> <!-- size -->
+      <constructor index="1" value="true"/> <!-- fairness -->
+    </constructors>
+  </bean>
 
-<!-- ... and later -->
-<from uri="seda:array?queue=#arrayQueue"/>
+  <route>
+    <from uri="seda:array?queue=#arrayQueue"/>
+    <to uri="bean:processOrder"/>
+  </route>
+</camel>
 ```
 
 The queue holds the `Exchange` objects that the SEDA producer puts in it. Do not add your own objects to the queue: send them to the endpoint, for example with `producerTemplate.sendBody("seda:array", body)`. The consumer fails on an object that is not an `Exchange` with a `ClassCastException`, which is logged, and the object is lost.
@@ -91,17 +100,21 @@ You can also reference a `BlockingQueueFactory` implementation. Three implementa
 -   `PriorityBlockingQueueFactory`
     
 
-_XML-only: Spring bean definition for custom BlockingQueueFactory_
+_XML-only: bean definition for custom BlockingQueueFactory_
 
 ```xml
-<bean id="priorityQueueFactory" class="org.apache.camel.component.seda.PriorityBlockingQueueFactory">
-  <property name="comparator">
-    <bean class="org.apache.camel.demo.MyExchangeComparator" />
-  </property>
-</bean>
+<camel>
+  <bean name="priorityQueueFactory" type="org.apache.camel.component.seda.PriorityBlockingQueueFactory">
+    <properties>
+      <property key="comparator" value="#class:com.foo.MyExchangeComparator"/>
+    </properties>
+  </bean>
 
-<!-- ... and later -->
-<from uri="seda:priority?queueFactory=#priorityQueueFactory&amp;size=100"/>
+  <route>
+    <from uri="seda:priority?queueFactory=#priorityQueueFactory&amp;size=100"/>
+    <to uri="bean:processOrder"/>
+  </route>
+</camel>
 ```
 
 ### Use of Request Reply
@@ -409,7 +422,7 @@ With JMX enabled, the same value is the `CurrentQueueSize` attribute of the endp
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -2,13 +2,63 @@
 
 **Since Camel 3.0**
 
-This module is used for running Camel standalone via a main class extended from `camel-main`.
+Camel Main runs Camel standalone, from a Java main class, without Spring Boot or Quarkus.
+
+-   [Camel Main](../../../manual/camel-main.md) in the user manual is the guide: how to write, configure, run and package such an application.
+    
+-   This page lists all the options that you can set in `application.properties`.
+    
+
+Most of these options also work with the Camel CLI, which runs on Camel Main.
 
 ## Configuration options
 
-When running Camel via `camel-main` you can configure Camel in the `application.properties` file.
+An option can be set in `application.properties`, as a JVM system property, or as an environment variable: `camel.main.shutdownTimeout`, `camel.main.shutdown-timeout` and `CAMEL_MAIN_SHUTDOWNTIMEOUT` are the same option.
 
-The following tables lists all the options:
+  
+| Options | What they configure | Number |
+| --- | --- | --- |
+| [`camel.main.*`](#_camel_main_configurations) | Camel Main | 132 |
+| [`camel.startupcondition.*`](#_camel_startup_condition_configurations) | Camel Startup Condition | 7 |
+| [`camel.routecontroller.*`](#_camel_route_controller_configurations) | Camel Route Controller | 12 |
+| [`camel.server.*`](#_camel_embedded_http_server_only_for_standalone_not_spring_boot_or_quarkus_configurations) | Camel Embedded HTTP Server (only for standalone; not Spring Boot or Quarkus) | 62 |
+| [`camel.management.*`](#_camel_embedded_http_management_server_only_for_standalone_not_spring_boot_or_quarkus_configurations) | Camel Embedded HTTP management Server (only for standalone; not Spring Boot or Quarkus) | 31 |
+| [`camel.debug.*`](#_camel_debugger_configurations) | Camel Debugger | 17 |
+| [`camel.trace.*`](#_camel_tracer_configurations) | Camel Tracer | 15 |
+| [`camel.security.*`](#_camel_security_policy_configurations) | Camel Security Policy | 6 |
+| [`camel.security.jasypt.*`](#_camel_jasypt_configurations) | Camel Jasypt | 9 |
+| [`camel.ssl.*`](#_camel_ssl_configurations) | Camel SSL | 29 |
+| [`camel.threadpool.*`](#_camel_thread_pool_configurations) | Camel Thread Pool | 8 |
+| [`camel.health.*`](#_camel_health_check_configurations) | Camel Health Check | 8 |
+| [`camel.rest.*`](#_camel_rest_dsl_configurations) | Camel Rest-DSL | 33 |
+| [`camel.vault.aws.*`](#_camel_aws_vault_configurations) | Camel AWS Vault | 14 |
+| [`camel.vault.gcp.*`](#_camel_gcp_vault_configurations) | Camel GCP Vault | 8 |
+| [`camel.vault.azure.*`](#_camel_azure_key_vault_configurations) | Camel Azure Key Vault | 13 |
+| [`camel.vault.kubernetes.*`](#_camel_kubernetes_vault_configurations) | Camel Kubernetes Vault | 2 |
+| [`camel.vault.kubernetescm.*`](#_camel_kubernetes_configmaps_vault_configurations) | Camel Kubernetes Configmaps Vault | 2 |
+| [`camel.vault.springConfig.*`](#_camel_spring_cloud_config_vault_configurations) | Camel Spring Cloud Config Vault | 8 |
+| [`camel.vault.hashicorp.*`](#_camel_hashicorp_vault_configurations) | Camel Hashicorp Vault | 28 |
+| [`camel.vault.ibm.*`](#_camel_ibm_secrets_manager_vault_configurations) | Camel IBM Secrets Manager Vault | 12 |
+| [`camel.vault.cyberark.*`](#_camel_cyberark_conjur_vault_configurations) | Camel CyberArk Conjur Vault | 12 |
+| [`camel.vault.sql.*`](#_camel_sql_database_vault_configurations) | Camel SQL database Vault | 8 |
+| [`camel.opentelemetry.*`](#_camel_opentelemetry_configurations) | Camel OpenTelemetry | 5 |
+| [`camel.opentelemetry2.*`](#_camel_opentelemetry_2_configurations) | Camel OpenTelemetry 2 | 10 |
+| [`camel.telemetryDev.*`](#_camel_telemetry_dev_configurations) | Camel Telemetry Dev | 9 |
+| [`camel.mdc.*`](#_camel_mdc_configurations) | Camel MDC | 3 |
+| [`camel.metrics.*`](#_camel_micrometer_metrics_configurations) | Camel Micrometer Metrics | 18 |
+| [`camel.faulttolerance.*`](#_fault_tolerance_eip_circuit_breaker_configurations) | Fault Tolerance EIP Circuit Breaker | 11 |
+| [`camel.resilience4j.*`](#_resilience4j_eip_circuit_breaker_configurations) | Resilience4j EIP Circuit Breaker | 25 |
+| [`camel.lra.*`](#_camel_saga_eip_long_running_actions_configurations) | Camel Saga EIP (Long Running Actions) | 7 |
+| [`camel.errorRegistry.*`](#_camel_error_registry_configurations) | Camel Error Registry | 10 |
+| [`camel.aiObservability.*`](#_camel_genai_observability_configurations) | Camel GenAI Observability | 4 |
+| [`camel.chaos.*`](#_camel_chaos_configurations) | Camel Chaos | 7 |
+| [`camel.sanitizer.*`](#_camel_sanitizer_configurations) | Camel Sanitizer | 7 |
+| [`camel.cluster.file.*`](#_camel_file_cluster_service_configurations) | Camel File Cluster Service | 10 |
+| [`camel.cluster.kubernetes.*`](#_camel_kubernetes_cluster_service_configurations) | Camel Kubernetes Cluster Service | 15 |
+| [`camel.cluster.zookeeper.*`](#_camel_zookeeper_cluster_service_configurations) | Camel ZooKeeper Cluster Service | 12 |
+| [`camel.cluster.consul.*`](#_camel_consul_cluster_service_configurations) | Camel Consul Cluster Service | 17 |
+| [`camel.cluster.jgroups-raft.*`](#_camel_jgroups_raft_cluster_service_configurations) | Camel JGroups Raft Cluster Service | 5 |
+| [`camel.cluster.infinispan.*`](#_camel_infinispan_remote_cluster_service_configurations) | Camel Infinispan Remote Cluster Service | 16 |
 
 ### Camel Main configurations
 
@@ -1004,402 +1054,3 @@ The camel.cluster.infinispan supports 16 options, which are listed below.
 | `camel.cluster.infinispan.securityRealm` | The name of the security realm of the user. If not set, the Hot Rod client uses default. Only used when secure is true. |  | String |
 | `camel.cluster.infinispan.securityServerName` | The server name of the SASL authentication. If not set, the Hot Rod client uses infinispan. Only used when secure is true. |  | String |
 | `camel.cluster.infinispan.username` | The username to authenticate with the Infinispan server. Only used when secure is true. |  | String |
-
-## Package Scanning
-
-**Available since Camel 3.16**
-
-When running Camel standalone via `camel-main` JAR, then Camel will use package scanning to discover:
-
--   Camel routes by discovering `RouteBuilder` classes
-    
--   Camel configuration classes by discovering `CamelConfiguration` classes or classes annotated with `@Configuration`.
-    
--   Camel type converters by discovering classes annotated with `@Converter`
-    
-
-To use package scanning then Camel needs to know the base package to use as _offset_. This can be specified either with the `camel.main.basePackage` option or via `Main` class as shown below:
-
-```java
-package com.foo.acme;
-
-public class MyCoolApplication {
-
-    public static void main(String[] args) {
-        Main main = new Main(MyCoolApplication.class);
-        main.run();
-    }
-
-}
-```
-
-In the example above, then we use `com.foo.acme` as the base package, which is done by passing in the class in the `Main` constructor. This is similar with how Spring Boot does this.
-
-Camel will then scan from the base package and the sub packages.
-
-### Disabling Package Scanning
-
-Package scanning can be turned off by setting `camel.main.basePackageScanEnabled=false`.
-
-There is a little overhead when using package scanning as Camel performs this scan during startup.
-
-## Where properties are loaded from
-
-By default, Camel Main loads `application.properties` from the classpath. The file is optional: the default location is `classpath:application.properties;optional=true`.
-
-When a profile is set, Camel Main also loads `application-<profile>.properties` from the classpath, if it exists. Camel Main takes the profile from the first of these that is set:
-
--   the JVM system property `camel.main.profile`, or the OS environment variable `CAMEL_MAIN_PROFILE`
-    
--   the profile set in Java, such as `main.configure().withProfile("dev")`, or the `-profile` argument of `Main`
-    
--   `camel.main.profile` in `application.properties`
-    
-
-To load the properties from other locations, set the locations in one of these ways, which are checked in this order:
-
--   the `-pl` (or `-propertiesLocation`) argument of `Main`, or `main.setPropertyPlaceholderLocations(…​)` in Java
-    
--   the JVM system property `camel.main.property-placeholder-location`, or the OS environment variable `CAMEL_MAIN_PROPERTY_PLACEHOLDER_LOCATION`
-    
-
-The `Main` arguments only apply when the application passes them on with `main.run(args)`. These locations replace the default locations, including the profile file. To still load `application.properties`, add it to the list:
-
-```bash
-java -jar myapp.jar -pl classpath:application.properties,file:/etc/myapp/myapp.properties
-```
-
-Separate multiple locations with a comma. A location without a prefix is on the classpath; use `file:` for a file on the file system. Add `;optional=true` to a location to ignore it when the file does not exist. The files must use the `.properties` syntax: Camel Main does not read `application.yaml`.
-
-When the same key is in more than one location, the value from the first location wins. So the values in the profile file win over the values in `application.properties`. JVM system properties and OS environment variables override the values from the files. For more ways to add properties, see the `camel.main.fileConfigurations` and `camel.main.cloudPropertiesLocation` options above.
-
-## Configuring Camel Main applications
-
-You can use _configuration_ classes to configure Camel Main applications from Java.
-
-> **Important**
-> In **Camel 3.16** onwards the configuration classes must either implement the interface `org.apache.camel.CamelConfiguration`, or be annotated with `@Configuration` (or both). In previous versions this was not required.
-
-For example to configure a Camel application by creating custom beans you can do:
-
-```java
-public class MyConfiguration implements CamelConfiguration {
-
-    @BindToRegistry
-    public MyBean myAwesomeBean() {
-        MyBean bean = new MyBean();
-        // do something on bean
-        return bean;
-    }
-
-    public void configure(CamelContext camelContext) throws Exception {
-        // this method is optional and can be omitted
-        // do any kind of configuration here if needed
-    }
-
-}
-```
-
-In the configuration class you can also have custom methods that creates beans, such as the `myAwesomeBean` method that creates the `MyBean` and registers it with the name `myAwesomeBean` (defaults to method name).
-
-This is similar to Spring Boot where you can also do this with the Spring Boot `@Bean` annotations, or in Quarkus/CDI with the `@Produces` annotation.
-
-### Using annotation based configuration classes
-
-Instead of configuration classes that implements `CamelConfiguration`, you can annotate the class with `org.apache.camel.@Configuration` as shown:
-
-```java
-@Configuration
-public class MyConfiguration {
-
-    @BindToRegistry
-    public MyBean myAwesomeBean() {
-        MyBean bean = new MyBean();
-        // do something on bean
-        return bean;
-    }
-}
-```
-
-## Specifying custom beans
-
-Custom beans can be configured in `camel-main` via properties (such as in the `application.properties` file).
-
-For example to create a `DataSource` for a Postgress database, you can create a new bean instance via `#class:` with the class name (fully qualified). Properties on the data source can then additional configured such as the server and database name, etc.
-
-```properties
-camel.beans.myDS = #class:org.postgresql.jdbc3.Jdbc3PoolingDataSource
-camel.beans.myDS.dataSourceName = myDS
-camel.beans.myDS.serverName = mypostrgress
-camel.beans.myDS.databaseName = test
-camel.beans.myDS.user = testuser
-camel.beans.myDS.password = testpassword
-camel.beans.myDS.maxConnections = 10
-```
-
-The bean is registered in the Camel Registry with the name `myDS`.
-
-If you use the SQL component then the datasource can be configured on the SQL component:
-
-```properties
-camel.component.sql.dataSource = #myDS
-```
-
-To refer to a custom bean you may want to favour using `#bean:` style, as this states the intention more clearly that its referring to a bean, and not just a text value that happens to start with a `#` sign:
-
-```properties
-camel.component.sql.dataSource = #bean:myDS
-```
-
-### Creating a custom map bean
-
-When creating a bean as a `java.util.Map` type, then you can use the `[]` syntax as shown below:
-
-```properties
-camel.beans.myApp[id] = 123
-camel.beans.myApp[name] = Demo App
-camel.beans.myApp[version] = 1.0.1
-camel.beans.myApp[username] = goofy
-```
-
-Camel will then create this as a `LinkedHashMap` type with the name `myApp` which is bound to the Camel [Registry](../../../manual/registry.md), with the data defined in the properties.
-
-If you desire a different `java.util.Map` implementation, then you can use `#class` style as shown:
-
-```properties
-camel.beans.myApp = #class:com.foo.MyMapImplementation
-camel.beans.myApp[id] = 123
-camel.beans.myApp[name] = Demo App
-camel.beans.myApp[version] = 1.0.1
-camel.beans.myApp[username] = goofy
-```
-
-### Creating a custom bean with constructor parameters
-
-When creating a bean then parameters to the constructor can be provided. Suppose we have a class `MyFoo` with a constructor:
-
-```java
-public class MyFoo {
-    private String name;
-    private boolean important;
-    private int id;
-
-    public MyFoo(String name, boolean important, int id) {
-        this.name = name;
-        this.important = important;
-        this.id = id;
-    }
-}
-```
-
-Then we can create a bean instance with name `foo` and provide parameters to the constructor as shown:
-
-```properties
-camel.beans.foo = #class:com.foo.MyBean("Hello World", true, 123)
-```
-
-### Creating custom beans from a builder
-
-A class that has no public no-arg constructor but a public static `builder()` or `newBuilder()` method (Lombok `@Builder`, Immutables, LangChain4j, Spring AI, the AWS SDK v2, Jackson, protobuf, the JDK `HttpClient` and many others) is created via its builder: Camel calls the `builder()` method, sets the properties on the returned builder, and creates the bean with its `build()` method. A LangChain4j chat model is then declared like any other bean, with the property names of the builder’s fluent setters:
-
-```properties
-camel.beans.chatModel = #class:dev.langchain4j.model.ollama.OllamaChatModel
-camel.beans.chatModel.baseUrl = http://localhost:11434
-camel.beans.chatModel.modelName = qwen2.5
-camel.beans.chatModel.timeout = 2m
-```
-
-If the builder has no `build()` method, Camel uses its single public no-arg method that returns the type. A class that has a public no-arg constructor is created with the constructor as usual, even if it also has a `builder()` method; a class whose builder is a separate class, or has several methods that return the type, is declared in YAML or XML with `builderClass` and `builderMethod` (see the [YAML DSL](../../4.22.x/others/yaml-dsl.md)).
-
-### Creating custom beans with factory method
-
-When creating a bean then parameters to a factorty method can be provided. Suppose we have a class `MyFoo` with a static factory method:
-
-```java
-public class MyFoo {
-    private String name;
-    private boolean important;
-    private int id;
-
-    private MyFoo() {
-        // use factory method
-    }
-
-    public static MyFoo buildFoo(String name, boolean important, int id) {
-        MyFoo foo = new MyFoo();
-        foo.name = name;
-        foo.important = important;
-        foo.id = id;
-        return foo;
-    }
-}
-```
-
-Then we can create a bean instance with name `foo` and provide parameters to the static factory method as shown:
-
-```properties
-camel.beans.foo = #class:com.foo.MyBean#buildFoo("Hello World", true, 123)
-```
-
-> **Important**
-> The syntax must use `#factoryMethodName` to tell Camel that the bean should be created from a factory method.
-
-### Optional parameters on beans
-
-If a parameter on a bean is not mandatory then the parameter can be marked as optional using `?` syntax, as shown:
-
-```properties
-camel.beans.foo = #class:com.foo.MyBean("Hello World", true, 123)
-camel.beans.foo.?company = Acme
-```
-
-Then the company parameter is only set if `MyBean` has this option (silent ignore if no option present). Otherwise, if a parameter is set, and the bean does not have such a parameter, then an exception is thrown by Camel.
-
-### Optional parameter values on beans
-
-If a parameter value on a bean is configured using [Property Placeholder](../../../manual/using-propertyplaceholder.md) and the placeholder is optional, then the placeholder can be marked as optional using `?` syntax, as shown:
-
-```properties
-camel.beans.foo = #class:com.foo.MyBean("Hello World", true, 123)
-camel.beans.foo.company = {{?companyName}}
-```
-
-Then the company parameter is only set if there is a property placeholder with the key _companyName_ (silent ignore if no option present).
-
-#### Default parameter values on beans
-
-It is possible to supply a default value (using `:defaultValue`) if the placeholder does not exist as shown:
-
-```properties
-camel.beans.foo = #class:com.foo.MyBean("Hello World", true, 123)
-camel.beans.foo.company = {{?companyName:Acme}}
-```
-
-Here the default value is _Acme_ that will be used if there is no property placeholder with the key _companyName_.
-
-### Nested parameters on beans
-
-You can configure nested parameters separating them via `.` (dot).
-
-For example given this `Country` class:
-
-```java
-public class Country {
-    private String iso;
-    private String name;
-
-    public void setIso(String iso) {
-        this.iso = iso;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-}
-```
-
-Which is an option on the `MyBean` class. Then we can then configure its iso and name parameter as shown below:
-
-```properties
-camel.beans.foo = #class:com.foo.MyBean("Hello World", true, 123)
-camel.beans.foo.country.iso = USA
-camel.beans.foo.country.name = United States of America
-```
-
-Camel will automatically create an instance of `Country` if `MyBean` has a getter/setter for this option, and that the `Country` bean has a default no-arg constructor.
-
-### Configuring singleton beans by their type
-
-In the example above the SQL component was configured with the name of the `DataSource`. There can be situations where you know there is only a single instance of a data source in the Camel registry. In such a situation you can instead refer to the class or interface type via the `#type:` prefix as shown below:
-
-```properties
-camel.component.sql.dataSource = #type:javax.sql.DataSource
-```
-
-If there is no bean in the registry with the type `javax.sql.DataSource` then the option isn’t configured.
-
-### Autowiring beans
-
-The example above can be taken one step further by letting `camel-main` try to autowire the beans.
-
-```properties
-camel.component.sql.dataSource = #autowired
-```
-
-In this situation then `#autowrired` will make Camel detect the type of the `dataSource` option on the `SQL` component. Because type is a `javax.sql.DataSource` instance, then Camel will lookup in the registry if there is a single instance of the same type. If there is no such bean then the option isn’t configured.
-
-## Defining a Map bean
-
-You can specify `java.util.Map` beans in `camel-main` via properties (such as in the `application.properties` file).
-
-Maps have a special syntax with brackets as shown below:
-
-```properties
-camel.beans.mymap[table] = 12
-camel.beans.mymap[food] = Big Burger
-camel.beans.mymap[cheese] = yes
-camel.beans.mymap[quantity] = 1
-```
-
-The Map is registered in the Camel Registry with the name `mymap`.
-
-### Using dots in Map keys
-
-If the Map should contain keys with dots then the key must be quoted, as shown below using single quoted keys:
-
-```properties
-camel.beans.myldapserver['java.naming.provider.url'] = ldaps://ldap.local:636
-camel.beans.myldapserver['java.naming.security.principal'] = scott
-camel.beans.myldapserver['java.naming.security.credentials'] = tiger
-```
-
-## Defining a List bean
-
-This is similar to Map bean where the key is the index, eg 0, 1, 2, etc:
-
-```properties
-camel.beans.myprojects[0] = Camel
-camel.beans.myprojects[1] = Kafka
-camel.beans.myprojects[2] = Quarkus
-```
-
-The List is registered in the Camel Registry with the name `myprojects`.
-
-## Running until the work is done
-
-`Main.run()` starts Camel and blocks until Camel is stopped, for example when the JVM is terminated. `Main.start()` starts Camel and returns right away. Your own code then decides when to call `stop()`.
-
-A batch job that must stop when its work is done can use `run()` with one of these options:
-
- 
-| Option | Description |
-| --- | --- |
-| `camel.main.durationMaxSeconds` | Stop after this many seconds. |
-| `camel.main.durationMaxIdleSeconds` | Stop when Camel has been idle for this many seconds: no message was created, completed or failed, and no message is inflight. |
-| `camel.main.durationMaxMessages` | Stop after this many messages are done (completed or failed). |
-| `camel.main.durationMaxAction` | What to do when a limit is hit: `shutdown` (the default) stops Camel and the JVM, and `stop` only stops the routes. |
-
-For example, to import the files in a directory and stop when there have been no new files for 10 seconds:
-
-```properties
-camel.main.durationMaxIdleSeconds = 10
-```
-
-`camel.main.duration` is an alias of `durationMaxSeconds` that accepts a time unit, such as `5m`. `camel.main.durationHitExitCode` sets the exit code of the JVM when a limit is hit.
-
-These options apply to the whole application. To stop or suspend one route after a number of messages or seconds, use a `DurationRoutePolicy` on that route. It has no idle timeout:
-
-```java
-DurationRoutePolicy policy = new DurationRoutePolicy();
-policy.setMaxMessages(100);
-policy.setAction(DurationRoutePolicy.Action.STOP_ROUTE);
-
-from("file:inbox").routeId("import").routePolicy(policy)
-    .to("log:import");
-```
-
-A polling consumer, such as the [File](../../4.22.x/file-component.md) component, can tell the route that there is nothing to poll: with `sendEmptyMessageWhenIdle=true` it sends a message without a body when a poll finds nothing. The route can then stop itself, for example with the [Control Bus](../../4.22.x/controlbus-component.md) (`controlbus:route?routeId=current&action=stop`).
-
-## Examples
-
-You can find a set of examples using `camel-main` in [Camel Examples](https://github.com/apache/camel-examples) which demonstrate running Camel in standalone with `camel-main`.

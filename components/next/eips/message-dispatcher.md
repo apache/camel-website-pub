@@ -8,4 +8,4 @@ In Apache Camel, the Message Dispatcher can be achieved in different ways such a
 
 -   You can use a component like [JMS](../jms-component.md) with selectors to implement a [Selective Consumer](selective-consumer.md) as the Message Dispatcher implementation.
     
--   Or you can use a [Message Endpoint](message-endpoint.md) as the Message Dispatcher itself, or combine this with the [Content-Based Router](choice-eip.md) as the Message Dispatcher.
+-   Or you can use a [Message Endpoint](messaging-concepts.md#_message_endpoint) as the Message Dispatcher itself, or combine this with the [Content-Based Router](choice-eip.md) as the Message Dispatcher.

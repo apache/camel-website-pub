@@ -82,7 +82,9 @@ from("vertx-websocket:localhost:8080/echo")
       uri: vertx-websocket:localhost:8080/echo
       steps:
         - transform:
-            simple: "Echo: ${body}"
+            expression:
+              simple:
+                expression: "Echo: ${body}"
         - to:
             uri: vertx-websocket:localhost:8080/echo
 ```
@@ -321,7 +323,9 @@ from("direct:broadcastMessage")
       uri: direct:broadcastMessage
       steps:
         - setBody:
-            constant: "This is a broadcast message!"
+            expression:
+              constant:
+                expression: "This is a broadcast message!"
         - to:
             uri: vertx-websocket:localhost:8080/chat
             parameters:
@@ -380,10 +384,14 @@ from("direct:broadcastMessage")
       uri: direct:broadcastMessage
       steps:
         - setBody:
-            constant: "This is a broadcast message!"
+            expression:
+              constant:
+                expression: "This is a broadcast message!"
         - setHeader:
             name: CamelVertxWebsocket.connectionKey
-            constant: "key-1,key-2,key-3"
+            expression:
+              constant:
+                expression: "key-1,key-2,key-3"
         - to:
             uri: vertx-websocket:localhost:8080/chat
 ```
@@ -402,7 +410,7 @@ Vert.x creates its own TLS engine from the `sslContextParameters`: the key and t
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

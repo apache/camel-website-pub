@@ -1,7 +1,5 @@
 # JSonApi
 
-**Since Camel 3.0**
-
 The JSonApi dataformat supports the following options which are listed below.
 
    
@@ -28,6 +26,48 @@ With `mainFormatType` set: an object of the class it names, or null.
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
+
+-   **Category**: JSON
+-   **Use it as**: `jsonApi` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 3.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/jsonapi.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/jsonapi.md) (JVM only)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-jsonapi</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jsonapi-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-jsonapi</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-jsonapi` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (2) | [Message Body](#_generated_body)
 
 ## Usage
 
@@ -62,19 +102,3 @@ A JSON:API document whose primary data is an array, such as the answer to `GET /
 -   On unmarshal, a document whose `data` is an array gives a `java.util.List` of `mainFormatType` objects (an empty list for `"data": []`). A document whose `data` is one resource object gives that object, as before.
     
 -   On marshal, a `java.util.Collection` or an array of resource objects is written as a collection document, whose `data` is an array. Any other body is written as one resource object.
-    
-
-## Dependencies
-
-To use JsonAPI in your Camel routes, you need to add the dependency on **camel-jsonapi** which implements this data format.
-
-If you use Maven, you could add the following to your `pom.xml`, substituting the version number for the latest & greatest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-jsonapi</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-```

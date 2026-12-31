@@ -10,30 +10,6 @@ The Tokenizer EIP provides support to tokenize (chunk) larger blocks of text int
 
 This EIP uses the [LangChain4j document splitter](https://docs.langchain4j.dev/tutorials/rag/#document-splitter) to handle chunking.
 
-## EIP options
-
-The Specialized tokenizer for AI applications eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **tokenizerImplementation** | **Required** The tokenizer implementation to use, such as LangChain4j character, line, paragraph, sentence, or word tokenizers. |  | TokenizerImplementationDefinition |
-
-## Message Body
-
-The message body at each side of the Specialized tokenizer for AI applications EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP input** | `text` | The text to split into chunks. |
-| **EIP output** | `list` (`java.lang.String[]`) | The chunks of the text, as an array. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
 ## Supported Splitters
 
 The following type of splitters is supported:
@@ -194,6 +170,30 @@ The application must also provide the specific tokenizer implementation from Lan
     
 -   Qwen: `dev.langchain4j:langchain4j-community-dashscope`
     
+
+## Options
+
+The Specialized tokenizer for AI applications eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **tokenizerImplementation** | **Required** The tokenizer implementation to use, such as LangChain4j character, line, paragraph, sentence, or word tokenizers. |  | TokenizerImplementationDefinition |
+
+## Message Body
+
+The message body at each side of the Specialized tokenizer for AI applications EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP input** | `text` | The text to split into chunks. |
+| **EIP output** | `list` (`java.lang.String[]`) | The chunks of the text, as an array. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
 
 ## See Also
 

@@ -1,10 +1,18 @@
 # Tokenize
 
-**Since Camel 2.0**
-
 The tokenizer language is a built-in language in `camel-core`, which is most often used with the [Split](../eips/split-eip.md) EIP to split a message using a token-based strategy.
 
 The tokenizer language is intended to tokenize text documents using a specified delimiter pattern. It can also be used to tokenize XML documents with some limited capability. For a truly XML-aware tokenization, the use of the [XML Tokenize](xtokenize-language.md) language is recommended as it offers a faster, more efficient tokenization specifically for XML documents.
+
+-   **Category**: Core
+-   **Use it as**: Expression or predicate: `tokenize`
+-   **Reads**: The message body, or a header, variable or exchange property with [`source`](#_language_option_source)
+-   **Status**: Stable, since Camel 2.0
+-   **Runtimes**: All: Camel Main, Spring Boot, Quarkus
+
+The language is part of `camel-core`: there is nothing to add to your project.
+
+Jump to: [Options](#_language_options) (13) | [Message Body](#_generated_body)
 
 ## Tokenize Options
 
@@ -144,7 +152,3 @@ from("direct:a")
 ## See Also
 
 For more examples see [Split](../eips/split-eip.md) EIP.
-
-## Dependencies
-
-The Tokenize language is part of **camel-core**.

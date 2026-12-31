@@ -1,7 +1,5 @@
 # Flatpack
 
-**Since Camel 2.1**
-
 The [Flatpack](../flatpack-component.md) component ships with the Flatpack data format that can be used to format between fixed width or delimited text messages to a `List` of rows as `Map`.
 
 -   marshal = from `List<Map<String, Object>>`, or a single `Map<String, Object>` as one row, to `OutputStream` (can be converted to `String`). Any other body fails with an `InvalidPayloadException`.
@@ -11,6 +9,48 @@ The [Flatpack](../flatpack-component.md) component ships with the Flatpack data 
     
 
 **Notice:** The Flatpack library does currently not support header and trailers for the marshal operation.
+
+-   **Category**: CSV
+-   **Use it as**: `flatpack` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.1
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/flatpack.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/flatpack.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-flatpack</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-flatpack-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-flatpack</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-flatpack` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (9) | [Message Body](#_generated_body)
 
 ## Options
 
@@ -105,17 +145,3 @@ from("seda:people").marshal(df).convertBodyTo(String.class).to("jms:queue:people
 ```
 
 In the code above we marshal the data from an Object representation as a `List` of rows as `Maps`. The rows as `Map` contains the column name as the key, and the corresponding value. This structure can be created in Java code from e.g., a processor. We marshal the data according to the Flatpack format and convert the result as a `String` object and store it on a JMS queue.
-
-## Dependencies
-
-To use Flatpack in your camel routes, you need to add a dependency on **camel-flatpack** which implements this data format.
-
-If you use maven, you could add the following to your `pom.xml`, substituting the version number for the latest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-flatpack</artifactId>
-  <version>x.x.x</version>
-</dependency>
-```

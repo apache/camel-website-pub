@@ -316,7 +316,7 @@ Here CXF gets the properties `ws-security.username` and `security.callback-handl
 
 ## Defining beans
 
-In addition to the general support for creating beans provided by [Camel Main](main.md#_specifying_custom_beans), the YAML DSL provides a convenient syntax to define and configure them:
+In addition to the general support for creating beans provided by [Camel Main](../../../manual/camel-main.md#_specifying_custom_beans), the YAML DSL provides a convenient syntax to define and configure them:
 
 ```yaml
 - beans:
@@ -336,12 +336,15 @@ A bean declared this way is bound to the Camel registry, so a route in the same 
       type: "#class:com.acme.MyBean"
 - route:
     from:
-      uri: timer:tick?period=5000
+      uri: timer:tick
+      parameters:
+        period: 5000
       steps:
         - bean:
             ref: myBean
             method: hello
-        - log: "${body}"
+        - log:
+            message: "${body}"
 ```
 
 The properties of the bean can be defined using either a map or properties style, as shown in the example below:
@@ -618,15 +621,17 @@ For example, the [JSONPath](../../4.22.x/languages/jsonpath-language.md) can be 
       steps:
         - choice:
             when:
-            - jsonpath:
-                expression: "person.middlename"
-                suppressExceptions: true
+            - expression:
+                jsonpath:
+                  expression: "person.middlename"
+                  suppressExceptions: true
               steps:
               - to:
                   uri: mock:middle
-            - jsonpath:
-                expression: "person.lastname"
-                suppressExceptions: true
+            - expression:
+                jsonpath:
+                  expression: "person.lastname"
+                  suppressExceptions: true
               steps:
               - to:
                   uri: mock:last
@@ -784,8 +789,11 @@ choice:
       uri: timer:yaml
       steps:
         - setBody:
-            simple: "Hello Camel from ${routeId}"
-        - log: "${body}"
+            expression:
+              simple:
+                expression: "Hello Camel from ${routeId}"
+        - log:
+            message: "${body}"
 ```
 
 **Canonical**

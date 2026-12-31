@@ -103,7 +103,9 @@ from("direct:index")
       uri: direct:index
       steps:
         - setBody:
-            constant: '{"content": "ElasticSearch With Camel"}'
+            expression:
+              constant:
+                expression: '{"content": "ElasticSearch With Camel"}'
         - to:
             uri: elasticsearch-rest-client://myCluster
             parameters:
@@ -146,9 +148,13 @@ from("direct:index")
       steps:
         - setHeader:
             name: CamelElasticsearchId
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - setBody:
-            constant: '{"content": "ElasticSearch REST Client With Camel"}'
+            expression:
+              constant:
+                expression: '{"content": "ElasticSearch REST Client With Camel"}'
         - to:
             uri: elasticsearch-rest-client://myCluster
             parameters:
@@ -187,7 +193,9 @@ from("direct:getById")
       steps:
         - setHeader:
             name: CamelElasticsearchId
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - to:
             uri: elasticsearch-rest-client://myCluster
             parameters:
@@ -228,7 +236,9 @@ from("direct:getById")
       steps:
         - setHeader:
             name: CamelElasticsearchId
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - to:
             uri: elasticsearch-rest-client://myCluster
             parameters:
@@ -353,7 +363,9 @@ from("direct:search")
       steps:
         - setHeader:
             name: CamelElasticsearchSearchQuery
-            constant: '{"query":{"match":{"content":"ElasticSearch With Camel"}}}'
+            expression:
+              constant:
+                expression: '{"query":{"match":{"content":"ElasticSearch With Camel"}}}'
         - to:
             uri: elasticsearch-rest-client://myCluster
             parameters:
@@ -392,7 +404,7 @@ from("direct:search")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

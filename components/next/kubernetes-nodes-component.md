@@ -2,11 +2,13 @@
 
 The Kubernetes Nodes component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes Node operations and a consumer to consume events related to Node objects.
 
+See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+
 -   **Category**: Container, Cloud
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 2.17
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/kubernetes.md), [Quarkus](../../camel-quarkus/next/reference/extensions/kubernetes.md) (JVM and native)
--   **Secrets**: [`oauthToken`](#_endpoint_query_option_oauthToken), [`password`](#_endpoint_query_option_password), [`clientKeyAlgo`](#_endpoint_query_option_clientKeyAlgo), [`clientKeyData`](#_endpoint_query_option_clientKeyData) and [7 more](#_endpoint_options)  
+-   **Secrets**: [`oauthToken`](#_endpoint_query_option_oauthToken), [`password`](#_endpoint_query_option_password), [`clientKeyAlgo`](#_endpoint_query_option_clientKeyAlgo), [`clientKeyData`](#_endpoint_query_option_clientKeyData) and [7 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 
 Add the component to your project:
@@ -74,7 +76,7 @@ Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_g
 
 ```java
 from("direct:list")
-    .to("kubernetes-nodes:///?kubernetesClient=#kubernetesClient&operation=listNodes")
+    .to("kubernetes-nodes:local?operation=listNodes")
     .to("mock:result");
 ```
 
@@ -83,7 +85,7 @@ from("direct:list")
 ```xml
 <route>
   <from uri="direct:list"/>
-  <to uri="kubernetes-nodes:///?kubernetesClient=#kubernetesClient&amp;operation=listNodes"/>
+  <to uri="kubernetes-nodes:local?operation=listNodes"/>
   <to uri="mock:result"/>
 </route>
 ```
@@ -96,9 +98,8 @@ from("direct:list")
       uri: direct:list
       steps:
         - to:
-            uri: kubernetes-nodes:///
+            uri: kubernetes-nodes:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listNodes
         - to:
             uri: mock:result
@@ -117,7 +118,7 @@ from("direct:listByLabels")
         exchange.getIn().setHeader("CamelKubernetesNodesLabels",
             Map.of("key1", "value1", "key2", "value2"));
     })
-    .to("kubernetes-nodes:///?kubernetesClient=#kubernetesClient&operation=listNodesByLabels")
+    .to("kubernetes-nodes:local?operation=listNodesByLabels")
     .to("mock:result");
 ```
 
@@ -128,7 +129,7 @@ This operation returns a list of nodes from your cluster, using a label selector
 **Java**
 
 ```java
-from("kubernetes-nodes://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
+from("kubernetes-nodes:local")
     .to("log:result");
 ```
 
@@ -136,7 +137,7 @@ from("kubernetes-nodes://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
 
 ```xml
 <route>
-  <from uri="kubernetes-nodes://{{kubernetes-host}}?oauthToken={{kubernetes-token}}"/>
+  <from uri="kubernetes-nodes:local"/>
   <to uri="log:result"/>
 </route>
 ```
@@ -146,9 +147,7 @@ from("kubernetes-nodes://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
 ```yaml
 - route:
     from:
-      uri: kubernetes-nodes://{{kubernetes-host}}
-      parameters:
-        oauthToken: "{{kubernetes-token}}"
+      uri: kubernetes-nodes:local
       steps:
         - to:
             uri: log:result
@@ -167,7 +166,7 @@ You can narrow the scope of the consumer using the following query parameter com
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -35,7 +35,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsS3Key
-            constant: "camelKey"
+            expression:
+              constant:
+                expression: "camelKey"
         - to:
             uri: aws2-s3://mycamelbucket
             parameters:
@@ -228,9 +230,13 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsS3Key
-            constant: "camel.txt"
+            expression:
+              constant:
+                expression: "camel.txt"
         - setBody:
-            constant: "Camel rocks!"
+            expression:
+              constant:
+                expression: "Camel rocks!"
         - to:
             uri: aws2-s3://mycamelbucket
             parameters:
@@ -297,13 +303,19 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsS3BucketDestinationName
-            constant: "camelDestinationBucket"
+            expression:
+              constant:
+                expression: "camelDestinationBucket"
         - setHeader:
             name: CamelAwsS3Key
-            constant: "camelKey"
+            expression:
+              constant:
+                expression: "camelKey"
         - setHeader:
             name: CamelAwsS3DestinationKey
-            constant: "camelDestinationKey"
+            expression:
+              constant:
+                expression: "camelDestinationKey"
         - to:
             uri: aws2-s3://mycamelbucket
             parameters:

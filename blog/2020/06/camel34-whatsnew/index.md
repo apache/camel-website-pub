@@ -57,7 +57,7 @@ public class MyPojo {
 }
 ```
 
-You can read more in the manual about [Endpoint DSL](../../../../manual/Endpoint-dsl.md) and the [Component DSL](../../../../manual/component-dsl.md).
+You can read more in the manual about [Endpoint DSL](../../../../manual/Endpoint-dsl.md) and the [Component DSL](../../../../manual/java-dsl-builders.md#_component_dsl).
 
 #### Spring Boot
 

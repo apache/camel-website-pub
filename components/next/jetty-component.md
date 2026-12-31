@@ -9,6 +9,9 @@ The Jetty component provides HTTP-based endpoints for consuming and producing HT
 
 Jetty is stream-based, which means the input it receives is submitted to Camel as a stream. By default the consumer copies the request body into a stream cache, which can be read more than once. With `disableStreamCache=true` the body is the raw request stream, and you will only be able to read the content of the stream **once**. If you find a situation where the message body appears to be empty, or you need to access the body multiple times (e.g.: doing multicasting, or redelivery error handling), you should use Stream caching or convert the message body to a `String` which is safe to be re-read multiple times.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_http) for HTTP.
+
 -   **Category**: HTTP
 -   **Use it as**: Consumer only (`from`)
 -   **Status**: Stable, since Camel 1.2
@@ -256,12 +259,12 @@ from("jetty:http://0.0.0.0/myapp/myservice/?sessionSupport=true")
             ref: myCode
 ```
 
-The `myCode` Processor can be instantiated by a Spring `bean` element:
+The `myCode` Processor can be instantiated by a `bean` element:
 
-_XML-only: Spring bean definition for Processor_
+_XML-only: bean definition for Processor_
 
 ```xml
-<bean id="myCode" class="com.mycompany.MyCodeProcessor"/>
+<bean name="myCode" type="com.mycompany.MyCodeProcessor"/>
 ```
 
 Where the processor implementation can access the `HttpSession` as follows:
@@ -301,22 +304,20 @@ JettyComponent jettyComponent = getContext().getComponent("jetty", JettyComponen
 jettyComponent.setSslContextParameters(scp);
 ```
 
-Spring DSL based configuration of endpoint
+XML DSL based configuration of endpoint
 
-_XML-only: Spring XML configuration for SSL context parameters_
+_XML-only: SSL context parameters_
 
 ```xml
-  <camel:sslContextParameters
-      id="sslContextParameters">
-    <camel:keyManagers
-        keyPassword="keyPassword">
-      <camel:keyStore
-          resource="/users/home/server/keystore.jks"
-          password="keystorePassword"/>
-    </camel:keyManagers>
-  </camel:sslContextParameters>
+<camel>
+  <sslContextParameters id="sslContextParameters"
+                        keyStore="/users/home/server/keystore.jks" keystorePassword="keystorePassword"/>
 
-  <to uri="jetty:https://127.0.0.1/mail/?sslContextParameters=#sslContextParameters"/>
+  <route>
+    <from uri="jetty:https://127.0.0.1/mail/?sslContextParameters=#sslContextParameters"/>
+    <to uri="bean:mail"/>
+  </route>
+</camel>
 ```
 
 Configuring Jetty Directly
@@ -338,11 +339,12 @@ from("jetty:https://0.0.0.0/myapp/myservice/");
 **YAML**
 
 ```yaml
-- from:
-    uri: jetty:https://0.0.0.0/myapp/myservice/
-    steps:
-      - log:
-          message: "${body}"
+- route:
+    from:
+      uri: jetty:https://0.0.0.0/myapp/myservice/
+      steps:
+        - log:
+            message: "${body}"
 ```
 
 Jetty also needs to know where to load your keystore from and what passwords to use to load the correct SSL certificate. Set the following JVM System Properties:
@@ -401,20 +403,18 @@ An `http` endpoint that has `sslContextParameters` (also from the component or t
 
 With the `sslSocketConnectorProperties` option you can set properties of the Jetty `SslContextFactory.Server` of all the TLS connectors that the component creates (for `https` endpoints, and for `http` endpoints with `sslContextParameters`). The keys are the names of the properties of `SslContextFactory.Server`, and a property that does not exist fails the creation of the connector.
 
-_XML-only: Spring bean configuration for general Jetty SSL properties_
+_XML-only: bean configuration for general Jetty SSL properties_
 
 ```xml
-<bean id="jetty" class="org.apache.camel.component.jetty12.JettyHttpComponent12">
-    <property name="sslSocketConnectorProperties">
-        <map>
-            <entry key="keyStorePath" value="..."/>
-            <entry key="keyStorePassword" value="..."/>
-            <entry key="keyManagerPassword" value="..."/>
-            <entry key="needClientAuth" value="true"/>
-            <entry key="trustStorePath" value="..."/>
-            <entry key="trustStorePassword" value="..."/>
-        </map>
-    </property>
+<bean name="jetty" type="org.apache.camel.component.jetty12.JettyHttpComponent12">
+  <properties>
+    <property key="sslSocketConnectorProperties[keyStorePath]" value="..."/>
+    <property key="sslSocketConnectorProperties[keyStorePassword]" value="..."/>
+    <property key="sslSocketConnectorProperties[keyManagerPassword]" value="..."/>
+    <property key="sslSocketConnectorProperties[needClientAuth]" value="true"/>
+    <property key="sslSocketConnectorProperties[trustStorePath]" value="..."/>
+    <property key="sslSocketConnectorProperties[trustStorePassword]" value="..."/>
+  </properties>
 </bean>
 ```
 
@@ -435,11 +435,13 @@ If the HTTP requests are handled by an Apache server and forwarded to jetty with
 
 Set the `useXForwardedForHeader` option of the component to `true` to add the Jetty `ForwardedRequestCustomizer` to the connectors. The request then takes its client address, scheme, host and port from the `Forwarded` and `X-Forwarded-*` headers, so HttpServletRequest.getRemoteAddr() returns the address in the X-Forwarded-For header. Only enable it when Jetty is behind a trusted proxy, as any client can send these headers.
 
-_XML-only: Spring bean configuration for Jetty X-Forwarded-For support_
+_XML-only: bean configuration for Jetty X-Forwarded-For support_
 
 ```xml
-<bean id="jetty" class="org.apache.camel.component.jetty12.JettyHttpComponent12">
-    <property name="useXForwardedForHeader" value="true"/>
+<bean name="jetty" type="org.apache.camel.component.jetty12.JettyHttpComponent12">
+  <properties>
+    <property key="useXForwardedForHeader" value="true"/>
+  </properties>
 </bean>
 ```
 
@@ -458,12 +460,12 @@ By default, Camel uses the `org.apache.camel.component.http.DefaultHttpBinding` 
 
 The following example shows how to customize the `DefaultHttpBinding` in order to change how exceptions are returned:
 
-We can then create an instance of our binding and register it in the Spring registry as follows:
+We can then create an instance of our binding and register it as follows:
 
-_XML-only: Spring bean definition for custom HttpBinding_
+_XML-only: bean definition for custom HttpBinding_
 
 ```xml
-<bean id="mybinding" class="com.mycompany.MyHttpBinding"/>
+<bean name="mybinding" type="com.mycompany.MyHttpBinding"/>
 ```
 
 And then we can reference this binding when we define the route:
@@ -619,13 +621,14 @@ from("jetty:https://0.0.0.0/myapp/myservice1/?enableJmx=true");
 **YAML**
 
 ```yaml
-- from:
-    uri: jetty:https://0.0.0.0/myapp/myservice1/
-    parameters:
-      enableJmx: true
-    steps:
-      - log:
-          message: "${body}"
+- route:
+    from:
+      uri: jetty:https://0.0.0.0/myapp/myservice1/
+      parameters:
+        enableJmx: true
+      steps:
+        - log:
+            message: "${body}"
 ```
 
 **Java**
@@ -643,13 +646,14 @@ from("jetty:https://0.0.0.0/myapp/myservice2/?enableJmx=false");
 **YAML**
 
 ```yaml
-- from:
-    uri: jetty:https://0.0.0.0/myapp/myservice2/
-    parameters:
-      enableJmx: false
-    steps:
-      - log:
-          message: "${body}"
+- route:
+    from:
+      uri: jetty:https://0.0.0.0/myapp/myservice2/
+      parameters:
+        enableJmx: false
+      steps:
+        - log:
+            message: "${body}"
 ```
 
 The camel-jetty component also provides for direct configuration of the Jetty MBeanContainer. Jetty creates MBean names dynamically. If you are running another instance of Jetty outside of the Camel context and sharing the same MBeanServer between the instances, you can provide both instances with a reference to the same MBeanContainer to avoid name collisions when registering Jetty MBeans.
@@ -658,7 +662,7 @@ The camel-jetty component also provides for direct configuration of the Jetty MB
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -59,16 +59,11 @@ Where **topic** is the topic name
 
 You configure the NATS servers on either the component or the endpoint.
 
-For example, to configure this once on the component, you can do:
+Set them once on the component, in `application.properties`. Several servers are separated by comma:
 
-_Java-only: configuring NATS servers on the component_
-
-```java
-NatsComponent nats = context.getComponent("nats", NatsComponent.class);
-nats.setServers("someserver:4222,someotherserver:42222");
+```properties
+camel.component.nats.servers = nats1.example.com:4222,nats2.example.com:4222
 ```
-
-Notice how you can specify multiple servers separated by comma.
 
 Or you can specify the servers in the endpoint URI
 
@@ -104,20 +99,26 @@ The endpoint configuration will override any server configuration on the compone
 
 ### Configuring username and password or token
 
-You can specify username and password for the servers in the server URLs, where its `username:password@url`, or `token@url` etc:
-
-_Java-only: configuring NATS servers with credentials_
-
-```java
-NatsComponent nats = context.getComponent("nats", NatsComponent.class);
-nats.setServers("scott:tiger@someserver:4222,superman:123@someotherserver:42222");
-```
-
-If you are using Camel Main or Spring Boot, you can configure the server urls in the `application.properties` file
+The login is a part of the address of each server:
 
 ```properties
-camel.component.nats.servers=scott:tiger@someserver:4222,superman:123@someotherserver:42222
+# user name and password
+camel.component.nats.servers = orders:{{env:NATS_PASSWORD}}@nats1.example.com:4222,orders:{{env:NATS_PASSWORD}}@nats2.example.com:4222
 ```
+
+```properties
+# token
+camel.component.nats.servers = {{env:NATS_TOKEN}}@nats1.example.com:4222
+```
+
+If you have a credentials file (`.creds`), such as from Synadia Cloud, set its path:
+
+```properties
+camel.component.nats.servers = nats.example.com:4222
+camel.component.nats.credentialsFilePath = file:/etc/nats/orders.creds
+```
+
+With a wrong login, the route does not start: `AuthenticationException: Authentication error connecting to NATS server: Authorization Violation`.
 
 ### Request/Reply support
 
@@ -308,7 +309,7 @@ The consumer is checked only after a reconnect. A consumer that is deleted while
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

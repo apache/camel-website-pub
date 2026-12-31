@@ -11,6 +11,9 @@ The Netty HTTP component is an extension to [Netty](netty-component.md) componen
 >
 > On the consumer, the body of a chunked request is an `InputStream` only when the route runs on the executor service (`usingExecutorService=true`, the default), as the body cannot be received while the route waits for it on the I/O thread; otherwise the request is aggregated as any other. The stream is closed when the exchange is done, and the part of the body that the route did not read is discarded. When the reply is streamed (its body is an `InputStream`), the stream is closed once the reply is written instead, as the reply may read it (the request body sent back, as it is or in another stream); such a reply reads it on the I/O thread, so the body must be received already.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_http) for HTTP.
+
 -   **Category**: Networking, HTTP
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 2.14
@@ -256,23 +259,33 @@ The `org.apache.camel.component.netty.http.SecurityConstraint` allows to define 
 For example, as shown below in the XML DSL, we define the constraint bean:
 
 ```xml
-  <bean id="constraint" class="org.apache.camel.component.netty.http.SecurityConstraintMapping">
-    <!-- inclusions defines url -> roles restrictions -->
-    <!-- a * should be used for any role accepted (or even no roles) -->
-    <property name="inclusions">
-      <map>
-        <entry key="/*" value="*"/>
-        <entry key="/admin/*" value="admin"/>
-        <entry key="/guest/*" value="admin,guest"/>
-      </map>
-    </property>
-    <!-- exclusions is used to define public urls, which requires no authentication -->
-    <property name="exclusions">
-      <set>
-        <value>/public/*</value>
-      </set>
-    </property>
+<camel>
+  <!-- url -> roles restrictions; a * should be used for any role accepted (or even no roles) -->
+  <bean name="restricted" type="java.util.Map" factoryMethod="of">
+    <constructors>
+      <constructor index="0" value="/*"/>
+      <constructor index="1" value="*"/>
+      <constructor index="2" value="/admin/*"/>
+      <constructor index="3" value="admin"/>
+      <constructor index="4" value="/guest/*"/>
+      <constructor index="5" value="admin,guest"/>
+    </constructors>
   </bean>
+
+  <!-- public urls, which require no authentication -->
+  <bean name="public" type="java.util.Set" factoryMethod="of">
+    <constructors>
+      <constructor index="0" value="/public/*"/>
+    </constructors>
+  </bean>
+
+  <bean name="constraint" type="org.apache.camel.component.netty.http.SecurityConstraintMapping">
+    <properties>
+      <property key="inclusions" value="#bean:restricted"/>
+      <property key="exclusions" value="#bean:public"/>
+    </properties>
+  </bean>
+</camel>
 ```
 
 The constraint above is defined so that
@@ -393,7 +406,9 @@ from("netty-http:http://0.0.0.0:8080/foo")
       uri: netty-http:http://0.0.0.0:8080/foo
       steps:
         - transform:
-            constant: "Bye World"
+            expression:
+              constant:
+                expression: "Bye World"
 ```
 
 And we can call this HTTP server using Camel also, with the ProducerTemplate as shown below:
@@ -564,7 +579,9 @@ from("netty-http:http://0.0.0.0:{{port}}/bar")
         - to:
             uri: mock:foo
         - transform:
-            constant: "Bye World"
+            expression:
+              constant:
+                expression: "Bye World"
 - route:
     from:
       uri: netty-http:http://0.0.0.0:{{port}}/bar
@@ -572,7 +589,9 @@ from("netty-http:http://0.0.0.0:{{port}}/bar")
         - to:
             uri: mock:bar
         - transform:
-            constant: "Bye Camel"
+            expression:
+              constant:
+                expression: "Bye Camel"
 ```
 
 And here is an example of a mis-configured second route that does not have identical `org.apache.camel.component.netty.NettyServerBootstrapConfiguration` option as the first route. This will cause Camel to fail on startup.
@@ -597,10 +616,12 @@ from("netty-http:http://0.0.0.0:{{port}}/bar?ssl=true")
 By configuring the common server bootstrap option in a single instance of a `org.apache.camel.component.netty.NettyServerBootstrapConfiguration` type, we can use the `bootstrapConfiguration` option on the Netty HTTP consumers to refer and reuse the same options across all consumers.
 
 ```xml
-<bean id="nettyHttpBootstrapOptions" class="org.apache.camel.component.netty.NettyServerBootstrapConfiguration">
-  <property name="backlog" value="200"/>
-  <property name="connectionTimeout" value="20000"/>
-  <property name="workerCount" value="16"/>
+<bean name="nettyHttpBootstrapOptions" type="org.apache.camel.component.netty.NettyServerBootstrapConfiguration">
+  <properties>
+    <property key="backlog" value="200"/>
+    <property key="connectionTimeout" value="20000"/>
+    <property key="workerCount" value="16"/>
+  </properties>
 </bean>
 ```
 
@@ -765,7 +786,7 @@ from("netty-http:http://0.0.0.0:8080/api?matchOnUriPrefix=true")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

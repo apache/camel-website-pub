@@ -1,10 +1,50 @@
 # OCSF
 
-**Since Camel 4.18**
-
 The OCSF Data Format uses the [Jackson library](https://github.com/FasterXML/jackson) to marshal and unmarshal security events following the [Open Cybersecurity Schema Framework (OCSF)](https://schema.ocsf.io/) specification.
 
 OCSF is an open-source standard for cybersecurity event logging and data normalization. It provides a vendor-neutral schema for security events, enabling interoperability between different security tools and platforms.
+
+-   **Category**: JSON, Security
+-   **Use it as**: `ocsf` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 4.18
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/ocsf.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/ocsf.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-ocsf</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-ocsf-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-ocsf</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-ocsf` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (7) | [Message Body](#_generated_body)
 
 ## Supported OCSF Event Classes
 
@@ -200,7 +240,9 @@ from("aws-securityhub:findings")
               unmarshalType: org.apache.camel.dataformat.ocsf.model.DetectionFinding
         - choice:
             when:
-              - simple: "${body.severityId} >= 4"
+              - expression:
+                  simple:
+                    expression: "${body.severityId} >= 4"
                 steps:
                   - to:
                       uri: direct:high-severity
@@ -377,16 +419,6 @@ from("kafka:security-events")
               chatModel: "#chatLanguageModel"
         - to:
             uri: direct:ai-summary
-```
-
-## Dependencies
-
-```xml
-<dependency>
-   <groupId>org.apache.camel</groupId>
-   <artifactId>camel-ocsf</artifactId>
-   <version>x.x.x</version>
-</dependency>
 ```
 
 ## Generated Model Classes

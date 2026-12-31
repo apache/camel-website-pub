@@ -143,7 +143,7 @@ from("ftp:myserver/folder").routeDescription("Routes files from the FTP server t
 
 ## Writing Routes in Java using the Java DSL
 
-You can create a route using the Java language by extending the [`RouteBuilder` class](route-builder.md), and implementing the `configure` method.
+You can create a route using the Java language by extending the [`RouteBuilder` class](java-dsl.md), and implementing the `configure` method.
 
 Here’s an example:
 
@@ -220,6 +220,58 @@ from("direct:in").precondition("'{{format}}' == 'xml'")
             uri: direct:out
 ```
 
+## Leaving out a step, and notes on a step
+
+Each step of a route has the options `disabled` and `note`:
+
+**Java**
+
+```java
+from("jms:orders")
+    .to("sql:insert into audit (body) values (:#${body})").note("The audit team needs this")
+    .to("http:partner.example.com/orders").disabled("{{partner.off}}")
+    .to("jms:done");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="jms:orders"/>
+  <to uri="sql:insert into audit (body) values (:#${body})" note="The audit team needs this"/>
+  <to uri="http:partner.example.com/orders" disabled="{{partner.off}}"/>
+  <to uri="jms:done"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: jms:orders
+      steps:
+        - to:
+            uri: sql:insert into audit (body) values (:#${body})
+            note: The audit team needs this
+        - to:
+            uri: http:partner.example.com/orders
+            disabled: "{{partner.off}}"
+        - to:
+            uri: jms:done
+```
+
+With `partner.off=true` in `application.properties`, the application starts without this step. The value is read once, at the start. To decide for each message, use a [Choice](../components/4.22.x/eips/choice-eip.md).
+
+ 
+| To leave out | Use |
+| --- | --- |
+| One step | `disabled` |
+| A route | `precondition`, see above |
+| The start of a route, to start it later | [`autoStartup`](configuring-route-startup-ordering-and-autostartup.md) |
+
+A `note` changes nothing at runtime. It is for those who read the route. Unlike a comment in the source, tools can show it, and `camel cmd route-dump` prints it.
+
 ## Route Checksum and Revision
 
 Each route has a _checksum_ of the route as written, which tools such as the Camel CLI, an IDE or an AI agent use to tell which routes changed between two runs of an application, or after a reload. The same route gives the same checksum in every run.
@@ -246,7 +298,7 @@ The checksum needs `camel-xml-io` on the classpath, which comes with `camel-core
 
 ## Loading and filtering routes
 
-[Camel Main](../components/4.22.x/others/main.md), which the Camel CLI uses as well, finds the routes to load in two places: route files (YAML, XML, Java source, …​) in the directories of `camel.main.routesIncludePattern`, and `RouteBuilder` classes in the registry or found by the classpath scanning of `camel.main.basePackageScan`. These options select which files, classes and routes Camel loads and starts:
+[Camel Main](camel-main.md), which the Camel CLI uses as well, finds the routes to load in two places: route files (YAML, XML, Java source, …​) in the directories of `camel.main.routesIncludePattern`, and `RouteBuilder` classes in the registry or found by the classpath scanning of `camel.main.basePackageScan`. These options select which files, classes and routes Camel loads and starts:
 
   
 | Options | What they select | Pattern |

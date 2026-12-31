@@ -1,8 +1,48 @@
 # Base64
 
-**Since Camel 2.11**
-
 The Base64 data format is used for base64 encoding and decoding.
+
+-   **Category**: Encoding
+-   **Use it as**: `base64` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.11
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/base64.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/base64.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-base64</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-base64-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-base64</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-base64` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (3) | [Message Body](#_generated_body)
 
 ## Options
 
@@ -30,19 +70,18 @@ The message body at each side of the Base64 data format: _Marshal input_ and _Un
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
 
-In Spring DSL, you configure the data format using this tag:
+In XML, define a data format with its options once in `dataFormats`:
 
-_XML-only: Spring XML data format configuration_
+_XML-only: a data format to use in several routes_
 
 ```xml
-<camelContext>
-    <dataFormats>
-        <!-- for a newline character (\n), use the HTML entity notation coupled with the ASCII code. -->
-        <base64 lineSeparator="&#10;" id="base64withNewLine" />
-        <base64 lineLength="64" id="base64withLineLength64" />
-    </dataFormats>
-    ...
-</camelContext>
+<camel>
+  <dataFormats>
+    <!-- for a newline character (\n), use the HTML entity notation coupled with the ASCII code. -->
+    <base64 id="base64withNewLine" lineSeparator="&#10;"/>
+    <base64 id="base64withLineLength64" lineLength="64"/>
+  </dataFormats>
+</camel>
 ```
 
 Then you can use it later by its reference:
@@ -202,21 +241,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - to:
-            uri: "ftp://scott@myserver?password={{base64:my.password}}"
+            uri: "ftp://scott@myserver"
+            parameters:
+              password: "{{base64:my.password}}"
 ```
 
 The property can come from any source of the properties component, such as a [third party property source](../../../manual/using-propertyplaceholder.md#_using_third_party_property_sources) that reads the properties from a database table.
-
-## Dependencies
-
-To use Base64 in your Camel routes, you need to add a dependency on **camel-base64** which implements this data format.
-
-If you use Maven, you can add the following to your pom.xml:
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-base64</artifactId>
-  <version>x.x.x</version>  <!-- use the same version as your Camel core version -->
-</dependency>
-```

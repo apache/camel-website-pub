@@ -24,68 +24,7 @@ The `<authorizationPolicy>` element may contain the following attributes:
 
 ## Controlling access to Camel routes
 
-A Spring Security `AuthenticationManager` and `AuthorizationManager` are required to use this component. Here is an example of how to configure these objects in Spring XML using the Spring Security namespace:
-
-_XML-only: Spring Security authentication and authorization manager configuration_
-
-```xml
-<beans xmlns="http://www.springframework.org/schema/beans"
-   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-   xmlns:spring-security="http://www.springframework.org/schema/security"
-   xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-    http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security.xsd">
-
-    <bean id="authorizationManager" class="org.springframework.security.authorization.AuthorityAuthorizationManager">
-        <constructor-arg name="authorities" value="ROLE_ADMIN"/>
-    </bean>
-
-   <spring-security:authentication-manager alias="authenticationManager">
-      <spring-security:authentication-provider user-service-ref="userDetailsService"/>
-   </spring-security:authentication-manager>
-
-   <spring-security:user-service id="userDetailsService">
-      <spring-security:user name="jim" password="jimspassword" authorities="ROLE_USER, ROLE_ADMIN"/>
-      <spring-security:user name="bob" password="bobspassword" authorities="ROLE_USER"/>
-   </spring-security:user-service>
-
-</beans>
-```
-
-Now that the underlying security objects are set up, we can use them to configure an authorization policy and use that policy to control access to a route:
-
-_XML-only: Spring XML authorization policy with Camel route_
-
-```xml
-<beans xmlns="http://www.springframework.org/schema/beans"
-   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-   xmlns:spring-security="http://www.springframework.org/schema/security"
-   xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-    http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd
-    http://camel.apache.org/schema/spring-security http://camel.apache.org/schema/spring-security/camel-spring-security.xsd
-    http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security.xsd">
-
-    <!-- import the Spring security configuration  -->
-    <import resource= "classpath:org/apache/camel/component/spring/security/commonSecurity.xml"/>
-
-    <authorizationPolicy id="admin"
-      authorizationManager="authorizationManager"
-      authenticationManager="authenticationManager"
-      xmlns="http://camel.apache.org/schema/spring-security"/>
-
-    <camelContext id="myCamelContext" xmlns="http://camel.apache.org/schema/spring">
-      <route>
-         <from uri="direct:start"/>
-         <!-- The exchange should be authenticated with the role -->
-         <!-- of ADMIN before it is sent to mock:endpoint -->
-         <policy ref="admin">
-            <to uri="mock:end"/>
-         </policy>
-      </route>
-    </camelContext>
-</beans>
-```
-
-In this example, the endpoint `mock:end` will not be executed unless a Spring Security `Authentication` object that has been or can be authenticated and contains the `ROLE_ADMIN` authority can be located by the _admin_ `SpringSecurityAuthorizationPolicy`.
+A policy needs an `AuthenticationManager`, which checks who the user is, and an `AuthorizationManager`, which decides what the user may do.
 
 ### Configuring the policy in Java
 
@@ -151,6 +90,71 @@ from("direct:start")
                   uri: mock:end
 ```
 
+The endpoint `mock:end` will not be executed unless a Spring Security `Authentication` object that has been or can be authenticated and contains the `ROLE_ADMIN` authority can be located by the _admin_ `SpringSecurityAuthorizationPolicy`.
+
+### Configuring the policy in Spring XML
+
+In Spring XML, the namespace of Spring Security configures the `AuthenticationManager` and the `AuthorizationManager`:
+
+_XML-only: Spring Security authentication and authorization manager configuration_
+
+```xml
+<beans xmlns="http://www.springframework.org/schema/beans"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xmlns:spring-security="http://www.springframework.org/schema/security"
+   xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security.xsd">
+
+    <bean id="authorizationManager" class="org.springframework.security.authorization.AuthorityAuthorizationManager">
+        <constructor-arg name="authorities" value="ROLE_ADMIN"/>
+    </bean>
+
+   <spring-security:authentication-manager alias="authenticationManager">
+      <spring-security:authentication-provider user-service-ref="userDetailsService"/>
+   </spring-security:authentication-manager>
+
+   <spring-security:user-service id="userDetailsService">
+      <spring-security:user name="jim" password="jimspassword" authorities="ROLE_USER, ROLE_ADMIN"/>
+      <spring-security:user name="bob" password="bobspassword" authorities="ROLE_USER"/>
+   </spring-security:user-service>
+
+</beans>
+```
+
+Now that the underlying security objects are set up, we can use them to configure an authorization policy and use that policy to control access to a route:
+
+_XML-only: Spring XML authorization policy with Camel route_
+
+```xml
+<beans xmlns="http://www.springframework.org/schema/beans"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xmlns:spring-security="http://www.springframework.org/schema/security"
+   xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd
+    http://camel.apache.org/schema/spring-security http://camel.apache.org/schema/spring-security/camel-spring-security.xsd
+    http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security.xsd">
+
+    <!-- import the Spring security configuration  -->
+    <import resource= "classpath:org/apache/camel/component/spring/security/commonSecurity.xml"/>
+
+    <authorizationPolicy id="admin"
+      authorizationManager="authorizationManager"
+      authenticationManager="authenticationManager"
+      xmlns="http://camel.apache.org/schema/spring-security"/>
+
+    <camelContext id="myCamelContext" xmlns="http://camel.apache.org/schema/spring">
+      <route>
+         <from uri="direct:start"/>
+         <!-- The exchange should be authenticated with the role -->
+         <!-- of ADMIN before it is sent to mock:endpoint -->
+         <policy ref="admin">
+            <to uri="mock:end"/>
+         </policy>
+      </route>
+    </camelContext>
+</beans>
+```
+
 ## Authentication
 
 This component does not specify the process of obtaining security credentials that are used for authorization. You can write your own processors or components which get authentication information from the exchange depending on your needs. For example, you might create a processor that gets credentials from an HTTP request header originating in the [Jetty](../jetty-component.md) component. No matter how the credentials are collected, they need to be placed in the In message or the `SecurityContextHolder` so the Camel [Spring Security](#) component can access them:
@@ -158,18 +162,22 @@ This component does not specify the process of obtaining security credentials th
 _Java-only: extracting credentials from HTTP header and creating a Subject_
 
 ```java
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import javax.security.auth.Subject;
 import org.apache.camel.*;
-import org.apache.commons.codec.binary.Base64;
 import org.springframework.security.authentication.*;
-
 
 public class MyAuthService implements Processor {
     public void process(Exchange exchange) throws Exception {
         // get the username and password from the HTTP header
         // https://en.wikipedia.org/wiki/Basic_access_authentication
-        String userpass = new String(Base64.decodeBase64(exchange.getIn().getHeader("Authorization", String.class)));
-        String[] tokens = userpass.split(":");
+        String header = exchange.getIn().getHeader("Authorization", String.class);
+        if (header == null || !header.startsWith("Basic ")) {
+            throw new AuthenticationCredentialsNotFoundException("Basic authentication is required");
+        }
+        String userpass = new String(Base64.getDecoder().decode(header.substring(6)), StandardCharsets.UTF_8);
+        String[] tokens = userpass.split(":", 2);
 
         // create an Authentication object
         UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(tokens[0], tokens[1]);

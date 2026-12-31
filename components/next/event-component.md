@@ -766,7 +766,9 @@ Create a file called `event-monitor.yaml`:
         period: 5000
       steps:
         - setBody:
-            constant: "Hello from myRoute!"
+            expression:
+              constant:
+                expression: "Hello from myRoute!"
         - log:
             message: "${body}"
 ```
@@ -819,7 +821,9 @@ from("kafka:camel-events")
       uri: event:RouteStarted,RouteStopped,ExchangeFailed
       steps:
         - setBody:
-            simple: "${header.CamelEventType}: ${header.CamelEventRouteId} at ${header.CamelEventTimestamp}"
+            expression:
+              simple:
+                expression: "${header.CamelEventType}: ${header.CamelEventRouteId} at ${header.CamelEventTimestamp}"
         - to:
             uri: kafka:camel-events
 
@@ -837,7 +841,7 @@ This approach is transport-agnostic — you can use Kafka, JMS, AMQP, NATS, or a
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

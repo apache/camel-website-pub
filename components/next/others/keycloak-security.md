@@ -760,7 +760,9 @@ from("direct:admin-endpoint")
         - policy:
             ref: keycloakPolicy
         - transform:
-            constant: "Admin access granted"
+            expression:
+              constant:
+                expression: "Admin access granted"
         - to:
             uri: mock:admin-result
 
@@ -868,13 +870,16 @@ from("direct:delete-document")
     path: "/api"
     get:
       - path: "/documents"
-        to: direct:list-documents
+        to:
+          uri: direct:list-documents
     post:
       - path: "/documents"
-        to: direct:create-document
+        to:
+          uri: direct:create-document
     delete:
       - path: "/documents/{id}"
-        to: direct:delete-document
+        to:
+          uri: direct:delete-document
 
 - route:
     from:
@@ -1007,12 +1012,18 @@ from("rest:post:/secure-data")
     steps:
       - setHeader:
           name: "CamelHttpResponseCode"
-          constant: "403"
+          expression:
+            constant:
+              expression: "403"
       - setHeader:
           name: "Content-Type"
-          constant: "application/json"
+          expression:
+            constant:
+              expression: "application/json"
       - transform:
-          constant: '{"error": "Access denied", "message": "Insufficient privileges"}'
+          expression:
+            constant:
+              expression: '{"error": "Access denied", "message": "Insufficient privileges"}'
       - log:
           message: "Authorization failed: ${exception.message}"
 
@@ -1033,9 +1044,13 @@ from("rest:post:/secure-data")
                 steps:
                   - setHeader:
                       name: "CamelHttpResponseCode"
-                      constant: "403"
+                      expression:
+                        constant:
+                          expression: "403"
                   - transform:
-                      constant: "Access denied"
+                      expression:
+                        constant:
+                          expression: "Access denied"
 ```
 
 ### Configuration Properties

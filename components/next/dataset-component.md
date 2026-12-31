@@ -65,8 +65,10 @@ Camel ships with a support implementation of `org.apache.camel.component.dataset
 Camel will look up in the Registry for a bean implementing the `DataSet` interface. So you can register your own data set as:
 
 ```xml
-<bean id="myDataSet" class="com.mycompany.MyDataSet">
-  <property name="size" value="100"/>
+<bean name="myDataSet" type="com.mycompany.MyDataSet">
+  <properties>
+    <property key="size" value="100"/>
+  </properties>
 </bean>
 ```
 
@@ -175,7 +177,7 @@ Then you create a `DataSet` implementation, such as using the `SimpleDataSet` as
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

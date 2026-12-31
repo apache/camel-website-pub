@@ -134,31 +134,42 @@ from("direct:verifiedWorkload")
 ### XML
 
 ```xml
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:camel="http://camel.apache.org/schema/spring">
-  <bean id="principal" class="org.apache.camel.component.cedar.CedarEntityUidExpression">
-    <property name="entityType" value="User"/>
-    <property name="exchangeProperty" value="CamelSpiffePeerId"/>
+<camel>
+  <bean name="principal" type="org.apache.camel.component.cedar.CedarEntityUidExpression">
+    <properties>
+      <property key="entityType" value="User"/>
+      <property key="exchangeProperty" value="CamelSpiffePeerId"/>
+    </properties>
   </bean>
-  <bean id="action" class="org.apache.camel.component.cedar.CedarEntityUidExpression">
-    <property name="entityType" value="Action"/><property name="id" value="read"/>
+  <bean name="action" type="org.apache.camel.component.cedar.CedarEntityUidExpression">
+    <properties>
+      <property key="entityType" value="Action"/>
+      <property key="id" value="read"/>
+    </properties>
   </bean>
-  <bean id="resource" class="org.apache.camel.component.cedar.CedarEntityUidExpression">
-    <property name="entityType" value="Doc"/><property name="id" value="budget"/>
+  <bean name="resource" type="org.apache.camel.component.cedar.CedarEntityUidExpression">
+    <properties>
+      <property key="entityType" value="Doc"/>
+      <property key="id" value="budget"/>
+    </properties>
   </bean>
-  <bean id="cedarPolicy" class="org.apache.camel.component.cedar.CedarSecurityPolicy">
-    <property name="policiesResource" value="classpath:authz.cedar"/>
-    <property name="schemaResource" value="classpath:authz.cedarschema"/>
-    <property name="principal" ref="principal"/><property name="action" ref="action"/>
-    <property name="resource" ref="resource"/>
+  <bean name="cedarPolicy" type="org.apache.camel.component.cedar.CedarSecurityPolicy">
+    <properties>
+      <property key="policiesResource" value="classpath:authz.cedar"/>
+      <property key="schemaResource" value="classpath:authz.cedarschema"/>
+      <property key="principal" value="#bean:principal"/>
+      <property key="action" value="#bean:action"/>
+      <property key="resource" value="#bean:resource"/>
+    </properties>
   </bean>
-  <camel:camelContext>
-    <camel:route>
-      <camel:from uri="direct:verifiedWorkload"/>
-      <camel:policy ref="cedarPolicy"><camel:to uri="bean:orderService"/></camel:policy>
-    </camel:route>
-  </camel:camelContext>
-</beans>
+
+  <route>
+    <from uri="direct:verifiedWorkload"/>
+    <policy ref="cedarPolicy">
+      <to uri="bean:orderService"/>
+    </policy>
+  </route>
+</camel>
 ```
 
 ### YAML
@@ -184,13 +195,15 @@ from("direct:verifiedWorkload")
         principal: '#bean:principal'
         action: '#bean:action'
         resource: '#bean:resource'
-- from:
-    uri: direct:verifiedWorkload
-    steps:
-      - policy:
-          ref: cedarPolicy
-          steps:
-            - to: bean:orderService
+- route:
+    from:
+      uri: direct:verifiedWorkload
+      steps:
+        - policy:
+            ref: cedarPolicy
+            steps:
+              - to:
+                  uri: bean:orderService
 ```
 
 ## Deployment targets
@@ -203,7 +216,7 @@ Native extraction needs an appropriate writable, executable location. Use a test
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

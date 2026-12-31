@@ -166,6 +166,36 @@ When Camel stops, it logs the threads that are still blocked at WARN level, and 
 
 To watch for stuck exchanges all the time, check `oldest(null)` of the `InflightRepository` from a periodic task, or alert on the `camel.exchanges.inflight` metric of [camel-micrometer](../components/4.22.x/micrometer-component.md). See [Observability and Management](observability.md).
 
+## Browsing the messages that wait in an endpoint
+
+A message that waits in a queue or a folder is not inflight yet, as no route has taken it. Some endpoints can show these messages without taking them off the queue:
+
+ 
+| Component | What you see |
+| --- | --- |
+| [SEDA](../components/4.22.x/seda-component.md) and [Stub](../components/4.22.x/stub-component.md) | The messages in the queue, in memory |
+| [JMS](../components/4.22.x/jms-component.md), [ActiveMQ](../components/4.22.x/activemq-component.md) and [AMQP](../components/4.22.x/amqp-component.md) | The messages in a queue of the broker, not in a topic |
+| [File](../components/4.22.x/file-component.md), [FTP](../components/4.22.x/ftp-component.md) and the other components of remote files | The files that the consumer would take |
+| [Browse](../components/4.22.x/browse-component.md) and [Mock](../components/4.22.x/mock-component.md) | The messages that the endpoint has received |
+
+There are three ways to look at them:
+
+-   With the Camel CLI, `camel cmd browse` lists these endpoints with the number of messages, and `--dump` shows the messages. See [Managing Integrations](camel-jbang-managing.md).
+    
+-   With [JMX](jmx.md), the endpoint has operations such as `queueSize` and `browseAllMessagesAsJSon`.
+    
+-   In Java, the endpoint is an `org.apache.camel.spi.BrowsableEndpoint`:
+    
+
+```java
+BrowsableEndpoint orders = camelContext.getEndpoint("seda:orders", BrowsableEndpoint.class);
+for (Exchange exchange : orders.getExchanges(10, null)) {
+    LOG.info("Waiting: {}", exchange.getMessage().getBody(String.class));
+}
+```
+
+The option `browseLimit` of the endpoint is the most messages to show, 100 by default.
+
 ## Custom implementations
 
 Camel Main uses an `InflightRepository` or `AsyncProcessorAwaitManager` bean from the registry instead of its own, when there is exactly one of the type. A custom repository must count every exchange, as graceful shutdown and the statistics rely on it: extend `org.apache.camel.impl.engine.DefaultInflightRepository` rather than write one from scratch.

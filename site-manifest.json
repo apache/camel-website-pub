@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1798649328136,
+  "generated": 1798715691817,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -22585,6 +22585,12 @@
             },
             {
               "module": "eips",
+              "path": "aggregation-strategy.adoc",
+              "url": "/components/next/eips/aggregation-strategy.html",
+              "title": "Aggregation Strategies"
+            },
+            {
+              "module": "eips",
               "path": "ai-patterns.adoc",
               "url": "/components/next/eips/ai-patterns.html",
               "title": "AI Patterns"
@@ -22612,12 +22618,6 @@
               "path": "change-data-capture.adoc",
               "url": "/components/next/eips/change-data-capture.html",
               "title": "Change Data Capture"
-            },
-            {
-              "module": "eips",
-              "path": "channel-adapter.adoc",
-              "url": "/components/next/eips/channel-adapter.html",
-              "title": "Channel Adapter"
             },
             {
               "module": "eips",
@@ -22654,12 +22654,6 @@
               "path": "composed-message-processor.adoc",
               "url": "/components/next/eips/composed-message-processor.html",
               "title": "Composed Message Processor"
-            },
-            {
-              "module": "eips",
-              "path": "content-enricher.adoc",
-              "url": "/components/next/eips/content-enricher.html",
-              "title": "Content Enricher"
             },
             {
               "module": "eips",
@@ -22738,18 +22732,6 @@
               "path": "enterprise-integration-patterns.adoc",
               "url": "/components/next/eips/enterprise-integration-patterns.html",
               "title": "EIPs"
-            },
-            {
-              "module": "eips",
-              "path": "event-message.adoc",
-              "url": "/components/next/eips/event-message.html",
-              "title": "Event Message"
-            },
-            {
-              "module": "eips",
-              "path": "eventDrivenConsumer-eip.adoc",
-              "url": "/components/next/eips/eventDrivenConsumer-eip.html",
-              "title": "Event Driven Consumer"
             },
             {
               "module": "eips",
@@ -22837,33 +22819,9 @@
             },
             {
               "module": "eips",
-              "path": "message-broker.adoc",
-              "url": "/components/next/eips/message-broker.html",
-              "title": "Message Broker"
-            },
-            {
-              "module": "eips",
-              "path": "message-bus.adoc",
-              "url": "/components/next/eips/message-bus.html",
-              "title": "Message Bus"
-            },
-            {
-              "module": "eips",
-              "path": "message-channel.adoc",
-              "url": "/components/next/eips/message-channel.html",
-              "title": "Message Channel"
-            },
-            {
-              "module": "eips",
               "path": "message-dispatcher.adoc",
               "url": "/components/next/eips/message-dispatcher.html",
               "title": "Message Dispatcher"
-            },
-            {
-              "module": "eips",
-              "path": "message-endpoint.adoc",
-              "url": "/components/next/eips/message-endpoint.html",
-              "title": "Message Endpoint"
             },
             {
               "module": "eips",
@@ -22879,33 +22837,18 @@
             },
             {
               "module": "eips",
-              "path": "message-router.adoc",
-              "url": "/components/next/eips/message-router.html",
-              "title": "Message Router"
-            },
-            {
-              "module": "eips",
               "path": "message-translator.adoc",
               "url": "/components/next/eips/message-translator.html",
               "title": "Message Translator"
             },
             {
               "module": "eips",
-              "path": "message.adoc",
-              "url": "/components/next/eips/message.html",
-              "title": "Message"
-            },
-            {
-              "module": "eips",
-              "path": "messaging-bridge.adoc",
-              "url": "/components/next/eips/messaging-bridge.html",
-              "title": "Messaging Bridge"
-            },
-            {
-              "module": "eips",
-              "path": "messaging-gateway.adoc",
-              "url": "/components/next/eips/messaging-gateway.html",
-              "title": "Messaging Gateway"
+              "path": "messaging-concepts.adoc",
+              "url": "/components/next/eips/messaging-concepts.html",
+              "title": "Messaging Concepts",
+              "attributes": {
+                "page-aliases": "message.adoc, message-channel.adoc, message-bus.adoc, message-broker.adoc, message-endpoint.adoc, messaging-gateway.adoc, channel-adapter.adoc, messaging-bridge.adoc, eventDrivenConsumer-eip.adoc"
+              }
             },
             {
               "module": "eips",
@@ -23031,7 +22974,10 @@
               "module": "eips",
               "path": "requestReply-eip.adoc",
               "url": "/components/next/eips/requestReply-eip.html",
-              "title": "Request Reply"
+              "title": "Request Reply and Event Message",
+              "attributes": {
+                "page-aliases": "event-message.adoc"
+              }
             },
             {
               "module": "eips",
@@ -23170,6 +23116,18 @@
               "path": "split-eip.adoc",
               "url": "/components/next/eips/split-eip.html",
               "title": "Split"
+            },
+            {
+              "module": "eips",
+              "path": "split-errors.adoc",
+              "url": "/components/next/eips/split-errors.html",
+              "title": "Splitting When Parts Fail"
+            },
+            {
+              "module": "eips",
+              "path": "split-streaming.adoc",
+              "url": "/components/next/eips/split-streaming.html",
+              "title": "Splitting Big Messages"
             },
             {
               "module": "eips",
@@ -35105,12 +35063,6 @@
           "pages": [
             {
               "module": "ROOT",
-              "path": "advanced-configuration-of-camelcontext-using-spring.adoc",
-              "url": "/manual/advanced-configuration-of-camelcontext-using-spring.html",
-              "title": "Camel Spring XML Auto Configuration"
-            },
-            {
-              "module": "ROOT",
               "path": "advice-with.adoc",
               "url": "/manual/advice-with.html",
               "title": "AdviceWith"
@@ -35158,31 +35110,25 @@
               "module": "ROOT",
               "path": "bean-binding.adoc",
               "url": "/manual/bean-binding.html",
-              "title": "Bean Binding"
-            },
-            {
-              "module": "ROOT",
-              "path": "bean-injection.adoc",
-              "url": "/manual/bean-injection.html",
-              "title": "Bean Injection"
+              "title": "Calling Java Methods",
+              "attributes": {
+                "page-aliases": "parameter-binding-annotations.adoc"
+              }
             },
             {
               "module": "ROOT",
               "path": "bean-integration.adoc",
               "url": "/manual/bean-integration.html",
-              "title": "Bean Integration"
+              "title": "Bean Integration",
+              "attributes": {
+                "page-aliases": "bean-injection.adoc"
+              }
             },
             {
               "module": "ROOT",
               "path": "body-types.adoc",
               "url": "/manual/body-types.html",
               "title": "Message Body Types"
-            },
-            {
-              "module": "ROOT",
-              "path": "browsable-endpoint.adoc",
-              "url": "/manual/browsable-endpoint.html",
-              "title": "BrowsableEndpoint"
             },
             {
               "module": "ROOT",
@@ -35687,9 +35633,21 @@
             },
             {
               "module": "ROOT",
+              "path": "camel-jbang-tui-dependencies.adoc",
+              "url": "/manual/camel-jbang-tui-dependencies.html",
+              "title": "Camel TUI Dependencies and Upgrades"
+            },
+            {
+              "module": "ROOT",
               "path": "camel-jbang-tui-diagram.adoc",
               "url": "/manual/camel-jbang-tui-diagram.html",
               "title": "Camel TUI Diagram"
+            },
+            {
+              "module": "ROOT",
+              "path": "camel-jbang-tui-errors.adoc",
+              "url": "/manual/camel-jbang-tui-errors.html",
+              "title": "Camel TUI Errors and Health"
             },
             {
               "module": "ROOT",
@@ -35699,9 +35657,21 @@
             },
             {
               "module": "ROOT",
+              "path": "camel-jbang-tui-keys.adoc",
+              "url": "/manual/camel-jbang-tui-keys.html",
+              "title": "Camel TUI Keyboard Shortcuts"
+            },
+            {
+              "module": "ROOT",
               "path": "camel-jbang-tui-local-models.adoc",
               "url": "/manual/camel-jbang-tui-local-models.html",
               "title": "Camel TUI Local Models"
+            },
+            {
+              "module": "ROOT",
+              "path": "camel-jbang-tui-more-tabs.adoc",
+              "url": "/manual/camel-jbang-tui-more-tabs.html",
+              "title": "Camel TUI More Tabs"
             },
             {
               "module": "ROOT",
@@ -35717,6 +35687,12 @@
             },
             {
               "module": "ROOT",
+              "path": "camel-jbang-tui-semantic.adoc",
+              "url": "/manual/camel-jbang-tui-semantic.html",
+              "title": "Camel TUI Semantic"
+            },
+            {
+              "module": "ROOT",
               "path": "camel-jbang-tui-settings.adoc",
               "url": "/manual/camel-jbang-tui-settings.html",
               "title": "Camel TUI Actions, Settings and Themes"
@@ -35726,6 +35702,12 @@
               "path": "camel-jbang-tui-source-editor.adoc",
               "url": "/manual/camel-jbang-tui-source-editor.html",
               "title": "Camel TUI Source Editor"
+            },
+            {
+              "module": "ROOT",
+              "path": "camel-jbang-tui-testing.adoc",
+              "url": "/manual/camel-jbang-tui-testing.html",
+              "title": "Camel TUI Testing an Integration"
             },
             {
               "module": "ROOT",
@@ -35753,6 +35735,12 @@
             },
             {
               "module": "ROOT",
+              "path": "camel-main.adoc",
+              "url": "/manual/camel-main.html",
+              "title": "Camel Main"
+            },
+            {
+              "module": "ROOT",
               "path": "camel-maven-archetypes.adoc",
               "url": "/manual/camel-maven-archetypes.html",
               "title": "Camel Maven Archetypes"
@@ -35768,6 +35756,12 @@
               "path": "camel-report-maven-plugin.adoc",
               "url": "/manual/camel-report-maven-plugin.html",
               "title": "Camel Report Maven Plugin"
+            },
+            {
+              "module": "ROOT",
+              "path": "camel-restdsl-openapi-plugin.adoc",
+              "url": "/manual/camel-restdsl-openapi-plugin.html",
+              "title": "Camel REST DSL OpenApi Maven Plugin"
             },
             {
               "module": "ROOT",
@@ -35801,6 +35795,12 @@
             },
             {
               "module": "ROOT",
+              "path": "choosing.adoc",
+              "url": "/manual/choosing.html",
+              "title": "Which One Should I Use?"
+            },
+            {
+              "module": "ROOT",
               "path": "circuit-breaker-tuning.adoc",
               "url": "/manual/circuit-breaker-tuning.html",
               "title": "Tuning a Circuit Breaker"
@@ -35819,12 +35819,6 @@
             },
             {
               "module": "ROOT",
-              "path": "component-dsl.adoc",
-              "url": "/manual/component-dsl.html",
-              "title": "Component DSL"
-            },
-            {
-              "module": "ROOT",
               "path": "component.adoc",
               "url": "/manual/component.html",
               "title": "Components"
@@ -35839,7 +35833,7 @@
               "module": "ROOT",
               "path": "configuring-route-startup-ordering-and-autostartup.adoc",
               "url": "/manual/configuring-route-startup-ordering-and-autostartup.html",
-              "title": "Configuring Routes Startup Ordering and Auto-startup"
+              "title": "Configuring Route Startup Order and Auto-startup"
             },
             {
               "module": "ROOT",
@@ -35855,27 +35849,12 @@
             },
             {
               "module": "ROOT",
-              "path": "contributing-expectations.adoc",
-              "url": "/manual/contributing-expectations.html",
-              "title": "Contributing expectations",
-              "attributes": {
-                "page-aliases": "camel-core:contributing:expectations.adoc"
-              }
-            },
-            {
-              "module": "ROOT",
               "path": "contributing.adoc",
               "url": "/manual/contributing.html",
               "title": "Contributing",
               "attributes": {
-                "page-aliases": "camel-core:contributing:index.adoc"
+                "page-aliases": "camel-core:contributing:index.adoc, contributing-expectations.adoc, camel-core:contributing:expectations.adoc"
               }
-            },
-            {
-              "module": "ROOT",
-              "path": "cronscheduledroutepolicy.adoc",
-              "url": "/manual/cronscheduledroutepolicy.html",
-              "title": "CronScheduledRoutePolicy"
             },
             {
               "module": "ROOT",
@@ -35888,27 +35867,9 @@
             },
             {
               "module": "ROOT",
-              "path": "dataformat-dsl.adoc",
-              "url": "/manual/dataformat-dsl.html",
-              "title": "Data Format DSL"
-            },
-            {
-              "module": "ROOT",
               "path": "debugger.adoc",
               "url": "/manual/debugger.html",
               "title": "Debugger"
-            },
-            {
-              "module": "ROOT",
-              "path": "defaulterrorhandler.adoc",
-              "url": "/manual/defaulterrorhandler.html",
-              "title": "DefaultErrorHandler"
-            },
-            {
-              "module": "ROOT",
-              "path": "delay-interceptor.adoc",
-              "url": "/manual/delay-interceptor.html",
-              "title": "Delayer"
             },
             {
               "module": "ROOT",
@@ -35921,12 +35882,6 @@
               "path": "dsl.adoc",
               "url": "/manual/dsl.html",
               "title": "DSL"
-            },
-            {
-              "module": "ROOT",
-              "path": "endpoint-annotations.adoc",
-              "url": "/manual/endpoint-annotations.html",
-              "title": "Component Endpoint Annotations"
             },
             {
               "module": "ROOT",
@@ -35944,7 +35899,10 @@
               "module": "ROOT",
               "path": "error-handler.adoc",
               "url": "/manual/error-handler.html",
-              "title": "Error Handler"
+              "title": "Error Handler",
+              "attributes": {
+                "page-aliases": "defaulterrorhandler.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -35966,27 +35924,18 @@
             },
             {
               "module": "ROOT",
-              "path": "exception-advanced.adoc",
-              "url": "/manual/exception-advanced.html",
-              "title": "Exception Clause - Advanced Usage"
-            },
-            {
-              "module": "ROOT",
               "path": "exception-clause.adoc",
               "url": "/manual/exception-clause.html",
-              "title": "Exception Clause"
-            },
-            {
-              "module": "ROOT",
-              "path": "exception-handling-patterns.adoc",
-              "url": "/manual/exception-handling-patterns.html",
-              "title": "Exception Clause - Handling Patterns"
+              "title": "Exception Clause",
+              "attributes": {
+                "page-aliases": "exception-handling-patterns.adoc, exception-advanced.adoc"
+              }
             },
             {
               "module": "ROOT",
               "path": "exception-redelivery.adoc",
               "url": "/manual/exception-redelivery.html",
-              "title": "Exception Clause - Redelivery"
+              "title": "Redelivery"
             },
             {
               "module": "ROOT",
@@ -36022,7 +35971,10 @@
               "module": "ROOT",
               "path": "extending-camel.adoc",
               "url": "/manual/extending-camel.html",
-              "title": "Extending Camel"
+              "title": "Extending Camel",
+              "attributes": {
+                "page-aliases": "injector.adoc, pluggable-class-resolvers.adoc, uuidgenerator.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -36088,19 +36040,25 @@
               "module": "ROOT",
               "path": "inflight-exchanges.adoc",
               "url": "/manual/inflight-exchanges.html",
-              "title": "Inflight Exchanges"
-            },
-            {
-              "module": "ROOT",
-              "path": "injector.adoc",
-              "url": "/manual/injector.html",
-              "title": "Injector"
+              "title": "Inflight Exchanges",
+              "attributes": {
+                "page-aliases": "browsable-endpoint.adoc"
+              }
             },
             {
               "module": "ROOT",
               "path": "integration-test.adoc",
               "url": "/manual/integration-test.html",
               "title": "Integration Test"
+            },
+            {
+              "module": "ROOT",
+              "path": "java-dsl-builders.adoc",
+              "url": "/manual/java-dsl-builders.html",
+              "title": "Type-Safe Builders for the Java DSL",
+              "attributes": {
+                "page-aliases": "component-dsl.adoc, dataformat-dsl.adoc, language-dsl.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -36112,7 +36070,10 @@
               "module": "ROOT",
               "path": "java-dsl.adoc",
               "url": "/manual/java-dsl.html",
-              "title": "Java DSL"
+              "title": "Java DSL",
+              "attributes": {
+                "page-aliases": "route-builder.adoc, lambda-route-builder.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -37298,21 +37259,15 @@
             },
             {
               "module": "ROOT",
-              "path": "lambda-route-builder.adoc",
-              "url": "/manual/lambda-route-builder.html",
-              "title": "LambdaRouteBuilder"
+              "path": "kubernetes.adoc",
+              "url": "/manual/kubernetes.html",
+              "title": "Kubernetes with Spring Boot and Quarkus"
             },
             {
               "module": "ROOT",
               "path": "langchain4j-spring-boot-integration.adoc",
               "url": "/manual/langchain4j-spring-boot-integration.html",
               "title": "LangChain4j Spring Boot Integration"
-            },
-            {
-              "module": "ROOT",
-              "path": "language-dsl.adoc",
-              "url": "/manual/language-dsl.html",
-              "title": "Language DSL"
             },
             {
               "module": "ROOT",
@@ -37382,33 +37337,24 @@
             },
             {
               "module": "ROOT",
-              "path": "parameter-binding-annotations.adoc",
-              "url": "/manual/parameter-binding-annotations.html",
-              "title": "Parameter Binding Annotations"
-            },
-            {
-              "module": "ROOT",
               "path": "performance-and-clustering.adoc",
               "url": "/manual/performance-and-clustering.html",
               "title": "Performance and Clustering"
             },
             {
               "module": "ROOT",
-              "path": "pluggable-class-resolvers.adoc",
-              "url": "/manual/pluggable-class-resolvers.html",
-              "title": "Pluggable Class Resolvers"
-            },
-            {
-              "module": "ROOT",
               "path": "pojo-consuming.adoc",
               "url": "/manual/pojo-consuming.html",
-              "title": "POJO Consuming"
+              "title": "Receiving Messages in a Java Class"
             },
             {
               "module": "ROOT",
               "path": "pojo-producing.adoc",
               "url": "/manual/pojo-producing.html",
-              "title": "POJO producing"
+              "title": "Sending Messages from a Java Class",
+              "attributes": {
+                "page-aliases": "using-exchange-pattern-annotations.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -37511,12 +37457,6 @@
             },
             {
               "module": "ROOT",
-              "path": "route-builder.adoc",
-              "url": "/manual/route-builder.html",
-              "title": "RouteBuilder"
-            },
-            {
-              "module": "ROOT",
               "path": "route-configuration.adoc",
               "url": "/manual/route-configuration.html",
               "title": "Route Configuration"
@@ -37592,6 +37532,15 @@
             },
             {
               "module": "ROOT",
+              "path": "scheduled-route-policy.adoc",
+              "url": "/manual/scheduled-route-policy.html",
+              "title": "Scheduled Route Policy",
+              "attributes": {
+                "page-aliases": "simplescheduledroutepolicy.adoc, cronscheduledroutepolicy.adoc"
+              }
+            },
+            {
+              "module": "ROOT",
               "path": "security-model.adoc",
               "url": "/manual/security-model.html",
               "title": "Security Model"
@@ -37610,15 +37559,12 @@
             },
             {
               "module": "ROOT",
-              "path": "simplescheduledroutepolicy.adoc",
-              "url": "/manual/simplescheduledroutepolicy.html",
-              "title": "SimpleScheduledRoutePolicy"
-            },
-            {
-              "module": "ROOT",
               "path": "spring-xml-extensions.adoc",
               "url": "/manual/spring-xml-extensions.html",
-              "title": "Spring XML"
+              "title": "Spring XML",
+              "attributes": {
+                "page-aliases": "advanced-configuration-of-camelcontext-using-spring.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -37642,7 +37588,7 @@
               "module": "ROOT",
               "path": "stream-caching.adoc",
               "url": "/manual/stream-caching.html",
-              "title": "Stream caching"
+              "title": "Stream Caching"
             },
             {
               "module": "ROOT",
@@ -37687,7 +37633,10 @@
               "module": "ROOT",
               "path": "tracer.adoc",
               "url": "/manual/tracer.html",
-              "title": "Tracer"
+              "title": "Tracer",
+              "attributes": {
+                "page-aliases": "delay-interceptor.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -37721,21 +37670,9 @@
             },
             {
               "module": "ROOT",
-              "path": "using-exchange-pattern-annotations.adoc",
-              "url": "/manual/using-exchange-pattern-annotations.html",
-              "title": "Using Exchange Pattern Annotations"
-            },
-            {
-              "module": "ROOT",
               "path": "using-propertyplaceholder.adoc",
               "url": "/manual/using-propertyplaceholder.html",
               "title": "Property placeholders"
-            },
-            {
-              "module": "ROOT",
-              "path": "uuidgenerator.adoc",
-              "url": "/manual/uuidgenerator.html",
-              "title": "UUID Generator"
             },
             {
               "module": "ROOT",
@@ -37748,6 +37685,12 @@
               "path": "variables.adoc",
               "url": "/manual/variables.html",
               "title": "Variables"
+            },
+            {
+              "module": "ROOT",
+              "path": "vaults.adoc",
+              "url": "/manual/vaults.html",
+              "title": "Secrets and Vaults"
             },
             {
               "module": "ROOT",
@@ -37765,7 +37708,10 @@
               "module": "ROOT",
               "path": "writing-components.adoc",
               "url": "/manual/writing-components.html",
-              "title": "Writing Components"
+              "title": "Writing Components",
+              "attributes": {
+                "page-aliases": "endpoint-annotations.adoc"
+              }
             }
           ]
         }

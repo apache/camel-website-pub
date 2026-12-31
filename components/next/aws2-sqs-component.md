@@ -277,11 +277,15 @@ from("aws2-sqs://MyQueue?amazonSQSClient=#client&defaultVisibilityTimeout=5&dele
         deleteAfterRead: false
       steps:
         - filter:
-            simple: "${header.login} == true"
+            expression:
+              simple:
+                expression: "${header.login} == true"
             steps:
               - setProperty:
                   name: CamelAwsSqsDeleteFiltered
-                  constant: "true"
+                  expression:
+                    constant:
+                      expression: "true"
               - to:
                   uri: mock:filter
 ```
@@ -338,7 +342,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: "Camel rocks!"
+            expression:
+              constant:
+                expression: "Camel rocks!"
         - to:
             uri: aws2-sqs://camel-1
             parameters:
@@ -412,10 +418,14 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsSqsOperation
-            constant: deleteMessage
+            expression:
+              constant:
+                expression: deleteMessage
         - setHeader:
             name: CamelAwsSqsReceiptHandle
-            constant: "123456"
+            expression:
+              constant:
+                expression: "123456"
         - to:
             uri: aws2-sqs://camel-1
             parameters:
@@ -459,7 +469,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsSqsOperation
-            constant: listQueues
+            expression:
+              constant:
+                expression: listQueues
         - to:
             uri: aws2-sqs://camel-1
             parameters:
@@ -503,7 +515,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsSqsOperation
-            constant: purgeQueue
+            expression:
+              constant:
+                expression: purgeQueue
         - to:
             uri: aws2-sqs://camel-1
             parameters:
@@ -589,7 +603,7 @@ from("direct:start")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

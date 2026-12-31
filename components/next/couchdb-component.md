@@ -72,6 +72,49 @@ The producer saves the document of the body when the `CamelCouchDbMethod` header
 
 The consumer sets this header to `UPDATE` or `DELETE`, and its body is the change, not the document. A route from a couchdb consumer straight to a couchdb producer therefore fails: when the consumer’s `CamelCouchDbMethod` header and its change reach the producer, it does not save or delete the change, and fails with a message that says the body is a change and not a document. To copy the document, get it first, with the `CamelCouchDbMethod` header set to `GET` and the `CamelCouchDbId` header that the consumer sets, or set the body to the document; once the body is a document, remove the `CamelCouchDbMethod` header, or set it to the method the producer must use. To store the change itself, remove the `CamelCouchDbMethod` header: the producer then saves the change as a new document with a generated id. In a route back to the database that the consumer reads, each such save is a new change in turn, so that route writes without end.
 
+## Connect and log in
+
+The login is on the endpoint. The component has no options for it. Keep the values in `application.properties`, and refer to them:
+
+```properties
+couchdb.username = orders
+couchdb.password = {{env:COUCHDB_PASSWORD}}
+```
+
+**Java**
+
+```java
+from("direct:save")
+    .to("couchdb:http://couchdb.example.com:5984/orders?username={{couchdb.username}}&password=RAW({{couchdb.password}})");
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="direct:save"/>
+    <to uri="couchdb:http://couchdb.example.com:5984/orders?username={{couchdb.username}}&amp;password=RAW({{couchdb.password}})"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:save
+      steps:
+        - to:
+            uri: couchdb:http://couchdb.example.com:5984/orders
+            parameters:
+              username: "{{couchdb.username}}"
+              password: "{{couchdb.password}}"
+```
+
+For TLS, use `couchdb:https://`.
+
+With a wrong login, the route does not start: `UnauthorizedException: unauthorized: Name or password is incorrect`. The text `You are not a server admin` means that `createDatabase` is on, and that the user (or no user) may not create a database.
+
 ## Message Body
 
 The component will use the message body as the document to be inserted. If the body is an instance of String, then it will be marshaled into a GSON object before insert. This means that the string must be valid JSON or the insert / update will fail, with an `InvalidPayloadException` that says the body is not valid JSON and has the parse error as its cause. If the body is an instance of a `com.google.gson.JsonElement` or a `com.ibm.cloud.cloudant.v1.model.Document` then it will be inserted as is. Otherwise (such as a `Map`, bytes or a stream), the producer will throw an unsupported body type exception. The JSON must be one object: a JSON array is not saved and fails with a message that says so. To save each document of an array, split it first, for example with the Split EIP.
@@ -206,7 +249,7 @@ The consumer starts at the current update sequence of the database, which it rea
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

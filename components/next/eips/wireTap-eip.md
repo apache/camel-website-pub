@@ -1,8 +1,234 @@
 # Wire Tap
 
-[Wire Tap](http://www.enterpriseintegrationpatterns.com/WireTap.html) from the [EIP patterns](enterprise-integration-patterns.md) allows you to route messages to a separate location while they are being forwarded to the ultimate destination.
+A Wire Tap sends a copy of the message to another place, and the route goes on without waiting for it. Use it for work that must not slow down the route, such as an audit log, statistics or a test system. It is the [Wire Tap](https://www.enterpriseintegrationpatterns.com/patterns/messaging/WireTap.html) from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![A message goes from the source to the destination, and the wire tap between them sends a copy to another channel](_images/eip/WireTap.gif)
+
+## Example
+
+The tapped route waits for a second. So `log:result` is before `log:tap` in the log:
+
+**Java**
+
+```java
+from("direct:start")
+    .to("log:foo")
+    .wireTap("direct:tap")
+    .to("log:result");
+
+from("direct:tap")
+    .delay(1000)
+    .setBody(constant("Tapped"))
+    .to("log:tap");
+```
+
+**XML**
+
+```xml
+<camel>
+
+  <route>
+    <from uri="direct:start"/>
+    <to uri="log:foo"/>
+    <wireTap uri="direct:tap"/>
+    <to uri="log:result"/>
+  </route>
+
+  <route>
+    <from uri="direct:tap"/>
+    <delay>
+      <constant>1000</constant>
+    </delay>
+    <setBody>
+      <constant>Tapped</constant>
+    </setBody>
+    <to uri="log:tap"/>
+  </route>
+
+</camel>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: log:foo
+        - wireTap:
+            uri: direct:tap
+        - to:
+            uri: log:result
+- route:
+    from:
+      uri: direct:tap
+      steps:
+        - delay:
+            expression:
+              constant:
+                expression: "1000"
+        - setBody:
+            expression:
+              constant:
+                expression: Tapped
+        - to:
+            uri: log:tap
+```
+
+## What the Tap Does
+
+ 
+|  | How it works |
+| --- | --- |
+| The message | The tap gets a copy of the exchange, with the same body, headers, exchange properties and variables. When it changes a header or sets a new body, the route does not see it. |
+| The reply | None. The exchange pattern is `InOnly`, and the result of the tap is dropped. |
+| Errors | An error in the tap does not stop the route. When the tap is a `direct:` route, the error handler of that route handles it. |
+| Transactions | The tap runs on another thread, so it is not part of the transaction of the route. |
+| Shutdown | Camel waits for the taps that still run or wait, up to the [shutdown timeout](../../../manual/graceful-shutdown.md). |
+> **Note**
+> The messages of the tap are only in memory. When they must not get lost, send them to a queue in the route itself, with a [Multicast](multicast-eip.md) or a second [To](to-eip.md).
+
+## A Destination That Depends on the Message
+
+The URI can have [Simple](../languages/simple-language.md) expressions, as in [To D](toD-eip.md). Here, the header `id` is part of the name of the queue:
+
+**Java**
+
+```java
+from("direct:start")
+    .wireTap("jms:queue:backup-${header.id}")
+    .to("bean:doSomething");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <wireTap uri="jms:queue:backup-${header.id}"/>
+  <to uri="bean:doSomething"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - wireTap:
+            uri: "jms:queue:backup-${header.id}"
+        - to:
+            uri: bean:doSomething
+```
+
+## When the Body Can Change
+
+The exchange is copied, but not the object in the body. When the body is a `Map`, a list or an object of your own, the route and the tap have the same one. When the tap changes it, the route sees the change, and the other way round.
+
+To prevent this, make a copy of the body in `onPrepare`:
+
+**Java**
+
+```java
+from("direct:start")
+    .wireTap("direct:tap").onPrepare(new CopyMap()).end()
+    .to("bean:doSomething");
+```
+
+**XML**
+
+```xml
+<camel>
+    <bean name="copyMap" type="com.acme.CopyMap"/>
+
+    <route>
+        <from uri="direct:start"/>
+        <wireTap uri="direct:tap" onPrepare="#copyMap"/>
+        <to uri="bean:doSomething"/>
+    </route>
+</camel>
+```
+
+**YAML**
+
+```yaml
+- beans:
+    - name: copyMap
+      type: com.acme.CopyMap
+
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - wireTap:
+            uri: direct:tap
+            onPrepare: "#copyMap"
+        - to:
+            uri: bean:doSomething
+```
+
+_Java-only: a Processor that copies the body_
+
+```java
+public class CopyMap implements Processor {
+    @Override
+    public void process(Exchange exchange) {
+        Map<?, ?> body = exchange.getMessage().getBody(Map.class);
+        exchange.getMessage().setBody(new HashMap<>(body));
+    }
+}
+```
+
+Text, numbers and other objects that cannot change need no copy.
+
+## The Thread Pool
+
+The taps run on a thread pool, by default with the settings of the [default profile](../../../manual/threading-model.md): 10 threads, up to 20, and 1000 messages that wait. When all of this is full, the tap runs on the thread of the route, which then waits for it.
+
+So when the destination is slow and there are many messages, give the Wire Tap a pool of its own, with a larger queue or with another policy for the messages that do not fit in:
+
+**Java**
+
+```java
+from("direct:start")
+    .wireTap("direct:tap").executorService("tapPool").end()
+    .to("mock:result");
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="direct:start"/>
+    <wireTap uri="direct:tap" executorService="#tapPool"/>
+    <to uri="mock:result"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - wireTap:
+            uri: direct:tap
+            executorService: "#tapPool"
+        - to:
+            uri: mock:result
+```
+
+> **Warning**
+> When the pool is full, a route that was called with a `ProducerTemplate` from inside another route can hang ([CAMEL-29072](https://issues.apache.org/jira/browse/CAMEL-29072)). Set the rejected policy of the pool to `Abort` to prevent this: the tap then fails with a `RejectedExecutionException`, that the error handler of the route handles.
+
+## Streams
+
+A body that is a stream can be read only once. With [Stream caching](../../../manual/stream-caching.md), which is on by default, both the tap and the route can read it.
 
 ## Options
 
@@ -59,128 +285,3 @@ The exchange properties are set on the `Exchange` by the EIP, unless otherwise s
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelToEndpoint** | Endpoint URI where this Exchange is being sent to. |  | String |
-
-## Wire Tap
-
-Camel’s Wire Tap will copy the original [Exchange](../../../manual/exchange.md) and set its [Exchange Pattern](../../../manual/exchange-pattern.md) to **`InOnly`**, as we want the tapped [Exchange](../../../manual/exchange.md) to be sent in a fire and forget style. The tapped [Exchange](../../../manual/exchange.md) is then sent in a separate thread, so it can run in parallel with the original. Beware that only the `Exchange` is copied - Wire Tap won’t do a deep clone (unless you specify a custom processor via **`onPrepare`** which does that). So all copies could share objects from the original `Exchange`.
-
-### Using Wire Tap
-
-In the example below, the exchange is wire tapped to the direct:tap route. This route delays message 1 second before continuing. This is because it allows you to see that the tapped message is routed independently of the original route, so that you would see log:result happens before log:tap
-
-**Java**
-
-```java
-from("direct:start")
-    .to("log:foo")
-    .wireTap("direct:tap")
-    .to("log:result");
-
-from("direct:tap")
-    .delay(1000).setBody().constant("Tapped")
-    .to("log:tap");
-```
-
-**XML**
-
-```xml
-<routes>
-
-  <route>
-    <from uri="direct:start"/>
-    <to uri="log:foo"/>
-    <wireTap uri="direct:tap"/>
-    <to uri="log:result"/>
-  </route>
-
-  <route>
-    <from uri="direct:tap"/>
-    <delay>
-      <constant>1000</constant>
-    </delay>
-    <setBody>
-      <constant>Tapped</constant>
-    </setBody>
-    <to uri="log:tap"/>
-  </route>
-
-</routes>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: log:foo
-        - wireTap:
-            uri: direct:tap
-        - to:
-            uri: log:result
-- route:
-    from:
-      uri: direct:tap
-      steps:
-        - delay:
-            expression:
-              constant:
-                expression: "1000"
-        - setBody:
-            expression:
-              constant:
-                expression: Tapped
-        - to:
-            uri: log:tap
-```
-
-### Wire tapping with dynamic URIs
-
-For example, to wire tap to a dynamic URI, then the URI uses the [Simple](../../4.22.x/languages/simple-language.md) language that allows to construct dynamic URIs.
-
-For example, to wire tap to a JMS queue where the header ID is part of the queue name:
-
-**Java**
-
-```java
-from("direct:start")
-    .wireTap("jms:queue:backup-${header.id}")
-    .to("bean:doSomething");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <wireTap uri="jms:queue:backup-${header.id}"/>
-  <to uri="bean:doSomething"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - wireTap:
-            uri: "jms:queue:backup-${header.id}"
-        - to:
-            uri: bean:doSomething
-```
-
-## WireTap Thread Pools
-
-The WireTap uses a thread pool to process the tapped messages. This thread pool will by default use the settings detailed in the [Threading Model](../../../manual/threading-model.md).
-
-In particular, when the pool is exhausted (with all threads used), further wiretaps will be executed synchronously by the calling thread. To remedy this, you can configure an explicit thread pool on the Wire Tap having either a different rejection policy, a larger worker queue, or more worker threads.
-
-## Wire tapping Streaming based messages
-
-If you Wire Tap a stream message body, then you should consider enabling [Stream caching](../../../manual/stream-caching.md) to ensure the message body can be read at each endpoint.
-
-See more details at [Stream caching](../../../manual/stream-caching.md).

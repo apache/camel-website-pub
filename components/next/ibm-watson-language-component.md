@@ -132,20 +132,24 @@ from("direct:sentiment")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:sentiment
-    steps:
-      - setBody:
-          constant: "I love this product! It's amazing!"
-      - to:
-          uri: ibm-watson-language:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            operation: analyzeText
-            analyzeSentiment: true
-            analyzeEntities: false
-            analyzeKeywords: false
-      - log: "Sentiment: ${header.CamelIBMWatsonLanguageSentimentLabel} (${header.CamelIBMWatsonLanguageSentimentScore})"
+- route:
+    from:
+      uri: direct:sentiment
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "I love this product! It's amazing!"
+        - to:
+            uri: ibm-watson-language:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              operation: analyzeText
+              analyzeSentiment: true
+              analyzeEntities: false
+              analyzeKeywords: false
+        - log:
+            message: "Sentiment: ${header.CamelIBMWatsonLanguageSentimentLabel} (${header.CamelIBMWatsonLanguageSentimentScore})"
 ```
 
 The full `AnalysisResults` object is returned in the body, containing all requested analyses (sentiment, entities, keywords, etc.). Common values like sentiment score and label are also available as headers for convenience.
@@ -174,20 +178,24 @@ from("direct:analyze")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:analyze
-    steps:
-      - setBody:
-          constant: "IBM Watson is an AI platform developed by IBM in Armonk, New York."
-      - to:
-          uri: ibm-watson-language:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            operation: analyzeText
-            analyzeSentiment: false
-            analyzeEntities: true
-            analyzeKeywords: true
-      - log: "Analysis complete: ${body}"
+- route:
+    from:
+      uri: direct:analyze
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "IBM Watson is an AI platform developed by IBM in Armonk, New York."
+        - to:
+            uri: ibm-watson-language:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              operation: analyzeText
+              analyzeSentiment: false
+              analyzeEntities: true
+              analyzeKeywords: true
+        - log:
+            message: "Analysis complete: ${body}"
 ```
 
 ### Comprehensive Analysis
@@ -214,20 +222,23 @@ from("direct:comprehensive")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:comprehensive
-    steps:
-      - setBody:
-          constant: "Apple Inc. announced record profits. The CEO praised the team's innovation."
-      - to:
-          uri: ibm-watson-language:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            operation: analyzeText
-            analyzeSentiment: true
-            analyzeEntities: true
-            analyzeKeywords: true
-            analyzeEmotion: true
+- route:
+    from:
+      uri: direct:comprehensive
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "Apple Inc. announced record profits. The CEO praised the team's innovation."
+        - to:
+            uri: ibm-watson-language:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              operation: analyzeText
+              analyzeSentiment: true
+              analyzeEntities: true
+              analyzeKeywords: true
+              analyzeEmotion: true
 ```
 
 ### Analyze URL
@@ -250,20 +261,24 @@ from("direct:url")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:url
-    steps:
-      - setHeader:
-          name: CamelIBMWatsonLanguageUrl
-          constant: "https://www.ibm.com/watson"
-      - to:
-          uri: ibm-watson-language:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            operation: analyzeUrl
-            analyzeSentiment: true
-            analyzeKeywords: true
-      - log: "Page sentiment: ${header.CamelIBMWatsonLanguageSentimentLabel}"
+- route:
+    from:
+      uri: direct:url
+      steps:
+        - setHeader:
+            name: CamelIBMWatsonLanguageUrl
+            expression:
+              constant:
+                expression: "https://www.ibm.com/watson"
+        - to:
+            uri: ibm-watson-language:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              operation: analyzeUrl
+              analyzeSentiment: true
+              analyzeKeywords: true
+        - log:
+            message: "Page sentiment: ${header.CamelIBMWatsonLanguageSentimentLabel}"
 ```
 
 ### Dynamic Feature Selection
@@ -284,25 +299,34 @@ from("direct:dynamic")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:dynamic
-    steps:
-      - setBody:
-          constant: "This is great news for the company!"
-      - setHeader:
-          name: CamelIBMWatsonLanguageAnalyzeSentiment
-          constant: true
-      - setHeader:
-          name: CamelIBMWatsonLanguageAnalyzeEmotion
-          constant: true
-      - setHeader:
-          name: CamelIBMWatsonLanguageAnalyzeKeywords
-          constant: false
-      - to:
-          uri: ibm-watson-language:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            operation: analyzeText
+- route:
+    from:
+      uri: direct:dynamic
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "This is great news for the company!"
+        - setHeader:
+            name: CamelIBMWatsonLanguageAnalyzeSentiment
+            expression:
+              constant:
+                expression: true
+        - setHeader:
+            name: CamelIBMWatsonLanguageAnalyzeEmotion
+            expression:
+              constant:
+                expression: true
+        - setHeader:
+            name: CamelIBMWatsonLanguageAnalyzeKeywords
+            expression:
+              constant:
+                expression: false
+        - to:
+            uri: ibm-watson-language:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              operation: analyzeText
 ```
 
 ### Custom Service URL
@@ -319,22 +343,23 @@ from("direct:regional")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:regional
-    steps:
-      - to:
-          uri: ibm-watson-language:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            serviceUrl: "https://api.us-south.natural-language-understanding.watson.cloud.ibm.com"
-            operation: analyzeText
+- route:
+    from:
+      uri: direct:regional
+      steps:
+        - to:
+            uri: ibm-watson-language:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              serviceUrl: "https://api.us-south.natural-language-understanding.watson.cloud.ibm.com"
+              operation: analyzeText
 ```
 
 ## Configuring Options
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -132,23 +132,21 @@ public class LdapServerProducer {
 }
 ```
 
-**XML (Spring)**
+**XML**
+
+In XML and YAML, the bean is the environment of the context, as a `Hashtable`. The component then creates a new `DirContext` for each message.
 
 ```xml
-<bean id="ldapserver" class="javax.naming.directory.InitialDirContext" scope="prototype">
-  <constructor-arg>
-    <props>
-      <prop key="java.naming.factory.initial">com.sun.jndi.ldap.LdapCtxFactory</prop>
-      <prop key="java.naming.provider.url">ldap://localhost:10389</prop>
-      <prop key="java.naming.security.authentication">none</prop>
-    </props>
-  </constructor-arg>
+<bean name="ldapserver" type="java.util.Hashtable">
+  <properties>
+    <property key="[java.naming.factory.initial]" value="com.sun.jndi.ldap.LdapCtxFactory"/>
+    <property key="[java.naming.provider.url]" value="ldap://localhost:10389"/>
+    <property key="[java.naming.security.authentication]" value="none"/>
+  </properties>
 </bean>
 ```
 
 **YAML**
-
-In YAML, the bean is the environment of the context, as a `Hashtable`. The component then creates a new `DirContext` for each message, as the prototype scope does in Spring.
 
 ```yaml
 - beans:
@@ -162,7 +160,7 @@ In YAML, the bean is the environment of the context, as a `Hashtable`. The compo
 
 The preceding example declares a regular Sun-based LDAP `DirContext` that connects anonymously to a locally hosted LDAP server.
 
-The producer closes the `DirContext` after each search. A `DirContext` bean must therefore be prototype scoped (`scope="prototype"` in Spring, `@Dependent` in Quarkus), so the registry gives a new instance for each message. A singleton `InitialDirContext` bean works for the first message only; the next message fails with an `IllegalStateException` that says the bean was closed. To share one bean, bind a `Hashtable` or `Map` with the environment of the `DirContext` instead, as in the YAML example, and the component creates and closes a new `DirContext` for each message.
+The producer closes the `DirContext` after each search. A `DirContext` bean must therefore be prototype scoped (`scope="prototype"` in Spring, `@Dependent` in Quarkus), so the registry gives a new instance for each message. A singleton `InitialDirContext` bean works for the first message only; the next message fails with an `IllegalStateException` that says the bean was closed. To share one bean, bind a `Hashtable` or `Map` with the environment of the `DirContext` instead, as in the XML and YAML examples, and the component creates and closes a new `DirContext` for each message.
 
 If no bean is found in the registry for the name in the URI, the message fails with a `NoSuchBeanException`.
 
@@ -283,39 +281,18 @@ public class LdapServerProducer {
 }
 ```
 
-**XML (Spring)**
+**XML**
 
 ```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<beans xmlns="http://www.springframework.org/schema/beans"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xmlns:context="http://www.springframework.org/schema/context"
-    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-    http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
-    http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
-
-    <sslContextParameters xmlns="http://camel.apache.org/schema/spring" id="sslContextParameters" >
-        <keyManagers keyPassword="{{keystore.pwd}}">
-            <keyStore resource="{{keystore.url}}" password="{{keystore.pwd}}"/>
-        </keyManagers>
-    </sslContextParameters>
-
-    <bean id="customSocketFactory" class="com.example.ldap.CustomSocketFactory">
-        <constructor-arg index="0" ref="sslContextParameters"/>
-    </bean>
-
-    <bean id="ldapserver" class="javax.naming.directory.InitialDirContext" scope="prototype">
-        <constructor-arg>
-            <props>
-                <prop key="java.naming.factory.initial">com.sun.jndi.ldap.LdapCtxFactory</prop>
-                <prop key="java.naming.provider.url">ldaps://127.0.0.1:10636</prop>
-                <prop key="java.naming.security.protocol">ssl</prop>
-                <prop key="java.naming.security.authentication">none</prop>
-                <prop key="java.naming.ldap.factory.socket">com.example.ldap.CustomSocketFactory</prop>
-            </props>
-        </constructor-arg>
-    </bean>
-</beans>
+<bean name="ldapserver" type="java.util.Hashtable">
+  <properties>
+    <property key="[java.naming.factory.initial]" value="com.sun.jndi.ldap.LdapCtxFactory"/>
+    <property key="[java.naming.provider.url]" value="ldaps://127.0.0.1:10636"/>
+    <property key="[java.naming.security.protocol]" value="ssl"/>
+    <property key="[java.naming.security.authentication]" value="none"/>
+    <property key="[java.naming.ldap.factory.socket]" value="com.example.ldap.CustomSocketFactory"/>
+  </properties>
+</bean>
 ```
 
 **Custom Socket Factory**
@@ -505,7 +482,7 @@ public class CustomSocketFactory extends SSLSocketFactory {
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

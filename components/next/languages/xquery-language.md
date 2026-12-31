@@ -1,10 +1,52 @@
 # XQuery
 
-**Since Camel 1.0**
-
 Camel supports [XQuery](http://www.w3.org/TR/xquery/) to allow an [Expression](../../../manual/expression.md) or [Predicate](../../../manual/predicate.md) to be used in the [DSL](../../../manual/dsl.md).
 
 For example, you could use XQuery to create a predicate in a [Message Filter](../eips/filter-eip.md) or as an expression for a [Recipient List](../eips/recipientList-eip.md).
+
+-   **Category**: XML, Transformation
+-   **Use it as**: Expression or predicate: `xquery`
+-   **Reads**: The message body, or a header, variable or exchange property with [`source`](#_language_option_source)
+-   **Status**: Stable, since Camel 1.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/saxon.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/saxon.md) (JVM and native)
+-   **Configure it**: `camel.language.xquery.*` in `application.properties`, see [the options](#_language_configuration)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-saxon</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-saxon-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-saxon</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-saxon` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (7) | [Language Configuration](#_language_configuration) (1) | [Message Body](#_generated_body)
 
 ## XQuery Language options
 
@@ -219,30 +261,20 @@ Namespaces ns = new Namespaces("c", "http://acme.com/cheese")
                      .add("b", "http://acme.com/beer");
 ```
 
-When using namespaces in XML DSL then it is different, as you set up the namespaces in the XML root tag (or one of the `camelContext`, `routes`, `route` tags).
+When using namespaces in XML DSL then it is different, as you set up the namespaces in the XML root tag (`camel` or `routes`), or in the `route` tag.
 
-In the XML example below we use Spring XML where the namespace is declared in the root tag `beans`, in the line with `xmlns:foo="http://example.com/person"`:
+In the XML example below, the namespace is declared with `xmlns:foo="http://example.com/person"`:
 
-_XML-only:_
+_XML-only: a namespace_
 
 ```xml
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:foo="http://example.com/person"
-       xsi:schemaLocation="
-       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
-
-  <camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-    <route>
-      <from uri="activemq:MyQueue"/>
-      <filter>
-        <xquery>/foo:person[@name='James']</xquery>
-        <to uri="mqseries:SomeOtherQueue"/>
-      </filter>
-    </route>
-  </camelContext>
-</beans>
+<route xmlns:foo="http://example.com/person">
+  <from uri="activemq:MyQueue"/>
+  <filter>
+    <xquery>/foo:person[@name='James']</xquery>
+    <to uri="mqseries:SomeOtherQueue"/>
+  </filter>
+</route>
 ```
 
 This namespace uses `foo` as prefix, so the `<xquery>` expression uses `foo:` to use this namespace.
@@ -307,7 +339,8 @@ from("direct:start")
                 expression: "/c:person[@name='James']"
                 namespacesRef: "myNamespaces"
             steps:
-              - to: "mock:result"
+              - to:
+                  uri: "mock:result"
 ```
 
 Each prefix is configured as a `namespaces[prefix]` property on the bean, with the namespace URI as the value. In Java DSL there is no need for this, as the `Namespaces` builder is passed to the expression directly, as shown above.
@@ -442,18 +475,3 @@ XQuery is a very powerful language for querying, searching, sorting and returnin
 -   Mike Kay’s [XQuery Primer](http://www.stylusstudio.com/xquery_primer.html)
     
 -   The W3Schools [XQuery Tutorial](http://www.w3schools.com/xml/xquery_intro.asp)
-    
-
-## Dependencies
-
-To use XQuery in your Camel routes, you need to add the dependency on **camel-saxon**, which implements the XQuery language.
-
-If you use Maven you could add the following to your `pom.xml`, substituting the version number for the latest & greatest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-saxon</artifactId>
-  <version>x.x.x</version>
-</dependency>
-```

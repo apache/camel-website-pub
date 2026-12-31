@@ -123,6 +123,42 @@ camel.main.globalOptions[CamelLogDebugBodyMaxChars] = 500
 > **Note**
 > You can customize the limit when Camel clips the body in the log. You can use a limit of 0 to disable limit, so the entire body is shown. Setting a negative value, such as -1, means the message body is not logged at all.
 
+## Slowing down the routes with the delayer
+
+A route can be too fast to follow in the log. The delayer waits a fixed time before each step, which is handy in a demo, or while you trace a route. Do not use it in production: to delay messages there, use the [Delay](../components/4.22.x/eips/delay-eip.md) EIP.
+
+This route waits 200 milliseconds before each step:
+
+**Java**
+
+```java
+from("direct:start").delayer(200)
+    .to("mock:result");
+```
+
+**XML**
+
+```xml
+<route delayer="200">
+    <from uri="direct:start"/>
+    <to uri="mock:result"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    delayer: "200"
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: mock:result
+```
+
+To delay all the routes, use `camelContext.setDelayer(200)` in Java. The `delayer` of a route overrides it.
+
 ## See Also
 
 -   [Backlog Tracer](backlog-tracer.md)

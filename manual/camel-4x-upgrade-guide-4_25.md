@@ -5,10 +5,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-507 entries in this guide:
+522 entries in this guide:
 
--   196 Breaking
--   276 Behavior change
+-   199 Breaking
+-   288 Behavior change
 -   22 Deprecation
 -   13 Good to know
 
@@ -214,7 +214,7 @@ Breaking
 -   `enrich`, `enrichWith`, `pollEnrich` and `pollEnrichWith` now read the builder when Camel creates their processor. Before, they read it in the DSL method, so a later change of the same builder object did not count.
     
 
-A route can now fail where these EIPs left out an option before. An option with the value `null` can now stop the route from starting, as for `to` (CAMEL-28997). `enrich` can fail for each message when a file endpoint has `fileName("{{?key}}")` and the property has a value. `toD` with such a builder can fail in the same way (CAMEL-28992).
+A route can now fail where these EIPs left out an option before. `enrich` can fail for each message when a file endpoint has `fileName("{{?key}}")` and the property has a value. `toD` with such a builder can fail in the same way (CAMEL-28992).
 
 To leave out such an option as before, use a builder without it for these EIPs. For the third point, write `a b` into the property when the endpoint must still get `a b`. For the fourth point, do not change a builder after you pass it to `enrich`, `enrichWith`, `pollEnrich` or `pollEnrichWith`.
 
@@ -510,6 +510,12 @@ The backlog tracer and the backlog debugger now include the metadata of the atta
 
 The SPI interfaces `org.apache.camel.spi.BacklogTracer` and `org.apache.camel.spi.BacklogDebugger` have the new methods `isIncludeAttachments` and `setIncludeAttachments`, which a custom implementation must implement. `org.apache.camel.attachment.Attachment` (camel-attachments) extends the new `org.apache.camel.trait.message.AttachmentDetails`, with default methods for `getContentType` and `getFileName`.
 
+### camel-core - the tracing pattern is in use
+
+Behavior change
+
+The option `camel.main.tracingPattern`, and `setTracingPattern` of the `CamelContext`, had no effect: with tracing enabled, all routes and nodes were logged. Now only those that match the pattern are logged, as the documentation says. The lines for the start and the end of a route are only logged when the pattern matches the id of the route, also when the pattern is set on the `Tracer` or in JMX.
+
 ### camel-main - a class in routesBuilderClasses that cannot be found fails the start
 
 Breaking
@@ -544,6 +550,12 @@ With `camel.main.durationMaxIdleSeconds`, Camel Main restarted the idle time whe
 
 Camel can therefore stop later than before. An application that gets its next message within the idle time after the end of the previous one can now keep running, where it could stop before: for example with an idle time of 3 seconds, and a message every 5 seconds that takes 3.5 seconds. `durationMaxMessages` or `durationMaxSeconds` can stop Camel after a number of messages or after a time.
 
+### camel-main - port options can be set with environment variables
+
+Behavior change
+
+The environment variables `CAMEL_SERVER_PORT`, `CAMEL_MANAGEMENT_PORT`, `CAMEL_REST_PORT` and `CAMEL_VAULT_HASHICORP_PORT` had no effect, as Camel Main skipped every variable with a name that ends in `_PORT`. They now set `camel.server.port`, `camel.management.port`, `camel.rest.port` and `camel.vault.hashicorp.port`, and win over `application.properties`, like all others. The variables that Kubernetes adds for its services, such as `CAMEL_SERVER_PORT=tcp://10.0.0.11:8080`, are still skipped.
+
 ### camel-main - startupRecorder jfr fails the start without camel-jfr, and the dev profile honors tracingStandby=false
 
 Breaking
@@ -551,6 +563,14 @@ Breaking
 `camel.main.startupRecorder=jfr` is now handled as its long form `java-flight-recorder` everywhere, also by runtimes that configure Camel without Camel Main (such as Spring Boot). Without `camel-jfr` on the classpath, `jfr` now fails the start with `Cannot find Camel Java Flight Recorder on classpath`, as `java-flight-recorder` already did; before, Camel started without a recording. Add `camel-jfr`, or remove the option. `off` is handled as `false` in the same way.
 
 With the `dev` profile, `camel.main.tracingStandby=false` now wins over the default of the profile, as the other dev profile defaults do. Before, the dev profile always turned tracing standby on.
+
+### camel-main - the start of an argument name must match one argument, and -pro is removed
+
+Breaking
+
+The command line arguments of `Main` (also the Spring `Main`) can be given by the start of their full name, such as `-prop` for `-propertiesLocation`. When the start matches more than one argument, `Main` now prints `Ambiguous option`, with the arguments it matches, and stops. Before, the first argument in the list was used: `-p`, `-pr` and `-pro` were all `-propertiesLocation`, and `-dur` was `-duration`. Use the short name or more of the full name, such as `-pl`, `-prof` or `-profile`.
+
+The short name `-pro` of `-profile` is removed. It never set the profile, as it was taken as the start of `-propertiesLocation`: `java -jar myapp.jar -pro dev` failed with `Properties file dev not found in classpath`. Use `-profile`.
 
 ### camel-main - typeConverterStatisticsEnabled tells what the statistics really do
 
@@ -563,6 +583,19 @@ Behavior change
 Behavior change
 
 `camel.main.virtualThreadsEnabled` and `camel.main.typeConverterStatisticsEnabled` were read from the OS environment variables and the JVM system properties even when `camel.main.autoConfigurationEnvironmentVariablesEnabled` or `camel.main.autoConfigurationSystemPropertiesEnabled` was set to `false`, while every other option of Camel Main ignored them. Now these two options ignore a disabled source too: for example `CAMEL_MAIN_VIRTUALTHREADSENABLED=true` no longer turns on virtual threads when the OS environment variables are disabled. Set the option in `application.properties` instead, or enable the source again.
+
+### camel-resilience4j - the record and ignore exceptions of a named or default configuration are in use
+
+Behavior change
+
+The `recordExceptions` and `ignoreExceptions` of a named Resilience4j configuration (the `configuration` option of the Circuit Breaker EIP), and of the default configuration of the `CamelContext`, are now used. Before, only the ones of the inline `resilience4jConfiguration` were:
+
+-   With `recordExceptions` in such a configuration, every failed call counted as a success. The exception was lost, the fallback did not run, and the message continued. The recorded exceptions now fail the exchange or run the fallback, and count for opening the circuit breaker.
+    
+-   `ignoreExceptions` in such a configuration had no effect.
+    
+
+A list in the inline configuration replaces the one of the named configuration, as for the other options.
 
 ### camel-support - KeyValueRepository stores text as text and binary as byte\[\], never Java serialization
 
@@ -1107,6 +1140,12 @@ Behavior change
 
 A `httpSocketTimeout` below one second was silently truncated to zero (= no socket timeout, reads hang indefinitely) because the value was converted with `Timeout.ofSeconds(duration.getSeconds())`, which drops the sub-second part. It is now converted with `Timeout.ofMilliseconds(duration.toMillis())`, so a value such as `500ms` is applied as configured. Users who relied on the accidental no-timeout behaviour by setting an `httpSocketTimeout` below 1 second should either switch to a value of 1 second or more, or set it to `0` (no timeout). Note that removing the option restores the default of 5 seconds, not no timeout.
 
+### camel-as2 - server/listen: Disposition-Notification-Options without an importance
+
+Behavior change
+
+A `Disposition-Notification-Options` parameter that leaves out the importance of RFC 4130 section 7.3 (`signed-receipt-micalg=sha-512` instead of `signed-receipt-micalg=optional, sha-512`) is now read as the values it carries. Before, the first value was read as the importance and dropped, so the `Received-Content-MIC` of the MDN used the next algorithm, or `sha1` when there was none; and a parameter without an importance swallowed the parameter after it, which could leave `signed-receipt-micalg` unread and close the connection with a `NullPointerException` and no MDN. A header without `signed-receipt-micalg` now gets an MDN with a `sha1` MIC instead of no answer. The same applies to `signed-receipt-protocol=pkcs7-signature` without an importance: its value is now kept, instead of being dropped or swallowing the `signed-receipt-micalg` after it.
+
 ### camel-as2 - server/listen: MIC of a message signed, then compressed, then encrypted
 
 Good to know
@@ -1396,6 +1435,12 @@ A URI with path segments after the container, such as `azure-storage-blob://acco
 Breaking
 
 The `credentialType` option supports `SHARED_ACCOUNT_KEY`, `SHARED_KEY_CREDENTIAL` and `AZURE_IDENTITY`. Any other value of the shared `CredentialType` enum (such as `AZURE_SAS`, `CONNECTION_STRING` or `CLIENT_SECRET`) silently used the `DefaultAzureCredential` of azure-identity before, as `AZURE_IDENTITY` does. The endpoint now fails to start with an `IllegalArgumentException` for such a value, unless the `serviceClient` option is set. Use `credentialType=AZURE_IDENTITY` to keep the authentication that was used.
+
+### camel-bean - @Pattern on your own annotation sets the exchange pattern
+
+Behavior change
+
+An annotation of your own that has `@Pattern(ExchangePattern.InOnly)` now makes a method of a `@Produce` interface one-way, as documented. Since Camel 3.6 it was ignored, and the call waited for a reply (InOut).
 
 ### camel-bindy - a CSV model with two fields on the same position fails
 
@@ -1875,6 +1920,12 @@ Breaking
 
 The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers, which set the class to which the documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized, are now ignored unless the new `allowDocumentClassFromHeader` endpoint option is set to `true`. Without it, the producer uses the `documentClass` option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set `allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
 
+### camel-endpointdsl - an option with the value null is left out
+
+Behavior change
+
+An Endpoint DSL option set to `null`, such as `file(dir).fileName(name)` with a `null` name, now counts as not set and is left out of the endpoint uri. Before, it stopped the route from starting with a `NullPointerException`.
+
 ### camel-exec - an invalid exitValues fails at startup
 
 Behavior change
@@ -1905,6 +1956,14 @@ The `camel-fhir` component has the following behavior changes in Camel 4.25:
     
 -   The `deferModelScanning` option has no effect when a user-provided `fhirContext` is set. The user controls the performance options of their own context.
     
+
+### camel-fhir - the options of the component apply to the endpoints
+
+Behavior change
+
+Only `serverUrl`, `fhirContext` and `client` of the component were used by its endpoints. All other options that were set on the component, such as `camel.component.fhir.accessToken`, `username`, `password`, the proxy, the timeouts and `validationMode`, were ignored. Now they apply to every endpoint that does not set them itself.
+
+Check the options that you have set on the component: they had no effect before. An `accessToken` on the component also wins over a `username` on an endpoint, as `accessToken` always wins over `username`.
 
 ### camel-file - a file cut off by a route stop is not moved to moveFailed
 
@@ -2336,6 +2395,12 @@ The `retentionPolicy` option no longer defaults to `default`, a retention policy
 Breaking
 
 The Spring Boot starter now reads its options from `camel.security.jasypt.*`, the same keys as Camel Main. Rename `camel.component.jasypt.<option>` to `camel.security.jasypt.<option>` (for example `camel.security.jasypt.password=sysenv:JASYPT_PASSWORD`). The old keys are no longer read.
+
+### camel-java-joor-dsl, Camel CLI - a bean in a Java file is post-processed once
+
+Behavior change
+
+With the Camel CLI, a class with `@BindToRegistry`, `@Configuration`, `@Component` or `@ApplicationScoped` in a `.java` file was post-processed twice. A method with `@Consume` had two consumers, so a timer or a consumer with `multipleConsumers=true` called it twice for each message. A method with `@BindToRegistry` was called twice, and made two beans. Both now happen once.
 
 ### camel-jaxb - failures that were hidden
 
@@ -3248,6 +3313,18 @@ Good to know
 
 The `batch` operation now resolves a `jsonSchema` such as `resource:classpath:schemas/ticket.schema.json` when the endpoint starts, as the `chat-completion` and `responses` operations do. Before, it took the value as the schema itself and failed every exchange with `Invalid JSON schema content provided in header/option`.
 
+### camel-openapi-rest-dsl-generator - generated XML with a rest configuration has camel as root element
+
+Behavior change
+
+The goals `generate-xml` and `generate-xml-with-dto` of the `camel-restdsl-openapi-plugin` put the `restConfiguration` into the root element `rests`. Camel could not load such a file: `Unexpected element restConfiguration`. The root element is now `camel`. Without a rest configuration (`restConfiguration=false`), it is still `rests`.
+
+### camel-openapi-rest-dsl-generator, Camel CLI - generated YAML uses the canonical notation
+
+Behavior change
+
+The goals `generate-yaml` and `generate-yaml-with-dto` of the `camel-restdsl-openapi-plugin`, and `camel generate rest`, wrote the deprecated short form `to: "direct:getOrder"`. They now write `to:` with a `uri`, and the `log` of a generated route with a `message`. Both forms can be loaded.
+
 ### camel-openfeature - different provider options for one domain fail, a provider bean is not shut down
 
 Breaking
@@ -3386,6 +3463,16 @@ Existing routes answer the same requests as before. With `camel-platform-http-ve
 Breaking
 
 Camel now uses Jolokia 2.7.0. Jolokia runs its own calls to the MBean server as a JAAS subject with a principal of the class `org.jolokia.server.core.auth.JolokiaAgentPrincipal`. Before, the name of this principal was `JolokiaAgentPrincipal`; now it is `jolokia`, which Jolokia takes from its new `jaasInternalRoleNames` option (default `jolokia`). A deployment that authorizes JMX operations by the name of the principal must now allow `jolokia`, or set the system property `-Djolokia.jaasInternalRoleNames=JolokiaAgentPrincipal` to keep the old name.
+
+### camel-platform-http-main - static files below a context path, and images
+
+Behavior change
+
+With `camel.server.staticEnabled=true` and a `camel.server.staticContextPath` such as `/ui`, only the index page was served. Now `/ui/page.html` is the file `page.html` of `camel.server.staticSourceDir`, or of the classpath. The file `ui/page.html` is still served too, when there is no `page.html`.
+
+A path that ends with `/` now gives the `index.html` of that directory. Before, it always gave the one of the root directory, which is still used when the directory has none.
+
+Images and other binary files were damaged, and are now sent unchanged.
 
 ### camel-platform-http-starter - the exception of a failed route is in the HTTP server metrics and traces
 
@@ -3979,6 +4066,14 @@ Inside a Spring transaction, the `spring-jdbc` producer used the connection of t
 Behavior change
 
 Without the `queues` option, a consumer consumes a queue with a generated name, and a producer with `autoDeclareProducer=true` declares one. Auto-declare now declares such a queue as not durable, exclusive and auto-delete (as a Spring AMQP `AnonymousQueue`), so that RabbitMQ deletes it when the consumer stops or the connection closes. Before, it was durable and not auto-delete: as the name is new on every start, each start left a queue behind that stayed bound to the exchange and collected messages. The queue is exclusive only when the `amqpAdmin` is a `RabbitAdmin` on the connection factory of the consumer. With a `CachingConnectionFactory` in `CONNECTION` cache mode, or an `amqpAdmin` on another connection factory (such as the `RabbitAdmin` of Spring Boot, when the endpoint has its own `connectionFactory`), the queue is not exclusive, and so durable and auto-delete, as RabbitMQ 4.3 denies queues that are neither durable nor exclusive by default (the deprecated feature `transient_nonexcl_queues`); the same applies with `arg.queue.exclusive=false`. A queue with a generated name and `queue.x-queue-type=quorum` or `stream` in the `args` keeps the old flags by default, as RabbitMQ declares quorum and stream queues only as durable, not exclusive and not auto-delete (`arg.queue.exclusive=false`, `arg.queue.durable=true` and `arg.queue.autoDelete=false`). Set `arg.queue.durable=true`, `arg.queue.autoDelete=false` and `arg.queue.exclusive=false` for the old behaviour. The queues of the `queues` option are not changed: they are still durable by default.
+
+### camel-spring-rabbitmq - missing connectionFactory fails at startup
+
+Breaking
+
+Creating a `spring-rabbitmq` producer (as well as `createConsumer`, `createPollingConsumer`, `createInOnlyTemplate`, `createInOutTemplate`, and `createMessageListenerContainer`) now fails with an `IllegalArgumentException` when no `connectionFactory` is configured on the component or endpoint, or bound in the registry for autowiring. Previously, with the default `autoDeclareProducer=false` and `testConnectionOnStartup=false`, a route with a `to("spring-rabbitmq:…​")` producer and no `connectionFactory` started and only failed when sending a message; now the route fails to start.
+
+`SpringRabbitMQEndpoint` also logs a `WARN` during initialization when an entry in the `args` option (or an `arg.*` endpoint URI parameter) does not start with one of the recognized prefixes (`consumer.`, `exchange.`, `queue.`, `binding.`, `dlq.exchange.`, `dlq.queue.`, `dlq.binding.`) or match `x-dead-letter-exchange` or `x-dead-letter-routing-key`.
 
 ### camel-spring-rabbitmq - retryDelay 0 retries without a delay, a negative retryDelay fails at startup
 
@@ -4661,6 +4756,12 @@ Breaking
 
 As the Google dev services all run Floci GCP on port `4588`, `camel infra run google pub-sub` no longer starts next to another of them, as it did on port `8085`. It does not need to: a running Google dev service, such as `camel infra run google storage`, already serves Pub/Sub on `localhost:4588`. To start a Pub/Sub dev service of its own anyway, give it another port with `--port`.
 
+### Camel CLI - the Kubernetes probes of a Spring Boot application include the state of Camel
+
+Behavior change
+
+With `camel kubernetes run` and `camel kubernetes export` on Spring Boot, the liveness and readiness probes now include the state of Camel, as they do on Quarkus. Before, they only had the state of Spring Boot, so a pod with a route that is down was ready. Such a pod now gets no traffic, and a rollout waits for it. To go back, set `management.endpoint.health.group.liveness.include=livenessState` and `management.endpoint.health.group.readiness.include=readinessState` in `application.properties`.
+
 ### Camel CLI - the short commands run with the C1 compiler only
 
 Behavior change
@@ -4708,6 +4809,12 @@ The reference data of the server changed too:
     
 -   The `camel://testing/infra-services` and `camel://testing/infra-service/{scheme}` resources know more component schemes. `spring-rabbitmq` replaces `rabbitmq`, and `elasticsearch-rest-client` replaces `elasticsearch-rest`. The usage snippets of the JMS and FTP schemes called a factory method that does not exist. They now compile, and `sftp` and `ftps` get a server of their own protocol. The new `creation` and `imports` have the expression that creates the service and the types it needs. `factoryClass` is absent for a service that is created with its constructor (`sftp` and `mina-sftp`), and several entries of the list can have the same `serviceClass`.
     
+
+### camel-jbang-mcp - camel\_security\_advisories needs a camelVersion of the form x.y.z
+
+Breaking
+
+The `camel_security_advisories` tool of the Camel CLI MCP server now fails when `camelVersion` is a release line, such as `4.18`, or not a version. Before, a line was taken as its first release (`4.18.0`), so the answer also had the advisories that the later releases of the line fix. Give the whole version, such as `4.18.6`. The error has the releases of the line.
 
 ### camel-jbang-mcp - camel\_write\_file is marked destructive
 

@@ -19,7 +19,7 @@ You must have a valid Azure subscription. More information is available at [Azur
 -   **Use it as**: Producer only (`to`)
 -   **Status**: Stable, since Camel 4.19
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/azure-functions.md)
--   **Secrets**: [`clientSecret`](#_endpoint_query_option_clientSecret), [`functionKey`](#_endpoint_query_option_functionKey), [`hostKey`](#_endpoint_query_option_hostKey), [`storageAccountConnectionString`](#_endpoint_query_option_storageAccountConnectionString) and [2 more](#_endpoint_options)  
+-   **Secrets**: [`clientSecret`](#_endpoint_query_option_clientSecret), [`functionKey`](#_endpoint_query_option_functionKey), [`hostKey`](#_endpoint_query_option_hostKey), [`storageAccountConnectionString`](#_endpoint_query_option_storageAccountConnectionString) and [2 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 -   **Run it locally**: `camel infra run azure functions` ([Dev Services](../../manual/camel-jbang-dev-services.md))
 
@@ -287,7 +287,9 @@ from("direct:invoke")
       uri: direct:invoke
       steps:
         - setBody:
-            constant: '{"name": "World"}'
+            expression:
+              constant:
+                expression: '{"name": "World"}'
         - to:
             uri: azure-functions:myFunctionApp/HelloFunction
             parameters:
@@ -425,7 +427,7 @@ from("direct:create")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

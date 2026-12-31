@@ -157,79 +157,89 @@ Apart from the Component, Camel Spring Batch provides also support classes, whic
 
 `CamelItemReader` can be used to read batch data directly from the Camel infrastructure.
 
-For example, the snippet below is configuring Spring Batch to read data from JMS queue.
+For example, the snippet below is configuring Spring Batch to read data from a JMS queue.
 
-_XML-only: Spring Batch job with CamelItemReader bean_
+_Java-only: Spring Batch job that reads from a Camel endpoint_
 
-```xml
-<bean id="camelReader" class="org.apache.camel.component.spring.batch.support.CamelItemReader">
-  <constructor-arg ref="consumerTemplate"/>
-  <constructor-arg value="jms:dataQueue"/>
-</bean>
+```java
+@Bean
+public CamelItemReader<String> camelReader(ConsumerTemplate consumerTemplate) {
+    return new CamelItemReader<>(consumerTemplate, "jms:dataQueue");
+}
 
-<batch:job id="myJob">
-  <batch:step id="step">
-    <batch:tasklet>
-      <batch:chunk reader="camelReader" writer="someWriter" commit-interval="100"/>
-    </batch:tasklet>
-  </batch:step>
-</batch:job>
+@Bean
+public Job myJob(JobRepository jobRepository, CamelItemReader<String> camelReader, ItemWriter<String> someWriter) {
+    Step step = new StepBuilder("step", jobRepository)
+            .<String, String> chunk(100)
+            .reader(camelReader)
+            .writer(someWriter)
+            .build();
+    return new JobBuilder("myJob", jobRepository).start(step).build();
+}
 ```
 
 #### CamelItemWriter
 
 `CamelItemWriter` has similar purpose as `CamelItemReader`, but it is dedicated to write chunk of the processed data.
 
-For example, the snippet below is configuring Spring Batch to read data from JMS queue.
+For example, the snippet below is configuring Spring Batch to write data to a JMS queue.
 
-_XML-only: Spring Batch job with CamelItemWriter bean_
+_Java-only: Spring Batch job that writes to a Camel endpoint_
 
-```xml
-<bean id="camelwriter" class="org.apache.camel.component.spring.batch.support.CamelItemWriter">
-  <constructor-arg ref="producerTemplate"/>
-  <constructor-arg value="jms:dataQueue"/>
-</bean>
+```java
+@Bean
+public CamelItemWriter<String> camelWriter(ProducerTemplate producerTemplate) {
+    return new CamelItemWriter<>(producerTemplate, "jms:dataQueue");
+}
 
-<batch:job id="myJob">
-  <batch:step id="step">
-    <batch:tasklet>
-      <batch:chunk reader="someReader" writer="camelwriter" commit-interval="100"/>
-    </batch:tasklet>
-  </batch:step>
-</batch:job>
+@Bean
+public Job myJob(JobRepository jobRepository, ItemReader<String> someReader, CamelItemWriter<String> camelWriter) {
+    Step step = new StepBuilder("step", jobRepository)
+            .<String, String> chunk(100)
+            .reader(someReader)
+            .writer(camelWriter)
+            .build();
+    return new JobBuilder("myJob", jobRepository).start(step).build();
+}
 ```
 
 #### CamelItemProcessor
 
-`CamelItemProcessor` is the implementation of Spring Batch `org.springframework.batch.item.ItemProcessor` interface. The latter implementation relays on the [Request Reply pattern](eips/requestReply-eip.md) to delegate the processing of the batch item to the Camel infrastructure. The item to process is sent to the Camel endpoint as the body of the message.
+`CamelItemProcessor` is the implementation of Spring Batch `org.springframework.batch.infrastructure.item.ItemProcessor` interface. The latter implementation relays on the [Request Reply pattern](eips/requestReply-eip.md) to delegate the processing of the batch item to the Camel infrastructure. The item to process is sent to the Camel endpoint as the body of the message.
 
 For example, the snippet below performs simple processing of the batch item using the [Direct endpoint](direct-component.md) and the [Simple expression language](languages/simple-language.md).
 
-_XML-only: Spring Batch job with CamelItemProcessor and Camel route_
+_Java-only: Spring Batch job that processes each item with a Camel route_
 
-```xml
-<camel:camelContext>
-  <camel:route>
-    <camel:from uri="direct:processor"/>
-    <camel:setExchangePattern pattern="InOut"/>
-    <camel:setBody>
-      <camel:simple>Processed ${body}</camel:simple>
-    </camel:setBody>
-  </camel:route>
-</camel:camelContext>
+```java
+@Bean
+public RouteBuilder processorRoute() {
+    return new RouteBuilder() {
+        @Override
+        public void configure() {
+            from("direct:processor")
+                .setBody(simple("Processed ${body}"));
+        }
+    };
+}
 
-<bean id="camelProcessor" class="org.apache.camel.component.spring.batch.support.CamelItemProcessor">
-  <constructor-arg ref="producerTemplate"/>
-  <constructor-arg value="direct:processor"/>
-</bean>
+@Bean
+public CamelItemProcessor<String, String> camelProcessor(ProducerTemplate producerTemplate) {
+    return new CamelItemProcessor<>(producerTemplate, "direct:processor");
+}
 
-<batch:job id="myJob">
-  <batch:step id="step">
-    <batch:tasklet>
-      <batch:chunk reader="someReader" writer="someWriter" processor="camelProcessor" commit-interval="100"/>
-    </batch:tasklet>
-  </batch:step>
-</batch:job>
+@Bean
+public Job myJob(
+        JobRepository jobRepository, ItemReader<String> someReader,
+        CamelItemProcessor<String, String> camelProcessor, ItemWriter<String> someWriter) {
+    Step step = new StepBuilder("step", jobRepository)
+            .<String, String> chunk(100)
+            .reader(someReader)
+            .processor(camelProcessor)
+            .writer(someWriter)
+            .build();
+    return new JobBuilder("myJob", jobRepository).start(step).build();
+}
 ```
 
 #### CamelJobExecutionListener
@@ -240,31 +250,28 @@ The `org.springframework.batch.core.job.JobExecution` instance produced by the S
 
 The example snippet below sends Spring Batch job execution events to the JMS queue.
 
-_XML-only: Spring Batch job with CamelJobExecutionListener_
+_Java-only: Spring Batch job that sends its events to a Camel endpoint_
 
-```xml
-<bean id="camelJobExecutionListener" class="org.apache.camel.component.spring.batch.support.CamelJobExecutionListener">
-  <constructor-arg ref="producerTemplate"/>
-  <constructor-arg value="jms:batchEventsBus"/>
-</bean>
+```java
+@Bean
+public CamelJobExecutionListener camelJobExecutionListener(ProducerTemplate producerTemplate) {
+    return new CamelJobExecutionListener(producerTemplate, "jms:batchEventsBus");
+}
 
-<batch:job id="myJob">
-  <batch:step id="step">
-    <batch:tasklet>
-      <batch:chunk reader="someReader" writer="someWriter" commit-interval="100"/>
-    </batch:tasklet>
-  </batch:step>
-  <batch:listeners>
-    <batch:listener ref="camelJobExecutionListener"/>
-  </batch:listeners>
-</batch:job>
+@Bean
+public Job myJob(JobRepository jobRepository, Step step, CamelJobExecutionListener camelJobExecutionListener) {
+    return new JobBuilder("myJob", jobRepository)
+            .listener(camelJobExecutionListener)
+            .start(step)
+            .build();
+}
 ```
 
 ## Configuring Options
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

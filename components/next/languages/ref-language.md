@@ -1,10 +1,17 @@
 # Ref
 
-**Since Camel 2.8**
-
 The Ref Expression Language is really just a way to lookup a custom `Expression` or `Predicate` from the [Registry](../../../manual/registry.md).
 
 This is particular useable in XML DSLs.
+
+-   **Category**: Core
+-   **Use it as**: Expression or predicate: `ref`
+-   **Status**: Stable, since Camel 2.8
+-   **Runtimes**: All: Camel Main, Spring Boot, Quarkus
+
+The language is part of `camel-core`: there is nothing to add to your project.
+
+Jump to: [Options](#_language_options) (3) | [Message Body](#_generated_body)
 
 ## Ref Language options
 
@@ -45,15 +52,17 @@ from("seda:a").split().ref("myExpression").to("seda:b");
 **XML**
 
 ```xml
-<bean id="myExpression" class="com.mycompany.MyCustomExpression"/>
+<camel>
+  <bean name="myExpression" type="com.mycompany.MyCustomExpression"/>
 
-<route>
-  <from uri="seda:a"/>
-  <split>
-    <ref>myExpression</ref>
-    <to uri="mock:b"/>
-  </split>
-</route>
+  <route>
+    <from uri="seda:a"/>
+    <split>
+      <ref>myExpression</ref>
+      <to uri="mock:b"/>
+    </split>
+  </route>
+</camel>
 ```
 
 **YAML**
@@ -73,7 +82,3 @@ from("seda:a").split().ref("myExpression").to("seda:b");
 ```
 
 In this case, the message coming from the seda:a endpoint will be split using a custom `Expression` which has the id `myExpression` in the [Registry](../../../manual/registry.md).
-
-## Dependencies
-
-The Ref language is part of **camel-core**.

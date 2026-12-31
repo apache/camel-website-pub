@@ -1,8 +1,48 @@
 # FHIR XML
 
-**Since Camel 2.21**
-
 The FHIR-XML Data Format leverages [HAPI-FHIR’s](https://github.com/jamesagnew/hapi-fhir/blob/master/hapi-fhir-base/src/main/java/ca/uhn/fhir/parser/XmlParser.java) XML parser to parse to/from XML format to/from a HAPI-FHIR’s `IBaseResource`.
+
+-   **Category**: Health, XML
+-   **Use it as**: `fhirXml` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.21
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/fhir.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/fhir.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-fhir</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-fhir-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-fhir</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-fhir` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (18) | [Message Body](#_generated_body)
 
 ## FHIR XML Format Options
 

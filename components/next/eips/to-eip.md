@@ -1,16 +1,159 @@
 # To
 
-Camel supports the [Message Endpoint](http://www.enterpriseintegrationpatterns.com/MessageEndpoint.html) from the [EIP patterns](enterprise-integration-patterns.md) using the [Endpoint](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html) interface.
+The To EIP sends the message to an [endpoint](../../../manual/endpoint.md), such as a queue, a web service or another route. It is the EIP that you will use most. Its endpoint is always the same. When it depends on the message, use [To D](toD-eip.md).
 
-How does an application connect to a messaging channel to send and receive messages?
+## Example
 
-![The message endpoint of the sender application turns data into a message and sends it to a channel; the message endpoint of the receiver application turns the message into data again](_images/eip/MessageEndpointSolution.gif)
+This route reads files from a folder, and sends each one to a queue of [JMS](../jms-component.md):
 
-Connect an application to a messaging channel using a Message Endpoint, a client of the messaging system that the application can then use to send or receive messages.
+**Java**
 
-In Camel the To EIP is used for sending [messages](message.md) to static [endpoints](message-endpoint.md).
+```java
+from("file:messages/foo")
+    .to("jms:queue:foo");
+```
 
-The To and [ToD](toD-eip.md) EIPs are the most common patterns to use in Camel [routes](../../../manual/routes.md).
+**XML**
+
+```xml
+<route>
+  <from uri="file:messages/foo"/>
+  <to uri="jms:queue:foo"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:messages/foo
+      steps:
+        - to:
+            uri: jms:queue:foo
+```
+
+## What Happens with the Message
+
+Some endpoints give an answer, such as a web service, a database query or a `direct:` route. The answer becomes the message: its body replaces the body of the message. Other endpoints only take the message, such as a file or a queue. The message then stays as it is.
+
+When the endpoint fails, the message does not go to the next step. The [error handler](../../../manual/error-handler.md) of the route handles it.
+
+To keep the body, store the answer in a [variable](../../../manual/variables.md) with `variableReceive`:
+
+**Java**
+
+```java
+from("direct:order")
+    .toV("http:stock.acme.com/count", null, "stock")
+    .log("Order ${body}, in stock: ${variable.stock}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:order"/>
+  <to uri="http:stock.acme.com/count" variableReceive="stock"/>
+  <log message="Order ${body}, in stock: ${variable.stock}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - to:
+            uri: http:stock.acme.com/count
+            variableReceive: stock
+        - log:
+            message: "Order ${body}, in stock: ${variable.stock}"
+```
+
+Queues can work in both ways. See [Request Reply](requestReply-eip.md) for how to wait for an answer, or not to wait for one.
+
+## To, To D or Recipient List
+
+ 
+| Use | When |
+| --- | --- |
+| To | The endpoint is always the same. This is the normal case, and the fastest. |
+| [To D](toD-eip.md) | The endpoint depends on the message, such as a queue for each region |
+| [Recipient List](recipientList-eip.md) | The message goes to several endpoints, and the message says which ones |
+
+## An Expression in the URI
+
+A mistake that is easy to make: `to` does not evaluate a [Simple](../languages/simple-language.md) expression in the URI. This route sends every message to one template, whose name is the text `${header.template}.ftl`:
+
+_This does not work_
+
+```java
+.to("freemarker:invoices/${header.template}.ftl")
+```
+
+Camel logs a warning when the route starts:
+
+```text
+The to in route route1 sends to
+freemarker:invoices/${header.template}.ftl, whose uri has the expression
+${header.template}: a to resolves its endpoint once, when the route is
+created, so the expression is not evaluated for each message, and every
+message goes to the endpoint named by its text. Use toD to compute the
+endpoint uri for each message.
+```
+
+Use `toD` for it:
+
+**Java**
+
+```java
+from("direct:invoice")
+    .toD("freemarker:invoices/${header.template}.ftl")
+    .to("jms:queue:invoices");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:invoice"/>
+  <toD uri="freemarker:invoices/${header.template}.ftl"/>
+  <to uri="jms:queue:invoices"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:invoice
+      steps:
+        - toD:
+            uri: "freemarker:invoices/${header.template}.ftl"
+        - to:
+            uri: jms:queue:invoices
+```
+
+A few components evaluate expressions themselves, so `to` is right for them: the `:#${...}` parameters of [SQL](../sql-component.md), the script of the [Language](../language-component.md) component, and the path of [SQL Stored Procedure](../sql-stored-component.md), [AWS S3](../aws2-s3-component.md) and [Micrometer](../micrometer-component.md).
+
+> **Note**
+> Camel only warns for an expression in the path of the URI, not for one in the options after the `?`.
+
+## A URI from Parts
+
+In Java, `toF` fills values into the URI when the route is created, as `String.format` does:
+
+_Java-only: a URI with values_
+
+```java
+.toF("jms:queue:%s?timeToLive=%d", queueName, 60000)
+```
+
+In all DSLs, use [property placeholders](../../../manual/using-propertyplaceholder.md) such as `{{orders.queue}}` for values from the configuration.
 
 ## Options
 
@@ -84,180 +227,3 @@ The exchange properties are set on the `Exchange` by the EIP, unless otherwise s
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelToEndpoint** | Endpoint URI where this Exchange is being sent to. |  | String |
-
-## Different between To and ToD
-
-The `to` is used for sending messages to a static [endpoint](message-endpoint.md). In other words `to` sends messages only to the **same** endpoint.
-
-The `toD` is used for sending messages to a dynamic [endpoint](message-endpoint.md). The dynamic endpoint is evaluated _on-demand_ by an [Expression](../../../manual/expression.md). By default, the [Simple](../../4.22.x/languages/simple-language.md) expression is used to compute the dynamic endpoint URI.
-
-> **Note**
-> the Java DSL also provides a `toF` EIP, which can be used to avoid concatenating route parameters and making the code harder to read.
-
-## Using To
-
-The following example route demonstrates the use of a [File](../file-component.md) consumer endpoint and a [JMS](../jms-component.md) producer endpoint, by their [URIs](../../../manual/uris.md):
-
-**Java**
-
-```java
-from("file:messages/foo")
-    .to("jms:queue:foo");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="file:messages/foo"/>
-    <to uri="jms:queue:foo"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:messages/foo
-      steps:
-        - to:
-            uri: jms:queue:foo
-```
-
-## How to use a dynamic URI in to
-
-A dynamic URI is an endpoint URI that varies depending on inflight routing information, such as Exchange properties, message headers, the body, the Camel Context, etc.
-
-For example, if you’re using a Freemarker producer and the template location is provided inside the current message, you might expect the following code to work, **but it will not**.
-
-> **Warning**
-> **This is not valid code**
->
-> This snippet is not valid code. Read on.
-
-Java
-
-```java
-from("file:messages/foo")
-    .to("freemarker://templateHome/${header.templateName}.ftl")
-    .to("jms:queue:foo");
-```
-
-XML
-
-```xml
-<route>
-    <from uri="file:messages/foo"/>
-    <to uri="freemarker://templateHome/${header.templateName}.ftl"/>
-    <to uri="jms:queue:foo"/>
-</route>
-```
-
-YAML
-
-```yaml
-- route:
-    from:
-      uri: file:messages/foo
-      steps:
-        - to:
-            uri: "freemarker://templateHome/${header.templateName}.ftl"
-        - to:
-            uri: jms:queue:foo
-```
-
-In this case, you must use an EIP (Enterprise Integration Pattern) that is capable of computing a dynamic URI using an [Expression](../../../manual/expression.md), such as the [toD](../../4.22.x/eips/toD-eip.md) or [Recipient List](../../4.22.x/eips/recipientList-eip.md) EIP pattern.
-
-The route still starts: the `to` sends every message to one endpoint, named by the text of the expression. Camel logs a WARN for such a `to` when it creates the route, and the WARN says to use `toD`. Only the endpoint path is checked, not the options after the `?`. Left alone are the [Language](../language-component.md) component, whose path is a script, the `:#${…​}` parameters of the [SQL](../sql-component.md) component, and the components that evaluate their path for each message: they mark their path option with `@Metadata(supportSimpleExpression = true)`, as [SQL Stored Procedure](../sql-stored-component.md), [AWS S3](../aws2-s3-component.md) and [Micrometer](../micrometer-component.md) do.
-
-> **Tip**
-> **This is valid code**
->
-> This snippet is valid code.
-
-To fix the above problem we can use either toD or recipientList. Using toD is easier as shown below:
-
-**Java**
-
-Use `toD` for dynamic URIs
-
-```java
-from("file:messages/foo")
-    .toD("freemarker://templateHome/${header.templateName}.ftl")
-    .to("jms:queue:foo");
-```
-
-**XML**
-
-Use `<toD>` for dynamic URIs
-
-```xml
-<route>
-    <from uri="file:messages/foo"/>
-    <toD uri="freemarker://templateHome/${header.templateName}.ftl"/>
-    <to uri="jms:queue:foo"/>
-</route>
-```
-
-**YAML**
-
-Use `- toD:` for dynamic URIs
-
-```yaml
-- route:
-    from:
-      uri: file:messages/foo
-      steps:
-        - toD:
-            uri: "freemarker://templateHome/${header.templateName}.ftl"
-        - to:
-            uri: jms:queue:foo
-```
-
-When using recipient list:
-
-```java
-.recipientList(simple("freemarker://templateHome/${header.templateName}.ftl"))
-```
-
-**Java**
-
-Use `recipientList` for more flexible and dynamic URIs
-
-```java
-from("file:messages/foo")
-    .recipientList(simple("freemarker://templateHome/${header.templateName}.ftl"))
-    .to("jms:queue:foo");
-```
-
-**XML**
-
-Use `<recipientList>` for more flexible and dynamic URIs
-
-```xml
-<route>
-    <from uri="file:messages/foo"/>
-    <recipientList>
-        <simple>freemarker://templateHome/${header.templateName}.ftl</simple>
-    </recipientList>
-    <to uri="jms:queue:foo"/>
-</route>
-```
-
-**YAML**
-
-Use `- recipientList:` for more flexible and dynamic URIs
-
-```yaml
-- route:
-    from:
-      uri: file:messages/foo
-      steps:
-        - recipientList:
-            expression:
-              simple:
-                expression: "freemarker://templateHome/${header.templateName}.ftl"
-        - to:
-            uri: jms:queue:foo
-```

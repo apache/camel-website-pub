@@ -2,6 +2,9 @@
 
 You have Camel routes that run with `camel run`, and you want them running on Kubernetes. The Kubernetes plugin builds a Spring Boot, Quarkus or Camel Main application from your route files, packages it as a container image, and deploys it to the cluster — in one command, or as a Maven project you hand over to your CI/CD pipeline.
 
+> **Tip**
+> Do you have a Spring Boot or Quarkus project already? See [Kubernetes with Spring Boot and Quarkus](kubernetes.md).
+
 Prerequisites: [kubectl](https://kubernetes.io/docs/tasks/tools/#kubectl) installed and connected to a cluster (remote, [Kind](https://kind.sigs.k8s.io/docs/user/quick-start/), or [Minikube](https://minikube.sigs.k8s.io/docs/start/)).
 
 The `camel kubernetes` commands (or `camel k8s` for short) are provided by the `kubernetes` plugin. The Camel CLI launcher, as the installer script installs it, has the plugin built in, and a Camel CLI installed with JBang adds it the first time you run `camel kubernetes`.
@@ -36,7 +39,7 @@ camel kubernetes run * --runtime=spring-boot --name=my-app
 
 This exports a Spring Boot project named `my-app`, builds the container image, pushes it, and deploys it to the cluster `kubectl` is connected to. The runtime is one of `spring-boot`, `quarkus` (the default), or `main`.
 
-To build a WAR image for an external Tomcat deployment, use `camel kubernetes export` with `--runtime=spring-boot --packaging=war`. Spring Boot 4.x targets Tomcat 11. Spring Boot 3.x targets Tomcat 10.1 and requires the latest compatible Camel Spring Boot 4.18.x BOM, selected explicitly with `--camel-spring-boot-version`.
+To build a WAR image for an external Tomcat deployment, use `camel kubernetes export` with `--runtime=spring-boot --packaging=war`. The base image is Tomcat 11.
 
 The WAR is assembled as `ROOT.war` in the Tomcat image’s `webapps` directory, with the `jib` or the `docker` image builder, as any other image.
 
@@ -94,7 +97,7 @@ cd ../my-app
 ./mvnw package k8s:deploy
 ```
 
-For `--runtime=spring-boot --packaging=war`, the generated Maven project is packaged as a WAR and the JKube image assembly copies it to `ROOT.war` in the Tomcat image’s `webapps` directory. Spring Boot 4.x uses a Tomcat 11 base image; Spring Boot 3.x uses Tomcat 10.1 and requires the latest compatible Camel Spring Boot 4.18.x BOM, selected explicitly with `--camel-spring-boot-version`. You can override the default image with `--base-image` when exporting, provided the image is compatible with the selected Servlet API and has the standard Tomcat installation layout.
+For `--runtime=spring-boot --packaging=war`, the generated Maven project is packaged as a WAR and the JKube image assembly copies it to `ROOT.war` in the Tomcat 11 image’s `webapps` directory. You can override the default image with `--base-image` when exporting, provided the image is compatible with the selected Servlet API and has the standard Tomcat installation layout.
 
 For example:
 
@@ -179,6 +182,8 @@ The application includes `camel-observability-services`, which serves the health
     
 -   Quarkus: `/observe/health/live`, `/observe/health/ready`, `/observe/health/started`
     
+
+They include the state of Camel: when a route is down, the pod is not ready.
 
 The metrics are at `/observe/metrics`. With the Prometheus Operator in the cluster, `--trait prometheus.enabled=true` creates a `PodMonitor` for them (see [Kubernetes Plugin Advanced Options](camel-jbang-kubernetes-advanced.md#_prometheus_trait)).
 

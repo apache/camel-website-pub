@@ -64,7 +64,7 @@ However, the option, **transferExchange**, does allow you to transfer the exchan
 
 ### Using a custom codec
 
-See the Mina how to write your own codec. To use your custom codec with `camel-mina`, you should register your codec in the Registry; for example, by creating a bean in the Spring XML file. Then use the `codec` option to specify the bean ID of your codec. See [HL7](dataformats/hl7-dataformat.md) that has a custom codec.
+See the Mina how to write your own codec. To use your custom codec with `camel-mina`, you should register your codec in the Registry, for example as a bean in an XML or YAML file. Then use the `codec` option to specify the bean ID of your codec. See [HL7](dataformats/hl7-dataformat.md) that has a custom codec.
 
 ### The reply of the consumer
 
@@ -146,7 +146,9 @@ from("mina:tcp://localhost:{{port}}?textline=true&sync=true")
         sync: true
       steps:
         - setBody:
-            simple: "Bye ${body}"
+            expression:
+              simple:
+                expression: "Bye ${body}"
 ```
 
 Then we test the sample by sending some data and retrieving the response using the `template.requestBody()` method. As we know the response is a `String`, we cast it to `String` and can assert that the response is, in fact, something we have dynamically set in our processor code logic.
@@ -158,9 +160,9 @@ String response = (String)template.requestBody("mina:tcp://localhost:" + port2 +
 assertEquals("Bye World", response);
 ```
 
-### Example with Spring DSL
+### A TCP server
 
-Spring DSL can also be used for [MINA](#). In the sample below, we expose a TCP server on port 5555:
+In the sample below, we expose a TCP server on port 5555:
 
 **Java**
 
@@ -198,7 +200,7 @@ _Java-only: Java handler class_
 ```java
     public String handleOrder(String payload) {
         ...
-        return "Order: OK"
+        return "Order: OK";
    }
 ```
 
@@ -241,17 +243,21 @@ from("mina:tcp://localhost:8080?sync=true&textline=true")
         textline: true
       steps:
         - setBody:
-            simple: "Bye ${body}"
+            expression:
+              simple:
+                expression: "Bye ${body}"
         - setHeader:
             name: CamelMinaCloseSessionWhenComplete
-            constant: "true"
+            expression:
+              constant:
+                expression: "true"
 ```
 
 ## Configuring Options
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -148,9 +148,13 @@ from("direct:insert")
       steps:
         - setHeader:
             name: CamelAwsS3VectorsVectorId
-            constant: doc-001
+            expression:
+              constant:
+                expression: doc-001
         - setBody:
-            groovy: "[0.1, 0.2, 0.3]"
+            expression:
+              groovy:
+                expression: "[0.1, 0.2, 0.3]"
         - to:
             uri: aws2-s3-vectors://my-bucket
             parameters:
@@ -178,10 +182,14 @@ from("direct:search")
       uri: direct:search
       steps:
         - setBody:
-            groovy: "[0.15, 0.25, 0.35]"
+            expression:
+              groovy:
+                expression: "[0.15, 0.25, 0.35]"
         - setHeader:
             name: CamelAwsS3VectorsTopK
-            constant: "5"
+            expression:
+              constant:
+                expression: "5"
         - to:
             uri: aws2-s3-vectors://my-bucket
             parameters:
@@ -243,10 +251,14 @@ from("direct:search")
       uri: direct:search
       steps:
         - setBody:
-            groovy: "[0.15, 0.25, 0.35]"
+            expression:
+              groovy:
+                expression: "[0.15, 0.25, 0.35]"
         - setHeader:
             name: CamelAwsS3VectorsMetadataFilter
-            constant: '{"genre": {"$eq": "drama"}}'
+            expression:
+              constant:
+                expression: '{"genre": {"$eq": "drama"}}'
         - to:
             uri: aws2-s3-vectors://my-bucket
             parameters:
@@ -277,13 +289,19 @@ from("direct:createIndex")
       steps:
         - setHeader:
             name: CamelAwsS3VectorsVectorDimensions
-            constant: "1536"
+            expression:
+              constant:
+                expression: "1536"
         - setHeader:
             name: CamelAwsS3VectorsDataType
-            constant: float32
+            expression:
+              constant:
+                expression: float32
         - setHeader:
             name: CamelAwsS3VectorsDistanceMetric
-            constant: cosine
+            expression:
+              constant:
+                expression: cosine
         - to:
             uri: aws2-s3-vectors://my-bucket
             parameters:
@@ -295,7 +313,7 @@ from("direct:createIndex")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

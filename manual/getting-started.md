@@ -162,7 +162,7 @@ All the `org.apache.camel` artifacts of a project must have the same Camel versi
 
 The BOM also sets the version of the Camel JARs that other dependencies bring in. It manages only Camel artifacts, not third-party libraries.
 
-Add the artifact of each feature you use. For example, the `org.apache.camel.main.Main` class is in `camel-main`, and the [Component DSL](component-dsl.md) is in `camel-componentdsl`.
+Add the artifact of each feature you use. For example, the `org.apache.camel.main.Main` class is in `camel-main`, and the [Component DSL](java-dsl-builders.md#_component_dsl) is in `camel-componentdsl`.
 
 Camel JARs of different versions on the classpath fail at runtime, with errors such as `NoSuchMethodError`, `AbstractMethodError` or `NoClassDefFoundError` between Camel classes. The `camel dependency outdated` command reports such a JAR with the status `mixed` (see [Checking for outdated dependencies](camel-jbang-projects.md#_checking_for_outdated_dependencies)).
 

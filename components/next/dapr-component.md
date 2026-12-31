@@ -186,7 +186,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDaprVerb
-            constant: "GET"
+            expression:
+              constant:
+                expression: "GET"
         - to:
             uri: dapr:invokeService
             parameters:
@@ -229,7 +231,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: "myValue"
+            expression:
+              constant:
+                expression: "myValue"
         - to:
             uri: dapr:state
             parameters:
@@ -295,10 +299,14 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDaprConcurrency
-            constant: "FIRST_WRITE"
+            expression:
+              constant:
+                expression: "FIRST_WRITE"
         - setHeader:
             name: CamelDaprConsistency
-            constant: "EVENTUAL"
+            expression:
+              constant:
+                expression: "EVENTUAL"
         - to:
             uri: dapr:state
             parameters:
@@ -387,7 +395,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDaprContentType
-            constant: "application/json"
+            expression:
+              constant:
+                expression: "application/json"
         - to:
             uri: dapr:pubSub
             parameters:
@@ -430,7 +440,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: "myBody"
+            expression:
+              constant:
+                expression: "myBody"
         - to:
             uri: dapr:invokeBinding
             parameters:
@@ -475,7 +487,8 @@ from("direct:start")
             parameters:
               secretStore: myStore
               key: mySecret
-        - log: "Received secret mySecret from Dapr"
+        - log:
+            message: "Received secret mySecret from Dapr"
         - to:
             uri: mock:result
 ```
@@ -515,7 +528,8 @@ from("direct:start")
             uri: dapr:secret
             parameters:
               secretStore: myStore
-        - log: "Received ${body.size()} secrets from Dapr"
+        - log:
+            message: "Received ${body.size()} secrets from Dapr"
         - to:
             uri: mock:result
 ```
@@ -558,12 +572,15 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDaprConfigKeys
-            constant: "k1,k2"
+            expression:
+              constant:
+                expression: "k1,k2"
         - to:
             uri: dapr:configuration
             parameters:
               configStore: myStore
-        - log: "Received config updates from Dapr: ${body}"
+        - log:
+            message: "Received config updates from Dapr: ${body}"
         - to:
             uri: mock:result
 ```
@@ -602,7 +619,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDaprResourceId
-            constant: "myResource"
+            expression:
+              constant:
+                expression: "myResource"
         - to:
             uri: dapr:lock
             parameters:
@@ -647,7 +666,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDaprResourceId
-            constant: "myResource"
+            expression:
+              constant:
+                expression: "myResource"
         - to:
             uri: dapr:lock
             parameters:
@@ -691,7 +712,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDaprWorkflowClass
-            constant: "my.package.MyWorkflow"
+            expression:
+              constant:
+                expression: "my.package.MyWorkflow"
         - to:
             uri: dapr:workflow
             parameters:
@@ -734,7 +757,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDaprWorkflowInstanceId
-            constant: "myWorkflowInstanceId"
+            expression:
+              constant:
+                expression: "myWorkflowInstanceId"
         - to:
             uri: dapr:workflow
             parameters:
@@ -777,7 +802,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDaprWorkflowInstanceId
-            constant: "myWorkflowInstanceId"
+            expression:
+              constant:
+                expression: "myWorkflowInstanceId"
         - to:
             uri: dapr:workflow
             parameters:
@@ -824,10 +851,14 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDaprWorkflowInstanceId
-            constant: "myWorkflowInstanceId"
+            expression:
+              constant:
+                expression: "myWorkflowInstanceId"
         - setHeader:
             name: CamelDaprSuspendReason
-            constant: "Suspended for maintenance."
+            expression:
+              constant:
+                expression: "Suspended for maintenance."
         - to:
             uri: dapr:workflow
             parameters:
@@ -874,10 +905,14 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDaprWorkflowInstanceId
-            constant: "myWorkflowInstanceId"
+            expression:
+              constant:
+                expression: "myWorkflowInstanceId"
         - setHeader:
             name: CamelDaprSuspendReason
-            constant: "Maintenance complete."
+            expression:
+              constant:
+                expression: "Maintenance complete."
         - to:
             uri: dapr:workflow
             parameters:
@@ -922,7 +957,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDaprWorkflowInstanceId
-            constant: "myWorkflowInstanceId"
+            expression:
+              constant:
+                expression: "myWorkflowInstanceId"
         - to:
             uri: dapr:workflow
             parameters:
@@ -997,7 +1034,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDaprWorkflowInstanceId
-            constant: "myWorkflowInstanceId"
+            expression:
+              constant:
+                expression: "myWorkflowInstanceId"
         - to:
             uri: dapr:workflow
             parameters:
@@ -1040,7 +1079,8 @@ from("dapr:pubSub?pubSubName=myPubSub&topic=myTopic")
         pubSubName: myPubSub
         topic: myTopic
       steps:
-        - log: "Received message from Dapr pubsub: ${body}"
+        - log:
+            message: "Received message from Dapr pubsub: ${body}"
         - to:
             uri: mock:result
 ```
@@ -1076,7 +1116,8 @@ from("dapr:configuration?configStore=myStore&configKeys=k1,k2")
         configStore: myStore
         configKeys: "k1,k2"
       steps:
-        - log: "Received config updates from Dapr: ${body}"
+        - log:
+            message: "Received config updates from Dapr: ${body}"
         - to:
             uri: mock:result
 ```
@@ -1085,7 +1126,7 @@ from("dapr:configuration?configStore=myStore&configKeys=k1,k2")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

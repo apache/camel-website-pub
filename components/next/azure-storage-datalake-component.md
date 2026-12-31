@@ -329,7 +329,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakeFileSystemName
-            constant: test1
+            expression:
+              constant:
+                expression: test1
         - to:
             uri: azure-storage-datalake:cameltesting
             parameters:
@@ -373,7 +375,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakeFileSystemName
-            constant: test1
+            expression:
+              constant:
+                expression: test1
         - to:
             uri: azure-storage-datalake:cameltesting
             parameters:
@@ -574,7 +578,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakePosition
-            constant: "120"
+            expression:
+              constant:
+                expression: "120"
         - to:
             uri: azure-storage-datalake:cameltesting/filesystem
             parameters:
@@ -652,7 +658,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakePath
-            constant: test/file.txt
+            expression:
+              constant:
+                expression: test/file.txt
         - to:
             uri: azure-storage-datalake:cameltesting/filesystem
             parameters:
@@ -697,7 +705,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakeDirectoryName
-            constant: "test/file/"
+            expression:
+              constant:
+                expression: "test/file/"
         - to:
             uri: azure-storage-datalake:cameltesting/filesystem
             parameters:
@@ -742,7 +752,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakeDirectoryName
-            constant: "test/file/"
+            expression:
+              constant:
+                expression: "test/file/"
         - to:
             uri: azure-storage-datalake:cameltesting/filesystem
             parameters:
@@ -770,7 +782,7 @@ mvn test
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

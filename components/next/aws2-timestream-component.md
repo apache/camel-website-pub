@@ -216,10 +216,14 @@ from("direct:createDatabase")
       steps:
         - setHeader:
             name: CamelAwsTimestreamDatabaseName
-            constant: testDb
+            expression:
+              constant:
+                expression: testDb
         - setHeader:
             name: CamelAwsTimestreamKmsKeyId
-            constant: testKmsKey
+            expression:
+              constant:
+                expression: testKmsKey
         - to:
             uri: aws2-timestream://write:test
             parameters:
@@ -262,7 +266,9 @@ from("direct:query")
       steps:
         - setHeader:
             name: CamelAwsTimestreamQueryString
-            constant: "SELECT * FROM testDb.testTable ORDER BY time DESC LIMIT 10"
+            expression:
+              constant:
+                expression: "SELECT * FROM testDb.testTable ORDER BY time DESC LIMIT 10"
         - to:
             uri: aws2-timestream://query:test
             parameters:
@@ -325,7 +331,7 @@ In this way, you’ll pass the request directly without the need of passing head
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

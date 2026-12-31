@@ -1,29 +1,6 @@
 # Set Variables
 
-The SetVariables EIP is used for setting multiple [Exchange](../../../manual/exchange.md) variables at the same time.
-
-## Options
-
-The Set Variables eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **variables** | **Required** Contains the variables to be set. |  | List |
-
-## Message Body
-
-The message body at each side of the Set Variables EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP output** | `unchanged` | Sets variables: the body stays as it was. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
+Sets several [variables](../../../manual/variables.md) in one step. For one variable, use [Set Variable](setVariable-eip.md).
 
 ## Using Set Variables
 
@@ -64,9 +41,13 @@ from("direct:a")
         - setVariables:
             variables:
               - name: myVar
-                constant: test
+                expression:
+                  constant:
+                    expression: test
               - name: otherVar
-                constant: other
+                expression:
+                  constant:
+                    expression: other
         - to:
             uri: direct:b
 ```
@@ -181,9 +162,9 @@ It’s also possible to build a Map and pass it as the single argument to `setVa
 _Java-only: using a LinkedHashMap to set variables in order_
 
 ```java
-Map<String, Expression> variableMap = new java.util.LinkedHashMap<>();
-variableMap.put("foo", ConstantLanguage.constant("ABC"));
-variableMap.put("bar", ConstantLanguage.constant("XYZ"));
+Map<String, Expression> variableMap = new LinkedHashMap<>();
+variableMap.put("foo", constant("ABC"));
+variableMap.put("bar", constant("XYZ"));
 
 from("direct:startMap")
     .setVariables(variableMap)
@@ -199,3 +180,26 @@ from("direct:startMap")
     .setVariables(Map.of("foo", "ABC", "bar", "XYZ"))
     .to("direct:b");
 ```
+
+## Options
+
+The Set Variables eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **variables** | **Required** Contains the variables to be set. |  | List |
+
+## Message Body
+
+The message body at each side of the Set Variables EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | `unchanged` | Sets variables: the body stays as it was. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).

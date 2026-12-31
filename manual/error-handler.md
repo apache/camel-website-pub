@@ -1,6 +1,6 @@
 # Error Handler
 
-Camel supports pluggable [ErrorHandler](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/spi/ErrorHandler.html) strategies to deal with errors processing an [Event Driven Consumer](../components/4.22.x/eips/eventDrivenConsumer-eip.md).
+Camel supports pluggable [ErrorHandler](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/spi/ErrorHandler.html) strategies to deal with errors processing an [Event Driven Consumer](../components/next/eips/messaging-concepts.md#_event_driven_consumer).
 
 Use the error handler together with the [Exception Clause](exception-clause.md), which handles specific exceptions in the [DSL](dsl.md). This combination is the recommended way to handle errors.
 
@@ -23,14 +23,111 @@ Camel provides these error handlers out of the box:
   
 | Error handler | What it does with a failure | Choose it when |
 | --- | --- | --- |
-| [DefaultErrorHandler](defaulterrorhandler.md) (the default) | No redelivery by default. Logs the failure at ERROR, and the exception goes back to the caller. | The caller or the consumer should see the failure: an HTTP client gets an error response, and a consumer can roll back, so that a message broker can redeliver the message. |
+| [DefaultErrorHandler](#_defaulterrorhandler) (the default) | No redelivery by default. Logs the failure at ERROR, and the exception goes back to the caller. | The caller or the consumer should see the failure: an HTTP client gets an error response, and a consumer can roll back, so that a message broker can redeliver the message. |
 | [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) | No redelivery by default. Moves the message to the dead letter endpoint and handles the exception: the caller gets no exception. | Failed messages should be kept (in a queue, a file or a table) to look at or to retry later, while the consumer goes on with the next messages. |
 | NoErrorHandler | No redelivery and no `onException`: the exception goes back to the caller as it is. | A route that another route calls, when the calling route should deal with the failure (see [Error handling across routes](#_error_handling_across_routes)). |
 | TransactionErrorHandler | As the DefaultErrorHandler, and a failure that is not handled rolls the transaction back. | The route is transacted: Camel uses it for a route with `transacted` (see the [Transactional Client](../components/4.22.x/eips/transactional-client.md) EIP). |
 
 ### DefaultErrorHandler
 
-The DefaultErrorHandler is the default error handler in Camel. It supports redelivery and the [Exception Clause](exception-clause.md) like the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md), but it has no dead letter endpoint: an exception that is not handled is propagated back to the caller.
+The DefaultErrorHandler is the default error handler in Camel. It supports redelivery and the [Exception Clause](exception-clause.md) like the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md), but it has no dead letter endpoint. By default it does not redeliver, logs the failure at ERROR level, and gives the exception back to the caller. The rest of the route does not run.
+
+In this route, an exception in the `validateOrder` bean goes back to the consumer, which answers the HTTP client with an error:
+
+**Java**
+
+```java
+from("platform-http:/myservice/order")
+  .to("bean:validateOrder")
+  .to("jms:queue:order");
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="platform-http:/myservice/order"/>
+    <to uri="bean:validateOrder"/>
+    <to uri="jms:queue:order"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/myservice/order
+      steps:
+        - to:
+            uri: bean:validateOrder
+        - to:
+            uri: jms:queue:order
+```
+
+Add an `onException` to answer in another way. This one catches `org.apache.camel.ValidationException` and gives a fixed answer:
+
+**Java**
+
+```java
+onException(ValidationException.class)
+  .handled(true)
+  .transform(constant("INVALID ORDER"));
+
+from("platform-http:/myservice/order")
+  .to("bean:validateOrder")
+  .to("jms:queue:order");
+```
+
+**XML**
+
+```xml
+<camel>
+    <routeConfiguration>
+        <onException>
+            <exception>org.apache.camel.ValidationException</exception>
+            <handled>
+                <constant>true</constant>
+            </handled>
+            <transform>
+                <constant>INVALID ORDER</constant>
+            </transform>
+        </onException>
+    </routeConfiguration>
+
+    <route>
+        <from uri="platform-http:/myservice/order"/>
+        <to uri="bean:validateOrder"/>
+        <to uri="jms:queue:order"/>
+    </route>
+</camel>
+```
+
+**YAML**
+
+```yaml
+- onException:
+    exception:
+      - org.apache.camel.ValidationException
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - transform:
+          expression:
+            constant:
+              expression: INVALID ORDER
+- route:
+    from:
+      uri: platform-http:/myservice/order
+      steps:
+        - to:
+            uri: bean:validateOrder
+        - to:
+            uri: jms:queue:order
+```
+
+As the exception is marked as `handled`, the client gets the text `INVALID ORDER` as a normal answer. The message does not go to the JMS queue. See the [difference between `handled` and `continued`](exception-clause.md#_what_is_the_difference_between_handled_and_continued).
 
 ### Dead Letter Channel
 
@@ -462,7 +559,7 @@ If you want to keep the bad message in the original system (such as a message br
 
 For example with [ActiveMQ](../components/4.22.x/activemq-component.md), Camel will retry consuming a message up til 6 times before its moved to the default dead letter queue on the broker (this is ActiveMQ broker specific).
 
-If you configure the [Default Error Handler](defaulterrorhandler.md) or [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) to use `maximumRedeliveries = -1` then Camel will retry forever.
+If you configure the [Default Error Handler](#_defaulterrorhandler) or [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) to use `maximumRedeliveries = -1` then Camel will retry forever.
 
 > **Important**
 > Beware that there is a difference between letting Camel retry processing a message, such as Camel fails to route a message to an external system (producer) vs consuming messages from a messaging system that offers redelivery such as [ActiveMQ](../components/4.22.x/activemq-component.md). The latter allows to roll back the entire message and attempt processing the same message again from Camel.

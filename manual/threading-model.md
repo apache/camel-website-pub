@@ -1,52 +1,113 @@
 # Threading Model
 
-The threading model in Camel is based on a pluggable reactive routing engine, and thread pools from the JDK concurrency API.
+A route runs in the thread of its consumer, from the first step to the last. Only a few steps hand the message to another thread, and they use a thread pool of Camel for this. This page shows which thread runs what, and how to set the size of the pools.
 
-This page focuses on thread pools. Camel leverages thread pools in several places such as:
+## Which Thread Runs My Route?
 
--   Several [EIP](../components/4.22.x/eips/enterprise-integration-patterns.md) patterns support using thread pools for concurrency
-    
--   [SEDA](../components/4.22.x/seda-component.md) component for asynchronous connectivity
-    
--   [Threads](../components/4.22.x/eips/threads-eip.md) EIP in Camel routes
-    
--   Several components use thread pools out of the box, such as [JMS](../components/4.22.x/jms-component.md), [Kafka](../components/4.22.x/kafka-component.md), [Netty](../components/4.22.x/netty-component.md) or [Jetty](../components/4.22.x/jetty-component.md)
-    
+  
+| Route or step | Runs in | The name of the thread ends with |
+| --- | --- | --- |
+| `from("timer:tick")`, `file`, `scheduler` | A thread of the consumer | `timer://tick` |
+| `from("platform-http:/orders")` | A thread of the HTTP server | `vert.x-worker-thread-0` |
+| `from("direct:orders")` | The thread of the caller | `timer://tick` |
+| `from("seda:orders")` | An own thread, one for each of the `concurrentConsumers` | `seda://orders` |
+| Wire Tap | A pool for the copy. The route goes on in its own thread. | `WireTap` |
+| Split and Multicast with `parallelProcessing` | A pool for the parts. The route goes on in _a thread of this pool_. | `Split` |
+| Threads | A pool for the rest of the route | `Threads` |
+| `to("http:…​")`, `to("sql:…​")` and most other endpoints | The same thread, which waits for the answer |  |
 
-A route runs in the thread of its consumer, such as the JMS listener thread or the thread of the HTTP server. A route that starts with [Direct](../components/4.22.x/direct-component.md) runs in the thread of the caller. [SEDA](../components/4.22.x/seda-component.md), the [Threads](../components/4.22.x/eips/threads-eip.md) EIP and EIPs with `parallelProcessing` hand the message to other threads. A caller that waits for the message to complete, such as a Split without `parallelProcessing`, still waits when the route hands off the message: see the Threads EIP for details.
+The complete name is for example `Camel (my-app) thread #11 - timer://tick`. To see the names in your own application, write `${threadName}` in a log message, or run `camel cmd thread-dump`.
 
-The diagram follows one exchange of a route that uses a parallel Split, a [Wire Tap](../components/4.22.x/eips/wireTap-eip.md) and the Threads EIP:
+The picture follows one message through a parallel [Split](../components/4.22.x/eips/split-eip.md), a [Wire Tap](../components/4.22.x/eips/wireTap-eip.md) and the [Threads EIP](../components/4.22.x/eips/threads-eip.md):
 
 ![The consumer thread runs the route until a parallel split hands the items to the pool of the split; the route goes on in a thread of that pool; the wire tap runs its copy in its own pool; and the threads EIP hands the rest of the route to its pool](_images/threading-model-thread-hand-off.svg)
 
 > **Note**
-> After a Split or a Multicast with `parallelProcessing`, the route goes on in a thread of its pool, not in the thread that called it. The reactive executor that runs the steps of a route has no threads of its own.
+> A caller that waits for the message, such as a Split without `parallelProcessing`, still waits when the route hands the message to another thread. See the [Threads EIP](../components/4.22.x/eips/threads-eip.md) for details.
 
-## Thread pool profiles
+## Example: Set the Size of a Pool
 
-By default, when a thread pool is to be created by Camel, then the pool configuration is based upon a profile, the _default thread pool profile_
+This route handles the lines of a file in parallel, but not more than five at a time, as the database should not get more work. Write a _thread pool profile_ with a name in `application.properties`:
 
-The default profile is pre-configured out of the box with the following settings:
+```properties
+camel.threadpool.config[lines].pool-size = 5
+camel.threadpool.config[lines].max-pool-size = 5
+```
+
+And use the name in the route:
+
+**Java**
+
+```java
+from("file:inbox")
+    .split(body().tokenize("\n")).streaming()
+        .parallelProcessing().executorService("lines")
+        .to("direct:saveLine")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="file:inbox"/>
+    <split streaming="true" parallelProcessing="true" executorService="lines">
+        <tokenize token="\n"/>
+        <to uri="direct:saveLine"/>
+    </split>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - split:
+            streaming: true
+            parallelProcessing: true
+            executorService: lines
+            expression:
+              tokenize:
+                token: "\n"
+            steps:
+              - to:
+                  uri: direct:saveLine
+```
+
+`executorService` takes the name of a profile, or of an `ExecutorService` in the [registry](registry.md). Each step that uses a profile gets its own pool. Two steps that use the same `ExecutorService` share it.
+
+## How a Pool Grows
+
+![A pool with poolSize 2, maxQueueSize 5 and maxPoolSize 4 gets ten tasks. Tasks 1 and 2 start threads, tasks 3 to 7 wait in the queue, tasks 8 and 9 start more threads, and task 10 runs in the thread of the caller.](_images/thread-pool-growth.svg)
+
+> **Important**
+> A pool gets more than `poolSize` threads only when the queue is _full_. With the defaults, that is 10 threads until 1000 tasks are waiting. To have more work done at the same time, set a higher `poolSize`, not only a higher `maxPoolSize`.
 
   
-| Option | Default | Description |
+| Option | Default | What it does |
 | --- | --- | --- |
-| **poolSize** | `10` | Sets the default core pool size (threads to keep minimum in pool) |
-| **keepAliveTime** | `60` | Sets the default keep alive time (in seconds) for inactive threads |
-| **maxPoolSize** | `20` | Sets the default maximum pool size |
-| **maxQueueSize** | `1000` | Sets the default maximum number of tasks in the work queue. Use `0` or `-1` for no work queue, or `Integer.MAX_VALUE` for an unbounded queue. For a scheduled thread pool, `0` or `-1` means the queue is not limited. |
-| **allowCoreThreadTimeOut** | `true` | Sets default whether to allow core threads to timeout |
-| **rejectedPolicy** | `CallerRuns` | Sets the default handler for tasks which cannot be executed by the thread pool. Has three options: `Abort`, `CallerRuns`, `Block`. See [Rejected Policy](#rejected-policy) for details. |
+| `poolSize` | `10` | The threads that are started first |
+| `maxQueueSize` | `1000` | How many tasks can wait. With `0` or `-1`, there is no queue: each task goes directly to a thread, up to `maxPoolSize`. With `Integer.MAX_VALUE`, the queue is never full, so the pool never has more than `poolSize` threads. |
+| `maxPoolSize` | `20` | The highest number of threads |
+| `rejectedPolicy` | `CallerRuns` | What happens to a task when the queue is full and all threads are busy, see [When a Pool Is Full](#rejected-policy) |
+| `keepAliveTime` | `60` | After how many seconds a thread without work stops |
+| `allowCoreThreadTimeOut` | `true` | If the first `poolSize` threads can stop, too |
 
-What that means is that for example when you use [Multicast](../components/4.22.x/eips/multicast-eip.md) with `parallelProcessing=true` enabled, then it would create a thread pool based on the profile above.
+In a scheduled thread pool, `0` or `-1` for `maxQueueSize` means that the queue has no limit.
 
-A thread pool starts up to `poolSize` threads, and then puts new tasks in the work queue. It creates more threads, up to `maxPoolSize`, only when the work queue is full. With the default profile, a pool therefore runs 10 tasks at a time until 1000 tasks are waiting. When `maxQueueSize` is `0` or `-1`, there is no work queue: each task goes directly to a thread, up to `maxPoolSize` threads, and then the `rejectedPolicy` applies. With `Integer.MAX_VALUE` the queue is never full, so the pool never grows past `poolSize`. For a scheduled thread pool, `0` or `-1` means the queue is not limited.
+### Change the Defaults for All Pools
 
-You can define as many thread pool profiles as you like. But there must be only **one** default profile. A custom thread pool profile will inherit from the default profile. Which means that any option you do not explicit define will fallback and use the option from the default profile.
+A profile of your own takes the options that you do not set from the _default profile_. You can change the default profile, too:
 
-### Configuring default thread pool profile
+**Application Properties**
 
-You can configure the default thread pool profile as shown:
+```properties
+camel.threadpool.pool-size = 5
+camel.threadpool.max-pool-size = 10
+```
 
 **Java**
 
@@ -56,200 +117,127 @@ profile.setPoolSize(5);
 profile.setMaxPoolSize(10);
 ```
 
-**Application Properties**
+## When a Pool Is Full
 
-You can also configure the thread pools in `application.properties`. The default pool can easily be configured as follows:
+  
+| `rejectedPolicy` | What happens | Good for |
+| --- | --- | --- |
+| `CallerRuns` | The thread that wanted to hand over the task runs it itself. While it does, it cannot take more messages. | Most routes. No task is lost, and the route slows down by itself. This is the default. |
+| `Abort` | The task fails with a `RejectedExecutionException`, which the [error handler](error-handler.md) gets | HTTP services, where a fast error is better than a slow answer |
+| `Block` | The thread waits until there is a place, without a time limit | Consumers of a message broker, and batch jobs |
 
-```properties
-## configure default thread pool profile
-camel.threadpool.pool-size = 5
-camel.threadpool.max-pool-size = 5
-```
+A pool that is shut down runs no new task, whatever the policy. This happens when a route uses a pool that is shut down by its owner, for example a shared pool, or when the route is removed. The [Threads](../components/4.22.x/eips/threads-eip.md) and [Wire Tap](../components/4.22.x/eips/wireTap-eip.md) EIPs then fail the message with a `RejectedExecutionException`, so it is not lost without an error.
 
-### Using thread pool profiles
+## Virtual Threads
 
-Suppose you want to use a custom thread pool profile for a Multicast EIP pattern in a Camel route you can do it using the `executorService` option as shown:
-
-**Java**
-
-In Java DSL you can use `ThreadPoolProfileBuilder` to create a profile and then register the profile:
-
-```java
-// setup thread pool profile
-ThreadPoolProfileBuilder builder = new ThreadPoolProfileBuilder("fooProfile");
-builder.poolSize(20).maxPoolSize(50).maxQueueSize(-1);
-
-// add profile to camel
-camelContext.getExecutorServiceManager().registerThreadPoolProfile(builder.build());
-
-// camel routes can now refer to the thread pool via its id
-from("direct:start")
-  .multicast().aggregationStrategy("myStrategy").executorService("fooProfile").to("xxx");
-```
-
-**YAML**
-
-To create a new profile, use the `camel.threadpool.config[profileId]` syntax in `application.properties`:
+With virtual threads, Camel does not need pools of a fixed size, as a virtual thread that waits costs almost nothing. To turn them on:
 
 ```properties
-camel.threadpool.config[fooProfile].id = fooProfile
-camel.threadpool.config[fooProfile].pool-size = 20
-camel.threadpool.config[fooProfile].max-pool-size = 50
-camel.threadpool.config[fooProfile].max-queue-size = -1
+camel.main.virtualThreadsEnabled = true
 ```
 
-And then you can refer to the thread pool in the Camel route:
+You can also use the system property `-Dcamel.threads.virtual.enabled=true`. See [Virtual Threads](virtual-threads.md) for the components that support them, and for what to watch out for.
 
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - multicast:
-            aggregationStrategy: myStrategy
-            executorService: fooProfile
-            steps:
-              - to:
-                  uri: log:hello
-```
+Camel still uses platform threads for pools with only one thread, for threads that are not daemon threads, and when `poolSize` is zero and there is no queue.
 
-What Camel will do at runtime is to lookup in the [Registry](registry.md) for a `ExecutorService` with the id `fooProfile`. If none found it will fallback and see if there is a `ThreadPoolProfile` defined with that id. In this example there is a profile, so the profile is used as base settings for creating a new `ExecutorService` which is handed back to the [Multicast](../components/4.22.x/eips/multicast-eip.md) EIP to use in the Camel route.
+### Limit the Number of Virtual Threads
 
-## Creating custom thread pools
+With virtual threads, there is no queue. `maxQueueSize` is then the highest number of tasks that run _at the same time_, 1000 by default. With `0` or `-1`, there is no limit. `poolSize` and `maxPoolSize` have no effect, but `maxPoolSize` must still not be lower than `poolSize`. Only in a scheduled pool, `poolSize` is the number of threads that run the scheduled tasks.
 
-You can also create a Java thread pool (`ExecutorService`), with the `ThreadPoolBuilder` in Java or the `<threadPool>` tag in Spring XML. Notice that any options you do not explicit define, will have Camel to use the default thread pool profile as fallback. For example if you omit setting the `maxQueueSize` then Camel will fallback and use the value from the default thread pool profiles, which by default is `1000`.
+When the limit is reached, the `rejectedPolicy` decides:
+
+ 
+| `rejectedPolicy` | What happens |
+| --- | --- |
+| `CallerRuns` | The caller waits for a free place, but not longer than `keepAliveTime`. Then, it runs the task itself. |
+| `Abort` | The caller waits in the same way. Then, the task fails with a `RejectedExecutionException`. |
+| `Block` | The caller waits until there is a place, without a time limit |
+
+A caller that waits is blocked. This costs little for a virtual thread, but a platform thread, such as one of an HTTP server, cannot do other work.
+
+> **Note**
+> A task that gives more work to its _own_ pool, such as a parallel Split inside a parallel Split, never waits: when there is no free place, it runs this work itself at once, whatever the policy. Otherwise, it could wait for the place that it has itself. This work is not counted in the limit.
+
+## Create a Pool in Java
+
+  
+|  | Profile | Thread pool |
+| --- | --- | --- |
+| What it is | The settings for pools | One pool, an `ExecutorService` |
+| In a route | Each step gets its own pool | All steps share it |
+| In Java | `ThreadPoolProfileBuilder` | `ThreadPoolBuilder` |
 
 ```java
-ExecutorService myPool = new ThreadPoolBuilder(context).poolSize(20).maxPoolSize(50).build("myPool");
+// a profile
+ThreadPoolProfile lines = new ThreadPoolProfileBuilder("lines")
+        .poolSize(5).maxPoolSize(5).build();
+getContext().getExecutorServiceManager().registerThreadPoolProfile(lines);
+
+// one pool for two steps
+ExecutorService shared = new ThreadPoolBuilder(getContext())
+        .poolSize(5).maxPoolSize(5).build("shared");
 
 from("direct:start")
-    .multicast(myStrategy).executorService(myPool)
-        ...
-    .end();
+    .multicast().parallelProcessing().executorService(shared)
+        .to("direct:a", "direct:b")
+    .end()
+    .wireTap("direct:audit").executorService(shared);
 ```
 
-## What is the difference between thread-pool and thread-pool-profile?
+The options that you do not set come from the default profile.
 
-A thread pool profile is a recipe for creating 1 or more actual thread pools (ie `ExecutorService`). A thread pool is a concrete `ExecutorService` object.
+## Names of the Threads
 
-The purpose is to use profiles to make it easy to create many thread pools using the same settings.
-
-## Customizing thread names
-
-On the `ExecutorServiceManager` you can configure the thread name pattern using the `setThreadNamePattern` method, which defines the thread names used when a thread pool creates a thread.
-
-The default pattern is:
+The names are made from this pattern:
 
 ```text
 Camel (#camelId#) thread ##counter# - #name#
 ```
 
-In the pattern you can use the following placeholders
+ 
+| Placeholder | Value |
+| --- | --- |
+| `#camelId#` | The name of the CamelContext |
+| `#counter#` | A number, different for each thread |
+| `#name#` | What the thread is for, such as `seda://orders` |
+| `#longName#` | The same with all options of the endpoint |
 
--   `#camelId#` - The [CamelContext](camelcontext.md) name
-    
--   `#counter#` An unique incrementing counter
-    
--   `#name#` - The thread name
-    
--   `#longName#` - The long thread name which can include endpoint parameters etc.
-    
-
-**Java**
-
-In Java you set the pattern on the `ExecutorServiceManager` as shown:
-
-```java
-CamelContext camel = ...
-camel.getExecutorServiceManager().setThreadNamePattern("Riding the thread #counter#")
-```
+To change the pattern:
 
 **Application Properties**
-
-And with camel-main, Spring Boot or Quarkus you can configure this in the `application.properties|yaml` file:
 
 ```properties
 camel.main.thread-name-pattern = Riding the thread #counter#
 ```
 
-## Shutting down thread pools
+**Java**
 
-All thread pools created by Camel will be properly shutdown when `CamelContext` shutdowns which ensures no leaks in the pools in case you run in a server environment with hot deployments and the likes.
+```java
+camelContext.getExecutorServiceManager().setThreadNamePattern("Riding the thread #counter#");
+```
 
-The `ExecutorServiceManager` has APIs for shutting down thread pools gracefully and aggressively. It is encouraged to use this API for creating and shutting down thread pools.
+## For Component Developers
 
-The method `shutdownGraceful(executorService)` from `ExecutorServiceManager` will shutdown graceful at first, until a timeout value is hit. After that it shuts down aggressively, again using the timeout value to wait for the operation to complete. This means you can wait at most 2 x timeout for shutting down the thread pool.
+Create the pools of your component with the `ExecutorServiceManager`, from `CamelContext.getExecutorServiceManager()`, and not with the JDK. The pools then use the profiles and the names of this page, can use virtual threads, are visible in [JMX](jmx.md) under `threadpools`, and are shut down when Camel stops.
 
-The timeout value is by default `10000` millis. You can configure a custom value on the `ExecutorServiceManager` if needed. During shutdown Camel will log every 2 seconds at INFO level progress of shutting down the thread pool. For example in case a shutdown takes a while, then there is activity in the logs.
-
-The APIs on `ExecutorServiceManager` that is related to shutting down a thread pool is as follows:
-
- 
-| Method | Description |
-| --- | --- |
-| shutdown | Marks the thread pool as shutdown(like calling the `ExecutorService.shutdown()` method). |
-| shutdownNow | Forces the thread pool to shut down now(like calling the `ExecutorService.shutdownNow()` method). |
-| shutdownGraceful | Marks the thread pool as shutdown, and graceful shutdown the pool, by waiting for tasks to complete. A default timeout value of 10 sec is used, before shutdown becomes aggressive using `shutdownNow`, forcing threads to shut down quicker. |
-| shutdownGraceful(timeout) | As shutdownGraceful but with custom timeout value |
-| awaitTermination | To wait graceful for the termination of a thread pool (e.g. to wait for its tasks to complete). Will wait until all tasks are completed or timed out. |
-
-## JMX Management
-
-All the thread pools that Camel creates are managed, and thus you can see them in JMX under the `threadpools` tree.
-
-> **Note**
-> This requires to enabled JMX by including `camel-management` JAR in the classpath.
-
-## Component developers
-
-If you develop your own Camel component and are in need of a thread pool, then it is advised to use the `ExecutorServiceManager` (from `CamelContext.getExecutorServiceManager()`) to create the thread pool you need.
-
-### Custom thread pool provider
-
-To hook in your own thread pool provider, implement the `org.apache.camel.spi.ThreadPoolFactory` interface. Camel Main, Spring Boot and Spring XML use a `ThreadPoolFactory` bean from the [Registry](registry.md) when there is exactly one. You can also set it with `setThreadPoolFactory` on the `ExecutorServiceManager`.
-
-## Rejected Policy
-
-The `rejectedPolicy` option controls what happens when a thread pool cannot accept a new task (i.e., the pool and its work queue are full). The available policies are:
+To shut down a pool yourself:
 
  
-| Policy | Description |
+| Method | What it does |
 | --- | --- |
-| **CallerRuns** | The task runs on the caller’s thread. This provides natural backpressure — the caller is blocked doing useful work and cannot submit more tasks until it finishes. Tasks are never lost. This is the default. |
-| **Abort** | The task is rejected with a `RejectedExecutionException`. Use this for HTTP APIs or latency-sensitive systems where failing fast is preferred over blocking. |
-| **Block** | The caller blocks indefinitely until capacity becomes available. No timeout, no rejection. Use this for message broker consumers and batch workloads where losing a task is unacceptable and latency is less critical. |
+| `shutdown` | The pool takes no new tasks |
+| `shutdownGraceful` | The same, and waits for the running tasks. After 10 seconds, or the timeout that you give, it calls `shutdownNow`, and waits for the same time again. Camel logs the progress every 2 seconds. |
+| `shutdownNow` | Interrupts the running tasks |
+| `awaitTermination` | Waits until all tasks are done, or for the timeout |
 
-A thread pool that is shut down runs no new task, whatever the policy. This happens when a route uses a thread pool that is shut down by its owner (for example a shared pool), or when the route is removed. The EIPs then do not lose the task silently: the [Threads](../components/4.22.x/eips/threads-eip.md) and [Wire Tap](../components/4.22.x/eips/wireTap-eip.md) EIPs fail the exchange with a `RejectedExecutionException`, as with the `Abort` policy, so the error handler can react.
+### Your Own Thread Pool Provider
 
-With virtual threads, a task of the pool that submits more work to the same pool runs it at once when no permit is free, whatever the policy, instead of waiting (see [Virtual Threads](#virtual-threads)).
+To create the pools in another way, implement `org.apache.camel.spi.ThreadPoolFactory`. Camel Main, Spring Boot and Spring XML use a `ThreadPoolFactory` bean from the [registry](registry.md) when there is exactly one. You can also set it with `setThreadPoolFactory` on the `ExecutorServiceManager`.
 
-With platform threads, these policies apply when the `ThreadPoolExecutor` work queue is full. With virtual threads, the same policies apply when the concurrency semaphore has no available permits (see [Virtual Threads](#virtual-threads)).
+## See Also
 
-## Virtual Threads
-
-The default `ThreadPoolFactory` can build `ExecutorService` and `ScheduledExecutorService` that use [virtual threads](https://openjdk.org/jeps/444) instead of platform threads.
-
-To enable virtual threads, set `camel.main.virtualThreadsEnabled = true` in `application.properties`, or the JVM system property `-Dcamel.threads.virtual.enabled=true`.
-
-Be aware that even if it is enabled, there are some use cases where platform threads are still used, for example, if the thread factory is configured to create non-daemon threads since virtual threads can only be daemons, or when the `ExecutorService` or `ScheduledExecutorService` to build cannot have more than one thread or finally when `corePoolSize` is set to zero and `maxQueueSize` is set to a value less or equal to `0`.
-
-### Bounded Concurrency with Virtual Threads
-
-When `maxQueueSize` is set to a positive value, Camel wraps the virtual thread executor with a semaphore-based concurrency limit. This ensures that `maxQueueSize` is honored for backpressure, even though virtual threads do not use a traditional work queue. When `maxQueueSize` is `0` or `-1`, there is no concurrency limit.
-
-Unlike `ThreadPoolExecutor` where pool threads and queued tasks are distinct concepts, the virtual thread executor enforces a flat concurrency cap: the maximum number of concurrently executing tasks equals `maxQueueSize`. Pool sizing parameters (`poolSize`, `maxPoolSize`) do not size the virtual thread executor since virtual threads are not pooled, but they are still validated (`maxPoolSize` must not be below `poolSize`, and `poolSize` must not be negative). A scheduled pool is the exception: its `poolSize` is the number of threads that run its scheduled tasks. All permitted tasks execute immediately on virtual threads — there is no queue of waiting tasks.
-
-The `rejectedPolicy` controls what happens when the concurrency limit is reached:
-
--   **CallerRuns** (default): the caller blocks up to `keepAliveTime` waiting for a permit. If the timeout expires, the task runs on the caller’s thread.
+-   [Virtual Threads](virtual-threads.md)
     
--   **Abort**: the caller blocks up to `keepAliveTime` waiting for a permit. If the timeout expires, a `RejectedExecutionException` is thrown.
+-   [Threads EIP](../components/4.22.x/eips/threads-eip.md)
     
--   **Block**: the caller blocks indefinitely until a permit becomes available.
-    
-
-A task of the pool that submits more work to the same pool (for example a parallel `split` that submits its items) can hold the permit it would wait for. So when no permit is free, that work runs at once on the submitting thread instead of waiting, whatever the `rejectedPolicy`, also when other tasks hold the permits. Waiting would only delay the work while the task holds a permit: a parallel `split` would run one item fewer at a time than the limit, or wait for the permit it holds itself. Such work runs outside the concurrency limit, as does the work handed to a new task when it is nested too deeply. The `rejectedPolicy` only applies to a submitter that is not a task of the pool.
-
-While waiting for a permit, the calling thread is blocked. When callers are virtual threads this is inexpensive (the carrier thread is released). When callers are platform threads (e.g., HTTP server threads) the blocked thread is unavailable for other work.
-
-Pool sizing parameters (`poolSize`, `maxPoolSize`, `keepAliveTime`) do not control thread reuse with virtual threads since virtual threads are cheap to create and are never pooled. However, `keepAliveTime` is reused as the timeout for permit acquisition with `CallerRuns` and `Abort` policies.
+-   [SEDA component](../components/4.22.x/seda-component.md)

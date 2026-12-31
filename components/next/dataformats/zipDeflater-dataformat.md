@@ -1,11 +1,51 @@
 # Zip Deflater
 
-**Since Camel 2.12**
-
 The Zip Deflater Data Format is a message compression and decompression format. Messages marshaled using Zip compression can be unmarshalled using Zip decompression just prior to being consumed at the endpoint. The compression capability is quite useful when you deal with large XML and Text based payloads. It facilitates more optimal use of network bandwidth while incurring a small cost to compress and decompress payloads at the endpoint.
 
 > **Note**
 > This dataformat is not for working with zip files such as uncompressing and building zip files. Instead, use the [zipfile](zipFile-dataformat.md) dataformat.
+
+-   **Category**: Compression
+-   **Use it as**: `zipDeflater` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.12
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/zip-deflater.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/zip-deflater.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-zip-deflater</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-zip-deflater-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-zip-deflater</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-zip-deflater` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (2) | [Message Body](#_generated_body)
 
 ## Options
 
@@ -135,16 +175,4 @@ from("activemq:queue:MY_QUEUE").unmarshal().zipDeflater().to("file:outbox");
             zipDeflater: {}
         - to:
             uri: file:outbox
-```
-
-## Dependencies
-
-If you use Maven you could add the following to your `pom.xml`, substituting the version number for the latest and greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-zip-deflater</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ```

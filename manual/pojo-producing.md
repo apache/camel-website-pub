@@ -1,87 +1,112 @@
-# POJO producing
+# Sending Messages from a Java Class
 
-There are two different ways to send messages to any Camel [Endpoint](endpoint.md) from a POJO:
-
--   Inject a `ProducerTemplate` with `@Produce` or `@EndpointInject`
-    
--   Hide the Camel API behind an interface of your own
-    
-
-## Using @Produce
-
-To allow sending of messages from POJOs you can use the `@Produce` annotation. This will inject a `org.apache.camel.ProducerTemplate` so that the bean can send messages.
-
-> **Important**
-> The `@Produce` POJO annotations are not part of any Camel routes, and you cannot use [errorHandler](error-handler.md) or [onException](exception-clause.md) with this.
-
-For example to send a message to the foo queue on ActiveMQ:
+Your own class can send messages to any [endpoint](endpoint.md). This is also called _POJO producing_.
 
 ```java
-public class Foo {
+@BindToRegistry("shop")
+public class Shop {
 
-  @Produce("activemq:foo")
-  ProducerTemplate producer;
+    @Produce("jms:queue:orders")
+    ProducerTemplate orders;
 
-  public void doSomething() {
-    if (whatever) {
-      producer.sendBody("<hello>world!</hello>");
-    }
-  }
-}
-```
-
-The downside of this is that your code is now dependent on a Camel API, the `ProducerTemplate`. The next section describes how to remove this dependency.
-
-> **Tip**
-> See [POJO Consuming](pojo-consuming.md) for how to use a property on the bean as endpoint configuration, e.g., using the `property` attribute on `@Produce` or `@EndpointInject`.
-
-## Hiding the Camel APIs From Your Code
-
-You can hide Camel APIs from your application code. You can add the `@Produce` annotation to an injection point (a field or property setter) using some interface you use in your business logic. Example:
-
-```java
-public interface MyListener {
-
-    // request/reply (InOut), which is the default
-    String sayHello(String name);
-}
-
-public class MyBean {
-    @Produce("activemq:foo")
-    protected MyListener producer;
-
-    public void doSomething() {
-        // lets send a message and get a response back
-        String response = producer.sayHello("James");
+    public void buy(String item) {
+        orders.sendBody(item);
     }
 }
 ```
 
-Here Camel will automatically inject a smart client side proxy at the `@Produce` annotation - an instance of the `MyListener` interface.
+`sendBody` does not wait for an answer, and `requestBody` does. See [ProducerTemplate](producertemplate.md) for all methods.
 
-When we invoke methods on this interface the method call is turned into an object and is sent to the endpoint; in this case the ActiveMQ endpoint to queue **`foo`**. The methods of the proxy use [Request Reply](../components/4.22.x/eips/requestReply-eip.md) (InOut) messaging by default, and the return value of the method is the reply.
+The class must be a bean that Camel knows: with `@BindToRegistry` for Camel Main and the Camel CLI, or a bean of Spring Boot (`@Component`) or Quarkus (`@ApplicationScoped`).
 
-> **Important**
-> A `void` method is also InOut by default, so with JMS it waits for a reply. Annotate the method (or the interface) with `@InOnly` to use [Event Message](../components/4.22.x/eips/event-message.md) (InOnly) messaging instead.
+> **Note**
+> This call is not part of a route, so [error handlers](error-handler.md) and [`onException`](exception-clause.md) do not apply. When sending fails, your code gets the exception. To let a route handle the errors, send to a `direct` endpoint of a route.
+
+## What you can inject
+
+ 
+| Field | What for |
+| --- | --- |
+| `@Produce("jms:queue:orders") ProducerTemplate` | Send to this endpoint |
+| `@Produce("jms:queue:orders") FluentProducerTemplate` | The same, for messages with headers: `orders.withBody(item).withHeader("customer", name).send()` |
+| `@Produce ProducerTemplate` | Say the endpoint in each call |
+| `@Produce("jms:queue:orders") OrderApi` | An interface of your own, as below |
+| `@EndpointInject("jms:queue:orders") Endpoint` | The endpoint itself |
+
+The URI can be a [property placeholder](using-propertyplaceholder.md), such as `{{orders.queue}}`.
+
+## Hide Camel behind an interface
+
+Your code can call an interface of its own, and know nothing of Camel. This is also easy to replace in a unit test:
 
 ```java
-public interface MyListener {
+public interface OrderApi {
 
-    // one-way (InOnly) because of the annotation
+    // sends the item, and waits for the answer
+    String price(String item);
+
+    // sends the item, and does not wait
     @InOnly
-    void sayHello(String name);
-
+    void buy(@Body String item, @Header("customer") String customer);
 }
 ```
 
-See [Using Exchange Pattern Annotations](using-exchange-pattern-annotations.md) for more.
-
-To create such a proxy without the annotation, for example in a Spring `@Bean` method, use `ProxyBuilder`:
-
 ```java
-MyListener listener = new ProxyBuilder(camelContext).endpoint("activemq:foo").build(MyListener.class);
+@BindToRegistry("shop")
+public class Shop {
+
+    @Produce("jms:queue:orders")
+    OrderApi orders;
+
+    public void buyPen() {
+        orders.buy("pen", "Ann");
+    }
+}
 ```
 
-## See Also
+-   The parameter is the body, and the answer is the return value.
+    
+-   Two or more parameters need `@Body`, `@Header`, `@Variable` or `@ExchangeProperty`. Without them, the body is an array with all values.
+    
+-   When the call fails, the method throws the exception.
+    
 
--   [POJO Consuming](pojo-consuming.md)
+> **Caution**
+> A method waits for an answer also when it is `void`. With JMS, it then fails after 20 seconds when nobody answers. Set `@InOnly` on each method that only sends.
+
+To make such an object without the annotation, use `ProxyBuilder`:
+
+```java
+OrderApi orders = new ProxyBuilder(context)
+    .endpoint("jms:queue:orders")
+    .build(OrderApi.class);
+```
+
+## With or without an answer
+
+`@InOnly` and `@InOut` set the [exchange pattern](exchange-pattern.md) of a method. Without one of them, it is `InOut`.
+
+On the interface, they are for all of its methods. A method can still have its own:
+
+```java
+@InOnly
+public interface OrderApi {
+
+    void buy(String item);
+
+    void cancel(String item);
+
+    @InOut
+    String price(String item);
+}
+```
+
+An annotation of your own can set the pattern too, with `@Pattern`:
+
+```java
+@Retention(RetentionPolicy.RUNTIME)
+@Target({ElementType.TYPE, ElementType.METHOD})
+@Pattern(ExchangePattern.InOnly)
+public @interface FireAndForget {
+}
+```

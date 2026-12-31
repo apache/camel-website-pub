@@ -107,8 +107,9 @@ The `startDocumentTextDetection`, `startDocumentAnalysis` and `startExpenseAnaly
       steps:
         - setHeader:
             name: CamelAwsTextractFeatureTypes
-            constant:
-              expression: "TABLES,SIGNATURES"
+            expression:
+              constant:
+                expression: "TABLES,SIGNATURES"
         - to:
             uri: aws2-textract:textract
             parameters:
@@ -116,8 +117,9 @@ The `startDocumentTextDetection`, `startDocumentAnalysis` and `startExpenseAnaly
               s3Bucket: my-documents
               s3Object: contracts/contract-1.pdf
         - delay:
-            constant:
-              expression: "10000"
+            expression:
+              constant:
+                expression: "10000"
         - to:
             uri: aws2-textract:textract
             parameters:
@@ -152,7 +154,7 @@ The following route detects the text of an image in S3. Without `s3Bucket` and `
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

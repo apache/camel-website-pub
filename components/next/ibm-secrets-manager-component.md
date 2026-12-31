@@ -118,9 +118,13 @@ from("direct:createArbitrarySecret")
       steps:
         - setHeader:
             name: CamelIbmSecretsManagerSecretName
-            constant: my-secret
+            expression:
+              constant:
+                expression: my-secret
         - setBody:
-            constant: my-secret-value
+            expression:
+              constant:
+                expression: my-secret-value
         - to:
             uri: ibm-secrets-manager://label
             parameters:
@@ -166,9 +170,13 @@ from("direct:createKVSecret")
       steps:
         - setHeader:
             name: CamelIbmSecretsManagerSecretName
-            constant: database-creds
+            expression:
+              constant:
+                expression: database-creds
         - setBody:
-            constant: '{"username": "admin", "password": "secret123"}'
+            expression:
+              constant:
+                expression: '{"username": "admin", "password": "secret123"}'
         - to:
             uri: ibm-secrets-manager://label
             parameters:
@@ -222,7 +230,9 @@ from("direct:getSecret")
       steps:
         - setHeader:
             name: CamelIbmSecretsManagerSecretId
-            constant: secret-id-here
+            expression:
+              constant:
+                expression: secret-id-here
         - to:
             uri: ibm-secrets-manager://label
             parameters:
@@ -266,9 +276,13 @@ from("direct:updateSecret")
       steps:
         - setHeader:
             name: CamelIbmSecretsManagerSecretId
-            constant: secret-id-here
+            expression:
+              constant:
+                expression: secret-id-here
         - setBody:
-            constant: new-secret-value
+            expression:
+              constant:
+                expression: new-secret-value
         - to:
             uri: ibm-secrets-manager://label
             parameters:
@@ -341,7 +355,9 @@ from("direct:listSecretVersions")
       steps:
         - setHeader:
             name: CamelIbmSecretsManagerSecretId
-            constant: secret-id-here
+            expression:
+              constant:
+                expression: secret-id-here
         - to:
             uri: ibm-secrets-manager://label
             parameters:
@@ -381,7 +397,9 @@ from("direct:deleteSecret")
       steps:
         - setHeader:
             name: CamelIbmSecretsManagerSecretId
-            constant: secret-id-here
+            expression:
+              constant:
+                expression: secret-id-here
         - to:
             uri: ibm-secrets-manager://label
             parameters:
@@ -424,12 +442,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{ibm:default:route}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{ibm:default:route}}"/>
+</route>
 ```
 
 **YAML**
@@ -457,12 +473,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{ibm:default:route:default}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{ibm:default:route:default}}"/>
+</route>
 ```
 
 **YAML**
@@ -503,12 +517,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{ibm:default:database#username}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{ibm:default:database#username}}"/>
+</route>
 ```
 
 **YAML**
@@ -536,12 +548,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{ibm:default:database#username:admin}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{ibm:default:database#username:admin}}"/>
+</route>
 ```
 
 **YAML**
@@ -569,12 +579,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{ibm:default:route@2}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{ibm:default:route@2}}"/>
+</route>
 ```
 
 **YAML**
@@ -600,12 +608,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{ibm:default:route:default@2}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{ibm:default:route:default@2}}"/>
+</route>
 ```
 
 **YAML**
@@ -631,12 +637,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{ibm:default:database#username:admin@2}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{ibm:default:database#username:admin@2}}"/>
+</route>
 ```
 
 **YAML**
@@ -702,7 +706,7 @@ Note that `camel.vault.ibm.secrets` is not mandatory: if not specified the task 
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -1,6 +1,6 @@
 # BatchConfig
 
-Configuring for [Resequence EIP](resequence-eip.md) in batching mode.
+The options of the [Resequence](resequence-eip.md) EIP in batch mode. That page has the examples.
 
 The BatchConfig eip supports the following options which are listed below.
 

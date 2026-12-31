@@ -63,7 +63,7 @@ See the [camel sbom command reference](jbang-commands/camel-jbang-sbom.md) for a
 
 ### Camel Spring Boot
 
-Spring Boot 3.3 and later has [built-in SBOM support](https://spring.io/blog/2024/05/24/sbom-support-in-spring-boot-3-3/): it generates a CycloneDX SBOM during the build, packages it in the uber jar at `META-INF/sbom/application.cdx.json`, and can expose it through the `sbom` actuator endpoint. As Camel Spring Boot runs on Spring Boot, the SBOM covers Camel and all its transitive dependencies, with no Camel-specific configuration.
+Spring Boot has [built-in SBOM support](https://spring.io/blog/2024/05/24/sbom-support-in-spring-boot-3-3/): it generates a CycloneDX SBOM during the build, packages it in the uber jar at `META-INF/sbom/application.cdx.json`, and can expose it through the `sbom` actuator endpoint. As Camel Spring Boot runs on Spring Boot, the SBOM covers Camel and all its transitive dependencies, with no Camel-specific configuration.
 
 With Maven, the `spring-boot-starter-parent` POM configures the CycloneDX plugin, but you still declare it in your `pom.xml`:
 

@@ -39,7 +39,7 @@ The topology shows all routes as boxes, connected by arrows. The routes that a r
     
 -   **Downstream routes** appear below, connected by directed arrows
     
--   The head of an arrow says whether the route waits for the answer of the route it sends to: `⇅` it does (a call to a `direct` route, or a request-reply over a broker such as `exchangePattern=InOut` on a JMS queue), `▼` it hands the message off (a queue, a topic, a `wireTap`). An integration before Camel 4.24 does not say it, and all its arrows end in `▼`
+-   The head of an arrow says whether the route waits for the answer of the route it sends to: `⇅` it does (a call to a `direct` route, or a request-reply over a broker such as `exchangePattern=InOut` on a JMS queue), `▼` it hands the message off (a queue, a topic, a `wireTap`). An integration before Camel 4.24 does not say it, and all its arrows end in `▼`. With the external systems on, `▲` is a system that the route reads from with a `pollEnrich` or a `poll`
     
 -   Route boxes show the route ID, the `from` endpoint, and metrics when enabled
     
@@ -171,6 +171,8 @@ Press `e` to cycle through three modes for external endpoints:
 -   **all** — routes sharing an external endpoint are connected through an intermediary box
     
 
+In the business view (`b`) an external system shows the description of the EIP that uses it (such as a `to`), or of the `from` of the route, when it has one. The Info panel has both the description and the address.
+
 ### Metrics and Source Code
 
 -   Press `m` to toggle metrics overlay (message counts on each node)
@@ -272,7 +274,7 @@ An integration of a Camel version before 4.24, or without camel-xml-io, has neit
 | `v` | Next level: Architecture, Topology, Route |
 | `u` | In the architecture and the topology: show or hide the utility routes |
 | `g` | In the topology: show each route’s group (route group, AI capability, shared services, utility) |
-| `!` | With chaos on in the integration: the known chaos rules for the selected step, its endpoint or its route (see [Chaos](camel-jbang-tui-observe.md#_chaos)) |
+| `!` | With chaos on in the integration: the known chaos rules for the selected step, its endpoint or its route (see [Chaos](camel-jbang-tui-testing.md#_chaos)) |
 | `x` | In the topology and a route: show or hide the error handling, in a frame of its own (needs Camel 4.23+ in the integration); in the architecture, the routes reached only on error in a box of their own |
 | `s` | Open the integration summary (`camel-summary.md`) in the document viewer, from any level |
 | `PgUp` / `PgDn`, `Home` / `End` | Scroll a page, or to the top or end |

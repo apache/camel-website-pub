@@ -49,7 +49,9 @@ from("direct:simpleChat")
       uri: direct:simpleChat
       steps:
         - setBody:
-            constant: "What is the capital of France?"
+            expression:
+              constant:
+                expression: "What is the capital of France?"
         - to:
             uri: ibm-watsonx-ai:chat
             parameters:
@@ -102,9 +104,13 @@ from("direct:chatWithSystem")
       steps:
         - setHeader:
             name: CamelIBMWatsonxAiSystemMessage
-            constant: "You are a helpful assistant. Keep your answers brief."
+            expression:
+              constant:
+                expression: "You are a helpful assistant. Keep your answers brief."
         - setBody:
-            constant: "What is the capital of Italy?"
+            expression:
+              constant:
+                expression: "What is the capital of Italy?"
         - to:
             uri: ibm-watsonx-ai:chat
             parameters:
@@ -326,13 +332,19 @@ from("direct:chatWithTools")
       steps:
       - setHeader:
           name: CamelIBMWatsonxAiSystemMessage
-          constant: "You are a helpful assistant. Use available tools when needed."
+          expression:
+            constant:
+              expression: "You are a helpful assistant. Use available tools when needed."
       - setHeader:
           name: CamelIBMWatsonxAiTools
-          simple: "${ref:tools}"
+          expression:
+            simple:
+              expression: "${ref:tools}"
       - setHeader:
           name: CamelIBMWatsonxAiToolRegistry
-          simple: "${ref:toolRegistry}"
+          expression:
+            simple:
+              expression: "${ref:toolRegistry}"
       - to:
           uri: ibm-watsonx-ai:chat
           parameters:
@@ -442,7 +454,9 @@ from("direct:embedSingle")
       uri: direct:embedSingle
       steps:
         - setBody:
-            constant: "Apache Camel makes integration easy"
+            expression:
+              constant:
+                expression: "Apache Camel makes integration easy"
         - to:
             uri: ibm-watsonx-ai:embed
             parameters:
@@ -588,7 +602,9 @@ from("direct:tokenize")
       uri: direct:tokenize
       steps:
         - setBody:
-            constant: "Hello, how are you today?"
+            expression:
+              constant:
+                expression: "Hello, how are you today?"
         - to:
             uri: ibm-watsonx-ai:tokenize
             parameters:
@@ -652,7 +668,9 @@ from("direct:detect")
       uri: direct:detect
       steps:
         - setBody:
-            constant: "Contact John Smith at john.smith@example.com or call 555-123-4567"
+            expression:
+              constant:
+                expression: "Contact John Smith at john.smith@example.com or call 555-123-4567"
         - to:
             uri: ibm-watsonx-ai:detect
             parameters:
@@ -663,7 +681,9 @@ from("direct:detect")
               detectPii: true
         - choice:
             when:
-              - simple: "${header.CamelIBMWatsonxAiDetected} == true"
+              - expression:
+                  simple:
+                    expression: "${header.CamelIBMWatsonxAiDetected} == true"
                 steps:
                   - log:
                       message: "PII detected! Count: ${header.CamelIBMWatsonxAiDetectionCount}"
@@ -686,7 +706,9 @@ from("direct:detect")
       steps:
         - setHeader:
             name: CamelIBMWatsonxAiDetectionPrompt
-            simple: "${variable.question}"
+            expression:
+              simple:
+                expression: "${variable.question}"
         - to:
             uri: ibm-watsonx-ai:detect
             parameters:
@@ -748,7 +770,9 @@ from("direct:detectHap")
       uri: direct:detectHap
       steps:
         - setBody:
-            constant: "Some text that might contain harmful content"
+            expression:
+              constant:
+                expression: "Some text that might contain harmful content"
         - to:
             uri: ibm-watsonx-ai:detect
             parameters:
@@ -760,7 +784,9 @@ from("direct:detectHap")
               detectionThreshold: 0.5
         - choice:
             when:
-              - simple: "${header.CamelIBMWatsonxAiDetected} == true"
+              - expression:
+                  simple:
+                    expression: "${header.CamelIBMWatsonxAiDetected} == true"
                 steps:
                   - log:
                       message: "ALERT: Harmful content detected!"
@@ -836,7 +862,9 @@ from("direct:extract")
       uri: direct:extract
       steps:
         - setBody:
-            constant: "documents/report.pdf"
+            expression:
+              constant:
+                expression: "documents/report.pdf"
         - to:
             uri: ibm-watsonx-ai:extract
             parameters:
@@ -890,7 +918,9 @@ from("direct:fetchExtraction")
       steps:
         - setHeader:
             name: CamelIBMWatsonxAiExtractionId
-            constant: "your-extraction-job-id"
+            expression:
+              constant:
+                expression: "your-extraction-job-id"
         - to:
             uri: ibm-watsonx-ai:extract
             parameters:
@@ -1040,7 +1070,9 @@ from("direct:classify")
       uri: direct:classify
       steps:
         - setBody:
-            constant: "documents/contract.pdf"
+            expression:
+              constant:
+                expression: "documents/contract.pdf"
         - to:
             uri: ibm-watsonx-ai:classify
             parameters:
@@ -1218,7 +1250,9 @@ from("direct:deleteClassification")
       uri: direct:deleteClassification
       steps:
         - setBody:
-            constant: "classification-job-id"
+            expression:
+              constant:
+                expression: "classification-job-id"
         - to:
             uri: ibm-watsonx-ai:classify
             parameters:
@@ -1297,7 +1331,9 @@ from("direct:headerInput")
       steps:
         - setHeader:
             name: CamelIBMWatsonxAiInput
-            constant: "What is machine learning?"
+            expression:
+              constant:
+                expression: "What is machine learning?"
         - to:
             uri: ibm-watsonx-ai:gen
             parameters:
@@ -1350,7 +1386,9 @@ from("direct:metadata")
       uri: direct:metadata
       steps:
         - setBody:
-            constant: "Summarize the benefits of cloud computing"
+            expression:
+              constant:
+                expression: "Summarize the benefits of cloud computing"
         - to:
             uri: ibm-watsonx-ai:gen
             parameters:
@@ -1417,10 +1455,14 @@ The number of steps to forecast comes from the `CamelIBMWatsonxAiForecastPredict
             json: {}
         - setHeader:
             name: CamelIBMWatsonxAiForecastInputSchema
-            simple: "${body[schema]}"
+            expression:
+              simple:
+                expression: "${body[schema]}"
         - setHeader:
             name: CamelIBMWatsonxAiForecastData
-            simple: "${body[data]}"
+            expression:
+              simple:
+                expression: "${body[data]}"
         - to:
             uri: ibm-watsonx-ai:forecast
             parameters:
@@ -1551,7 +1593,9 @@ from("direct:deploymentChat")
       uri: direct:deploymentChat
       steps:
         - setBody:
-            constant: "What is the capital of France?"
+            expression:
+              constant:
+                expression: "What is the capital of France?"
         - to:
             uri: ibm-watsonx-ai:deploy
             parameters:

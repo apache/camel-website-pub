@@ -79,7 +79,8 @@ from("kafka:orders?brokers=localhost:9092&schemaRegistryVendor=confluent&schemaR
         schemaRegistryVendor: confluent
         schemaRegistryURL: "http://localhost:8081"
       steps:
-        - log: "Received ${body}"
+        - log:
+            message: "Received ${body}"
 ```
 
 **Apicurio Registry**
@@ -109,7 +110,8 @@ from("kafka:orders?brokers=localhost:9092&schemaRegistryVendor=apicurio&schemaFo
         schemaFormat: protobuf
         schemaRegistryURL: "http://localhost:8080/apis/registry/v3"
       steps:
-        - log: "Received ${body}"
+        - log:
+            message: "Received ${body}"
 ```
 
 **AWS Glue Schema Registry**
@@ -140,7 +142,8 @@ from("kafka:orders?brokers=localhost:9092&schemaRegistryVendor=aws-glue&schemaFo
         additionalProperties.region: eu-west-1
         additionalProperties.registry.name: my-registry
       steps:
-        - log: "Received ${body}"
+        - log:
+            message: "Received ${body}"
 ```
 
 **Azure Schema Registry**
@@ -215,7 +218,8 @@ from("kafka:orders?schemaRegistryVendor=confluent&schemaRegistryURL=https://psrc
         schemaRegistryUsername: "{{registry.key}}"
         schemaRegistryPassword: "RAW({{registry.secret}})"
       steps:
-        - log: "Received ${body}"
+        - log:
+            message: "Received ${body}"
 ```
 
 And Apicurio Registry with a Keycloak client:
@@ -231,5 +235,6 @@ And Apicurio Registry with a Keycloak client:
         schemaRegistryOauthClientId: orders-consumer
         schemaRegistryOauthClientSecret: "RAW({{registry.client.secret}})"
       steps:
-        - log: "Received ${body}"
+        - log:
+            message: "Received ${body}"
 ```

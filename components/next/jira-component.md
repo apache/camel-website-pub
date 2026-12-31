@@ -18,7 +18,7 @@ Note that the JIRA API is fairly expansive. Therefore, this component could be e
 -   **Consumer**: Polls every 6 seconds by default, set with [`delay`](#_endpoint_query_option_delay)
 -   **Status**: Stable, since Camel 3.0
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/jira.md), [Quarkus](../../camel-quarkus/next/reference/extensions/jira.md) (JVM and native)
--   **Secrets**: [`accessToken`](#_endpoint_query_option_accessToken), [`consumerKey`](#_endpoint_query_option_consumerKey), [`password`](#_endpoint_query_option_password), [`privateKey`](#_endpoint_query_option_privateKey) and [2 more](#_endpoint_options)  
+-   **Secrets**: [`accessToken`](#_endpoint_query_option_accessToken), [`consumerKey`](#_endpoint_query_option_consumerKey), [`password`](#_endpoint_query_option_password), [`privateKey`](#_endpoint_query_option_privateKey) and [2 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 -   **Health checks**: [Supported](../../manual/health-check.md)
 
@@ -386,7 +386,7 @@ and a comment produces:
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

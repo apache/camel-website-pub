@@ -1,7 +1,5 @@
 # Groovy
 
-**Since Camel 1.3**
-
 Camel has support for using [Groovy](http://www.groovy-lang.org/).
 
 For example, you can use Groovy in a [Predicate](../../../manual/predicate.md) with the [Message Filter](../eips/filter-eip.md) EIP.
@@ -11,6 +9,48 @@ _Java-only: creating a Groovy expression_
 ```java
 groovy("someGroovyExpression")
 ```
+
+-   **Category**: Script
+-   **Use it as**: Expression or predicate: `groovy`
+-   **Status**: Stable, since Camel 1.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/groovy.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/groovy.md) (JVM and native)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-groovy</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-groovy-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-groovy</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-groovy` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (3) | [Message Body](#_generated_body)
 
 ## Groovy Options
 
@@ -152,20 +192,6 @@ _Java-only: loading a Groovy script from an external resource_
 
 ```java
 .setHeader("myHeader").groovy("resource:classpath:mygroovy.groovy")
-```
-
-### Dependencies
-
-To use scripting languages in your camel routes, you need to add a dependency on **camel-groovy**.
-
-If you use Maven you could just add the following to your `pom.xml`, substituting the version number for the latest and greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-groovy</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ```
 
 ## Examples

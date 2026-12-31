@@ -159,7 +159,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -172,7 +174,9 @@ from("direct:start")
               operation: getQueryResults
               outputType: StreamList
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             streaming: true
             steps:
               - to:
@@ -215,7 +219,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -343,7 +349,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsAthenaOutputLocation
-            constant: "s3://other/location/"
+            expression:
+              constant:
+                expression: "s3://other/location/"
         - to:
             uri: aws2-athena:label
             parameters:
@@ -438,7 +446,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -492,7 +502,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -567,7 +579,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -620,7 +634,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -710,7 +726,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -753,7 +771,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -797,7 +817,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -849,7 +871,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -914,7 +938,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -923,10 +949,14 @@ from("direct:start")
               outputLocation: s3://bucket/path/
         - loop:
             doWhile: true
-            simple: "${header.CamelAwsAthenaQueryExecutionState} != 'SUCCEEDED'"
+            expression:
+              simple:
+                expression: "${header.CamelAwsAthenaQueryExecutionState} != 'SUCCEEDED'"
             steps:
               - delay:
-                  constant: "1000"
+                  expression:
+                    constant:
+                      expression: "1000"
               - to:
                   uri: aws2-athena://label
                   parameters:
@@ -946,7 +976,7 @@ Caution: the preceding example would block indefinitely, however, if the query d
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

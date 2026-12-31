@@ -166,14 +166,15 @@ CxfEndpoint dispatchEndpoint() {
 }
 ```
 
-**XML (Spring)**
+**XML**
 
 ```xml
-<cxf:cxfEndpoint id="dispatchEndpoint" address="http://localhost:9000/SoapContext/SoapAnyPort">
-    <cxf:properties>
-        <entry key="dataFormat" value="PAYLOAD"/>
-    </cxf:properties>
-</cxf:cxfEndpoint>
+<bean name="dispatchEndpoint" type="org.apache.camel.component.cxf.jaxws.CxfEndpoint">
+  <properties>
+    <property key="address" value="http://localhost:9000/SoapContext/SoapAnyPort"/>
+    <property key="dataFormat" value="PAYLOAD"/>
+  </properties>
+</bean>
 ```
 
 It is noted that the default CXF dispatch client does not send a specific `SOAPAction` header. Therefore, when the target service requires a specific `SOAPAction` value, it is supplied in the Camel header using the key `SOAPAction` (case-insensitive).
@@ -213,20 +214,28 @@ CxfEndpoint soapMtomEnabledServerPayloadModeEndpoint() {
 }
 ```
 
-The same configuration in Spring XML:
+The same configuration in XML:
+
+_XML-only: an endpoint with an interceptor_
 
 ```xml
-<bean id="loggingOutInterceptor" class="org.apache.cxf.ext.logging.LoggingOutInterceptor"/>
+<camel>
+  <bean name="loggingOutInterceptor" type="org.apache.cxf.ext.logging.LoggingOutInterceptor"/>
 
-<cxf:cxfEndpoint id="serviceEndpoint" address="http://localhost:${LoggingInterceptorInMessageModeTest.port2}/LoggingInterceptorInMessageModeTest/helloworld"
-    serviceClass="org.apache.camel.component.cxf.HelloService">
-    <cxf:outInterceptors>
-        <ref bean="loggingOutInterceptor"/>
-    </cxf:outInterceptors>
-    <cxf:properties>
-        <entry key="dataFormat" value="RAW"/>
-    </cxf:properties>
-</cxf:cxfEndpoint>
+  <bean name="serviceEndpoint" type="org.apache.camel.component.cxf.jaxws.CxfEndpoint">
+    <properties>
+      <property key="address" value="/helloworld"/>
+      <property key="serviceClass" value="com.foo.HelloService"/>
+      <property key="dataFormat" value="RAW"/>
+      <property key="outInterceptors[0]" value="#bean:loggingOutInterceptor"/>
+    </properties>
+  </bean>
+
+  <route>
+    <from uri="cxf:bean:serviceEndpoint"/>
+    <to uri="direct:hello"/>
+  </route>
+</camel>
 ```
 
 ### HTTP headers of the reply
@@ -270,8 +279,9 @@ from("cxf:bean:serviceEndpoint")
             pattern: "X-*"
         - setHeader:
             name: X-Reply
-            constant:
-              expression: done
+            expression:
+              constant:
+                expression: done
 ```
 
 To return one of the common request headers anyway, set it under another name, or set the `cxfBinding` option to a subclass of `DefaultCxfBinding` that overrides `isHttpRequestHeader`. The `cxf` producer sends the headers of the message to the service, the common request headers such as `Authorization` included.
@@ -329,14 +339,14 @@ Take a look at the tests that show how you’d be able to relay/drop headers her
 -   `POJO` and `PAYLOAD` modes are supported. In `POJO` mode, only out-of-band message headers are available for filtering as the in-band headers have been processed and removed from the header list by CXF. The in-band headers are incorporated into the `MessageContentList` in POJO mode. The Camel CXF component does make any attempt to remove the in-band headers from the `MessageContentList`. If filtering of in-band headers is required, please use `PAYLOAD` mode or plug in a (pretty straightforward) CXF interceptor/JAXWS Handler to the CXF endpoint. Here is an example of configuring the `CxfHeaderFilterStrategy`.
     
 
-_XML-only: Spring bean definition for CxfHeaderFilterStrategy_
+_XML-only: bean definition for CxfHeaderFilterStrategy_
 
 ```xml
-<bean id="dropAllMessageHeadersStrategy" class="org.apache.camel.component.cxf.transport.header.CxfHeaderFilterStrategy">
-
-    <!--  Set relayHeaders to false to drop all SOAP headers -->
-    <property name="relayHeaders" value="false"/>
-
+<bean name="dropAllMessageHeadersStrategy" type="org.apache.camel.component.cxf.transport.header.CxfHeaderFilterStrategy">
+  <properties>
+    <!-- Set relayHeaders to false to drop all SOAP headers -->
+    <property key="relayHeaders" value="false"/>
+  </properties>
 </bean>
 ```
 
@@ -591,13 +601,13 @@ CxfExchange exchange = (CxfExchange)template.send(getJaxwsEndpointUri(), ex -> {
 });
 org.apache.camel.Message out = exchange.getMessage();
 // The output is an object array, the first element of the array is the return value
-Object\[\] output = out.getBody(Object\[\].class);
-LOG.info("Received output text: " + output\[0\]);
+Object[] output = out.getBody(Object[].class);
+LOG.info("Received output text: " + output[0]);
 // Get the response context form outMessage
 Map<String, Object> responseContext = CastUtils.cast((Map)out.getHeader(Client.RESPONSE_CONTEXT));
 assertNotNull(responseContext);
 assertEquals("Get the wrong wsdl operation name", "{http://apache.org/hello_world_soap_http}greetMe",
-    responseContext.get("javax.xml.ws.wsdl.operation").toString());
+    responseContext.get("jakarta.xml.ws.wsdl.operation").toString());
 ```
 
 ### How can I get the remote connection IP address from the camel-cxf consumer ?
@@ -619,7 +629,7 @@ String remoteAddress = request.getRemoteAddr();
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -1,37 +1,28 @@
 # Competing Consumers
 
-Camel supports the [Competing Consumers](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CompetingConsumers.html) from the [EIP patterns](enterprise-integration-patterns.md) book.
-
-Camel supports the Competing Consumers from the EIP patterns directly from components that can do this. For example from SEDA, JMS, Kafka, and various AWS components.
+When messages come faster than one consumer can process them, let many consumers read from the same queue. Each message goes to only one of them. It is the [Competing Consumers](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CompetingConsumers.html) pattern from the [EIP patterns](enterprise-integration-patterns.md).
 
 ![A sender sends messages 1, 2 and 3; each is taken by another one of three consumers, in two receivers](_images/eip/CompetingConsumers.gif)
 
--   [SEDA](../seda-component.md) for SEDA based concurrent processing using a thread pool
-    
--   [JMS](../jms-component.md) for distributed SEDA-based concurrent processing with queues which support reliable load balancing, fail over, and clustering.
-    
+There are two ways, and you can use both: more consumers in one application, and more instances of the application.
 
-For components that do not allow concurrent consumers, then Camel allows routing from the consumer to a thread-pool which can then further process the message concurrently, which then simulates a _quasi like_ competing consumers.
+## Example
 
-## Competing Consumers with JMS
-
-To enable Competing Consumers, you need to set the `concurrentConsumers` property on the JMS endpoint.
-
-For example
+This route reads up to 5 messages of the queue at the same time:
 
 **Java**
 
 ```java
-from("jms:MyQueue?concurrentConsumers=5")
-  .to("bean:someBean");
+from("jms:queue:orders?concurrentConsumers=5")
+    .to("bean:orderService");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="jms:MyQueue?concurrentConsumers=5"/>
-  <to uri="bean:someBean"/>
+  <from uri="jms:queue:orders?concurrentConsumers=5"/>
+  <to uri="bean:orderService"/>
 </route>
 ```
 
@@ -40,74 +31,47 @@ from("jms:MyQueue?concurrentConsumers=5")
 ```yaml
 - route:
     from:
-      uri: jms:MyQueue
+      uri: jms:queue:orders
       parameters:
         concurrentConsumers: 5
       steps:
         - to:
-            uri: bean:someBean
+            uri: bean:orderService
 ```
 
-## Competing Consumers with Thread Pool
+> **Important**
+> With many consumers, the messages are not processed in order any more. And your beans are called by many threads at the same time.
 
-You can simulate competing consumers by using a thread pool which then continue processing the messages concurrently. Then the single thread consumer can quickly continue and pick up new messages to process and offload them to the thread-pool (and its task queue).
+## The Option of Each Component
 
-Suppose we have this route where we poll a folder for new files, process the files and afterward move the files to a backup folder when complete.
+  
+| Component | Option | Note |
+| --- | --- | --- |
+| [JMS](../jms-component.md), [ActiveMQ](../activemq6-component.md), [AMQP](../amqp-component.md) | `concurrentConsumers` | With `maxConcurrentConsumers`, there are more when there is much to do |
+| [Kafka](../kafka-component.md) | `consumersCount` | Not more than the topic has partitions, counted over all instances. Each partition stays in order. |
+| [RabbitMQ](../spring-rabbitmq-component.md) | `concurrentConsumers` |  |
+| [AWS SQS](../aws2-sqs-component.md), [Google Pub/Sub](../google-pubsub-component.md) | `concurrentConsumers` |  |
+| [Azure Service Bus](../azure-servicebus-component.md) | `maxConcurrentCalls` |  |
+| [Pulsar](../pulsar-component.md) | `numberOfConsumers` | With the subscription type `SHARED` |
+| [SEDA](../seda-component.md) | `concurrentConsumers` | A queue in the memory of one application |
+
+## When There Is Only One Consumer
+
+Some components only have one consumer, such as [File](../file-component.md), which reads a folder with one thread. When the processing is the slow part, hand the files over to a thread pool with [Threads](threads-eip.md). One thread finds the files, and up to 10 process them:
 
 **Java**
 
 ```java
-from("file://inbox?move=../backup-${date:now:yyyyMMdd}")
-  .to("bean:calculateBean");
+from("file:inbox?move=../backup")
+    .threads(10)
+    .to("bean:calculateBean");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="file://inbox?move=../backup-${date:now:yyyyMMdd}"/>
-  <to uri="bean:calculateBean"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file://inbox
-      parameters:
-        move: "../backup-${date:now:yyyyMMdd}"
-      steps:
-        - to:
-            uri: bean:calculateBean
-```
-
-The route is synchronous, and there is only a single consumer running at any given time. This scenario is well known, and it doesn’t affect thread safety as we only have one active thread involved at any given time.
-
-Now imagine that the inbox folder is filled with filers quicker than we can process. So we want to speed up this process. How can we do this?
-
-Well, we could try adding a second route with the same route path. That doesn’t work so well as we have competing consumers for the same files. That requires, however, that we use file locking, so we won’t have two consumers compete for the same file. By default, Camel supports this with its file locking option on the file component.
-
-What if the component doesn’t support this, or it’s not possible to add a second consumer for the same endpoint? And yes, it’s _a bit of a hack_, and the route logic code is duplicated. And what if we need more, then we need to add a third, a fourth and so on.
-
-What if the processing of the file itself is the bottleneck, i.e., the `calculateBean` is slow? So how can we process messages with this bean concurrently?
-
-We can use the [Threads EIP](threads-eip.md), so if we insert it in the route we get:
-
-**Java**
-
-```java
-from("file://inbox?move=../backup-${date:now:yyyyMMdd}")
-  .threads(10)
-  .to("bean:calculateBean");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="file://inbox?move=../backup-${date:now:yyyyMMdd}"/>
+  <from uri="file:inbox?move=../backup"/>
   <threads poolSize="10"/>
   <to uri="bean:calculateBean"/>
 </route>
@@ -118,9 +82,9 @@ from("file://inbox?move=../backup-${date:now:yyyyMMdd}")
 ```yaml
 - route:
     from:
-      uri: file://inbox
+      uri: file:inbox
       parameters:
-        move: "../backup-${date:now:yyyyMMdd}"
+        move: ../backup
       steps:
         - threads:
             poolSize: 10
@@ -128,10 +92,12 @@ from("file://inbox?move=../backup-${date:now:yyyyMMdd}")
             uri: bean:calculateBean
 ```
 
-So by inserting `threads(10)` we have instructed Camel that from this point forward in the route it should use a thread pool with up till 10 concurrent threads. So when the file consumer delivers a message to the threads, then the threads take it from there, and the file consumer can return and continue to poll the next file.
+Nothing is lost: Camel moves a file to `backup` when its thread is done with it, and not when the thread pool gets it.
 
-By leveraging this fact, we can still use a single file consumer to poll new files. And polling a directory to just grab the file handle is very fast. And we won’t have a problem with file locking, sorting, filtering, and whatnot. And at the same time we can leverage the fact that we can process the file messages concurrently by the `calculateBean` bean.
+## Many Instances of the Application
 
-Here at the end, let’s take a closer look at what happens with the synchronous thread and the asynchronous thread. The synchronous thread hands over the exchange to the new asynchronous thread and as such, the synchronous thread completes. The asynchronous thread is then routing and processing the message. And when this thread finishes, it will take care of the file completion strategy to move the file into the backup folder. This is an important note that the on completion is done by the asynchronous thread.
+With a message broker, start the application more than once, and the instances share the messages. Folders, mailboxes and database tables do not do this by themselves. For them:
 
-This ensures the file is not moved before the file is processed successfully. Suppose the `calculateBean` bean could not process one of the files. If it was the synchronous thread that should do the on completion strategy, then the file would have been moved to early into the backup folder. By handing over this to the asynchronous thread, we do it after we have processed the message completely
+-   Let only one instance run the route, with [clustering](../../../manual/clustering.md).
+    
+-   Or let all of them run, and make sure that each file is taken once, such as with `readLock=idempotent` of the [file](../file-component.md) component and a repository that the instances share.

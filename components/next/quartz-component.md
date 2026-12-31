@@ -2,6 +2,9 @@
 
 The Quartz component provides a scheduled delivery of messages using the [Quartz Scheduler 2.x](http://www.quartz-scheduler.org/).
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_something_that_runs_again_and_again) for timers.
+
 -   **Category**: Scheduling
 -   **Use it as**: Consumer only (`from`)
 -   **Status**: Stable, since Camel 2.12
@@ -65,11 +68,13 @@ By default, the Camel Quartz component loads the `quartz.properties` file from t
 
 The Quartz properties are set with the component options `properties`, `propertiesRef` and `propertiesFile` (see the component options above). They are options of the component, so set them on the component, such as `camel.component.quartz.properties-file=classpath:quartz.properties`, and not in the endpoint URI. The `properties` option takes precedence over `propertiesRef`, which takes precedence over `propertiesFile`.
 
-For example, on a `QuartzComponent` bean in Spring XML:
+For example, on a `QuartzComponent` bean:
 
 ```xml
-<bean id="quartz" class="org.apache.camel.component.quartz.QuartzComponent">
-    <property name="propertiesFile" value="com/mycompany/myquartz.properties"/>
+<bean name="quartz" type="org.apache.camel.component.quartz.QuartzComponent">
+  <properties>
+    <property key="propertiesFile" value="com/mycompany/myquartz.properties"/>
+  </properties>
 </bean>
 ```
 
@@ -505,7 +510,7 @@ from("cron://name?schedule=0+0/5+12-18+?+*+MON-FRI")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

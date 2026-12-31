@@ -2,11 +2,13 @@
 
 The Kubernetes ConfigMap component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes ConfigMap operations and a consumer to consume events related to ConfigMap objects.
 
+See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+
 -   **Category**: Container, Cloud
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 2.17
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/kubernetes.md), [Quarkus](../../camel-quarkus/next/reference/extensions/kubernetes.md) (JVM and native)
--   **Secrets**: [`oauthToken`](#_endpoint_query_option_oauthToken), [`password`](#_endpoint_query_option_password), [`clientKeyAlgo`](#_endpoint_query_option_clientKeyAlgo), [`clientKeyData`](#_endpoint_query_option_clientKeyData) and [7 more](#_endpoint_options)  
+-   **Secrets**: [`oauthToken`](#_endpoint_query_option_oauthToken), [`password`](#_endpoint_query_option_password), [`clientKeyAlgo`](#_endpoint_query_option_clientKeyAlgo), [`clientKeyData`](#_endpoint_query_option_clientKeyData) and [7 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 
 Add the component to your project:
@@ -74,7 +76,7 @@ Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_g
 
 ```java
 from("direct:list")
-    .to("kubernetes-config-maps:///?kubernetesClient=#kubernetesClient&operation=listConfigMaps")
+    .to("kubernetes-config-maps:local?operation=listConfigMaps")
     .to("mock:result");
 ```
 
@@ -83,7 +85,7 @@ from("direct:list")
 ```xml
 <route>
   <from uri="direct:list"/>
-  <to uri="kubernetes-config-maps:///?kubernetesClient=#kubernetesClient&amp;operation=listConfigMaps"/>
+  <to uri="kubernetes-config-maps:local?operation=listConfigMaps"/>
   <to uri="mock:result"/>
 </route>
 ```
@@ -96,9 +98,8 @@ from("direct:list")
       uri: direct:list
       steps:
         - to:
-            uri: kubernetes-config-maps:///
+            uri: kubernetes-config-maps:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listConfigMaps
         - to:
             uri: mock:result
@@ -114,7 +115,7 @@ This operation returns a List of ConfigMaps from your cluster
 ```java
 from("direct:listByLabels")
     .setHeader("CamelKubernetesConfigMapsLabels", constant("key1=value1,key2=value2"))
-    .to("kubernetes-config-maps:///?kubernetesClient=#kubernetesClient&operation=listConfigMapsByLabels")
+    .to("kubernetes-config-maps:local?operation=listConfigMapsByLabels")
     .to("mock:result");
 ```
 
@@ -126,7 +127,7 @@ from("direct:listByLabels")
   <setHeader name="CamelKubernetesConfigMapsLabels">
     <constant>key1=value1,key2=value2</constant>
   </setHeader>
-  <to uri="kubernetes-config-maps:///?kubernetesClient=#kubernetesClient&amp;operation=listConfigMapsByLabels"/>
+  <to uri="kubernetes-config-maps:local?operation=listConfigMapsByLabels"/>
   <to uri="mock:result"/>
 </route>
 ```
@@ -144,9 +145,8 @@ from("direct:listByLabels")
               constant:
                 expression: key1=value1,key2=value2
         - to:
-            uri: kubernetes-config-maps:///
+            uri: kubernetes-config-maps:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listConfigMapsByLabels
         - to:
             uri: mock:result
@@ -159,7 +159,7 @@ This operation returns a List of ConfigMaps from your cluster, using a label sel
 **Java**
 
 ```java
-from("kubernetes-config-maps://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
+from("kubernetes-config-maps:local")
     .to("log:result");
 ```
 
@@ -167,7 +167,7 @@ from("kubernetes-config-maps://{{kubernetes-host}}?oauthToken={{kubernetes-token
 
 ```xml
 <route>
-  <from uri="kubernetes-config-maps://{{kubernetes-host}}?oauthToken={{kubernetes-token}}"/>
+  <from uri="kubernetes-config-maps:local"/>
   <to uri="log:result"/>
 </route>
 ```
@@ -177,9 +177,7 @@ from("kubernetes-config-maps://{{kubernetes-host}}?oauthToken={{kubernetes-token
 ```yaml
 - route:
     from:
-      uri: kubernetes-config-maps://{{kubernetes-host}}
-      parameters:
-        oauthToken: "{{kubernetes-token}}"
+      uri: kubernetes-config-maps:local
       steps:
         - to:
             uri: log:result
@@ -240,13 +238,11 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-  <route>
-    <from uri="direct:start"/>
-    <log message="What {{configmap:myconfig/drink}} do you want?"/>
-    <log message="I want {{configmap:myconfig/first}}"/>
-  </route>
-</camelContext>
+<route>
+  <from uri="direct:start"/>
+  <log message="What {{configmap:myconfig/drink}} do you want?"/>
+  <log message="I want {{configmap:myconfig/first}}"/>
+</route>
 ```
 
 **YAML**
@@ -290,7 +286,7 @@ Camel lists the ConfigMaps of that namespace and then watches them (with a Kuber
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

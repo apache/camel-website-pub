@@ -49,7 +49,8 @@ A consumer that accepts two users with a PasswordDigest:
         wsSecurityCredentials: "#bean:users"
         wsSecurityPasswordType: Digest
       steps:
-        - log: "Order request from ${header.CamelAuthentication}"
+        - log:
+            message: "Order request from ${header.CamelAuthentication}"
 ```
 
 The endpoint has no option for the certificate of this `https` address. In a standalone application, the TLS of port 8443 comes from the CXF HTTP engine, and the route does not start without it. In Camel JBang, on Spring Boot and on Quarkus, use a path as the address instead, such as `cxf:/orders`: the TLS is then that of the embedded HTTP server. See [Configuring HTTPS for the consumer](cxf-http.md#_configuring_https_for_the_consumer).

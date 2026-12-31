@@ -9,31 +9,6 @@ Use Switch for literal value dispatch. Use [Choice](choice-eip.md) for predicate
 > **Tip**
 > Switch has no inline processing steps: each case sends to one endpoint. Keep each branch in its own route, linked through [Direct](../direct-component.md) or [SEDA](../seda-component.md), so it can be read and tested separately. For predicates, ranges, or inline processing steps, use [Choice](choice-eip.md).
 
-## Options
-
-The Switch eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **selector** | **Required** Expression evaluated once per entry. Returns a scalar value to match against the literal cases. |  | ExpressionSubElementDefinition |
-| **case** | Literal cases. Duplicate values are rejected at startup, ignoring case. |  | List |
-| **otherwise** | Fixed fallback URI for null or unmatched selector results. Without a fallback processing continues. |  | SwitchOtherwiseDefinition |
-
-## Message Body
-
-The message body at each side of the Switch EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP output** | `unknown` | What the producer of the endpoint the selector chose leaves. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
 ## Scalar selectors
 
 The selector is evaluated once on each entry. Scalar results are converted to strings and matched case-insensitively using the English locale. An empty string is a valid literal. An asterisk is literal, not a wildcard. Duplicate normalized values are rejected at startup.
@@ -101,17 +76,20 @@ from("direct:review").log("Review: ${body}");
     from:
       uri: direct:billing
       steps:
-        - log: "Billing: ${body}"
+        - log:
+            message: "Billing: ${body}"
 - route:
     from:
       uri: direct:technical
       steps:
-        - log: "Technical: ${body}"
+        - log:
+            message: "Technical: ${body}"
 - route:
     from:
       uri: direct:review
       steps:
-        - log: "Review: ${body}"
+        - log:
+            message: "Review: ${body}"
 ```
 
 The first of the routes above, drawn by Camel:
@@ -247,3 +225,28 @@ otherwise:
 The `route-structure` developer console shows the destination of each case, such as `case[billing → direct:billing]`, and identifies the fallback as `otherwise[direct:review]`. Sensitive URI parameters are masked in these labels.
 
 Each case has an identity for tracing, debugging and management. The Switch MBean’s `extendedInformation` table reports case IDs, literal values, destination URIs and selection counts. URIs are masked when management masking is enabled (the default). These counts indicate case selection, not successful delivery. `UnmatchedCount` also records unmatched results when no fallback is configured.
+
+## Options
+
+The Switch eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **selector** | **Required** Expression evaluated once per entry. Returns a scalar value to match against the literal cases. |  | ExpressionSubElementDefinition |
+| **case** | Literal cases. Duplicate values are rejected at startup, ignoring case. |  | List |
+| **otherwise** | Fixed fallback URI for null or unmatched selector results. Without a fallback processing continues. |  | SwitchOtherwiseDefinition |
+
+## Message Body
+
+The message body at each side of the Switch EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | `unknown` | What the producer of the endpoint the selector chose leaves. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).

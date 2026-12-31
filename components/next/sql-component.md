@@ -4,6 +4,9 @@ The SQL component allows you to work with databases using JDBC queries. The diff
 
 This component uses `spring-jdbc` behind the scenes for the actual SQL handling.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_relational_databases) for relational databases.
+
 -   **Category**: Database
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
@@ -275,7 +278,8 @@ from("direct:withSplitModel")
             uri: log:stream
         - split:
             expression:
-              simple: "${body}"
+              simple:
+                expression: "${body}"
             streaming: true
             steps:
               - to:
@@ -405,10 +409,14 @@ from("direct:projects")
       steps:
         - setHeader:
             name: lic
-            constant: "ASF"
+            expression:
+              constant:
+                expression: "ASF"
         - setHeader:
             name: min
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - to:
             uri: "sql:select * from projects where license = :#lic and id > :#min order by id"
 ```
@@ -582,10 +590,14 @@ from("direct:projects")
       uri: direct:projects
       steps:
         - setBody:
-            constant: ASF
+            expression:
+              constant:
+                expression: ASF
         - setProperty:
             name: min
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - to:
             uri: "sql:select * from projects where license = :#${body} and id > :#${exchangeProperty.min} order by id"
 ```
@@ -847,7 +859,7 @@ The SQL above includes the constraint by creating a primary key. If you prefer t
 
 The repository needs a `DataSource` and a `processorName`, which is stored with each message id, so that several repositories can share the table. Use a unique name for each repository.
 
-You can pass them to the constructor, or create the repository with the no-arg constructor and set the `dataSource` and `processorName` properties, for example as a bean in Spring XML, YAML or Camel Main. The repository creates its Spring `JdbcTemplate` and `TransactionTemplate` from the `dataSource` when it starts. To use a transaction manager of your own, set the `transactionTemplate` property (or pass it to the constructor) as well. When only the `jdbcTemplate` property is set, the repository creates the `TransactionTemplate` from the `DataSource` of the `jdbcTemplate`. The repository fails to start when `processorName` is not set, or when neither `dataSource` nor `jdbcTemplate` is set.
+You can pass them to the constructor, or create the repository with the no-arg constructor and set the `dataSource` and `processorName` properties, for example as a bean in XML, YAML or Camel Main. The repository creates its Spring `JdbcTemplate` and `TransactionTemplate` from the `dataSource` when it starts. To use a transaction manager of your own, set the `transactionTemplate` property (or pass it to the constructor) as well. When only the `jdbcTemplate` property is set, the repository creates the `TransactionTemplate` from the `DataSource` of the `jdbcTemplate`. The repository fails to start when `processorName` is not set, or when neither `dataSource` nor `jdbcTemplate` is set.
 
 The same applies to `JdbcCachedMessageIdRepository` and `JdbcOrphanLockAwareIdempotentRepository` (whose constructors also take the `CamelContext`).
 
@@ -866,12 +878,14 @@ public IdempotentRepository messageIdRepository(DataSource myDataSource) {
 }
 ```
 
-**Spring XML**
+**XML**
 
 ```xml
-<bean id="messageIdRepository" class="org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository">
-    <property name="dataSource" ref="myDataSource"/>
-    <property name="processorName" value="myProcessor"/>
+<bean name="messageIdRepository" type="org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository">
+  <properties>
+    <property key="dataSource" value="#bean:myDataSource"/>
+    <property key="processorName" value="myProcessor"/>
+  </properties>
 </bean>
 ```
 
@@ -957,7 +971,7 @@ You can see some examples in the unit tests of camel-sql, for example `JdbcAggre
 
 #### Database
 
-To be operational, each aggregator uses two tables: the aggregation and completed one. By convention, the completed has the same name as the aggregation one suffixed with `"_COMPLETED"`. The name must be configured in the Spring bean with the `RepositoryName` property. In the following example, aggregation will be used.
+To be operational, each aggregator uses two tables: the aggregation and completed one. By convention, the completed has the same name as the aggregation one suffixed with `"_COMPLETED"`. The name must be configured in the bean with the `repositoryName` property. In the following example, aggregation will be used.
 
 The table structure definition of both tables is identical: in both cases, a String value is used as key (**id**) whereas a Blob contains the exchange serialized in a byte array. However, one difference should be remembered: the **id** field does not have the same content depending on the table. In the aggregation table **id** holds the correlation id used by the component to aggregate the messages. In the completed table, **id** holds the id of the exchange stored in the corresponding blob field.
 
@@ -1007,22 +1021,19 @@ CREATE TABLE aggregationRepo3_completed (
 
 And then configure the repository to enable this behavior as shown below:
 
-_XML-only: Spring bean declaration for `JdbcAggregationRepository` with text storage_
+_XML-only: bean declaration for `JdbcAggregationRepository` with text storage_
 
 ```xml
-<bean id="repo3"
-  class="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
-  <property name="repositoryName" value="aggregationRepo3"/>
-  <property name="transactionManager" ref="txManager3"/>
-  <property name="dataSource" ref="dataSource3"/>
-  <!-- configure to store the message body and following headers as text in the repo -->
-  <property name="storeBodyAsText" value="true"/>
-  <property name="headersToStoreAsText">
-    <list>
-      <value>companyName</value>
-      <value>accountName</value>
-    </list>
-  </property>
+<bean name="repo3" type="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
+  <properties>
+    <property key="repositoryName" value="aggregationRepo3"/>
+    <property key="transactionManager" value="#bean:txManager3"/>
+    <property key="dataSource" value="#bean:dataSource3"/>
+    <!-- configure to store the message body and following headers as text in the repo -->
+    <property key="storeBodyAsText" value="true"/>
+    <property key="headersToStoreAsText[0]" value="companyName"/>
+    <property key="headersToStoreAsText[1]" value="accountName"/>
+  </properties>
 </bean>
 ```
 
@@ -1071,25 +1082,32 @@ You can, in addition, add FQN class names, and if any of the caused exceptions (
 
 Here is an example, where we define two extra FQN class names from the JDBC vendor.
 
-_XML-only: Spring bean declarations for `JdbcAggregationRepository` with custom optimistic locking exception mapper_
+_XML-only: bean declarations for `JdbcAggregationRepository` with custom optimistic locking exception mapper_
 
 ```xml
-<bean id="repo"
-class="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
-  <property name="transactionManager" ref="transactionManager"/>
-  <property name="repositoryName" value="aggregation"/>
-  <property name="dataSource" ref="dataSource"/>
-  <property name="jdbcOptimisticLockingExceptionMapper" ref="myExceptionMapper"/>
-</bean>
-<!-- use the default mapper with extraFQN class names from our JDBC driver -->
-<bean id="myExceptionMapper" class="org.apache.camel.processor.aggregate.jdbc.DefaultJdbcOptimisticLockingExceptionMapper">
-  <property name="classNames">
-    <util:set>
-      <value>com.foo.sql.MyViolationException</value>
-      <value>com.foo.sql.MyOtherViolationException</value>
-    </util:set>
-  </property>
-</bean>
+<camel>
+  <!-- use the default mapper with extra FQN class names from our JDBC driver -->
+  <bean name="vendorExceptions" type="java.util.Set" factoryMethod="of">
+    <constructors>
+      <constructor index="0" value="com.foo.sql.MyViolationException"/>
+      <constructor index="1" value="com.foo.sql.MyOtherViolationException"/>
+    </constructors>
+  </bean>
+  <bean name="myExceptionMapper" type="org.apache.camel.processor.aggregate.jdbc.DefaultJdbcOptimisticLockingExceptionMapper">
+    <properties>
+      <property key="classNames" value="#bean:vendorExceptions"/>
+    </properties>
+  </bean>
+
+  <bean name="repo" type="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
+    <properties>
+      <property key="transactionManager" value="#bean:transactionManager"/>
+      <property key="repositoryName" value="aggregation"/>
+      <property key="dataSource" value="#bean:dataSource"/>
+      <property key="jdbcOptimisticLockingExceptionMapper" value="#bean:myExceptionMapper"/>
+    </properties>
+  </bean>
+</camel>
 ```
 
 #### Propagation behavior
@@ -1100,12 +1118,13 @@ However, when using `JdbcAggregationRepository` within a route that itself uses 
 
 Here’s a way to do it:
 
-_XML-only: Spring bean declaration for `JdbcAggregationRepository` with propagation behavior_
+_XML-only: bean declaration for `JdbcAggregationRepository` with propagation behavior_
 
 ```xml
-<bean id="repo"
-class="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
-  <property name="propagationBehaviorName" value="PROPAGATION_NESTED" />
+<bean name="repo" type="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
+  <properties>
+    <property key="propagationBehaviorName" value="PROPAGATION_NESTED"/>
+  </properties>
 </bean>
 ```
 
@@ -1198,7 +1217,7 @@ Currently HikariCP and Agroal (Quarkus default) pools are supported for active e
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

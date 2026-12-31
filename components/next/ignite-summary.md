@@ -54,34 +54,44 @@ To use this component, add the following dependency to your `pom.xml`:
 
 Each instance of the Ignite component is associated with an underlying `org.apache.ignite.Ignite` instance. You can interact with two Ignite clusters by initializing two instances of the Ignite component and binding them to different `IgniteConfigurations`. Each endpoint scheme has its own component class, such as `org.apache.camel.component.ignite.cache.IgniteCacheComponent` for `ignite-cache` (the others are `IgniteComputeComponent`, `IgniteEventsComponent`, `IgniteIdGenComponent`, `IgniteMessagingComponent`, `IgniteQueueComponent` and `IgniteSetComponent`); the examples below use the cache one. There are three ways to initialize the Ignite component:
 
--   By passing in an existing `org.apache.ignite.Ignite` instance. Here’s an example using Spring config:
+-   By passing in an existing `org.apache.ignite.Ignite` instance. Here’s an example:
     
 
 ```xml
-<bean name="ignite-cache" class="org.apache.camel.component.ignite.cache.IgniteCacheComponent">
-   <property name="ignite" ref="ignite" />
+<bean name="ignite-cache" type="org.apache.camel.component.ignite.cache.IgniteCacheComponent">
+  <properties>
+    <property key="ignite" value="#bean:ignite"/>
+  </properties>
 </bean>
 ```
 
--   By passing in an IgniteConfiguration, either constructed programmatically or through inversion of control (e.g., Spring, etc). Here’s an example using Spring config:
+-   By passing in an `IgniteConfiguration`. Here’s an example:
     
 
 ```xml
-<bean name="ignite-cache" class="org.apache.camel.component.ignite.cache.IgniteCacheComponent">
-   <property name="igniteConfiguration">
-      <bean class="org.apache.ignite.configuration.IgniteConfiguration">
-         [...]
-      </bean>
-   </property>
-</bean>
+<camel>
+  <bean name="igniteConfiguration" type="org.apache.ignite.configuration.IgniteConfiguration">
+    <properties>
+      <property key="igniteInstanceName" value="orders"/>
+    </properties>
+  </bean>
+
+  <bean name="ignite-cache" type="org.apache.camel.component.ignite.cache.IgniteCacheComponent">
+    <properties>
+      <property key="igniteConfiguration" value="#bean:igniteConfiguration"/>
+    </properties>
+  </bean>
+</camel>
 ```
 
--   By passing in a URL, InputStream or String (a path or URL) of a Spring XML configuration file of Ignite. In all three cases, you inject them in the same property called configurationResource. Here’s an example using Spring config:
+-   By passing in a URL, InputStream or String (a path or URL) of a Spring XML configuration file of Ignite. In all three cases, you inject them in the same property called configurationResource. Here’s an example:
     
 
 ```xml
-<bean name="ignite-cache" class="org.apache.camel.component.ignite.cache.IgniteCacheComponent">
-   <property name="configurationResource" value="file:[...]/ignite-config.xml" />
+<bean name="ignite-cache" type="org.apache.camel.component.ignite.cache.IgniteCacheComponent">
+  <properties>
+    <property key="configurationResource" value="file:[...]/ignite-config.xml"/>
+  </properties>
 </bean>
 ```
 

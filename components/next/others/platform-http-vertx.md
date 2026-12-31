@@ -167,7 +167,9 @@ from("platform-http:/upload?httpMethodRestrict=POST&useStreaming=true")
         - log:
             message: "Processing large request body..."
         - to:
-            uri: file:/uploads?fileName=uploaded.txt
+            uri: file:/uploads
+            parameters:
+              fileName: uploaded.txt
 ```
 
 > **Note**

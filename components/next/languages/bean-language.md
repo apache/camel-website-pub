@@ -1,10 +1,51 @@
 # Bean Method
 
-**Since Camel 1.3**
-
 The Bean language is used for calling a method on an existing Java bean.
 
 Camel adapts to the method being called via [Bean Binding](../../../manual/bean-binding.md). The binding process will, for example, automatically convert the message payload to the parameter of type of the first parameter in the method. The binding process has a lot more features, so it is recommended to read the [Bean Binding](../../../manual/bean-binding.md) documentation for more details.
+
+-   **Category**: Core, Java
+-   **Use it as**: Expression or predicate: `method`
+-   **Status**: Stable, since Camel 1.3
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/bean.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/bean.md) (JVM and native)
+-   **Configure it**: `camel.language.bean.*` in `application.properties`, see [the options](#_language_configuration)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-bean</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-bean-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-bean</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-bean` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (8) | [Language Configuration](#_language_configuration) (1) | [Message Body](#_generated_body)
 
 ## Bean Method options
 
@@ -136,7 +177,7 @@ _Java-only: using bean integration annotations for parameter binding_
 public boolean isGoldCustomer(@Header(name = "foo") Integer fooHeader) {...}
 ```
 
-So you can bind parameters of the method to the `Exchange`, the [Message](../eips/message.md) or individual headers, properties, the body or other expressions.
+So you can bind parameters of the method to the `Exchange`, the [Message](../eips/messaging-concepts.md#_message) or individual headers, properties, the body or other expressions.
 
 ### Non-Registry Beans
 

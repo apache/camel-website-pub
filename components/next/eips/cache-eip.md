@@ -10,7 +10,7 @@ Camel includes several cache **components** (`camel-caffeine`, `camel-ehcache`, 
 
 The Cache **EIP** covers the most common use case — _"cache the result of this expensive block by key with a TTL"_ — without manual plumbing. It is analogous to `@Cacheable` in Spring:
 
-Java
+**Java**
 
 ```java
 // Without Cache EIP: 7+ lines of plumbing, tied to one cache technology
@@ -32,7 +32,7 @@ from("direct:start")
     .end();
 ```
 
-XML
+**XML**
 
 ```xml
 <!-- Without Cache EIP: manual plumbing, tied to one cache technology -->
@@ -67,7 +67,7 @@ XML
 </route>
 ```
 
-YAML
+**YAML**
 
 ```yaml
 # Without Cache EIP: manual plumbing, tied to one cache technology

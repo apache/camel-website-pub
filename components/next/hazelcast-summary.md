@@ -69,92 +69,95 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ### By its name
 
-_XML-only: Spring bean configuration with Hazelcast instance by name_
+_XML-only: bean configuration with Hazelcast instance by name_
 
 ```xml
-<bean id="hazelcastLifecycle" class="com.hazelcast.core.LifecycleService"
-      factory-bean="hazelcastInstance" factory-method="getLifecycleService"
-      destroy-method="shutdown" />
+<camel>
+  <bean name="config" type="com.hazelcast.config.Config">
+    <constructors>
+      <constructor index="0" value="HZ.INSTANCE"/>
+    </constructors>
+  </bean>
 
-<bean id="config" class="com.hazelcast.config.Config">
-    <constructor-arg type="java.lang.String" value="HZ.INSTANCE" />
-</bean>
+  <bean name="hazelcastInstance" type="com.hazelcast.core.Hazelcast" factoryMethod="newHazelcastInstance" destroyMethod="shutdown">
+    <constructors>
+      <constructor index="0" value="#bean:config"/>
+    </constructors>
+  </bean>
 
-<bean id="hazelcastInstance" class="com.hazelcast.core.Hazelcast" factory-method="newHazelcastInstance">
-    <constructor-arg type="com.hazelcast.config.Config" ref="config"/>
-</bean>
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route id="testHazelcastInstanceBeanRefPut">
-        <from uri="direct:testHazelcastInstanceBeanRefPut"/>
-        <setHeader name="CamelHazelcastOperationType">
-            <constant>put</constant>
-        </setHeader>
-        <to uri="hazelcast-map:testmap?hazelcastInstanceName=HZ.INSTANCE"/>
-    </route>
+  <route>
+    <from uri="direct:put"/>
+    <setHeader name="CamelHazelcastOperationType">
+      <constant>put</constant>
+    </setHeader>
+    <to uri="hazelcast-map:testmap?hazelcastInstanceName=HZ.INSTANCE"/>
+  </route>
 
-    <route id="testHazelcastInstanceBeanRefGet">
-        <from uri="direct:testHazelcastInstanceBeanRefGet" />
-        <setHeader name="CamelHazelcastOperationType">
-            <constant>get</constant>
-        </setHeader>
-        <to uri="hazelcast-map:testmap?hazelcastInstanceName=HZ.INSTANCE"/>
-        <to uri="seda:out" />
-    </route>
-</camelContext>
+  <route>
+    <from uri="direct:get"/>
+    <setHeader name="CamelHazelcastOperationType">
+      <constant>get</constant>
+    </setHeader>
+    <to uri="hazelcast-map:testmap?hazelcastInstanceName=HZ.INSTANCE"/>
+    <to uri="seda:out"/>
+  </route>
+</camel>
 ```
 
 ### By instance
 
-_XML-only: Spring bean configuration with Hazelcast instance by reference_
+_XML-only: bean configuration with Hazelcast instance by reference_
 
 ```xml
-<bean id="hazelcastInstance" class="com.hazelcast.core.Hazelcast"
-      factory-method="newHazelcastInstance" />
-<bean id="hazelcastLifecycle" class="com.hazelcast.core.LifecycleService"
-      factory-bean="hazelcastInstance" factory-method="getLifecycleService"
-      destroy-method="shutdown" />
+<camel>
+  <bean name="hazelcastInstance" type="com.hazelcast.core.Hazelcast" factoryMethod="newHazelcastInstance" destroyMethod="shutdown"/>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route id="testHazelcastInstanceBeanRefPut">
-        <from uri="direct:testHazelcastInstanceBeanRefPut"/>
-        <setHeader name="CamelHazelcastOperationType">
-            <constant>put</constant>
-        </setHeader>
-        <to uri="hazelcast-map:testmap?hazelcastInstance=#hazelcastInstance"/>
-    </route>
+  <route>
+    <from uri="direct:put"/>
+    <setHeader name="CamelHazelcastOperationType">
+      <constant>put</constant>
+    </setHeader>
+    <to uri="hazelcast-map:testmap?hazelcastInstance=#hazelcastInstance"/>
+  </route>
 
-    <route id="testHazelcastInstanceBeanRefGet">
-        <from uri="direct:testHazelcastInstanceBeanRefGet" />
-        <setHeader name="CamelHazelcastOperationType">
-            <constant>get</constant>
-        </setHeader>
-        <to uri="hazelcast-map:testmap?hazelcastInstance=#hazelcastInstance"/>
-        <to uri="seda:out" />
-    </route>
-</camelContext>
+  <route>
+    <from uri="direct:get"/>
+    <setHeader name="CamelHazelcastOperationType">
+      <constant>get</constant>
+    </setHeader>
+    <to uri="hazelcast-map:testmap?hazelcastInstance=#hazelcastInstance"/>
+    <to uri="seda:out"/>
+  </route>
+</camel>
 ```
 
 ### Configuring HazelcastInstance on component
 
-You can also configure the hazelcast instance on the component which will then be used by all hazelcast endpoints. In the example above we set up this for the hazelcast map component and setup hazelcast via verbose `<bean>` configurations.
+You can also configure the hazelcast instance on the component which will then be used by all hazelcast endpoints. In the example below, we set it up for the hazelcast map component:
 
 ```xml
-<bean id="config" class="com.hazelcast.config.Config">
-    <constructor-arg type="java.lang.String" value="HZ.INSTANCE" />
-    <property name="networkConfig" ref="myNetworkConfig"/>
-</bean>
+<camel>
+  <bean name="config" type="com.hazelcast.config.Config">
+    <constructors>
+      <constructor index="0" value="HZ.INSTANCE"/>
+    </constructors>
+    <properties>
+      <property key="networkConfig.port" value="1234"/>
+    </properties>
+  </bean>
 
-<bean id="myNetworkConfig" class="com.hazelcast.config.NetworkConfig">
-  <property name="port">1234</property>
-</bean>
+  <bean name="myHazelcastInstance" type="com.hazelcast.core.Hazelcast" factoryMethod="newHazelcastInstance" destroyMethod="shutdown">
+    <constructors>
+      <constructor index="0" value="#bean:config"/>
+    </constructors>
+  </bean>
 
-<bean id="myHazelcastInstance" class="com.hazelcast.core.Hazelcast" factory-method="newHazelcastInstance">
-    <constructor-arg type="com.hazelcast.config.Config" ref="config"/>
-</bean>
-
-<bean id="hazelcast" class="org.apache.camel.component.hazelcast.map.HazelcastMapComponent">
-  <property name="hazelcastInstance" ref="myHazelcastInstance"/>
-</bean>
+  <bean name="hazelcast-map" type="org.apache.camel.component.hazelcast.map.HazelcastMapComponent">
+    <properties>
+      <property key="hazelcastInstance" value="#bean:myHazelcastInstance"/>
+    </properties>
+  </bean>
+</camel>
 ```
 
 ### Connecting to an existing cluster as a client

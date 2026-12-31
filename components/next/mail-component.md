@@ -154,17 +154,18 @@ from(...)
     .to("smtps://smtp.google.com?username=user@gmail.com&password=password&sslContextParameters=#sslContextParameters");
 ```
 
-Spring DSL based configuration of endpoint
+XML DSL based configuration of endpoint
 
 ```xml
-...
-<camel:sslContextParameters id="sslContextParameters">
-  <camel:trustManagers>
-    <camel:keyStore resource="/users/home/server/truststore.jks" password="keystorePassword"/>
-  </camel:trustManagers>
-</camel:sslContextParameters>...
-...
-<to uri="smtps://smtp.google.com?username=user@gmail.com&amp;password=password&amp;sslContextParameters=#sslContextParameters"/>...
+<camel>
+  <sslContextParameters id="sslContextParameters"
+                        trustStore="/users/home/server/truststore.jks" trustStorePassword="keystorePassword"/>
+
+  <route>
+    <from uri="direct:mail"/>
+    <to uri="smtps://smtp.google.com?username=user@gmail.com&amp;password=password&amp;sslContextParameters=#sslContextParameters"/>
+  </route>
+</camel>
 ```
 
 #### Configuring JavaMail Directly
@@ -425,7 +426,7 @@ The `mail.mime.*` properties, such as `mail.mime.ignoreunknownencoding`, `mail.m
 
 ### Polling Optimization
 
-The parameter maxMessagePerPoll and fetchSize allow you to restrict the number of messages that should be processed for each poll. These parameters should help to prevent bad performance when working with folders that contain a lot of messages. In previous versions, these parameters have been evaluated too late, so that big mailboxes could still cause performance problems. With Camel 3.1, these parameters are evaluated earlier during the poll to avoid these problems.
+The parameter maxMessagePerPoll and fetchSize allow you to restrict the number of messages that should be processed for each poll. These parameters should help to prevent bad performance when working with folders that contain a lot of messages.
 
 ### When a mail is marked as SEEN or deleted
 
@@ -648,7 +649,7 @@ As you can see the API to handle attachments is a bit clunky, but it’s there, 
 
 In this example, we consume mail messages which may have a number of attachments. What we want to do is to use the Splitter EIP per individual attachment, to process the attachments separately. For example, if the mail message has five attachments, we want the Splitter to process five messages, each having a single attachment. To do this, we need to provide a custom Expression to the Splitter where we provide a List<Message> that contains the five messages with the single attachment.
 
-The code is provided out of the box in Camel 2.10 onwards in the `camel-mail` component. The code is in the class: `org.apache.camel.component.mail.SplitAttachmentsExpression`, which you can find the source code [here](https://github.com/apache/camel/blob/main/components/camel-mail/src/main/java/org/apache/camel/component/mail/SplitAttachmentsExpression.java)
+The code is provided out of the box in the `camel-mail` component. The code is in the class: `org.apache.camel.component.mail.SplitAttachmentsExpression`, which you can find the source code [here](https://github.com/apache/camel/blob/main/components/camel-mail/src/main/java/org/apache/camel/component/mail/SplitAttachmentsExpression.java)
 
 In the Camel route, you then need to use this Expression in the route as shown below:
 
@@ -772,16 +773,18 @@ from("imaps://mymailseerver?username=foo&password=secret&searchTerm.subject=Came
             uri: bean:myBean
 ```
 
-The `SimpleSearchTerm` is designed to be easily configurable from a POJO, so you can also configure it using a <bean> style in XML
+The `SimpleSearchTerm` is designed to be easily configurable from a POJO, so you can also configure it as a bean:
 
-_XML-only: Spring `<bean>` configuration for \`SimpleSearchTerm\`_
+_XML-only: `<bean>` configuration for \`SimpleSearchTerm\`_
 
 ```xml
-<bean id="mySearchTerm" class="org.apache.camel.component.mail.SimpleSearchTerm">
-  <property name="subject" value="Order"/>
-  <property name="to" value="acme-order@acme.com"/>
-  <property name="fromSentDate" value="now"/>
- </bean>
+<bean name="mySearchTerm" type="org.apache.camel.component.mail.SimpleSearchTerm">
+  <properties>
+    <property key="subject" value="Order"/>
+    <property key="to" value="acme-order@acme.com"/>
+    <property key="fromSentDate" value="now"/>
+  </properties>
+</bean>
 ```
 
 You can then refer to this bean, using #beanId in your Camel route as shown:
@@ -861,7 +864,7 @@ _Java-only: `.method()` expression for dynamic UUID generation is Java DSL speci
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

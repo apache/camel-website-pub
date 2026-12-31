@@ -11,7 +11,7 @@ The routes are the same on every runtime, and so are most of the `camel.*` optio
 | --- | --- | --- |
 | Spring Boot | Your team already uses Spring Boot, or you want its ecosystem: Actuator, Spring Security, Spring Data | [Camel Spring Boot](/camel-spring-boot/latest/) |
 | Quarkus | You want a fast start and a small memory footprint, or a native executable | [Camel Quarkus](/camel-quarkus/latest/) |
-| Camel Main | You want Camel alone, with few dependencies and no application framework | [Camel Main](../components/4.22.x/others/main.md) |
+| Camel Main | You want Camel alone, with few dependencies and no application framework | [Camel Main](camel-main.md) |
 
 The [Camel CLI](camel-jbang.md) is a development tool, not a runtime for production. Use it to write and run the routes, and then export them to a project for one of the runtimes above.
 
@@ -29,7 +29,7 @@ The project builds with the Maven Wrapper that comes with it (`./mvnw package`),
 
 ## Kubernetes
 
-Camel runs on Kubernetes like any other Java application: as a container image, with your own manifests, Helm charts or GitOps pipeline. It needs no operator.
+Camel runs on Kubernetes like any other Java application: as a container image, with your own manifests, Helm charts or GitOps pipeline. It needs no operator. See [Kubernetes with Spring Boot and Quarkus](kubernetes.md) for the image, a complete Deployment, and how to stop without losing work.
 
 To let the Camel CLI build the image and write the manifests, use `camel kubernetes run` and `camel kubernetes export`, see [Kubernetes](camel-jbang-kubernetes.md).
 

@@ -62,7 +62,7 @@ An [Endpoint](endpoint.md) usually extends `DefaultEndpoint` and implements one 
 
 -   `createProducer` creates a producer that sends exchanges to the endpoint.
     
--   `createConsumer` creates a consumer that receives messages from the endpoint, as an [Event Driven Consumer](../components/4.22.x/eips/eventDrivenConsumer-eip.md).
+-   `createConsumer` creates a consumer that receives messages from the endpoint, as an [Event Driven Consumer](../components/next/eips/messaging-concepts.md#_event_driven_consumer).
     
 
 ### Writing a consumer
@@ -319,12 +319,17 @@ protected Endpoint createEndpoint(String uri, String remaining, Map<String, Obje
 
 Annotate the endpoint and its options, so that the Camel Component Maven Plugin can generate the metadata of the component. Tooling such as IDE plugins, the Camel CLI and the [Camel Catalog](camel-catalog.md) read this metadata to validate URIs and to offer code completion. The plugin also generates configurers from it, so that Camel sets the options without reflection.
 
--   `@UriEndpoint` on the endpoint class: the scheme, the title, the syntax of the URI, the category and the class of the header constants (`headersClass`).
-    
--   `@UriPath` on the options in the path of the URI, and `@UriParam` on the options in its query. Use `@UriParams` on a nested configuration class.
-    
--   `@Metadata` on the options of the component, and on the header constants.
-    
+ 
+| Annotation | Use it on |
+| --- | --- |
+| `@UriEndpoint` | The endpoint class: the scheme, the title, the syntax of the URI, the category and the class of the header constants (`headersClass`). |
+| `@UriPath` | The options in the path of the URI, before the `?`, such as the name in `timer:foo`. |
+| `@UriParam` | The options in the query of the URI, such as `?period=1000`. The name of the option is the name of the field, unless you set another. |
+| `@UriParams` | A field with a nested configuration class, which has `@UriParam` options of its own. |
+| `@Metadata` | The options of the component, the header constants, and extra information about an option. |
+| `@BodyTypes` | The endpoint class: the message body that the consumer creates, the bodies that the producer can send, and the body after the producer. See [Message Body Types](body-types.md). |
+
+The `TimerEndpoint` of `camel-timer` is a small example of a real endpoint.
 
 Each option needs a `description`:
 
@@ -336,8 +341,6 @@ private int batchSize = 10;
 
 > **Important**
 > The `description` of `@UriParam`, `@UriPath` and `@Metadata` is the only source of the documentation of an option or a header. The plugin writes the Javadoc of the setter from it, and the build fails on an option that has only Javadoc. Do not edit the Javadoc of an option by hand: change the annotation and build again.
-
-See the [Endpoint Annotations guide](endpoint-annotations.md) for all the annotations and their attributes.
 
 ### Security flags
 

@@ -243,7 +243,9 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            constant: "417"
+            expression:
+              constant:
+                expression: "417"
         - to:
             uri: opentelemetry-metrics:counter:simple.counter
             parameters:
@@ -284,7 +286,9 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            simple: "${body.length}"
+            expression:
+              simple:
+                expression: "${body.length}"
         - to:
             uri: opentelemetry-metrics:counter:body.len
         - to:
@@ -448,7 +452,9 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsHistogramValue
-            constant: "992"
+            expression:
+              constant:
+                expression: "992"
         - to:
             uri: opentelemetry-metrics:summary:simple.histogram
             parameters:
@@ -700,7 +706,7 @@ See the following table for options to specify what metrics to capture, or to tu
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

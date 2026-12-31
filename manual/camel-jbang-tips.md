@@ -106,6 +106,10 @@ camel run myroute.java --stub=all          # stub everything
 
 The `remote` flag uses the Camel catalog to determine which components connect to external systems.
 
+A stub gives nothing back: a route that looks up a customer goes on without the customer. With `--stub-answers=<folder>` the stubs give the answers of a recording, see [Developing with recorded answers](camel-jbang-managing.md#_developing_with_recorded_answers).
+
+Stubs need the default runtime, `--runtime=jbang`. With another runtime the real systems are called, and `camel run` warns about it.
+
 Use `camel cmd stub` to list stubbed endpoints, and `camel cmd stub --browse` to browse their messages.
 
 ## Run from GitHub

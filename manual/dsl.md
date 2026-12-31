@@ -36,17 +36,11 @@ All the DSLs build the same routes, with the same EIPs and components: pick the 
     
 -   [Routes](routes.md) for general information about a Camel route
     
--   [RouteBuilder](route-builder.md) for creating routes using the Java DSL style.
-    
--   [LambdaRouteBuilder](lambda-route-builder.md) for creating routes using Java lambda style.
+-   [Java DSL](java-dsl.md) for creating routes with a `RouteBuilder`, or in Java lambda style.
     
 -   [Endpoint DSL](Endpoint-dsl.md) for creating routes using type-safe Camel endpoints in Java.
     
--   [Component DSL](component-dsl.md) for type-safe Camel components in Java.
-    
--   [DataFormat DSL](dataformat-dsl.md) for type-safe Camel data formats in Java.
-    
--   [Language DSL](language-dsl.md) for type-safe Camel languages in Java.
+-   [Type-Safe Builders](java-dsl-builders.md) for components, data formats and languages in Java.
     
 -   [Java DSL Model Writer](java-dsl-model-writer.md) for writing routes as Java DSL source code.
     

@@ -1,10 +1,52 @@
 # XPath
 
-**Since Camel 1.1**
-
 Camel supports [XPath](http://www.w3.org/TR/xpath) to allow an [Expression](../../../manual/expression.md) or [Predicate](../../../manual/predicate.md) to be used in the [DSL](../../../manual/dsl.md).
 
 For example, you could use XPath to create a predicate in a [Message Filter](../eips/filter-eip.md) or as an expression for a [Recipient List](../eips/recipientList-eip.md).
+
+-   **Category**: Core, XML
+-   **Use it as**: Expression or predicate: `xpath`
+-   **Reads**: The message body, or a header, variable or exchange property with [`source`](#_language_option_source)
+-   **Status**: Stable, since Camel 1.1
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/xpath.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/xpath.md) (JVM and native)
+-   **Configure it**: `camel.language.xpath.*` in `application.properties`, see [the options](#_language_configuration)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-xpath</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-xpath-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-xpath</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-xpath` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (14) | [Language Configuration](#_language_configuration) (8) | [Message Body](#_generated_body)
 
 ## XPath Language options
 
@@ -181,7 +223,8 @@ from("direct:start")
                 expression: "/c:number = 55"
                 namespacesRef: "myNamespaces"
             steps:
-              - to: "mock:result"
+              - to:
+                  uri: "mock:result"
 ```
 
 Each prefix is configured as a `namespaces[prefix]` property on the bean, with the namespace URI as the value.
@@ -216,7 +259,8 @@ The `namespaceMappings` option takes the namespaces inline, as one string of `pr
                 expression: "/c:order/w:wine = 'Rioja'"
                 namespaceMappings: "{{namespaces}}"
             steps:
-              - to: "mock:rioja"
+              - to:
+                  uri: "mock:rioja"
 ```
 
 The mappings are read when the route is created, after the property placeholders are resolved, and a mapping without a prefix or a URI fails the route. When `namespace` entries are given as well, an entry wins over a mapping for the same prefix. `namespacesRef` is only used when neither is given.
@@ -387,7 +431,7 @@ Here’s an example showing some of these functions in use.
 
 ### Functions example
 
-If you prefer to configure your routes in your Spring XML file, then you can use XPath expressions as follows
+A route that filters with a namespace:
 
 **Java**
 
@@ -402,23 +446,13 @@ from("activemq:MyQueue")
 **XML**
 
 ```xml
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="
-       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
-
-  <camelContext id="camel" xmlns="http://camel.apache.org/schema/spring"
-                xmlns:foo="http://example.com/person">
-    <route>
-      <from uri="activemq:MyQueue"/>
-      <filter>
-        <xpath>/foo:person[@name='James']</xpath>
-        <to uri="mqseries:SomeOtherQueue"/>
-      </filter>
-    </route>
-  </camelContext>
-</beans>
+<route xmlns:foo="http://example.com/person">
+  <from uri="activemq:MyQueue"/>
+  <filter>
+    <xpath>/foo:person[@name='James']</xpath>
+    <to uri="mqseries:SomeOtherQueue"/>
+  </filter>
+</route>
 ```
 
 **YAML**
@@ -576,7 +610,7 @@ Using `@XPath` annotation:
 _Java-only: Java bean integration annotation_
 
 ```java
-@XPath(value = "concat('foo-',//order/name/)", resultType = String.class) String name)
+public void process(@XPath(value = "concat('foo-', //order/name)", resultType = String.class) String name)
 ```
 
 Where we use the xpath function concat to prefix the order name with `foo-`. In this case we have to specify that we want a `String` as result type, so the concat function works.
@@ -792,32 +826,20 @@ Namespaces ns = new Namespaces("c", "http://acme.com/cheese")
                      .add("b", "http://acme.com/beer");
 ```
 
-When using namespaces in XML DSL, then it is different, as you set up the namespaces in the XML root tag (or one of the `camelContext`, `routes`, `route` tags).
+When using namespaces in XML DSL, then it is different, as you set up the namespaces in the XML root tag (`camel` or `routes`), or in the `route` tag.
 
-In the XML example below we use Spring XML where the namespace is declared in the root tag `beans`, in the line with `xmlns:foo="http://example.com/person"`:
+In the XML example below, the namespace is declared with `xmlns:foo="http://example.com/person"`:
 
-_XML-only:_
+_XML-only: a namespace_
 
 ```xml
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:foo="http://example.com/person"
-       xsi:schemaLocation="
-       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd
-    ">
-
-  <camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-      <from uri="direct:start"/>
-      <filter>
-        <xpath logNamespaces="true">/foo:person[@name='James']</xpath>
-        <to uri="mock:result"/>
-      </filter>
-    </route>
-  </camelContext>
-
-</beans>
+<route xmlns:foo="http://example.com/person">
+  <from uri="direct:start"/>
+  <filter>
+    <xpath logNamespaces="true">/foo:person[@name='James']</xpath>
+    <to uri="mock:result"/>
+  </filter>
+</route>
 ```
 
 This namespace uses `foo` as prefix, so the `<xpath>` expression uses `foo:` to use this namespace.
@@ -914,7 +936,7 @@ For example, you can do something like this:
 _Java-only: XPathBuilder API_
 
 ```java
-boolean matches = XPathBuilder.xpath("/foo/bar/@xyz").matches(context, "<foo><bar xyz='cheese'/></foo>"));
+boolean matches = XPathBuilder.xpath("/foo/bar/@xyz").matches(context, "<foo><bar xyz='cheese'/></foo>");
 ```
 
 This will match the given predicate.
@@ -1010,7 +1032,7 @@ Instead of `saxon`, you can also refer to a Saxon `XPathFactory` bean with `fact
 where the bean is declared as:
 
 ```xml
-<bean id="saxonFactory" class="net.sf.saxon.xpath.XPathFactoryImpl"/>
+<bean name="saxonFactory" type="net.sf.saxon.xpath.XPathFactoryImpl"/>
 ```
 
 Or set the Saxon object model with `objectModel`:
@@ -1170,12 +1192,14 @@ from("direct:start")
       uri: direct:start
       steps:
         - transform:
-            simple: |
-              <user>
-                <rool>${xpath(/order/@id)}</rool>
-                <country>${xpath(/order/address/co/text())}</country>
-                <fullname>${xpath(/order/first/text())}</fullname>
-              </user>
+            expression:
+              simple:
+                expression: |
+                  <user>
+                    <rool>${xpath(/order/@id)}</rool>
+                    <country>${xpath(/order/address/co/text())}</country>
+                    <fullname>${xpath(/order/first/text())}</fullname>
+                  </user>
         - to:
             uri: mock:result
 ```
@@ -1212,21 +1236,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - transform:
-            simple: "The order ${xpath(/order/@id)} is being shipped to ${xpath(/order/address/co/text())}"
+            expression:
+              simple:
+                expression: "The order ${xpath(/order/@id)} is being shipped to ${xpath(/order/address/co/text())}"
         - to:
             uri: mock:result
-```
-
-## Dependencies
-
-To use XPath in your camel routes, you need to add the dependency on **camel-xpath**, which implements the XPath language.
-
-If you use Maven, you could add the following to your `pom.xml`, substituting the version number for the latest & greatest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-xpath</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ```

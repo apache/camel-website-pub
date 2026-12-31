@@ -57,7 +57,11 @@ from("file:batches/inbox?include=.*\\.jsonl")
       uri: direct:classify
       steps:
         - to:
-            uri: "openai:batch?batchEndpoint=/v1/chat/completions&model=gpt-4o-mini&systemMessage=Classify the ticket"
+            uri: "openai:batch"
+            parameters:
+              batchEndpoint: /v1/chat/completions
+              model: gpt-4o-mini
+              systemMessage: Classify the ticket
         - log:
             message: "Batch ${header.CamelOpenAIBatchId} is ${header.CamelOpenAIBatchStatus}"
 ```

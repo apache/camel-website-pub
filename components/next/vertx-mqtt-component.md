@@ -123,13 +123,15 @@ from("vertx-mqtt:sensors/+/temperature?brokerUrl=tcp://broker.example.com:1883&q
 **YAML**
 
 ```yaml
-- from:
-    uri: vertx-mqtt:sensors/+/temperature
-    parameters:
-      brokerUrl: tcp://broker.example.com:1883
-      qos: 1
-    steps:
-      - log: "${header.CamelVertxMqttTopic}: ${body}"
+- route:
+    from:
+      uri: vertx-mqtt:sensors/+/temperature
+      parameters:
+        brokerUrl: tcp://broker.example.com:1883
+        qos: 1
+      steps:
+        - log:
+            message: "${header.CamelVertxMqttTopic}: ${body}"
 ```
 
 ### Publishing messages
@@ -174,7 +176,7 @@ from("vertx-mqtt:legacy/#?brokerUrl=tcp://broker.example.com&mqttVersion=MQTT_3_
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

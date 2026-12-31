@@ -661,20 +661,21 @@ _Java-only: ContextValue API for scoped context propagation_
 ```java
 import org.apache.camel.util.concurrent.ContextValue;
 
-// Create a context value (picks ScopedValue or ThreadLocal automatically)
-private static final ContextValue<String> TENANT_ID = ContextValue.newInstance("tenantId");
+public class TenantService {
 
-// Bind a value for a scope
-ContextValue.where(TENANT_ID, "acme-corp", () -> {
-    // Code here can access TENANT_ID.get()
-    processRequest();
-    return result;
-});
+    // Create a context value (picks ScopedValue or ThreadLocal automatically)
+    private static final ContextValue<String> TENANT_ID = ContextValue.newInstance("tenantId");
 
-// Inside processRequest(), on any thread in the scope:
-public void processRequest() {
-    String tenant = TENANT_ID.get();  // Returns "acme-corp"
-    // ... process with tenant context
+    public void handle() {
+        // Bind a value for a scope: the code in it can access TENANT_ID.get()
+        ContextValue.where(TENANT_ID, "acme-corp", () -> processRequest());
+    }
+
+    // On any thread in the scope
+    private void processRequest() {
+        String tenant = TENANT_ID.get();  // Returns "acme-corp"
+        // ... process with tenant context
+    }
 }
 ```
 
@@ -768,9 +769,11 @@ camel.main.virtualThreadsEnabled=true
 ```java
 // For I/O-bound: use virtualThreadPerTask with high concurrency limit
 from("seda:io-bound?virtualThreadPerTask=true&concurrentConsumers=1000")
+    .to("direct:io");
 
 // For CPU-bound: stick with traditional model, tune pool size
 from("seda:cpu-bound?concurrentConsumers=4")  // ~number of CPU cores
+    .to("direct:cpu");
 ```
 
 **XML**

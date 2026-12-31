@@ -1,8 +1,15 @@
 # Header
 
-**Since Camel 1.5**
-
 The Header Expression Language allows you to extract values of named headers.
+
+-   **Category**: Core
+-   **Use it as**: Expression or predicate: `header`
+-   **Status**: Stable, since Camel 1.5
+-   **Runtimes**: All: Camel Main, Spring Boot, Quarkus
+
+The language is part of `camel-core`: there is nothing to add to your project.
+
+Jump to: [Options](#_language_options) (2) | [Message Body](#_generated_body)
 
 ## Header Options
 
@@ -60,7 +67,3 @@ from("direct:a").recipientList(header("myHeader"));
 ```
 
 In this case, the list of recipients are contained in the header 'myHeader'.
-
-## Dependencies
-
-The Header language is part of **camel-core**.

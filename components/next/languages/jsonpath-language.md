@@ -1,8 +1,50 @@
 # JSONPath
 
-**Since Camel 2.13**
-
 Camel supports [JSONPath](https://github.com/json-path/JsonPath/) to allow using [Expression](../../../manual/expression.md) or [Predicate](../../../manual/predicate.md) on JSON messages.
+
+-   **Category**: JSON
+-   **Use it as**: Expression or predicate: `jsonpath`
+-   **Reads**: The message body, or a header, variable or exchange property with [`source`](#_language_option_source)
+-   **Status**: Stable, since Camel 2.13
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/jsonpath.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/jsonpath.md) (JVM and native)
+-   **Configure it**: `camel.language.jsonpath.*` in `application.properties`, see [the options](#_language_configuration)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-jsonpath</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jsonpath-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-jsonpath</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-jsonpath` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (10) | [Language Configuration](#_language_configuration) (6) | [Message Body](#_generated_body)
 
 ## JSONPath Options
 
@@ -620,9 +662,13 @@ from("direct:start")
       steps:
         - setVariable:
             name: cars
-            constant: '["Ford", "BMW", "Fiat"]'
+            expression:
+              constant:
+                expression: '["Ford", "BMW", "Fiat"]'
         - setBody:
-            simple: "${jsonpath(variable:cars , $.length())}"
+            expression:
+              simple:
+                expression: "${jsonpath(variable:cars , $.length())}"
         - to:
             uri: mock:cars
 ```

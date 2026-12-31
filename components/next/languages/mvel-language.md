@@ -1,7 +1,5 @@
 # MVEL
 
-**Since Camel 2.0**
-
 Camel supports [MVEL](http://mvel.documentnode.com/) to do message transformations using MVEL templates.
 
 MVEL is powerful for templates, but can also be used for [Expression](../../../manual/expression.md) or [Predicate](../../../manual/predicate.md)
@@ -21,6 +19,48 @@ _Java-only: MVEL expression using Java method call syntax_
 ```java
 getRequest().getBody().getFamilyName()
 ```
+
+-   **Category**: Java
+-   **Use it as**: Expression or predicate: `mvel`
+-   **Status**: Stable, since Camel 2.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/mvel.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/mvel.md) (JVM only)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-mvel</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-mvel-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-mvel</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-mvel` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (3) | [Message Body](#_generated_body)
 
 ## MVEL Options
 
@@ -122,18 +162,4 @@ _Java-only: loading a MVEL script from the classpath_
 
 ```java
 .setHeader("myHeader").mvel("resource:classpath:script.mvel")
-```
-
-## Dependencies
-
-To use MVEL in your Camel routes, you need to add the dependency on **camel-mvel** which implements the MVEL language.
-
-If you use Maven, you could add the following to your `pom.xml`, substituting the version number for the latest & greatest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-mvel</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ```

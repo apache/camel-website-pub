@@ -24,7 +24,7 @@ For running from GitHub or the clipboard, stub components and inline code, see [
 | `--trace`, `--observe`, `--console` | Traces messages, turns on health, metrics and spans, or the developer console. | [Managing Integrations](camel-jbang-managing.md) |
 | `--jvm-debug`, `--open-telemetry-agent` | Opens a Java debug port, or adds the OpenTelemetry Java agent. | [Debugging](camel-jbang-debugging.md), [OpenTelemetry Java agent](#_opentelemetry_java_agent) |
 | `--jfr`, `--jfr-profile=profile` | Records with Java Flight Recorder. | [Diagnostics](camel-jbang-diagnostics.md) |
-| `--stub=remote`, `--code=…​`, `--prompt` | Stubs components, runs inline Java DSL, asks for missing property values. | [Tips and Recipes](camel-jbang-tips.md) |
+| `--stub=remote`, `--stub-answers=recordings/orders`, `--code=…​`, `--prompt` | Stubs components, which can give recorded answers, runs inline Java DSL, asks for missing property values. | [Tips and Recipes](camel-jbang-tips.md) |
 | `--example=timer-log` | Runs a built-in example. | [Getting Started](camel-jbang-getting-started.md#_try_a_built_in_example) |
 > **Tip**
 > Most of these options can be set in `application.properties` too (see [Properties](#_using_properties)), or as a default of your own with `camel config set` (see [Configuration](camel-jbang-configuration.md)).

@@ -2,6 +2,9 @@
 
 The JOOQ component enables you to store and retrieve Java objects from persistent storage using JOOQ library.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_relational_databases) for relational databases.
+
 -   **Category**: Database
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
@@ -128,130 +131,78 @@ A message with no body (and no `query` option for `execute` and `fetch`) fails w
 
 ## Example
 
-JOOQ configuration:
+The component needs a jOOQ `Configuration`, with the data source and the SQL dialect. Define it as a bean, together with the routes:
+
+_XML-only: jOOQ configuration, and routes to insert, fetch, execute and consume_
 
 ```xml
-<?xml version="1.0" encoding="UTF-8"?>
+<camel>
+  <bean name="dataSource" type="org.h2.jdbcx.JdbcDataSource">
+    <properties>
+      <property key="url" value="{{db.url}}"/>
+      <property key="user" value="{{db.username}}"/>
+      <property key="password" value="{{db.password}}"/>
+    </properties>
+  </bean>
 
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:context="http://www.springframework.org/schema/context"
-       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
+  <bean name="jooqConfig" type="org.jooq.impl.DefaultConfiguration">
+    <properties>
+      <property key="dataSource" value="#bean:dataSource"/>
+      <property key="SQLDialect" value="H2"/>
+    </properties>
+  </bean>
 
-    <context:property-placeholder location="classpath:config.properties"
-                                  xmlns:context="http://www.springframework.org/schema/context"/>
+  <bean name="bookBean" type="org.apache.camel.component.jooq.beans.BookStoreRecordBean"/>
 
-    <bean id="dataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
-        <property name="url" value="${db.url}"/>
-        <property name="driverClassName" value="${db.driver}"/>
-        <property name="username" value="${db.username}"/>
-        <property name="password" value="${db.password}"/>
-    </bean>
+  <!-- Create and store entity -->
+  <route id="insert-route">
+    <from uri="direct:insert"/>
+    <transform>
+      <method ref="bookBean" method="generate"/>
+    </transform>
+    <!-- Send entity to endpoint -->
+    <to uri="jooq:org.apache.camel.component.jooq.db.tables.records.BookStoreRecord"/>
+  </route>
 
-    <bean id="transactionAwareDataSource"
-          class="org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy">
-        <constructor-arg ref="dataSource"/>
-    </bean>
+  <!-- Create JOOQ ResultQuery and fetch -->
+  <route id="fetch-route">
+    <from uri="direct:fetch"/>
+    <transform>
+      <method ref="bookBean" method="select"/>
+    </transform>
+    <to uri="jooq:org.apache.camel.component.jooq.db.tables.records.BookStoreRecord?operation=fetch"/>
+    <log message="Fetched ${body}"/>
+  </route>
 
-    <bean class="org.jooq.impl.DataSourceConnectionProvider" name="connectionProvider">
-        <constructor-arg ref="transactionAwareDataSource"/>
-    </bean>
+  <!-- Create JOOQ Query and execute -->
+  <route id="execute-route">
+    <from uri="direct:execute"/>
+    <transform>
+      <method ref="bookBean" method="delete"/>
+    </transform>
+    <to uri="jooq:org.apache.camel.component.jooq.db.tables.records.BookStoreRecord?operation=execute"/>
+    <log message="Executed ${body}"/>
+  </route>
 
-    <bean id="dsl" class="org.jooq.impl.DefaultDSLContext">
-        <constructor-arg ref="config"/>
-    </bean>
-
-    <bean id="jooqConfig" class="org.jooq.impl.DefaultConfiguration" name="config">
-        <property name="SQLDialect">
-            <value type="org.jooq.SQLDialect">${jooq.sql.dialect}</value>
-        </property>
-        <property name="connectionProvider" ref="connectionProvider"/>
-    </bean>
-
-</beans>
+  <!-- Consume entity -->
+  <route id="queue-route">
+    <from uri="jooq:org.apache.camel.component.jooq.db.tables.records.BookStoreRecord?consumeDelete=false"/>
+    <log message="Consumed ${body}"/>
+  </route>
+</camel>
 ```
 
-Camel context configuration:
+Set the configuration on the component in `application.properties`:
 
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="
-       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
-
-    <import resource="classpath:jooq-spring.xml"/>
-
-    <!-- Configure component -->
-    <bean id="jooq" class="org.apache.camel.component.jooq.JooqComponent">
-        <property name="configuration">
-            <bean id="jooqConfiguration" class="org.apache.camel.component.jooq.JooqConfiguration">
-                <property name="databaseConfiguration" ref="jooqConfig"/>
-            </bean>
-        </property>
-    </bean>
-
-    <camelContext xmlns="http://camel.apache.org/schema/spring">
-        <!-- Create and store entity -->
-        <route id="insert-route">
-            <from uri="direct:insert"/>
-            <transform>
-                <method ref="org.apache.camel.component.jooq.beans.BookStoreRecordBean" method="generate"/>
-            </transform>
-            <!-- Send entity to endpoint -->
-            <to uri="jooq://org.apache.camel.component.jooq.db.tables.records.BookStoreRecord"/>
-        </route>
-
-        <!-- Create JOOQ ResultQuery and fetch -->
-        <route id="execute-route">
-            <from uri="direct:fetch"/>
-            <transform>
-                <method ref="org.apache.camel.component.jooq.beans.BookStoreRecordBean" method="select"/>
-            </transform>
-            <to uri="jooq://org.apache.camel.component.jooq.db.tables.records.BookStoreRecord/fetch"/>
-            <log message="Fetched ${body}"/>
-        </route>
-
-        <!-- Create JOOQ Query end execute -->
-        <route id="query-route">
-            <from uri="direct:execute"/>
-            <transform>
-                <method ref="org.apache.camel.component.jooq.beans.BookStoreRecordBean" method="delete"/>
-            </transform>
-            <to uri="jooq://org.apache.camel.component.jooq.db.tables.records.BookStoreRecord/execute"/>
-            <log message="Executed ${body}"/>
-        </route>
-
-        <!-- Consume entity -->
-        <route id="queue-route">
-            <from uri="jooq://org.apache.camel.component.jooq.db.tables.records.BookStoreRecord?consumeDelete=false"/>
-            <log message="Consumed ${body}"/>
-        </route>
-
-        <!-- SQL: select -->
-        <route id="sql-select">
-            <from uri="direct:sql-select"/>
-            <to uri="jooq://org.apache.camel.component.jooq.db.tables.records.BookStoreRecord/fetch?query=select * from book_store x where x.name = 'test'"/>
-            <log message="Fetched ${body}"/>
-        </route>
-
-        <!-- SQL: delete -->
-        <route id="sql-delete">
-            <from uri="direct:sql-delete"/>
-            <to uri="jooq://org.apache.camel.component.jooq.db.tables.records.BookStoreRecord/execute?query=delete from book_store x where x.name = 'test'"/>
-            <log message="Fetched ${body}"/>
-        </route>
-    </camelContext>
-</beans>
+```properties
+camel.component.jooq.databaseConfiguration = #bean:jooqConfig
 ```
+
+With Spring Boot, `spring-boot-starter-jooq` creates the `Configuration` from the `spring.datasource.*` properties, so neither the beans nor this property are needed.
 
 _Java-only: JOOQ bean with Query and ResultQuery factory methods_
 
 ```java
-@Component
 public class BookStoreRecordBean {
     private String name = "test";
 
@@ -273,7 +224,7 @@ public class BookStoreRecordBean {
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

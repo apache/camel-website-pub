@@ -110,7 +110,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelIBMWatsonTTSText
-            constant: "Hello, welcome to IBM Watson Text to Speech!"
+            expression:
+              constant:
+                expression: "Hello, welcome to IBM Watson Text to Speech!"
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:
@@ -158,7 +160,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: "Bonjour, bienvenue sur IBM Watson!"
+            expression:
+              constant:
+                expression: "Bonjour, bienvenue sur IBM Watson!"
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:
@@ -277,7 +281,9 @@ from("direct:mp3")
       uri: direct:mp3
       steps:
         - setBody:
-            constant: This will be an MP3 file
+            expression:
+              constant:
+                expression: This will be an MP3 file
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:
@@ -328,10 +334,14 @@ from("direct:customVoice")
       uri: direct:customVoice
       steps:
         - setBody:
-            constant: Text to synthesize with custom voice
+            expression:
+              constant:
+                expression: Text to synthesize with custom voice
         - setHeader:
             name: CamelIBMWatsonTTSCustomizationId
-            constant: your-customization-guid
+            expression:
+              constant:
+                expression: your-customization-guid
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:
@@ -419,7 +429,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: Hello World
+            expression:
+              constant:
+                expression: Hello World
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:
@@ -563,7 +575,7 @@ Successfully created audio files in 4 different languages
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

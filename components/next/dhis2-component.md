@@ -227,13 +227,15 @@ The `get/collection` consumer sends one message per item of the collection, a `D
           uri: direct:postResource
           steps:
             - setBody:
-                groovy: |
-                  new org.hisp.dhis.api.model.v40_2_2.DataValueSet()
-                    .withCompleteDate(java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE))
-                    .withOrgUnit('O6uvpzGd5pu')
-                    .withDataSet('lyLU2wR22tC')
-                    .withPeriod(org.hisp.dhis.integration.sdk.support.period.PeriodBuilder.monthOf(new Date(), -1))
-                    .withDataValues([new org.hisp.dhis.api.model.v40_2_2.DataValue().withDataElement('aIJZ2d2QgVV').withValue('20')])
+                expression:
+                  groovy:
+                    expression: |
+                      new org.hisp.dhis.api.model.v40_2_2.DataValueSet()
+                        .withCompleteDate(java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE))
+                        .withOrgUnit('O6uvpzGd5pu')
+                        .withDataSet('lyLU2wR22tC')
+                        .withPeriod(org.hisp.dhis.integration.sdk.support.period.PeriodBuilder.monthOf(new Date(), -1))
+                        .withDataValues([new org.hisp.dhis.api.model.v40_2_2.DataValue().withDataElement('aIJZ2d2QgVV').withValue('20')])
             - to:
                 uri: dhis2:post/resource
                 parameters:
@@ -245,7 +247,9 @@ The `get/collection` consumer sends one message per item of the collection, a `D
                 json: {}
             - choice:
                 when:
-                  - groovy: body.status != 'OK'
+                  - expression:
+                      groovy:
+                        expression: body.status != 'OK'
                     steps:
                       - log:
                           loggingLevel: ERROR
@@ -275,11 +279,13 @@ The `get/collection` consumer sends one message per item of the collection, a `D
           uri: direct:putResource
           steps:
             - setBody:
-                groovy: |
-                  new org.hisp.dhis.api.model.v40_2_2.OrganisationUnit()
-                    .withName('Acme')
-                    .withShortName('Acme')
-                    .withOpeningDate(new Date())
+                expression:
+                  groovy:
+                    expression: |
+                      new org.hisp.dhis.api.model.v40_2_2.OrganisationUnit()
+                        .withName('Acme')
+                        .withShortName('Acme')
+                        .withOpeningDate(new Date())
             - to:
                 uri: dhis2:put/resource
                 parameters:
@@ -291,7 +297,9 @@ The `get/collection` consumer sends one message per item of the collection, a `D
                 json: {}
             - choice:
                 when:
-                  - groovy: body.status != 'OK'
+                  - expression:
+                      groovy:
+                        expression: body.status != 'OK'
                     steps:
                       - log:
                           loggingLevel: ERROR
@@ -330,7 +338,9 @@ The `get/collection` consumer sends one message per item of the collection, a `D
                 json: {}
             - choice:
                 when:
-                  - groovy: body.status != 'OK'
+                  - expression:
+                      groovy:
+                        expression: body.status != 'OK'
                     steps:
                       - log:
                           loggingLevel: ERROR
@@ -418,7 +428,9 @@ The `get/collection` consumer sends one message per item of the collection, a `D
           steps:
             - setHeader:
                 name: CamelDhis2.queryParams
-                groovy: "['cacheClear':'true']"
+                expression:
+                  groovy:
+                    expression: "['cacheClear':'true']"
             - to:
                 uri: dhis2:post/resource
                 parameters:
@@ -431,7 +443,7 @@ The `get/collection` consumer sends one message per item of the collection, a `D
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

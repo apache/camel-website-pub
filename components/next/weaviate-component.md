@@ -55,6 +55,20 @@ Jump to: [Endpoint Options](#_generated_endpoint) (9) | [Component Options](#_ge
 
 Where **collection** is the name of a Weaviate collection: a set of objects, each with properties and a vector.
 
+## Connect and log in
+
+Set the server and the key once, in `application.properties`. All endpoints use them:
+
+```properties
+camel.component.weaviate.scheme = https
+camel.component.weaviate.host = weaviate.example.com
+camel.component.weaviate.apiKey = {{env:WEAVIATE_API_KEY}}
+```
+
+The client uses two connections, HTTP and gRPC. When gRPC has another host or port, set `grpcHost` and `grpcPort`. With `scheme = http`, the key goes over the network in clear text.
+
+With a wrong key, or without one, the route does not start: `HTTP 401 …​ unauthorized: invalid api key`, or `anonymous access not enabled`.
+
 ## Usage
 
 The `action` option of the endpoint, such as `weaviate:myCollection?action=BM25_QUERY`, or the `CamelWeaviateAction` header selects the operation; the header, when set, wins over the option. Without either, the producer fails. The weaviate:embeddings data type transformer runs before the endpoint, so it reads the header only. The routes below create a collection, add an object with its vector (the message body) and its properties (the `CamelWeaviateProperties` header), and run a keyword (BM25) search for the text in the message body:
@@ -123,7 +137,7 @@ The vector of CREATE, UPDATE\_BY\_ID and QUERY is the message body, and the opti
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -4,7 +4,7 @@ The following diagram shows a high-level view of the main concepts that make up 
 
 ![Routes written in a DSL are loaded into the CamelContext, which runs in Camel Main, Spring Boot or Quarkus. A route is a consumer, processors and a producer that connect to other systems, and the CamelContext holds the components, endpoints, type converters, languages, data formats and the registry.](_images/architecture-overview.svg)
 
-At the center of the diagram is the _heart_ of Apache Camel, the [CamelContext](camelcontext.md). The `CamelContext` is the Camel runtime: it contains and holds everything together. It runs inside [Camel Main](../components/4.22.x/others/main.md), Spring Boot or Quarkus.
+At the center of the diagram is the _heart_ of Apache Camel, the [CamelContext](camelcontext.md). The `CamelContext` is the Camel runtime: it contains and holds everything together. It runs inside [Camel Main](camel-main.md), Spring Boot or Quarkus.
 
 [Routes](routes.md) are defined using one of Camel’s [DSLs](dsl.md). [Processors](processor.md) are used to transform and manipulate messages during routing as well as to implement all the [EIP](../components/4.22.x/eips/enterprise-integration-patterns.md)s, which have corresponding names in the DSLs. [Components](component.md) are the extension points in Camel for adding connectivity to other systems. To expose these systems to the rest of Camel, components provide an [endpoint](endpoint.md) interface.
 

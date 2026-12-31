@@ -368,7 +368,9 @@ The Dynamic Router Control component supports some JMX operations that allow you
 Subscribing with a predicate expression
 
 ```java
-String subscribeWithPredicateExpression(String, String, String, int, String, String, boolean)
+String subscribeWithPredicateExpression(
+        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
+        String predicate, String expressionLanguage, boolean update)
 ```
 
 This operation provides the ability to subscribe to a channel with a predicate expression. The parameters, in order, are as follows:
@@ -391,7 +393,9 @@ This operation provides the ability to subscribe to a channel with a predicate e
 Subscribing with a predicate bean
 
 ```java
-String subscribeWithPredicateBean(String, String, String, int, String, boolean)
+String subscribeWithPredicateBean(
+        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
+        String predicateBean, boolean update)
 ```
 
 This operation provides the ability to subscribe to a channel with the name of a Predicate that has been bound in the registry. The parameters, in order, are as follows:
@@ -412,7 +416,9 @@ This operation provides the ability to subscribe to a channel with the name of a
 Subscribing with a predicate instance
 
 ```java
-String subscribeWithPredicateInstance(String, String, String, int, Object, boolean)
+String subscribeWithPredicateInstance(
+        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
+        Object predicate, boolean update)
 ```
 
 This operation provides the ability to subscribe to a channel with an instance of a Predicate. The parameters, in order, are as follows:
@@ -433,7 +439,7 @@ This operation provides the ability to subscribe to a channel with an instance o
 Unsubscribing
 
 ```java
-boolean removeSubscription(String, String)
+boolean removeSubscription(String subscribeChannel, String subscriptionId)
 ```
 
 This operation provides the ability to unsubscribe from a channel. The parameters, in order, are as follows:
@@ -465,7 +471,7 @@ This operation provides the ability to get the subscriptions statistics map. The
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

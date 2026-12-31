@@ -536,7 +536,7 @@ Suppose we have the route in the `camel-route.xml` file:
     </camelContext>
 ```
 
-Then we create a new XML file as follows, where we include the `camel-route.xml` file and define a spring bean with the class `org.apache.camel.component.mock.InterceptSendToMockEndpointStrategy` which tells Camel to mock all endpoints:
+Then we create a new XML file as follows, where we include the `camel-route.xml` file and define a bean with the class `org.apache.camel.component.mock.InterceptSendToMockEndpointStrategy` which tells Camel to mock all endpoints:
 
 **test-camel-route.xml**
 
@@ -553,8 +553,10 @@ Then in your unit test you load the new XML file (`test-camel-route.xml`) instea
 To only mock all [Log](log-component.md) endpoints, you can define the pattern in the constructor for the bean:
 
 ```xml
-<bean id="mockAllEndpoints" class="org.apache.camel.component.mock.InterceptSendToMockEndpointStrategy">
-    <constructor-arg index="0" value="log*"/>
+<bean name="mockAllEndpoints" type="org.apache.camel.component.mock.InterceptSendToMockEndpointStrategy">
+  <constructors>
+    <constructor index="0" value="log*"/>
+  </constructors>
 </bean>
 ```
 
@@ -730,7 +732,7 @@ mock.allMessages().arrives().noLaterThan(1).seconds().beforeNext();
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

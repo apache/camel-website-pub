@@ -51,6 +51,22 @@ pulsar:[persistent|non-persistent]://tenant/namespace/topic
 
 Jump to: [Endpoint Options](#_generated_endpoint) (54) | [Component Options](#_generated_component) (53) | [Message Headers](#_generated_headers) (18) | [Message Body](#_generated_body)
 
+## Connect and log in
+
+Set the cluster and the token once, in `application.properties`. All endpoints use them:
+
+```properties
+camel.component.pulsar.serviceUrl = pulsar://pulsar.example.com:6650
+camel.component.pulsar.authenticationClass = org.apache.pulsar.client.impl.auth.AuthenticationToken
+camel.component.pulsar.authenticationParams = token:{{env:PULSAR_TOKEN}}
+```
+
+The class and the parameters belong together: one without the other does nothing. For another way to log in, such as OAuth 2.0, use the class of that [authentication plugin of Pulsar](https://pulsar.apache.org/docs/security-overview/), and the parameters it expects.
+
+For TLS, use `pulsar+ssl://pulsar.example.com:6651`. When the certificate comes from a private authority, give its certificate as a PEM file with `tlsTrustCertsFilePath`.
+
+With a wrong token, or without one, the route does not start: `PulsarClientException$AuthenticationException: Failed to authenticate`.
+
 ## Usage
 
 Set the service URL of the Pulsar cluster on the component, for example in `application.properties`:
@@ -136,7 +152,7 @@ With a `producerName` and deduplication enabled on the broker, the producer cont
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

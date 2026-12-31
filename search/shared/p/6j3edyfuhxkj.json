@@ -1,0 +1,1 @@
+{"u":"/manual/java-dsl-builders.html","t":"Type-Safe Builders for the Java DSL","d":"The Java DSL has builders with a method for each option of an endpoint, a component, a data format or a language. The Java compiler checks the names of the…","c":"User manual","h":[["Component DSL","_component_dsl"],["Data Format DSL","_data_format_dsl"],["Language DSL","_language_dsl"]]}

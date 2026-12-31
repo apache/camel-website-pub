@@ -1,10 +1,50 @@
 # JavaScript
 
-**Since Camel 3.20**
-
 Camel allows [JavaScript](https://www.graalvm.org/javascript/) to be used as an [Expression](../../../manual/expression.md) or [Predicate](../../../manual/predicate.md) in Camel routes.
 
 For example, you can use JavaScript in a [Predicate](../../../manual/predicate.md) with the [Content-Based Router](../eips/choice-eip.md) EIP.
+
+-   **Category**: JavaScript, Script
+-   **Use it as**: Expression or predicate: `js`
+-   **Status**: Stable, since Camel 3.20
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/javascript.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/javascript.md) (JVM only)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-javascript</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-javascript-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-javascript</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-javascript` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (3) | [Message Body](#_generated_body)
 
 ## JavaScript Options
 
@@ -93,18 +133,4 @@ A JavaScript expression that sets the message body from the body and a header:
                 expression: "'Hello ' + body + ', your priority is ' + headers.get('priority')"
         - to:
             uri: log:greeting
-```
-
-## Dependencies
-
-To use JavaScript in your Camel routes, you need to add the dependency on **camel-javascript**, which implements the JavaScript language (JavaScript with GraalVM).
-
-If you use Maven, you could add the following to your pom.xml, substituting the version number for the latest & greatest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-javascript</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ```

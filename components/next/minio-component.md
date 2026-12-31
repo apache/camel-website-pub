@@ -214,13 +214,19 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelMinioDestinationBucketName
-            constant: camelDestinationBucket
+            expression:
+              constant:
+                expression: camelDestinationBucket
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelMinioDestinationObjectName
-            constant: camelDestinationKey
+            expression:
+              constant:
+                expression: camelDestinationKey
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -266,7 +272,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -429,7 +437,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -483,13 +493,19 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelMinioOffset
-            constant: "0"
+            expression:
+              constant:
+                expression: "0"
         - setHeader:
             name: CamelMinioLength
-            constant: "9"
+            expression:
+              constant:
+                expression: "9"
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -539,10 +555,14 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelMinioPresignedURLExpirationTime
-            constant: "3600"
+            expression:
+              constant:
+                expression: "3600"
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -590,10 +610,14 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelMinioPresignedURLExpirationTime
-            constant: "3600"
+            expression:
+              constant:
+                expression: "3600"
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -676,7 +700,7 @@ In this way, you’ll pass the request directly without the need of passing head
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

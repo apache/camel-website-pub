@@ -2,6 +2,9 @@
 
 The XJ component allows you to convert XML and JSON documents directly forth and back without the need of intermediate java objects. You can even specify an XSLT stylesheet to convert directly to the target JSON / XML (domain) model.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_transforming_a_message) for transformations.
+
 -   **Category**: Transformation
 -   **Use it as**: Producer only (`to`)
 -   **Status**: Stable, since Camel 3.0
@@ -600,7 +603,7 @@ This is required when you want to generate key names that contain chars that are
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

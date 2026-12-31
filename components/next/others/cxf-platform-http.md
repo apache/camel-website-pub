@@ -36,7 +36,8 @@ The address of a cxf consumer is a path, such as `/orders`. The service is serve
         wsdlURL: classpath:orders.wsdl
         dataFormat: PAYLOAD
       steps:
-        - to: direct:order
+        - to:
+            uri: direct:order
 ```
 
 With the default port, the service is at `http://localhost:8080/services/orders`, and its WSDL at `http://localhost:8080/services/orders?wsdl`. With `camel.server.path` set, it is under that path too.

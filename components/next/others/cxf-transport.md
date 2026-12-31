@@ -37,33 +37,22 @@ You can use the following snippet in your applicationcontext if you want to conf
 
 ### Integrating the Camel Transport in a programmatic way
 
-Camel transport provides a setContext method that you could use to set the Camel context into the transport factory. If you want this factory take effect, you need to register the factory into the CXF bus. Here is a full example for you.
+Camel transport provides a `setCamelContext` method that you could use to set the Camel context into the transport factory. If you want this factory take effect, you need to register the factory into the CXF bus. Here is a full example for you.
 
 _Java-only: programmatic CXF bus and transport factory setup_
 
 ```java
 import org.apache.cxf.Bus;
 import org.apache.cxf.BusFactory;
-import org.apache.cxf.transport.ConduitInitiatorManager;
-import org.apache.cxf.transport.DestinationFactoryManager;
 ...
 
-BusFactory bf = BusFactory.newInstance();
-Bus bus = bf.createBus();
+Bus bus = BusFactory.newInstance().createBus();
 CamelTransportFactory camelTransportFactory = new CamelTransportFactory();
-// set up the CamelContext which will be use by the CamelTransportFactory
-camelTransportFactory.setCamelContext(context)
-// if you are using CXF higher then 2.4.x the
+// set up the CamelContext which will be used by the CamelTransportFactory
+camelTransportFactory.setCamelContext(context);
+// registers the factory in the bus
 camelTransportFactory.setBus(bus);
-
-// if you are lower CXF, you need to register the ConduitInitiatorManager and DestinationFactoryManager like below
-// register the conduit initiator
-ConduitInitiatorManager cim = bus.getExtension(ConduitInitiatorManager.class);
-cim.registerConduitInitiator(CamelTransportFactory.TRANSPORT_ID, camelTransportFactory);
-// register the destination factory
-DestinationFactoryManager dfm = bus.getExtension(DestinationFactoryManager.class);
-dfm.registerDestinationFactory(CamelTransportFactory.TRANSPORT_ID, camelTransportFactory);
-// set or bus as the default bus for cxf
+// set our bus as the default bus for cxf
 BusFactory.setDefaultBus(bus);
 ```
 
@@ -83,12 +72,12 @@ The elements used to configure a Camel transport endpoint are defined in the nam
 
 ```xml
 <beans ...
-       xmlns:camel="http://cxf.apache.org/transports/camel
+       xmlns:camel="http://cxf.apache.org/transports/camel"
        ...
        xsi:schemaLocation="...
                            http://cxf.apache.org/transports/camel
                            http://cxf.apache.org/transports/camel.xsd
-                          ...>
+                          ...">
 ```
 
 ### The `destination` element
@@ -101,7 +90,7 @@ _XML-only: CXF transport destination configuration with embedded Camel route_
 
 ```xml
 ...
-  <camel:destination name="{http://widgets/widgetvendor.net}widgetSOAPPort.http-destination>
+  <camel:destination name="{http://widgets/widgetvendor.net}widgetSOAPPort.http-destination">
     <camelContext id="context" xmlns="http://camel.apache.org/schema/spring">
          <route>
            <from uri="direct:EndpointC" />

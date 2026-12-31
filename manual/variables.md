@@ -1,121 +1,10 @@
 # Variables
 
-Camel has the concept of _variables_.
+A variable keeps a value under a name, beside the message. Use it for what the route needs later, but the next system must not get: unlike headers, Camel does not send variables to other systems. Which one to use is in [Headers, exchange properties or variables](exchange.md#_headers_exchange_properties_or_variables).
 
-A variable is a key/value that can hold a value that can either be private per `Exchange`, or shared per route, per named group, or per `CamelContext`.
+## Example
 
-> **Important**
-> You can also use _exchange properties_ as variables, but the exchange properties are also used internally by Camel, and some EIPs and components. The _variables_ are exclusively for end users.
-
-## Variable Repository
-
-The variables are stored in one or more `org.apache.camel.spi.VariableRepository`. By default, there are the following repositories
-
--   `ExchangeVariableRepository` - A private repository per `Exchange` that holds variables that are private for the lifecycle of each `Exchange`.
-    
--   `RouteVariableRepository` - Uses `route` as id. A single repository, that holds variables per `Route`.
-    
--   `GroupVariableRepository` - Uses `group` as id. A single repository, that holds variables per named group. This allows sharing variables across a subset of routes — wider than per-route but narrower than global scope.
-    
--   `GlobalVariableRepository` - Uses `global` as id. A single global repository for the entire `CamelContext`.
-    
-
-The `ExchangeVariableRepository` is special as its private per exchange and is the default repository when used during routing. The `RouteVariableRepository` is a single repository that holds variables that are route scoped.
-
-> **Tip**
-> There is also `org.apache.camel.spi.BrowsableVariableRepository` which is an extension to `VariableRepository` that has APIs to browse the current variables. Camel uses this with Camel CLI, and JMX to be able to see the current variables from management tooling, CLI, and the developer console.
-
-### Custom variable repositories
-
-You can implement custom `org.apache.camel.spi.VariableRepository` and plugin to be used out of the box with Apache Camel. For example, you can build a custom repository that stores the variables in a database, so they are persisted.
-
-Each repository must have its own unique id. However, it’s also possible to replace the default `global`, `route`, or `group` repositories with another.
-
-> **Important**
-> The id `exchange`, `header`, `global`, `route`, and `group` are reserved by Camel internally and should not be used as id for custom repositories.
-
-## Getting and setting variables from Java API
-
-To get a local variable from the current exchange, you can do this via Java API:
-
-```java
-String myValue = "...";
-exchange.setVariable("myKey", myValue);
-
-// and later to get the variable
-Object val = exchange.getVariable("myKey");
-
-// you can get the value as a specific type
-String str = exchange.getVariable("myKey", String.class);
-```
-
-The API on `Exchange` will by default get the variables from its local private repository. However, you can also get variables from other repositories, such as the `global` as show:
-
-```java
-Object val = exchange.getVariable("global:myGlobalKey");
-```
-
-And you can also assign a global variable by prefixing with `global:` as follows:
-
-```java
-exchange.setVariable("global:myGlobalKey", someObjectHere);
-```
-
-There is also API on `CamelContext` to get variables. However, this API will by default get from the `global` repository, as it’s not possible to get variables from any inflight `Exchange` currently being routed.
-
-```java
-Object val = context.getVariable("myGlobalKey");
-
-// you can get the value as a specific type
-String str = context.getVariable("myGlobalKey", String.class);
-```
-
-You can also assign a variable to a specific route with `route:` as follows:
-
-```java
-exchange.setVariable("route:myRouteId:myRouteKey", someObjectHere);
-```
-
-And you can get route variables as well:
-
-```java
-Object val = context.getVariable("route:myRouteId:myRouteKey");
-
-// you can get the value as a specific type
-String str = context.getVariable("route:myRouteId:myRouteKey", String.class);
-```
-
-You can assign a variable to a named group with `group:` as follows:
-
-```java
-exchange.setVariable("group:teamA:myKey", someObjectHere);
-```
-
-And you can get group variables as well:
-
-```java
-Object val = exchange.getVariable("group:teamA:myKey");
-
-// you can get the value as a specific type
-String str = exchange.getVariable("group:teamA:myKey", String.class);
-```
-
-Group variables are shared across all routes that use the same group name, which makes them useful for sharing state between a subset of related routes.
-
-## Setting and getting variables from DSL
-
-It is also possible to use variables in Camel [routes](routes.md) using the:
-
--   [setVariable](../components/4.22.x/eips/setVariable-eip.md) EIP
-    
--   [removeVariable](../components/4.22.x/eips/removeVariable-eip.md) EIP
-    
--   [convertVariableTo](../components/4.22.x/eips/convertVariableTo-eip.md) EIP
-    
-
-These EIPs make it possible to set and remove variables from routes. And you can also access variables from the [Simple](../components/4.22.x/languages/simple-language.md) language.
-
-In the following route, we set a variable on the exchange which we use later to build a human-readable event message:
+This route keeps two values of an order, and writes a text with them:
 
 **Java**
 
@@ -170,7 +59,82 @@ from("kafka:order.in")
             uri: kafka:order.event
 ```
 
-When `route` variables in Camel routes, then the `routeId` is implied as the current route, if not explicit declared. For example, the following example the first route will set a variable (`route:second:foo`) in the second route. Then the second route can get hold of the variable without having to specify its route id `route:foo`:
+The EIPs for variables are [Set Variable](../components/4.22.x/eips/setVariable-eip.md), [Set Variables](../components/4.22.x/eips/setVariables-eip.md), [Remove Variable](../components/4.22.x/eips/removeVariable-eip.md) and [Convert Variable To](../components/4.22.x/eips/convertVariableTo-eip.md). In [Simple](../components/4.22.x/languages/simple-language.md), read a variable with `${variable.name}`.
+
+## Scopes
+
+By default, a variable belongs to one message. With a prefix, messages share it:
+
+  
+| Scope | Name | Kept |
+| --- | --- | --- |
+| Message | `name` | Until the exchange is done |
+| Route | `route:name` for the current route, or `route:routeId:name` | Until the route is removed |
+| Group | `group:groupName:name` | Until Camel stops |
+| Application | `global:name` | Until Camel stops |
+
+The group is only a name that you choose, for the routes that share something.
+
+> **Important**
+> The variables of a route, a group and the application are in memory. They are gone after a restart, and each instance of the application has its own. Camel can work on several messages at the same time, so the steps "read, change, write" of two messages can mix, and one change is lost.
+
+### Where the Variables of a Message Go
+
+ 
+| The message goes | Its variables |
+| --- | --- |
+| To another route with `direct:` | Are there, and what the other route sets is there afterwards |
+| To another route with `seda:`, or to a Wire Tap | Are there as a copy |
+| Into the parts of a [Split](../components/4.22.x/eips/split-eip.md) | Are in each part as a copy. What a part sets is lost, unless the aggregation strategy returns the exchange of that part. |
+| To the dead letter channel, or to `onException` | Are there |
+| To another system: Kafka, JMS, HTTP and so on | Are **not** sent. Set a header for what the other side needs. |
+
+## Remember Something for the Next Message
+
+A route variable is still there when the next message comes. This route asks only for the items that are new since the last time (the variable is empty at first):
+
+**Java**
+
+```java
+from("timer:poll?period=60000").routeId("poll")
+    .toD("https://example.com/items?since=${variable.route:lastId}")
+    .setVariable("route:lastId").jsonpath("$.lastId");
+```
+
+**XML**
+
+```xml
+<route id="poll">
+    <from uri="timer:poll?period=60000"/>
+    <toD uri="https://example.com/items?since=${variable.route:lastId}"/>
+    <setVariable name="route:lastId">
+        <jsonpath>$.lastId</jsonpath>
+    </setVariable>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    id: poll
+    from:
+      uri: timer:poll
+      parameters:
+        period: 60000
+      steps:
+        - toD:
+            uri: https://example.com/items
+            parameters:
+              since: "${variable.route:lastId}"
+        - setVariable:
+            name: route:lastId
+            expression:
+              jsonpath:
+                expression: $.lastId
+```
+
+One route can also set a variable of another one, with the id of that route. The second route reads it without its own id:
 
 **Java**
 
@@ -230,191 +194,59 @@ from("direct:second").routeId("second")
                 expression: route:foo
 ```
 
-A route or global variable is kept after the exchange is done, so the next message of the route sees it. In Simple, read it with `${variable.route:name}` or `${variable.global:name}`. For example, to poll from where the last poll ended (the variable is empty on the first poll):
+## Initial Values
 
-**Java**
-
-```java
-from("timer:poll?period=60000").routeId("poll")
-    .toD("https://example.com/items?since=${variable.route:lastId}")
-    .setVariable("route:lastId").jsonpath("$.lastId");
-```
-
-**XML**
-
-```xml
-<route id="poll">
-    <from uri="timer:poll?period=60000"/>
-    <toD uri="https://example.com/items?since=${variable.route:lastId}"/>
-    <setVariable name="route:lastId">
-        <jsonpath>$.lastId</jsonpath>
-    </setVariable>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    id: poll
-    from:
-      uri: timer:poll
-      parameters:
-        period: 60000
-      steps:
-        - toD:
-            uri: https://example.com/items
-            parameters:
-              since: "${variable.route:lastId}"
-        - setVariable:
-            name: route:lastId
-            expression:
-              jsonpath:
-                expression: $.lastId
-```
-
-## Configuring initial variables on startup
-
-When Camel is starting then it’s possible to configure initial variables for `global`, `route`, and `group` repositories only.
-
-This can be done in `application.properties` as shown below:
+The variables of the application, of routes and of groups can have a value from the start, in `application.properties`. After the prefix `camel.variable.`, there are dots instead of colons:
 
 ```properties
+# for the application
 camel.variable.greeting = Random number
 camel.variable.random = 999
-```
 
-The variables are default set on the `global` repository, but you can set route scoped variables, using `route.` as prefix. As we cannot use colon (`:`) in property keys, then dot is used to separate the route id from the variable name, eg `myRoute.gold`.
-
-```properties
+# for the route with the id myRoute
 camel.variable.route.myRoute.gold = true
-camel.variable.greeting = Random number
-camel.variable.random = 999
-```
 
-Here the gold variable is set on the `route` repository, and the other variables are set on the `global` repository.
-
-You can also set group scoped variables, using `group.` as prefix. The dot is used to separate the group id from the variable name, eg `teamA.threshold`.
-
-```properties
+# for the group teamA
 camel.variable.group.teamA.threshold = 100
-camel.variable.group.teamB.region = EU
 ```
 
-The value of a variable can also be loaded from the file system, such as a JSon file. To do this, you should prefix the value with `resource:file:` or `resource:classpath:` to load from the file system or classpath, as shown below:
-
-```properties
-camel.variable.user-template = resource:file:/etc/user.json
-```
-
-Camel converts the value to the appropriate type:
-
--   all digits are converted to an int or long
-    
--   true/false are converted to a boolean
-    
--   otherwise string value
-    
-
-There is also support for referring to other existing beans, using the `#bean:` syntax:
-
-```properties
-camel.variable.cheese = #bean:myCheeseBean
-```
-
-Or create a new bean via the `#class:` or `#type:` syntax:
-
-```properties
-camel.variable.cheese = #class:com.foo.MyClassName
-```
-
-Or if the value must be of a special type, you can specify this via `#valueAs` as follows:
-
-```properties
-camel.variable.amount = #valueAs(float):1.23
-```
-
-## Using Variables with EIPs
-
-The following commonly used EIPs for sending and receiving, and transforming messages, have special support for choosing to use variables over the current `Exchange`:
-
--   from
-    
--   to
-    
--   toD
-    
--   enrich
-    
--   poll
-    
--   pollEnrich
-    
--   wireTap
-    
--   unmarshal
-    
--   marshal
-    
-
-The intention is to make it more convenient and easy to _gather data_ from other systems without any ceremony to keep existing data by using techniques such as storing the data temporary using headers, exchange properties, or with the [Claim Check](../components/4.22.x/eips/claimCheck-eip.md) EIP.
-
-### Important concept when using variables and EIPs
-
-It is **important** to understand that the variables focus the use of the message **body** only. This is on purpose to keep it simpler and primary work with the message body as the user data.
-
-The following table summarizes what the EIP supports with variables:
-
-<table class="tableblock frame-all grid-all stretch"><colgroup><col> <col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top"><strong>EIP</strong></td><td class="tableblock halign-left valign-top"><strong>VariableSend</strong></td><td class="tableblock halign-left valign-top"><strong>VariableReceive</strong></td></tr><tr><td class="tableblock halign-left valign-top">From</td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top">yes</td></tr><tr><td class="tableblock halign-left valign-top">To</td><td class="tableblock halign-left valign-top">yes</td><td class="tableblock halign-left valign-top">yes</td></tr><tr><td class="tableblock halign-left valign-top">ToD</td><td class="tableblock halign-left valign-top">yes</td><td class="tableblock halign-left valign-top">yes</td></tr><tr><td class="tableblock halign-left valign-top">Enrich</td><td class="tableblock halign-left valign-top">yes</td><td class="tableblock halign-left valign-top">yes</td></tr><tr><td class="tableblock halign-left valign-top">Poll</td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top">yes</td></tr><tr><td class="tableblock halign-left valign-top">PollEnrich</td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top">yes</td></tr><tr><td class="tableblock halign-left valign-top">WireTap</td><td class="tableblock halign-left valign-top">yes</td><td class="tableblock halign-left valign-top"></td></tr><tr><td class="tableblock halign-left valign-top">Unmarshal</td><td class="tableblock halign-left valign-top">yes</td><td class="tableblock halign-left valign-top">yes</td></tr><tr><td class="tableblock halign-left valign-top">Marshal</td><td class="tableblock halign-left valign-top">yes</td><td class="tableblock halign-left valign-top">yes</td></tr></tbody></table>
-
-The EIPs listed above have support for using variables when sending and receiving data. This is done by using the `variableSend` and `variableReceive` options to specify the name of the variable.
-
-The EIPs works in two modes where **variableSend** and **variableReceive** are a little bit different, so pay attention to the following table:
-
-<table class="tableblock frame-all grid-all stretch"><colgroup><col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top"><strong>VariableSend</strong></td><td class="tableblock halign-left valign-top"><strong>VariableReceive</strong></td></tr><tr><td class="tableblock halign-left valign-top"><strong>Sending Headers:</strong> Message</td><td class="tableblock halign-left valign-top"><strong>Received Headers:</strong> Variable</td></tr><tr><td class="tableblock halign-left valign-top"><strong>Sending Body:</strong> Variable</td><td class="tableblock halign-left valign-top"><strong>Received Body:</strong> Variable</td></tr></tbody></table>
-
-The **VariableSend** is intended for sending as regular Camel where the sending headers are from the current `Message` and the body is from the variable. In other words it’s only the message body taken from the variable instead of the current `Message` body.
-
-The **VariableReceive** works in a different mode. The idea is that all the received data is stored as variables. This means the current `Message` is not changed at all. The received body is stored in the variable, and the received headers (transport headers etc.) are stored as read-only headers as variables as well. The names of the variable is `header:variableName.headerName`. For example, if the variable is `myVar` and the header is `Content-Type` then the header is stored as a variable with the full name `header:myVar.Content-Type`. For a global variable the `header:` goes after the repository: `global:myVar` has the header variable `global:header:myVar.Content-Type`. A route or group variable keeps its header variables in the same route or group as the variable:
+A value of only digits becomes an `int` or a `long`, `true` and `false` become a `boolean`, and all others are a `String`. These are possible, too:
 
  
-| Variable | Header variable |
+| Value | The variable is |
 | --- | --- |
-| `route:myVar` | `route:header:myVar.Content-Type (in the current route)` |
-| `route:myRoute:myVar` | `route:myRoute:header:myVar.Content-Type` |
-| `group:myGroup:myVar` | `group:myGroup:header:myVar.Content-Type` |
+| `resource:file:/etc/user.json`, or `resource:classpath:user.json` | The content of the file |
+| `#bean:myCheese` | The bean with this name. It must be there when Camel starts, such as a bean of Spring, or in `beans` of a YAML or XML file. A bean from `camel.beans.` does not work here. |
+| `#class:com.foo.MyClassName` | A new object of this class |
+| `#valueAs(float):1.23` | The value converted to this type |
 
-When a route is removed, its route variables are removed together with their header variables.
+## Keep the Message When You Call Something
 
-When data is received into the same variable again, the header variables from the previous time are removed first, so the header variables are always the headers of the last received message. This is done for exchange, global, route and group variables. A custom variable repository that cannot be browsed keeps the old header variables. Note that the header variables are matched by name prefix, so receiving into `a` also removes the header variables of a variable named `a.b` (`header:a.b.x` is both the header `b.x` of `a` and the header `x` of `a.b`).
-
-### Example using Variable Receive
-
-When the EIP is using **VariableReceive**, then the `Message` on the `Exchange` is not in use, but the body and headers will be from the variable. For example, given the following `Message` containing:
-
-```properties
-header.foo=123
-header.bar=456
-body=Hello World
-```
-
-And a remote service is called via the route below, and this service returns a new header (`level`) and body: 'Bye World'
+When a route calls something, the reply normally replaces the body. With `variableReceive`, the reply goes to a variable, and the message stays as it is. In Java, use `toV`:
 
 **Java**
 
 ```java
-from("direct:service")
-  .to("http:myservice")
-  .to("log:after");
+from("kafka:orders")
+    // sends the order, and keeps the reply in the variable customer
+    .toV("bean:customers?method=findForOrder", null, "customer")
+    // the body is still the order
+    .setHeader("vip", simple("${variable.customer.vip}"))
+    .to("kafka:checked-orders");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:service"/>
-  <to uri="http:myservice"/>
-  <to uri="log:after"/>
+    <from uri="kafka:orders"/>
+    <!-- sends the order, and keeps the reply in the variable customer -->
+    <to uri="bean:customers?method=findForOrder" variableReceive="customer"/>
+    <!-- the body is still the order -->
+    <setHeader name="vip">
+        <simple>${variable.customer.vip}</simple>
+    </setHeader>
+    <to uri="kafka:checked-orders"/>
 </route>
 ```
 
@@ -423,80 +255,59 @@ from("direct:service")
 ```yaml
 - route:
     from:
-      uri: direct:service
+      uri: kafka:orders
       steps:
+        # sends the order, and keeps the reply in the variable customer
         - to:
-            uri: http:myservice
+            uri: bean:customers
+            parameters:
+              method: findForOrder
+            variableReceive: customer
+        # the body is still the order
+        - setHeader:
+            name: vip
+            expression:
+              simple:
+                expression: "${variable.customer.vip}"
         - to:
-            uri: log:after
+            uri: kafka:checked-orders
 ```
 
-Calling this route, the `Message` is updated to following:
+There are two options:
 
-```properties
-header.foo=123
-header.bar=456
-header.level=gold
-body=Bye World
-```
+  
+|  | `variableSend` | `variableReceive` |
+| --- | --- | --- |
+| Body | The variable is sent, instead of the body of the message | The reply goes to the variable. The body of the message does not change. |
+| Headers | The headers of the message are sent | The headers of the reply go to variables, too, see below. The headers of the message do not change. |
 
-However, if you use **VariableReceive=myVar** to store the returned data from calling the remote service into a variable, then the result changes as follows:
+They are available in these EIPs:
 
-**Java**
+  
+| EIP | `variableSend` | `variableReceive` |
+| --- | --- | --- |
+| To, To D, Enrich, Marshal, Unmarshal | yes | yes |
+| Poll, Poll Enrich, From |  | yes |
+| Wire Tap | yes |  |
 
-```java
-from("direct:service")
-  .toV("http:myservice", null, "myVar")
-  .to("log:after");
-```
+### The Headers of the Reply
 
-**XML**
+With `variableReceive` set to `customer`, the header `Content-Type` of the reply is in the variable `header:customer.Content-Type`. In Simple, read it with `${variable.header:customer.Content-Type}`. For the other scopes, the `header:` is after the scope:
 
-```xml
-<route>
-  <from uri="direct:service"/>
-  <to uri="http:myservice" variableReceive="myVar"/>
-  <to uri="log:after"/>
-</route>
-```
+ 
+| Variable | Variable with the header |
+| --- | --- |
+| `customer` | `header:customer.Content-Type` |
+| `global:customer` | `global:header:customer.Content-Type` |
+| `route:customer` | `route:header:customer.Content-Type` |
+| `route:myRoute:customer` | `route:myRoute:header:customer.Content-Type` |
+| `group:myGroup:customer` | `group:myGroup:header:customer.Content-Type` |
 
-**YAML**
+When the variable gets another reply, the headers of the previous one are removed first. They are found by the start of their name, so do not use a variable `a` together with one named `a.b`: a new reply in `a` also removes the headers of `a.b`.
 
-```yaml
-- route:
-    from:
-      uri: direct:service
-      steps:
-        - to:
-            uri: http:myservice
-            variableReceive: myVar
-        - to:
-            uri: log:after
-```
+### The Incoming Message in a Variable
 
-The `Message` on the current `Exchange` is not changed:
-
-```properties
-header.foo=123
-header.bar=456
-body=Hello World
-```
-
-And the variable contains all the data received from the remote HTTP service separated into two variables:
-
-```properties
-myVar=Bye World
-header:myVar.level=gold
-```
-
-> **Important**
-> Notice the headers are stored with the syntax `header:variable.key`. In the example above the variable name is `myVar`, and the header key is `level`, which gives: `header:myVar.level`.
-
-### Using variable to store incoming message body
-
-You can configure the `from` to store the message body into a variable, instead of the `Message`. This makes it easy to have quick access to the original incoming message body via the variable. Notice that the body on the `Message` will be `null`.
-
-The following example from a unit test shows how to do this. Notice how Java DSL uses `fromV` to make it possible to specify the name of the variable. In XML and YAML DSL you specify this using the `variableReceive` parameter.
+With `variableReceive` on the `from`, or `fromV` in Java, the incoming body goes to a variable, and the body of the message is empty:
 
 **Java**
 
@@ -546,5 +357,31 @@ fromV("direct:start", "myKey")
             uri: mock:result
 ```
 
-> **Note**
-> In the examples above the transform `Bye ${body}` will result as `Bye`  because the `Message` has no message body, as the incoming message body is stored in the variable `myKey` instead.
+Here, `mock:foo` gets only `Bye`, as the body is empty, and `mock:result` gets the incoming body.
+
+## In Java Code
+
+```java
+// a variable of the message
+exchange.setVariable("myKey", "some value");
+String value = exchange.getVariable("myKey", String.class);
+
+// the other scopes, with their prefix
+exchange.setVariable("global:myKey", 123);
+exchange.setVariable("route:myRouteId:myKey", 123);
+Integer number = exchange.getVariable("group:teamA:myKey", Integer.class);
+
+// without an exchange: the variables of the application, or of a route or a group with their prefix
+Integer total = camelContext.getVariable("myKey", Integer.class);
+Integer last = camelContext.getVariable("route:myRouteId:myKey", Integer.class);
+```
+
+## See the Values
+
+`camel get variable` lists the variables of the application, the routes and the groups. They are also in the Camel TUI, in the [developer console](camel-console.md) and in JMX.
+
+## Your Own Repository
+
+Each scope is a `org.apache.camel.spi.VariableRepository`. To keep variables in a database, for example, implement one with an id of its own, and add it to the registry with the id as the name of the bean. The id is then the prefix: with the id `mydb`, use `mydb:name`. Implement `BrowsableVariableRepository` to see the variables in the tools as well.
+
+The ids `exchange`, `header`, `global`, `route` and `group` belong to Camel. You can replace the repositories `global`, `route` and `group` with your own.

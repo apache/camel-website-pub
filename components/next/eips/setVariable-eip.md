@@ -1,34 +1,10 @@
 # Set Variable
 
-The SetVariable EIP is used for setting an [Exchange](../../../manual/exchange.md) variable.
-
-## Options
-
-The Set Variable eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **name** | **Required** Name of variable to set a new value. The simple language can be used to define a dynamic evaluated variable name. Otherwise a constant name will be used. |  | String |
-| **expression** | **Required** The expression whose result is used as the variable value. |  | ExpressionDefinition |
-
-## Message Body
-
-The message body at each side of the Set Variable EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP output** | `unchanged` | Sets a variable: the body stays as it was. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
+A variable keeps a value for later in the route. It is not part of the message: it is not sent to other systems, and stays when the next step replaces the message. See [Headers, exchange properties or variables](../../../manual/exchange.md#_headers_exchange_properties_or_variables) for which one to use, and [Variables](../../../manual/variables.md) for the variables that a route or all routes share.
 
 ## Example
 
-The following example shows how to set a variable on the exchange in a Camel route:
+This sets the variable to a [constant](../languages/constant-language.md) value:
 
 **Java**
 
@@ -145,3 +121,27 @@ from("direct:a")
         - to:
             uri: direct:b
 ```
+
+## Options
+
+The Set Variable eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **name** | **Required** Name of variable to set a new value. The simple language can be used to define a dynamic evaluated variable name. Otherwise a constant name will be used. |  | String |
+| **expression** | **Required** The expression whose result is used as the variable value. |  | ExpressionDefinition |
+
+## Message Body
+
+The message body at each side of the Set Variable EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | `unchanged` | Sets a variable: the body stays as it was. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).

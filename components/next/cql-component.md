@@ -51,6 +51,51 @@ The version comes from the BOM of your runtime, see [Adding Camel to an existing
 
 Jump to: [Endpoint Options](#_generated_endpoint) (36) | [Component Options](#_generated_component) (3) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
+## Connect and log in
+
+The nodes are in the URI, and the login is on the endpoint. The component has no options for it. Keep the values in `application.properties`, and refer to them:
+
+```properties
+cassandra.username = orders
+cassandra.password = {{env:CASSANDRA_PASSWORD}}
+```
+
+**Java**
+
+```java
+from("direct:save")
+    .to("cql:cassandra1,cassandra2/shop?cql=insert into orders(id) values (?)"
+        + "&username={{cassandra.username}}&password=RAW({{cassandra.password}})");
+```
+
+**XML**
+
+```xml
+<route>
+    <from uri="direct:save"/>
+    <to uri="cql:cassandra1,cassandra2/shop?cql=insert into orders(id) values (?)&amp;username={{cassandra.username}}&amp;password=RAW({{cassandra.password}})"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:save
+      steps:
+        - to:
+            uri: cql:cassandra1,cassandra2/shop
+            parameters:
+              cql: "insert into orders(id) values (?)"
+              username: "{{cassandra.username}}"
+              password: "{{cassandra.password}}"
+```
+
+For TLS, or other settings of the driver, make a `CqlSession` bean and use `cql:bean:ordersSession`.
+
+With a wrong login, the route does not start. The error looks like a problem of the network: `AllNodesFailedException: Could not reach any contact point`. The reason is at the end of the same line, such as `AuthenticationException`.
+
 ## Usage
 
 ### Endpoint Connection Syntax
@@ -66,7 +111,7 @@ The endpoint can initiate the Cassandra connection or use an existing one.
 | `cql:host1,host2` | Default port and keyspace |
 | `cql:bean:sessionRef` | Provided Session reference |
 
-To fine-tune the Cassandra connection (SSL options, pooling options, load balancing policy, retry policy, reconnection policy…​), create your own Cluster instance and give it to the Camel endpoint.
+To fine-tune the Cassandra connection (SSL options, pooling options, load balancing policy, retry policy, reconnection policy…​), create your own `CqlSession` and give it to the Camel endpoint.
 
 ### Messages
 
@@ -308,7 +353,7 @@ The same approach can be used for updating or querying the table. For example, a
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

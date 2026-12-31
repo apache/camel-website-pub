@@ -160,7 +160,9 @@ from("direct:detectLanguage")
       uri: direct:detectLanguage
       steps:
         - setBody:
-            constant: "This is a sample text written in English."
+            expression:
+              constant:
+                expression: "This is a sample text written in English."
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -213,7 +215,9 @@ from("direct:detectEntities")
       uri: direct:detectEntities
       steps:
         - setBody:
-            constant: "Amazon was founded by Jeff Bezos in Seattle, Washington in 1994."
+            expression:
+              constant:
+                expression: "Amazon was founded by Jeff Bezos in Seattle, Washington in 1994."
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -224,7 +228,9 @@ from("direct:detectEntities")
         - log:
             message: "Found ${body.size()} entities"
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - log:
                   message: "Entity: ${body.text} - Type: ${body.type} - Score: ${body.score}"
@@ -268,7 +274,9 @@ from("direct:analyzeSentiment")
       uri: direct:analyzeSentiment
       steps:
         - setBody:
-            constant: "I love this product! It works perfectly and exceeded my expectations."
+            expression:
+              constant:
+                expression: "I love this product! It works perfectly and exceeded my expectations."
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -322,7 +330,9 @@ from("direct:detectKeyPhrases")
       uri: direct:detectKeyPhrases
       steps:
         - setBody:
-            constant: "Apache Camel is an open source integration framework that provides rule-based routing and mediation."
+            expression:
+              constant:
+                expression: "Apache Camel is an open source integration framework that provides rule-based routing and mediation."
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -331,7 +341,9 @@ from("direct:detectKeyPhrases")
               useDefaultCredentialsProvider: true
               region: us-east-1
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - log:
                   message: "Key phrase: ${body.text} (score: ${body.score})"
@@ -375,7 +387,9 @@ from("direct:detectPii")
       uri: direct:detectPii
       steps:
         - setBody:
-            constant: "Contact John at john.doe@example.com or call 555-123-4567. His SSN is 123-45-6789."
+            expression:
+              constant:
+                expression: "Contact John at john.doe@example.com or call 555-123-4567. His SSN is 123-45-6789."
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -384,7 +398,9 @@ from("direct:detectPii")
               useDefaultCredentialsProvider: true
               region: us-east-1
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - log:
                   message: "PII found: ${body.type} at position ${body.beginOffset}-${body.endOffset}"
@@ -430,7 +446,9 @@ from("direct:detectSyntax")
       uri: direct:detectSyntax
       steps:
         - setBody:
-            constant: "The quick brown fox jumps over the lazy dog."
+            expression:
+              constant:
+                expression: "The quick brown fox jumps over the lazy dog."
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -439,7 +457,9 @@ from("direct:detectSyntax")
               useDefaultCredentialsProvider: true
               region: us-east-1
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - log:
                   message: "Token: ${body.text} - POS: ${body.partOfSpeech.tag}"
@@ -481,7 +501,9 @@ from("direct:detectToxic")
       uri: direct:detectToxic
       steps:
         - setBody:
-            constant: "This is a friendly and polite message."
+            expression:
+              constant:
+                expression: "This is a friendly and polite message."
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -560,7 +582,9 @@ from("direct:withCredentials")
       uri: direct:withCredentials
       steps:
         - setBody:
-            constant: "Bonjour, comment allez-vous?"
+            expression:
+              constant:
+                expression: "Bonjour, comment allez-vous?"
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -631,7 +655,7 @@ from("kafka:customer-feedback")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

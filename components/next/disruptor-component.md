@@ -23,6 +23,9 @@ The Disruptor is implemented with the intention of mimicking the behavior and op
 -   When a producer blocks on a full Disruptor, it does not respond to thread interrupts.
     
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_from_one_route_to_another) for calls between routes.
+
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 2.12
@@ -195,25 +198,9 @@ The "Hello World" message will be consumed from the Disruptor from another threa
 
 ### Using multipleConsumers
 
-In this example, we have defined two consumers and registered them as spring beans.
+In this example, two beans consume from the same endpoint:
 
-_XML-only: Spring bean configuration with shared Disruptor endpoint_
-
-```xml
-<!-- define the consumers as spring beans -->
-<bean id="consumer1" class="org.apache.camel.spring.example.FooEventConsumer"/>
-
-<bean id="consumer2" class="org.apache.camel.spring.example.AnotherFooEventConsumer"/>
-
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <!-- define a shared endpoint which the consumers can refer to instead of using url -->
-    <endpoint id="foo" uri="disruptor:foo?multipleConsumers=true"/>
-</camelContext>
-```
-
-Since we have specified multipleConsumers=true on the Disruptor foo endpoint, we can have those two or more consumers receive their own copy of the message as a kind of _publish/subscriber_ style messaging. The message is completed once all consumers are done with it (as with SEDA): if a consumer fails, its failure is copied back to the message (the results of the consumers are not aggregated), so a producer waiting for the reply gets the failure, and the on completions of the caller run, only when all consumers are done. All the endpoints of the same name share one ring buffer, also when their URIs differ (for example `disruptor:foo` and `disruptor:foo?concurrentConsumers=5`), and with `disruptor-vm` also between CamelContexts. So the consumers of all these endpoints receive every message: set `multipleConsumers=true` on every endpoint of the name that has a consumer. A consumer on another endpoint of the name fails to start when `multipleConsumers` is not true on both endpoints. A suspended route still counts as a consumer, a stopped route does not. As the beans are part of a unit test, they simply send the message to a mock endpoint, but notice how we can use _@Consume_ to consume from the Disruptor.
-
-_Java-only: Java annotation-based consumer class_
+_Java-only: two consumers of one endpoint_
 
 ```java
 public class FooEventConsumer {
@@ -221,13 +208,27 @@ public class FooEventConsumer {
     @EndpointInject("mock:result")
     private ProducerTemplate destination;
 
-    @Consume(ref = "foo")
+    @Consume("disruptor:foo?multipleConsumers=true")
     public void doSomething(String body) {
         destination.sendBody("foo" + body);
     }
 
 }
+
+public class AnotherFooEventConsumer {
+
+    @EndpointInject("mock:result")
+    private ProducerTemplate destination;
+
+    @Consume("disruptor:foo?multipleConsumers=true")
+    public void doSomethingElse(String body) {
+        destination.sendBody("bar" + body);
+    }
+
+}
 ```
+
+Since we have specified multipleConsumers=true on the Disruptor foo endpoint, we can have those two or more consumers receive their own copy of the message as a kind of _publish/subscriber_ style messaging. The message is completed once all consumers are done with it (as with SEDA): if a consumer fails, its failure is copied back to the message (the results of the consumers are not aggregated), so a producer waiting for the reply gets the failure, and the on completions of the caller run, only when all consumers are done. All the endpoints of the same name share one ring buffer, also when their URIs differ (for example `disruptor:foo` and `disruptor:foo?concurrentConsumers=5`), and with `disruptor-vm` also between CamelContexts. So the consumers of all these endpoints receive every message: set `multipleConsumers=true` on every endpoint of the name that has a consumer. A consumer on another endpoint of the name fails to start when `multipleConsumers` is not true on both endpoints. A suspended route still counts as a consumer, a stopped route does not.
 
 ### Extracting disruptor information
 
@@ -244,7 +245,7 @@ int size = disruptor.getBufferSize();
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

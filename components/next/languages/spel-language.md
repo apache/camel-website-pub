@@ -1,13 +1,44 @@
 # SpEL
 
-**Since Camel 2.7**
-
 Camel allows [Spring Expression Language (SpEL)](https://docs.spring.io/spring/docs/current/spring-framework-reference/core.html#expressions) to be used as an Expression or Predicate in the DSL or XML Configuration.
 
 > **Note**
 > It is recommended to use SpEL in Spring runtimes. Although you can use SpEL in other runtimes, there is some functionality that SpEL can only do in a Spring runtime.
 
 An expression can be nested at most 200 levels deep, for example with parentheses or ternary operators. This is a limit of Spring Framework 7.1 and newer. A route with an expression that is nested deeper fails to start.
+
+-   **Category**: Spring
+-   **Use it as**: Expression or predicate: `spel`
+-   **Status**: Stable, since Camel 2.7
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/spring.md)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-spring</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-spring-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-spring` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (3) | [Message Body](#_generated_body)
 
 ## SpEL Options
 

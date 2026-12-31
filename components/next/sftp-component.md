@@ -2,12 +2,15 @@
 
 This component provides access to remote file systems over the SFTP protocol.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_files_on_another_machine) for files on another machine.
+
 -   **Category**: File
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
 -   **Status**: Stable, since Camel 1.1
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/ftp.md), [Quarkus](../../camel-quarkus/next/reference/extensions/ftp.md) (JVM and native)
--   **Secrets**: [`password`](#_endpoint_query_option_password), [`privateKey`](#_endpoint_query_option_privateKey), [`keyPair`](#_endpoint_query_option_keyPair), [`knownHosts`](#_endpoint_query_option_knownHosts) and [7 more](#_endpoint_options)  
+-   **Secrets**: [`password`](#_endpoint_query_option_password), [`privateKey`](#_endpoint_query_option_privateKey), [`keyPair`](#_endpoint_query_option_keyPair), [`knownHosts`](#_endpoint_query_option_knownHosts) and [7 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 -   **Health checks**: [Supported](../../manual/health-check.md)
 -   **Run it locally**: `camel infra run sftp` ([Dev Services](../../manual/camel-jbang-dev-services.md))
@@ -319,7 +322,7 @@ The same applies to the `ssh` component through its `kex` option. The `scp` comp
 
 ### Restoring Deprecated Key Types and Algorithms
 
-As of Camel 3.17.0, key types and algorithms that use SHA1 are disabled by default: JSch no longer proposes the `ssh-rsa` and `ssh-dss` host keys, `ssh-rsa` signatures for public key authentication, or SHA1 key exchanges such as `diffie-hellman-group14-sha1`. If your server needs them, set them on the endpoint with these options:
+Key types and algorithms that use SHA1 are disabled by default: JSch no longer proposes the `ssh-rsa` and `ssh-dss` host keys, `ssh-rsa` signatures for public key authentication, or SHA1 key exchanges such as `diffie-hellman-group14-sha1`. If your server needs them, set them on the endpoint with these options:
 
  
 | Option | Algorithms (JSch configuration key) |
@@ -423,7 +426,7 @@ For more information, you can look at the [FTP component](ftp-component.md).
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

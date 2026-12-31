@@ -377,7 +377,7 @@ To use OS environment variables you can also use the `${sysenv.key}` function (a
 
 You can get the current thread id by the `${threadId}` function (returns a numeric id), and the name via `${threadName}` (returns the thread name such as `Camel (camel-1) thread #1 - direct://start`).
 
-And you can generate unique IDs with the [Camel UUID Generator](../../../manual/uuidgenerator.md) by the `uuid` function. The generator supports different kinds `default`, `classic`, `short`, `simple` and `random`, such as `${uuid(random)}`. For example `${uuid}` returns a UUID like `ID-myhost-1234-1234567890-0-1`, and `${uuid(short)}` returns a shorter form. You can also bind a custom `UuidGenerator` to the registry and use it by name: `${uuid(myGenerator)}`.
+And you can generate unique IDs with the [Camel UUID Generator](../../../manual/extending-camel.md) by the `uuid` function. The generator supports different kinds `default`, `classic`, `short`, `simple` and `random`, such as `${uuid(random)}`. For example `${uuid}` returns a UUID like `ID-myhost-1234-1234567890-0-1`, and `${uuid(short)}` returns a shorter form. You can also bind a custom `UuidGenerator` to the registry and use it by name: `${uuid(myGenerator)}`.
 
 To load data from classpath, you can use the load function such as `$\{load(myrules.json)}`. If the file is not present on classpath, then an exception is thrown. However, you can mark the file as optional as follows: `$\{load(myrules.json?optional=true)}`, which will return `null` if the file does not exists.
 

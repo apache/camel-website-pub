@@ -247,12 +247,10 @@ _Java-only: enabling log masking on CamelContext_
 camelContext.setLogMask(true);
 ```
 
-And in XML:
+Or in `application.properties`:
 
-_XML-only: enabling log masking on \`CamelContext\`_
-
-```xml
-<camelContext logMask="true">
+```properties
+camel.main.logMask = true
 ```
 
 You can also turn it on|off at endpoint level. To enable mask in Java DSL at endpoint level, add logMask=true option in the URI for the log endpoint:
@@ -317,11 +315,13 @@ You can have the Log component pick up your custom `ExchangeFormatter` in either
 
 **Explicitly instantiating the LogComponent in your Registry:**
 
-_XML-only: Spring bean declaration for custom `LogComponent` with \`ExchangeFormatter\`_
+_XML-only: bean declaration for custom `LogComponent` with \`ExchangeFormatter\`_
 
 ```xml
-<bean name="log" class="org.apache.camel.component.log.LogComponent">
-   <property name="exchangeFormatter" ref="myCustomFormatter" />
+<bean name="log" type="org.apache.camel.component.log.LogComponent">
+  <properties>
+    <property key="exchangeFormatter" value="#bean:myCustomFormatter"/>
+  </properties>
 </bean>
 ```
 
@@ -329,21 +329,21 @@ _XML-only: Spring bean declaration for custom `LogComponent` with \`ExchangeForm
 
 Simply by registering a bean with the name `logFormatter`; the Log Component is intelligent enough to pick it up automatically.
 
-_XML-only: Spring bean registration for auto-detected \`ExchangeFormatter\`_
+_XML-only: bean registration for auto-detected \`ExchangeFormatter\`_
 
 ```xml
-<bean name="logFormatter" class="com.xyz.MyCustomExchangeFormatter" />
+<bean name="logFormatter" type="com.xyz.MyCustomExchangeFormatter"/>
 ```
 
 > **Note**
 > The `ExchangeFormatter` gets applied to **all Log endpoints within that Camel Context**. If you need different ExchangeFormatters for different endpoints, instantiate the LogComponent as many times as needed, and use the relevant bean name as the endpoint prefix.
 
-When using a custom log formatter, you can specify parameters in the log uri, which gets configured on the custom log formatter. Though when you do that, you should define the "logFormatter" as prototype scoped, so it’s not shared if you have different parameters, e.g.:
+When using a custom log formatter, you can specify parameters in the log uri, which gets configured on the custom log formatter. Though when you do that, you should define the "logFormatter" as prototype scoped, so it’s not shared if you have different parameters. This is `@Scope("prototype")` on the bean in Spring Boot, and `@Dependent` in Quarkus. With Camel only:
 
-_XML-only: Spring bean with prototype scope for per-endpoint \`ExchangeFormatter\`_
+_Java-only: a formatter of its own for each endpoint_
 
-```xml
-<bean name="logFormatter" class="com.xyz.MyCustomExchangeFormatter" scope="prototype"/>
+```java
+context.getRegistry().bindAsPrototype("logFormatter", ExchangeFormatter.class, MyCustomExchangeFormatter::new);
 ```
 
 And then we can have Camel routes using the log uri with different options:
@@ -360,7 +360,7 @@ _XML-only: example `<to>` elements showing different log endpoint URIs_
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

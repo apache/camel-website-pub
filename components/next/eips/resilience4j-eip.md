@@ -1,104 +1,45 @@
 # Resilience4j EIP
 
-The Resilience4j EIP provides integration with Resilience4j [Resilience4j](https://resilience4j.readme.io/) to be used as [Circuit Breaker](circuitBreaker-eip.md) in the Camel routes.
+[Resilience4j](https://resilience4j.readme.io/) is the library behind the [Circuit Breaker](circuitBreaker-eip.md) with Camel Main and Spring Boot. That page has the examples, and says what happens to a message when the service is down. This one is about what is special to Resilience4j.
 
-## Configuration options
+## Dependencies
 
-The Resilience4j EIP supports two options which are listed below:
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **resilience4jConfiguration** | Configure the Resilience EIP. When the configuration is complete, use `end()` to return to the Resilience EIP. |  | Resilience4jConfigurationDefinition |
-| **configuration** | Refers to a Resilience configuration (by name) to use for configuring the Resilience EIP. |  | String |
-> **Note**
-> See [Resilience4j Configuration](resilience4jConfiguration-eip.md) for all the configuration options on Resilience [Circuit Breaker](circuitBreaker-eip.md).
-
-## Using Resilience4j EIP
-
-Below is an example route showing a Resilience4j circuit breaker that protects against a downstream HTTP operation with fallback.
-
-**Java**
-
-```java
-from("direct:start")
-    .circuitBreaker()
-        .to("http://fooservice.com/faulty")
-    .onFallback()
-        .transform().constant("Fallback message")
-    .end()
-    .to("mock:result");
-```
-
-**XML**
+**Maven**
 
 ```xml
-<route>
-    <from uri="direct:start"/>
-    <circuitBreaker>
-        <to uri="http://fooservice.com/faulty"/>
-        <onFallback>
-            <transform>
-                <constant>Fallback message</constant>
-            </transform>
-        </onFallback>
-    </circuitBreaker>
-    <to uri="mock:result"/>
-</route>
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-resilience4j</artifactId>
+    <version>x.x.x</version> <!-- use the same version as your Camel core version -->
+</dependency>
 ```
 
-**YAML**
+**Spring Boot**
 
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - circuitBreaker:
-            steps:
-              - to:
-                  uri: http://fooservice.com/faulty
-            onFallback:
-              steps:
-                - transform:
-                    expression:
-                      constant:
-                        expression: Fallback message
-        - to:
-            uri: mock:result
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-resilience4j-starter</artifactId>
+    <version>x.x.x</version> <!-- use the same version as your Camel core version -->
+</dependency>
 ```
 
-In case the calling the downstream HTTP service is failing, and an exception is thrown, then the circuit breaker will react and execute the fallback route instead.
+The [Camel CLI](../../../manual/camel-jbang.md) adds it for you.
 
-If there is no fallback and the protected processor fails, the circuit breaker will throw an exception. However, when the circuit breaker is open and rejects a call, the message continues routing unchanged (no exception is thrown) unless `throwExceptionWhenHalfOpenOrOpenState` is enabled.
+## Configuring Resilience4j
 
-### Ignored and not recorded exceptions
-
-The `ignoreExceptions` and `recordExceptions` options also decide whether the exchange fails:
-
--   An exception that matches `ignoreExceptions` is removed from the exchange. The fallback is not called, and routing continues with the current message. The exchange property `CamelCircuitBreakerResponseIgnored` is `true`.
-    
--   When `recordExceptions` is set, an exception that does not match it is a successful call. It is removed from the exchange too, the fallback is not called, and `CamelCircuitBreakerSuccessfulExecution` is `true`.
-    
-
-In both cases the exception itself is gone: the Camel error handler, `onException` and `doCatch` do not see it. Resilience4j only stops counting such exceptions; Camel also removes them from the exchange. If the route must fail on an exception, do not list it in `ignoreExceptions`, and when `recordExceptions` is set, include it there.
-
-> **Tip**
-> For more information about fallback, see [onFallback](onFallback-eip.md).
-
-### Configuring Resilience4j
-
-You can fine-tune Resilience4j by the many [Resilience4j Configuration](resilience4jConfiguration-eip.md) options.
-
-For example, to use a 2-second execution timeout, you can do as follows:
+This circuit breaker looks at the last 20 calls, and a call that takes more than 2 seconds has failed:
 
 **Java**
 
 ```java
 from("direct:start")
     .circuitBreaker()
-        // use a 2-second timeout
-        .resilience4jConfiguration().timeoutEnabled(true).timeoutDuration(2000).end()
+        // the last 20 calls count, and a call may take 2 seconds
+        .resilience4jConfiguration()
+            .slidingWindowSize(20)
+            .timeoutEnabled(true).timeoutDuration(2000)
+        .end()
         .log("Resilience processing start: ${threadName}")
         .to("http://fooservice.com/faulty")
         .log("Resilience processing end: ${threadName}")
@@ -112,7 +53,7 @@ from("direct:start")
 <route>
   <from uri="direct:start"/>
   <circuitBreaker>
-    <resilience4jConfiguration timeoutEnabled="true" timeoutDuration="2000"/>
+    <resilience4jConfiguration timeoutEnabled="true" slidingWindowSize="20" timeoutDuration="2000"/>
     <log message="Resilience processing start: ${threadName}"/>
     <to uri="http://fooservice.com/faulty"/>
     <log message="Resilience processing end: ${threadName}"/>
@@ -130,6 +71,7 @@ from("direct:start")
       steps:
         - circuitBreaker:
             resilience4jConfiguration:
+              slidingWindowSize: 20
               timeoutDuration: "2000"
               timeoutEnabled: true
             steps:
@@ -143,15 +85,48 @@ from("direct:start")
             message: "After Resilience ${body}"
 ```
 
-In this example if calling the downstream service does not return a response within 2 seconds, a timeout is triggered, and the exchange will fail with a `TimeoutException`. If `recordExceptions` is narrowed, the circuit breaker itself only counts matching exceptions toward opening the circuit, so add `java.util.concurrent.TimeoutException` to `recordExceptions` if timeouts should count as failures (the fallback still runs on timeouts regardless).
+-   [Resilience4j Configuration](resilience4jConfiguration-eip.md) has all the options.
+    
+-   [Tuning a Circuit Breaker](../../../manual/circuit-breaker-tuning.md) helps you to choose the values.
+    
+-   To set the same for all circuit breakers, use `camel.resilience4j.` properties, or a configuration with a name. See [Configure all circuit breakers](../../../manual/circuit-breaker-tuning.md#_configure_all_circuit_breakers).
+    
 
-The calls run on a thread pool of the Circuit Breaker, named `CircuitBreaker`, that Camel creates from the default thread pool profile (10 threads, up to 20, and a queue of 1000 calls; with virtual threads, up to 1000 calls at once). A call that timed out keeps its thread until the downstream service answers, so when the service is slow the thread pool can fill up. Then the next call is rejected: the exchange fails with a `RejectedExecutionException` (or the fallback runs), and the circuit breaker counts it as a failed call. With virtual threads, the call first waits for a free slot up to the keep alive time of the profile (60 seconds by default), and the timeout does not apply to that wait. To bound the calls in progress, enable the bulkhead with a `bulkheadMaxConcurrentCalls` no larger than the queue size of the thread pool, or size the default thread pool profile for the load. A thread pool of your own, given with `timeoutExecutorService`, is used with its own rejected policy: with `CallerRuns`, a call that the full thread pool rejects runs on the caller thread, where the timeout does not apply.
+## Ignored and not recorded exceptions
 
-### Asynchronous (non-blocking) processing
+The `ignoreExceptions` and `recordExceptions` options also decide whether the exchange fails:
 
-By default, the Resilience4j circuit breaker processes exchanges synchronously, blocking the caller thread until the protected operation completes. When `asynchronous` is enabled, the circuit breaker uses Resilience4j’s CompletionStage-based decorators, which release the caller thread immediately and complete processing asynchronously.
+-   An exception that matches `ignoreExceptions` is removed from the exchange. The fallback is not called, and routing continues with the current message. The exchange property `CamelCircuitBreakerResponseIgnored` is `true`.
+    
+-   When `recordExceptions` is set, an exception that does not match it is a successful call. It is removed from the exchange too, the fallback is not called, and `CamelCircuitBreakerSuccessfulExecution` is `true`.
+    
 
-This is most valuable when the downstream processor supports asynchronous processing (e.g., Netty HTTP, Kafka), as it avoids blocking threads while waiting for responses.
+In both cases the exception itself is gone: the Camel error handler, `onException` and `doCatch` do not see it. Resilience4j only stops counting such exceptions; Camel also removes them from the exchange. If the route must fail on an exception, do not list it in `ignoreExceptions`, and when `recordExceptions` is set, include it there.
+
+> **Tip**
+> For more information about fallback, see [onFallback](onFallback-eip.md).
+
+## Timeouts and Threads
+
+With `timeoutEnabled`, a call that takes longer than `timeoutDuration` fails with a `TimeoutException`, or the fallback runs. When you use `recordExceptions`, add `java.util.concurrent.TimeoutException` to it, so that timeouts count as failures.
+
+ 
+| Thread pool | What runs on it |
+| --- | --- |
+| `CircuitBreaker` | The calls, when there is a timeout. It is made from the default thread pool profile: 10 threads, up to 20, and 1000 calls that wait. Use your own with `timeoutExecutorService`. |
+| `CircuitBreakerTimeout` | The timers, with `asynchronous`: 10 threads, set with `camel.threadpool.poolSize` |
+| `CircuitBreakerFallback` | The fallback and the rest of the route after a timeout, with `asynchronous` |
+
+A call that timed out keeps its thread until the service answers. So when the service is slow, the `CircuitBreaker` pool can fill up. The next call then fails with a `RejectedExecutionException`, or the fallback runs, and the circuit breaker counts it as failed. To prevent this, limit the number of calls with the bulkhead, with a `bulkheadMaxConcurrentCalls` that is not larger than the queue of the pool.
+
+-   With virtual threads, 1000 calls can run at once. The next one waits for up to 60 seconds, the keep alive time of the profile, and the timeout does not count this time.
+    
+-   When your own thread pool has the rejected policy `CallerRuns`, a call that does not fit in runs on the thread of the caller, without a timeout.
+    
+
+## Calls That Do Not Block a Thread
+
+By default, the thread of the route waits until the call is done. With `asynchronous`, it does not. This helps when there are many calls at the same time, and the component does not block either, such as [Netty HTTP](../netty-http-component.md) or [Kafka](../kafka-component.md):
 
 **Java**
 
@@ -163,7 +138,7 @@ from("direct:start")
             .timeoutEnabled(true)
             .timeoutDuration(2000)
         .end()
-        .to("http://fooservice.com/faulty")
+        .to("netty-http:http://fooservice.com/faulty")
     .onFallback()
         .transform().constant("Fallback message")
     .end()
@@ -177,7 +152,7 @@ from("direct:start")
   <from uri="direct:start"/>
   <circuitBreaker>
     <resilience4jConfiguration asynchronous="true" timeoutEnabled="true" timeoutDuration="2000"/>
-    <to uri="http://fooservice.com/faulty"/>
+    <to uri="netty-http:http://fooservice.com/faulty"/>
     <onFallback>
       <transform>
         <constant>Fallback message</constant>
@@ -202,7 +177,7 @@ from("direct:start")
               timeoutEnabled: true
             steps:
               - to:
-                  uri: http://fooservice.com/faulty
+                  uri: netty-http:http://fooservice.com/faulty
             onFallback:
               steps:
                 - transform:
@@ -213,91 +188,12 @@ from("direct:start")
             uri: mock:result
 ```
 
-> **Note**
-> When using asynchronous mode with timeout, the `timeoutExecutorService` must be a `ScheduledExecutorService`. If not provided, Camel will automatically create one. If a custom executor is provided that is not a `ScheduledExecutorService`, the route will fail to start with an `IllegalArgumentException`. The calls run on this thread pool, and the timeouts on threads of their own, so a timeout fires also when every thread of the pool is blocked in a call. These threads come from a scheduled thread pool of the Circuit Breaker, named `CircuitBreakerTimeout`, that has the size of the default thread pool profile (10 threads, set with `camel.threadpool.poolSize`, which other thread pools use too). After a timeout, the fallback, and the rest of the route after the Circuit Breaker, run on a thread of a cached thread pool of the Circuit Breaker, named `CircuitBreakerFallback`, and not on the thread of the timeout: a fallback that blocks (such as a call to a backup HTTP service) does not hold the threads that fire the next timeouts.
+With a timeout as well, your own `timeoutExecutorService` must be a `ScheduledExecutorService`. Otherwise, the route does not start.
 
-### Camel’s Error Handler and Circuit Breaker EIP
+## Error Handling and Redelivery
 
-By default, the [Circuit Breaker](circuitBreaker-eip.md) EIP handles errors by itself. This means if the circuit breaker is open, and the message fails, then Camel’s error handler is not reacting also.
+By default, the error handler of the route does not see the errors in a circuit breaker. See [Error Handling and Redelivery](circuitBreaker-eip.md#_camels_error_handler_and_circuit_breaker_eip).
 
-However, you can enable Camels error handler with circuit breaker by enabling the `inheritErrorHandler` option, as shown:
-
-**Java**
-
-```java
-// Camel's error handler that will attempt to redeliver the message 3 times
-errorHandler(deadLetterChannel("mock:dead").maximumRedeliveries(3).redeliveryDelay(0));
-
-from("direct:start")
-    .to("log:start")
-    // turn on Camel's error handler on circuit breaker so Camel can do redeliveries
-    .circuitBreaker().inheritErrorHandler(true)
-        .to("mock:a")
-        .throwException(new IllegalArgumentException("Forced"))
-    .end()
-    .to("log:result")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="log:start"/>
-    <circuitBreaker inheritErrorHandler="true">
-        <to uri="mock:a"/>
-        <throwException exceptionType="java.lang.IllegalArgumentException" message="Forced"/>
-    </circuitBreaker>
-    <to uri="log:result"/>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: log:start
-        - circuitBreaker:
-            inheritErrorHandler: true
-            steps:
-              - to:
-                  uri: mock:a
-              - throwException:
-                  exceptionType: "java.lang.IllegalArgumentException"
-                  message: "Forced"
-        - to:
-            uri: log:result
-        - to:
-            uri: mock:result
-```
-
-This example is from a test, where you can see the Circuit Breaker EIP block has been hardcoded to always fail by throwing an exception. Because the `inheritErrorHandler` has been enabled, then Camel’s error handler will attempt to call the Circuit Breaker EIP block again.
-
-That means the `mock:a` endpoint will receive the message again, and a total of `1 + 3 = 4` message (first time + 3 redeliveries).
-
-If we turn off the `inheritErrorHandler` option (default) then the Circuit Breaker EIP will only be executed once because it handled the error itself.
-
-### Metrics
+## Metrics
 
 To publish the metrics of the circuit breakers (and of the time limiters and bulkheads) to Micrometer, add `camel-resilience4j-micrometer` (`camel-resilience4j-micrometer-starter` on Spring Boot). With it on the classpath, the metrics are published by default, see [Resilience4j Micrometer](../others/resilience4j-micrometer.md).
-
-## Dependencies
-
-> **Note**
-> Camel provides the [Circuit Breaker](circuitBreaker-eip.md) EIP in the route model, which allows to plug in different implementations. Resilience4j is one such implementation.
-
-Maven users will need to add the following dependency to their `pom.xml` to use this EIP:
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-resilience4j</artifactId>
-    <version>x.x.x</version><!-- use the same version as your Camel core version -->
-</dependency>
-```

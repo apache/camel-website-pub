@@ -1,11 +1,51 @@
 # GZip Deflater
 
-**Since Camel 2.0**
-
 The GZip Deflater Data Format is a message compression and decompression format. It uses the same deflating algorithm used in the Zip data format, although some additional headers are provided. This format is produced by popular `gzip`/`gunzip` tool. Messages marshalled using GZip compression can be unmarshalled using GZip decompression just prior to being consumed at the endpoint. The compression capability is quite useful when you deal with large XML and text-based payloads or when you read messages previously compressed using `gzip` tool.
 
 > **Note**
 > Marshal writes the gzip format of a `.gz` file, and unmarshal reads it, so this data format builds and uncompresses gzip files. A `.tar.gz` file is a tar archive in gzip: unmarshal it with gzipDeflater, then with the [tarFile](tarFile-dataformat.md) data format. For zip files, use the [zipFile](zipFile-dataformat.md) data format.
+
+-   **Category**: Compression
+-   **Use it as**: `gzipDeflater` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/zip-deflater.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/zip-deflater.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-zip-deflater</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-zip-deflater-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-zip-deflater</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-zip-deflater` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (1) | [Message Body](#_generated_body)
 
 ## Options
 
@@ -107,16 +147,4 @@ from("file:inbox?antInclude=*.gz")
                 expression: "${file:onlyname.noext.single}"
         - to:
             uri: file:outbox
-```
-
-## Dependencies
-
-If you use Maven you could add the following to your `pom.xml`, substituting the version number for the latest and greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-zip-deflater</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ```

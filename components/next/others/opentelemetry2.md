@@ -323,8 +323,8 @@ _Java-only: bean with @WithSpan annotation for custom span nesting_
 
 ```java
     from("direct:start")
-            .bean(MyBean.class)
-...
+            .bean(MyBean.class);
+
     class MyBean {
         @WithSpan
         public void myLogic() {

@@ -4,15 +4,13 @@ Camel supports the integration of beans and POJOs in a number of ways.
 
 ## Annotations
 
-If a bean is defined in Spring XML or scanned using the Spring component scanning mechanism, and a **<camelContext>** is used or a `CamelBeanPostProcessor` then we process a number of Camel annotations to do various things such as injecting resources or producing, consuming or routing messages.
-
-The following annotations is supported and inject by Camel’s `CamelBeanPostProcessor`
+Camel processes these annotations in the classes that it post-processes with its `CamelBeanPostProcessor`: the beans of Spring, the classes with `@BindToRegistry` in Camel Main and the Camel CLI, and the `RouteBuilder` classes that they find:
 
  
 | Annotation | Description |
 | --- | --- |
 | `@EndpointInject` | To inject an endpoint, see more details at [POJO Producing](pojo-producing.md). |
-| `@BeanInject` | To inject a bean obtained from the [Registry](registry.md). See [Bean Injection](bean-injection.md). |
+| `@BeanInject` | To inject a bean obtained from the [Registry](registry.md). See [Using @BeanInject](#_using_beaninject). |
 | `@BeanConfigInject` | To inject a configuration bean obtained from the [Registry](registry.md). The bean is a POJO that represents a set of configuration options, which is automatically configured with values loaded via Camel [Property Placeholders](using-propertyplaceholder.md). |
 | `@PropertyInject` | To inject a value using property placeholder. |
 | `@Produce` | To inject a producer to send a message to an endpoint. See [POJO Producing](pojo-producing.md). |
@@ -32,14 +30,51 @@ See more details at:
     
 -   `@RoutingSlip` Annotation for creating a [Routing Slip](../components/4.22.x/eips/routingSlip-eip.md) for a POJO method
     
--   [Bean Injection](bean-injection.md) to inject Camel related resources into your POJOs
-    
--   [Using Exchange Pattern Annotations](using-exchange-pattern-annotations.md) describes how the pattern annotations can be used to change the behaviour of method invocations with POJO Producing
+-   [Exchange pattern annotations](pojo-producing.md#_exchange_pattern_annotations), such as `@InOnly`, for one-way calls with POJO Producing
     
 
 **Example**
 
 See the [POJO Routing Example](https://github.com/apache/camel-spring-boot-examples/tree/main/pojo) (Spring Boot) for how to use the `@Consume` and `@Produce` annotations for routing and messaging.
+
+## Using @BeanInject
+
+You can inject beans (obtained from the [Registry](registry.md)) into your beans such as `RouteBuilder` classes.
+
+For example to inject a bean named foo, you can enlist the bean in the [Registry](registry.md) such as in YAML DSL:
+
+```yaml
+- beans:
+    - name: foo
+      type: com.foo.MyFooBean
+```
+
+And then in a Java `RouteBuilder` class, you can inject the bean using `@BeanInject` as shown below:
+
+```java
+public class MyRouteBuilder extends RouteBuilder {
+
+   @BeanInject("foo")
+   MyFooBean foo;
+
+   @Override
+   public void configure() {
+     from("direct:start")
+       .bean(foo);
+   }
+}
+```
+
+If you omit the name, then Camel does a lookup by type, and injects the bean if there is exactly only one bean of that type enlisted in the [Registry](registry.md).
+
+```java
+   @BeanInject
+   MyFooBean foo;
+```
+
+The bean is looked up when Camel post-processes the class, as for [`@PropertyInject`](#_using_propertyinject).
+
+With Quarkus, you can also use the CDI annotations `@Inject` and `@Named`, and with Spring Boot `@Autowired`, to inject Camel resources, such as a `ProducerTemplate` or the `CamelContext`.
 
 ## Using @PropertyInject
 
@@ -138,6 +173,4 @@ private Map<String, Integer> ports;
 
 ## See Also
 
--   [Bean Injection](bean-injection.md)
-    
 -   [Bean Binding](bean-binding.md)

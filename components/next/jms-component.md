@@ -2,6 +2,9 @@
 
 This component allows messages to be sent to (or consumed from) a [JMS](http://java.sun.com/products/jms/) Queue or Topic. It uses Spring’s JMS support for declarative transactions, including Spring’s `JmsTemplate` for sending and a `MessageListenerContainer` for consuming.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_message_brokers) for message brokers.
+
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 1.0
@@ -89,23 +92,31 @@ pool.setMaxConnections(8);
 context.getComponent("jms", JmsComponent.class).setConnectionFactory(pool);
 ```
 
-**Spring XML**
+**XML**
 
 ```xml
-<bean id="artemisCF" class="org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory">
-  <property name="brokerURL" value="tcp://localhost:61616"/>
-  <property name="user" value="artemis"/>
-  <property name="password" value="artemis"/>
-</bean>
+<camel>
+  <bean name="artemisCF" type="org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory">
+    <properties>
+      <property key="brokerURL" value="tcp://localhost:61616"/>
+      <property key="user" value="artemis"/>
+      <property key="password" value="artemis"/>
+    </properties>
+  </bean>
 
-<bean id="pooledCF" class="org.messaginghub.pooled.jms.JmsPoolConnectionFactory" destroy-method="stop">
-  <property name="connectionFactory" ref="artemisCF"/>
-  <property name="maxConnections" value="8"/>
-</bean>
+  <bean name="pooledCF" type="org.messaginghub.pooled.jms.JmsPoolConnectionFactory" destroyMethod="stop">
+    <properties>
+      <property key="connectionFactory" value="#bean:artemisCF"/>
+      <property key="maxConnections" value="8"/>
+    </properties>
+  </bean>
 
-<bean id="jms" class="org.apache.camel.component.jms.JmsComponent">
-  <property name="connectionFactory" ref="pooledCF"/>
-</bean>
+  <bean name="jms" type="org.apache.camel.component.jms.JmsComponent">
+    <properties>
+      <property key="connectionFactory" value="#bean:pooledCF"/>
+    </properties>
+  </bean>
+</camel>
 ```
 
 The application properties work with routes in any DSL (YAML, XML or Java) on Camel Main and Camel JBang. Then the routes use the broker as usual, for example `jms:queue:orders`.
@@ -327,9 +338,10 @@ from("jms:topic:OrdersTopic")
       uri: jms:topic:OrdersTopic
       steps:
         - filter:
-            method:
-              ref: myBean
-              method: isGoldCustomer
+            expression:
+              method:
+                ref: myBean
+                method: isGoldCustomer
             steps:
               - to:
                   uri: jms:queue:BigSpendersQueue
@@ -598,11 +610,13 @@ camel.beans.artemis = #class:org.apache.camel.component.jms.JmsComponent
 camel.beans.artemis.connectionFactory = #bean:pooledCF
 ```
 
-**Spring XML**
+**XML**
 
 ```xml
-<bean id="artemis" class="org.apache.camel.component.jms.JmsComponent">
-  <property name="connectionFactory" ref="pooledCF"/>
+<bean name="artemis" type="org.apache.camel.component.jms.JmsComponent">
+  <properties>
+    <property key="connectionFactory" value="#bean:pooledCF"/>
+  </properties>
 </bean>
 ```
 
@@ -610,17 +624,17 @@ Once you have a named JMS component, you can refer to destinations of that compo
 
 #### Using JNDI to find the ConnectionFactory
 
-If you are using a J2EE container, you might need to look up JNDI to find the JMS `ConnectionFactory` rather than use the usual `<bean>` mechanism in Spring. You can do this using Spring’s factory bean or the new Spring XML namespace. For example:
+In an application server, the `ConnectionFactory` can come from JNDI. Look it up, and set it on the component:
 
-```xml
-<bean id="weblogic" class="org.apache.camel.component.jms.JmsComponent">
-  <property name="connectionFactory" ref="myConnectionFactory"/>
-</bean>
+_Java-only: a connection factory from JNDI_
 
-<jee:jndi-lookup id="myConnectionFactory" jndi-name="jms/connectionFactory"/>
+```java
+ConnectionFactory cf = InitialContext.doLookup("jms/connectionFactory");
+
+JmsComponent weblogic = new JmsComponent();
+weblogic.setConnectionFactory(cf);
+context.addComponent("weblogic", weblogic);
 ```
-
-See [The jee schema](http://static.springsource.org/spring/docs/3.0.x/spring-framework-reference/html/xsd-config.html#xsd-config-body-schemas-jee) in the Spring reference documentation for more details about JNDI lookup.
 
 ### Sending while the broker cannot be reached
 
@@ -658,7 +672,9 @@ Some JMS providers, like IBM’s WebSphere MQ, need options to be set on the JMS
 # ...
 - setHeader:
     name: CamelJmsDestinationName
-    constant: "queue:///MY_QUEUE?targetClient=1"
+    expression:
+      constant:
+        expression: "queue:///MY_QUEUE?targetClient=1"
 - to:
     uri: wmq:queue:MY_QUEUE
     parameters:
@@ -691,7 +707,7 @@ Do not cast the session to an IBM MQ class such as `MQQueueSession`. A pooled co
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

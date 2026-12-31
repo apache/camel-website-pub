@@ -7,6 +7,9 @@ The Direct component provides direct, synchronous invocation of any consumers wh
 >
 > The [SEDA](seda-component.md) component provides asynchronous invocation of any consumers when a producer sends a message exchange.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_from_one_route_to_another) for calls between routes.
+
 -   **Category**: Core, Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 1.0
@@ -158,7 +161,7 @@ See also samples from the [SEDA](seda-component.md) component, how they can be u
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

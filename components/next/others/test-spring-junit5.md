@@ -92,7 +92,7 @@ A `@CamelSpringBootTest` class without these annotations may have no `CamelConte
 
 ## Testing classic Spring XML
 
-There are multiple approaches to test Camel Spring 5.x based routes with JUnit 5. An approach is to extend `org.apache.camel.test.spring.junit5.CamelSpringTestSupport`, for instance:
+There are multiple approaches to test routes in Spring XML files with JUnit 5. An approach is to extend `org.apache.camel.test.spring.junit5.CamelSpringTestSupport`, for instance:
 
 _Java-only: extends CamelSpringTestSupport which is a Java test base class._
 

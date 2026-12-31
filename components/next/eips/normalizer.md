@@ -27,7 +27,9 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext xmlns="http://camel.apache.org/schema/spring">
+<camel>
+  <bean name="normalizer" type="org.apache.camel.processor.MyNormalizer"/>
+
   <route>
     <from uri="direct:start"/>
     <choice>
@@ -42,9 +44,7 @@ from("direct:start")
     </choice>
     <to uri="mock:result"/>
   </route>
-</camelContext>
-
-<bean id="normalizer" class="org.apache.camel.processor.MyNormalizer"/>
+</camel>
 ```
 
 **YAML**

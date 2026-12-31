@@ -63,8 +63,10 @@ To connect to RabbitMQ, you need to set up a `ConnectionFactory` (same as with J
 > It is recommended to use `CachingConnectionFactory` from spring-rabbit as it comes with connection pooling out of the box.
 
 ```xml
-<bean id="rabbitConnectionFactory" class="org.springframework.amqp.rabbit.connection.CachingConnectionFactory">
-  <property name="uri" value="amqp://localhost:5672"/>
+<bean name="rabbitConnectionFactory" type="org.springframework.amqp.rabbit.connection.CachingConnectionFactory">
+  <properties>
+    <property key="uri" value="amqp://localhost:5672"/>
+  </properties>
 </bean>
 ```
 
@@ -80,12 +82,10 @@ from("direct:cheese")
 **XML**
 
 ```xml
-<camelContext>
-  <route>
-    <from uri="direct:cheese"/>
-    <to uri="spring-rabbitmq:foo?routingKey=cheese"/>
-  </route>
-</camelContext>
+<route>
+  <from uri="direct:cheese"/>
+  <to uri="spring-rabbitmq:foo?routingKey=cheese"/>
+</route>
 ```
 
 **YAML**
@@ -139,10 +139,12 @@ How soon a route notices a broker that stopped answering without closing the con
 **Channel operations.** An operation that waits for an answer of the broker on a channel, such as opening a channel or cancelling a consumer when the route stops, waits until the connection is closed or for up to the `channelRpcTimeout` of the client, 10 minutes by default.
 
 ```xml
-<bean id="rabbitConnectionFactory" class="org.springframework.amqp.rabbit.connection.CachingConnectionFactory">
-  <property name="uri" value="amqp://localhost:5672"/>
-  <property name="publisherConfirmType" value="SIMPLE"/>
-  <property name="requestedHeartBeat" value="15"/>
+<bean name="rabbitConnectionFactory" type="org.springframework.amqp.rabbit.connection.CachingConnectionFactory">
+  <properties>
+    <property key="uri" value="amqp://localhost:5672"/>
+    <property key="publisherConfirmType" value="SIMPLE"/>
+    <property key="requestedHeartBeat" value="15"/>
+  </properties>
 </bean>
 ```
 
@@ -326,7 +328,9 @@ from("spring-rabbitmq:orders?routingKey=reminder&queues=reminders&arg.queue.x-qu
       steps:
         - setHeader:
             name: CamelSpringRabbitmqDeliveryTime
-            simple: "${date:now+15m}"
+            expression:
+              simple:
+                expression: "${date:now+15m}"
         - to:
             uri: spring-rabbitmq:orders
             parameters:
@@ -587,7 +591,7 @@ from("spring-rabbitmq:%s?queues=%s&acknowledgeMode=MANUAL")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

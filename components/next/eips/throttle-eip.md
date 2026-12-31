@@ -1,65 +1,54 @@
 # Throttle
 
-How can I throttle messages to ensure that a specific endpoint does not get overloaded, or we don’t exceed an agreed SLA with some external service?
+The Throttle EIP limits how many messages go through, such as 50 per second. Use it when another system cannot take more, or when you have agreed on a limit with it. The messages above the limit wait until there is room, or you reject them.
 
-![Service activator icon: a message that starts a service](_images/eip/MessagingAdapterIcon.gif)
+## Example
 
-Use a Throttler that controls the rate of how many or fast messages are flowing to the endpoint.
-
-## Options
-
-The Throttle eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **expression** | **Required** The expression to set the maximum request count (for TotalRequests mode) or the maximum number of concurrent requests (for ConcurrentRequests mode). |  | ExpressionDefinition |
-| **mode** | 
-Sets the throttling mode. TotalRequests limits the total number of requests within a time period. ConcurrentRequests limits the number of requests being processed at the same time.
-
-Enum values:
-
--   TotalRequests
-    
--   ConcurrentRequests
-    
-
-
-
-
-
- | TotalRequests | ThrottlingMode |
-| **correlationExpression** | The correlation expression to use for throttle grouping. Exchanges with the same correlation key are throttled together. |  | ExpressionSubElementDefinition |
-| **executorService** | To use a custom thread pool (ScheduledExecutorService) by the throttler. |  | ExecutorService |
-| **asyncDelayed** | Enables asynchronous delay which means the thread will not block while delaying. | false | Boolean |
-| **callerRunsWhenRejected** | Whether or not the caller should run the task when it was rejected by the thread pool. | true | Boolean |
-| **rejectExecution** | Whether or not throttler throws the ThrottlerRejectedExecutionException when the exchange exceeds the request limit. | false | Boolean |
-| **timePeriodMillis** | Sets the time period during which the maximum request count is valid for. | 1000 | String |
-
-## Message Body
-
-The message body at each side of the Throttle EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP output** | `unchanged` | Waits when the limit is reached: the body stays as it was. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Using Throttle
-
-The below example will throttle messages received on seda:a before being sent to mock:result ensuring that a maximum of 3 messages is sent during a running 10-second window slot.
+At most 50 messages per second go to `seda:b`:
 
 **Java**
 
 ```java
 from("seda:a")
-  .throttle(3).timePeriodMillis(10000)
-  .to("mock:result");
+    .throttle(50)
+    .to("seda:b");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="seda:a"/>
+  <throttle>
+    <constant>50</constant>
+  </throttle>
+  <to uri="seda:b"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: seda:a
+      steps:
+        - throttle:
+            expression:
+              constant:
+                expression: "50"
+        - to:
+            uri: seda:b
+```
+
+The period is one second. Set another one with `timePeriodMillis`. Here, 3 messages go through in 10 seconds:
+
+**Java**
+
+```java
+from("seda:a")
+    .throttle(3).timePeriodMillis(10000)
+    .to("mock:result");
 ```
 
 **XML**
@@ -82,7 +71,7 @@ from("seda:a")
       uri: seda:a
       steps:
         - throttle:
-            timePeriodMillis: "10000"
+            timePeriodMillis: 10000
             expression:
               constant:
                 expression: "3"
@@ -90,25 +79,38 @@ from("seda:a")
             uri: mock:result
 ```
 
-To use 10-seconds window, we set the `timePeriodMillis` to ten-thousand. The default value is 1000 (i.e., 1 second), meaning that setting just `throttle(3)` has the effect of setting the maximum number of requests per second.
+The first three messages do not wait. The fourth one goes when 10 seconds have passed since the first one.
 
-To throttle by 50 requests per second, it would look like this:
+> **Note**
+> Each application counts for itself. When the route runs in four pods, 200 messages per second can go through in the example with 50.
+
+## Per Second, or at the Same Time
+
+There are two modes:
+
+  
+| Mode | What the limit means | Use it when |
+| --- | --- | --- |
+| `TotalRequests` (default) | The messages that start in one period | The other system allows some requests per second or minute |
+| `ConcurrentRequests` | The messages between the throttle and the end of the route. There is no period. | The other system can only do some things at a time, such as with a few connections or a large report |
+
+![Eight messages that take 0.7 seconds each, with a limit of 3. With TotalRequests, three messages start in each second. With ConcurrentRequests, the next three messages start as soon as the first three are done](_images/eip/throttle-modes.svg)
 
 **Java**
 
 ```java
-from("seda:a")
-  .throttle(50)
-  .to("seda:b");
+from("seda:a?concurrentConsumers=10")
+    .throttle(3).concurrentRequestsMode()
+    .to("mock:result");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="seda:a"/>
-  <throttle>
-    <constant>50</constant>
+  <from uri="seda:a?concurrentConsumers=10"/>
+  <throttle mode="ConcurrentRequests">
+    <constant>3</constant>
   </throttle>
   <to uri="mock:result"/>
 </route>
@@ -120,63 +122,30 @@ from("seda:a")
 - route:
     from:
       uri: seda:a
+      parameters:
+        concurrentConsumers: 10
       steps:
         - throttle:
+            mode: ConcurrentRequests
             expression:
               constant:
-                expression: "50"
+                expression: "3"
         - to:
-            uri: seda:b
+            uri: mock:result
 ```
 
-### Dynamically changing maximum requests per period
+## When the Limit Is Reached
 
-The Throttler uses an [Expression](../../../manual/expression.md) to configure the number of requests. In all the examples from above, we used a [constant](../../4.22.x/languages/constant-language.md). However, the expression can be dynamic, such as determined from a message header from the current `Exchange`.
+ 
+| Option | What happens with the message |
+| --- | --- |
+| (default) | It waits, and so does the thread that routes it. The messages stay in order when the consumer has one thread. |
+| `asyncDelayed` | It waits, and the thread is free for the next message. Messages that wait can overtake each other. |
+| `rejectExecution` | It fails with a `ThrottlerRejectedExecutionException` |
 
-At runtime Camel evaluates the expression and converts the result to a `java.lang.Long` type. In the example below, we use a header from the message to determine the maximum requests per period. If the header is absent, then the Throttler uses the old value. This allows you to only provide a header if the value is to be changed:
+In a [transaction](transactional-client.md), the thread always waits.
 
-**Java**
-
-```java
-from("seda:a")
-  .throttle(header("throttleValue")).timePeriodMillis(500)
-  .to("seda:b")
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="seda:a"/>
-  <throttle timePeriodMillis="500">
-    <!-- use a header to determine how many messages to throttle per 0.5 sec -->
-    <header>throttleValue</header>
-  </throttle>
-  <to uri="seda:b"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: seda:a
-      steps:
-        - throttle:
-            timePeriodMillis: "500"
-            expression:
-              header:
-                expression: throttleValue
-        - to:
-            uri: seda:b
-```
-
-### Asynchronous delaying
-
-You can let the Throttler use non-blocking asynchronous delaying, which means Camel will use a scheduler to schedule a task to be executed in the future. The task will then continue routing. This allows the caller thread to not block and be able to service other messages, etc.
-
-You enable asynchronous delaying using `asyncDelayed` as shown:
+### Wait Without a Thread
 
 **Java**
 
@@ -214,17 +183,95 @@ from("seda:a")
             uri: seda:b
 ```
 
-### Rejecting processing if rate limit hit
+### Reject the Message
 
-When a message is being _throttled_ due the maximum request per limit has been reached, then the Throttler will by default wait until there is _free space_ before continue routing the message.
+A client that waits for an answer often wants to know at once that there is too much to do. This web service answers with the status 429, _Too Many Requests_:
 
-Instead of waiting you can also configure the Throttler to reject the message by throwing `ThrottlerRejectedExecutionException` exception.
+**Java**
+
+```java
+onException(ThrottlerRejectedExecutionException.class)
+    .handled(true)
+    .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(429))
+    .setBody(constant("Too many requests, try again later"));
+
+from("platform-http:/report")
+    .throttle(100).rejectExecution(true)
+    .to("direct:report");
+```
+
+**XML**
+
+```xml
+<camel>
+
+  <routeConfiguration>
+    <onException>
+      <exception>org.apache.camel.processor.ThrottlerRejectedExecutionException</exception>
+      <handled>
+        <constant>true</constant>
+      </handled>
+      <setHeader name="CamelHttpResponseCode">
+        <constant>429</constant>
+      </setHeader>
+      <setBody>
+        <constant>Too many requests, try again later</constant>
+      </setBody>
+    </onException>
+  </routeConfiguration>
+
+  <route>
+    <from uri="platform-http:/report"/>
+    <throttle rejectExecution="true">
+      <constant>100</constant>
+    </throttle>
+    <to uri="direct:report"/>
+  </route>
+
+</camel>
+```
+
+**YAML**
+
+```yaml
+- onException:
+    exception:
+      - org.apache.camel.processor.ThrottlerRejectedExecutionException
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - setHeader:
+          name: CamelHttpResponseCode
+          expression:
+            constant:
+              expression: "429"
+      - setBody:
+          expression:
+            constant:
+              expression: "Too many requests, try again later"
+- route:
+    from:
+      uri: platform-http:/report
+      steps:
+        - throttle:
+            rejectExecution: true
+            expression:
+              constant:
+                expression: "100"
+        - to:
+            uri: direct:report
+```
+
+## A Limit That Can Change
+
+The limit can be any [expression](../../../manual/expression.md), such as a header. Camel evaluates it for each message:
 
 **Java**
 
 ```java
 from("seda:a")
-  .throttle(100).rejectExecution(true)
+  .throttle(header("throttleValue")).timePeriodMillis(500)
   .to("seda:b");
 ```
 
@@ -233,8 +280,8 @@ from("seda:a")
 ```xml
 <route>
   <from uri="seda:a"/>
-  <throttle timePeriodMillis="100" rejectExecution="true">
-    <constant>100</constant>
+  <throttle timePeriodMillis="500">
+    <header>throttleValue</header>
   </throttle>
   <to uri="seda:b"/>
 </route>
@@ -248,19 +295,19 @@ from("seda:a")
       uri: seda:a
       steps:
         - throttle:
-            rejectExecution: true
+            timePeriodMillis: 500
             expression:
-              constant:
-                expression: "100"
+              header:
+                expression: throttleValue
         - to:
             uri: seda:b
 ```
 
-### Throttling per group
+When a message has no such header, the last limit stays. So only a message that changes the limit needs it. The first message must have it, or it fails.
 
-The Throttler will by default throttle all messages in the same group. However, it is possible to use a _correlation expression_ to diving into multiple groups, where each group is throttled independently.
+## A Limit for Each Group
 
-For example, you can throttle by a [message](message.md) header as shown in the following example:
+With a _correlation expression_, each group of messages has its own limit. Here, each region can have 100 messages per second:
 
 **Java**
 
@@ -303,13 +350,14 @@ from("seda:a")
             uri: seda:b
 ```
 
-In the example above, messages are throttled by the header with name region. So suppose there are regions for US, EMEA, and ASIA. Then we have three different groups that each are throttled by 100 messages per second.
+> **Caution**
+> Every message must have the header `region`. Without it, the message fails with a `NullPointerException` ([CAMEL-29082](https://issues.apache.org/jira/browse/CAMEL-29082)).
 
-The groups are only independent when the route has threads to spare. Without `asyncDelayed`, which is off by default, the throttler delays a message by blocking the thread that routes it (see [Asynchronous delaying](#_asynchronous_delaying)). A consumer that waits until each message is done before it takes the next, such as a JMS consumer with one listener and without `asyncConsumer=true`, then holds the messages of every group behind the delayed one. Use `asyncDelayed` together with a consumer that does not wait (for JMS, `asyncConsumer=true`, which has no effect on a transacted route), or more concurrent consumers.
+One group can still hold up the others. By default, the thread waits with the message, and a consumer with one thread then takes no other message. Use `asyncDelayed`, or more `concurrentConsumers`. A consumer such as [JMS](../jms-component.md), which waits until the message is done, needs `asyncConsumer=true` too.
 
-### One message at a time per key
+### One Message at a Time per Key
 
-To process at most one message at a time for each key, such as for each customer, use the [concurrent requests mode](#_throttling_modes) with a maximum of 1 and a correlation expression. In the following example, the `seda` consumer routes the orders with 10 threads:
+To process at most one message at a time for each key, such as for each customer, use the [concurrent requests](#_throttling_modes) mode with a maximum of 1 and a correlation expression. In the following example, the `seda` consumer routes the orders with 10 threads:
 
 **Java**
 
@@ -355,82 +403,50 @@ from("seda:orders?concurrentConsumers=10")
             uri: bean:orderService
 ```
 
-The orders of different customers are processed in parallel. The orders of one customer are never processed at the same time: a second order waits until the first one is done. To reject the message instead of waiting, see [Rejecting processing if rate limit hit](#_rejecting_processing_if_rate_limit_hit).
+The orders of different customers are processed in parallel. The orders of one customer are never processed at the same time: a second order waits until the first one is done. You can also [reject it](#_rejecting_processing_if_rate_limit_hit).
 
 The throttler holds the permit until the exchange completes, also when it fails. Work that the route hands off to a copy of the exchange, such as with a [Wire Tap](wireTap-eip.md), is not covered: it can still run after the permit is released.
 
-## Throttling Modes
+## Options
 
-Apache Camel comes with two distinct throttling modes to control and manage the flow of requests in their applications.
+The Throttle eip supports the following options which are listed below.
 
-These modes address different aspects of request handling:
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **expression** | **Required** The expression to set the maximum request count (for TotalRequests mode) or the maximum number of concurrent requests (for ConcurrentRequests mode). |  | ExpressionDefinition |
+| **mode** | 
+Sets the throttling mode. TotalRequests limits the total number of requests within a time period. ConcurrentRequests limits the number of requests being processed at the same time.
 
-**Total Requests Mode**
+Enum values:
 
-Throttles requests based on the total number of requests made within a defined unit of time. It regulates the overall traffic flow to prevent overwhelming the system with an excessive number of requests.
-
-**Concurrent Requests Mode**
-
-Limits the number of requests that are processed at the same time. A new request waits until one of them is done. There is no time period: short requests give a higher rate than long ones.
-
-### Default Mode
-
-By default, Camel uses the **Total Requests Mode** as the default throttling mechanism.
-
-This means that, unless specified otherwise, the framework regulates the flow of requests based on the total number of requests per unit of time.
-
-### Choosing Throttling Mode
-
-Users can choose their preferred throttling mode using different approaches:
-
-**DSL Methods**
-
--   `totalRequestsMode()`: Sets the total requests mode.
+-   TotalRequests
     
--   `concurrentRequestsMode()`: Sets the concurrent requests mode.
+-   ConcurrentRequests
     
 
-**Mode DSL Method**
 
--   `mode(String)`: Users can specify the throttling mode by passing either `TotalRequests` or `ConcurrentRequests` as an argument.
-    
 
-For example, `mode("ConcurrentRequests")` limits the number of concurrent requests.
 
-These options provide users with fine-grained control over how Camel manages the flow of requests, allowing them to choose the mode that best aligns with their specific application requirements.
 
-**Java**
+ | TotalRequests | ThrottlingMode |
+| **correlationExpression** | The correlation expression to use for throttle grouping. Exchanges with the same correlation key are throttled together. |  | ExpressionSubElementDefinition |
+| **executorService** | To use a custom thread pool (ScheduledExecutorService) by the throttler. |  | ExecutorService |
+| **asyncDelayed** | Enables asynchronous delay which means the thread will not block while delaying. | false | Boolean |
+| **callerRunsWhenRejected** | Whether or not the caller should run the task when it was rejected by the thread pool. | true | Boolean |
+| **rejectExecution** | Whether or not throttler throws the ThrottlerRejectedExecutionException when the exchange exceeds the request limit. | false | Boolean |
+| **timePeriodMillis** | Sets the time period during which the maximum request count is valid for. | 1000 | String |
 
-```java
-from("seda:a")
-  .throttle(3).concurrentRequestsMode()
-  .to("mock:result");
-```
+## Message Body
 
-**XML**
+The message body at each side of the Throttle EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
 
-```xml
-<route>
-    <from uri="seda:a"/>
-    <throttle mode="ConcurrentRequests">
-        <constant>3</constant>
-    </throttle>
-    <to uri="mock:result"/>
-</route>
-```
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | `unchanged` | Waits when the limit is reached: the body stays as it was. |
 
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: seda:a
-      steps:
-        - throttle:
-            mode: ConcurrentRequests
-            expression:
-              constant:
-                expression: "3"
-        - to:
-            uri: mock:result
-```
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).

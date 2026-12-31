@@ -444,7 +444,7 @@ from("direct:ingest")
 
 The [Docling](docling-component.md) component chunks a document along its structure, and its `docling:chunk-texts` transformer turns the chunks into the `List` of their texts, with their metadata in the `CamelDoclingChunkMetadatas` header: one JSON object per chunk, in the same order, with the `filename`, the `chunk_index`, the `page_numbers` and the `headings` of the chunk (see [Chunking for RAG Pipelines](docling-component.md#_chunking_for_rag_pipelines)). As the `pgvector:batch-embeddings` transformer removes the `CamelPgVectorMetadatas` header after OpenAI, the route copies the metadata of the chunks to it after the transformer. The `maxEmbeddingInputsPerRequest` option of OpenAI sends the texts of a large document in several requests, and keeps one vector per text, in the order of the texts.
 
-Java
+**Java**
 
 ```java
 from("direct:ingest-chunks")
@@ -460,7 +460,7 @@ from("direct:ingest-chunks")
     .end();
 ```
 
-YAML
+**YAML**
 
 ```yaml
 - route:
@@ -505,7 +505,7 @@ Each UPSERT stores the chunks as new records, with new IDs. A route that ingests
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

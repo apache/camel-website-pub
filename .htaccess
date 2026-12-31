@@ -1191,7 +1191,7 @@ RedirectMatch 301 ^/camel-spring-boot/(next|4\.22\.x)/((consul|file|infinispan|j
 
 Redirect 301 /camel-core/advanced-camel-core-guides/index.html /manual/index.html
 Redirect 301 /camel-core/contributing/building.html /manual/building.html
-Redirect 301 /camel-core/contributing/expectations.html /manual/contributing-expectations.html
+Redirect 301 /camel-core/contributing/expectations.html /manual/contributing.html
 Redirect 301 /camel-core/contributing/index.html /manual/contributing.html
 Redirect 301 /camel-core/contributing/testing-camel.html /manual/testing-camel.html
 Redirect 301 /camel-core/getting-started/index.html /manual/first-maven-project.html
@@ -1680,14 +1680,45 @@ RedirectMatch 302 "^/camel-spring-boot(/?)$" "/camel-spring-boot/4.22.x/"
 RedirectMatch 301 "^/camel-spring-boot/next$" "/camel-spring-boot/next/"
 RedirectMatch 302 "^/camel-spring-boot/(?![0-9].*|next/)(.+)$" "/camel-spring-boot/4.22.x/$1"
 RedirectMatch 301 "^/camel-spring-boot/(?!(?:4\.18\.x|4\.22\.x)(?:/|$))\d+\.\d+\.x(?:/(.*))?$" "/camel-spring-boot/latest/$1"
+Redirect 301 /components/next/eips/channel-adapter.html /components/next/eips/messaging-concepts.html
+Redirect 301 /components/next/eips/event-message.html /components/next/eips/requestReply-eip.html
+Redirect 301 /components/next/eips/eventDrivenConsumer-eip.html /components/next/eips/messaging-concepts.html
+Redirect 301 /components/next/eips/message-broker.html /components/next/eips/messaging-concepts.html
+Redirect 301 /components/next/eips/message-bus.html /components/next/eips/messaging-concepts.html
+Redirect 301 /components/next/eips/message-channel.html /components/next/eips/messaging-concepts.html
+Redirect 301 /components/next/eips/message-endpoint.html /components/next/eips/messaging-concepts.html
+Redirect 301 /components/next/eips/message.html /components/next/eips/messaging-concepts.html
+Redirect 301 /components/next/eips/messaging-bridge.html /components/next/eips/messaging-concepts.html
+Redirect 301 /components/next/eips/messaging-gateway.html /components/next/eips/messaging-concepts.html
 Redirect 302 /components/latest /components/4.22.x
 RedirectMatch 302 "^/components(/?)$" "/components/4.22.x/"
 RedirectMatch 301 "^/components/next$" "/components/next/"
 RedirectMatch 302 "^/components/(?![0-9].*|next/)(.+)$" "/components/4.22.x/$1"
 RedirectMatch 301 "^/components/(?!(?:4\.18\.x|4\.22\.x)(?:/|$))\d+\.\d+\.x(?:/(.*))?$" "/components/latest/$1"
+Redirect 301 /manual/advanced-configuration-of-camelcontext-using-spring.html /manual/spring-xml-extensions.html
+Redirect 301 /manual/bean-injection.html /manual/bean-integration.html
 Redirect 301 /manual/book-getting-started.html /manual/first-maven-project.html
+Redirect 301 /manual/browsable-endpoint.html /manual/inflight-exchanges.html
+Redirect 301 /manual/component-dsl.html /manual/java-dsl-builders.html
+Redirect 301 /manual/contributing-expectations.html /manual/contributing.html
+Redirect 301 /manual/cronscheduledroutepolicy.html /manual/scheduled-route-policy.html
+Redirect 301 /manual/dataformat-dsl.html /manual/java-dsl-builders.html
+Redirect 301 /manual/defaulterrorhandler.html /manual/error-handler.html
+Redirect 301 /manual/delay-interceptor.html /manual/tracer.html
+Redirect 301 /manual/endpoint-annotations.html /manual/writing-components.html
+Redirect 301 /manual/exception-advanced.html /manual/exception-clause.html
+Redirect 301 /manual/exception-handling-patterns.html /manual/exception-clause.html
+Redirect 301 /manual/injector.html /manual/extending-camel.html
 Redirect 301 /manual/json.html /manual/data-format.html
+Redirect 301 /manual/lambda-route-builder.html /manual/java-dsl.html
+Redirect 301 /manual/language-dsl.html /manual/java-dsl-builders.html
+Redirect 301 /manual/parameter-binding-annotations.html /manual/bean-binding.html
+Redirect 301 /manual/pluggable-class-resolvers.html /manual/extending-camel.html
+Redirect 301 /manual/route-builder.html /manual/java-dsl.html
 Redirect 301 /manual/scheduledroutepolicy.html /manual/route-policy.html
+Redirect 301 /manual/simplescheduledroutepolicy.html /manual/scheduled-route-policy.html
+Redirect 301 /manual/using-exchange-pattern-annotations.html /manual/pojo-producing.html
+Redirect 301 /manual/uuidgenerator.html /manual/extending-camel.html
 Redirect 302 /manual/latest /manual
 
 

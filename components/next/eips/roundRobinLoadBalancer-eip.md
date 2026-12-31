@@ -4,6 +4,9 @@ Round Robin mode for the [Load Balancer](loadBalance-eip.md) EIP.
 
 The exchanges are selected in a round-robin fashion. This is a well known and classic policy, which spreads the load evenly.
 
+> **Note**
+> When an endpoint fails, the exchange fails. The message does not go to another endpoint. See [When an Endpoint Is Down](loadBalance-eip.md#_when_an_endpoint_is_down).
+
 ## Options
 
 The Round Robin Load Balancer eip supports the following options which are listed below.

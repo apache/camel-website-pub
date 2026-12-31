@@ -1,7 +1,5 @@
 # XSD JSON
 
-**Since Camel 4.24**
-
 The XSD JSON data format maps XML to JSON and back, driven by an XML Schema: an `.xsd` file, or a `.wsdl` file whose inline types are read. It is meant for the XML payloads of SOAP services, for example with camel-cxf in `PAYLOAD` mode, in low-code routes (YAML DSL and Kamelets) that have no classes generated from the schema.
 
 A mapping without a schema, such as the one of [XJ](../xj-component.md), loses information: every value is text, one repeated element gives an object and two give an array, and going back to XML the JSON has to list its fields in the right order and the route has to know the namespaces. With the schema:
@@ -16,6 +14,48 @@ A mapping without a schema, such as the one of [XJ](../xj-component.md), loses i
     
 
 `unmarshal` reads XML into JSON text, and `marshal` writes XML from JSON (JSON text in a `String`, bytes, a stream or a file, or a `Map`). The schema is read once, when the data format starts. The module has one third-party dependency, [Apache XmlSchema](https://ws.apache.org/xmlschema/), the library that Apache CXF uses as well.
+
+-   **Category**: XML, JSON
+-   **Use it as**: `xsdJson` in `marshal` and `unmarshal`
+-   **Status**: Preview, since Camel 4.24
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/xsd-json.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/xsd-json.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-xsd-json</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-xsd-json-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-xsd-json</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-xsd-json` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (7) | [Message Body](#_generated_body)
 
 ## XSD JSON Options
 
@@ -245,7 +285,9 @@ from("direct:request")
       steps:
         - setHeader:
             name: CamelXsdJsonElement
-            simple: "${header.operation}"
+            expression:
+              simple:
+                expression: "${header.operation}"
         - marshal:
             xsdJson:
               schema: classpath:orders.wsdl
@@ -262,17 +304,4 @@ try (XsdJsonSamples samples = new XsdJsonSamples(camelContext, "classpath:orders
     String json = samples.json("getOrder");
     String xml = samples.xml("getOrder");
 }
-```
-
-## Dependencies
-
-Maven users need to add the following dependency:
-
-```xml
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-xsd-json</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
 ```

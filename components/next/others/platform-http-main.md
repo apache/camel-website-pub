@@ -69,6 +69,44 @@ To download a file, call `/q/download/` followed by the file name. The file is r
 curl http://localhost:8080/q/download/application.properties
 ```
 
+## Static files
+
+The server can serve the files of a small web application, next to your routes:
+
+```properties
+camel.server.enabled=true
+camel.server.staticEnabled=true
+camel.server.staticSourceDir=web
+camel.server.staticContextPath=/ui
+```
+
+ 
+| Request | File |
+| --- | --- |
+| `/ui/` | `web/index.html` |
+| `/ui/page.html` | `web/page.html` |
+| `/ui/css/main.css` | `web/css/main.css` |
+
+The default of `staticContextPath` is `/`. A route with the same path goes first.
+
+A file that is not in the directory is looked up on the classpath, in the root and in `META-INF/resources`. So you can also put the files in the JAR of the application.
+
+> **Warning**
+> Everything on the classpath can be fetched this way, such as `application.properties` in the JAR. Without `staticSourceDir`, so can all files of the directory where the application was started. Turn this on for development and demos only, or when there are no secrets in these places. For a public website, use a web server.
+
+## File uploads
+
+[Platform HTTP](../platform-http-component.md#_file_attachments_handling) explains how a route gets an uploaded file. The server has these options for it:
+
+  
+| Option | Default | Description |
+| --- | --- | --- |
+| `camel.server.maxBodySize` | 10 MB | A larger request is answered with status 413. `-1` is no limit. |
+| `camel.server.fileUploadEnabled` | `true` | Whether to accept `multipart/form-data` with files. |
+| `camel.server.fileUploadDirectory` | a new directory in `java.io.tmpdir` | Where the files are while the route runs. |
+| `camel.server.deleteUploadedFilesOnEnd` | `true` | Whether to delete them after the response. To keep a file, let the route copy it. |
+| `camel.server.mergeFormAttributes` | `true` | Whether the other fields of the form become headers of the message. |
+
 ## Sharing the port with the management server
 
 The management features (`/observe/…​` and `/q/…​`) are served by the HTTP management server (`camel.management.enabled=true`). When the HTTP server is enabled as well and both have the same port (`camel.server.port` and `camel.management.port` both default to 8080), the management server does not start a server of its own. The HTTP server serves the management endpoints instead, with its own host, path, SSL and authentication. For example, authentication configured on the HTTP server for `/*` applies to the management endpoints too.

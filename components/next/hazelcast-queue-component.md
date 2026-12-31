@@ -105,7 +105,9 @@ from("direct:add")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: add
+            expression:
+              constant:
+                expression: add
         - to:
             uri: hazelcast-queue:bar
 ```
@@ -141,7 +143,9 @@ from("direct:put")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: put
+            expression:
+              constant:
+                expression: put
         - to:
             uri: hazelcast-queue:bar
 ```
@@ -177,7 +181,9 @@ from("direct:poll")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: poll
+            expression:
+              constant:
+                expression: poll
         - to:
             uri: hazelcast-queue:bar
 ```
@@ -213,7 +219,9 @@ from("direct:peek")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: peek
+            expression:
+              constant:
+                expression: peek
         - to:
             uri: hazelcast-queue:bar
 ```
@@ -249,7 +257,9 @@ from("direct:offer")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: offer
+            expression:
+              constant:
+                expression: offer
         - to:
             uri: hazelcast-queue:bar
 ```
@@ -285,7 +295,9 @@ from("direct:removevalue")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: removeValue
+            expression:
+              constant:
+                expression: removeValue
         - to:
             uri: hazelcast-queue:bar
 ```
@@ -321,7 +333,9 @@ from("direct:remaining-capacity")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: remainingCapacity
+            expression:
+              constant:
+                expression: remainingCapacity
         - to:
             uri: hazelcast-queue:bar
 ```
@@ -357,7 +371,9 @@ from("direct:removeAll")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: removeAll
+            expression:
+              constant:
+                expression: removeAll
         - to:
             uri: hazelcast-queue:bar
 ```
@@ -393,7 +409,9 @@ from("direct:removeIf")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: removeIf
+            expression:
+              constant:
+                expression: removeIf
         - to:
             uri: hazelcast-queue:bar
 ```
@@ -431,7 +449,9 @@ from("direct:drainTo")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: drainTo
+            expression:
+              constant:
+                expression: drainTo
         - to:
             uri: hazelcast-queue:bar
 ```
@@ -469,7 +489,9 @@ from("direct:take")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: take
+            expression:
+              constant:
+                expression: take
         - to:
             uri: hazelcast-queue:bar
 ```
@@ -505,7 +527,9 @@ from("direct:retainAll")
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: retainAll
+            expression:
+              constant:
+                expression: retainAll
         - to:
             uri: hazelcast-queue:bar
 ```
@@ -609,13 +633,17 @@ from("hazelcast-queue:mm")
             message: "object..."
         - choice:
             when:
-              - simple: "${header.CamelHazelcastListenerAction} == 'added'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'added'"
                 steps:
                   - log:
                       message: "...added"
                   - to:
                       uri: mock:added
-              - simple: "${header.CamelHazelcastListenerAction} == 'removed'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'removed'"
                 steps:
                   - log:
                       message: "...removed"
@@ -631,7 +659,7 @@ from("hazelcast-queue:mm")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

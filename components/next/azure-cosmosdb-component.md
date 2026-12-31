@@ -254,7 +254,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: myDb
+            expression:
+              constant:
+                expression: myDb
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -297,7 +299,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: myDb
+            expression:
+              constant:
+                expression: myDb
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -352,16 +356,24 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: databaseName
+            expression:
+              constant:
+                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbContainerName
-            constant: containerName
+            expression:
+              constant:
+                expression: containerName
         - setHeader:
             name: CamelAzureCosmosDbContainerPartitionKeyPath
-            constant: path
+            expression:
+              constant:
+                expression: path
         - setHeader:
             name: CamelAzureCosmosDbCreateDatabaseIfNotExist
-            constant: "true"
+            expression:
+              constant:
+                expression: "true"
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -408,10 +420,14 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: databaseName
+            expression:
+              constant:
+                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbContainerName
-            constant: containerName
+            expression:
+              constant:
+                expression: containerName
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -474,10 +490,14 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: databaseName
+            expression:
+              constant:
+                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbQuery
-            constant: "SELECT * from c where c.id = 'myAwesomeContainer'"
+            expression:
+              constant:
+                expression: "SELECT * from c where c.id = 'myAwesomeContainer'"
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -536,18 +556,28 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: databaseName
+            expression:
+              constant:
+                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbContainerName
-            constant: containerName
+            expression:
+              constant:
+                expression: containerName
         - setHeader:
             name: CamelAzureCosmosDbContainerPartitionKeyPath
-            constant: partition
+            expression:
+              constant:
+                expression: partition
         - setHeader:
             name: CamelAzureCosmosDbItemPartitionKey
-            constant: "test-1"
+            expression:
+              constant:
+                expression: "test-1"
         - setBody:
-            constant: '{"id":"test-id-1","partition":"test-1","field1":"awesome!"}'
+            expression:
+              constant:
+                expression: '{"id":"test-id-1","partition":"test-1","field1":"awesome!"}'
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -606,18 +636,28 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: databaseName
+            expression:
+              constant:
+                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbContainerName
-            constant: containerName
+            expression:
+              constant:
+                expression: containerName
         - setHeader:
             name: CamelAzureCosmosDbItemPartitionKey
-            constant: "test-1"
+            expression:
+              constant:
+                expression: "test-1"
         - setHeader:
             name: CamelAzureCosmosDbItemId
-            constant: "test-id-1"
+            expression:
+              constant:
+                expression: "test-id-1"
         - setBody:
-            constant: '{"id":"test-id-1","partition":"test-1","field1":"awesome!"}'
+            expression:
+              constant:
+                expression: '{"id":"test-id-1","partition":"test-1","field1":"awesome!"}'
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -672,16 +712,24 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: databaseName
+            expression:
+              constant:
+                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbContainerName
-            constant: containerName
+            expression:
+              constant:
+                expression: containerName
         - setHeader:
             name: CamelAzureCosmosDbItemPartitionKey
-            constant: "test-1"
+            expression:
+              constant:
+                expression: "test-1"
         - setHeader:
             name: CamelAzureCosmosDbItemId
-            constant: "test-id-1"
+            expression:
+              constant:
+                expression: "test-id-1"
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -732,13 +780,19 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: databaseName
+            expression:
+              constant:
+                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbContainerName
-            constant: containerName
+            expression:
+              constant:
+                expression: containerName
         - setHeader:
             name: CamelAzureCosmosDbQuery
-            constant: "SELECT c.id,c.field2,c.field1 from c where c.id = 'test-id-1'"
+            expression:
+              constant:
+                expression: "SELECT c.id,c.field2,c.field1 from c where c.id = 'test-id-1'"
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -819,7 +873,7 @@ Whereby `endpoint` is your Azure CosmosDB endpoint name and `accessKey` is the a
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

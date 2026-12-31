@@ -1,8 +1,48 @@
 # ASN.1 File
 
-**Since Camel 2.20**
-
 The [ASN.1 Data Format](https://www.itu.int/en/ITU-T/asn1/Pages/introduction.aspx) is a Camel Framework’s data format implementation based on Bouncy Castle’s bcprov-jdk18on library and jASN.1’s java compiler for the formal notation used for describing data transmitted by telecommunications protocols, regardless of language implementation and physical representation of these data, whatever the application, whether complex or very simple. Messages can be unmarshalled to byte arrays, or, with `usingIterator` and `unmarshalType`, to plain Java objects (POJOs) of the classes the jASN.1 compiler generated. With the help of Camel’s routing engine and data transformations, you can then play with POJO(s) and apply customized formatting and call other Camel Components to convert and send messages to upstream systems.
+
+-   **Category**: File, Binary
+-   **Use it as**: `asn1` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.20
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/asn1.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/asn1.md) (JVM only)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-asn1</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-asn1-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-asn1</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-asn1` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (2) | [Message Body](#_generated_body)
 
 ## ASN.1 Data Format Options
 
@@ -132,19 +172,4 @@ from("direct:unmarshaldsl")
             steps:
               - to:
                   uri: mock:unmarshaldsl
-```
-
-## Dependencies
-
-To use ASN.1 data format in your camel routes you need to add a dependency on **camel-asn1** which implements this data format.
-
-If you use Maven you can add the following to your `pom.xml`, substituting the version number for the latest & greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-asn1</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
 ```

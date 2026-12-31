@@ -98,7 +98,7 @@ This works by the Camel lazily fetching components from the Spring context for t
 
 ## Using Java DSL with Spring XML files
 
-You can use Java Code to define your [RouteBuilder](route-builder.md) implementations. These can be defined as beans in spring and then referenced in your camel context e.g.
+You can use Java Code to define your [RouteBuilder](java-dsl.md) implementations. These can be defined as beans in spring and then referenced in your camel context e.g.
 
 ```xml
 <bean id="myBuilder" class="com.foo.MyRouteBuilder"/>
@@ -192,7 +192,7 @@ The other pages of this manual configure Camel with Java, the `camel.main.*` opt
 | `traceLoggingFormat` | The format of the lines that the [Tracer](tracer.md) logs. |
 | `backlogTrace` | Set to `true` to enable the [Backlog Tracer](backlog-tracer.md). |
 | `streamCache` | Set to `false` to turn off [Stream Caching](stream-caching.md). |
-| `delayer` | The delay in milliseconds of the [Delayer](delay-interceptor.md). |
+| `delayer` | The delay in milliseconds of the [delayer](tracer.md#_using_delayer). |
 | `typeConverterStatisticsEnabled` | Set to `true` to collect the statistics of the [Type Converter](type-converter.md). |
 | `useMDCLogging` | Set to `true` to use the [MDC](mdc.md) logging. |
 | `loadHealthChecks` | Set to `true` to load the custom [Health Checks](health-check.md) from the classpath. |
@@ -366,9 +366,9 @@ The `<camelContext>` refers to these snippets by their ids, and a route assigns 
 
 ### Services as beans
 
-Camel uses a `<bean>` of a Camel service type, such as a `ShutdownStrategy`, `UuidGenerator` or `CamelClusterService`, instead of its own. The list of these types is in [Camel Spring XML Auto Configuration](advanced-configuration-of-camelcontext-using-spring.md).
+Camel uses a `<bean>` of a Camel service type, such as a `ShutdownStrategy`, `UuidGenerator` or `CamelClusterService`, instead of its own. The list of these types is in [Additional configuration of Spring XML](#_additional_configuration_of_spring_xml).
 
-For example, to set the timeout of the [graceful shutdown](graceful-shutdown.md) to 30 seconds, and to use the `SimpleUuidGenerator` as [UuidGenerator](uuidgenerator.md):
+For example, to set the timeout of the [graceful shutdown](graceful-shutdown.md) to 30 seconds, and to use the `SimpleUuidGenerator` as [UuidGenerator](extending-camel.md#_uuid_generator):
 
 ```xml
 <bean id="shutdownStrategy" class="org.apache.camel.impl.engine.DefaultShutdownStrategy">
@@ -436,7 +436,65 @@ Spring resolves `${key}` placeholders only in the Spring beans. Camel reads the 
 
 ## Additional configuration of Spring XML
 
-See more details at [Camel Spring XML Auto Configuration](advanced-configuration-of-camelcontext-using-spring.md) and [Spring Boot classic XML](https://github.com/apache/camel-spring-boot-examples/tree/main/xml-import) example.
+Camel looks for beans of these types in the Spring application context, and uses them instead of its own services.
+
+Define one bean at most of these types. When there are more, Camel uses none of them.
+
+ 
+| Type | Description |
+| --- | --- |
+| `AsyncProcessorAwaitManager` | A custom async process await manager. |
+| `BacklogTracer` | A custom [BacklogTracer](backlog-tracer.md). |
+| `ClassResolver` | A custom class resolver. More details at [Class and resource resolvers](extending-camel.md#_class_and_resource_resolvers). |
+| `Debugger` | To use a [Debugger](debugger.md) usually for tooling. |
+| `DevConsoleRegistry` | A custom [Developer Console](camel-console.md) registry. |
+| `EndpointServiceRegistry` | A custom endpoint service registry. |
+| `EventFactory` | A custom event factory. |
+| `ExecutorServiceManager` | A custom executor service manager. More details at [Threading Model](threading-model.md). |
+| `FactoryFinderResolver` | A custom factory finder. |
+| `HeadersMapFactory` | A custom HeadersMapFactory implementation. |
+| `HealthCheckRegistry` | A custom [HealthCheckRegistry](health-check.md) implementation. |
+| `InflightRepository` | A custom in flight repository. |
+| `Logger` | To use provided org.slf4j.Logger for [Log](../components/4.22.x/log-component.md) component and [log() EIP](../components/4.22.x/eips/log-eip.md). |
+| `ManagementObjectNameStrategy` | A custom strategy for naming `MBeans` for [management](jmx.md). |
+| `ManagementStrategy` | A custom strategy for [management](jmx.md), for example, JMX management. |
+| `MessageHistoryFactory` | A custom MessageHistoryFactory implementation. |
+| `ModelJAXBContextFactory` | A custom model JAXB ContextFactory |
+| `NodeIdFactory` | A custom node id factory. |
+| `PackageScanClassResolver` | A custom package scan resolver. More details at [Class and resource resolvers](extending-camel.md#_class_and_resource_resolvers). |
+| `ProcessorFactory` | A custom processor factory. |
+| `PropertiesComponent` | A custom [properties component](using-propertyplaceholder.md). |
+| `ReactiveExecutor` | A custom reactive executor. |
+| `Registry` | A custom bean registry. By default, Camel will use Spring ApplicationContext (when using Spring) as registry. |
+| `RouteController` | A custom [Route Controller](route-controller.md). |
+| `RuntimeEndpointRegistry` | A custom `RuntimeEndpointRegistry` implementation. |
+| `ShutdownStrategy` | A custom shutdown strategy. |
+| `StreamCachingStrategy` | A custom [Stream caching](stream-caching.md) strategy. |
+| `ThreadPoolFactory` | A custom thread pool factory. More details at [Threading Model](threading-model.md). |
+| `Tracer` | A custom [Tracer](tracer.md). |
+| `TypeConverterRegistry` | A custom [type converter](type-converter.md) registry. |
+| `UnitOfWorkFactory` | Custom `UnitOfWork` implementations created by the factory. |
+| `UuidGenerator` | A custom [UuidGenerator](extending-camel.md#_uuid_generator). |
+
+You can define any number of beans of these types:
+
+ 
+| Type | Description |
+| --- | --- |
+| `CamelClusterService` | To detect [Clustering](clustering.md) services. |
+| `DevConsole` | To add custom [Developer Consoles](camel-console.md). |
+| `EndpointStrategy` | Custom endpoint strategies. |
+| `EventNotifier` | Custom event notifiers. |
+| `HealthCheckRepository` | To use Camel [Health Check](health-check.md) repositories. |
+| `InterceptStrategy` | To use your own [Intercept](../components/4.22.x/eips/intercept.md) that intercepts every processing step in all routes in the [CamelContext](camelcontext.md). For instance, you can use this to do an AOP like performance timer interceptor. |
+| `LifecycleStrategy` | Custom lifecycle strategies. |
+| `LogListener` | Custom `LogListener` implementations. |
+| `ModelLifecycleStrategy` | Custom model lifecycle strategies. |
+| `RoutePolicyFactory` | A custom route policy factory to create a route policy for every route. |
+| `ThreadPoolProfile` | To add [thread pool profiles](threading-model.md). |
+| `TypeConverters` | To add [type converters](type-converter.md). |
+
+For Camel on Spring Boot, see [CamelContext Auto Configuration](camelcontext-autoconfigure.md). The [Spring Boot classic XML](https://github.com/apache/camel-spring-boot-examples/tree/main/xml-import) example loads a Spring XML file in Spring Boot.
 
 ## Troubleshooting
 

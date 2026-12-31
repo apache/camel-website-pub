@@ -132,31 +132,6 @@ The master component leverages CamelClusterService you can configure using
     context.addService(service)
     ```
     
--   **Xml (Spring)**
-    
-    ```xml
-    <beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="
-         http://www.springframework.org/schema/beans
-         http://www.springframework.org/schema/beans/spring-beans.xsd
-         http://camel.apache.org/schema/spring
-         http://camel.apache.org/schema/spring/camel-spring.xsd">
-    
-    
-      <bean id="cluster" class="org.apache.camel.component.zookeeper.cluster.ZooKeeperClusterService">
-        <property name="id" value="camel-node-1"/>
-        <property name="basePath" value="/camel/cluster"/>
-        <property name="nodes" value="myzk:2181"/>
-      </bean>
-    
-      <camelContext xmlns="http://camel.apache.org/schema/spring" autoStartup="false">
-        ...
-      </camelContext>
-    
-    </beans>
-    ```
-    
 -   **Camel Main / Spring Boot**
     
     ```properties
@@ -188,7 +163,7 @@ Camel provides the following ClusterService implementations:
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -157,9 +157,6 @@ Then notice the error handler has been configured to do redeliveries up till 5 t
 
 ### Calling a Kamelet from another Kamelet
 
-> **Note**
-> this feature is available since version 4.10.0 onward
-
 As a Kamelet behave as any other regular component, you will be able to use it in a nested way. The definition of a Kamelet can contains the reference to another Kamelet which will give you a high level of flexibility when constructing your abstraction.
 
 In the following example, we are creating a Kamelet which is calling a bundled catalog Kamelet `log-sink`:
@@ -206,7 +203,9 @@ The usage of this Kamelet into a Camel route is going to be the same as any othe
         period: "5000"
       steps:
         - setBody:
-            simple: "Hello Camel from ${routeId}"
+            expression:
+              simple:
+                expression: "Hello Camel from ${routeId}"
         - to:
             uri: kamelet:nested-sink
             parameters:
@@ -341,7 +340,7 @@ from("direct:template")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

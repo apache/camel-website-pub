@@ -58,6 +58,9 @@
 <loc>https://camel.apache.org/components/next/dataformats/xsdJson-dataformat.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/components/next/eips/aggregation-strategy.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/components/next/eips/cache-eip.html</loc>
 </url>
 <url>
@@ -65,6 +68,12 @@
 </url>
 <url>
 <loc>https://camel.apache.org/components/next/eips/keyValueRepository.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/components/next/eips/split-errors.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/components/next/eips/split-streaming.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/components/next/eips/switch-eip.html</loc>

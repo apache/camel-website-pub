@@ -488,7 +488,9 @@ from("file:inbox")
             uri: bean:myBean
         - setProperty:
             name: CamelCharsetName
-            header: someCharsetHeader
+            expression:
+              header:
+                expression: someCharsetHeader
         - to:
             uri: file:outbox
 ```
@@ -667,7 +669,9 @@ from("direct:report").setHeader("CamelFileName", constant("report.txt")).to("fil
       steps:
         - setHeader:
             name: CamelFileName
-            constant: report.txt
+            expression:
+              constant:
+                expression: report.txt
         - to:
             uri: file:target/reports
 ```
@@ -875,13 +879,14 @@ from("file:bar?doneFileName=done");
 **YAML**
 
 ```yaml
-- from:
-    uri: file:bar
-    parameters:
-      doneFileName: done
-    steps:
-      - log:
-          message: "${header.CamelFileName}"
+- route:
+    from:
+      uri: file:bar
+      parameters:
+        doneFileName: done
+      steps:
+        - log:
+            message: "${header.CamelFileName}"
 ```
 
 It will only consume files from the _bar_ folder if a _done file_ exists in the same directory as the target files. Camel will automatically delete the _done file_ when it’s done consuming the files. When a poll leaves files of the directory for the next poll (beyond `maxMessagesPerPoll`, or not started, for example when the read lock is not acquired), the _done file_ is kept until they are consumed; meanwhile the polls consume every file of the directory, as they do whenever the _done file_ is there. With `recursive=true` each directory has its own _done file_, which the last file of that directory in the poll deletes.
@@ -1118,13 +1123,14 @@ from("file://inbox?idempotent=true").to("...");
 **YAML**
 
 ```yaml
-- from:
-    uri: file://inbox
-    parameters:
-      idempotent: true
-    steps:
-      - log:
-          message: "${header.CamelFileName}"
+- route:
+    from:
+      uri: file://inbox
+      parameters:
+        idempotent: true
+      steps:
+        - log:
+            message: "${header.CamelFileName}"
 ```
 
 Camel uses the absolute file name as the idempotent key, to detect duplicate files. You can customize this key by using an expression in the idempotentKey option. For example, to use both the name and the file size as the key
@@ -1171,26 +1177,29 @@ from("file://inbox?idempotent=true&idempotentRepository=#myStore")
 **XML**
 
 ```xml
-<!-- define our store as a plain spring bean -->
-<bean id="myStore" class="com.mycompany.MyIdempotentStore"/>
+<camel>
+  <!-- define our store as a bean -->
+  <bean name="myStore" type="com.mycompany.MyIdempotentStore"/>
 
-<route>
-  <from uri="file://inbox?idempotent=true&amp;idempotentRepository=#myStore"/>
-  <to uri="bean:processInbox"/>
-</route>
+  <route>
+    <from uri="file://inbox?idempotent=true&amp;idempotentRepository=#myStore"/>
+    <to uri="bean:processInbox"/>
+  </route>
+</camel>
 ```
 
 **YAML**
 
 ```yaml
-- from:
-    uri: file://inbox
-    parameters:
-      idempotent: true
-      idempotentRepository: "#myStore"
-    steps:
-      - to:
-          uri: bean:processInbox
+- route:
+    from:
+      uri: file://inbox
+      parameters:
+        idempotent: true
+        idempotentRepository: "#myStore"
+      steps:
+        - to:
+            uri: bean:processInbox
 ```
 
 The 1000 entries matter when the files stay in the directory, as they do with `noop=true`. When the directory holds more than 1000 files, the least recently used keys are dropped from the cache. The consumer then reads those files again on a later poll. Use a repository that stores the keys, such as the file-based one in [Idempotent Repository](#_idempotent_repository). Or bind a memory repository with a larger cache, such as `MemoryIdempotentRepository.memoryIdempotentRepository(10000)`, and refer to it with the `idempotentRepository` option.
@@ -1276,7 +1285,8 @@ public void configure() {
         noop: true
         idempotentRepository: "#bean:readFiles"
       steps:
-        - log: "${header.CamelFileName}"
+        - log:
+            message: "${header.CamelFileName}"
 ```
 
 The `fileName` property of the repository takes the file name as plain text. Use `fileStore` instead when you have a `java.io.File`.
@@ -1301,18 +1311,20 @@ First we need a persistence-unit in `META-INF/persistence.xml` where we need to 
 </persistence-unit>
 ```
 
-Next, we can create our JPA idempotent repository in the spring XML file as well:
+Next, we can create our JPA idempotent repository:
 
-_XML-only: Spring bean definition for JPA-based idempotent repository_
+_XML-only: bean definition for JPA-based idempotent repository_
 
 ```xml
 <!-- we define our jpa based idempotent repository we want to use in the file consumer -->
-<bean id="jpaStore" class="org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository">
+<bean name="jpaStore" type="org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository">
+  <constructors>
     <!-- Here we refer to the entityManagerFactory -->
-    <constructor-arg index="0" ref="entityManagerFactory"/>
+    <constructor index="0" value="#bean:entityManagerFactory"/>
     <!-- This 2nd parameter is the name (= a category name).
          You can have different repositories with different names -->
-    <constructor-arg index="1" value="FileConsumer"/>
+    <constructor index="1" value="FileConsumer"/>
+  </constructors>
 </bean>
 ```
 
@@ -1431,25 +1443,28 @@ from("file://inbox?filter=#myFilter")
 **XML**
 
 ```xml
-<!-- define our filter as a plain spring bean -->
-<bean id="myFilter" class="com.mycompany.MyFileFilter"/>
+<camel>
+  <!-- define our filter as a bean -->
+  <bean name="myFilter" type="com.mycompany.MyFileFilter"/>
 
-<route>
-  <from uri="file://inbox?filter=#myFilter"/>
-  <to uri="bean:processInbox"/>
-</route>
+  <route>
+    <from uri="file://inbox?filter=#myFilter"/>
+    <to uri="bean:processInbox"/>
+  </route>
+</camel>
 ```
 
 **YAML**
 
 ```yaml
-- from:
-    uri: file://inbox
-    parameters:
-      filter: "#myFilter"
-    steps:
-      - to:
-          uri: bean:processInbox
+- route:
+    from:
+      uri: file://inbox
+      parameters:
+        filter: "#myFilter"
+      steps:
+        - to:
+            uri: bean:processInbox
 ```
 
 #### Filtering using ANT path matcher
@@ -1484,13 +1499,14 @@ from("file://inbox?antInclude=**/*.txt").to("...");
 **YAML**
 
 ```yaml
-- from:
-    uri: file://inbox
-    parameters:
-      antInclude: "**/*.txt"
-    steps:
-      - log:
-          message: "${header.CamelFileName}"
+- route:
+    from:
+      uri: file://inbox
+      parameters:
+        antInclude: "**/*.txt"
+      steps:
+        - log:
+            message: "${header.CamelFileName}"
 ```
 
 ### Sorting Strategies
@@ -1518,31 +1534,34 @@ from("file://inbox?sorter=#mySorter")
 **XML**
 
 ```xml
-<!-- define our sorter as a plain spring bean -->
-<bean id="mySorter" class="com.mycompany.MyFileSorter"/>
+<camel>
+  <!-- define our sorter as a bean -->
+  <bean name="mySorter" type="com.mycompany.MyFileSorter"/>
 
-<route>
-  <from uri="file://inbox?sorter=#mySorter"/>
-  <to uri="bean:processInbox"/>
-</route>
+  <route>
+    <from uri="file://inbox?sorter=#mySorter"/>
+    <to uri="bean:processInbox"/>
+  </route>
+</camel>
 ```
 
 **YAML**
 
 ```yaml
-- from:
-    uri: file://inbox
-    parameters:
-      sorter: "#mySorter"
-    steps:
-      - to:
-          uri: bean:processInbox
+- route:
+    from:
+      uri: file://inbox
+      parameters:
+        sorter: "#mySorter"
+      steps:
+        - to:
+            uri: bean:processInbox
 ```
 
 > **Tip**
 > **URI options can reference beans using the # syntax**
 >
-> In the Spring DSL route above notice that we can refer to beans in the Registry by prefixing the id with `#`. So writing `sorter=#mySorter`, will instruct Camel to go look in the Registry for a bean with the ID, `mySorter`.
+> In the routes above notice that we can refer to beans in the Registry by prefixing the id with `#`. So writing `sorter=#mySorter`, will instruct Camel to go look in the Registry for a bean with the ID, `mySorter`.
 
 #### Sorting using sortBy
 
@@ -1864,7 +1883,7 @@ See [File Language](languages/file-language.md) for more samples.
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

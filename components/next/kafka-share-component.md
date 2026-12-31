@@ -17,7 +17,7 @@ A share group has no offsets to commit or seek, no ordering guarantee, no transa
 -   **Use it as**: Consumer only (`from`)
 -   **Status**: Preview, since Camel 4.23
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/kafka-share.md)
--   **Secrets**: [`oauthClientSecret`](#_endpoint_query_option_oauthClientSecret), [`saslJaasConfig`](#_endpoint_query_option_saslJaasConfig), [`saslPassword`](#_endpoint_query_option_saslPassword), [`schemaRegistryOauthClientSecret`](#_endpoint_query_option_schemaRegistryOauthClientSecret) and [4 more](#_endpoint_options)  
+-   **Secrets**: [`oauthClientSecret`](#_endpoint_query_option_oauthClientSecret), [`saslJaasConfig`](#_endpoint_query_option_saslJaasConfig), [`saslPassword`](#_endpoint_query_option_saslPassword), [`schemaRegistryOauthClientSecret`](#_endpoint_query_option_schemaRegistryOauthClientSecret) and [4 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 -   **Health checks**: [Supported](../../manual/health-check.md)
 -   **Run it locally**: `camel infra run kafka` ([Dev Services](../../manual/camel-jbang-dev-services.md))
@@ -158,15 +158,26 @@ from("kafka-share:invoices?brokers={{kafka.brokers}}&groupId=invoice-ocr")
         groupId: invoice-ocr
       steps:
         - filter:
-            simple: "${header.CamelKafkaShareDeliveryCount} >= 4"
+            expression:
+              simple:
+                expression: "${header.CamelKafkaShareDeliveryCount} >= 4"
             steps:
               - setHeader:
                   name: CamelKafkaShareAcknowledge
-                  constant: REJECT
-              - to: "kafka:invoices-dlq?brokers={{kafka.brokers}}"
+                  expression:
+                    constant:
+                      expression: REJECT
+              - to:
+                  uri: "kafka:invoices-dlq"
+                  parameters:
+                    brokers: "{{kafka.brokers}}"
               - stop: {}
-        - to: "http://ocr-service/extract"
-        - to: "kafka:invoices-extracted?brokers={{kafka.brokers}}"
+        - to:
+            uri: "http://ocr-service/extract"
+        - to:
+            uri: "kafka:invoices-extracted"
+            parameters:
+              brokers: "{{kafka.brokers}}"
 ```
 
 ### Consumers count
@@ -193,8 +204,12 @@ from("kafka-share:support-tickets?brokers={{kafka.brokers}}&groupId=ticket-triag
         groupId: ticket-triage
         consumersCount: 20
       steps:
-        - to: "langchain4j-chat:triage"
-        - to: "kafka:tickets-triaged?brokers={{kafka.brokers}}"
+        - to:
+            uri: "langchain4j-chat:triage"
+        - to:
+            uri: "kafka:tickets-triaged"
+            parameters:
+              brokers: "{{kafka.brokers}}"
 ```
 
 ### Delivery semantics
@@ -228,7 +243,7 @@ The `pollOnError` option applies to exceptions only. The Kafka client wraps only
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

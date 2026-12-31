@@ -10,6 +10,9 @@ The ActiveMQ component is an extension to the JMS component and has been pre-con
 >
 > See the JMS component for more documentation and examples
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_message_brokers) for message brokers.
+
 -   **Category**: Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 4.7
@@ -103,7 +106,9 @@ from("timer:mytimer?period=5000")
         period: 5000
       steps:
         - setBody:
-            constant: "HELLO from Camel!"
+            expression:
+              constant:
+                expression: "HELLO from Camel!"
         - to:
             uri: activemq6:queue:HELLO.WORLD
 ```
@@ -173,7 +178,7 @@ The component does not autowire a connection factory when a `transactionManager`
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

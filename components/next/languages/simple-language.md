@@ -1,7 +1,5 @@
 # Simple
 
-**Since Camel 1.1**
-
 The Simple Expression Language was a really simple language when it was created, but has since grown more powerful. It is primarily intended for being a very small and Camel specific scripting language used anywhere in Camel such as with [EIPs](../../4.22.x/eips/enterprise-integration-patterns.md) and [Route](../../../manual/routes.md).
 
 The simple language is designed with intent to cover almost all the common use cases when little need for scripting in your Camel routes.
@@ -14,6 +12,15 @@ The simple language uses `${body}` placeholders for dynamic expressions and func
 > **Alternative syntax**
 >
 > You can also use the alternative syntax which uses `$simple{ }` as placeholders. This can be used in situations to avoid clashes when using, for example, Spring property placeholder together with Camel.
+
+-   **Category**: Core, Java
+-   **Use it as**: Expression or predicate: `simple`
+-   **Status**: Stable, since Camel 1.1
+-   **Runtimes**: All: Camel Main, Spring Boot, Quarkus
+
+The language is part of `camel-core`: there is nothing to add to your project.
+
+Jump to: [Options](#_language_options) (6) | [Message Body](#_generated_body)
 
 ## A quick Simple Language example
 
@@ -58,27 +65,28 @@ from("direct:a")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:a
-    steps:
-      - choice:
-          when:
-            - expression:
-                simple:
-                  expression: "${header.foo} == 'bar'"
+- route:
+    from:
+      uri: direct:a
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.foo} == 'bar'"
+                steps:
+                  - to:
+                      uri: direct:b
+              - expression:
+                  simple:
+                    expression: "${header.foo} == 'cheese'"
+                steps:
+                  - to:
+                      uri: direct:c
+            otherwise:
               steps:
                 - to:
-                    uri: direct:b
-            - expression:
-                simple:
-                  expression: "${header.foo} == 'cheese'"
-              steps:
-                - to:
-                    uri: direct:c
-          otherwise:
-            steps:
-              - to:
-                  uri: direct:d
+                    uri: direct:d
 ```
 
 ## Using Simple from Java code
@@ -134,8 +142,3 @@ For detailed documentation on each topic, see the following sub-pages:
 -   [OGNL Expressions](simple-ognl.md) — OGNL dot-notation for invoking methods on POJOs
     
 -   [Advanced Features](simple-advanced.md) — Init blocks, EIP examples, custom functions, and JavaScript validator
-    
-
-## Dependencies
-
-The Simple language is part of **camel-core**.

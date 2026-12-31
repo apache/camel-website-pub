@@ -1,11 +1,42 @@
 # Parquet File
 
-**Since Camel 4.0**
-
 The ParquetAvro Data Format is a Camel Framework’s data format implementation based on the parquet-avro library for (de)/serialization purposes. Messages can be unmarshalled to Avro’s GenericRecords or plain Java objects (POJOs). With the help of Camel’s routing engine and data transformations, you can then play with them and apply customised formatting and call other Camel Components to convert and send messages to upstream systems.
 
 > **Note**
 > This component does not support JDK 22 or later due to a Hadoop incompatibility ([HADOOP-19486](https://issues.apache.org/jira/browse/HADOOP-19486)). Hadoop relies on the deprecated `javax.security.auth.Subject.getSubject()` method, which was removed in JDK 22 (JEP 411). This limitation will be resolved once an updated Hadoop version with a fix is available.
+
+-   **Category**: File, Binary, Big Data
+-   **Use it as**: `parquetAvro` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 4.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/parquet-avro.md)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-parquet-avro</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-parquet-avro-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-parquet-avro` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (3) | [Message Body](#_generated_body)
 
 ## Parquet Data Format Options
 
@@ -121,18 +152,3 @@ from("direct:marshal").marshal(parquet).to("mock:marshal");
 ```
 
 To marshal POJOs, set `unmarshalType` on marshal as well: the data format makes the parquet schema from that class. A `GenericRecord` has its own schema.
-
-## Dependencies
-
-To use parquet-avro data format in your camel routes you need to add a dependency on **camel-parquet-avro** which implements this data format.
-
-If you use Maven you can add the following to your `pom.xml`, substituting the version number for the latest & greatest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-parquet-avro</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-```

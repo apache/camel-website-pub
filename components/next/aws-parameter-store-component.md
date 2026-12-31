@@ -140,12 +140,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{aws-parameterstore:/myapp/config/endpoint}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{aws-parameterstore:/myapp/config/endpoint}}"/>
+</route>
 ```
 
 **YAML**
@@ -173,12 +171,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{aws-parameterstore:/myapp/config/endpoint:http://localhost:8080}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{aws-parameterstore:/myapp/config/endpoint:http://localhost:8080}}"/>
+</route>
 ```
 
 **YAML**
@@ -210,14 +206,12 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Database host is {{aws-parameterstore:/myapp/database/host}}"/>
-        <log message="Database port is {{aws-parameterstore:/myapp/database/port}}"/>
-        <log message="Database user is {{aws-parameterstore:/myapp/database/username}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Database host is {{aws-parameterstore:/myapp/database/host}}"/>
+    <log message="Database port is {{aws-parameterstore:/myapp/database/port}}"/>
+    <log message="Database user is {{aws-parameterstore:/myapp/database/username}}"/>
+</route>
 ```
 
 **YAML**
@@ -249,12 +243,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="API Key is {{aws-parameterstore:/myapp/secrets/api-key}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="API Key is {{aws-parameterstore:/myapp/secrets/api-key}}"/>
+</route>
 ```
 
 **YAML**
@@ -335,7 +327,9 @@ from("direct:getParameter")
       steps:
         - setHeader:
             name: CamelAwsParameterStoreName
-            constant: /myapp/config/endpoint
+            expression:
+              constant:
+                expression: /myapp/config/endpoint
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -375,7 +369,9 @@ from("direct:getParameters")
       steps:
         - setHeader:
             name: CamelAwsParameterStoreNames
-            constant: "/myapp/config/host,/myapp/config/port"
+            expression:
+              constant:
+                expression: "/myapp/config/host,/myapp/config/port"
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -419,10 +415,14 @@ from("direct:getParametersByPath")
       steps:
         - setHeader:
             name: CamelAwsParameterStorePath
-            constant: /myapp/config
+            expression:
+              constant:
+                expression: /myapp/config
         - setHeader:
             name: CamelAwsParameterStoreRecursive
-            constant: "true"
+            expression:
+              constant:
+                expression: "true"
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -470,12 +470,18 @@ from("direct:putParameter")
       steps:
         - setHeader:
             name: CamelAwsParameterStoreName
-            constant: /myapp/config/endpoint
+            expression:
+              constant:
+                expression: /myapp/config/endpoint
         - setHeader:
             name: CamelAwsParameterStoreType
-            constant: String
+            expression:
+              constant:
+                expression: String
         - setBody:
-            constant: "http://localhost:8080"
+            expression:
+              constant:
+                expression: "http://localhost:8080"
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -521,12 +527,18 @@ from("direct:putSecureParameter")
       steps:
         - setHeader:
             name: CamelAwsParameterStoreName
-            constant: /myapp/secrets/api-key
+            expression:
+              constant:
+                expression: /myapp/secrets/api-key
         - setHeader:
             name: CamelAwsParameterStoreType
-            constant: SecureString
+            expression:
+              constant:
+                expression: SecureString
         - setBody:
-            constant: my-secret-api-key
+            expression:
+              constant:
+                expression: my-secret-api-key
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -566,7 +578,9 @@ from("direct:deleteParameter")
       steps:
         - setHeader:
             name: CamelAwsParameterStoreName
-            constant: /myapp/config/old-endpoint
+            expression:
+              constant:
+                expression: /myapp/config/old-endpoint
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -606,7 +620,9 @@ from("direct:deleteParameters")
       steps:
         - setHeader:
             name: CamelAwsParameterStoreNames
-            constant: "/myapp/config/old1,/myapp/config/old2"
+            expression:
+              constant:
+                expression: "/myapp/config/old1,/myapp/config/old2"
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -646,7 +662,9 @@ from("direct:describeParameters")
       steps:
         - setHeader:
             name: CamelAwsParameterStoreMaxResults
-            constant: "10"
+            expression:
+              constant:
+                expression: "10"
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -686,7 +704,9 @@ from("direct:getParameterHistory")
       steps:
         - setHeader:
             name: CamelAwsParameterStoreName
-            constant: /myapp/config/endpoint
+            expression:
+              constant:
+                expression: /myapp/config/endpoint
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -697,7 +717,7 @@ from("direct:getParameterHistory")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -151,7 +151,9 @@ from("direct:putRule")
       steps:
         - setHeader:
             name: CamelAwsEventbridgeRuleName
-            constant: firstrule
+            expression:
+              constant:
+                expression: firstrule
         - to:
             uri: aws2-eventbridge://test
             parameters:
@@ -238,7 +240,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsEventbridgeRuleName
-            constant: firstrule
+            expression:
+              constant:
+                expression: firstrule
         - to:
             uri: aws2-eventbridge://test
             parameters:
@@ -283,7 +287,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsEventbridgeRuleName
-            constant: firstrule
+            expression:
+              constant:
+                expression: firstrule
         - to:
             uri: aws2-eventbridge://test
             parameters:
@@ -328,7 +334,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsEventbridgeRuleName
-            constant: firstrule
+            expression:
+              constant:
+                expression: firstrule
         - to:
             uri: aws2-eventbridge://test
             parameters:
@@ -373,7 +381,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsEventbridgeRuleNamePrefix
-            constant: first
+            expression:
+              constant:
+                expression: first
         - to:
             uri: aws2-eventbridge://test
             parameters:
@@ -418,7 +428,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsEventbridgeRuleName
-            constant: firstrule
+            expression:
+              constant:
+                expression: firstrule
         - to:
             uri: aws2-eventbridge://test
             parameters:
@@ -463,7 +475,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsEventbridgeRuleName
-            constant: firstrule
+            expression:
+              constant:
+                expression: firstrule
         - to:
             uri: aws2-eventbridge://test
             parameters:
@@ -508,7 +522,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsEventbridgeTargetArn
-            constant: "arn:aws:sqs:eu-west-1:123456789012:my-queue"
+            expression:
+              constant:
+                expression: "arn:aws:sqs:eu-west-1:123456789012:my-queue"
         - to:
             uri: aws2-eventbridge://test
             parameters:
@@ -565,15 +581,23 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAwsEventbridgeResourcesArn
-            constant: "arn:aws:sqs:eu-west-1:780410022472:camel-connector-test"
+            expression:
+              constant:
+                expression: "arn:aws:sqs:eu-west-1:780410022472:camel-connector-test"
         - setHeader:
             name: CamelAwsEventbridgeSource
-            constant: com.pippo
+            expression:
+              constant:
+                expression: com.pippo
         - setHeader:
             name: CamelAwsEventbridgeDetailType
-            constant: peppe
+            expression:
+              constant:
+                expression: peppe
         - setBody:
-            constant: '{"message": "Test Event"}'
+            expression:
+              constant:
+                expression: '{"message": "Test Event"}'
         - to:
             uri: aws2-eventbridge://test
             parameters:
@@ -761,7 +785,9 @@ from("aws2-eventbridge://default?ruleName=my-rule&delay=2000")
       steps:
         - setHeader:
             name: CamelAwsEventbridgeRuleName
-            constant: my-rule
+            expression:
+              constant:
+                expression: my-rule
         - to:
             uri: aws2-eventbridge://default
             parameters:
@@ -799,7 +825,7 @@ The consumer’s IAM principal needs the following permissions:
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

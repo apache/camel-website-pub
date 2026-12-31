@@ -191,15 +191,19 @@ from("direct:start")
 **XML**
 
 ```xml
-<bean id="dnsActivationPolicy" class="org.apache.camel.component.dns.policy.DnsActivationPolicy">
-    <property name="hostname" value="service.example.com" />
-    <property name="resolvesTo" value="nyc-service.example.com" />
-    <property name="ttl" value="60000" />
-    <property name="stopRoutesOnException" value="false" />
-</bean>
+<camel>
+  <bean name="dnsActivationPolicy" type="org.apache.camel.component.dns.policy.DnsActivationPolicy">
+    <properties>
+      <property key="hostname" value="service.example.com"/>
+      <property key="resolvesTo" value="nyc-service.example.com"/>
+      <property key="ttl" value="60000"/>
+      <property key="stopRoutesOnException" value="false"/>
+    </properties>
+  </bean>
 
-<route id="routeId" autoStartup="false" routePolicyRef="dnsActivationPolicy">
-</route>
+  <route id="routeId" autoStartup="false" routePolicyRef="dnsActivationPolicy">
+  </route>
+</camel>
 ```
 
 **YAML**
@@ -220,7 +224,7 @@ from("direct:start")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

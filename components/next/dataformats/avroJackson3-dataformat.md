@@ -1,7 +1,5 @@
 # Avro Jackson 3
 
-**Since Camel 4.19**
-
 Jackson Avro is a Data Format which uses the [Jackson library](https://github.com/FasterXML/jackson/) with the [Avro extension](https://github.com/FasterXML/jackson-dataformats-binary) to unmarshal an Avro payload into Java objects or to marshal Java objects into an Avro payload.
 
 > **Tip**
@@ -39,6 +37,39 @@ from("kafka:topic")
         - to:
             uri: log:info
 ```
+
+-   **Category**: Binary
+-   **Use it as**: `avro` in `marshal` and `unmarshal`, with the `library` `Jackson`
+-   **Status**: Stable, since Camel 4.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/jackson3-avro.md)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-jackson3-avro</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jackson3-avro-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-jackson3-avro` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (18) | [Message Body](#_generated_body)
 
 ## Avro Jackson Options
 
@@ -103,18 +134,3 @@ You can configure `JacksonAvroDataFormat` to use a custom `AvroMapper` in case y
 Refer to your `AvroMapper` with the `objectMapper` option, such as `objectMapper=#myMapper`.
 
 By default, Camel does not look up an `AvroMapper` in the registry. To look one up, set `autoDiscoverObjectMapper=true` (and leave `useDefaultObjectMapper` at its default, `true`). Camel then uses the `AvroMapper` only when there is exactly one in the registry, and otherwise creates its own. The options of the data format that configure the mapper, such as `include`, `enableFeatures`, `disableFeatures` and `timezone`, are not applied to an `AvroMapper` from the registry.
-
-## Dependencies
-
-To use Avro Jackson in your Camel routes, you need to add the dependency on **camel-jackson3-avro**, which implements this data format.
-
-If you use Maven, you could add the following to your pom.xml, substituting the version number for the latest & greatest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-jackson3-avro</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-```

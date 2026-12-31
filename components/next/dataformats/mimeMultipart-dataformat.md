@@ -1,7 +1,5 @@
 # MIME Multipart
 
-**Since Camel 2.17**
-
 This data format that can convert a Camel message with attachments into a Camel message that has a MIME-Multipart message as message body (and no attachments).
 
 The use case for this is to enable the user to send attachments over endpoints that do not directly support attachments, either as special protocol implementation (e.g. send a MIME-multipart over an HTTP endpoint) or as a kind of tunneling solution (e.g. because camel-jms does not support attachments but by marshalling the message with attachments into a MIME-Multipart, sending that to a JMS queue, receiving the message from the JMS queue and unmarshalling it again (into a message body with attachments).
@@ -15,6 +13,48 @@ The unmarshal option of the mimeMultipart data format will convert a MIME-Multip
 
 > **Note**
 > To read an HTML form upload (`multipart/form-data`) that a servlet consumer receives, use the `attachmentMultipartBinding` option of the [Servlet](../servlet-component.md) component instead. This data format makes the first part the message body, whatever form field it is. It keys the other parts by file name or Content-ID, not by form field name. Since Camel 4.10, the [Platform HTTP](../platform-http-component.md#_file_attachments_handling) component also reads file uploads without this data format.
+
+-   **Category**: Mail, Encoding
+-   **Use it as**: `mimeMultipart` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.17
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/mail.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/mail.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-mail</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-mail-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-mail</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-mail` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (5) | [Message Body](#_generated_body)
 
 ## Options
 
@@ -203,17 +243,3 @@ from("direct:start")
 ```
 
 To process each attachment as a message of its own, split the message with `SplitAttachmentsExpression`, as shown in [How to split a mail message with attachments](../mail-component.md#_how_to_split_a_mail_message_with_attachments).
-
-## Dependencies
-
-To use MIME-Multipart in your Camel routes, you need to add a dependency on **camel-mail**, which implements this data format.
-
-If you use Maven, you can add the following to your pom.xml:
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-mail</artifactId>
-  <version>x.x.x</version> <!-- use the same version as your Camel core version -->
-</dependency>
-```

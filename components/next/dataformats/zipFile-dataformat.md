@@ -1,8 +1,50 @@
 # Zip File
 
-**Since Camel 2.11**
-
 The Zip File Data Format is a message compression and decompression format. Messages can be marshaled (compressed) to Zip files containing a single entry, and Zip files containing a single entry can be unmarshalled (decompressed) to the original file contents. This data format supports ZIP64, as long as Java 7 or later is being used.
+
+-   **Category**: File, Compression
+-   **Use it as**: `zipFile` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.11
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/zipfile.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/zipfile.md) (JVM and native)
+-   **Secrets**: [`password`](#_dataformat_option_password)  
+    Keep them in [property placeholders](../../../manual/using-propertyplaceholder.md) or a [vault](../../../manual/security.md#_configuration_security_using_vaults)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-zipfile</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-zipfile-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-zipfile</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-zipfile` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (8) | [Message Body](#_generated_body)
 
 ## ZipFile Options
 
@@ -191,7 +233,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelFileName
-            constant: report.txt
+            expression:
+              constant:
+                expression: report.txt
         - marshal:
             zipFile: {}
         - to:
@@ -412,7 +456,9 @@ from("file:inbox")
               password: "{{zip.password}}"
               usingIterator: true
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             streaming: true
             steps:
               - to:
@@ -455,18 +501,3 @@ from("file:input/directory?antInclude=*/.txt")
 ```
 
 When the zip file already has an entry with the same name, for example two files `orders.csv` from different folders of a recursive file consumer, the later entry is added with a number before its extension (`orders (1).csv`, `orders (2).csv`, …​), so no content is lost. Use `preserveFolderStructure` to keep the folders in the entry names.
-
-## Dependencies
-
-To use Zip files in your camel routes, you need to add a dependency on **camel-zipfile** which implements this data format.
-
-If you use Maven you can add the following to your `pom.xml`, substituting the version number for the latest & greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-zipfile</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-```

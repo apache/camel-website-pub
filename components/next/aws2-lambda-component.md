@@ -275,7 +275,9 @@ from("direct:createFunctionUrl")
       steps:
         - setHeader:
             name: CamelAwsLambdaFunctionUrlAuthType
-            constant: NONE
+            expression:
+              constant:
+                expression: NONE
         - to:
             uri: aws2-lambda://myFunction
             parameters:
@@ -356,7 +358,9 @@ from("direct:updateFunctionUrl")
       steps:
         - setHeader:
             name: CamelAwsLambdaFunctionUrlAuthType
-            constant: AWS_IAM
+            expression:
+              constant:
+                expression: AWS_IAM
         - to:
             uri: aws2-lambda://myFunction
             parameters:
@@ -519,13 +523,19 @@ from("direct:updateFunctionConfiguration")
       steps:
         - setHeader:
             name: CamelAwsLambdaFunctionMemorySize
-            constant: "512"
+            expression:
+              constant:
+                expression: "512"
         - setHeader:
             name: CamelAwsLambdaFunctionTimeout
-            constant: "60"
+            expression:
+              constant:
+                expression: "60"
         - setHeader:
             name: CamelAwsLambdaDescription
-            constant: Updated function description
+            expression:
+              constant:
+                expression: Updated function description
         - to:
             uri: aws2-lambda://myFunction
             parameters:
@@ -572,7 +582,9 @@ from("direct:putFunctionConcurrency")
       steps:
         - setHeader:
             name: CamelAwsLambdaReservedConcurrentExecutions
-            constant: "100"
+            expression:
+              constant:
+                expression: "100"
         - to:
             uri: aws2-lambda://myFunction
             parameters:
@@ -703,16 +715,24 @@ from("direct:addPermission")
       steps:
         - setHeader:
             name: CamelAwsLambdaStatementId
-            constant: s3-invoke
+            expression:
+              constant:
+                expression: s3-invoke
         - setHeader:
             name: CamelAwsLambdaAction
-            constant: "lambda:InvokeFunction"
+            expression:
+              constant:
+                expression: "lambda:InvokeFunction"
         - setHeader:
             name: CamelAwsLambdaPrincipal
-            constant: s3.amazonaws.com
+            expression:
+              constant:
+                expression: s3.amazonaws.com
         - setHeader:
             name: CamelAwsLambdaSourceArn
-            constant: "arn:aws:s3:::my-bucket"
+            expression:
+              constant:
+                expression: "arn:aws:s3:::my-bucket"
         - to:
             uri: aws2-lambda://myFunction
             parameters:
@@ -755,7 +775,9 @@ from("direct:removePermission")
       steps:
         - setHeader:
             name: CamelAwsLambdaStatementId
-            constant: s3-invoke
+            expression:
+              constant:
+                expression: s3-invoke
         - to:
             uri: aws2-lambda://myFunction
             parameters:
@@ -838,7 +860,7 @@ In this way, you’ll pass the request directly without the need of passing head
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

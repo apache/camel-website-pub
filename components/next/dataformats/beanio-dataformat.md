@@ -1,10 +1,50 @@
 # BeanIO
 
-**Since Camel 2.10**
-
 The BeanIO Data Format uses [BeanIO](https://beanio.github.io/) to handle flat payloads (such as XML, CSV, delimited, or fixed length formats).
 
 BeanIO is configured using a mapping XML file where you define the mapping from the flat format to Objects (POJOs). This mapping file is mandatory to use.
+
+-   **Category**: CSV
+-   **Use it as**: `beanio` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.10
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/beanio.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/beanio.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-beanio</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-beanio-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-beanio</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-beanio` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (8) | [Message Body](#_generated_body)
 
 ## Options
 
@@ -159,17 +199,3 @@ The beanio mapper can be configured in `beanio.properties` file which can be loa
 
 > **Note**
 > This configuration is global for beanio
-
-## Dependencies
-
-To use BeanIO in your Camel routes, you need to add a dependency on **camel-beanio** which implements this data format.
-
-If you use Maven, you can just add the following to your pom.xml, substituting the version number for the latest & greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-beanio</artifactId>
-  <version>4.4.0</version>
-</dependency>
-```

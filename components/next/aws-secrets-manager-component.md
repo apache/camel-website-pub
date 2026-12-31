@@ -149,12 +149,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{aws:route}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{aws:route}}"/>
+</route>
 ```
 
 **YAML**
@@ -182,12 +180,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{aws:route:default}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{aws:route:default}}"/>
+</route>
 ```
 
 **YAML**
@@ -228,12 +224,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{aws:database#username}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{aws:database#username}}"/>
+</route>
 ```
 
 **YAML**
@@ -261,12 +255,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{aws:database#username:admin}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{aws:database#username:admin}}"/>
+</route>
 ```
 
 **YAML**
@@ -294,12 +286,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{aws:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{aws:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
+</route>
 ```
 
 **YAML**
@@ -325,12 +315,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{aws:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{aws:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
+</route>
 ```
 
 **YAML**
@@ -356,12 +344,10 @@ from("direct:start")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{aws:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{aws:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
+</route>
 ```
 
 **YAML**
@@ -538,18 +524,16 @@ from("direct:createSecret")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:createSecret"/>
-        <setHeader name="CamelAwsSecretsManagerSecretName">
-            <constant>database</constant>
-        </setHeader>
-        <setBody>
-            <constant>{"username":"camel","password":"secret"}</constant>
-        </setBody>
-        <to uri="aws-secrets-manager:secrets?operation=createSecret&amp;region=eu-west-1&amp;useDefaultCredentialsProvider=true"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:createSecret"/>
+    <setHeader name="CamelAwsSecretsManagerSecretName">
+        <constant>database</constant>
+    </setHeader>
+    <setBody>
+        <constant>{"username":"camel","password":"secret"}</constant>
+    </setBody>
+    <to uri="aws-secrets-manager:secrets?operation=createSecret&amp;region=eu-west-1&amp;useDefaultCredentialsProvider=true"/>
+</route>
 ```
 
 **YAML**
@@ -569,7 +553,11 @@ from("direct:createSecret")
               constant:
                 expression: '{"username":"camel","password":"secret"}'
         - to:
-            uri: aws-secrets-manager:secrets?operation=createSecret&region=eu-west-1&useDefaultCredentialsProvider=true
+            uri: aws-secrets-manager:secrets
+            parameters:
+              operation: createSecret
+              region: eu-west-1
+              useDefaultCredentialsProvider: true
 ```
 
 #### Getting a secret
@@ -590,16 +578,14 @@ from("direct:getSecret")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:getSecret"/>
-        <setHeader name="CamelAwsSecretsManagerSecretId">
-            <constant>database</constant>
-        </setHeader>
-        <to uri="aws-secrets-manager:secrets?operation=getSecret&amp;region=eu-west-1&amp;useDefaultCredentialsProvider=true"/>
-        <log message="The database secret is ${body}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:getSecret"/>
+    <setHeader name="CamelAwsSecretsManagerSecretId">
+        <constant>database</constant>
+    </setHeader>
+    <to uri="aws-secrets-manager:secrets?operation=getSecret&amp;region=eu-west-1&amp;useDefaultCredentialsProvider=true"/>
+    <log message="The database secret is ${body}"/>
+</route>
 ```
 
 **YAML**
@@ -615,7 +601,11 @@ from("direct:getSecret")
               constant:
                 expression: database
         - to:
-            uri: aws-secrets-manager:secrets?operation=getSecret&region=eu-west-1&useDefaultCredentialsProvider=true
+            uri: aws-secrets-manager:secrets
+            parameters:
+              operation: getSecret
+              region: eu-west-1
+              useDefaultCredentialsProvider: true
         - log:
             message: "The database secret is ${body}"
 ```
@@ -635,15 +625,13 @@ from("direct:deleteSecret")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:deleteSecret"/>
-        <setHeader name="CamelAwsSecretsManagerSecretId">
-            <constant>database</constant>
-        </setHeader>
-        <to uri="aws-secrets-manager:secrets?operation=deleteSecret&amp;region=eu-west-1&amp;useDefaultCredentialsProvider=true"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:deleteSecret"/>
+    <setHeader name="CamelAwsSecretsManagerSecretId">
+        <constant>database</constant>
+    </setHeader>
+    <to uri="aws-secrets-manager:secrets?operation=deleteSecret&amp;region=eu-west-1&amp;useDefaultCredentialsProvider=true"/>
+</route>
 ```
 
 **YAML**
@@ -659,7 +647,11 @@ from("direct:deleteSecret")
               constant:
                 expression: database
         - to:
-            uri: aws-secrets-manager:secrets?operation=deleteSecret&region=eu-west-1&useDefaultCredentialsProvider=true
+            uri: aws-secrets-manager:secrets
+            parameters:
+              operation: deleteSecret
+              region: eu-west-1
+              useDefaultCredentialsProvider: true
 ```
 
 #### Listing the secrets
@@ -677,13 +669,11 @@ from("direct:listSecrets")
 **XML**
 
 ```xml
-<camelContext>
-    <route>
-        <from uri="direct:listSecrets"/>
-        <to uri="aws-secrets-manager:secrets?operation=listSecrets&amp;region=eu-west-1&amp;useDefaultCredentialsProvider=true"/>
-        <log message="The secrets are ${body}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:listSecrets"/>
+    <to uri="aws-secrets-manager:secrets?operation=listSecrets&amp;region=eu-west-1&amp;useDefaultCredentialsProvider=true"/>
+    <log message="The secrets are ${body}"/>
+</route>
 ```
 
 **YAML**
@@ -694,7 +684,11 @@ from("direct:listSecrets")
       uri: direct:listSecrets
       steps:
         - to:
-            uri: aws-secrets-manager:secrets?operation=listSecrets&region=eu-west-1&useDefaultCredentialsProvider=true
+            uri: aws-secrets-manager:secrets
+            parameters:
+              operation: listSecrets
+              region: eu-west-1
+              useDefaultCredentialsProvider: true
         - log:
             message: "The secrets are ${body}"
 ```
@@ -719,7 +713,7 @@ foo = aws:database/prod#password
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

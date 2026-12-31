@@ -200,31 +200,33 @@ from("file:target/in")
         .to("mock:records");
 ```
 
-Alternatively, the example above can use a bean for the `StAXBuilder`, as follows in Spring XML or YAML:
+Alternatively, the example above can use a bean for the `StAXBuilder`, as follows in XML or YAML:
 
-**Spring XML**
+**XML**
 
 ```xml
+<camel>
   <!-- use STaXBuilder to create the expression we want to use in the route below for splitting the XML file -->
-  <!-- notice we use the factory-method to define the stax method, and to pass in the parameter as a constructor-arg -->
-  <bean id="staxRecord" class="org.apache.camel.component.stax.StAXBuilder" factory-method="stax">
-    <!-- FQN class name of the POJO with the JAXB annotations -->
-    <constructor-arg index="0" value="org.apache.camel.component.stax.model.Record"/>
+  <!-- notice we use the factoryMethod to define the stax method, and to pass in the parameter as a constructor -->
+  <bean name="staxRecord" type="org.apache.camel.component.stax.StAXBuilder" factoryMethod="stax">
+    <constructors>
+      <!-- FQN class name of the POJO with the JAXB annotations -->
+      <constructor index="0" value="org.apache.camel.component.stax.model.Record"/>
+    </constructors>
   </bean>
 
-  <camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-      <!-- pickup XML files -->
-      <from uri="file:target/in"/>
-      <split streaming="true">
-        <!-- split the file using StAX (ref to bean above) -->
-        <!-- and use streaming mode in the splitter -->
-        <ref>staxRecord</ref>
-        <!-- and send each split to a mock endpoint, which will be a Record POJO instance -->
-        <to uri="mock:records"/>
-      </split>
-    </route>
-  </camelContext>
+  <route>
+    <!-- pickup XML files -->
+    <from uri="file:target/in"/>
+    <split streaming="true">
+      <!-- split the file using StAX (ref to bean above) -->
+      <!-- and use streaming mode in the splitter -->
+      <ref>staxRecord</ref>
+      <!-- and send each split to a mock endpoint, which will be a Record POJO instance -->
+      <to uri="mock:records"/>
+    </split>
+  </route>
+</camel>
 ```
 
 **YAML**
@@ -256,7 +258,7 @@ To turn off namespace awareness in YAML, add `1: false` to the `constructors` of
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

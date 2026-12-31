@@ -12,7 +12,7 @@ When consuming from remote files server, make sure you read the section titled _
 -   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
 -   **Status**: Preview, since Camel 3.22
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/azure-files.md), [Quarkus](../../camel-quarkus/next/reference/extensions/azure-files.md) (JVM only)
--   **Secrets**: [`sharedKey`](#_endpoint_query_option_sharedKey), [`sdd`](#_endpoint_query_option_sdd), [`se`](#_endpoint_query_option_se), [`si`](#_endpoint_query_option_si) and [9 more](#_endpoint_options)  
+-   **Secrets**: [`sharedKey`](#_endpoint_query_option_sharedKey), [`sdd`](#_endpoint_query_option_sdd), [`se`](#_endpoint_query_option_se), [`si`](#_endpoint_query_option_si) and [9 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 -   **Health checks**: [Supported](../../manual/health-check.md)
 
@@ -305,7 +305,7 @@ This component has log level **TRACE** that can be helpful if you have problems.
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

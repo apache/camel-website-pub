@@ -19,7 +19,7 @@ In Camel, the request/reply mode is done by using only the [Recipient List](reci
 
 The request/reply mode refers to the fact that the response message is tied synchronously to the incoming message (that would wait) until the response message is ready, and then continue being routed. This allows for [Request Reply](requestReply-eip.md) messaging style.
 
-The one-way mode refers to the fact that the response message is not tied to the incoming message (which will continue). And the response message (when its ready) will continue being routed independently of the incoming message. This only allows for [Event Message](event-message.md) messaging style.
+The one-way mode refers to the fact that the response message is not tied to the incoming message (which will continue). And the response message (when its ready) will continue being routed independently of the incoming message. This only allows for [Event Message](requestReply-eip.md#_event_message) messaging style.
 
 In the one-way mode, then you combine the [Recipient List](recipientList-eip.md) and [Aggregate](aggregate-eip.md) EIPs together as the Scatter-Gather EIP solution.
 
@@ -172,28 +172,32 @@ public class MyVendor {
 }
 ```
 
-And are loaded up in Spring XML like this:
+The beans are defined in XML like this:
 
-_XML-only: Spring XML bean definitions for vendor and aggregation strategy_
+_XML-only: bean definitions for vendor and aggregation strategy_
 
 ```xml
-<beans>
+<camel>
+  <bean name="aggregatorStrategy" type="org.apache.camel.spring.processor.scattergather.LowestQuoteAggregationStrategy"/>
 
-    <bean id="aggregatorStrategy" class="org.apache.camel.spring.processor.scattergather.LowestQuoteAggregationStrategy"/>
+  <bean name="vendor1" type="org.apache.camel.spring.processor.scattergather.MyVendor">
+    <constructors>
+      <constructor index="0" value="1"/>
+    </constructors>
+  </bean>
 
-    <bean id="vendor1" class="org.apache.camel.spring.processor.scattergather.MyVendor">
-      <constructor-arg><value>1</value></constructor-arg>
-    </bean>
+  <bean name="vendor2" type="org.apache.camel.spring.processor.scattergather.MyVendor">
+    <constructors>
+      <constructor index="0" value="2"/>
+    </constructors>
+  </bean>
 
-    <bean id="vendor2" class="org.apache.camel.spring.processor.scattergather.MyVendor">
-      <constructor-arg><value>2</value></constructor-arg>
-    </bean>
-
-    <bean id="vendor3" class="org.apache.camel.spring.processor.scattergather.MyVendor">
-      <constructor-arg><value>3</value></constructor-arg>
-    </bean>
-
-</beans>
+  <bean name="vendor3" type="org.apache.camel.spring.processor.scattergather.MyVendor">
+    <constructors>
+      <constructor index="0" value="3"/>
+    </constructors>
+  </bean>
+</camel>
 ```
 
 Each bean is loaded with a different price for beer. When the message is sent to each bean endpoint, it will arrive at the `MyVendor.quote` method. This method does a simple check whether this quote request is for beer and then sets the price of beer on the exchange for retrieval at a later step. The message is forwarded on to the next step using [POJO Producing](../../../manual/pojo-producing.md) (see the `@Produce` annotation).

@@ -1,7 +1,5 @@
 # JSON Fastjson
 
-**Since Camel 2.20**
-
 Fastjson is a Data Format that uses the [Fastjson Library](https://github.com/alibaba/fastjson)
 
 **Java**
@@ -36,6 +34,48 @@ from("activemq:My.Queue")
             uri: mqseries:Another.Queue
 ```
 
+-   **Category**: JSON
+-   **Use it as**: `json` in `marshal` and `unmarshal`, with the `library` `Fastjson`
+-   **Status**: Stable, since Camel 2.20
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/fastjson.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/fastjson.md) (JVM only)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-fastjson</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-fastjson-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-fastjson</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-fastjson` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (3) | [Message Body](#_generated_body)
+
 ## Fastjson Options
 
 The JSON Fastjson dataformat supports the following options which are listed below.
@@ -69,18 +109,3 @@ The bodies are the ones with the default options. A side that is not listed is n
 ## A body that is already JSON
 
 A body that already is the JSON text is written as it is, not serialized as a Java object: a file from a consumer such as file or ftp, an `InputStream`, a `byte[]`, and a `String` whose text is a JSON object or array (it starts with `{` and ends with `}`, or `[` and `]`). So `marshal: json` after reading a JSON file, or after building the JSON with a template or a Simple expression, sends that JSON unchanged. Any other `String` is written as a JSON string, and POJOs, maps and lists are marshalled as usual. The Jackson, Gson, Jsonb and Fastjson JSON data formats do the same.
-
-## Dependencies
-
-To use Fastjson in your camel routes, you need to add the dependency on **camel-fastjson** which implements this data format.
-
-If you use maven, you could add the following to your `pom.xml`, substituting the version number for the latest & greatest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-fastjson</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-```

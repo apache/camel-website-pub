@@ -136,7 +136,9 @@ from("direct:prompt")
       uri: direct:prompt
       steps:
         - setBody:
-            constant: Explain quantum computing briefly
+            expression:
+              constant:
+                expression: Explain quantum computing briefly
         - to:
             uri: google-vertexai:my-project:us-central1:gemini-2.0-flash
         - log:
@@ -229,7 +231,9 @@ from("direct:claude")
       uri: direct:claude
       steps:
         - setBody:
-            constant: What is Apache Camel?
+            expression:
+              constant:
+                expression: What is Apache Camel?
         - to:
             uri: "google-vertexai:my-project:us-east5:claude-sonnet-4@20250514"
             parameters:
@@ -273,7 +277,9 @@ from("direct:streaming")
       uri: direct:streaming
       steps:
         - setBody:
-            constant: Tell me a story
+            expression:
+              constant:
+                expression: Tell me a story
         - to:
             uri: google-vertexai:my-project:us-central1:gemini-2.0-flash
             parameters:
@@ -319,10 +325,14 @@ from("direct:image")
       uri: direct:image
       steps:
         - setBody:
-            constant: A sunset over mountains
+            expression:
+              constant:
+                expression: A sunset over mountains
         - setHeader:
             name: CamelGoogleVertexAIImageNumberOfImages
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - to:
             uri: google-vertexai:my-project:us-central1:imagen-3.0-generate-002
             parameters:
@@ -365,7 +375,9 @@ from("direct:embed")
       uri: direct:embed
       steps:
         - setBody:
-            constant: Apache Camel is an integration framework
+            expression:
+              constant:
+                expression: Apache Camel is an integration framework
         - to:
             uri: google-vertexai:my-project:us-central1:text-embedding-005
             parameters:
@@ -417,13 +429,19 @@ from("direct:multimodal")
       steps:
         - setHeader:
             name: CamelGoogleVertexAIPrompt
-            constant: Describe this image
+            expression:
+              constant:
+                expression: Describe this image
         - setHeader:
             name: CamelGoogleVertexAIMediaGcsUri
-            constant: "gs://my-bucket/photo.jpg"
+            expression:
+              constant:
+                expression: "gs://my-bucket/photo.jpg"
         - setHeader:
             name: CamelGoogleVertexAIMediaMimeType
-            constant: image/jpeg
+            expression:
+              constant:
+                expression: image/jpeg
         - to:
             uri: google-vertexai:my-project:us-central1:gemini-2.0-flash
             parameters:
@@ -506,7 +524,9 @@ from("direct:stream-claude")
       uri: direct:stream-claude
       steps:
         - setBody:
-            constant: What is Apache Camel?
+            expression:
+              constant:
+                expression: What is Apache Camel?
         - to:
             uri: "google-vertexai:my-project:us-east5:claude-sonnet-4@20250514"
             parameters:
@@ -570,7 +590,7 @@ See `VertexAIModels` for all available model identifiers.
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

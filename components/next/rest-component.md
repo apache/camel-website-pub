@@ -136,7 +136,9 @@ from("rest:get:hello")
       uri: rest:get:hello
       steps:
         - transform:
-            constant: "Bye World"
+            expression:
+              constant:
+                expression: "Bye World"
 ```
 
 And the following route uses a parameter which is mapped to a Camel header with the key "me".
@@ -167,7 +169,9 @@ from("rest:get:hello/{me}")
       uri: rest:get:hello/{me}
       steps:
         - transform:
-            simple: "Bye ${header.me}"
+            expression:
+              simple:
+                expression: "Bye ${header.me}"
 ```
 
 The following examples have configured a base path as "hello" and then have two REST services configured using uriTemplates.
@@ -207,13 +211,17 @@ from("rest:get:hello:/french/{me}")
       uri: rest:get:hello:/{me}
       steps:
         - transform:
-            simple: "Hi ${header.me}"
+            expression:
+              simple:
+                expression: "Hi ${header.me}"
 - route:
     from:
       uri: rest:get:hello:/french/{me}
       steps:
         - transform:
-            simple: "Bonjour ${header.me}"
+            expression:
+              simple:
+                expression: "Bonjour ${header.me}"
 ```
 
 ## Examples
@@ -424,7 +432,7 @@ There is a **camel-example-servlet-rest-tomcat** example in the Apache Camel dis
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -83,9 +83,7 @@ Some Camel specific metrics are available out of the box.
 
 #### Using legacy metrics naming
 
-In Camel 3.20 or older, then the naming of metrics is using _camelCase_ style. However, since Camel 3.21 onwards, the naming is using the Micrometer convention style (see table above).
-
-To use the legacy naming, then you can use the `LEGACY` naming from the `xxxNamingStrategy` interfaces.
+The names follow the convention of Micrometer (see the table above). Old dashboards may need the _camelCase_ names of earlier Camel versions: use the `LEGACY` naming from the `xxxNamingStrategy` interfaces.
 
 For example:
 
@@ -297,7 +295,9 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            constant: "417.0"
+            expression:
+              constant:
+                expression: "417.0"
         - to:
             uri: micrometer:counter:simple.counter
             parameters:
@@ -338,7 +338,9 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            simple: "${body.length}"
+            expression:
+              simple:
+                expression: "${body.length}"
         - to:
             uri: micrometer:counter:body.length
         - to:
@@ -502,7 +504,9 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsHistogramValue
-            constant: "992.0"
+            expression:
+              constant:
+                expression: "992.0"
         - to:
             uri: micrometer:summary:simple.histogram
             parameters:
@@ -611,7 +615,9 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsTimerAction
-            constant: start
+            expression:
+              constant:
+                expression: start
         - to:
             uri: micrometer:timer:simple.timer
         - to:
@@ -635,11 +641,11 @@ _Java-only: adding MicrometerRoutePolicyFactory to the CamelContext_
 context.addRoutePolicyFactory(new MicrometerRoutePolicyFactory());
 ```
 
-And from XML DSL you define a <bean> as follows:
+In XML, define a `<bean>`:
 
 ```xml
-  <!-- use camel-micrometer route policy to gather metrics for all routes -->
-  <bean id="metricsRoutePolicyFactory" class="org.apache.camel.component.micrometer.routepolicy.MicrometerRoutePolicyFactory"/>
+<!-- use camel-micrometer route policy to gather metrics for all routes -->
+<bean name="metricsRoutePolicyFactory" type="org.apache.camel.component.micrometer.routepolicy.MicrometerRoutePolicyFactory"/>
 ```
 
 The `MicrometerRoutePolicyFactory` and `MicrometerRoutePolicy` supports the following options:
@@ -684,11 +690,11 @@ _Java-only: setting MicrometerMessageHistoryFactory on the CamelContext_
 context.setMessageHistoryFactory(new MicrometerMessageHistoryFactory());
 ```
 
-And from XML DSL you define a <bean> as follows:
+In XML, define a `<bean>`:
 
 ```xml
-  <!-- use camel-micrometer message history to gather metrics for all messages being routed -->
-  <bean id="metricsMessageHistoryFactory" class="org.apache.camel.component.micrometer.messagehistory.MicrometerMessageHistoryFactory"/>
+<!-- use camel-micrometer message history to gather metrics for all messages being routed -->
+<bean name="metricsMessageHistoryFactory" type="org.apache.camel.component.micrometer.messagehistory.MicrometerMessageHistoryFactory"/>
 ```
 
 The following options are supported on the factory:
@@ -809,7 +815,7 @@ and add a `JmxMeterRegistry` instance:
 
 ```java
     @Produces
-    @Named("metricsRegistry"))
+    @Named("metricsRegistry")
     public MeterRegistry getMeterRegistry() {
         CompositeMeterRegistry meterRegistry = new CompositeMeterRegistry();
         meterRegistry.add(...);
@@ -863,7 +869,7 @@ See the following table for options to specify what metrics to capture, or to tu
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

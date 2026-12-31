@@ -1,34 +1,10 @@
 # Predicates
 
-[Expressions](expression.md) and Predicates are used to create the various [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md) in the [DSL](dsl.md) like with the [Content Based Router](../components/4.22.x/eips/choice-eip.md) EIP, or [Recipient List](../components/4.22.x/eips/recipientList-eip.md) EIP.
+A _predicate_ is a question about a message, with the answer yes or no. [Choice](../components/4.22.x/eips/choice-eip.md) uses predicates to pick a branch, and [Filter](../components/4.22.x/eips/filter-eip.md) to drop messages. A predicate is written in the same languages as an [expression](expression.md).
 
-To support dynamic rules Camel supports pluggable [Predicate](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Predicate.html) strategies using a variety of different [Languages](../components/4.22.x/languages/index.md).
+## Example
 
-> **Note**
-> The [Simple](../components/4.22.x/languages/simple-language.md) language is often used as predicates and expressions with the Camel EIPs.
-
-## Predicate API
-
-The API for a Camel Predicate is defined in the `org.apache.camel.Predicate` interface as shown:
-
-```java
-public interface Predicate {
-
-    /**
-     * Evaluates the predicate on the message exchange and returns true if this
-     * exchange matches the predicate
-     *
-     * @param exchange the message exchange
-     * @return true if the predicate matches
-     */
-    boolean matches(Exchange exchange);
-
-}
-```
-
-A `Predicate` is being evaluated to a boolean value so the result is either `true` or `false`. This makes predicates so powerful as it is often used to control the routing of message in which path they should be routed.
-
-A simple example is to route an [Exchange](exchange.md) based on a header value with the [Content Based Router](../components/4.22.x/eips/choice-eip.md) EIP:
+The header `type` decides where the order goes:
 
 **Java**
 
@@ -90,77 +66,59 @@ from("jms:queue:order")
                     uri: bean:miscOrder
 ```
 
-In the route above the [Predicate](#) is the `header("type").isEqualTo("widget")` as it is constructed as an [Expression](expression.md) that is evaluated as a [Predicate](#). To do this the various _Builder classes_ help us here to create a nice and fluent syntax. `isEqualTo` is a builder method that returns a [Predicate](#) based on the input.
+In XML and YAML, and also in Java if you like, conditions are mostly written with [Simple](../components/4.22.x/languages/simple-operators.md):
 
-Sometimes the fluent builders can get long, and a bit complex to read, then you can just define your predicate outside the route and then just refer to the predicate in the route:
+ 
+| Condition | Is true when |
+| --- | --- |
+| `${header.type} == 'gold'` | The header is `gold` |
+| `${header.count} > 100` | The number is larger than 100 |
+| `${body} contains 'error'` | The body has this text in it |
+| `${header.region} in 'EU,US'` | The header is one of the values |
+| `${header.region} != null` | There is such a header |
+| `${header.type} == 'gold' && ${header.count} > 100` | Both are true. Use `||` for _or_. In XML, write `&amp;&amp;` instead of `&&`. |
 
-```java
-Predicate isWidget = header("type").isEqualTo("widget");
-Predicate isWombat = header("type").isEqualTo("wombat");
-```
+## Missing values, text and numbers
 
-And then you can refer to it in the route as:
+Values from outside, such as HTTP query parameters, are often text. Camel compares them as numbers when both sides look like a number:
 
-_Java-only: using a predicate variable in a route_
+    
+| Condition | `10` as text | `10` as number | `abc` | No such header |
+| --- | --- | --- | --- | --- |
+| `${header.count} > 5` | true | true | **true** | false |
+| `${header.count} < 5` | false | false | false | false |
+| `${header.count} == 10` | true | true | false | false |
+| `${header.count} != 5` | true | true | true | **true** |
 
-```java
-from("jms:queue:order")
-   .choice()
-      .when(isWidget).to("bean:widgetOrder")
-      .when(isWombat).to("bean:wombatOrder")
-   .otherwise()
-      .to("bean:miscOrder")
-   .end();
-```
+Two of them can surprise you:
+
+-   A text that is not a number is compared as text, and `abc` comes after `5`. Check a value from outside before you compare it, for example with [Validate](../components/4.22.x/eips/validate-eip.md) and this condition:
+    
+    ```text
+    ${header.count} regex '[0-9]+'
+    ```
+    
+-   `!=` is true when there is no such header. To ask for another value, add `${header.count} != null &&` before it.
+    
 
 ## Using an expression as a predicate
 
-Many places that need a predicate, such as `when` in a [Content Based Router](../components/4.22.x/eips/choice-eip.md) or a [Filter](../components/4.22.x/eips/filter-eip.md), also accept an expression whose value is not a boolean. Examples are the [Header](../components/4.22.x/languages/header-language.md) language, or a Simple expression without an operator, such as `${header.approved}`. Camel then turns the value into `true` or `false`:
+A `when` or a `filter` also takes an expression whose value is not `true` or `false`, such as `${header.approved}`. Camel then decides like this:
 
--   a `Boolean` is used as is;
-    
--   a `String` is `false` when it is empty, blank or `false` (ignoring case), and `true` otherwise, so also `"no"` and `"0"` are `true`;
-    
--   a `Collection` is `true` when it is not empty;
-    
--   an XML `NodeList` is `true` when it is not empty;
-    
--   any other value is `true` when it is not `null`. A number is `true`, also `0`, and so is an empty `Map`.
-    
+ 
+| Value | Result |
+| --- | --- |
+| No value (`null`) | false |
+| A text that is empty, has only spaces, or is `false` | false |
+| Any other text, also `no` and `0` | **true** |
+| An empty list or set, or an empty XML node list | false |
+| Any other object, also the number `0`, an empty `Map` and an empty array | **true** |
 
 Some languages have their own rules, such as [XPath](../components/4.22.x/languages/xpath-language.md), which evaluates the expression as an XPath boolean.
 
-A `Predicate` object that you store in a header or variable is not evaluated by these rules: it is a value that is not `null`, so it is always `true`. Store the result of the predicate instead:
+## Asking for the opposite
 
-_Java-only: storing the result of a predicate_
-
-```java
-Predicate isWidget = header("type").isEqualTo("widget");
-
-from("jms:queue:order")
-    .process(exchange -> exchange.getMessage().setHeader("isWidget", isWidget.matches(exchange)))
-    .to("direct:next");
-```
-
-For a flag that is known when the route is built, the Java DSL has `PredicateBuilder.constant(boolean)`, a predicate that is always `true` or always `false`:
-
-```java
-Predicate audit = PredicateBuilder.constant(Boolean.getBoolean("audit.enabled"));
-```
-
-Then use it in the route, such as `.filter(audit)`.
-
-## Negating a Predicate
-
-You can use the **not** method on the `PredicateBuilder` to negate a predicate.
-
-First, we import the static method `not`, so it makes our route nice and easy to read:
-
-```java
-import static org.apache.camel.builder.PredicateBuilder.not;
-```
-
-And then we can use it to enclose an existing predicate and negate it as the example shows:
+In Simple, most operators have an opposite, such as `!=`, `!contains`, `!in` and `!regex`. In Java, there is `not`, from `org.apache.camel.builder.PredicateBuilder`:
 
 **Java**
 
@@ -210,18 +168,29 @@ from("direct:start")
                     uri: mock:animals
 ```
 
-## Compound Predicates
+## A condition in a bean
 
-You can also create compound predicates using boolean operators such as `and, or, not` and many others.
+When a condition needs more than one line, write a Java method that returns a `boolean`. You can test it without Camel, and use it in every DSL. Use `Integer` and not `int` for a header that can be missing:
 
-The `PredicateBuilder` class below is only available in the Java DSL. In every DSL, you can combine conditions with the `&&` (and) and `||` (or) operators of the [Simple](../components/4.22.x/languages/simple-language.md) language. See [Combining multiple expressions](../components/4.22.x/languages/simple-operators.md#_combining_multiple_expression_using_and_or_operator) for details.
+_Java-only: a bean with a condition_
+
+```java
+@BindToRegistry("orderRules")
+public class OrderRules {
+
+    public boolean isUrgent(@Header("type") String type, @Header("count") Integer count) {
+        return "gold".equals(type) || (count != null && count > 100);
+    }
+}
+```
 
 **Java**
 
 ```java
 from("direct:start")
-    .filter(simple("${header.title} contains 'Camel' && ${header.type} == 'gold'"))
-        .to("mock:gold");
+    .filter(method("orderRules", "isUrgent"))
+        .to("direct:urgent")
+    .end();
 ```
 
 **XML**
@@ -230,8 +199,8 @@ from("direct:start")
 <route>
     <from uri="direct:start"/>
     <filter>
-        <simple>${header.title} contains 'Camel' &amp;&amp; ${header.type} == 'gold'</simple>
-        <to uri="mock:gold"/>
+        <method ref="orderRules" method="isUrgent"/>
+        <to uri="direct:urgent"/>
     </filter>
 </route>
 ```
@@ -245,67 +214,68 @@ from("direct:start")
       steps:
         - filter:
             expression:
-              simple:
-                expression: "${header.title} contains 'Camel' && ${header.type} == 'gold'"
+              method:
+                ref: orderRules
+                method: isUrgent
             steps:
               - to:
-                  uri: mock:gold
+                  uri: direct:urgent
 ```
 
-Using the [`PredicateBuilder`](https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/org/apache/camel/support/builder/PredicateBuilder.html) class, you can combine predicates **from different Expression Languages** based on logical operators and comparison operators:
+## Predicates in Java
 
--   `not`, `and`, `or`
-    
--   `isNull`, `isNotNull`
-    
--   `isEqualTo`, `isGreaterThan`, `isLessThan`
-    
--   `startsWith`, `endsWith`
-    
--   `in` ("any of X predicates stands true")
-    
+In Java, you can give a predicate a name, and build others from it. The route is then easy to read. `and` and `or` come from `PredicateBuilder`, and can combine different languages:
 
-Additionally, with `PredicateBuilder` you can create regular expressions and use them as predicates, applying them to the result of an expression, e.g.
+_Java-only: predicates with a name_
 
 ```java
-PredicateBuilder.regex(header("foo"), "\\d{4}");
+import static org.apache.camel.builder.PredicateBuilder.and;
+import static org.apache.camel.builder.PredicateBuilder.or;
+
+// in the configure method of the RouteBuilder
+Predicate known = header("username").isNotNull();
+Predicate admin = and(known, header("role").isEqualTo("admin"));
+Predicate support = and(known, or(header("role").isEqualTo("support"), jq(".ticket != null")));
+
+from("direct:start")
+    .choice()
+        .when(admin)
+            .to("direct:admin")
+        .when(support)
+            .to("direct:support")
+        .when(known)
+            .to("direct:user")
+        .otherwise()
+            .to("direct:guest")
+    .end();
 ```
 
-applies the regular expression to the foo header.
+`PredicateBuilder` has more methods, such as `not`, `in`, `isNull`, `startsWith` and `regex`, see the [Javadoc](https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/org/apache/camel/support/builder/PredicateBuilder.html).
 
-Combining different Expression Languages is also possible, e.g.:
+For a flag that is known when the route is built, use `PredicateBuilder.constant(boolean)`:
 
 ```java
-PredicateBuilder.and(XPathBuilder.xpath("/bookings/flights"), simple("${exchangeProperty.country} == 'Spain'"))
+Predicate audit = PredicateBuilder.constant(Boolean.getBoolean("audit.enabled"));
 ```
 
-The sample below demonstrates further use cases:
+> **Warning**
+> Do not store a `Predicate` object in a header or a variable, and use that as a condition later. The object is not `null`, so this condition is always `true`. Store the result:
+>
+> ```java
+> Predicate gold = header("type").isEqualTo("gold");
+>
+> from("direct:start")
+>     .process(e -> e.getMessage().setHeader("gold", gold.matches(e)))
+>     .to("direct:next");
+> ```
 
-_Java-only: compound predicates with PredicateBuilder_
+## The Predicate interface
+
+A predicate is a [`org.apache.camel.Predicate`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Predicate.html) with one method, `boolean matches(Exchange exchange)`. In Java, a lambda is enough for a short condition:
 
 ```java
-// We define 3 predicates based on some user roles
-// we have static imported and/or from org.apache.camel.builder.PredicateBuilder
-
-// First we have a regular user that is just identified having a username header
-Predicate user = header("username").isNotNull();
-
-// The admin user must be a user AND have a admin header as true
-Predicate admin = and(user, header("admin").isEqualTo("true"));
-
-// And God must be an admin and (either have type god or a special message containing Camel Rider)
-Predicate god = and(admin, or(body().contains("Camel Rider"), header("type").isEqualTo("god")));
-
-// As you can see with the predicates above we can stack them to build compound predicates
-
-// In our route below we can create a nice content based router based on the predicates we
-// have defined. Then the route is easy to read and understand.
-// We encourage you to define complex predicates outside the fluent router builder as
-// it will just get a bit complex for humans to read
-from("direct:start").choice()
-    .when(god).to("mock:god")
-    .when(admin).to("mock:admin")
-    .when(user).to("mock:user")
-    .otherwise().to("mock:guest")
-.end();
+from("direct:start")
+    .filter(e -> e.getMessage().getBody(String.class).length() > 100)
+        .to("direct:long")
+    .end();
 ```

@@ -253,9 +253,13 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelIBMCOSKey
-            constant: camel.txt
+            expression:
+              constant:
+                expression: camel.txt
         - setBody:
-            constant: "Camel rocks!"
+            expression:
+              constant:
+                expression: "Camel rocks!"
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:
@@ -328,13 +332,19 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelIBMCOSBucketDestinationName
-            constant: camelDestinationBucket
+            expression:
+              constant:
+                expression: camelDestinationBucket
         - setHeader:
             name: CamelIBMCOSKey
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelIBMCOSDestinationKey
-            constant: camelDestinationKey
+            expression:
+              constant:
+                expression: camelDestinationKey
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:
@@ -380,7 +390,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelIBMCOSKey
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:
@@ -521,7 +533,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelIBMCOSOverrideBucketName
-            constant: newBucket
+            expression:
+              constant:
+                expression: newBucket
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:
@@ -606,7 +620,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelIBMCOSPrefix
-            constant: "backup/"
+            expression:
+              constant:
+                expression: "backup/"
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:
@@ -652,7 +668,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelIBMCOSKey
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:
@@ -706,13 +724,19 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelIBMCOSKey
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelIBMCOSRangeStart
-            constant: "0"
+            expression:
+              constant:
+                expression: "0"
         - setHeader:
             name: CamelIBMCOSRangeEnd
-            constant: "9"
+            expression:
+              constant:
+                expression: "9"
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:
@@ -934,7 +958,7 @@ mvn verify -pl components/camel-ibm/camel-ibm-cos \
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

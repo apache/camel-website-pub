@@ -55,6 +55,8 @@ On top of the core set, the panel loads the tool groups the selected integration
 
 Each loaded group adds one line at the end of the system prompt. The groups are read again only when you select another integration or the selected one reloads its routes (after a reload the groups only grow), so the tools and the prompt stay the same from question to question and Ollama keeps reusing the cached prompt. An integration without any group yet is read again on each question, since one that just started may not have written its status completely. With the `sql`, `tracing`, `resilience` and `http` groups the static prefix grows by about 800 tokens; the `chaos` group adds one line.
 
+The tools that record and replay messages (see [Replay](camel-jbang-tui-testing.md#_replay)) do not depend on the integration: they come with the core set once you recorded or replayed messages. Before that, `/tools full` has them.
+
 The full tool set (`/tools full` and hosted providers) is not affected by the groups. `/tools` and `/context` show the loaded groups.
 
 ## Working with a local Ollama model

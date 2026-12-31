@@ -17,7 +17,7 @@ Exits 1 when --fail-on finds something, so a CI job fails.
  
 | Argument | Description |
 | --- | --- |
-| `<version>` | The Camel version to update to, such as 4.22.3, or 4.22 for its newest known release. The default is the Camel version of the Camel CLI. |
+| `<version>` | The Camel version to update to, such as 4.22.3. The default is the Camel version of the Camel CLI. |
 
 ## Examples
 

@@ -4,6 +4,9 @@ This component provides access to remote file systems over the FTP and SFTP prot
 
 When consuming from remote FTP server, make sure you read the section [Default when consuming files](#FTP-DefaultWhenConsumingFiles) further below for details related to consuming files.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_files_on_another_machine) for files on another machine.
+
 -   **Category**: File
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
@@ -174,10 +177,12 @@ If you do not like having many and long configurations in the url, you can refer
 For example:
 
 ```xml
-   <bean id="myConfig" class="org.apache.commons.net.ftp.FTPClientConfig">
-       <property name="lenientFutureDates" value="true"/>
-       <property name="serverLanguageCode" value="fr"/>
-   </bean>
+<bean name="myConfig" type="org.apache.commons.net.ftp.FTPClientConfig">
+  <properties>
+    <property key="lenientFutureDates" value="true"/>
+    <property key="serverLanguageCode" value="fr"/>
+  </properties>
+</bean>
 ```
 
 And then let Camel look up this bean when you use the # notation in the url.
@@ -673,13 +678,15 @@ from("ftp://someuser@someftpserver.com?password=secret&filter=#myFilter")
 **XML**
 
 ```xml
-   <!-- define our sorter as a plain spring bean -->
-   <bean id="myFilter" class="com.mycompany.MyFileFilter"/>
+<camel>
+  <!-- define our filter as a bean -->
+  <bean name="myFilter" type="com.mycompany.MyFileFilter"/>
 
   <route>
     <from uri="ftp://someuser@someftpserver.com?password=secret&amp;filter=#myFilter"/>
     <to uri="bean:processInbox"/>
   </route>
+</camel>
 ```
 
 **YAML**
@@ -753,16 +760,20 @@ from("sftp://localhost:9999/root?username=admin&password=admin&proxy=#proxy")
 **XML**
 
 ```xml
-<!-- define our sorter as a plain spring bean -->
-<bean id="proxy" class="com.jcraft.jsch.ProxyHTTP">
-  <constructor-arg value="localhost"/>
-  <constructor-arg value="7777"/>
-</bean>
+<camel>
+  <!-- define the proxy as a bean -->
+  <bean name="proxy" type="com.jcraft.jsch.ProxyHTTP">
+    <constructors>
+      <constructor index="0" value="localhost"/>
+      <constructor index="1" value="7777"/>
+    </constructors>
+  </bean>
 
-<route>
-  <from uri="sftp://localhost:9999/root?username=admin&amp;password=admin&amp;proxy=#proxy"/>
-  <to uri="bean:processFile"/>
-</route>
+  <route>
+    <from uri="sftp://localhost:9999/root?username=admin&amp;password=admin&amp;proxy=#proxy"/>
+    <to uri="bean:processFile"/>
+  </route>
+</camel>
 ```
 
 **YAML**
@@ -999,7 +1010,7 @@ You can find additional samples and details on the File component page.
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

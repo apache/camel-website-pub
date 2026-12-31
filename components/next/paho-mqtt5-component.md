@@ -55,6 +55,20 @@ Jump to: [Endpoint Options](#_generated_endpoint) (34) | [Component Options](#_g
 
 Where `topic` is the name of the topic.
 
+## Connect and log in
+
+Set the broker and the login once, in `application.properties`. All endpoints use them:
+
+```properties
+camel.component.paho-mqtt5.brokerUrl = tcp://mqtt.example.com:1883
+camel.component.paho-mqtt5.userName = orders
+camel.component.paho-mqtt5.password = {{env:MQTT_PASSWORD}}
+```
+
+`password` is sent only together with `userName`. With `tcp://`, both go over the network in clear text. Use `ssl://mqtt.example.com:8883` for TLS.
+
+With a wrong password, or without one, the route does not start: `Not authorized. (135)`.
+
 ## Usage
 
 ### Default payload type
@@ -220,7 +234,9 @@ from("direct:test")
       steps:
         - setHeader:
             name: CamelPahoMqtt5OverrideTopic
-            simple: "${header.customerId}"
+            expression:
+              simple:
+                expression: "${header.customerId}"
         - to:
             uri: paho-mqtt5:some/target/queue
 ```
@@ -231,7 +247,7 @@ Each endpoint has its own producer, which connects its own MQTT client, with a g
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

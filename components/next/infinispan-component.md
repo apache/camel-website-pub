@@ -2,6 +2,9 @@
 
 This component allows you to interact with [Infinispan](http://infinispan.org/) distributed data grid / cache using the Hot Rod protocol. Infinispan is an extremely scalable, highly available key/value data store and data grid platform written in Java.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_remembering_something) for caches.
+
 -   **Category**: Cache, Clustering
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 2.13
@@ -311,13 +314,19 @@ from("infinispan:source")
           steps:
             - setHeader:
                 name: CamelInfinispanOperation
-                constant: PUT
+                expression:
+                  constant:
+                    expression: PUT
             - setHeader:
                 name: CamelInfinispanKey
-                constant: "123"
+                expression:
+                  constant:
+                    expression: "123"
             - setHeader:
                 name: CamelInfinispanValue
-                constant: Hello
+                expression:
+                  constant:
+                    expression: Hello
             - to:
                 uri: infinispan:myCacheName
                 parameters:
@@ -369,16 +378,24 @@ from("infinispan:source")
           steps:
             - setHeader:
                 name: CamelInfinispanOperation
-                constant: GET
+                expression:
+                  constant:
+                    expression: GET
             - setHeader:
                 name: CamelInfinispanKey
-                constant: "123"
+                expression:
+                  constant:
+                    expression: "123"
             - setHeader:
                 name: CamelInfinispanLifespanTime
-                constant: "100"
+                expression:
+                  constant:
+                    expression: "100"
             - setHeader:
                 name: CamelInfinispanTimeUnit
-                constant: MILLISECONDS
+                expression:
+                  constant:
+                    expression: MILLISECONDS
             - to:
                 uri: infinispan:myCacheName
     ```
@@ -469,24 +486,24 @@ context.addRoutes(new RouteBuilder() {
 **XML**
 
 ```xml
-<bean id="infinispanRepo" class="org.apache.camel.component.infinispan.remote.InfinispanRemoteIdempotentRepository" destroy-method="stop">
-  <constructor-arg value="idempotent"/> (1)
-  <property name="configuration"> (2)
-    <bean class="org.apache.camel.component.infinispan.remote.InfinispanRemoteConfiguration">
-      <property name="hosts" value="localhost:11222"/>
-    </bean>
-  </property>
-</bean>
+<camel>
+  <bean name="infinispanRepo" type="org.apache.camel.component.infinispan.remote.InfinispanRemoteIdempotentRepository" destroyMethod="stop">
+    <constructors>
+      <constructor index="0" value="idempotent"/> (1)
+    </constructors>
+    <properties>
+      <property key="configuration.hosts" value="localhost:11222"/> (2)
+    </properties>
+  </bean>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:start" />
-        <idempotentConsumer idempotentRepository="infinispanRepo"> (3)
-            <header>MessageID</header>
-            <to uri="mock:result" />
-        </idempotentConsumer>
-    </route>
-</camelContext>
+  <route>
+    <from uri="direct:start"/>
+    <idempotentConsumer idempotentRepository="infinispanRepo"> (3)
+      <header>MessageID</header>
+      <to uri="mock:result"/>
+    </idempotentConsumer>
+  </route>
+</camel>
 ```
 
 1.  Set the name of the cache that will be used by the repository
@@ -579,28 +596,26 @@ context.addRoutes(new RouteBuilder() {
 **XML**
 
 ```xml
-<bean id="infinispanRepo" class="org.apache.camel.component.infinispan.remote.InfinispanRemoteAggregationRepository" destroy-method="stop">
-  <constructor-arg value="aggregation"/> (1)
-  <property name="configuration"> (2)
-    <bean class="org.apache.camel.component.infinispan.remote.InfinispanRemoteConfiguration">
-      <property name="hosts" value="localhost:11222"/>
-    </bean>
-  </property>
-</bean>
+<camel>
+  <bean name="infinispanRepo" type="org.apache.camel.component.infinispan.remote.InfinispanRemoteAggregationRepository" destroyMethod="stop">
+    <constructors>
+      <constructor index="0" value="aggregation"/> (1)
+    </constructors>
+    <properties>
+      <property key="configuration.hosts" value="localhost:11222"/> (2)
+    </properties>
+  </bean>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:start" />
-        <aggregate aggregationStrategy="myStrategy"
-                   completionSize="3"
-                   aggregationRepository="infinispanRepo"> (3)
-            <correlationExpression>
-                <header>MessageID</header>
-            </correlationExpression>
-            <to uri="mock:result"/>
-        </aggregate>
-    </route>
-</camelContext>
+  <route>
+    <from uri="direct:start"/>
+    <aggregate aggregationStrategy="myStrategy" completionSize="3" aggregationRepository="infinispanRepo"> (3)
+      <correlationExpression>
+        <header>MessageID</header>
+      </correlationExpression>
+      <to uri="mock:result"/>
+    </aggregate>
+  </route>
+</camel>
 ```
 
 1.  Set the name of the cache that will be used by the repository
@@ -702,7 +717,7 @@ The result of the query operation is `List<Object[]>`. The elements of the `Obje
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

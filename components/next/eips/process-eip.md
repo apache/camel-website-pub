@@ -98,23 +98,17 @@ And in XML you can refer to the fully qualified class name via `#class:` syntax:
 </route>
 ```
 
-**Spring XML**
-
-Or if you use Spring XML you can create the processor via `<bean>`:
+Or you can create the processor with a `<bean>`:
 
 ```xml
-<beans>
+<camel>
+  <bean name="myProcessor" type="com.foo.MyProcessor"/>
 
-    <bean id="myProcessor" class="com.foo.MyProcessor"/>
-
-    <camelContext>
-        <route>
-          <from uri="activemq:myQueue"/>
-          <process ref="myProcessor"/>
-        </route>
-    </camelContext>
-
-</beans>
+  <route>
+    <from uri="activemq:myQueue"/>
+    <process ref="myProcessor"/>
+  </route>
+</camel>
 ```
 
 **YAML**
@@ -145,3 +139,26 @@ _Java-only: using an anonymous inner class as a Processor_
 ```
 
 This is usable for quickly whirling up some code. If the code in the inner class gets a bit more complicated, it is advised to refactor into a separate class.
+
+## Options
+
+The Process eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **ref** | **Required** Reference to the Processor to lookup in the registry to use. Can use prefixes such as #bean:, #class:, or #type: to control how the processor is obtained. |  | String |
+
+## Message Body
+
+The message body at each side of the Process EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | `unknown` | What the processor sets. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).

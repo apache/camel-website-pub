@@ -4,9 +4,9 @@ To support flexible and powerful [Enterprise Integration Patterns](../components
 
 ## Supported languages
 
-There are more than 25 different [Languages](../components/4.22.x/languages/index.md) such as scripting languages like Groovy and Python, JSON and XML languages like JsonPath, JQ and XPath, and industry specifics such as Health Care (HL7 Terser), and many others. Template engines, such as Velocity and Freemarker, are components: see [Template Engines](template-engines.md).
+There are more than 25 different [Languages](../components/4.22.x/languages/index.md) such as scripting languages like Groovy and Python, JSON and XML languages like JsonPath, JQ and XPath, and industry specifics such as Health Care (HL7 Terser), and many others. See [Which one should I use](choosing.md#_reading_a_value_from_a_message) for help to pick one. Template engines, such as Velocity and Freemarker, are components: see [Template Engines](template-engines.md).
 
-Most of these languages are also supported as [Annotation Based Expression Language](parameter-binding-annotations.md) in Java beans.
+Most of these languages are also supported as [annotations on parameters](bean-binding.md#_expressions_as_parameters) in Java beans.
 
 ## Component-provided languages and tooling
 

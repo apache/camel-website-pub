@@ -1,12 +1,54 @@
 # PGP (Pretty Good Privacy Cryptographic)
 
-**Since Camel 2.9**
-
 The PGP Data Format integrates the Java Cryptographic Extension into Camel, allowing simple and flexible encryption and decryption of messages using Camel’s familiar marshal and unmarshal formatting mechanism. It assumes marshalling to mean encryption to ciphertext and unmarshalling to mean decryption back to the original plaintext.
 
 PGP uses public-key encryption: the message is encrypted with a random session key and a symmetric cipher, and the session key is encrypted with the public key of each recipient, so only the holder of a matching private key can decrypt the message. Optionally the message is signed with the private key of the sender and the signature is verified with the public key of the sender.
 
 When decrypting, the message must be integrity protected by default (`requireIntegrityProtection`). Both a symmetrically encrypted integrity protected data packet and an AEAD encrypted packet, such as the OCB encrypted data packet that GnuPG 2.4 and later writes, are integrity protected.
+
+-   **Category**: Security
+-   **Use it as**: `pgp` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.9
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/crypto-pgp.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/crypto-pgp.md) (JVM and native)
+-   **Secrets**: [`password`](#_dataformat_option_password), [`signaturePassword`](#_dataformat_option_signaturePassword)  
+    Keep them in [property placeholders](../../../manual/using-propertyplaceholder.md) or a [vault](../../../manual/security.md#_configuration_security_using_vaults)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-crypto-pgp</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-crypto-pgp-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-crypto-pgp</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-crypto-pgp` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (15) | [Message Body](#_generated_body)
 
 ## PGPDataFormat Options
 
@@ -277,7 +319,7 @@ from("direct:start")
 
 ## Several Signatures in One PGP Data Format
 
-The PGP specification allows that one PGP data format can contain several signatures from different keys. Since Camel 2.13.3, it’s been possible to create such kind of PGP content via specifying signature User IDs which relate to several private keys in the secret keyring.
+The PGP specification allows that one PGP data format can contain several signatures from different keys. To create such PGP content, give signature User IDs that relate to several private keys in the secret keyring.
 
 **Several Signatures**
 
@@ -310,16 +352,3 @@ An [OpenPGP V4 key](https://tools.ietf.org/html/rfc4880#section-12.1) can have a
 You can implement custom key accessors for encryption/signing. The above PGPDataFormat class selects in a certain predefined way the keys which should be used for signing/encryption or verifying/decryption. If you have special requirements for how your keys should be selected, you should use the [PGPKeyAccessDataFormat](https://github.com/apache/camel/blob/main/components/camel-crypto-pgp/src/main/java/org/apache/camel/converter/crypto/PGPKeyAccessDataFormat.java) class instead and implement the interfaces [PGPPublicKeyAccessor](https://github.com/apache/camel/blob/main/components/camel-crypto-pgp/src/main/java/org/apache/camel/converter/crypto/PGPPublicKeyAccessor.java) and [PGPSecretKeyAccessor](https://github.com/apache/camel/blob/main/components/camel-crypto-pgp/src/main/java/org/apache/camel/converter/crypto/PGPSecretKeyAccessor.java) as beans. There are default implementations [DefaultPGPPublicKeyAccessor](https://github.com/apache/camel/blob/main/components/camel-crypto-pgp/src/main/java/org/apache/camel/converter/crypto/DefaultPGPPublicKeyAccessor.java) and [DefaultPGPSecretKeyAccessor](https://github.com/apache/camel/blob/main/components/camel-crypto-pgp/src/main/java/org/apache/camel/converter/crypto/DefaultPGPSecretKeyAccessor.java) which cache the keys, so that not every time the keyring is parsed when the processor is called.
 
 PGPKeyAccessDataFormat has the same options as PGPDataFormat except password, keyFileName, encryptionKeyRing, signaturePassword, signatureKeyFileName, and signatureKeyRing.
-
-## Dependencies
-
-To use the PGP dataformat in your camel routes you need to add the following dependency to your pom.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-crypto-pgp</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-```

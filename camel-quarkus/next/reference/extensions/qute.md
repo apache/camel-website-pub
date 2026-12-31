@@ -36,13 +36,13 @@ The component level is the highest level which holds general and common configur
 
 Some components only have a few options, and others may have many. Because components typically have pre configured defaults that are commonly used, then you may often only need to configure a few options on a component; or none at all.
 
-Configuring components can be done with the [Component DSL](../../../../manual/component-dsl.md), in a configuration file (application.properties|yaml), or directly with Java code.
+Configuring components can be done with the [Component DSL](../../../../manual/java-dsl-builders.md), in a configuration file (application.properties|yaml), or directly with Java code.
 
 ### Configuring Endpoint Options
 
 Where you find yourself configuring the most is on endpoints, as endpoints often have many options, which allows you to configure what you need the endpoint to do. The options are also categorized into whether the endpoint is used as consumer (from) or as a producer (to), or used for both.
 
-Configuring endpoints is most often done directly in the endpoint URI as path and query parameters. You can also use the [Endpoint DSL](../../../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../../../manual/dataformat-dsl.md) as a _type safe_ way of configuring endpoints and data formats in Java.
+Configuring endpoints is most often done directly in the endpoint URI as path and query parameters. You can also use the [Endpoint DSL](../../../../manual/Endpoint-dsl.md) and [DataFormat DSL](../../../../manual/java-dsl-builders.md) as a _type safe_ way of configuring endpoints and data formats in Java.
 
 A good practice when configuring options is to use [Property Placeholders](../../../../manual/using-propertyplaceholder.md), which allows to not hardcode urls, port numbers, sensitive information, and other settings. In other words placeholders allows to externalize the configuration from your code, and gives more flexibility and reuse.
 

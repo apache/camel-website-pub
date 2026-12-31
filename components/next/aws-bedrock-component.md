@@ -215,12 +215,24 @@ For example, the same prompt for every model, with a guardrail, from a text body
 ```yaml
 - route:
     from:
-      uri: timer:t?repeatCount=1
+      uri: timer:t
+      parameters:
+        repeatCount: 1
       steps:
         - setBody:
-            constant: "What is Apache Camel?"
-        - to: aws-bedrock:label?operation=converse&modelId=anthropic.claude-3-haiku-20240307-v1:0&region=us-east-1&guardrailIdentifier=abc123&guardrailVersion=1
-        - log: "${body}"
+            expression:
+              constant:
+                expression: "What is Apache Camel?"
+        - to:
+            uri: aws-bedrock:label
+            parameters:
+              operation: converse
+              modelId: anthropic.claude-3-haiku-20240307-v1:0
+              region: us-east-1
+              guardrailIdentifier: abc123
+              guardrailVersion: 1
+        - log:
+            message: "${body}"
 ```
 
 #### Converse Response Headers
@@ -401,7 +413,7 @@ For more details on specific features, see:
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

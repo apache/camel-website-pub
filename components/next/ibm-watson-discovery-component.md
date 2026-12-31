@@ -122,18 +122,22 @@ from("direct:search")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:search
-    steps:
-      - setBody:
-          constant: "What is artificial intelligence?"
-      - to:
-          uri: ibm-watson-discovery:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            projectId: yourProjectId
-            operation: query
-      - log: "Found ${body.matchingResults} results"
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "What is artificial intelligence?"
+        - to:
+            uri: ibm-watson-discovery:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              projectId: yourProjectId
+              operation: query
+        - log:
+            message: "Found ${body.matchingResults} results"
 ```
 
 ### Query with Filters
@@ -155,23 +159,30 @@ from("direct:searchFiltered")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:searchFiltered
-    steps:
-      - setBody:
-          constant: "cloud computing"
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryFilter
-          constant: "enriched_text.entities.type:Company"
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryCount
-          constant: 10
-      - to:
-          uri: ibm-watson-discovery:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            projectId: yourProjectId
-            operation: query
+- route:
+    from:
+      uri: direct:searchFiltered
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "cloud computing"
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryFilter
+            expression:
+              constant:
+                expression: "enriched_text.entities.type:Company"
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryCount
+            expression:
+              constant:
+                expression: 10
+        - to:
+            uri: ibm-watson-discovery:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              projectId: yourProjectId
+              operation: query
 ```
 
 ### List Collections
@@ -194,16 +205,18 @@ from("direct:listCollections")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:listCollections
-    steps:
-      - to:
-          uri: ibm-watson-discovery:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            projectId: yourProjectId
-            operation: listCollections
-      - log: "Collections: ${body}"
+- route:
+    from:
+      uri: direct:listCollections
+      steps:
+        - to:
+            uri: ibm-watson-discovery:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              projectId: yourProjectId
+              operation: listCollections
+        - log:
+            message: "Collections: ${body}"
 ```
 
 ### Create Collection
@@ -228,22 +241,28 @@ from("direct:createCollection")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:createCollection
-    steps:
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryCollectionName
-          constant: "My Documents"
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryCollectionDescription
-          constant: "Collection for project documents"
-      - to:
-          uri: ibm-watson-discovery:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            projectId: yourProjectId
-            operation: createCollection
-      - log: "Created collection: ${body.collectionId}"
+- route:
+    from:
+      uri: direct:createCollection
+      steps:
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryCollectionName
+            expression:
+              constant:
+                expression: "My Documents"
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryCollectionDescription
+            expression:
+              constant:
+                expression: "Collection for project documents"
+        - to:
+            uri: ibm-watson-discovery:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              projectId: yourProjectId
+              operation: createCollection
+        - log:
+            message: "Created collection: ${body.collectionId}"
 ```
 
 ### Add Document
@@ -270,25 +289,35 @@ from("file:input?noop=true")
 **YAML**
 
 ```yaml
-- from:
-    uri: file:input?noop=true
-    steps:
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryCollectionId
-          constant: "your-collection-id"
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryDocumentFilename
-          simple: "${header.CamelFileName}"
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryDocumentContentType
-          constant: "application/pdf"
-      - to:
-          uri: ibm-watson-discovery:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            projectId: yourProjectId
-            operation: addDocument
-      - log: "Added document: ${header.CamelIBMWatsonDiscoveryDocumentId}"
+- route:
+    from:
+      uri: file:input
+      parameters:
+        noop: true
+      steps:
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryCollectionId
+            expression:
+              constant:
+                expression: "your-collection-id"
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryDocumentFilename
+            expression:
+              simple:
+                expression: "${header.CamelFileName}"
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryDocumentContentType
+            expression:
+              constant:
+                expression: "application/pdf"
+        - to:
+            uri: ibm-watson-discovery:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              projectId: yourProjectId
+              operation: addDocument
+        - log:
+            message: "Added document: ${header.CamelIBMWatsonDiscoveryDocumentId}"
 ```
 
 ### Delete Document
@@ -310,22 +339,28 @@ from("direct:deleteDoc")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:deleteDoc
-    steps:
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryCollectionId
-          constant: "your-collection-id"
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryDocumentId
-          constant: "document-to-delete"
-      - to:
-          uri: ibm-watson-discovery:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            projectId: yourProjectId
-            operation: deleteDocument
-      - log: "Document deleted successfully"
+- route:
+    from:
+      uri: direct:deleteDoc
+      steps:
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryCollectionId
+            expression:
+              constant:
+                expression: "your-collection-id"
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryDocumentId
+            expression:
+              constant:
+                expression: "document-to-delete"
+        - to:
+            uri: ibm-watson-discovery:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              projectId: yourProjectId
+              operation: deleteDocument
+        - log:
+            message: "Document deleted successfully"
 ```
 
 ### Custom Service URL
@@ -342,23 +377,24 @@ from("direct:search")
 **YAML**
 
 ```yaml
-- from:
-    uri: direct:search
-    steps:
-      - to:
-          uri: ibm-watson-discovery:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            projectId: yourProjectId
-            serviceUrl: "https://api.us-south.discovery.watson.cloud.ibm.com"
-            operation: query
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - to:
+            uri: ibm-watson-discovery:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              projectId: yourProjectId
+              serviceUrl: "https://api.us-south.discovery.watson.cloud.ibm.com"
+              operation: query
 ```
 
 ## Configuring Options
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

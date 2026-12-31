@@ -1,7 +1,5 @@
 # Bindy
 
-**Since Camel 2.0**
-
 The goal of this component is to allow the parsing/binding of non-structured data (or to be more precise non-XML data)  
 to/from Java Beans that have binding mappings defined with annotations. Using Bindy, you can bind data from sources such as:
 
@@ -35,6 +33,46 @@ To work with camel-bindy, you must first define your model in a package (e.g. `c
 **Multiple models**
 
 As you configure bindy using class names, instead of package names, you can put multiple models in the same package.
+
+-   **Category**: CSV
+-   **Use it as**: `bindy` in `marshal` and `unmarshal`, with the `type` `Csv`, `Fixed` or `KeyValue`
+-   **Status**: Stable, since Camel 2.0
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/bindy.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/bindy.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-bindy</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-bindy-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-bindy</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-bindy` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
 ## Options
 
@@ -157,7 +195,7 @@ _Java-only: Java annotation model class_
 
 ```java
 @CsvRecord( separator = "," )
-public Class Order {
+public class Order {
 
 }
 ```
@@ -174,7 +212,7 @@ _Java-only: Java annotation model class_
 
 ```java
 @CsvRecord( separator = ";" )
-public Class Order {
+public class Order {
 
 }
 ```
@@ -191,32 +229,14 @@ _Java-only: Java annotation model class_
 
 ```java
 @CsvRecord( separator = "\\|" )
-public Class Order {
+public class Order {
 
 }
 ```
 
-**case 4:separator = '\\",\\"'**
+**case 4: quoted fields**
 
-**Applies for Camel 2.8.2 or older**
-
-When the field to be parsed of the CSV record contains `,` or `;` which is also used as separator, we should find another strategy to tell camel bindy how to handle this case. To define the field containing the data with a comma, you will use single or double quotes as delimiter (e.g.: '10', 'Street 10, NY', 'USA' or "10", "Street 10, NY", "USA").
-
-> **Note**
-> In this case, bindy will remove the first and last character of the line which is a single or double quotes.
-
-```
-"10","J","Pauline"," M","XD12345678","Fortis Dynamic 15,15","2500","USD","08-01-2009"
-```
-
-_Java-only: Java annotation model class_
-
-```java
-@CsvRecord( separator = "\",\"" )
-public Class Order {
-
-}
-```
+A field can contain the separator, such as `Fortis Dynamic 15,15` with a comma as separator. The fields of the record are then in single or double quotes.
 
 Bindy automatically detects if the record is enclosed with either single or double quotes and automatically removes those quotes when unmarshalling from CSV to Object. Therefore, do **not** include the quotes in the separator, but do as below:
 
@@ -228,7 +248,7 @@ _Java-only: Java annotation model class_
 
 ```java
 @CsvRecord( separator = "," )
-public Class Order {
+public class Order {
 
 }
 ```
@@ -239,7 +259,7 @@ _Java-only: Java annotation model class_
 
 ```java
 @CsvRecord( separator = ",", quote = "\"" )
-public Class Order {
+public class Order {
 
 }
 ```
@@ -258,7 +278,7 @@ _Java-only: Java annotation model class_
 
 ```java
 @CsvRecord(separator = ",", skipFirstLine = true)
-public Class Order {
+public class Order {
 
 }
 ```
@@ -271,7 +291,7 @@ _Java-only: Java annotation model class_
 
 ```java
 @CsvRecord( generateHeaderColumns = true )
-public Class Order {
+public class Order {
 
 }
 ```
@@ -342,7 +362,7 @@ _Java-only: Java annotation model class_
 
 ```java
 @CsvRecord(separator = ",", crlf="MAC")
-public Class Order {
+public class Order {
 
 }
 ```
@@ -353,7 +373,7 @@ _Java-only: Java annotation model class_
 
 ```java
 @CsvRecord(separator = ",", crlf=",\n")
-public Class Order {
+public class Order {
 
 }
 ```
@@ -366,7 +386,7 @@ _Java-only: Java annotation model class_
 
 ```java
 @CsvRecord(isOrdered = true)
-public Class Order {
+public class Order {
 
    @DataField(pos = 1, position = 11)
    private int orderNr;
@@ -1326,6 +1346,7 @@ public class Order {
 
     @KeyValuePairField(tag = 11, position = 3) // Order reference
     private String clOrdId;
+}
 ```
 
 Definition of the footer section:
@@ -1345,6 +1366,7 @@ public class Trailer {
     public int getCheckSum() {
         return checkSum;
     }
+}
 ```
 
 ### 8\. OneToMany
@@ -1695,7 +1717,7 @@ from("file://inbox")
   .to("direct:handleOrders");
 ```
 
-Alternatively, you can use a named reference to a data format which can then be defined in your registry, e.g., your Spring XML file:
+Alternatively, you can use a named reference to a data format which can then be defined in your registry, or in the `dataFormats` of a YAML or XML file:
 
 _Java-only: Java annotation model class_
 
@@ -1805,49 +1827,31 @@ from("direct:handleOrders")
 
 The body to marshal is an object of the model class (`classType`), a `List` of them, or a `Map` of the model class names to the objects (one record). Any other body, such as a `Map` of field values or a `String`, fails with an `InvalidPayloadException`.
 
-### Using Spring XML
+### Using the XML DSL
 
-This is really easy to use Spring as your favorite DSL language to declare the routes to be used for camel-bindy. The following example shows two routes where the first will pick up records from files, unmarshal the content and bind it to their model. The result is then send to a pojo (doing nothing special) and place them into a queue.
+The following example shows two routes where the first will pick up records from files, unmarshal the content and bind it to their model. The result is then send to a pojo (doing nothing special) and place them into a queue.
 
 The second route will extract the pojos from the queue and marshal the content to generate a file containing the CSV record.
 
-**Spring DSL**
-
 ```xml
-<?xml version="1.0" encoding="UTF-8"?>
+<camel>
+  <dataFormats>
+    <bindy id="bindyDataformat" type="Csv" classType="org.apache.camel.bindy.model.Order"/>
+  </dataFormats>
 
-<beans xmlns="http://www.springframework.org/schema/beans"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="
-       http://www.springframework.org/schema/beans
-       http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring
-       http://camel.apache.org/schema/spring/camel-spring.xsd">
+  <route>
+    <from uri="file://src/data/csv/?noop=true" />
+    <unmarshal><custom ref="bindyDataformat"/></unmarshal>
+    <to uri="bean:csv" />
+    <to uri="activemq:queue:in" />
+  </route>
 
-    <!-- Queuing engine - ActiveMq - works locally in mode virtual memory -->
-    <bean id="activemq" class="org.apache.activemq.camel.component.ActiveMQComponent">
-        <property name="brokerURL" value="vm://localhost:61616"/>
-    </bean>
-
-    <camelContext xmlns="http://camel.apache.org/schema/spring">
-        <dataFormats>
-          <bindy id="bindyDataformat" type="Csv" classType="org.apache.camel.bindy.model.Order"/>
-        </dataFormats>
-
-        <route>
-            <from uri="file://src/data/csv/?noop=true" />
-            <unmarshal><custom ref="bindyDataformat"/></unmarshal>
-            <to uri="bean:csv" />
-            <to uri="activemq:queue:in" />
-        </route>
-
-        <route>
-            <from uri="activemq:queue:in" />
-            <marshal><custom ref="bindyDataformat"/></marshal>
-            <to uri="file://src/data/csv/out/" />
-        </route>
-    </camelContext>
-</beans>
+  <route>
+    <from uri="activemq:queue:in" />
+    <marshal><custom ref="bindyDataformat"/></marshal>
+    <to uri="file://src/data/csv/out/" />
+  </route>
+</camel>
 ```
 
 > **Note**
@@ -1913,7 +1917,7 @@ Fixed-length records work the same way, with the type `Fixed`:
                   uri: direct:handleSingleOrder
 ```
 
-For key-value pairs, such as FIX messages, the type is `KeyValue`. As in the Spring XML example, you can define the data format once in `dataFormats` and use it by its id:
+For key-value pairs, such as FIX messages, the type is `KeyValue`. As in the XML example, you can define the data format once in `dataFormats` and use it by its id:
 
 ```yaml
 - dataFormats:
@@ -1930,18 +1934,4 @@ For key-value pairs, such as FIX messages, the type is `KeyValue`. As in the Spr
               ref: fixOrder
         - to:
             uri: direct:handleFixOrder
-```
-
-## Dependencies
-
-To use Bindy in your camel routes, you need to add a dependency on **camel-bindy** which implements this data format.
-
-If you use maven, you could add the following to your pom.xml, substituting the version number for the latest & greatest release (see the download page for the latest versions).
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-bindy</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ```

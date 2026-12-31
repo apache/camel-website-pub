@@ -78,9 +78,9 @@ See also the full [Enterprise Integration Patterns](enterprise-integration-patte
 | --- | --- | --- |
 | Source / Ingress | [From](from-eip.md) | Define the input endpoint that feeds messages into a route. |
 | Sink / Egress | [To](to-eip.md), [To D](toD-eip.md) | Send messages to a fixed or dynamically computed endpoint. |
-| Connector / Adapter | [Channel Adapter](channel-adapter.md) | Connect an application to a messaging system. |
-| Webhook / Event-Driven | [Event Driven Consumer](eventDrivenConsumer-eip.md) | React to messages as they arrive without polling. |
-| Gateway | [Messaging Gateway](messaging-gateway.md) | Encapsulate access to the messaging system behind a clean interface. |
+| Connector / Adapter | [Channel Adapter](messaging-concepts.md#_channel_adapter) | Connect an application to a messaging system. |
+| Webhook / Event-Driven | [Event Driven Consumer](messaging-concepts.md#_event_driven_consumer) | React to messages as they arrive without polling. |
+| Gateway | [Messaging Gateway](messaging-concepts.md#_messaging_gateway) | Encapsulate access to the messaging system behind a clean interface. |
 | Wire Tap / Tap / Observe | [Wire Tap](wireTap-eip.md) | Send a copy of the message to a secondary destination for monitoring. |
 
 ## AI and Agent Integration

@@ -233,7 +233,9 @@ from("direct:start")
               apiSecret: XXXXXX
               remotePath: /root/folder1/file1.tar.gz
         - to:
-            uri: "file:///home/kermit/?fileName=file1.tar.gz"
+            uri: "file:///home/kermit/"
+            parameters:
+              fileName: file1.tar.gz
 ```
 
 Downloading a folder
@@ -522,7 +524,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDropboxPutFileName
-            constant: myfile.txt
+            expression:
+              constant:
+                expression: myfile.txt
         - to:
             uri: dropbox://put
             parameters:
@@ -635,7 +639,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelDropboxQuery
-            constant: XXX
+            expression:
+              constant:
+                expression: XXX
         - to:
             uri: dropbox://search
             parameters:
@@ -663,7 +669,7 @@ The following objects are set on message body result:
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

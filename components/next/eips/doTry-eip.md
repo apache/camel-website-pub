@@ -1,8 +1,8 @@
 # Do Try
 
-Camel supports the Java equivalent of try, catch, and finally directly in the DSL. It aims to work like its Java sisters but with more power.
+Do Try handles errors in one place of a route, as `try`, `catch` and `finally` do in Java. To handle errors for a whole route or for all routes, use `onException` and the [error handler](../../../manual/error-handler.md).
 
-In Camel, we prefix the keywords with `do` to avoid having same keyword as Java. So we have:
+The names begin with `do`, as Java does not allow the others:
 
 -   `doTry`
     
@@ -14,40 +14,11 @@ In Camel, we prefix the keywords with `do` to avoid having same keyword as Java.
     
 
 > **Important**
-> When using `doTry …​ doCatch …​ doFinally`, the regular Camel [Error Handler](../../../manual/error-handler.md) is not in use; meaning any `onException` or the likes does not trigger.
->
-> The reason is that `doTry …​ doCatch …​ doFinally` is in fact its own error handler and mimics how try/catch/finally works in Java.
-
-## EIP options
-
-The Do Try eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **outputs** | **Required** |  | List |
-| **doCatch** | Catches exceptions as part of a try, catch, finally block. |  | List |
-| **doFinally** | Path traversed when a try, catch, finally block exits. |  | FinallyDefinition |
-
-## Message Body
-
-The message body at each side of the Do Try EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP output** | what its steps end with | What its steps end with, or what the doCatch that handled the exception ends with. |
-| **Steps** | `unchanged` | 
- |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
+> For the steps in the block, the [error handler](../../../manual/error-handler.md) is not in use: no `onException`, no redelivery, and no dead letter queue.
 
 ## Using doTry …​ doCatch …​ doFinally
 
-In the route below we have all of them in action:
+This route has all of them. For an `IOException` or `IllegalStateException`, the message goes to `mock:catch`. In every case, it goes to `mock:finally`:
 
 **Java**
 
@@ -115,7 +86,7 @@ The route above, drawn by Camel:
 
 ### Using onWhen with doCatch
 
-You can use [Predicates](../../../manual/predicate.md) with `doCatch` to make it determine at runtime if the block should be triggered or not. In this example, we only want to trigger if the caused exception message contains the word **Damn**.
+A `doCatch` can have a [predicate](../../../manual/predicate.md), and is then only used when it is `true`. In this example, the first `doCatch` is only for an exception with the word **Damn** in its message.
 
 **Java**
 
@@ -228,6 +199,8 @@ If an exception is thrown in the `doFinally` block while an exception from the `
 
 Using `stop()` inside the `doTry` or `doCatch` block stops routing the message, and the `doFinally` block is not executed.
 
+A `doCatch` for the `RollbackExchangeException` of a [Rollback](rollback-eip.md) runs its steps, but the rollback stays: after the block, the exchange fails with this exception.
+
 ### Nested doTry …​ doCatch
 
 When nesting `doTry …​ doCatch` from an outer `doTry …​ doCatch` EIP, pay extra attention when using Java DSL as the Java programming language is not _indent aware_ so you may write code that is indented in a way where you think a catch block is associated with the other doTry, but it is not.
@@ -263,3 +236,30 @@ from("direct:test")
         .log("docatch 2")
     .end();
 ```
+
+## Options
+
+The Do Try eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **outputs** | **Required** |  | List |
+| **doCatch** | Catches exceptions as part of a try, catch, finally block. |  | List |
+| **doFinally** | Path traversed when a try, catch, finally block exits. |  | FinallyDefinition |
+
+## Message Body
+
+The message body at each side of the Do Try EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | what its steps end with | What its steps end with, or what the doCatch that handled the exception ends with. |
+| **Steps** | `unchanged` | 
+ |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).

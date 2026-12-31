@@ -64,7 +64,7 @@ from("direct:test").
 **XML**
 
 ```xml
-<bean id="myValidationProviderResolver" class="org.apache.camel.component.bean.validator.HibernateValidationProviderResolver"/>
+<bean name="myValidationProviderResolver" type="org.apache.camel.component.bean.validator.HibernateValidationProviderResolver"/>
 ```
 
 ## Example
@@ -229,9 +229,11 @@ from("direct:start")
 **XML**
 
 ```xml
-<bean id="myMessageInterpolator" class="my.MessageInterpolator" />
-<bean id="myTraversableResolver" class="my.TraversableResolver" />
-<bean id="myConstraintValidatorFactory" class="my.ConstraintValidatorFactory" />
+<camel>
+  <bean name="myMessageInterpolator" type="my.MessageInterpolator"/>
+  <bean name="myTraversableResolver" type="my.TraversableResolver"/>
+  <bean name="myConstraintValidatorFactory" type="my.ConstraintValidatorFactory"/>
+</camel>
 ```
 
 It’s also possible to describe your constraints as XML and not as Java annotations. In this case, you have to provide the files `META-INF/validation.xml` and `constraints-car.xml` which could look like this:
@@ -323,7 +325,7 @@ from("direct:start")
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

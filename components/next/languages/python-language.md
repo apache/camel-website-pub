@@ -1,10 +1,50 @@
 # Python
 
-**Since Camel 3.19**
-
 Camel allows [Python](https://www.jython.org/) to be used as an [Expression](../../../manual/expression.md) or [Predicate](../../../manual/predicate.md) in Camel routes.
 
 For example, you can use Python in a [Predicate](../../../manual/predicate.md) with the [Content-Based Router](../eips/choice-eip.md) EIP.
+
+-   **Category**: Python, Script
+-   **Use it as**: Expression or predicate: `python`
+-   **Status**: Experimental, since Camel 3.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/python.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/python.md) (JVM only)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-python</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-python-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-python</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-python` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (3) | [Message Body](#_generated_body)
 
 ## Python Options
 
@@ -95,18 +135,4 @@ A Python expression that sets the message body from the body and a header:
                 expression: "'Hello ' + str(body) + ', your priority is ' + str(headers.get('priority'))"
         - to:
             uri: log:greeting
-```
-
-## Dependencies
-
-To use Python in your Camel routes, you need to add the dependency on **camel-python** which implements the Python language.
-
-If you use Maven, you could add the following to your `pom.xml`, substituting the version number for the latest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-python</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ```

@@ -2,7 +2,7 @@
 
 The [Hazelcast](http://www.hazelcast.com/) PN Counter component is one of Camel Hazelcast Components which allows you to access a Hazelcast PN Counter (CRDT counter). A PN Counter is a Conflict-free Replicated Data Type (CRDT) that provides a distributed counter with eventual consistency guarantees.
 
-This component is not a direct replacement for the hazelcast-atomicvalue component that is available in Camel 2.7 → 4.19, but it does replicate most of the functionality (get / increment / decrement / getAndAdd / destroy) apart from the compare method.
+It replaces most of the hazelcast-atomicvalue component, which Camel no longer has: get, increment, decrement, getAndAdd and destroy, but not the compare method.
 
 -   **Category**: Cache, Clustering
 -   **Use it as**: Producer only (`to`)
@@ -271,7 +271,7 @@ Destroys the PN Counter instance: `template.sendBody("direct:destroy", null);`
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

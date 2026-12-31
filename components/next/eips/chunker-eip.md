@@ -9,30 +9,6 @@ The chunker uses the [document splitters](https://docs.langchain4j.dev/tutorials
 > **Note**
 > The chunker replaces the deprecated [Tokenizer EIP](tokenizer-eip.md). See [Migrating from the Tokenizer EIP](#_migrating_from_the_tokenizer_eip).
 
-## EIP options
-
-The Chunk eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **splitter** | **Required** The document splitter, which decides where the text is cut: recursive (paragraphs, then lines, sentences, words and characters), paragraph, line, sentence, word or character. |  | DocumentSplitterDefinition |
-
-## Message Body
-
-The message body at each side of the Chunk EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP input** | `text`, `bytes`, `stream`, `file`, `pojo` or `null` | Text, bytes, a stream, a file or a LangChain4j Document. With a parser, the bytes are parsed first; without one, they are read as text. A null body gives an empty List. |
-| **EIP output** | `list` (`java.util.List`) | The segments in order: a List of String, or of LangChain4j TextSegment with textSegments. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
 ## Splitters
 
 The chunker has exactly one splitter. Each splitter cuts the text at a kind of boundary and packs the parts into segments of at most `maxSegmentSize`. A part that is too long on its own is split again at the next, smaller boundary:
@@ -78,7 +54,9 @@ Chunk a text into segments of at most 32 characters, which repeat at most 14 cha
               maxSegmentSize: 32
               maxOverlap: 14
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - to:
                   uri: mock:segment
@@ -140,11 +118,15 @@ Split the `List` with the [Split EIP](split-eip.md), for example to embed each s
               maxSegmentSize: 1000
               maxOverlap: 200
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - setVariable:
                   name: text
-                  simple: "${body}"
+                  expression:
+                    simple:
+                      expression: "${body}"
               - to:
                   uri: openai:embeddings
                   parameters:
@@ -212,7 +194,9 @@ The embedding endpoints refuse an empty batch: when the text can be blank, filte
               maxSegmentSize: 1000
               maxOverlap: 200
         - filter:
-            simple: "${body.size()} > 0"
+            expression:
+              simple:
+                expression: "${body.size()} > 0"
             steps:
               - to:
                   uri: openai:embeddings
@@ -302,7 +286,9 @@ Chunk each PDF that arrives in a folder:
               maxOverlap: 200
               parser: apache-pdfbox
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - to:
                   uri: direct:embed
@@ -435,6 +421,30 @@ Maven users need to add the following dependency, and the dependency of the pars
 ```
 
 See [LangChain4j Chunker](../others/langchain4j-chunker.md) for the versions of the LangChain4j dependencies.
+
+## Options
+
+The Chunk eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **splitter** | **Required** The document splitter, which decides where the text is cut: recursive (paragraphs, then lines, sentences, words and characters), paragraph, line, sentence, word or character. |  | DocumentSplitterDefinition |
+
+## Message Body
+
+The message body at each side of the Chunk EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP input** | `text`, `bytes`, `stream`, `file`, `pojo` or `null` | Text, bytes, a stream, a file or a LangChain4j Document. With a parser, the bytes are parsed first; without one, they are read as text. A null body gives an empty List. |
+| **EIP output** | `list` (`java.util.List`) | The segments in order: a List of String, or of LangChain4j TextSegment with textSegments. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
 
 ## See Also
 

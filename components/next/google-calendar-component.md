@@ -11,7 +11,7 @@ In the case of a [service account](https://developers.google.com/identity/protoc
 -   **Consumer**: Polls every 500 milliseconds by default, set with [`delay`](#_endpoint_query_option_delay)
 -   **Status**: Stable, since Camel 2.15
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/google-calendar.md), [Quarkus](../../camel-quarkus/next/reference/extensions/google-calendar.md) (JVM and native)
--   **Secrets**: [`accessToken`](#_endpoint_query_option_accessToken), [`clientSecret`](#_endpoint_query_option_clientSecret), [`refreshToken`](#_endpoint_query_option_refreshToken), [`emailAddress`](#_endpoint_query_option_emailAddress) and [2 more](#_endpoint_options)  
+-   **Secrets**: [`accessToken`](#_endpoint_query_option_accessToken), [`clientSecret`](#_endpoint_query_option_clientSecret), [`refreshToken`](#_endpoint_query_option_refreshToken), [`emailAddress`](#_endpoint_query_option_emailAddress) and [2 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 
 Add the component to your project:
@@ -80,7 +80,7 @@ The endpoint is the API name and the method name, such as `events/quickAdd`. The
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

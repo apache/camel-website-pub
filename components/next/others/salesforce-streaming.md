@@ -303,21 +303,24 @@ from("salesforce:subscribe:data/Employee__ChangeEvent?replayId=-1")
       parameters:
         replayId: -1
       steps:
-        - log: "being notified of all change events"
+        - log:
+            message: "being notified of all change events"
 - route:
     from:
       uri: salesforce:subscribe:data/AccountChangeEvent
       parameters:
         replayId: -1
       steps:
-        - log: "being notified of change events for Account records"
+        - log:
+            message: "being notified of change events for Account records"
 - route:
     from:
       uri: salesforce:subscribe:data/Employee__ChangeEvent
       parameters:
         replayId: -1
       steps:
-        - log: "being notified of change events for Employee__c custom object"
+        - log:
+            message: "being notified of change events for Employee__c custom object"
 ```
 
 More details about how to use the Camel Salesforce component change data capture capabilities could be found in the [ChangeEventsConsumerIntegrationTest](https://github.com/apache/camel/tree/main/components/camel-salesforce/camel-salesforce-component/src/test/java/org/apache/camel/component/salesforce/ChangeEventsConsumerIntegrationTest.java).

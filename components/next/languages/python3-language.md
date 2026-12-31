@@ -1,12 +1,43 @@
 # Python 3
 
-**Since Camel 4.23**
-
 Camel allows [Python 3](https://www.graalvm.org/python/) (GraalPy) to be used as an [Expression](../../../manual/expression.md) or [Predicate](../../../manual/predicate.md) in Camel routes.
 
 This language is distinct from [Python](python-language.md), which uses Jython and is limited to Python 2.7.
 
 For example, you can use Python 3 in a [Predicate](../../../manual/predicate.md) with the [Content-Based Router](../eips/choice-eip.md) EIP.
+
+-   **Category**: Python, Script
+-   **Use it as**: Expression or predicate: `python3`
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/python3.md)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-python3</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-python3-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-python3` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (3) | [Message Body](#_generated_body)
 
 ## Python 3 Options
 
@@ -160,20 +191,8 @@ You can load the script from an external resource with the `resource:scheme:loca
 
 ## Dependencies
 
-To use Python 3 in your Camel routes, you need to add the dependency on **camel-python3**, which implements the Python 3 language with GraalPy.
+`camel-python3` implements the Python 3 language with GraalPy. The GraalPy runtime (language + standard library + Truffle) is large, on the order of 100+ MB of JARs. That is expected for embedding CPython-compatible Python 3 on the JVM.
 
-The GraalPy runtime (language + standard library + Truffle) is large, on the order of 100+ MB of JARs. That is expected for embedding CPython-compatible Python 3 on the JVM.
-
-If you use Maven, you could add the following to your `pom.xml`, substituting the version number for the latest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-python3</artifactId>
-  <version>x.x.x</version>
-</dependency>
-```
-
-GraalPy 25.x embeds CPython 3.12. On JDK 17 it typically runs in interpreter-only mode; on JDK 21+ and on a GraalVM JDK it can use the optimizing runtime. On JDK 24+ you may need `--enable-native-access=ALL-UNNAMED` (the unit tests already set this). GraalPy is skipped on `s390x` and `ppc64le` in the same way as camel-javascript.
+GraalPy 25.x embeds CPython 3.12. On JDK 24+ you may need `--enable-native-access=ALL-UNNAMED` (the unit tests already set this). GraalPy is skipped on `s390x` and `ppc64le` in the same way as camel-javascript.
 
 GraalPy is licensed under MIT, the Python Software Foundation License, and the Universal Permissive License (UPL), which are ASF Category A licenses.

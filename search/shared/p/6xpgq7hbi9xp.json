@@ -1,1 +1,0 @@
-{"u":"/manual/browsable-endpoint.html","t":"BrowsableEndpoint","d":"The org.apache.camel.spi.BrowsableEndpoint is an extension interface an Endpoint may implement to support the browsing of the Message Exchanges which are…","c":"User manual"}

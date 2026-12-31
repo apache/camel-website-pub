@@ -1,7 +1,5 @@
 # Jackson XML 3
 
-**Since Camel 4.19**
-
 Jackson XML is a Data Format that uses the [Jackson library](https://github.com/FasterXML/jackson/) with the [XMLMapper extension](https://github.com/FasterXML/jackson-dataformat-xml) to unmarshal an XML payload into Java objects or to marshal Java objects into an XML payload.
 
 > **Tip**
@@ -43,6 +41,39 @@ from("activemq:My.Queue")
         - to:
             uri: mqseries:Another.Queue
 ```
+
+-   **Category**: XML
+-   **Use it as**: `jacksonXml` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 4.19
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/jackson3xml.md)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-jackson3xml</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jackson3xml-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-jackson3xml` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_dataformat_options) (17) | [Message Body](#_generated_body)
 
 ## JacksonXML Options
 
@@ -95,18 +126,18 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ## Usage
 
-### Using Jackson XML in Spring DSL
+### Using Jackson XML in the XML DSL
 
-When using Data Format in Spring DSL, you need to declare the data formats first. This is done in the `dataFormats` XML tag:
+To use a data format in several routes, declare it once. This is done in the `dataFormats` XML tag:
 
-_XML-only: declaring a named data format in Spring XML_
+_XML-only: declaring a named data format_
 
 ```xml
-        <dataFormats>
-            <!-- here we define an XML data format with the id jack and that it should use the TestPojo as the class type when
-                 doing unmarshal. The unmarshalType is optional, if not provided Camel will use a Map as the type -->
-            <jacksonXml id="jack" unmarshalType="org.apache.camel.component.jackson3xml.TestPojo"/>
-        </dataFormats>
+<dataFormats>
+    <!-- here we define an XML data format with the id jack and that it should use the TestPojo as the class type when
+         doing unmarshal. The unmarshalType is optional, if not provided Camel will use a Map as the type -->
+    <jacksonXml id="jack" unmarshalType="org.apache.camel.component.jackson3xml.TestPojo"/>
+</dataFormats>
 ```
 
 And then you can refer to this id in the route:
@@ -237,7 +268,7 @@ format.setInclude("NON_NULL");
 
 Or from XML DSL you configure this as
 
-_XML-only: configuring include option in Spring XML_
+_XML-only: configuring include option_
 
 ```xml
 <dataFormats>
@@ -260,7 +291,7 @@ format.setAllowJmsType(true);
 
 Or from XML DSL you configure this as:
 
-_XML-only: configuring allowJmsType in Spring XML_
+_XML-only: configuring allowJmsType_
 
 ```xml
 <dataFormats>
@@ -285,7 +316,7 @@ format.setUnmarshalType(MyPojo.class);
 
 And if you use XML DSL then you configure to use a list using `useList` attribute as shown below:
 
-_XML-only: configuring useList in Spring XML_
+_XML-only: configuring useList_
 
 ```xml
 <dataFormats>
@@ -295,7 +326,7 @@ _XML-only: configuring useList in Spring XML_
 
 And you can specify the POJO type also
 
-_XML-only: configuring useList with unmarshalType in Spring XML_
+_XML-only: configuring useList with unmarshalType_
 
 ```xml
 <dataFormats>
@@ -307,7 +338,7 @@ _XML-only: configuring useList with unmarshalType in Spring XML_
 
 You can use custom Jackson modules by specifying the class names of those using the moduleClassNames option as shown below.
 
-_XML-only: configuring moduleClassNames in Spring XML_
+_XML-only: configuring moduleClassNames_
 
 ```xml
 <dataFormats>
@@ -317,16 +348,16 @@ _XML-only: configuring moduleClassNames in Spring XML_
 
 When using `moduleClassNames` then the custom Jackson modules are not configured, by created using default constructor and used as-is. If a custom module needs any custom configuration, then an instance of the module can be created and configured, and then use modulesRefs to refer to the module as shown below:
 
-_XML-only: configuring moduleRefs with bean declaration in Spring XML_
+_XML-only: configuring moduleRefs with bean declaration_
 
 ```xml
-<bean id="myJacksonModule" class="com.foo.MyModule">
-  ... // configure the module as you want
-</bean>
+<camel>
+  <bean name="myJacksonModule" type="com.foo.MyModule"/>
 
-<dataFormats>
+  <dataFormats>
     <jacksonXml id="jacksonxml" useList="true" unmarshalType="com.foo.MyPojo" moduleRefs="myJacksonModule"/>
-</dataFormats>
+  </dataFormats>
+</camel>
 ```
 
 Multiple modules can be specified separated by comma, such as `moduleRefs="myJacksonModule,myOtherModule"`.
@@ -335,7 +366,7 @@ Multiple modules can be specified separated by comma, such as `moduleRefs="myJac
 
 Jackson XML has a number of features you can enable or disable, which its XmlMapper uses. For example, to disable failing on unknown properties when marshalling, you can configure this using the disableFeatures:
 
-_XML-only: configuring disableFeatures in Spring XML_
+_XML-only: configuring disableFeatures_
 
 ```xml
 <dataFormats>
@@ -399,7 +430,7 @@ If there is a single `XmlMapper` instance available in the Camel registry, it wi
 
 Using the `prettyPrint` option one can output a well-formatted XML while marshalling:
 
-_XML-only: configuring prettyPrint in Spring XML_
+_XML-only: configuring prettyPrint_
 
 ```xml
 <dataFormats>
@@ -416,18 +447,3 @@ from("direct:inPretty").marshal().jacksonXml(true);
 ```
 
 Please note that there are 5 different overloaded `jacksonXml()` DSL methods which support the `prettyPrint` option in combination with other settings for `unmarshalType`, `jsonView` etc.
-
-## Dependencies
-
-To use Jackson XML in your Camel routes, you need to add the dependency on **camel-jacksonxml** which implements this data format.
-
-If you use Maven, you could add the following to your `pom.xml`, substituting the version number for the latest & greatest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-jackson3xml</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-```

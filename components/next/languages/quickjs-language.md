@@ -1,7 +1,5 @@
 # QuickJS
 
-**Since Camel 4.23**
-
 The QuickJS language evaluates JavaScript as an [Expression](../../../manual/expression.md) or [Predicate](../../../manual/predicate.md) in Camel routes.
 
 `camel-javascript` provides GraalVM JavaScript with Java interoperability, while `camel-quickjs` provides a lightweight pure-Java JavaScript runtime using QuickJS4J and JSON-based data exchange.
@@ -11,6 +9,40 @@ QuickJS4J compiles QuickJS to WebAssembly and runs it as Java bytecode through E
 Do not treat this language as a drop-in replacement for [JavaScript](js-language.md). The scripting APIs and Exchange bindings are different.
 
 For example, you can use QuickJS in a [Predicate](../../../manual/predicate.md) with the [Content-Based Router](../eips/choice-eip.md) EIP.
+
+-   **Category**: JavaScript, Script
+-   **Use it as**: Expression or predicate: `quickjs`
+-   **Status**: Preview, since Camel 4.23
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/quickjs.md)
+-   **Configure it**: `camel.language.quickjs.*` in `application.properties`, see [the options](#_language_configuration)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-quickjs</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-quickjs-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-quickjs` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (3) | [Language Configuration](#_language_configuration) (2) | [Message Body](#_generated_body)
 
 ## QuickJS Options
 
@@ -272,16 +304,4 @@ You can load the script from an external resource with the `resource:scheme:loca
 
 ## Dependencies
 
-To use QuickJS in your Camel routes, you need to add the dependency on **camel-quickjs**.
-
 QuickJS4J is licensed under Apache License 2.0 (ASF Category A).
-
-If you use Maven, you could add the following to your `pom.xml`, substituting the version number for the latest release.
-
-```xml
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-quickjs</artifactId>
-  <version>x.x.x</version>
-</dependency>
-```

@@ -1,7 +1,5 @@
 # Jactl
 
-**Since Camel 4.22**
-
 Camel has support for using [Jactl](https://jactl.io).
 
 Jactl is a scripting language with syntax borrowed from Groovy with a little Perl mixed in.
@@ -9,6 +7,39 @@ Jactl is a scripting language with syntax borrowed from Groovy with a little Per
 It compiles to bytecode for fast execution speed while providing a secure, locked down, sandbox environment out-of-the-box.
 
 If you need Jactl scripts to have access to Java classes you can configure which classes are permitted, to provide fine-grained control over what the scripts are allowed to do. If no security is required, users can open it up so that Jactl scripts have access to all classes.
+
+-   **Category**: Script
+-   **Use it as**: Expression or predicate: `jactl`
+-   **Status**: Stable, since Camel 4.22
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/jactl.md)
+
+Add the language to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-jactl</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-jactl-starter</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-jactl` when a route uses the language.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Options](#_language_options) (3) | [Message Body](#_generated_body)
 
 ## Jactl Options
 
@@ -35,20 +66,6 @@ With `resultType` set: an object of the class it names, or null.
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-## Dependency
-
-To enable the use of Jactl scripts in your Camel routes you will need to add a dependency on **camel-jactl**.
-
-For example with Maven, in the `dependencies` section of your `pom.xml`:
-
-```xml
-<dependency>
- <groupId>org.apache.camel</groupId>
- <artifactId>camel-jactl</artifactId>
- <version>x.y.z</version>
-</dependency>
-```
 
 ## Usage
 

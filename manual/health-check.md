@@ -1,225 +1,110 @@
 # Health Checks
 
-Camel provides support to probe the state of an integration via a pluggable Health Check strategy based on the following concepts:
+Camel can tell whether the application works: Camel itself, the routes, the consumers that read from other systems, and your own checks. Kubernetes and load balancers ask for this on an HTTP endpoint.
 
--   **HealthCheck:** represents a health check and defines its basic contract.
-    
--   **HealthCheck.Result:** the result of invoking a health check, built with `HealthCheckResultBuilder`.
-    
--   **HealthCheckRegistry:** a registry for health checks. There is a single default implementation and end users should really not implement their own.
-    
--   **HealthCheckRepository:** a simple interface to define health check providers. By default there is one that grabs all the checks available in the registry so you can add your own check i.e. instantiating your bean in spring/spring-boot; components can provide their own repository.
-    
+## Example
 
-## Health checks out of the box
-
-Camel provides the following health checks out of the box:
-
--   _context_ - A `HealthCheck` which performs check whether the `CamelContext` is started. This can be used for readiness checks; to know when Camel is fully started and ready to handle traffic.
-    
--   _routes_ - A `HealthCheckRepository` which discovers all the available routes in `CamelContext` and checks whether they are all started. This can be used for readiness checks; to know when Camel is fully started and ready to handle traffic. Combining with the supervised `RouteController` this allows to perform readiness check for routes that are under supervising, such as troublesome routes that may not start up the first time, and are retried to be started in the background with backoff delays.
-    
--   _consumers_ - A `HealthCheckRepository` which discovers all the consumers from all the routes in `CamelContext` enabling fine-grained checks for the route input. This means if the consumer is failing to poll new messages then the health check can detect this and report as un-healthy. Note that the consumer will be DOWN during its initialization and until at least one poll run has been executed, to know whether that poll was a success or not. And if the poll was a success then the consumer is UP. This is on purpose to avoid having the health check to be initially UP and then after first poll run then DOWN again because the consumer cannot poll from external system; which causes the health check to be _flaky_.
-    
--   _producers_ - A `HealthCheckRepository` which are for producer based health-checks. There are a few components which comes with producer health checks such as `camel-kafka` and many of the `AWS` components. However, producer health checks are by default disabled. See further below for how to enable producer health checks.
-    
--   _registry_ - A `HealthCheckRepository` which discovers all the available custom `HealthCheck` instances in the `Registry`.
-    
-
-## IDs
-
-A `HealthCheck` and `HealthCheckRegistry` has an ID. The ID has the name syntax `**name**-health-check`, or `**name**-health-check-repository`. With the suffix `-health-check` or `-health-check-repository`. When looking up or resolving by IDs then the shorthand name can be used.
-
-For example `context-health-check` is the ID but can also be used by its shorthand `context`.
-
-The ID of the consumer health checks is the route id with `consumer:` as prefix, i.e. if the route is named foo, then the ID is `consumer:foo`.
-
-## Readiness and Liveness
-
-Readiness and Liveness probes serve distinct purposes. Readiness indicates whether the application is ready to serve requests or traffic. Liveness probes indicates whether the application is alive and functioning.
-
-A health check is by default used for readiness checks only. Of the checks that Camel provides, only `context` is also used for liveness.
-
-   
-| Health check | Readiness | Liveness | When it is DOWN on Kubernetes |
-| --- | --- | --- | --- |
-| `context` | Yes | Yes | The pod gets no traffic, and is restarted |
-| All others, such as `routes` and `consumers`, and custom checks by default | Yes | No | The pod gets no traffic, but is not restarted |
-
-So a broker or database that is not available does not restart the pod, which would not help.
-
-To check whether a health check is usable for readiness or liveness:
-
-```java
-HealthCheck healthCheck = HealthCheckHelper.getHealthCheck(camelContext, healthCheckId);
-
-System.out.println("Readiness=" + healthCheck.isReadiness());
-System.out.println("Live=" + healthCheck.isLiveness());
-```
-
-To use a custom health check for liveness, override `isLiveness` and return `true`. If it is for liveness only, also override `isReadiness` and return `false`. Do this only for a problem that a restart solves.
-
-```java
-@Override
-public boolean isLiveness() {
-    return true; // the default is false
-}
-
-@Override
-public boolean isReadiness() {
-    return false; // the default is true
-}
-```
-
-## Configuring health-check
-
-Camel supports to configure health checks from configuration files.
-
-Camel will automatically enable `context`, `routes`, `consumers`, `producers` and `registry` health-checks if `camel-health` is detected on the classpath. They are all enabled by default (except for `producers` which is disabled).
-
-However, you can configure them, for example to turn them off:
-
-```properties
-# global option to turn health-check off (will not install health-check)
-### camel.health.enabled=false
-
-# allows to enable or disable health-checks from startup
-# for example to only use context health-check
-camel.health.routesEnabled=false
-camel.health.consumersEnabled=false
-camel.health.registryEnabled=false
-```
-
-The same can also be done programmatically in Java using the Camel health API:
-
-```java
-HealthCheckRepository consumersHealthCheckRepository = HealthCheckHelper.getHealthCheckRepository(context, "consumers");
-
-if (consumersHealthCheckRepository != null) {
-    consumersHealthCheckRepository.setEnabled(false);
-}
-```
-
-### How to consume the health check
-
-Once you have the health check exposed as a service and the application is up and running, you can check it by accessing the related endpoint. The examples below use port 9876, which is the port that [camel-observability-services](../components/4.22.x/others/observability-services.md) presets. With Camel Main, the health endpoint is served by the [HTTP management server](management-http-server.md), whose default port is 8080 (`camel.management.port`).
+Add [camel-observability-services](../components/4.22.x/others/observability-services.md), or run with `camel run --observe`, and ask for the health on port 9876:
 
 ```bash
 $ curl http://localhost:9876/observe/health
 {
-    "status": "UP",
+    "status": "DOWN",
     "checks": [
-        {
-            "name": "context",
-            "status": "UP"
-        },
-        {
-            "name": "route:route1",
-            "status": "UP"
-        },
-        {
-            "name": "consumer:route1",
-            "status": "UP"
-        }
+        { "name": "context", "status": "UP" },
+        { "name": "route:orders", "status": "UP" },
+        { "name": "consumer:orders", "status": "DOWN",
+          "message": "Consumer failed polling 11 times route: orders (file://inbox)" }
     ]
 }
 ```
 
+The HTTP status is 200 for `UP`, and 503 for `DOWN`. On the command line, `camel get health` shows the same as a table.
+
+There are three addresses:
+
+ 
+| Address | Answers |
+| --- | --- |
+| `/observe/health/ready` | Can the application take work now? For the readiness probe |
+| `/observe/health/live` | Does it need a restart? For the liveness probe |
+| `/observe/health` | All checks together |
 > **Note**
-> The port and the path depend on the runtime and the configuration: with Camel Main they are `camel.management.port` (default 8080) and `camel.management.healthPath` (default `/observe/health`), see [HTTP Management Server](management-http-server.md).
+> The port and the path depend on the runtime. With Camel Main and without `camel-observability-services`, the port is `camel.management.port` (8080 by default), see [HTTP Management Server](management-http-server.md). For the probes on Kubernetes, see [Camel on Kubernetes](kubernetes.md).
 
-When you’re running on certain runtimes you will get more information by default. This is also possible in the `camel-main` runtime provider. However, you’ll need to specify that as a request parameter:
+## The Checks
 
-```bash
-$ curl http://localhost:9876/observe/health?data=true
-{
-    "status": "UP",
-    "checks": [
-        {
-            "name": "context",
-            "status": "UP",
-            "data": {
-                 "check.group": "camel",
-                 "check.id": "context",
-                 "check.kind": "ALL",
-                 "context.name": "camel-1",
-                 "context.phase": "5",
-                 "context.status": "Started",
-                 "context.version": "4.25.0-SNAPSHOT",
-                 "failure.count": "0",
-                 "invocation.count": "2",
-                 "invocation.time": "2025-03-20T09:43:01.870896479+01:00[Europe/Madrid]",
-                 "success.count": "2",
-                 "success.start.time": "2025-03-20T09:42:59.074646004+01:00[Europe/Madrid]",
-                 "success.time": "2025-03-20T09:43:01.870896479+01:00[Europe/Madrid]"
-            }
-        },
-...
-```
+   
+| Check | `DOWN` when | On by default | Liveness |
+| --- | --- | --- | --- |
+| `context` | Camel has not started, or is stopping | yes | yes |
+| `route:<id>` | The route is not started | yes | no |
+| `consumer:<id>` | The consumer of the route cannot read, for example the last poll failed | yes | no |
+| `producer:<component>-…​` | A system that the route sends to does not answer. Only some components have it, such as Kafka and many of AWS. | no | no |
+| `route-controller` | The [supervising route controller](route-controller.md) tries a route again, or gave up | yes | no |
+| `security-policy` | The configuration breaks a rule of the [security policy](security-policy.md) | yes | no |
+| Your own | You decide, see [Writing Your Own Check](#_writing_a_custom_health_check) | yes | no |
 
-### Configuring Initial State
+-   A route with `autoStartup` set to `false` is always `UP`, as it is you who starts it.
+    
+-   A producer check is added when the producer starts. For `toD` and with `lazyStartProducer`, this is the first message.
+    
 
-The initial state of health checks (readiness). There are the following states: UP, DOWN, UNKNOWN.
+## What It Does to a Pod
 
-By default, the state is DOWN, is regarded as being pessimistic/careful. This means that the overall health checks may report as DOWN during startup and then only if everything is up and running flip to being UP.
+ 
+| `DOWN` | Kubernetes |
+| --- | --- |
+| Readiness | Sends no requests to the pod, until it is `UP` again |
+| Liveness | Restarts the pod |
 
-Setting the initial state to UP, is regarded as being optimistic. This means that the overall health checks may report as UP during startup and then if a consumer or other service is in fact unhealthy, then the health checks can flip being DOWN.
+Only `context` is used for liveness. A broker or a database that is down does not restart the pod, which would not help.
 
-Setting the state to UNKNOWN means that some health check would be reported in unknown state, especially during early bootstrap where a consumer may not be fully initialized or validated a connection to a remote system.
+> **Important**
+> _One_ consumer that cannot read makes the _whole_ application not ready. When the broker is down, the pods get no HTTP requests either, also not for routes that do not need the broker. If you do not want this, turn off the checks for these consumers.
 
-This option allows to pre-configure the state for different modes.
+## Turn Checks On and Off
 
-### Excluding health-checks
+In `application.properties`:
 
-By default, all enabled health checks are invoked by Camel when check the health status.
+ 
+| Setting | Effect |
+| --- | --- |
+| `camel.health.exclude-pattern = consumer:poll` | Leaves out the check of this consumer |
+| `camel.health.exclude-pattern = orders*,producer:aws*` | Leaves out the checks of the routes and consumers whose route id starts with `orders`, and all producer checks of AWS |
+| `camel.health.consumers-enabled = false` | Leaves out the checks of all consumers |
+| `camel.health.routes-enabled = false` | Leaves out the checks of all routes |
+| `camel.health.registry-enabled = false` | Leaves out your own checks |
+| `camel.health.producers-enabled = true` | Adds the checks of the producers |
+| `camel.component.kafka.health-check-consumer-enabled = false` | Leaves out the consumer checks of one component. There is also `health-check-producer-enabled`. |
+| `camel.health.enabled = false` | Turns off all health checks |
 
-It is possible to specify checks that should be excluded, for example a specific route by the route-id.
+## How Much the Answer Says
 
-```properties
-camel.health.exclude-pattern = myroute
-```
+ 
+| `camel.health.exposure-level` | The answer has |
+| --- | --- |
+| `default` | The status, and only the checks that are `DOWN` |
+| `full` | All checks, and the message of the exception. This is what `camel-observability-services` sets. |
+| `oneline` | Only `UP` or `DOWN` |
 
-You can specify multiple patterns (and use wildcards) such as:
+With Camel Main, you can also ask for more with one request: `?exposureLevel=full`, `?data=true` for the numbers of each check, and `?stackTrace=true` for the exception.
 
-```properties
-camel.health.exclude-pattern = myroute,foo,bar*
-```
+> **Tip**
+> The messages can have names of servers and folders in them. Use `oneline` when others can reach the address.
 
-#### Routes that are not automatically started
+## While the Application Starts
 
-If a route is configured to not to automatically start (`autoStartup=false`), then the route and its corresponding consumer health checks is always up as it is externally managed.
+A consumer that polls does not know whether it can read before the first poll is done. Until then, its check has the state from `camel.health.initial-state`:
 
-### Turning off consumer level Health Checks
+ 
+| State | Effect |
+| --- | --- |
+| `DOWN` (default) | The application gets work only after each consumer has read once. The first poll can take a while: it runs after `initialDelay`. |
+| `UP` | The application is ready earlier, and can become `DOWN` when the first poll fails |
+| `UNKNOWN` | The check says that it does not know yet |
 
-If routes health check is enabled then they will execute consumer health checks as well as part of an aggregated response.
-
-The consumer checks can be turned off, to only use the route level checks (status of the route)
-
-```properties
-camel.health.consumersEnabled=false
-```
-
-You can also turn off individual consumers by prefixing the ID with `consumer:` and the route id:
-
-```properties
-camel.health.exclude-pattern = consumer:myroute*
-```
-
-which will turn off checks for all consumers on routes that starts with `myroute` in the route ID.
-
-Or you can turn off producer based health checks by their component name:
-
-```properties
-camel.health.exclude-pattern = producer:kafka*
-```
-
-Or all AWS producer health-checks
-
-```properties
-camel.health.exclude-pattern = producer:aws*
-```
-
-### Detecting a poll that hangs
+## Detecting a Poll That Hangs
 
 The health check of a polling consumer (such as file, ftp, sftp, sql, jpa, mail or aws2-s3) reports on the polls that are done: DOWN when the last poll failed, UP when it succeeded. A poll that does not return is not seen, so the check stays UP for as long as that poll hangs: for example a poll that waits in a socket read on a connection that went silent, with a client that has no read timeout (such as the PostgreSQL JDBC driver with its default `socketTimeout=0`).
 
@@ -240,98 +125,31 @@ The option is off by default (`0`). The value is in milliseconds, or a duration 
 
 The check also applies before the first poll is done, which is otherwise reported with the initial state (see _Configuring Initial State_ above), and to consumers that mark themselves ready before their poll is done. With more than one concurrent poll (the `scheduler.concurrentConsumers` option), the check is DOWN when polls are in progress and none has started for longer than `healthCheckMaxPollDuration`.
 
-### Turning on producer level Health Checks
+## Writing Your Own Check
 
-Only consumer based health checks is enabled by default.
-
-Some components (in particular AWS) provides also health checks for producers. These health checks can be enabled via:
-
-```properties
-camel.health.producersEnabled=true
-```
-
-A producer health check is added when its producer starts: for a `to` in a route, when the route starts, and for a `ProducerTemplate`, a `toD` or an endpoint with `lazyStartProducer=true`, when it first sends to the endpoint. Until then the check is not in the health report.
-
-### Turning off health checks from components
-
-Some Camel components comes with health checks.
-
-For example to turn off both consumer and producer health checks from Kafka:
-
-```properties
-camel.component.kafka.health-check-consumer-enabled = false
-camel.component.kafka.health-check-producer-enabled = false
-```
-
-> **Tip**
-> You can turn of either consumer, producer or both.
-
-## JMX management
-
-The health check is manageable via JMX (requires `camel-management` JAR on the classpath). You can find the `DefaultHealthCheck` MBean under the `health` node in the Camel JMX tree.
-
-This MBean allows at runtime to manage health checks where you can enable and disable checks based on their IDs. As well have the latest status whether the overall health check is healthy or not. The MBean also allows invoking health checks based on IDs (or all of them).
-
-### Configuring level of details in the health check responses
-
-The option `exposureLevel` sets the level of details to exposure as result of invoking health checks.
-
-There are the following levels:
-
--   _full_ - The full level will include all details and status from all the invoked health checks.
-    
--   _default_ - The default level will report UP if everything is okay, and only include detailed information for health check that was DOWN.
-    
--   _oneline_ - The oneline level will only report either UP or DOWN.
-    
-
-For example to only report either as UP or DOWN then use:
-
-```properties
-camel.health.exposure-level = oneline
-```
-
-### Enriching and controlling health check responses
-
-Each health check that is invoked will gather details about the result using `HealthCheckResultBuilder`.
-
-To allow enriching and manipulating the result, then you can use `HealthCheckResultStrategy` to plug in a custom bean that can process the result, and change state, add information, remove unwanted information, etc. on the result builder.
-
-The custom bean should be registered to the Camel [Registry](registry.md) to be discovered by `camel-health`. Only one instance of the bean is allowed.
-
-## Invoking health checks
-
-You can invoke the health checks from Java by using the `org.apache.camel.health.HealthCheckHelper` which has APIs to easily invoke all the health checks and gather their results, or filter out unwanted checks, or invoke only the readiness or liveness checks.
-
-The health checks can also be invoked from JMX.
-
-## Writing a custom health check
-
-There are a limited number of health checks provided by Camel out of the box, so you may need to write your own check which you can do by implementing the _HealthCheck_ interface or by extending _AbstractHealthCheck_ which provides some useful methods.
-
-To make the health check discoverable you should annotate the class with `@HealthCheck` and the _name_\-check syntax.
+Extend `AbstractHealthCheck`, and add the check to the [registry](registry.md). Here, `@BindToRegistry` does it. With Spring Boot, use `@Component`.
 
 ```java
-import org.apache.camel.spi.annotations.HealthCheck;
+import java.io.File;
+import java.util.Map;
+
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.health.HealthCheckResultBuilder;
 import org.apache.camel.impl.health.AbstractHealthCheck;
 
-@HealthCheck("my-check")
-public final class MyHealthCheck extends AbstractHealthCheck {
+@BindToRegistry("disk")
+public class DiskHealthCheck extends AbstractHealthCheck {
 
-    public MyHealthCheck() {
-        super("myapp", "my-check");
+    public DiskHealthCheck() {
+        super("myapp", "disk");
     }
 
     @Override
     protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
-        // Default value
-        builder.unknown();
-
-        // Add some details to the check result
-        builder.detail("my.detail", getCamelContext().getName());
-
-        if (unhealtyCondition) {
-            builder.down();
+        long free = new File(".").getUsableSpace() / (1024 * 1024);
+        builder.detail("free.mb", free);
+        if (free < 500) {
+            builder.message("Only " + free + " MB left on the disk").down();
         } else {
             builder.up();
         }
@@ -339,52 +157,40 @@ public final class MyHealthCheck extends AbstractHealthCheck {
 }
 ```
 
-You can now make _MyHealthCheck_ available to Camel by adding an instance to (for example Spring application context) or directly to the Camel [Registry](registry.md).
+Your check is used for readiness only. For a problem that a restart solves, use it for liveness: override `isLiveness` to return `true`, and `isReadiness` to return `false`.
 
-## Loading custom health checks
+The check runs each time that someone asks, so it must be fast. With Quarkus, you can also write a check with [MicroProfile Health](../components/4.22.x/others/microprofile-health.md).
 
-Camel can discover and load custom health checks from classpath scanning. This requires to annotate the custom health checks with `@HealthCheck` annotation on the class (see above).
+### Checks in a JAR
 
-Then the [camel-component-maven-plugin](camel-component-maven-plugin.md) can be used to automatic generated service loader file in `META-INF/services/org/apache/camel/health-check` that Camel uses to discover the custom health checks.
-
-You must also enable loading custom health check by setting:
-
-**Application Properties**
+To use a check in several applications, put it in a JAR, with `@HealthCheck("disk-check")` from `org.apache.camel.spi.annotations` on the class. The [camel-component-maven-plugin](camel-component-maven-plugin.md) writes the file that Camel needs to find it. In the applications, set:
 
 ```properties
 camel.main.load-health-checks = true
 ```
 
-**Java**
+### Change the Results
+
+A bean of the type `HealthCheckResultStrategy` in the registry can change the result of each check: its state, or its details. There can be only one.
+
+### In a Component of Your Own
+
+When you write a component, let its consumer implement `HealthCheckAware`, and return your check. Camel uses it for the checks of the consumers.
+
+## From Java and JMX
+
+`HealthCheckHelper` runs the checks from Java:
 
 ```java
-CamelContext context = ...
-context.setLoadHealthChecks(true);
+for (HealthCheck.Result result : HealthCheckHelper.invokeReadiness(camelContext)) {
+    System.out.println(result.getCheck().getId() + " is " + result.getState());
+}
 ```
 
-> **Tip**
-> The example `main-health` has a custom health check which is loadable.
+In JMX, the MBean `DefaultHealthCheck` in the `health` node runs the checks, and turns single ones on and off while the application runs. This needs `camel-management`.
 
-### Loading custom health checks in Camel Quarkus
+## See Also
 
-If you use Camel Quarkus then you can write custom health checks with [MicroProfile Health](../components/4.22.x/others/microprofile-health.md), which Camel Quarkus can automatically discover during build time compilation and ensure are automatically loaded.
-
-Using Camel’s own health check APIs does however allow building health checks that are usable anywhere you use Camel whether its standalone, spring boot, quarkus, or something else.
-
-## Writing custom Health Check for Camel components
-
-You can implement custom health checks in Camel components .
-
-To do this, you implement the interface `HealthCheckAware` on your consumer class, which should return the custom health check in the getter method.
-
-In the custom health check implementation, you can perform the check as shown in the previous section. Camel will then use these custom component health checks when it performs **routes** health checks.
-
-## Examples
-
-There are examples for Camel at:
-
--   Camel Standalone: [main-health](https://github.com/apache/camel-examples/tree/main/main-health)
+-   Complete examples: [Camel Main](https://github.com/apache/camel-examples/tree/main/main-health), [Spring Boot](https://github.com/apache/camel-spring-boot-examples/tree/main/health-checks) and [Quarkus](https://github.com/apache/camel-quarkus-examples/tree/main/observability)
     
--   Camel Spring Boot: [health-checks](https://github.com/apache/camel-spring-boot-examples/tree/main/health-checks)
-    
--   Camel Quarkus: [observability](https://github.com/apache/camel-quarkus-examples/tree/main/observability)
+-   [Camel on Kubernetes](kubernetes.md)

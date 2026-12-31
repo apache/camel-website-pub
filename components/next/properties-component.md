@@ -9,7 +9,7 @@ The Properties component is used for property placeholders in your Camel applica
 
 The Properties component requires to load the properties (key=value pairs) from an external source such as `.properties` files. The component is pluggable, and you can configure to use other sources or write a custom implementation (for example to load from a database).
 
-Camel Main loads `application.properties` from the classpath by default. See [Where properties are loaded from](others/main.md#_where_properties_are_loaded_from) for the default locations and how to change them.
+Camel Main loads `application.properties` from the classpath by default. See [Where properties are loaded from](../../manual/camel-main.md#_where_properties_are_loaded_from) for the default locations and how to change them.
 
 ## Defining location of properties files
 
@@ -23,7 +23,7 @@ You can mark a location to be optional, which means that Camel will ignore the l
 
 ```java
 pc.setLocations(
-    "com/mycompany/override.properties;optional=true"
+    "com/mycompany/override.properties;optional=true",
     "com/mycompany/defaults.properties");
 ```
 
@@ -58,42 +58,17 @@ location=file:{{env:APP_HOME}}/etc/{{prop.name}}.properties
 
 ### Defining location of properties files in Spring XML
 
-Spring XML offers two variations to configure. You can define a spring bean as a `PropertiesComponent` which resembles the way done in Java. Or you can use the `<propertyPlaceholder>` tag.
+In an application that is made of Spring XML files, the `<camelContext>` has a `<propertyPlaceholder>` element:
+
+_XML-only: Spring XML_
 
 ```xml
-<bean id="properties" class="org.apache.camel.component.properties.PropertiesComponent">
-    <property name="location" value="classpath:com/mycompany/myprop.properties"/>
-</bean>
-```
-
-Using the `<propertyPlaceholder>` allows to configure this within the `<camelContext>` tag.
-
-_XML-only:_
-
-```xml
-<camelContext>
-   <propertyPlaceholder id="properties" location="com/mycompany/myprop.properties"/>
+<camelContext xmlns="http://camel.apache.org/schema/spring">
+  <propertyPlaceholder id="properties" location="classpath:com/mycompany/myprop.properties"/>
 </camelContext>
 ```
 
-For fine-grained configuration of the location, then this can be done as follows:
-
-_XML-only:_
-
-```xml
-<camelContext>
-  <propertyPlaceholder id="myPropertyPlaceholder">
-    <propertiesLocation
-      resolver = "classpath"
-      path     = "com/my/company/something/my-properties-1.properties"
-      optional = "false"/>
-    <propertiesLocation
-      resolver = "classpath"
-      path     = "com/my/company/something/my-properties-2.properties"
-      optional = "false"/>
-  </propertyPlaceholder>
-</camelContext>
-```
+See [Spring XML](../../manual/spring-xml-extensions.md) for the elements that only Spring XML has.
 
 ## Options
 

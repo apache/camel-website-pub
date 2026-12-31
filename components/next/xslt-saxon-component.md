@@ -2,6 +2,9 @@
 
 The XSLT Saxon component allows you to process a message using an [XSLT](http://www.w3.org/TR/xslt) template using Saxon. This can be ideal when using Templating to generate responses for requests.
 
+> **Tip**
+> Is this the right one? See [Which one should I use](../../manual/choosing.md#_transforming_a_message) for transformations.
+
 -   **Category**: Core, Transformation
 -   **Use it as**: Producer only (`to`)
 -   **Status**: Stable, since Camel 3.0
@@ -169,7 +172,9 @@ from("direct:start")
       steps:
         - setHeader:
             name: myParam
-            constant: "42"
+            expression:
+              constant:
+                expression: "42"
         - to:
             uri: xslt-saxon:MyTransform.xsl
 ```
@@ -204,7 +209,9 @@ from("direct:start")
       steps:
         - setVariable:
             name: myParam
-            constant: "42"
+            expression:
+              constant:
+                expression: "42"
         - to:
             uri: xslt-saxon:MyTransform.xsl
 ```
@@ -222,9 +229,9 @@ The parameter also needs to be declared in the top level of the XSLT for it to b
 > **Note**
 > The `xslt-saxon` endpoint sets `ACCESS_EXTERNAL_DTD` and `ACCESS_EXTERNAL_STYLESHEET` on the Saxon `TransformerFactory` it creates to the empty (deny-all) value. At transform time, an external `http:`, `https:`, `ftp:` or `file:` URI is then refused by `document()` / `doc()` (since Camel 4.23), by the XSLT 3.0 functions `unparsed-text()`, `unparsed-text-lines()`, `unparsed-text-available()` and `json-doc()` (since Camel 4.24), and by `collection()` and `uri-collection()`: the transform fails (and the reason is logged as a warning), and `unparsed-text-available()` returns `false`. This also applies in a stylesheet run with `fn:transform()`, and to a **relative** reference when the stylesheet itself was loaded from `file:`; for a stylesheet loaded from `classpath:` a relative reference resolves to a `classpath:` URI. Camel’s internal `classpath:`, `ref:` and `bean:` schemes remain available to `document()`, `unparsed-text()` and `json-doc()`. To permit specific external protocols, supply your own `TransformerFactory` (through the `transformerFactory` option) whose `ACCESS_EXTERNAL_STYLESHEET` allows them: a comma-separated protocol list (such as `file` or `http,https`), or `all`. A stylesheet’s `xsl:include` / `xsl:import` references are resolved when the stylesheet is compiled and are not affected by this restriction.
 
-### Spring XML versions
+### Between two queues
 
-To use the above examples in Spring XML, you would use something like the following code:
+This route transforms the messages of a queue, and sends the result to another queue:
 
 **Java**
 
@@ -237,13 +244,11 @@ from("activemq:My.Queue")
 **XML**
 
 ```xml
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-  <route>
-    <from uri="activemq:My.Queue"/>
-    <to uri="xslt-saxon:org/apache/camel/spring/processor/example.xsl"/>
-    <to uri="activemq:Another.Queue"/>
-  </route>
-</camelContext>
+<route>
+  <from uri="activemq:My.Queue"/>
+  <to uri="xslt-saxon:org/apache/camel/spring/processor/example.xsl"/>
+  <to uri="activemq:Another.Queue"/>
+</route>
 ```
 
 **YAML**
@@ -300,20 +305,20 @@ from("direct:start")
     .to("xslt-saxon:org/apache/camel/component/xslt/extensions/extensions.xslt?saxonExtensionFunctions=#function1,#function2");
 ```
 
-With Spring XML:
+In XML:
 
-_XML-only: registering Saxon extension functions as Spring beans_
+_XML-only: registering Saxon extension functions as beans_
 
 ```xml
-<bean id="function1" class="org.apache.camel.component.xslt.extensions.MyExtensionFunction1"/>
-<bean id="function2" class="org.apache.camel.component.xslt.extensions.MyExtensionFunction2"/>
+<camel>
+  <bean name="function1" type="org.apache.camel.component.xslt.extensions.MyExtensionFunction1"/>
+  <bean name="function2" type="org.apache.camel.component.xslt.extensions.MyExtensionFunction2"/>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
   <route>
     <from uri="direct:extensions"/>
     <to uri="xslt-saxon:org/apache/camel/component/xslt/extensions/extensions.xslt?saxonExtensionFunctions=#function1,#function2"/>
   </route>
-</camelContext>
+</camel>
 ```
 
 ### Secure processing
@@ -384,7 +389,9 @@ from("direct:transform")
       steps:
         - setHeader:
             name: CamelXsltResourceUri
-            simple: "file:styles/${header.region}.xsl"
+            expression:
+              simple:
+                expression: "file:styles/${header.region}.xsl"
         - to:
             uri: xslt-saxon:template.xsl
             parameters:
@@ -500,7 +507,7 @@ XSLT 3.0 XML representation of JSON is
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

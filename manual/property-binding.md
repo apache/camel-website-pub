@@ -53,7 +53,7 @@ kafka.setBrokers("mykafka1,mykafka2");
 ```
 
 > **Note**
-> For configuring Camel components in Java code, there is also [Component DSL](component-dsl.md).
+> For configuring Camel components in Java code, there is also [Component DSL](java-dsl-builders.md#_component_dsl).
 
 The configuration of Camel components, endpoints, routes etc can often require more flexibility and therefore the property binding has many features to bind by looking up existing objects by id, or anonymously by their type, and as well to walk down an object graph to bind nested parameters.
 
@@ -230,4 +230,4 @@ Property binding is notably used when running Camel in standalone mode such as w
 
 When using Camel Spring Boot, or Camel Quarkus, then these runtimes have their own way of doing dependency injection and property binding.
 
-See more at [Camel Main](../components/4.22.x/others/main.md)
+See more at [Camel Main](camel-main.md)

@@ -119,7 +119,7 @@ public class MyRouteBuilder extends RouteBuilder {
 
 ### Route
 
-A [route](routes.md) moves a message, step by step, from one source to zero or more destinations. It starts with `from`, and each call after it is a step. You write routes in a class that extends [RouteBuilder](route-builder.md), in its `configure` method.
+A [route](routes.md) moves a message, step by step, from one source to zero or more destinations. It starts with `from`, and each call after it is a step. You write routes in a class that extends [RouteBuilder](java-dsl.md), in its `configure` method.
 
 This route is written in the [Java DSL](java-dsl.md). The same route can be written in YAML or XML, see [DSL](dsl.md).
 
@@ -158,7 +158,7 @@ public class MainApp {
 }
 ```
 
-[Camel Main](../components/4.22.x/others/main.md) creates the [CamelContext](camelcontext.md), adds the route to it, and runs until you stop it with `ctrl` + `c`. The `CamelContext` is the Camel runtime, which holds the routes, endpoints and components. An application normally has one. On Spring Boot and Quarkus, the runtime creates it for you.
+[Camel Main](camel-main.md) creates the [CamelContext](camelcontext.md), adds the route to it, and runs until you stop it with `ctrl` + `c`. The `CamelContext` is the Camel runtime, which holds the routes, endpoints and components. An application normally has one. On Spring Boot and Quarkus, the runtime creates it for you.
 
 ### Exchange and message
 

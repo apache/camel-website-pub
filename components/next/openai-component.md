@@ -8,7 +8,7 @@ The Maven artifact remains `camel-openai`. Routes may use either the `llm:` or t
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 4.17
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/openai.md), [Quarkus](../../camel-quarkus/next/reference/extensions/openai.md) (JVM and native)
--   **Secrets**: [`apiKey`](#_endpoint_query_option_apiKey), [`webhookSecret`](#_endpoint_query_option_webhookSecret), [`additionalHeader`](#_endpoint_query_option_additionalHeader), [`hostedMcpTools`](#_endpoint_query_option_hostedMcpTools) and [3 more](#_endpoint_options)  
+-   **Secrets**: [`apiKey`](#_endpoint_query_option_apiKey), [`webhookSecret`](#_endpoint_query_option_webhookSecret), [`additionalHeader`](#_endpoint_query_option_additionalHeader), [`hostedMcpTools`](#_endpoint_query_option_hostedMcpTools) and [3 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 -   **Run it locally**: `camel infra run ollama` ([Dev Services](../../manual/camel-jbang-dev-services.md))
 
@@ -354,7 +354,9 @@ from("file:prompts?noop=true")
 ```yaml
 - route:
     from:
-      uri: file:prompts?noop=true
+      uri: file:prompts
+      parameters:
+        noop: true
       steps:
         - to:
             uri: openai:chat-completion
@@ -387,7 +389,9 @@ from("file:images?noop=true")
 ```yaml
 - route:
     from:
-      uri: file:images?noop=true
+      uri: file:images
+      parameters:
+        noop: true
       steps:
         - to:
             uri: openai:chat-completion
@@ -1493,7 +1497,7 @@ A failure that occurs after the first chunk is different: it surfaces while the 
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

@@ -1,7 +1,5 @@
 # RSS
 
-**Since Camel 2.1**
-
 The RSS component ships with an RSS dataformat that can be used to convert between String (as XML) and ROME RSS model objects.
 
 -   marshal = from ROME `SyndFeed` (or the XML text of a feed) to XML
@@ -17,6 +15,48 @@ The purpose of this feature is to make it possible to use Camel’s lovely built
 > **Query parameters**
 >
 > If the URL for the RSS feed uses query parameters, this component will understand them as well, for example if the feed uses `alt=rss`, then you can for example do `from("rss:http://someserver.com/feeds/posts/default?alt=rss&splitEntries=false&delay=1000").to("bean:rss");`
+
+-   **Category**: XML
+-   **Use it as**: `rss` in `marshal` and `unmarshal`
+-   **Status**: Stable, since Camel 2.1
+-   **Runtimes**: Camel Main, [Spring Boot](../../../camel-spring-boot/next/starters/rss.md), [Quarkus](../../../camel-quarkus/next/reference/extensions/rss.md) (JVM and native)
+
+Add the data format to your project:
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-rss</artifactId>
+</dependency>
+```
+
+**Spring Boot**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-rss-starter</artifactId>
+</dependency>
+```
+
+**Quarkus**
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>camel-quarkus-rss</artifactId>
+</dependency>
+```
+
+**Camel CLI**
+
+Nothing to add. [`camel run`](../../../manual/camel-jbang-running.md) downloads `camel-rss` when a route uses the data format.
+
+The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../../manual/getting-started.md#_adding_camel_to_an_existing_project).
+
+Jump to: [Message Body](#_generated_body)
 
 ## Options
 
@@ -122,7 +162,9 @@ from("rss:file:src/test/data/rss20.xml?splitEntries=true&delay=100")
         - marshal:
             rss: {}
         - filter:
-            xpath: "//item/title[contains(.,'Camel')]"
+            expression:
+              xpath:
+                expression: "//item/title[contains(.,'Camel')]"
             steps:
               - to:
                   uri: mock:result

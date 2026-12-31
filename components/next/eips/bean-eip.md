@@ -1,106 +1,39 @@
 # Bean
 
-The Bean EIP is used for invoking a method on a bean, and the returned value is the new message body.
-
-The Bean EIP is similar to the [Bean](../bean-component.md) component which also is used for invoking beans, but in the form as a Camel component.
-
-To choose between a bean and a processor, see [Processor or bean?](../../../manual/processor.md#_processor_or_bean).
-
-## URI Format
-
-```
-bean:beanID[?options]
-```
-
-Where **beanID** can be any string used to look up the bean in the [Registry](../../../manual/registry.md).
-
-## EIP options
-
-The Bean eip supports the following options which are listed below.
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **note** | The note for this node. |  | String |
-| **description** | The description for this node. |  | String |
-| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
-| **ref** | A reference to an existing bean to use, which is looked up from the registry. |  | String |
-| **method** | The method name on the bean to invoke. |  | String |
-| **beanType** | The class name (fully qualified) of the bean to use. |  | String |
-| **scope** | 
-Scope of bean. When using singleton scope (default) the bean is created or looked up only once and reused for the lifetime of the endpoint.
-
-Enum values:
-
--   Singleton
-    
--   Request
-    
--   Prototype
-    
-
-
-
-
-
- | Singleton | String |
-
-## Message Body
-
-The message body at each side of the Bean EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
-
-  
-| Side | Body | Description |
-| --- | --- | --- |
-| **EIP output** | `unknown` | The return value of the method, or the body as it was for a void method. |
-
-The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
-
-### Bean scope
-
-When using `singleton` scope (default) the bean is created or looked up only once and reused for the lifetime of the endpoint. The bean should be thread-safe in case concurrent threads are calling the bean at the same time.
-
-When using `request` scope the bean is created or looked up once per request (exchange). This can be used if you want to store state on a bean while processing a request, and you want to call the same bean instance multiple times while processing the request. The bean does not have to be thread-safe as the instance is only called from the same request.
-
-Request scope keeps the bean that it gets for an exchange, but it does not always get a new one. With `ref`, it looks up the bean in the registry once per exchange, and a singleton bean of the registry (such as a Spring `@Bean`, or a bean bound in Camel Main) is the same object every time. With `beanType`, it uses the single bean of that type in the registry, if there is one. Camel creates a new instance per exchange only with `beanType`, when the registry has no bean of that type and the class has a public no-argument constructor. Otherwise, use a bean that the registry creates at each lookup (a prototype bean).
-
-When using `prototype` scope, then the bean will be looked up or created per call. However, in case of lookup then this is delegated to the bean registry such as Spring or CDI (if in use), which depends on their configuration can act as either singleton or prototype scope. However, when using `prototype` then behaviour is dependent on the delegated registry (such as Spring, Quarkus or CDI).
+Calls a method of a Java object. The method gets the message body, and what it returns is the new body. This is the easiest way to use your own Java code in a route, and the class needs nothing from Camel.
 
 ## Example
 
-The Bean EIP can be used directly in the routes as shown below:
+_Java-only: the class with your code_
+
+```java
+@BindToRegistry("greeter")
+public class Greeter {
+
+    public String hello(String name) {
+        return "Hello " + name;
+    }
+}
+```
+
+The route calls the method by the name of the bean and the name of the method:
 
 **Java**
 
 ```java
-// lookup bean from registry and invoke the given method by the name
-from("direct:foo").bean("myBean", "myMethod");
-
-// lookup bean from registry and invoke best matching method
-from("direct:bar").bean("myBean");
+from("direct:start")
+    .bean("greeter", "hello")
+    .log("${body}");
 ```
 
 **XML**
 
-With Spring XML you can declare the bean using `<bean>` as shown:
-
 ```xml
-<bean id="myBean" class="com.foo.ExampleBean"/>
-```
-
-And in XML DSL you can call this bean:
-
-```xml
-<routes>
-    <route>
-      <from uri="direct:foo"/>
-      <bean ref="myBean" method="myMethod"/>
-    </route>
-    <route>
-      <from uri="direct:bar"/>
-      <bean ref="myBean"/>
-    </route>
-</routes>
+<route>
+  <from uri="direct:start"/>
+  <bean ref="greeter" method="hello"/>
+  <log message="${body}"/>
+</route>
 ```
 
 **YAML**
@@ -111,83 +44,35 @@ And in XML DSL you can call this bean:
       uri: direct:start
       steps:
         - bean:
-            ref: myBean
-            method: myMethod
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - bean:
-            ref: myBean
-- beans:
-    - name: myBean
-      type: com.foo.ExampleBean
+            ref: greeter
+            method: hello
+        - log:
+            message: "${body}"
 ```
 
-Instead of passing the name of the reference to the bean (so that Camel will look up for it in the registry), you can provide the bean:
+With `World` in the body, this logs `Hello World`.
 
-**Java**
+-   `@BindToRegistry` adds the bean with a name. With Spring Boot use `@Component`, and with Quarkus `@Named`. There are more ways, see [Registry](../../../manual/registry.md).
+    
+-   Camel converts the body to the type of the parameter, here a `String`.
+    
+-   When the class has only one method, you can leave the name of the method out. When there are several, and Camel cannot tell which one you mean, the message fails with an `AmbiguousMethodCallException`.
+    
 
-```java
-// Send a message to the given bean instance.
-from("direct:foo").bean(new ExampleBean());
+## What the Method Does to the Message
 
-// Explicit selection of bean method to be invoked.
-from("direct:bar").bean(new ExampleBean(), "myMethod");
+ 
+| The method | The message after it |
+| --- | --- |
+| Returns a value | Has this value as the body. The headers stay. |
+| Returns `null` | Has no body any more |
+| Is `void` | Is the same as before |
+| Has an `Exchange` parameter | Is what the method made of it |
+| Throws an exception | Goes to the [error handler](../../../manual/error-handler.md) |
 
-// Uses the bean of this type from the registry if there is exactly one, otherwise Camel creates an instance
-// and reuses it for the following calls (see scope)
-from("direct:cheese").bean(ExampleBean.class);
-```
+### Keeping the Message Body
 
-**XML**
-
-```xml
-<routes>
-    <route>
-      <from uri="direct:foo"/>
-      <bean beanType="com.foo.ExampleBean" method="myMethod"/>
-    </route>
-    <route>
-      <from uri="direct:bar"/>
-      <bean beanType="com.foo.ExampleBean"/>
-    </route>
-    <route>
-      <from uri="direct:cheese"/>
-      <bean beanType="com.foo.ExampleBean"/>
-    </route>
-</routes>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:foo
-      steps:
-        - bean:
-            beanType: com.foo.ExampleBean
-            method: myMethod
-- route:
-    from:
-      uri: direct:bar
-      steps:
-        - bean:
-            beanType: com.foo.ExampleBean
-- route:
-    from:
-      uri: direct:cheese
-      steps:
-        - bean:
-            beanType: com.foo.ExampleBean
-```
-
-## Keeping the message body
-
-The Bean EIP sets the value that the method returns as the new message body. A method that returns `void` leaves the message body as it is.
-
-To keep the message body and store the result elsewhere, call the bean with the [Bean](../languages/bean-language.md) language in a header or a variable:
+To put the result into a header or a variable, call the bean with the [Bean](../languages/bean-language.md) language, which is called `method` in the DSL:
 
 **Java**
 
@@ -236,12 +121,141 @@ from("direct:start")
             uri: direct:next
 ```
 
-## Bean EIP or bean endpoint
+## Passing Parameters
 
-The Bean EIP (`bean`) is a processor in the route, not an endpoint. Features that work on endpoints do not see it, such as mocking endpoints in tests (`mockEndpoints`), [interceptSendToEndpoint](intercept.md) and `weaveByToUri` of [Advice With](../../../manual/advice-with.md).
+By default, the first parameter is the body. For more parameters, write them behind the name of the method, with [Simple](../languages/simple-language.md) expressions, numbers, or text in quotes:
 
-When you need an endpoint, call the bean with the [Bean](../bean-component.md) component instead, for example `to("bean:myBean?method=myMethod")`.
+**Java**
 
-## Bean binding
+```java
+from("direct:price")
+    .bean("shop", "price(${body}, ${header.country}, 5)");
+```
 
-How bean methods to be invoked are chosen (if they are not specified explicitly through the **method** parameter) and how parameter values are constructed from the [Message](message.md) are all defined by the [Bean Binding](../../../manual/bean-binding.md) mechanism. This is used throughout all the various [Bean Integration](../../../manual/bean-integration.md) mechanisms in Camel.
+**XML**
+
+```xml
+<route>
+  <from uri="direct:price"/>
+  <bean ref="shop" method="price(${body}, ${header.country}, 5)"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:price
+      steps:
+        - bean:
+            ref: shop
+            method: "price(${body}, ${header.country}, 5)"
+```
+
+You can also use annotations in the class, such as `@Header("country")`. See [Bean Binding](../../../manual/bean-binding.md) for all of them, and for how Camel chooses the method.
+
+## Without a Name
+
+You can give the class instead of the name. When there is exactly one bean of this type in the registry, Camel uses it. Otherwise, it creates one:
+
+**Java**
+
+```java
+from("direct:start")
+    .bean(Greeter.class, "hello");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <bean beanType="com.foo.Greeter" method="hello"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - bean:
+            beanType: com.foo.Greeter
+            method: hello
+```
+
+In Java, you can also give the object itself, such as `.bean(new Greeter(), "hello")`.
+
+## Scope
+
+All messages use the same object, and many threads can call it at the same time. So do not keep the data of a message in its fields. If you need to, set `scope`:
+
+ 
+| Scope | The object |
+| --- | --- |
+| `Singleton` | One for all messages. This is the default. |
+| `Request` | One for each message. All calls for the same message get the same object. |
+| `Prototype` | One for each call |
+> **Important**
+> Camel creates new objects only with `beanType`, when there is no bean of this type in the registry, and the class has a public constructor without parameters. A bean from the registry stays the same object, unless the registry makes new ones, such as a Spring bean with the scope `prototype`.
+
+## Bean or bean: Endpoint
+
+You can also call a bean with the [Bean](../bean-component.md) component:
+
+```text
+bean:greeter?method=hello
+```
+
+It does the same. The difference is that this is an endpoint. So only this one works with the features for endpoints, such as `mockEndpoints` in tests, [`interceptSendToEndpoint`](intercept.md), and `weaveByToUri` of [Advice With](../../../manual/advice-with.md).
+
+## Options
+
+The Bean eip supports the following options which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **note** | The note for this node. |  | String |
+| **description** | The description for this node. |  | String |
+| **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
+| **ref** | A reference to an existing bean to use, which is looked up from the registry. |  | String |
+| **method** | The method name on the bean to invoke. |  | String |
+| **beanType** | The class name (fully qualified) of the bean to use. |  | String |
+| **scope** | 
+Scope of bean. When using singleton scope (default) the bean is created or looked up only once and reused for the lifetime of the endpoint.
+
+Enum values:
+
+-   Singleton
+    
+-   Request
+    
+-   Prototype
+    
+
+
+
+
+
+ | Singleton | String |
+
+## Message Body
+
+The message body at each side of the Bean EIP: _EIP input_ is the body it needs, _EIP output_ the body after it, and _Steps_ the body its own steps start with.
+
+  
+| Side | Body | Description |
+| --- | --- | --- |
+| **EIP output** | `unknown` | The return value of the method, or the body as it was for a void method. |
+
+The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
+
+## See Also
+
+-   [Processor or bean?](../../../manual/processor.md#_processor_or_bean)
+    
+-   [Script](script-eip.md), for a few lines of Groovy or another language in the route

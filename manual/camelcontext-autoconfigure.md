@@ -60,7 +60,7 @@ The following SPI services can only a single instance (singleton) be in the [Reg
 | `StartupStepRecorder` | To use a custom startup recorder |
 | `ThreadPoolFactory` | To use a custom [thread pool factory](threading-model.md) |
 | `UnitOfWorkFactory` | To use a custom unit of work factory |
-| `UuidGenerator` | To use a custom [uuid generator](uuidgenerator.md) |
+| `UuidGenerator` | To use a custom [uuid generator](extending-camel.md#_uuid_generator) |
 | `VariableRepositoryFactory` | To use a custom factory of [variable](variables.md) repositories |
 | `AwsVaultConfiguration, AzureVaultConfiguration, CyberArkVaultConfiguration, GcpVaultConfiguration, HashicorpVaultConfiguration, KubernetesVaultConfiguration, SqlVaultConfiguration` | To configure the access to a [vault](security.md#_configuration_security_using_vaults) |
 

@@ -2,11 +2,13 @@
 
 The Kubernetes Event component is one of [Kubernetes Components](kubernetes-summary.md) which provides a producer to execute Kubernetes Event operations and a consumer to consume events related to Event objects.
 
+See [Connecting to the cluster](kubernetes-summary.md#_connecting_to_the_cluster) for the login, and for the role that a pod needs.
+
 -   **Category**: Container, Cloud
 -   **Use it as**: Consumer (`from`) and producer (`to`)
 -   **Status**: Stable, since Camel 3.20
 -   **Runtimes**: Camel Main, [Spring Boot](../../camel-spring-boot/next/starters/kubernetes.md), [Quarkus](../../camel-quarkus/next/reference/extensions/kubernetes.md) (JVM and native)
--   **Secrets**: [`oauthToken`](#_endpoint_query_option_oauthToken), [`password`](#_endpoint_query_option_password), [`clientKeyAlgo`](#_endpoint_query_option_clientKeyAlgo), [`clientKeyData`](#_endpoint_query_option_clientKeyData) and [7 more](#_endpoint_options)  
+-   **Secrets**: [`oauthToken`](#_endpoint_query_option_oauthToken), [`password`](#_endpoint_query_option_password), [`clientKeyAlgo`](#_endpoint_query_option_clientKeyAlgo), [`clientKeyData`](#_endpoint_query_option_clientKeyData) and [7 more](#_generated_endpoint)  
     Keep them in [property placeholders](../../manual/using-propertyplaceholder.md) or a [vault](../../manual/security.md#_configuration_security_using_vaults)
 
 Add the component to your project:
@@ -74,7 +76,7 @@ Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_g
 
 ```java
 from("direct:list")
-    .to("kubernetes-events:///?kubernetesClient=#kubernetesClient&operation=listEvents")
+    .to("kubernetes-events:local?operation=listEvents")
     .to("mock:result");
 ```
 
@@ -83,7 +85,7 @@ from("direct:list")
 ```xml
 <route>
   <from uri="direct:list"/>
-  <to uri="kubernetes-events:///?kubernetesClient=#kubernetesClient&amp;operation=listEvents"/>
+  <to uri="kubernetes-events:local?operation=listEvents"/>
   <to uri="mock:result"/>
 </route>
 ```
@@ -96,9 +98,8 @@ from("direct:list")
       uri: direct:list
       steps:
         - to:
-            uri: kubernetes-events:///
+            uri: kubernetes-events:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listEvents
         - to:
             uri: mock:result
@@ -121,7 +122,7 @@ from("direct:listByLabels")
         labels.put("key2", "value2");
         exchange.getIn().setHeader("CamelKubernetesEventsLabels", labels);
     })
-    .to("kubernetes-events:///?kubernetesClient=#kubernetesClient&operation=listEventsByLabels")
+    .to("kubernetes-events:local?operation=listEventsByLabels")
     .to("mock:result");
 ```
 
@@ -138,7 +139,7 @@ This operation expects the message header `CamelKubernetesEventsLabels` to be se
 from("direct:get")
     .setHeader("CamelKubernetesNamespaceName", constant("test"))
     .setHeader("CamelKubernetesEventName", constant("event1"))
-    .to("kubernetes-events:///?kubernetesClient=#kubernetesClient&operation=getEvent")
+    .to("kubernetes-events:local?operation=getEvent")
     .to("mock:result");
 ```
 
@@ -153,7 +154,7 @@ from("direct:get")
   <setHeader name="CamelKubernetesEventName">
     <constant>event1</constant>
   </setHeader>
-  <to uri="kubernetes-events:///?kubernetesClient=#kubernetesClient&amp;operation=getEvent"/>
+  <to uri="kubernetes-events:local?operation=getEvent"/>
   <to uri="mock:result"/>
 </route>
 ```
@@ -167,14 +168,17 @@ from("direct:get")
       steps:
         - setHeader:
             name: CamelKubernetesNamespaceName
-            constant: test
+            expression:
+              constant:
+                expression: test
         - setHeader:
             name: CamelKubernetesEventName
-            constant: event1
+            expression:
+              constant:
+                expression: event1
         - to:
-            uri: kubernetes-events:///
+            uri: kubernetes-events:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: getEvent
         - to:
             uri: mock:result
@@ -205,7 +209,7 @@ from("direct:create")
         exchange.getIn().setHeader("CamelKubernetesEventReportingController", "Some-Reporting-Controller");
         exchange.getIn().setHeader("CamelKubernetesEventReportingInstance", "Some-Reporting-Instance");
     })
-    .to("kubernetes-events:///?kubernetesClient=#kubernetesClient&operation=createEvent")
+    .to("kubernetes-events:local?operation=createEvent")
     .to("mock:result");
 ```
 
@@ -236,7 +240,7 @@ The behavior is exactly the same as `createEvent`, only the name of the operatio
 from("direct:delete")
     .setHeader("CamelKubernetesNamespaceName", constant("default"))
     .setHeader("CamelKubernetesEventName", constant("test1"))
-    .to("kubernetes-events:///?kubernetesClient=#kubernetesClient&operation=deleteEvent")
+    .to("kubernetes-events:local?operation=deleteEvent")
     .to("mock:result");
 ```
 
@@ -251,7 +255,7 @@ from("direct:delete")
   <setHeader name="CamelKubernetesEventName">
     <constant>test1</constant>
   </setHeader>
-  <to uri="kubernetes-events:///?kubernetesClient=#kubernetesClient&amp;operation=deleteEvent"/>
+  <to uri="kubernetes-events:local?operation=deleteEvent"/>
   <to uri="mock:result"/>
 </route>
 ```
@@ -265,14 +269,17 @@ from("direct:delete")
       steps:
         - setHeader:
             name: CamelKubernetesNamespaceName
-            constant: default
+            expression:
+              constant:
+                expression: default
         - setHeader:
             name: CamelKubernetesEventName
-            constant: test1
+            expression:
+              constant:
+                expression: test1
         - to:
-            uri: kubernetes-events:///
+            uri: kubernetes-events:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: deleteEvent
         - to:
             uri: mock:result
@@ -288,7 +295,7 @@ This operation expects two message headers which are `CamelKubernetesNamespaceNa
 
 ```java
 // The body is an io.fabric8.kubernetes.api.model.events.v1.Event object
-from("kubernetes-events://{{host}}?oauthToken={{authToken}}")
+from("kubernetes-events:local")
     .to("log:result");
 ```
 
@@ -297,7 +304,7 @@ from("kubernetes-events://{{host}}?oauthToken={{authToken}}")
 ```xml
 <!-- The body is an io.fabric8.kubernetes.api.model.events.v1.Event object -->
 <route>
-  <from uri="kubernetes-events://{{host}}?oauthToken={{authToken}}"/>
+  <from uri="kubernetes-events:local"/>
   <to uri="log:result"/>
 </route>
 ```
@@ -308,9 +315,7 @@ from("kubernetes-events://{{host}}?oauthToken={{authToken}}")
 # The body is an io.fabric8.kubernetes.api.model.events.v1.Event object
 - route:
     from:
-      uri: kubernetes-events://{{host}}
-      parameters:
-        oauthToken: "{{authToken}}"
+      uri: kubernetes-events:local
       steps:
         - to:
             uri: log:result
@@ -333,7 +338,7 @@ You can narrow the scope of the consumer using the following query parameter com
 
 Set the options of an endpoint in its URI, or as `parameters` in the YAML DSL. Set what all endpoints share, such as a server address or credentials, once on the component, for example in `application.properties`. Keep passwords and other values that change per environment in [property placeholders](../../manual/using-propertyplaceholder.md).
 
-In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/component-dsl.md).
+In Java you can also use the type safe [Endpoint DSL](../../manual/Endpoint-dsl.md) and [Component DSL](../../manual/java-dsl-builders.md#_component_dsl).
 
 ## Endpoint Options
 

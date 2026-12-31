@@ -107,6 +107,8 @@ Camel TUI is a developer tool: the model works on your own machine, with your ow
     
 -   sending a file from outside the project folder as the message body (a body that is `file:` and a path), wherever the message goes; a file in the project, such as `file:data/order.json`, goes ahead;
     
+-   recording the messages of a route to files, with a warning when the values of sensitive headers are not hidden (see [Replay](camel-jbang-tui-testing.md#_replay));
+    
 -   SQL other than a single `SELECT`, `SHOW` or `DESCRIBE`, and updating a row;
     
 -   evaluating an expression in a language that runs code, such as Groovy, Java, JavaScript or Python.

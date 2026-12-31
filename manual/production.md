@@ -28,7 +28,7 @@ With Spring Boot and Quarkus, the `camel.main` and `camel.routecontroller` optio
 | [Routes that must run once do so](#_run_more_than_one_instance) | The cluster services, or an idempotent repository that all instances share |
 | [You hear about problems first](#_get_an_alert_before_your_users_call) | Alerts on failed messages, messages in progress and routes that are down |
 | [Internal endpoints are not public](#_keep_internal_endpoints_internal) | Port `9876` is not in the Service or Ingress |
-| Secrets are not in the image | [Vaults](security.md#_configuration_security_using_vaults), or Kubernetes Secrets as environment variables |
+| Secrets are not in the image | [Vaults](vaults.md), or Kubernetes Secrets as environment variables |
 
 ## Turn on the production profile
 
@@ -107,6 +107,8 @@ By default, Camel does not try again. It logs the error, and gives it back to wh
 | File, FTP | The file stays, and the next poll reads it again. | Nothing. Use `moveFailed` to move it away instead. |
 | Timer | Gone. The next run is a new message. | Retry in the route. |
 
+[Delivery Guarantees](delivery-guarantees.md) has the same for a crash, and what to set for each.
+
 Then decide for each route:
 
 -   The problem goes away by itself, such as a connection that breaks: try again, with a delay that grows. See [Redelivery](exception-redelivery.md).
@@ -179,7 +181,7 @@ Look at the `from` of each route:
 | `timer`, `scheduler`, `quartz` | **Runs in every instance.** Let one instance be the leader, see [Clustering](clustering.md). |
 | `file`, `ftp`, `sftp` and other polling consumers | **Every instance sees the same files.** Use a read lock with a repository that all share, or a leader. |
 
-A new version is also a moment with two instances, because the new one starts before the old one stops.
+A new version is also a moment with two instances, because the new one starts before the old one stops. See [Kubernetes with Spring Boot and Quarkus](kubernetes.md) for how to do this without lost requests.
 
 ## Get an alert before your users call
 
