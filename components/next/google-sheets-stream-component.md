@@ -1,10 +1,6 @@
 # Google Sheets Stream
 
-The Google Sheets component provides access to [Sheets](https://sheets.google.com/) via the [Google Sheets Web APIs](https://developers.google.com/sheets/api/reference/rest/).
-
-Google Sheets uses the [OAuth 2.0 protocol](https://developers.google.com/accounts/docs/OAuth2) for authenticating a Google account and authorizing access to user data. Before you can use this component, you will need to [create an account and generate OAuth credentials](https://developers.google.com/google-apps/sheets/auth). Credentials consist of a `clientId`, `clientSecret`, and a `refreshToken`. A handy resource for generating a long-lived `refreshToken` is the [OAuth playground](https://developers.google.com/oauthplayground).
-
-In the case of a [service account](https://developers.google.com/identity/protocols/oauth2#serviceaccount), credentials consist of a JSON-file (serviceAccountKey). You can also use [delegation domain-wide authority](https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority) (delegate) and one, several, or all possible [Sheets API Auth Scopes](https://developers.google.com/sheets/api/guides/authorizing).
+Get the rows of a Google sheet, one message for each row. To write to a sheet, use the [Google Sheets](google-sheets-component.md) component.
 
 -   **Category**: Cloud, Document
 -   **Use it as**: Consumer only (`from`)
@@ -50,40 +46,72 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-The Google Sheets Component uses the following URI format:
-
-```
-google-sheets-stream:spreadsheetId?[options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (35) | [Component Options](#_generated_component) (20) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
-## Usage
+## Example
 
-The consumer polls a range of the spreadsheet. With `splitResults`, each row is a message, and the `CamelGoogleSheetsValueIndex` header is its position in the range:
+This route reads the sheet `Orders` once an hour, and logs each row:
+
+**Java**
+
+```java
+from("google-sheets-stream:{{sheet.id}}?range=Orders!A2:C"
+        + "&splitResults=true&delay=3600000")
+    .log("Row ${header.CamelGoogleSheetsValueIndex}: ${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="google-sheets-stream:{{sheet.id}}?range=Orders!A2:C&amp;splitResults=true&amp;delay=3600000"/>
+  <log message="Row ${header.CamelGoogleSheetsValueIndex}: ${body}"/>
+</route>
+```
+
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: "google-sheets-stream:{{google.spreadsheetId}}"
+      uri: google-sheets-stream:{{sheet.id}}
       parameters:
         range: "Orders!A2:C"
-        majorDimension: ROWS
         splitResults: true
-        clientId: "{{google.clientId}}"
-        clientSecret: "{{google.clientSecret}}"
-        refreshToken: "{{google.refreshToken}}"
-        applicationName: camel-example
+        delay: 3600000
       steps:
         - log:
             message: "Row ${header.CamelGoogleSheetsValueIndex}: ${body}"
 ```
 
-## More information
+The body is a list with the cells of the row, such as `[1001, mug, 2]`. The ID of the sheet is the long part of its address in the browser. The range starts at `A2` here, to leave out the line with the titles.
 
-For more information on the endpoints and options see API documentation at: [https://developers.google.com/sheets/api/reference/rest/](https://developers.google.com/sheets/api/reference/rest/)
+> **Warning**
+> Each poll reads **all** rows again, and not only the new ones. The default is a poll every half second, so set a `delay`. To process each row once, add an [Idempotent Consumer](eips/idempotentConsumer-eip.md).
+
+## Login
+
+Your application works with the sheets of a person, and this person must allow it. Do this once, as in [Login to Google Workspace](google-summary.md#_login_to_google_workspace): turn on the Google Sheets API, and get these three values:
+
+```properties
+camel.component.google-sheets-stream.client-id = {{env:GOOGLE_CLIENT_ID}}
+camel.component.google-sheets-stream.client-secret = {{env:GOOGLE_CLIENT_SECRET}}
+camel.component.google-sheets-stream.refresh-token = {{env:GOOGLE_REFRESH_TOKEN}}
+camel.component.google-sheets-stream.application-name = my-app
+```
+
+The scope that you need is `[https://www.googleapis.com/auth/spreadsheets.readonly](https://www.googleapis.com/auth/spreadsheets.readonly)`.
+
+## What You Get
+
+ 
+| Option | What it does |
+| --- | --- |
+| `splitResults=true` | One message for each row. Without it, you get one message with the whole range (a `ValueRange`) |
+| `majorDimension=COLUMNS` | One message for each column |
+| `range=Orders!A2:C,Customers!A2:B` | Reads more than one range. Without `range`, you get facts about the document, and no cells |
+| `maxResults=100` | Only the first 100 rows of the range. The others are left out |
+| `valueRenderOption=UNFORMATTED_VALUE` | The number itself, and not as it looks in the sheet. So `1200` and not `1,200.00 EUR` |
 
 ## Configuring Options
 

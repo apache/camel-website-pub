@@ -1517,9 +1517,9 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Microprofile Config](../../components/next/others/microprofile-config.md) | camel-microprofile-config-starter | Stable | 3.0 | Bridging Eclipse MicroProfile Config with Camel properties |
 | [Microprofile Fault Tolerance](../../components/next/others/microprofile-fault-tolerance.md) | camel-microprofile-fault-tolerance-starter | Stable | 3.3 | Circuit Breaker EIP using MicroProfile Fault Tolerance |
 | [Microprofile Health](../../components/next/others/microprofile-health.md) | camel-microprofile-health-starter | Stable | 3.0 | Expose Camel health checks via MicroProfile Health |
-| [MINA SFTP Authentication](../../components/next/others/mina-sftp-authentication.md) | undefined-starter |  |  |  |
-| [MINA SFTP Migration from JSch](../../components/next/others/mina-sftp-migration.md) | undefined-starter |  |  |  |
-| [MINA SFTP SSH Security](../../components/next/others/mina-sftp-security.md) | undefined-starter |  |  |  |
+| [MINA SFTP - Change from SFTP](../../components/next/others/mina-sftp-migration.md) | undefined-starter |  |  |  |
+| [MINA SFTP - Login](../../components/next/others/mina-sftp-authentication.md) | undefined-starter |  |  |  |
+| [MINA SFTP - Security](../../components/next/others/mina-sftp-security.md) | undefined-starter |  |  |  |
 | [MongoDB - Connections](../../components/next/others/mongodb-connections.md) | undefined-starter |  |  |  |
 | [MongoDB - Operations](../../components/next/others/mongodb-operations.md) | undefined-starter |  |  |  |
 | [MongoDB - Read Changes](../../components/next/others/mongodb-changes.md) | undefined-starter |  |  |  |

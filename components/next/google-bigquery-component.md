@@ -1,10 +1,6 @@
 # Google BigQuery
 
-The Google Bigquery component provides access to [Cloud BigQuery Infrastructure](https://cloud.google.com/bigquery/) via the [Google Client Services API](https://developers.google.com/api-client-library/java/apis/bigquery/v2).
-
-The current implementation does not use gRPC.
-
-The current implementation does not support querying BigQuery, i.e., is a producer only.
+Add rows to a table in Google BigQuery. To run a query, use the [Google BigQuery Standard SQL](google-bigquery-sql-component.md) component.
 
 -   **Category**: Cloud, Big Data
 -   **Use it as**: Producer only (`to`)
@@ -47,72 +43,30 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## Authentication Configuration
-
-Google BigQuery component authentication is targeted for use with the GCP Service Accounts. For more information, please refer to [Google Cloud Platform Auth Guide](https://cloud.google.com/docs/authentication)
-
-Google security credentials can be set explicitly by providing the path to the GCP credentials file location.
-
-Or they are set implicitly, where the connection factory falls back on [Application Default Credentials](https://developers.google.com/identity/protocols/application-default-credentials#howtheywork).
-
-When you have the **service account key**, you can provide authentication credentials to your application code. Google security credentials can be set through the component endpoint:
-
-_Java-only: constructing the endpoint URI as a Java string_
-
-```java
-String endpoint = "google-bigquery://project-id:datasetId[:tableId]?serviceAccountKey=/home/user/Downloads/my-key.json";
-```
-
-You can also use the base64 encoded content of the authentication credentials file if you don’t want to set a file system path.
-
-_Java-only: constructing the endpoint URI with base64 credentials_
-
-```java
-String endpoint = "google-bigquery://project-id:datasetId[:tableId]?serviceAccountKey=base64:<base64 encoded>";
-```
-
-Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
-
-```
-export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
-```
-
-## URI Format
-
-```
-google-bigquery://project-id:datasetId[:tableId]?[options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (7) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
-The `projectId` and `datasetId` options of the component are the defaults of the endpoints that leave them empty in the URI: with both set on the component, `google-bigquery:::mytable` inserts into `mytable` of that project and dataset, and `google-bigquery::mydataset:mytable` uses only the project of the component.
+## Example
 
-## Usage
-
-### Producer Endpoints
-
-Producer endpoints can accept and deliver to BigQuery individual and grouped exchanges alike. Grouped exchanges have `Exchange.GROUPED_EXCHANGE` property set.
-
-Google BigQuery producer will send a grouped exchange in a single api call unless different table ids, table suffix or partition decorators are specified. In that case, it will break it down to ensure data is written to the correct table, suffix or partition decorator. Each of the `CamelGoogleBigQueryTableId`, `CamelGoogleBigQueryTableSuffix` and `CamelGoogleBigQueryPartitionDecorator` headers applies only to the exchange that has it: an exchange of the group without the table id header goes to the `tableId` of the endpoint.
-
-Google BigQuery endpoint expects the payload to be either a map or list of maps. A payload containing a map will insert a single row, and a payload containing a list of maps will insert a row for each entry in the list.
-
-Any other payload, such as a list with an element that is not a map, fails the exchange with an `IllegalArgumentException`. When one exchange of a grouped exchange has such a payload, or has no table id, the grouped exchange fails and none of its rows is inserted.
-
-### Template tables
-
-Reference: [https://cloud.google.com/bigquery/streaming-data-into-bigquery#template-tables](https://cloud.google.com/bigquery/streaming-data-into-bigquery#template-tables)
-
-Templated tables can be specified using the `GoogleBigQueryConstants.TABLE_SUFFIX` header.
-
-I.e. the following route will create tables and insert records sharded on a per-day basis:
+This route adds a row to the table `orders` for each JSON file, such as `{"id": "1", "item": "mug"}`:
 
 **Java**
 
 ```java
-from("direct:start")
-  .setHeader(GoogleBigQueryConstants.TABLE_SUFFIX, simple("_${date:now:yyyyMMdd}"))
-  .to("google-bigquery:my-project:sampleDataset:sampleTable")
+from("file:orders")
+    .unmarshal().json()
+    .to("google-bigquery:my-project:shop:orders");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:orders"/>
+  <unmarshal>
+    <json/>
+  </unmarshal>
+  <to uri="google-bigquery:my-project:shop:orders"/>
+</route>
 ```
 
 **YAML**
@@ -120,7 +74,77 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: file:orders
+      steps:
+        - unmarshal:
+            json: {}
+        - to:
+            uri: google-bigquery:my-project:shop:orders
+```
+
+The address has the project, the dataset and the table. The names in the JSON must be the names of the columns, and the table must exist.
+
+Set the project once for all endpoints with `camel.component.google-bigquery.project-id`, and leave it out in the address: `google-bigquery::shop:orders`. The same works for the dataset.
+
+## Login
+
+On Google Cloud, such as on GKE or Cloud Run, you need no setting. Camel takes the service account of the place where it runs. On your own machine, it takes your user, after `gcloud auth application-default login`.
+
+Everywhere else, use the key file of a service account:
+
+```bash
+export GOOGLE_APPLICATION_CREDENTIALS=/etc/camel/google-key.json
+```
+
+Or set the option `serviceAccountKey=file:/etc/camel/google-key.json` on each endpoint. See [Login](google-summary.md#_login) on the Google page for more ways, such as from another cloud without a key file.
+
+## One Row or Many
+
+ 
+| Body | What happens |
+| --- | --- |
+| A `Map` | Adds one row |
+| A list of `Map` | Adds all rows in one call, which is much faster |
+| The result of an [Aggregate](eips/aggregate-eip.md) with the `GroupedExchangeAggregationStrategy` | Adds the rows of all messages in one call, or in a few when they go to different tables |
+| Something else, such as a text | Fails with an `IllegalArgumentException`, and adds nothing |
+
+## Choose the Table in the Route
+
+ 
+| Header | What it does |
+| --- | --- |
+| `CamelGoogleBigQueryTableId` | Another table in place of the one in the address |
+| `CamelGoogleBigQueryPartitionDecorator` | One partition of the table, such as `20270131` for a day |
+| `CamelGoogleBigQueryTableSuffix` | A table with this at the end of its name. BigQuery [makes it from the table in the address](https://cloud.google.com/bigquery/streaming-data-into-bigquery#template-tables) |
+
+This route writes to a table of its own for each day, such as `orders_20270131`:
+
+**Java**
+
+```java
+from("direct:order")
+    .setHeader("CamelGoogleBigQueryTableSuffix", simple("_${date:now:yyyyMMdd}"))
+    .to("google-bigquery:my-project:shop:orders");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:order"/>
+  <setHeader name="CamelGoogleBigQueryTableSuffix">
+    <simple>_${date:now:yyyyMMdd}</simple>
+  </setHeader>
+  <to uri="google-bigquery:my-project:shop:orders"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:order
       steps:
         - setHeader:
             name: CamelGoogleBigQueryTableSuffix
@@ -128,22 +152,79 @@ from("direct:start")
               simple:
                 expression: "_${date:now:yyyyMMdd}"
         - to:
-            uri: google-bigquery:my-project:sampleDataset:sampleTable
+            uri: google-bigquery:my-project:shop:orders
 ```
 
-Note it is recommended to use partitioning for this use case.
+For new tables, use one table with [partitions](https://cloud.google.com/bigquery/docs/creating-partitioned-tables) in place of this. BigQuery then puts each row into the right partition, and you need no header.
 
-### Partitioning
+## The Same Row Twice
 
-Reference: [https://cloud.google.com/bigquery/docs/creating-partitioned-tables](https://cloud.google.com/bigquery/docs/creating-partitioned-tables)
+When a call fails in the middle and Camel sends the rows again, some can be there twice. To avoid this, tell BigQuery which column has a value of its own in each row:
 
-Partitioning is specified when creating a table and if set data will be automatically partitioned into separate tables. When inserting data a specific partition can be specified by setting the `GoogleBigQueryConstants.PARTITION_DECORATOR` header on the exchange.
+**Java**
 
-### Ensuring data consistency
+```java
+from("direct:orders")
+    .to("google-bigquery:my-project:shop:orders?useAsInsertId=id");
+```
 
-Reference: [https://cloud.google.com/bigquery/streaming-data-into-bigquery#dataconsistency](https://cloud.google.com/bigquery/streaming-data-into-bigquery#dataconsistency)
+**XML**
 
-An insert id can be set on the exchange with the header `GoogleBigQueryConstants.INSERT_ID` or by specifying query parameter `useAsInsertId`. As an insert id need to be specified per row inserted the exchange header can’t be used when the payload is a list. If the payload is a list the `GoogleBigQueryConstants.INSERT_ID` will be ignored. In that case use the query parameter `useAsInsertId`.
+```xml
+<route>
+  <from uri="direct:orders"/>
+  <to uri="google-bigquery:my-project:shop:orders?useAsInsertId=id"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:orders
+      steps:
+        - to:
+            uri: google-bigquery:my-project:shop:orders
+            parameters:
+              useAsInsertId: id
+```
+
+BigQuery remembers these values for about a minute, and drops a row that it has seen. For a single row, the header `CamelGoogleBigQueryInsertId` does the same. Camel does not use it for a list.
+
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like the one of Google. It needs Docker:
+
+```bash
+camel infra run google bigquery --background
+```
+
+Make a connection to it, in a file next to your route:
+
+_Java-only: the connection to the local server_
+
+```java
+import com.google.cloud.NoCredentials;
+import com.google.cloud.bigquery.BigQueryOptions;
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory;
+
+public class LocalGoogle {
+
+    @BindToRegistry
+    public GoogleBigQueryConnectionFactory bigquery() {
+        return new GoogleBigQueryConnectionFactory(
+                BigQueryOptions.newBuilder()
+                    .setHost("http://localhost:4588")
+                    .setProjectId("test-project")
+                    .setCredentials(NoCredentials.getInstance())
+                    .build().getService());
+    }
+}
+```
+
+Then add `connectionFactory=#bigquery` to the endpoints, and use the project `test-project` in the address. The [Google BigQuery Standard SQL](google-bigquery-sql-component.md) component can use it too, such as to create your table first.
 
 ## Configuring Options
 

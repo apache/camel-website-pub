@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1798816516858,
+  "generated": 1798818564918,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -23973,19 +23973,19 @@
               "module": "others",
               "path": "mina-sftp-authentication.adoc",
               "url": "/components/next/others/mina-sftp-authentication.html",
-              "title": "MINA SFTP Authentication"
+              "title": "MINA SFTP - Login"
             },
             {
               "module": "others",
               "path": "mina-sftp-migration.adoc",
               "url": "/components/next/others/mina-sftp-migration.html",
-              "title": "MINA SFTP Migration from JSch"
+              "title": "MINA SFTP - Change from SFTP"
             },
             {
               "module": "others",
               "path": "mina-sftp-security.adoc",
               "url": "/components/next/others/mina-sftp-security.html",
-              "title": "MINA SFTP SSH Security"
+              "title": "MINA SFTP - Security"
             },
             {
               "module": "others",

@@ -1,10 +1,6 @@
 # Google Calendar
 
-The Google Calendar component provides access to [Google Calendar](http://google.com/calendar) via the [Google Calendar Web APIs](https://developers.google.com/google-apps/calendar/v3/reference/).
-
-Google Calendar uses the [OAuth 2.0 protocol](https://developers.google.com/accounts/docs/OAuth2) for authenticating a Google account and authorizing access to user data. Before you can use this component, you will need to [create an account and generate OAuth credentials](https://developers.google.com/google-apps/calendar/auth). Credentials consist of a `clientId`, `clientSecret`, and a `refreshToken`. A handy resource for generating a long-lived `refreshToken` is the [OAuth playground](https://developers.google.com/oauthplayground).
-
-In the case of a [service account](https://developers.google.com/identity/protocols/oauth2#serviceaccount), credentials consist of a JSON-file (serviceAccountKey). You can also use [delegation domain-wide authority](https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority) (delegate) and one, several, or all possible [Calendar API Auth Scopes](https://developers.google.com/calendar/api/guides/auth).
+Add, change and find events in Google Calendar. To get a message for each new event, use the [Google Calendar Stream](google-calendar-stream-component.md) component.
 
 -   **Category**: API, Cloud
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -51,30 +47,95 @@ The version comes from the BOM of your runtime, see [Adding Camel to an existing
 
 Jump to: [Endpoint Options](#_generated_endpoint) (35) | [Component Options](#_generated_component) (16) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
-> **Note**
-> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details. The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` of the Google API are never set on the request from options or headers: the client always calls the API with the credential of the endpoint.
+## Example
 
-## Usage
+This route adds an event to the calendar. Google reads the day and the time from the text:
 
-The endpoint is the API name and the method name, such as `events/quickAdd`. The parameters of the method are endpoint options or headers with the `CamelGoogleCalendar.` prefix, and `inBody` names the parameter that comes from the message body. The following route adds an event to the primary calendar from a text in the message body, such as `Lunch with the team tomorrow at noon`:
+**Java**
+
+```java
+from("direct:addEvent")
+    .setBody(constant("Lunch with Ann tomorrow at noon"))
+    .to("google-calendar:events/quickAdd?calendarId=primary&inBody=text")
+    .log("Created ${body.htmlLink}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:addEvent"/>
+  <setBody>
+    <constant>Lunch with Ann tomorrow at noon</constant>
+  </setBody>
+  <to uri="google-calendar:events/quickAdd?calendarId=primary&amp;inBody=text"/>
+  <log message="Created ${body.htmlLink}"/>
+</route>
+```
+
+**YAML**
 
 ```yaml
 - route:
     from:
       uri: direct:addEvent
       steps:
+        - setBody:
+            expression:
+              constant:
+                expression: Lunch with Ann tomorrow at noon
         - to:
             uri: google-calendar:events/quickAdd
             parameters:
               calendarId: primary
               inBody: text
-              clientId: "{{google.clientId}}"
-              clientSecret: "{{google.clientSecret}}"
-              refreshToken: "{{google.refreshToken}}"
-              applicationName: camel-example
         - log:
-            message: "Created event ${body.htmlLink}"
+            message: "Created ${body.htmlLink}"
 ```
+
+The calendar `primary` is the main one of the person. For another one, use its ID from its settings in Google Calendar.
+
+## Login
+
+Your application works with the calendar of a person, and this person must allow it. Do this once, as in [Login to Google Workspace](google-summary.md#_login_to_google_workspace): turn on the Google Calendar API, and get these three values:
+
+```properties
+camel.component.google-calendar.client-id = {{env:GOOGLE_CLIENT_ID}}
+camel.component.google-calendar.client-secret = {{env:GOOGLE_CLIENT_SECRET}}
+camel.component.google-calendar.refresh-token = {{env:GOOGLE_REFRESH_TOKEN}}
+camel.component.google-calendar.application-name = my-app
+```
+
+The scope that you need is `[https://www.googleapis.com/auth/calendar](https://www.googleapis.com/auth/calendar)`.
+
+## Add an Event With All Details
+
+For a certain time, a place or guests, make the event yourself:
+
+_Java-only: the event is an object of the Google library_
+
+```java
+from("direct:meeting")
+    .process(e -> e.getMessage().setBody(new Event()
+        .setSummary("Review")
+        .setLocation("Room 2")
+        .setStart(new EventDateTime()
+            .setDateTime(new DateTime("2027-02-01T10:00:00+01:00")))
+        .setEnd(new EventDateTime()
+            .setDateTime(new DateTime("2027-02-01T11:00:00+01:00")))))
+    .to("google-calendar:events/insert?calendarId=primary&inBody=content");
+```
+
+Others are `events/list` to find events, `events/update` to change one, and `events/delete`.
+
+## Call Any Method
+
+Each method of the Google API has an address of its own: `google-calendar:apiName/methodName`. The parameters of the method are options. You can also set them in the route, as headers. And with `inBody`, you say which one is the body.
+
+All methods are in the option tables below, and in the [documentation of the Calendar API](https://developers.google.com/calendar/api/v3/reference).
+
+> **Note**
+> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details. The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` of the Google API are never set on the request from options or headers: the client always calls the API with the credential of the endpoint.
 
 ## Configuring Options
 

@@ -1,6 +1,6 @@
 # Google Storage
 
-The Google Storage component provides access to [Google Cloud Storage](https://cloud.google.com/storage/) via the [Google java storage library](https://github.com/googleapis/java-storage).
+Read files from a bucket in Google Cloud Storage, and write files to it. Google calls a file in a bucket an _object_.
 
 -   **Category**: Cloud
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -45,68 +45,28 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## Authentication Configuration
-
-Google Storage component authentication is targeted for use with the GCP Service Accounts. For more information, please refer to [Google Storage Auth Guide](https://cloud.google.com/storage/docs/reference/libraries#setting_up_authentication).
-
-When you have the **service account key**, you can provide authentication credentials to your application code. Google security credentials can be set through the component endpoint:
-
-_Java-only: constructing the endpoint URI programmatically_
-
-```java
-String endpoint = "google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json";
-```
-
-Or by providing the path to the GCP credentials file location:
-
-Provide authentication credentials to your application code by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
-
-```
-export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
-```
-
-### Workload Identity Federation
-
-Instead of a service account key, the component can authenticate with [Workload Identity Federation](https://cloud.google.com/iam/docs/workload-identity-federation), enabled with `useWorkloadIdentityFederation=true`:
-
--   With `workloadIdentityConfig`, the component loads a credential configuration file of type `external_account`, such as the one that `gcloud iam workload-identity-pools create-cred-config` generates, and exchanges the token of the external identity provider (AWS, Azure, an OIDC provider) for Google credentials.
-    
--   Without it, the component uses the Application Default Credentials, which detect Workload Identity on GKE.
-    
-
-Set `impersonatedServiceAccount` to act as a service account with the federated credentials. The federated identity needs the `Service Account Token Creator` role on that service account.
-
-_Java-only: constructing the endpoint URI programmatically_
-
-```java
-String endpoint = "google-storage://myCamelBucket?useWorkloadIdentityFederation=true"
-        + "&workloadIdentityConfig=file:/etc/gcp/wif-config.json"
-        + "&impersonatedServiceAccount=storage-writer@my-project.iam.gserviceaccount.com";
-```
-
-## URI Format
-
-```
-google-storage://bucketNameOrArn?[options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (41) | [Component Options](#_generated_component) (25) | [Message Headers](#_generated_headers) (28) | [Message Body](#_generated_body)
 
-By default, the bucket will be created if it doesn’t already exist. For example, to read file `hello.txt` from bucket `myCamelBucket`, use the following snippet:
+## Example
+
+This route reads all objects of the bucket `my-orders`, and saves them as files. After that, it moves each one to the bucket `my-orders-done`:
 
 **Java**
 
 ```java
-from("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&objectName=hello.txt")
-    .to("file:/var/downloaded");
+from("google-storage:my-orders?moveAfterRead=true"
+        + "&destinationBucket=my-orders-done")
+    .log("Order ${header.CamelGoogleCloudStorageObjectName}")
+    .to("file:inbox?fileName=${header.CamelGoogleCloudStorageObjectName}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&amp;objectName=hello.txt"/>
-  <to uri="file:/var/downloaded"/>
+  <from uri="google-storage:my-orders?moveAfterRead=true&amp;destinationBucket=my-orders-done"/>
+  <log message="Order ${header.CamelGoogleCloudStorageObjectName}"/>
+  <to uri="file:inbox?fileName=${header.CamelGoogleCloudStorageObjectName}"/>
 </route>
 ```
 
@@ -115,522 +75,227 @@ from("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-k
 ```yaml
 - route:
     from:
-      uri: google-storage://myCamelBucket
+      uri: google-storage:my-orders
       parameters:
-        serviceAccountKey: /home/user/Downloads/my-key.json
-        objectName: hello.txt
-      steps:
-        - to:
-            uri: file:/var/downloaded
-```
-
-## Usage
-
-### Google Storage Producer operations
-
-Google Storage component provides the following operations on the producer side:
-
--   `copyObject`
-    
--   `listObjects`
-    
--   `deleteObject`
-    
--   `deleteBucket`
-    
--   `listBuckets`
-    
--   `getObject`
-    
--   `createDownloadLink`
-    
-
-If you don’t specify an operation explicitly, the producer uploads a file.
-
-### Advanced component configuration
-
-If you need to have more control over the `storageClient` instance configuration, you can create your own instance and refer to it in your Camel google-storage component configuration:
-
-**Java**
-
-```java
-from("google-storage://myCamelBucket?storageClient=#client")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="google-storage://myCamelBucket?storageClient=#client"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: google-storage://myCamelBucket
-      parameters:
-        storageClient: "#client"
-      steps:
-        - to:
-            uri: mock:result
-```
-
-### Google Storage Producer Operation examples
-
--   File Upload: This operation will upload a file to the Google Storage based on the body content
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelGoogleCloudStorageObjectName").constant("camel.txt")
-    .setBody().constant("Camel rocks!")
-    .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json")
-    .log("uploaded file object:${header.CamelGoogleCloudStorageObjectName}, body:${body}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelGoogleCloudStorageObjectName">
-    <constant>camel.txt</constant>
-  </setHeader>
-  <setBody>
-    <constant>Camel rocks!</constant>
-  </setBody>
-  <to uri="google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json"/>
-  <log message="uploaded file object:${header.CamelGoogleCloudStorageObjectName}, body:${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleCloudStorageObjectName
-            expression:
-              constant:
-                expression: camel.txt
-        - setBody:
-            expression:
-              constant:
-                expression: "Camel rocks!"
-        - to:
-            uri: google-storage://myCamelBucket
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-        - log:
-            message: "uploaded file object:${header.CamelGoogleCloudStorageObjectName}, body:${body}"
-```
-
-This operation will upload the file `camel.txt` with the content `"Camel rocks!"` in the myCamelBucket bucket
-
--   `CopyObject`: this operation copies an object from one bucket to a different one
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelGoogleCloudStorageObjectName").constant("camel.txt")
-    .setHeader("CamelGoogleCloudStorageDestinationBucketName").constant("myCamelBucket_dest")
-    .setHeader("CamelGoogleCloudStorageDestinationObjectName").constant("camel_copy.txt")
-    .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&operation=copyObject")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelGoogleCloudStorageObjectName">
-    <constant>camel.txt</constant>
-  </setHeader>
-  <setHeader name="CamelGoogleCloudStorageDestinationBucketName">
-    <constant>myCamelBucket_dest</constant>
-  </setHeader>
-  <setHeader name="CamelGoogleCloudStorageDestinationObjectName">
-    <constant>camel_copy.txt</constant>
-  </setHeader>
-  <to uri="google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=copyObject"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleCloudStorageObjectName
-            expression:
-              constant:
-                expression: camel.txt
-        - setHeader:
-            name: CamelGoogleCloudStorageDestinationBucketName
-            expression:
-              constant:
-                expression: myCamelBucket_dest
-        - setHeader:
-            name: CamelGoogleCloudStorageDestinationObjectName
-            expression:
-              constant:
-                expression: camel_copy.txt
-        - to:
-            uri: google-storage://myCamelBucket
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              operation: copyObject
-        - to:
-            uri: mock:result
-```
-
-This operation will copy the object with the name expressed in the header DESTINATION\_OBJECT\_NAME to the DESTINATION\_BUCKET\_NAME bucket, from the bucket myCamelBucket.
-
--   `DeleteObject`: this operation deletes an object from a bucket
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelGoogleCloudStorageObjectName").constant("camel.txt")
-    .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&operation=deleteObject")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelGoogleCloudStorageObjectName">
-    <constant>camel.txt</constant>
-  </setHeader>
-  <to uri="google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=deleteObject"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleCloudStorageObjectName
-            expression:
-              constant:
-                expression: camel.txt
-        - to:
-            uri: google-storage://myCamelBucket
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              operation: deleteObject
-        - to:
-            uri: mock:result
-```
-
-This operation will delete the object from the bucket myCamelBucket.
-
--   `ListBuckets`: this operation lists the buckets for this account in this region
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&operation=listBuckets")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=listBuckets"/>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-storage://myCamelBucket
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              operation: listBuckets
-        - to:
-            uri: mock:result
-```
-
-This operation will list the buckets for this account.
-
--   `DeleteBucket`: this operation deletes the bucket specified as URI parameter or header
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&operation=deleteBucket")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=deleteBucket"/>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-storage://myCamelBucket
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              operation: deleteBucket
-        - to:
-            uri: mock:result
-```
-
-This operation will delete the bucket myCamelBucket.
-
--   `ListObjects`: this operation list object in a specific bucket
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&operation=listObjects")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=listObjects"/>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-storage://myCamelBucket
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              operation: listObjects
-        - to:
-            uri: mock:result
-```
-
-This operation will list the objects in the myCamelBucket bucket.
-
--   `GetObject`: this operation gets a single object in a specific bucket. The body is the content of the object, as a `byte[]`, and the metadata of the object are set as headers, such as `CamelGoogleCloudStorageContentType` and `CamelGoogleCloudStorageContentLength`.
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelGoogleCloudStorageObjectName").constant("camel.txt")
-    .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&operation=getObject")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelGoogleCloudStorageObjectName">
-    <constant>camel.txt</constant>
-  </setHeader>
-  <to uri="google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=getObject"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleCloudStorageObjectName
-            expression:
-              constant:
-                expression: camel.txt
-        - to:
-            uri: google-storage://myCamelBucket
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              operation: getObject
-        - to:
-            uri: mock:result
-```
-
-This operation will return the content of the `OBJECT_NAME` object in `myCamelBucket` bucket as a byte array, with its metadata in headers.
-
--   `CreateDownloadLink`: this operation will return a download link
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelGoogleCloudStorageObjectName").constant("camel.txt")
-    .setHeader("CamelGoogleCloudStorageDownloadLinkExpirationTime").constant(86400000L)
-    .to("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&operation=createDownloadLink")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelGoogleCloudStorageObjectName">
-    <constant>camel.txt</constant>
-  </setHeader>
-  <setHeader name="CamelGoogleCloudStorageDownloadLinkExpirationTime">
-    <constant resultType="java.lang.Long">86400000</constant>
-  </setHeader>
-  <to uri="google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=createDownloadLink"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleCloudStorageObjectName
-            expression:
-              constant:
-                expression: camel.txt
-        - setHeader:
-            name: CamelGoogleCloudStorageDownloadLinkExpirationTime
-            expression:
-              constant:
-                expression: "86400000"
-        - to:
-            uri: google-storage://myCamelBucket
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              operation: createDownloadLink
-        - to:
-            uri: mock:result
-```
-
-This operation will return a download link url for the file OBJECT\_NAME in the bucket myCamelBucket. It’s possible to specify the expiration time for the created link through the header DOWNLOAD\_LINK\_EXPIRATION\_TIME. If not specified, by default it is 5 minutes.
-
-### Bucket Auto creation
-
-With the option `autoCreateBucket` users are able to avoid the autocreation of a Bucket in case it doesn’t exist. The default for this option is `true`. If set to false, any operation on a not-existent bucket won’t be successful and an error will be returned.
-
-### Storage class
-
-The `storageClass` option sets the storage class of a bucket that the component creates (see `autoCreateBucket`). The objects in a bucket get the default storage class of the bucket.
-
-To upload an object with another storage class, for example an archive file as `COLDLINE` into a `STANDARD` bucket, set the producer option `objectStorageClass`, or the `CamelGoogleCloudStorageStorageClass` header for each message. The header takes precedence over the option.
-
-```java
-from("direct:archive")
-    .to("google-storage://myCamelBucket?objectStorageClass=COLDLINE");
-```
-
-The consumer and the `getObject` operation set the `CamelGoogleCloudStorageStorageClass` header to the storage class of the object they read. A route that copies objects from one bucket to another with the producer therefore keeps the storage class of each object. Remove the header to use the `objectStorageClass` option or the default of the destination bucket instead.
-
-### MoveAfterRead consumer option
-
-In addition to `deleteAfterRead` it has been added another option, `moveAfterRead`. With this option enabled the consumed object will be moved to a target `destinationBucket` instead of being only deleted. This will require specifying the destinationBucket option. As example:
-
-**Java**
-
-```java
-from("google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&autoCreateBucket=true&destinationBucket=myCamelProcessedBucket&moveAfterRead=true&deleteAfterRead=true&includeBody=true")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="google-storage://myCamelBucket?serviceAccountKey=/home/user/Downloads/my-key.json&amp;autoCreateBucket=true&amp;destinationBucket=myCamelProcessedBucket&amp;moveAfterRead=true&amp;deleteAfterRead=true&amp;includeBody=true"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: google-storage://myCamelBucket
-      parameters:
-        serviceAccountKey: /home/user/Downloads/my-key.json
-        autoCreateBucket: true
-        destinationBucket: myCamelProcessedBucket
         moveAfterRead: true
-        deleteAfterRead: true
-        includeBody: true
+        destinationBucket: my-orders-done
       steps:
+        - log:
+            message: "Order ${header.CamelGoogleCloudStorageObjectName}"
         - to:
-            uri: mock:result
+            uri: file:inbox
+            parameters:
+              fileName: "${header.CamelGoogleCloudStorageObjectName}"
 ```
 
-In this case, the objects consumed will be moved to myCamelProcessedBucket bucket and deleted from the original one (because of deleteAfterRead).
+And this one uploads your local files:
 
-The consumer deletes or moves the object it consumed, whatever the route does with the `CamelGoogleCloudStorageObjectName` and `CamelGoogleCloudStorageBucketName` headers. A route can set the object name header to write a copy of the object under another name.
+**Java**
+
+```java
+from("file:outbox")
+    .setHeader("CamelGoogleCloudStorageObjectName", simple("${header.CamelFileName}"))
+    .to("google-storage:my-reports");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:outbox"/>
+  <setHeader name="CamelGoogleCloudStorageObjectName">
+    <simple>${header.CamelFileName}</simple>
+  </setHeader>
+  <to uri="google-storage:my-reports"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:outbox
+      steps:
+        - setHeader:
+            name: CamelGoogleCloudStorageObjectName
+            expression:
+              simple:
+                expression: "${header.CamelFileName}"
+        - to:
+            uri: google-storage:my-reports
+```
+
+The name of the object is always in the header `CamelGoogleCloudStorageObjectName`. Camel does not take it from the name of the file, or the other way around. Without this header, the upload fails.
+
+> **Warning**
+> **After your route, Camel deletes the object from the bucket.** To keep it somewhere, use `moveAfterRead`, as here.
+
+## Login
+
+On Google Cloud, such as on GKE or Cloud Run, you need no setting. Camel takes the service account of the place where it runs. On your own machine, it takes your user, after `gcloud auth application-default login`.
+
+Everywhere else, use the key file of a service account:
+
+```properties
+camel.component.google-storage.service-account-key = file:/etc/camel/google-key.json
+```
+
+See [Login](google-summary.md#_login) on the Google page for more ways, such as from another cloud without a key file.
+
+To work with the rights of another service account, set `useWorkloadIdentityFederation=true` and `impersonatedServiceAccount=[storage-writer@my-project.iam.gserviceaccount.com](mailto:storage-writer@my-project.iam.gserviceaccount.com)`. Your own account needs the role `Service Account Token Creator` on it. With `workloadIdentityConfig`, you say where the file for Workload Identity Federation is.
+
+## Read Objects
+
+Every half second, Camel reads the list of the bucket, and sends each object through your route. When the route fails, the object stays in the bucket, and the next poll reads it again.
+
+ 
+| Option | What it does |
+| --- | --- |
+| `deleteAfterRead=false` | Keeps the object. But then **each poll reads all objects again**. Use it with an [Idempotent Consumer](eips/idempotentConsumer-eip.md), or with one object and a long `delay` |
+| `moveAfterRead=true` | Copies the object to the `destinationBucket` first. Together with `deleteAfterRead`, which is on by default, this moves it |
+| `prefix=2027/` | Reads only the objects whose name starts with this. Google does the work, so it is fast in a large bucket |
+| `filter=.*\.csv` | Reads only the objects whose whole name matches this regular expression |
+| `objectName=prices.csv` | Reads only this one |
+| `downloadFileName=/tmp/work` | Saves the object in this folder, and the body is the file. Use it for large objects |
+| `includeBody=false` | The body has the facts about the object (a `Blob`), and not the content |
+| `delay=60000` | Reads the list once a minute. You pay Google for each list |
+
+## Other Operations
+
+Without the option `operation`, Camel uploads the body. With it, you can do more. This route reads one object:
+
+**Java**
+
+```java
+from("direct:prices")
+    .to("google-storage:my-orders?operation=getObject"
+        + "&objectName=prices.csv")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:prices"/>
+  <to uri="google-storage:my-orders?operation=getObject&amp;objectName=prices.csv"/>
+  <log message="${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:prices
+      steps:
+        - to:
+            uri: google-storage:my-orders
+            parameters:
+              operation: getObject
+              objectName: prices.csv
+        - log:
+            message: "${body}"
+```
+
+  
+| `operation` | What it needs | The body after it |
+| --- | --- | --- |
+| Nothing | The body: a text, bytes, a file or a stream | The new object (`Blob`) |
+| `getObject` |  | The content, as bytes. Its type and size are in the headers |
+| `listObjects` | The header `CamelGoogleCloudStoragePrefixName`, to see only some of them | A list of `Blob` |
+| `copyObject` | The headers `CamelGoogleCloudStorageDestinationBucketName` and `CamelGoogleCloudStorageDestinationObjectName` | A `CopyWriter` |
+| `deleteObject` |  | `true`, or `false` when there was no such object |
+| `createDownloadLink` | The header `CamelGoogleCloudStorageDownloadLinkExpirationTime`, in milliseconds. The default is 5 minutes | A link (URL) that works without a login |
+| `listBuckets` |  | A list of `Bucket` |
+| `deleteBucket` | **Deletes all objects in the bucket too** | `true` when the bucket is gone |
+
+Most of them need the name of the object, from the option `objectName` or the header `CamelGoogleCloudStorageObjectName`. The option wins when you have both.
+
+To sign a download link, Camel needs the key file of a service account. With your own user, it fails with `Signing key was not provided`.
+
+## The Bucket
+
+When the bucket does not exist, Camel creates it. It does this **in the USA** (`US-EAST1`), if you do not set `storageLocation`, such as to `EU`. In production, set `autoCreateBucket=false`. Then a typing mistake gives you an error, and your service account needs fewer rights.
+
+To make storage cheaper, each object can have a storage class of its own, such as for files that you seldom read:
+
+**Java**
+
+```java
+from("file:archive")
+    .setHeader("CamelGoogleCloudStorageObjectName", simple("${header.CamelFileName}"))
+    .to("google-storage:my-archive?objectStorageClass=COLDLINE");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:archive"/>
+  <setHeader name="CamelGoogleCloudStorageObjectName">
+    <simple>${header.CamelFileName}</simple>
+  </setHeader>
+  <to uri="google-storage:my-archive?objectStorageClass=COLDLINE"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:archive
+      steps:
+        - setHeader:
+            name: CamelGoogleCloudStorageObjectName
+            expression:
+              simple:
+                expression: "${header.CamelFileName}"
+        - to:
+            uri: google-storage:my-archive
+            parameters:
+              objectStorageClass: COLDLINE
+```
+
+The option `storageClass` is only for a bucket that Camel creates. When you read an object and upload it to another bucket, it keeps its class. To change this, remove the header `CamelGoogleCloudStorageStorageClass`.
+
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like the one of Google. It needs Docker:
+
+```bash
+camel infra run google storage --background
+```
+
+Make a client for it, in a file next to your route:
+
+_Java-only: the client for the local server_
+
+```java
+import com.google.cloud.NoCredentials;
+import com.google.cloud.storage.Storage;
+import com.google.cloud.storage.StorageOptions;
+import org.apache.camel.BindToRegistry;
+
+public class LocalGoogle {
+
+    @BindToRegistry
+    public Storage storage() {
+        return StorageOptions.newBuilder()
+                .setHost("http://localhost:4588")
+                .setProjectId("test-project")
+                .setCredentials(NoCredentials.getInstance())
+                .build().getService();
+    }
+}
+```
+
+Then add `storageClient=#storage` to the endpoints, and run both files together: `camel run LocalGoogle.java orders.camel.yaml`.
+
+In the same way, you can use a client of your own for other settings, such as a proxy.
 
 ## Configuring Options
 

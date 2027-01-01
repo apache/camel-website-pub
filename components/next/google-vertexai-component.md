@@ -1,6 +1,6 @@
 # Google Vertex AI
 
-This component integrates with Google Cloud Vertex AI, supporting both Google’s native models (Gemini, Imagen) and partner models (Claude, Llama, Mistral) through the rawPredict API.
+Ask the AI models in Google Cloud: Gemini, Claude and others. They write text, make pictures, look at pictures, and turn text into embeddings for a search.
 
 -   **Category**: AI, Cloud
 -   **Use it as**: Producer only (`to`)
@@ -34,84 +34,18 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## Prerequisites
-
--   A Google Cloud Platform account with Vertex AI API enabled
-    
--   A service account with appropriate permissions, or Application Default Credentials configured
-    
-
-For setup instructions, see [Vertex AI Documentation](https://cloud.google.com/vertex-ai/docs).
-
-## URI Format
-
-```
-google-vertexai:projectId:location:modelId[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (18) | [Message Headers](#_generated_headers) (33) | [Message Body](#_generated_body)
 
--   `projectId` - Your GCP project ID
-    
--   `location` - Region where the model is available (e.g., `us-central1`, `us-east5`)
-    
--   `modelId` - Model identifier (e.g., `gemini-2.0-flash`, `claude-sonnet-4@20250514`)
-    
+## Example
 
-## Configuring Options
-
-## Authentication
-
-The component supports two authentication methods:
-
-1.  **Service Account Key File** - Set the `serviceAccountKey` parameter to a file path:
-    
-    ```
-    serviceAccountKey=file:/path/to/service-account.json
-    ```
-    
-2.  **Application Default Credentials** - If no key is provided, the component uses ADC automatically.
-    
-
-## Operations
-
-### Google Models
-
-Use these operations with Gemini, Imagen, and other Google models:
-
- 
-| Operation | Description |
-| --- | --- |
-| `generateText` | Generate text from a prompt |
-| `generateChat` | Generate chat responses |
-| `generateChatStreaming` | Generate streaming chat responses (accumulated text returned with chunk count) |
-| `generateCode` | Generate code from a description |
-| `generateImage` | Generate images using Imagen models |
-| `generateEmbeddings` | Generate text embeddings using embedding models (single text or batch) |
-| `generateMultimodal` | Generate content from multimodal inputs (text + images/video/audio) |
-
-### Partner Models
-
-Use `rawPredict` and `streamRawPredict` for Claude, Llama, and Mistral models:
-
- 
-| Operation | Description |
-| --- | --- |
-| `rawPredict` | Send requests to partner models via the Prediction Service API |
-| `streamRawPredict` | Send streaming requests to partner models (accumulated response with chunk count) |
-
-Partner models require the `publisher` parameter: `anthropic`, `meta`, or `mistralai`.
-
-## Examples
-
-### Text Generation with Gemini
+This route asks Gemini to write a short text about each file:
 
 **Java**
 
 ```java
-from("direct:prompt")
-    .setBody(constant("Explain quantum computing briefly"))
-    .to("google-vertexai:my-project:us-central1:gemini-2.0-flash")
+from("file:letters")
+    .setHeader("CamelGoogleVertexAISystemInstruction", constant("Write one sentence that says what this letter is about."))
+    .to("google-vertexai:my-project:global:{{gemini.model}}")
     .log("${body}");
 ```
 
@@ -119,11 +53,11 @@ from("direct:prompt")
 
 ```xml
 <route>
-  <from uri="direct:prompt"/>
-  <setBody>
-    <constant>Explain quantum computing briefly</constant>
-  </setBody>
-  <to uri="google-vertexai:my-project:us-central1:gemini-2.0-flash"/>
+  <from uri="file:letters"/>
+  <setHeader name="CamelGoogleVertexAISystemInstruction">
+    <constant>Write one sentence that says what this letter is about.</constant>
+  </setHeader>
+  <to uri="google-vertexai:my-project:global:{{gemini.model}}"/>
   <log message="${body}"/>
 </route>
 ```
@@ -133,25 +67,74 @@ from("direct:prompt")
 ```yaml
 - route:
     from:
-      uri: direct:prompt
+      uri: file:letters
       steps:
-        - setBody:
+        - setHeader:
+            name: CamelGoogleVertexAISystemInstruction
             expression:
               constant:
-                expression: Explain quantum computing briefly
+                expression: Write one sentence that says what this letter is about.
         - to:
-            uri: google-vertexai:my-project:us-central1:gemini-2.0-flash
+            uri: google-vertexai:my-project:global:{{gemini.model}}
         - log:
             message: "${body}"
 ```
 
-### Using a Service Account
+The body is the question, and after the call it is the answer. The address has your project, the location of the model, and its name.
+
+Google replaces the models often, and turns the old ones off after about a year. So keep the name in `application.properties`, and take it from the [list of Google](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions):
+
+```properties
+gemini.model = gemini-3.1-flash-lite
+```
+
+> **Note**
+> You must turn on the Vertex AI API in your project once: `gcloud services enable aiplatform.googleapis.com`.
+
+## Login
+
+On Google Cloud, such as on GKE or Cloud Run, you need no setting. Camel takes the service account of the place where it runs. On your own machine, it takes your user, after `gcloud auth application-default login`.
+
+Everywhere else, use the key file of a service account:
+
+```properties
+camel.component.google-vertexai.service-account-key = file:/etc/camel/google-key.json
+```
+
+See [Login](google-summary.md#_login) on the Google page for more ways, such as from another cloud without a key file.
+
+## What You Can Ask
+
+  
+| `operation` | What it does | The body after it |
+| --- | --- | --- |
+| `generateText` | Answers a question. This is the default. `generateChat` and `generateCode` do the same | The answer, as text |
+| `generateChatStreaming` | The same, in small parts. Your route still gets all of it at the end | The answer, as text. With `streamOutputMode=chunks`, a list of the parts |
+| `generateMultimodal` | Answers a question about a picture, a video or a sound. See [below](#_ask_about_a_picture) | The answer, as text |
+| `generateImage` | Makes pictures, with a model for pictures | A list of `Image`, with `imageBytes()` |
+| `generateEmbeddings` | Turns text into numbers, with a model for embeddings. The body can be one text or a list | A list with one list of numbers for each text |
+| `rawPredict` | Asks Claude, Llama or Mistral. See [below](#_claude_llama_and_mistral) | The answer |
+| `streamRawPredict` | The same, in small parts | The answer, when it is complete |
+
+-   **Settings** such as `temperature` and `maxOutputTokens` are options, and there is a header for each. The answer has at most 1,024 tokens by default, and ends in the middle when this is not enough. The header `CamelGoogleVertexAIFinishReason` is then `MAX_TOKENS`.
+    
+-   **To get JSON**, set `jsonMode=true`, and ask for it in your question too.
+    
+-   **To see what you pay**, look at the header `CamelGoogleVertexAITotalTokenCount`.
+    
+-   **Each call stands alone.** The model does not remember the last question. For a chat, see the [LangChain4j Agent](langchain4j-agent-component.md) component.
+    
+
+## Ask About a Picture
+
+The body is the picture, and the question is in a header:
 
 **Java**
 
 ```java
-from("direct:prompt")
-    .to("google-vertexai:my-project:us-central1:gemini-2.0-flash?serviceAccountKey=file:/path/to/key.json")
+from("file:pictures")
+    .setHeader("CamelGoogleVertexAIPrompt", constant("What is in this picture?"))
+    .to("google-vertexai:my-project:global:{{gemini.model}}?operation=generateMultimodal")
     .log("${body}");
 ```
 
@@ -159,8 +142,11 @@ from("direct:prompt")
 
 ```xml
 <route>
-  <from uri="direct:prompt"/>
-  <to uri="google-vertexai:my-project:us-central1:gemini-2.0-flash?serviceAccountKey=file:/path/to/key.json"/>
+  <from uri="file:pictures"/>
+  <setHeader name="CamelGoogleVertexAIPrompt">
+    <constant>What is in this picture?</constant>
+  </setHeader>
+  <to uri="google-vertexai:my-project:global:{{gemini.model}}?operation=generateMultimodal"/>
   <log message="${body}"/>
 </route>
 ```
@@ -170,43 +156,39 @@ from("direct:prompt")
 ```yaml
 - route:
     from:
-      uri: direct:prompt
+      uri: file:pictures
       steps:
+        - setHeader:
+            name: CamelGoogleVertexAIPrompt
+            expression:
+              constant:
+                expression: What is in this picture?
         - to:
-            uri: google-vertexai:my-project:us-central1:gemini-2.0-flash
+            uri: google-vertexai:my-project:global:{{gemini.model}}
             parameters:
-              serviceAccountKey: "file:/path/to/key.json"
+              operation: generateMultimodal
         - log:
             message: "${body}"
 ```
 
-### System Instruction and Safety Settings
+-   **For a file**, Camel sees from its name which type it is, such as `.png`. For bytes or a stream, set the header `CamelGoogleVertexAIMediaMimeType`, such as `image/png`.
+    
+-   **For a file in Google Storage**, set the header `CamelGoogleVertexAIMediaGcsUri`, such as `gs://my-bucket/photo.jpg`, and the type.
+    
+-   **When the picture is not the body**, put its bytes into the header `CamelGoogleVertexAIMediaData`, and set the type.
+    
 
-The `generateText`, `generateChat`, `generateChatStreaming`, `generateCode` and `generateMultimodal` operations send the system instruction of the `CamelGoogleVertexAISystemInstruction` header, and the safety settings of the `CamelGoogleVertexAISafetySettings` header, a `List` of `com.google.genai.types.SafetySetting`. The response sets the `CamelGoogleVertexAISafetyRatings` header with the safety ratings of the answer.
+## Claude, Llama and Mistral
 
-_Java-only: the safety settings are Java objects_
-
-```java
-from("direct:prompt")
-    .setHeader("CamelGoogleVertexAISystemInstruction", constant("You answer in one sentence"))
-    .setHeader("CamelGoogleVertexAISafetySettings", constant(List.of(SafetySetting.builder()
-            .category(HarmCategory.Known.HARM_CATEGORY_HARASSMENT)
-            .threshold(HarmBlockThreshold.Known.BLOCK_LOW_AND_ABOVE)
-            .build())))
-    .to("google-vertexai:my-project:us-central1:gemini-2.0-flash")
-    .log("${body}");
-```
-
-When the safety filters block the prompt, the response has no text: the body is null, and the `CamelGoogleVertexAIContentBlocked` header is `true`, with the safety ratings of the prompt in the `CamelGoogleVertexAISafetyRatings` header. When they stop the answer, the exchange fails with an `IllegalArgumentException` that names the finish reason, such as `SAFETY`.
-
-### Calling Claude with rawPredict
+For models of other companies, use `rawPredict`, and say with `publisher` who made the model: `anthropic`, `meta` or `mistralai`.
 
 **Java**
 
 ```java
 from("direct:claude")
     .setBody(constant("What is Apache Camel?"))
-    .to("google-vertexai:my-project:us-east5:claude-sonnet-4@20250514?operation=rawPredict&publisher=anthropic")
+    .to("google-vertexai:my-project:us-east5:{{claude.model}}?publisher=anthropic"
+        + "&operation=rawPredict")
     .log("${body}");
 ```
 
@@ -218,7 +200,7 @@ from("direct:claude")
   <setBody>
     <constant>What is Apache Camel?</constant>
   </setBody>
-  <to uri="google-vertexai:my-project:us-east5:claude-sonnet-4@20250514?operation=rawPredict&amp;publisher=anthropic"/>
+  <to uri="google-vertexai:my-project:us-east5:{{claude.model}}?publisher=anthropic&amp;operation=rawPredict"/>
   <log message="${body}"/>
 </route>
 ```
@@ -235,356 +217,61 @@ from("direct:claude")
               constant:
                 expression: What is Apache Camel?
         - to:
-            uri: "google-vertexai:my-project:us-east5:claude-sonnet-4@20250514"
+            uri: google-vertexai:my-project:us-east5:{{claude.model}}
             parameters:
+              publisher: anthropic
               operation: rawPredict
-              publisher: anthropic
         - log:
             message: "${body}"
 ```
 
-The component automatically wraps simple text prompts in the required Anthropic format.
+```properties
+claude.model = claude-sonnet-4-5@20250929
+```
 
-### Streaming Chat with Gemini
+The names and the locations are in the [list of partner models](https://cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-partner-models). You must also turn on each model once in the Google Cloud console.
 
-**Java**
+Camel turns a text into the request of the model. To set more than this, make the body a request yourself, as JSON or as a `Map`:
+
+_Java-only: the request is a text block_
 
 ```java
-from("direct:streaming")
-    .setBody(constant("Tell me a story"))
-    .to("google-vertexai:my-project:us-central1:gemini-2.0-flash?operation=generateChatStreaming&maxOutputTokens=512")
-    .log("Response: ${body}, Chunks: ${header.CamelGoogleVertexAIChunkCount}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:streaming"/>
-  <setBody>
-    <constant>Tell me a story</constant>
-  </setBody>
-  <to uri="google-vertexai:my-project:us-central1:gemini-2.0-flash?operation=generateChatStreaming&amp;maxOutputTokens=512"/>
-  <log message="Response: ${body}, Chunks: ${header.CamelGoogleVertexAIChunkCount}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:streaming
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: Tell me a story
-        - to:
-            uri: google-vertexai:my-project:us-central1:gemini-2.0-flash
-            parameters:
-              operation: generateChatStreaming
-              maxOutputTokens: 512
-        - log:
-            message: "Response: ${body}, Chunks: ${header.CamelGoogleVertexAIChunkCount}"
-```
-
-### Image Generation with Imagen
-
-**Java**
-
-```java
-from("direct:image")
-    .setBody(constant("A sunset over mountains"))
-    .setHeader("CamelGoogleVertexAIImageNumberOfImages", constant(1))
-    .to("google-vertexai:my-project:us-central1:imagen-3.0-generate-002?operation=generateImage")
-    .log("Generated ${body.size()} image(s)");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:image"/>
-  <setBody>
-    <constant>A sunset over mountains</constant>
-  </setBody>
-  <setHeader name="CamelGoogleVertexAIImageNumberOfImages">
-    <constant resultType="java.lang.Integer">1</constant>
-  </setHeader>
-  <to uri="google-vertexai:my-project:us-central1:imagen-3.0-generate-002?operation=generateImage"/>
-  <log message="Generated ${body.size()} image(s)"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:image
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: A sunset over mountains
-        - setHeader:
-            name: CamelGoogleVertexAIImageNumberOfImages
-            expression:
-              constant:
-                expression: "1"
-        - to:
-            uri: google-vertexai:my-project:us-central1:imagen-3.0-generate-002
-            parameters:
-              operation: generateImage
-        - log:
-            message: "Generated ${body.size()} image(s)"
-```
-
-The body will contain a `List<Image>` with the generated images. Each `Image` has `imageBytes()` and `mimeType()` methods.
-
-### Text Embeddings
-
-**Java**
-
-```java
-from("direct:embed")
-    .setBody(constant("Apache Camel is an integration framework"))
-    .to("google-vertexai:my-project:us-central1:text-embedding-005?operation=generateEmbeddings")
-    .log("Embedding dimensions: ${body[0].size()}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:embed"/>
-  <setBody>
-    <constant>Apache Camel is an integration framework</constant>
-  </setBody>
-  <to uri="google-vertexai:my-project:us-central1:text-embedding-005?operation=generateEmbeddings"/>
-  <log message="Embedding dimensions: ${body[0].size()}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:embed
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: Apache Camel is an integration framework
-        - to:
-            uri: google-vertexai:my-project:us-central1:text-embedding-005
-            parameters:
-              operation: generateEmbeddings
-        - log:
-            message: "Embedding dimensions: ${body[0].size()}"
-```
-
-The body will contain a `List<List<Float>>` — one embedding vector per input text. For batch embeddings, pass a `List<String>` as the body.
-
-### Multimodal Input (Image + Text)
-
-**Java**
-
-```java
-from("direct:multimodal")
-    .setHeader("CamelGoogleVertexAIPrompt", constant("Describe this image"))
-    .setHeader("CamelGoogleVertexAIMediaGcsUri", constant("gs://my-bucket/photo.jpg"))
-    .setHeader("CamelGoogleVertexAIMediaMimeType", constant("image/jpeg"))
-    .to("google-vertexai:my-project:us-central1:gemini-2.0-flash?operation=generateMultimodal")
+from("direct:haiku")
+    .setBody(constant("""
+        {
+          "max_tokens": 512,
+          "system": "You write haikus.",
+          "messages": [{"role": "user", "content": "Write about camels"}]
+        }
+        """))
+    .to("google-vertexai:my-project:us-east5:{{claude.model}}"
+        + "?publisher=anthropic&operation=rawPredict")
     .log("${body}");
 ```
 
-**XML**
+For Claude, the body after it is the text of the answer, and the whole answer is in the header `CamelGoogleVertexAIRawResponse`. For the others, the body is the whole answer as JSON.
 
-```xml
-<route>
-  <from uri="direct:multimodal"/>
-  <setHeader name="CamelGoogleVertexAIPrompt">
-    <constant>Describe this image</constant>
-  </setHeader>
-  <setHeader name="CamelGoogleVertexAIMediaGcsUri">
-    <constant>gs://my-bucket/photo.jpg</constant>
-  </setHeader>
-  <setHeader name="CamelGoogleVertexAIMediaMimeType">
-    <constant>image/jpeg</constant>
-  </setHeader>
-  <to uri="google-vertexai:my-project:us-central1:gemini-2.0-flash?operation=generateMultimodal"/>
-  <log message="${body}"/>
-</route>
-```
+## When Gemini Does Not Want to Answer
 
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:multimodal
-      steps:
-        - setHeader:
-            name: CamelGoogleVertexAIPrompt
-            expression:
-              constant:
-                expression: Describe this image
-        - setHeader:
-            name: CamelGoogleVertexAIMediaGcsUri
-            expression:
-              constant:
-                expression: "gs://my-bucket/photo.jpg"
-        - setHeader:
-            name: CamelGoogleVertexAIMediaMimeType
-            expression:
-              constant:
-                expression: image/jpeg
-        - to:
-            uri: google-vertexai:my-project:us-central1:gemini-2.0-flash
-            parameters:
-              operation: generateMultimodal
-        - log:
-            message: "${body}"
-```
-
-You can also pass inline image bytes via the `CamelGoogleVertexAIMediaData` header instead of a GCS URI. The `CamelGoogleVertexAIMediaMimeType` header is then required: without it the exchange fails.
-
-When neither the `CamelGoogleVertexAIMediaData` nor the `CamelGoogleVertexAIMediaGcsUri` header is set, the message body is used:
-
--   A `String` body is the text prompt when the `CamelGoogleVertexAIPrompt` header is not set.
+-   **When Google blocks your question**, there is no body, and the header `CamelGoogleVertexAIContentBlocked` is `true`.
     
--   Any other body is the media: bytes, an `InputStream`, a `File`, a `Path` or the file of a file consumer, read with the type converter. Its MIME type is the `CamelGoogleVertexAIMediaMimeType` header or, for a file, the one of its file name extension (such as `image/png` for `photo.png`). When there is none, the exchange fails, so set the header for bytes or a stream, such as from the `Content-Type` of an HTTP request.
-    
--   An empty or blank `String`, or an empty byte array, is not media: the request has the prompt only, so a body that an earlier step left does not fail it.
+-   **When Google stops the answer**, the call fails with an `IllegalArgumentException` that names the reason, such as `SAFETY`.
     
 
-For example, to describe the images dropped in a folder:
+In both cases, the header `CamelGoogleVertexAISafetyRatings` can say why. To change the limits, set them as Java objects:
 
-**Java**
+_Java-only: the settings are objects of the Google library_
 
 ```java
-from("file:images")
-    .setHeader("CamelGoogleVertexAIPrompt", constant("Describe this image"))
-    .to("google-vertexai:my-project:us-central1:gemini-2.0-flash?operation=generateMultimodal")
+from("direct:prompt")
+    .setHeader("CamelGoogleVertexAISafetySettings", constant(List.of(
+        SafetySetting.builder()
+            .category(HarmCategory.Known.HARM_CATEGORY_HARASSMENT)
+            .threshold(HarmBlockThreshold.Known.BLOCK_LOW_AND_ABOVE)
+            .build())))
+    .to("google-vertexai:my-project:global:{{gemini.model}}")
     .log("${body}");
 ```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:images
-      steps:
-        - setHeader:
-            name: CamelGoogleVertexAIPrompt
-            expression:
-              constant:
-                expression: Describe this image
-        - to:
-            uri: google-vertexai:my-project:us-central1:gemini-2.0-flash
-            parameters:
-              operation: generateMultimodal
-        - log:
-            message: "${body}"
-```
-
-### Streaming Claude with streamRawPredict
-
-**Java**
-
-```java
-from("direct:stream-claude")
-    .setBody(constant("What is Apache Camel?"))
-    .to("google-vertexai:my-project:us-east5:claude-sonnet-4@20250514?operation=streamRawPredict&publisher=anthropic")
-    .log("${body}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:stream-claude"/>
-  <setBody>
-    <constant>What is Apache Camel?</constant>
-  </setBody>
-  <to uri="google-vertexai:my-project:us-east5:claude-sonnet-4@20250514?operation=streamRawPredict&amp;publisher=anthropic"/>
-  <log message="${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:stream-claude
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: What is Apache Camel?
-        - to:
-            uri: "google-vertexai:my-project:us-east5:claude-sonnet-4@20250514"
-            parameters:
-              operation: streamRawPredict
-              publisher: anthropic
-        - log:
-            message: "${body}"
-```
-
-### Claude with Custom Request
-
-For more control, pass a JSON body. The request can be a `String`, bytes, a stream or a file (such as a JSON file or the body of an HTTP request), which is read as text, or a `Map`, which is written as JSON. Text that is not a JSON object is a plain text prompt, which the component wraps in the format of the publisher. For publisher `anthropic`, a request without `anthropic_version` gets the one of the `CamelGoogleVertexAIAnthropicVersion` header, or else of the `anthropicVersion` option.
-
-_Java-only: requires Java text block for JSON request body_
-
-```java
-from("direct:claude")
-    .process(exchange -> {
-        String json = """
-            {
-                "anthropic_version": "vertex-2023-10-16",
-                "max_tokens": 512,
-                "messages": [{"role": "user", "content": "Write a haiku"}]
-            }
-            """;
-        exchange.getMessage().setBody(json);
-    })
-    .to("google-vertexai:my-project:us-east5:claude-sonnet-4@20250514?operation=rawPredict&publisher=anthropic")
-    .log("${body}");
-```
-
-## Supported Models
-
-### Google Models
-
-Use with `generateText`, `generateChat`, `generateChatStreaming`, `generateCode`, `generateImage`, `generateEmbeddings`, or `generateMultimodal`:
-
--   **Gemini**: `gemini-2.5-pro`, `gemini-2.5-flash`, `gemini-2.0-flash`, `gemini-1.5-pro`, `gemini-1.5-flash`
-    
--   **Imagen**: `imagen-4.0-generate-preview-05-20`, `imagen-3.0-generate-002`
-    
--   **Gemma**: `gemma-3-27b-it`, `gemma-2-27b-it`, `gemma-2-9b-it`
-    
--   **Embeddings**: `text-embedding-005`, `text-embedding-004`
-    
-
-### Partner Models
-
-Use with `rawPredict` or `streamRawPredict` and the appropriate `publisher`:
-
-  
-| Publisher | Models | Regions |
-| --- | --- | --- |
-| `anthropic` | `claude-sonnet-4@20250514`, `claude-opus-4@20250514`, `claude-3-5-haiku@20241022` | us-east5, europe-west1 |
-| `meta` | `llama-4-maverick-17b-128e-instruct-maas`, `llama-3.3-70b-instruct-maas` | us-central1 |
-| `mistralai` | `mistral-medium-3`, `mistral-small-2503`, `codestral-2` | us-central1, europe-west4 |
-
-See `VertexAIModels` for all available model identifiers.
 
 ## Configuring Options
 

@@ -1,6 +1,6 @@
 # Google Secret Manager
 
-The Google Secret Manager component provides access to [Google Cloud Secret Manager](https://cloud.google.com/secret-manager/)
+Keep passwords out of your application. Your routes read them from Google Secret Manager by their name. You can also create, read and delete secrets from a route.
 
 -   **Category**: Cloud
 -   **Use it as**: Producer only (`to`)
@@ -43,47 +43,25 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## Authentication Configuration
-
-Google Secret Manager component authentication is targeted for use with the GCP Service Accounts. For more information, please refer to [Google Cloud Authentication](https://github.com/googleapis/google-cloud-java#authentication).
-
-When you have the **service account key**, you can provide authentication credentials to your application code. Google security credentials can be set through the component endpoint:
-
-_Java-only: setting the endpoint URI with service account key_
-
-```java
-String endpoint = "google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json";
-```
-
-Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
-
-```
-export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
-```
-
-## URI Format
-
-```
-google-secret-manager://project[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (6) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (3) | [Message Body](#_generated_body)
 
-For example, in order to create a secret in the project `myProject`, use the following snippet:
+## Example
+
+This route reads from a server, and the password is a secret in Google with the name `sftp-password`:
 
 **Java**
 
 ```java
-from("direct:test")
-    .to("google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&operation=createSecret");
+from("sftp:shop@sftp.example.com/orders?password=RAW({{gcp:sftp-password}})")
+    .to("file:inbox");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:test"/>
-  <to uri="google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=createSecret"/>
+  <from uri="sftp:shop@sftp.example.com/orders?password=RAW({{gcp:sftp-password}})"/>
+  <to uri="file:inbox"/>
 </route>
 ```
 
@@ -92,66 +70,133 @@ from("direct:test")
 ```yaml
 - route:
     from:
-      uri: direct:test
+      uri: sftp:shop@sftp.example.com/orders
+      parameters:
+        password: "RAW({{gcp:sftp-password}})"
       steps:
         - to:
-            uri: google-secret-manager://myProject
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              operation: createSecret
+            uri: file:inbox
 ```
 
-### Using GCP Secret Manager Property Function
-
-To use GCP Secret Manager, you need to provide `serviceAccountKey` file and GCP `projectId`. This can be done using environmental variables before starting the application:
-
-```bash
-export CAMEL_VAULT_GCP_SERVICE_ACCOUNT_KEY=file:////path/to/service.accountkey
-export CAMEL_VAULT_GCP_PROJECT_ID=projectId
-```
-
-You can also configure the credentials in the `application.properties` file such as:
+Say which project has the secrets, in `application.properties`:
 
 ```properties
-camel.vault.gcp.serviceAccountKey = serviceAccountKey
-camel.vault.gcp.projectId = projectId
-```
-
-> **Note**
-> if you’re running the application on a Kubernetes based cloud platform, you can initialize the environment variables from a Secret or Configmap to enhance security. You can also enhance security by [setting a Secret property placeholder](../../manual/using-propertyplaceholder.md#_resolving_property_placeholders_on_cloud) which will be initialized at application runtime only.
-
-If you want instead to use the [GCP default client instance](https://cloud.google.com/docs/authentication/production), you’ll need to provide the following env variables:
-
-```bash
-export CAMEL_VAULT_GCP_USE_DEFAULT_INSTANCE=true
-export CAMEL_VAULT_GCP_PROJECT_ID=projectId
-```
-
-You can also configure the credentials in the `application.properties` file such as:
-
-```properties
+camel.vault.gcp.projectId = my-project
 camel.vault.gcp.useDefaultInstance = true
-camel.vault.gcp.projectId = region
 ```
+
+You can use `{{gcp:...}}` in every place where you can use a property: in the address of an endpoint, in an expression, and in `application.properties` itself. See [Vaults](../../manual/vaults.md) for other places that can keep your secrets.
+
+## Login
+
+With `useDefaultInstance = true`, Camel takes the login of the place where it runs, such as the service account of a pod on GKE. On your own machine, this is your user, after `gcloud auth application-default login`.
+
+Elsewhere, use the key file of a service account:
+
+```properties
+camel.vault.gcp.projectId = my-project
+camel.vault.gcp.serviceAccountKey = file:/etc/camel/google-key.json
+```
+
+Or set environment variables, which win over the properties: `CAMEL_VAULT_GCP_PROJECT_ID`, and `CAMEL_VAULT_GCP_USE_DEFAULT_INSTANCE` or `CAMEL_VAULT_GCP_SERVICE_ACCOUNT_KEY`.
+
+The service account needs the role _Secret Manager Secret Accessor_ (`roles/secretmanager.secretAccessor`).
+
+These settings are only for the placeholders. A route with the endpoint `google-secret-manager:` logs in like the other Google components. See [Login](google-summary.md#_login) on the Google page.
+
+## What You Can Write
+
+ 
+| Placeholder | What you get |
+| --- | --- |
+| `{{gcp:db}}` | The newest version of the secret `db` |
+| `{{gcp:db@2}}` | The version 2 of it |
+| `{{gcp:db:sa}}` | The secret, or `sa` when there is no such secret |
+| `{{gcp:db#username}}` | One field, when the secret is JSON such as `{"username": "admin", "port": "5432"}` |
+| `{{gcp:db#username:sa@2}}` | All together: the field, the default and the version |
+
+A field must be a text. For a number, write `"5432"` and not `5432`. Otherwise, Camel does not find it.
+
+## Reload When a Secret Changes
+
+Camel can restart its routes when somebody changes a secret. Google sends a message about each change to a Pub/Sub topic, and Camel reads it from there:
+
+```properties
+camel.vault.gcp.projectId = my-project
+camel.vault.gcp.useDefaultInstance = true
+camel.vault.gcp.refreshEnabled = true
+camel.vault.gcp.subscriptionName = camel-secrets
+camel.main.contextReloadEnabled = true
+```
+
+The change comes at once. The option `refreshPeriod` only says how often Camel checks that it is still connected (every 30 seconds).
+
+Camel reloads when one of the secrets in your placeholders has changed. For others, name them in `camel.vault.gcp.secrets`, with a comma in between, such as `db,mail*`. A name also matches a longer one: `db` matches `old-db`.
+
+To set this up in Google Cloud, create the topic and the subscription, and let the Secret Manager write to the topic:
+
+```bash
+PROJECT=my-project
+
+gcloud services enable secretmanager.googleapis.com pubsub.googleapis.com --project $PROJECT
+gcloud pubsub topics create secret-changes --project $PROJECT
+gcloud pubsub subscriptions create camel-secrets --topic secret-changes --project $PROJECT
+
+# the output has the service account of the Secret Manager
+gcloud beta services identity create --service secretmanager.googleapis.com --project $PROJECT
+gcloud pubsub topics add-iam-policy-binding secret-changes --project $PROJECT \
+  --member "serviceAccount:<the service account from above>" --role roles/pubsub.publisher
+```
+
+Then create your secrets with this topic. For one that is there already, use `gcloud secrets update db --add-topics=…​`:
+
+```bash
+gcloud secrets create db --topics projects/$PROJECT/topics/secret-changes --project $PROJECT
+echo -n "secret" | gcloud secrets versions add db --data-file=- --project $PROJECT
+```
+
+The service account of your application needs two roles: _Secret Manager Secret Accessor_ for the secrets, and _Pub/Sub Subscriber_ (`roles/pubsub.subscriber`) for the subscription. Do not give it the role _Owner_.
 
 > **Note**
-> `camel.vault.gcp` configuration only applies to the Google Secret Manager properties function (E.g when resolving properties). When using the `operation` option to create, get, list secrets etc., you should provide the usual options for connecting to GCP Services.
+> Each running application needs a subscription of its own. When two of them share one, only one gets the message.
 
-At this point you’ll be able to reference a property in the following way by using `gcp:` as prefix in the `{{ }}` syntax:
+## Secrets for Spring Boot Itself
+
+The placeholders are from Camel, so Spring Boot does not know them. To use a secret in a setting of Spring Boot too, such as the password of a database, let Camel read the secrets before Spring Boot starts:
+
+```properties
+camel.component.google-secret-manager.early-resolve-properties = true
+camel.vault.gcp.projectId = my-project
+camel.vault.gcp.useDefaultInstance = true
+
+spring.datasource.password = {{gcp:db#password}}
+```
+
+The placeholder must be the whole value: `jdbc:{{gcp:url}}` does not work here. When Camel cannot read a secret, the application does not start.
+
+## Secrets From a Route
+
+With the endpoint `google-secret-manager:`, a route can work with the secrets itself. This one creates a secret from the body:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("{{gcp:route}}");
+from("direct:newSecret")
+    .setHeader("CamelGoogleSecretManagerSecretId", constant("api-key"))
+    .to("google-secret-manager:my-project?operation=createSecret")
+    .log("${body.name}");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <to uri="{{gcp:route}}"/>
+  <from uri="direct:newSecret"/>
+  <setHeader name="CamelGoogleSecretManagerSecretId">
+    <constant>api-key</constant>
+  </setHeader>
+  <to uri="google-secret-manager:my-project?operation=createSecret"/>
+  <log message="${body.name}"/>
 </route>
 ```
 
@@ -160,604 +205,87 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:newSecret
       steps:
+        - setHeader:
+            name: CamelGoogleSecretManagerSecretId
+            expression:
+              constant:
+                expression: api-key
         - to:
-            uri: "{{gcp:route}}"
+            uri: google-secret-manager:my-project
+            parameters:
+              operation: createSecret
+        - log:
+            message: "${body.name}"
 ```
 
-Where `route` will be the name of the secret stored in the GCP Secret Manager Service.
+  
+| `operation` | What it does | The body after it |
+| --- | --- | --- |
+| `createSecret` | Creates a new secret with the body as its value. This is the default. It fails when the secret is there already | The new `SecretVersion` |
+| `getSecretVersion` | Reads the newest version, or the one in the header `CamelGoogleSecretManagerVersionId` | The value, as text |
+| `deleteSecret` | Deletes the secret with all versions | The same as before |
+| `listSecrets` | Lists the secrets of the project, without their values | `ListSecretsPagedResponse` |
 
-You could specify a default value in case the secret is not present on GCP Secret Manager:
+All but `listSecrets` need the name of the secret in the header `CamelGoogleSecretManagerSecretId`.
 
-**Java**
+To **change** a secret, add a new version to it. This needs `pojoRequest=true`, where the body is a request of the Google library:
+
+_Java-only: the request is an object of the Google library_
 
 ```java
-from("direct:start")
-    .to("{{gcp:route:default}}");
+from("direct:changeSecret")
+    .process(e -> e.getMessage().setBody(
+        AddSecretVersionRequest.newBuilder()
+            .setParent("projects/my-project/secrets/api-key")
+            .setPayload(SecretPayload.newBuilder().setData(
+                ByteString.copyFromUtf8(e.getMessage().getBody(String.class))))
+            .build()))
+    .to("google-secret-manager:my-project?operation=createSecret&pojoRequest=true");
 ```
 
-**XML**
+## Try It Without an Account
 
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="{{gcp:route:default}}"/>
-</route>
+The Camel CLI starts a server on your machine that behaves like the one of Google. It needs Docker:
+
+```bash
+camel infra run google secret-manager --background
 ```
 
-**YAML**
+Make a client for it, in a file next to your route:
 
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "{{gcp:route:default}}"
-```
+_Java-only: the client for the local server_
 
-In this case, if the secret doesn’t exist, the property will fall back to `default` as value.
+```java
+import com.google.api.gax.core.NoCredentialsProvider;
+import com.google.api.gax.grpc.InstantiatingGrpcChannelProvider;
+import com.google.cloud.secretmanager.v1.SecretManagerServiceClient;
+import com.google.cloud.secretmanager.v1.SecretManagerServiceSettings;
+import io.grpc.ManagedChannelBuilder;
+import org.apache.camel.BindToRegistry;
 
-Also, you are able to get a particular field of the secret, if you have, for example, a secret named database of this form:
+public class LocalGoogle {
 
-```json
-{
-  "username": "admin",
-  "password": "password123",
-  "engine": "postgres",
-  "host": "127.0.0.1",
-  "port": "3128",
-  "dbname": "db"
+    @BindToRegistry
+    public SecretManagerServiceClient secrets() throws Exception {
+        return SecretManagerServiceClient.create(
+                SecretManagerServiceSettings.newBuilder()
+                    .setCredentialsProvider(NoCredentialsProvider.create())
+                    .setTransportChannelProvider(
+                        InstantiatingGrpcChannelProvider.newBuilder()
+                            .setEndpoint("localhost:4588")
+                            .setChannelConfigurator(
+                                ManagedChannelBuilder::usePlaintext)
+                            .build())
+                    .build());
+    }
 }
 ```
 
-You’re able to do get single secret value in your route, like for example:
+Then add `client=#secrets` to the endpoints, and run both files together: `camel run LocalGoogle.java orders.camel.yaml`.
 
-**Java**
-
-```java
-from("direct:start")
-    .log("Username is {{gcp:database#username}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <log message="Username is {{gcp:database#username}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            message: "Username is {{gcp:database#username}}"
-```
-
-Or re-use the property as part of an endpoint.
-
-You could specify a default value in case the particular field of secret is not present on GCP Secret Manager:
-
-**Java**
-
-```java
-from("direct:start")
-    .log("Username is {{gcp:database#username:admin}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <log message="Username is {{gcp:database#username:admin}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            message: "Username is {{gcp:database#username:admin}}"
-```
-
-In this case, if the secret doesn’t exist or the secret exists, but the username field is not part of the secret, the property will fall back to "admin" as value.
-
-There is also the syntax to get a particular version of the secret for both the approach, with field/default value specified or only with secret:
-
-**Java**
-
-```java
-from("direct:start")
-    .to("{{gcp:route@1}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="{{gcp:route@1}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "{{gcp:route@1}}"
-```
-
-This approach will return the RAW route secret with version '1'.
-
-**Java**
-
-```java
-from("direct:start")
-    .to("{{gcp:route:default@1}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="{{gcp:route:default@1}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "{{gcp:route:default@1}}"
-```
-
-This approach will return the route secret value with version '1' or default value in case the secret doesn’t exist or the version doesn’t exist.
-
-**Java**
-
-```java
-from("direct:start")
-    .log("Username is {{gcp:database#username:admin@1}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <log message="Username is {{gcp:database#username:admin@1}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            message: "Username is {{gcp:database#username:admin@1}}"
-```
-
-This approach will return the username field of the database secret with version '1' or admin in case the secret doesn’t exist or the version doesn’t exist.
-
-There are only two requirements: - Adding `camel-google-secret-manager` JAR to your Camel application. - Give the service account used permissions to do operation at secret management level, (for example, accessing the secret payload, or being admin of secret manager service)
-
-### Automatic `CamelContext` reloading on Secret Refresh
-
-Being able to reload Camel context on a Secret Refresh could be done by specifying the usual credentials (the same used for Google Secret Manager Property Function).
-
-With Environment variables:
-
-```bash
-export CAMEL_VAULT_GCP_USE_DEFAULT_INSTANCE=true
-export CAMEL_VAULT_GCP_PROJECT_ID=projectId
-```
-
-or as plain Camel main properties:
-
-```properties
-camel.vault.gcp.useDefaultInstance = true
-camel.vault.gcp.projectId = projectId
-```
-
-Or by specifying a path to a service account key file, instead of using the default instance.
-
-To enable the automatic refresh, you’ll need additional properties to set:
-
-```properties
-camel.vault.gcp.projectId= projectId
-camel.vault.gcp.refreshEnabled=true
-camel.vault.gcp.refreshPeriod=60000
-camel.vault.gcp.secrets=hello*
-camel.vault.gcp.subscriptionName=subscriptionName
-camel.main.context-reload-enabled = true
-```
-
-where `camel.vault.gcp.refreshEnabled` will enable the automatic context reload, `camel.vault.gcp.refreshPeriod` is the interval of time between two different checks for update events and `camel.vault.gcp.secrets` is a regex representing the secrets we want to track for updates.
-
-Note that `camel.vault.gcp.secrets` is not mandatory: if not specified the task responsible for checking updates events will take into accounts or the properties with an `gcp:` prefix.
-
-The `camel.vault.gcp.subscriptionName` is the subscription name created in relation to the Google PubSub topic associated with the tracked secrets.
-
-This mechanism while making use of the notification system related to Google Secret Manager: through this feature, every secret could be associated with one up to ten Google Pubsub Topics. These topics will receive events related to the life cycle of the secret.
-
-There are only two requirements: - Adding `camel-google-secret-manager` JAR to your Camel application. - Give the service account used permissions to do operation at secret management level, (for example, accessing the secret payload, or being admin of secret manager service and also have permission over the Pubsub service)
-
-### Automatic `CamelContext` reloading on Secret Refresh - Required infrastructure’s creation
-
-You’ll need to install the gcloud cli from [https://cloud.google.com/sdk/docs/install](https://cloud.google.com/sdk/docs/install)
-
-Once the Cli has been installed we can proceed to log in and to set up the project with the following commands:
-
-```none
-gcloud auth login
-```
-
-and
-
-```none
-gcloud projects create <projectId> --name="GCP Secret Manager Refresh"
-```
-
-The project will need a service identity for using secret manager service and we’ll be able to have that through the command:
-
-```none
-gcloud beta services identity create --service "secretmanager.googleapis.com" --project <project_id>
-```
-
-The latter command will provide a service account name that we need to export
-
-```none
-export SM_SERVICE_ACCOUNT="service-...."
-```
-
-Since we want to have notifications about events related to a specific secret through a Google Pubsub topic we’ll need to create a topic for this purpose with the following command:
-
-```none
-gcloud pubsub topics create "projects/<project_id>/topics/pubsub-gcp-sec-refresh"
-```
-
-The service account will need Secret Manager authorization to publish messages on the topic just created, so we’ll need to add an iam policy binding with the following command:
-
-```none
-gcloud pubsub topics add-iam-policy-binding pubsub-gcp-sec-refresh --member "serviceAccount:${SM_SERVICE_ACCOUNT}" --role "roles/pubsub.publisher" --project <project_id>
-```
-
-We now need to create a subscription to the pubsub-gcp-sec-refresh just created and we’re going to call it sub-gcp-sec-refresh with the following command:
-
-```none
-gcloud pubsub subscriptions create "projects/<project_id>/subscriptions/sub-gcp-sec-refresh" --topic "projects/<project_id>/topics/pubsub-gcp-sec-refresh"
-```
-
-Now we need to create a service account for running our application:
-
-```none
-gcloud iam service-accounts create gcp-sec-refresh-sa --description="GCP Sec Refresh SA" --project <project_id>
-```
-
-Let’s give the SA an owner role:
-
-```none
-gcloud projects add-iam-policy-binding <project_id> --member="serviceAccount:gcp-sec-refresh-sa@<project_id>.iam.gserviceaccount.com" --role="roles/owner"
-```
-
-Now we should create a Service account key file for the just create SA:
-
-```none
-gcloud iam service-accounts keys create <project_id>.json --iam-account=gcp-sec-refresh-sa@<project_id>.iam.gserviceaccount.com
-```
-
-Let’s enable the Secret Manager API for our project
-
-```none
-gcloud services enable secretmanager.googleapis.com --project <project_id>
-```
-
-Also the PubSub API needs to be enabled
-
-```none
-gcloud services enable pubsub.googleapis.com --project <project_id>
-```
-
-If needed enable also the Billing API.
-
-Now it’s time to create our secret, with topic notification:
-
-```none
-gcloud secrets create <secret_name> --topics=projects/<project_id>/topics/pubsub-gcp-sec-refresh --project=<project_id>
-```
-
-And let’s add the value
-
-```none
-gcloud secrets versions add <secret_name> --data-file=<json_secret> --project=<project_id>
-```
-
-You could now use the projectId and the service account json file to recover the secret.
-
-### Google Secret Manager Producer operations
-
-Google Secret Manager component provides the following operations on the producer side:
-
--   `createSecret`
-    
--   `getSecretVersion`
-    
--   `deleteSecret`
-    
--   `listSecrets`
-    
-
-If you don’t specify an operation by default, the producer will use the `createSecret` operation.
-
-### Google Secret Manager Producer Operation examples
-
--   `createSecret`: This operation will create a secret in the Secret Manager service
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelGoogleSecretManagerSecretId", constant("test"))
-    .setBody(constant("hello"))
-    .to("google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&operation=createSecret")
-    .log("body:${body}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelGoogleSecretManagerSecretId">
-    <constant>test</constant>
-  </setHeader>
-  <setBody>
-    <constant>hello</constant>
-  </setBody>
-  <to uri="google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=createSecret"/>
-  <log message="body:${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleSecretManagerSecretId
-            expression:
-              constant:
-                expression: test
-        - setBody:
-            expression:
-              constant:
-                expression: hello
-        - to:
-            uri: google-secret-manager://myProject
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              operation: createSecret
-        - log:
-            message: "body:${body}"
-```
-
-The message body is the value of the secret, as text: bytes, a stream or a file are read as text. This operation returns the `SecretVersion` it added. A message without a body, or with an empty value, fails with an `InvalidPayloadException` before the secret is created.
-
-With `pojoRequest=true`, the body is the request of the Google SDK instead: a `CreateSecretRequest` creates the secret, without a version, and returns the `Secret`, and an `AddSecretVersionRequest` adds a version to a secret that exists, and returns the `SecretVersion`.
-
-_Java-only: Google SDK CreateSecretRequest and AddSecretVersionRequest builders_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        CreateSecretRequest request = CreateSecretRequest.newBuilder()
-            .setParent(ProjectName.of("myProject").toString())
-            .setSecretId("test")
-            .setSecret(Secret.newBuilder()
-                .setReplication(Replication.newBuilder()
-                    .setAutomatic(Replication.Automatic.newBuilder().build())
-                    .build())
-                .build())
-            .build();
-        exchange.getIn().setBody(request);
-    })
-    .to("google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&operation=createSecret&pojoRequest=true")
-    .process(exchange -> {
-        Secret secret = exchange.getIn().getBody(Secret.class);
-        AddSecretVersionRequest request = AddSecretVersionRequest.newBuilder()
-            .setParent(secret.getName())
-            .setPayload(SecretPayload.newBuilder().setData(ByteString.copyFromUtf8("hello")).build())
-            .build();
-        exchange.getIn().setBody(request);
-    })
-    .to("google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&operation=createSecret&pojoRequest=true")
-    .log("body:${body}");
-```
-
--   `getSecretVersion`: This operation will retrieve a secret value with the latest version in the Secret Manager service
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelGoogleSecretManagerSecretId", constant("test"))
-    .to("google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&operation=getSecretVersion")
-    .log("body:${body}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelGoogleSecretManagerSecretId">
-    <constant>test</constant>
-  </setHeader>
-  <to uri="google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=getSecretVersion"/>
-  <log message="body:${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleSecretManagerSecretId
-            expression:
-              constant:
-                expression: test
-        - to:
-            uri: google-secret-manager://myProject
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              operation: getSecretVersion
-        - log:
-            message: "body:${body}"
-```
-
-This will log the value of the secret "test".
-
--   `deleteSecret`: This operation will delete a secret
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelGoogleSecretManagerSecretId", constant("test"))
-    .to("google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&operation=deleteSecret");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelGoogleSecretManagerSecretId">
-    <constant>test</constant>
-  </setHeader>
-  <to uri="google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=deleteSecret"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleSecretManagerSecretId
-            expression:
-              constant:
-                expression: test
-        - to:
-            uri: google-secret-manager://myProject
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              operation: deleteSecret
-```
-
--   `listSecrets`: This operation will return the secrets' list for the project myProject
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelGoogleSecretManagerSecretId", constant("test"))
-    .to("google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&operation=listSecrets");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelGoogleSecretManagerSecretId">
-    <constant>test</constant>
-  </setHeader>
-  <to uri="google-secret-manager://myProject?serviceAccountKey=/home/user/Downloads/my-key.json&amp;operation=listSecrets"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleSecretManagerSecretId
-            expression:
-              constant:
-                expression: test
-        - to:
-            uri: google-secret-manager://myProject
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              operation: listSecrets
-```
-
-### Using Google Secret Manager Property Function in Spring Boot for Early resolving properties
-
-Google Secret Manager Spring Boot component starter offers the ability to early resolve properties, so the end user could resolve properties directly in the application.properties before both Spring Boot runtime and Camel context will start.
-
-This could be accomplished in the following way. You should specified this property in your application.properties file:
-
-```bash
-camel.component.google-secret-manager.early-resolve-properties=true
-```
-
-This will enable the feature so you’ll be able to resolved properties, in your application.properties file, like:
-
-```bash
-foo = gcp:databaseprod#password
-```
-
-Please note that for making this feature work you’ll need to set the following two properties inside your application.properties
-
-```bash
-camel.vault.gcp.projectId=projectId
-camel.vault.gcp.useDefaultInstance=true
-```
-
-Then you’ll need to export the environment variable `GOOGLE_APPLICATION_CREDENTIALS` and make it point to your service account key file.
+This is only for the endpoint. The placeholders always use the real Google. On your machine, you can give them a default, or set the property in another file for the [profile](../../manual/camel-jbang-running.md) `dev`.
 
 ## Configuring Options
 

@@ -1,8 +1,6 @@
 # Google BigQuery Standard SQL
 
-The Google BigQuery SQL component provides access to [Cloud BigQuery Infrastructure](https://cloud.google.com/bigquery/) via the [Google Client Services API](https://developers.google.com/apis-explorer/#p/bigquery/v2/bigquery.jobs.query).
-
-The current implementation supports only standard SQL [DML queries](https://cloud.google.com/bigquery/docs/reference/standard-sql/dml-syntax).
+Run a query in Google BigQuery. To add many rows, use the [Google BigQuery](google-bigquery-component.md) component.
 
 -   **Category**: Cloud, Messaging
 -   **Use it as**: Producer only (`to`)
@@ -45,184 +43,103 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## Authentication Configuration
-
-Google BigQuery component authentication is targeted for use with the GCP Service Accounts. For more information please refer to [Google Cloud Platform Auth Guide](https://cloud.google.com/docs/authentication)
-
-Google security credentials can be set explicitly by providing the path to the GCP credentials file location.
-
-Or they are set implicitly, where the connection factory falls back on [Application Default Credentials](https://developers.google.com/identity/protocols/application-default-credentials#howtheywork).
-
-When you have the **service account key** you can provide authentication credentials to your application code. Google security credentials can be set through the component endpoint:
-
-_Java-only: endpoint URI as Java string variable_
-
-```java
-String endpoint = "google-bigquery-sql://project-id:query?serviceAccountKey=/home/user/Downloads/my-key.json";
-```
-
-You can also use the base64 encoded content of the authentication credentials file if you don’t want to set a file system path.
-
-_Java-only: endpoint URI as Java string variable_
-
-```java
-String endpoint = "google-bigquery-sql://project-id:query?serviceAccountKey=base64:<base64 encoded>";
-```
-
-Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
-
-```
-export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
-```
-
-## URI Format
-
-```
-google-bigquery-sql://project-id:query?[options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (8) | [Component Options](#_generated_component) (4) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
-Examples:
+## Example
 
-```
-google-bigquery-sql://project-17248459:delete * from test.table where id=@myId
+This route finds the orders of one customer, and logs each row:
 
-google-bigquery-sql://project-17248459:delete * from ${datasetId}.${tableId} where id=@myId
-```
+**Java**
 
-The query can contain two kinds of placeholder, `@name` and `${name}`. They are not interchangeable: see [Query Placeholders](#_query_placeholders) below.
-
-You can externalize your SQL queries to files in the classpath or file system as shown:
-
-```
-google-bigquery-sql://project-17248459:classpath:delete.sql
+```java
+from("direct:orders")
+    .setHeader("customer", constant("ann"))
+    .to("google-bigquery-sql:my-project:select id, item from shop.orders where customer = @customer")
+    .split(body())
+        .log("${body[item]}");
 ```
 
-The `projectId` option of the component is the default of the endpoints that leave it empty in the URI: with it set on the component, `google-bigquery-sql::classpath:delete.sql` runs the query in that project.
+**XML**
 
-## Producer Endpoints
+```xml
+<route>
+  <from uri="direct:orders"/>
+  <setHeader name="customer">
+    <constant>ann</constant>
+  </setHeader>
+  <to uri="google-bigquery-sql:my-project:select id, item from shop.orders where customer = @customer"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body[item]}"/>
+  </split>
+</route>
+```
 
-Google BigQuery SQL endpoint expects the payload to be either empty or a map of query parameters.
-
-The value of an `@name` parameter comes from the header of that name, or from the map in the body. The following route deletes the row whose id is in the message body:
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: direct:deleteRow
+      uri: direct:orders
       steps:
         - setHeader:
-            name: myId
+            name: customer
+            expression:
+              constant:
+                expression: ann
+        - to:
+            uri: google-bigquery-sql:my-project:select id, item from shop.orders where customer = @customer
+        - split:
             expression:
               simple:
                 expression: "${body}"
-        - to:
-            uri: "google-bigquery-sql:project-17248459:delete from test.table where id=@myId"
-        - log:
-            message: "Deleted ${body} rows"
+            steps:
+              - log:
+                  message: "${body[item]}"
 ```
 
-## Query Placeholders
+The body is a list with one `Map` for each row.
 
-A query may contain two kinds of placeholder. They cover different positions in a SQL statement and are not interchangeable.
+For a long query, use a file in your application: `google-bigquery-sql:my-project:classpath:orders.sql`. Leave the project out of the address when you have set `camel.component.google-bigquery-sql.project-id`.
+
+## Login
+
+On Google Cloud, such as on GKE or Cloud Run, you need no setting. Camel takes the service account of the place where it runs. On your own machine, it takes your user, after `gcloud auth application-default login`.
+
+Everywhere else, use the key file of a service account:
+
+```bash
+export GOOGLE_APPLICATION_CREDENTIALS=/etc/camel/google-key.json
+```
+
+Or set the option `serviceAccountKey=file:/etc/camel/google-key.json` on each endpoint. See [Login](google-summary.md#_login) on the Google page for more ways, such as from another cloud without a key file.
+
+## Values in the Query
 
   
-| Form | Substitutes | Mechanism |
+| You write | Use it for | How it works |
 | --- | --- | --- |
-| `@name` | Values | Sent to BigQuery as a named query parameter, separately from the query text. |
-| `${name}` | Identifiers, such as dataset and table names | Spliced into the query text as literal characters before the query is sent. |
+| `@customer` | **Values.** This is the one that you want | Google gets the value apart from the query. So the value cannot change what the query does |
+| `${table}` | Names of tables and datasets, where `@` is not possible | Camel puts the text into the query as it is |
 
-### @name - query parameters
-
-Use `@name` for every value.
-
-Parameters in the form `@name` are taken from the message body when it is a `Map`, otherwise from the message headers, and are bound as BigQuery named query parameters. The `com.google.cloud.bigquery.StandardSQLTypeName` of the parameter is detected from the Java type of the value using `<T> QueryParameterValue<T>.of(T value, Class<T> type)`.
-
-Because the value is sent to BigQuery separately from the query text, it cannot alter the structure of the query. It is always treated as data.
-
-### ${name} - literal identifier substitution
-
-Parameters in the form `${name}` are replaced with the `String` value of the matching message header, or of the exchange property when no such header exists, before the query is sent. If neither is present, the exchange fails with a `RuntimeExchangeException`.
-
-The substitution is a literal text splice: the value is inserted into the query exactly as it appears, with no quoting or escaping applied. This form exists because BigQuery named query parameters can bind values but cannot bind identifiers, so a dataset or table name cannot be supplied through `@name`:
-
-```
-google-bigquery-sql://project-17248459:delete * from ${datasetId}.${tableId} where id=@myId
-```
-
-> **Important**
-> `${name}` is not parameter binding. Use it only for identifiers such as dataset and table names, and only with values that your route controls. A value containing SQL syntax changes the structure of the executed query instead of being treated as data, so a `${name}` placeholder must never be populated from message content supplied by an untrusted sender. Use `@name` for values.
-
-## Query Types
-
-The component supports both SELECT and DML (INSERT, UPDATE, DELETE) queries:
-
--   **SELECT queries** - Return data based on configured `outputType` (SELECT\_LIST or STREAM\_LIST)
+-   **The value of `@customer`** comes from the body when this is a `Map`, and from the header `customer` otherwise. BigQuery gets it with its Java type: a text is a `STRING`, and a `Long` is an `INT64`.
     
--   **DML queries** - Return the number of affected rows as `Long`
-    
--   **Other statements**, such as DDL (CREATE TABLE, DROP TABLE) - Return no body (`null`), as BigQuery gives no number of affected rows for them
+-   **The value of `${table}`** comes from the header `table`, or from the exchange property with this name.
     
 
-## Output Types
+> **Warning**
+> Never use `${...}` for data from outside, such as from an HTTP request. Somebody can send a part of a query in it, and read or delete your data. Use `@` for values.
 
-The component supports two output types for SELECT queries, configured using the `outputType` parameter
+## What You Get
 
-### SELECT\_LIST (default)
+ 
+| Query | The body after it |
+| --- | --- |
+| `SELECT` | A list with a `Map` for each row |
+| `INSERT`, `UPDATE`, `DELETE` | The number of rows, as a `Long` |
+| Others, such as `CREATE TABLE` | No body |
 
-Returns all query results as a `List<Map<String, Object>>` loaded into memory.
-
-**Characteristics:**
-
--   All rows from current page loaded into memory
-    
--   Message body: `List<Map<String, Object>>`
-    
--   Manual pagination via `pageSize` and `pageToken` parameters
-    
--   Sets `CamelGoogleBigQueryNextPageToken` header for next page
-    
--   Sets `CamelGoogleBigQueryJobId` header for continued pagination with same job
-    
--   Results can be accessed multiple times
-    
-
-### STREAM\_LIST
-
-Returns an `Iterator<Map<String, Object>>` for memory-efficient streaming of large result sets. Rows are loaded lazily as the iterator is consumed.
-
-**Characteristics:**
-
--   Message body: `Iterator<Map<String, Object>>`
-    
--   Pagination handled automatically by BigQuery SDK using `pageSize` for internal page fetching
-    
--   Does NOT set `CamelGoogleBigQueryNextPageToken` or `CamelGoogleBigQueryJobId` headers
-    
--   Starts at the page of the `pageToken` option or the `CamelGoogleBigQueryPageToken` header when set, otherwise at the first page
-    
--   Memory-efficient - only current page in memory
-    
--   Iterator can only be consumed once
-    
-
-**Note:** The `.streaming()` modifier on Split EIP is required to prevent loading all rows into memory before splitting.
-
-**When to use STREAM\_LIST:**
-
--   Result sets with millions of rows
-    
--   Memory-constrained environments
-    
--   One-time sequential processing of rows
-    
--   When using Split EIP in streaming mode
-    
-
-## Data Type Mapping
-
-BigQuery result types are mapped to Java types. The values of the scalar types are the text BigQuery returns for them, as a `String`: convert them where you need a number or a boolean.
+The values in the `Map` are texts, also for numbers: `"42"`. Convert them where you need a number.
 
   
 | BigQuery Type | Java Type | Notes |
@@ -239,6 +156,63 @@ BigQuery result types are mapped to Java types. The values of the scalar types a
 | ARRAY (REPEATED) | List<Object> | Elements recursively converted based on their type |
 | RANGE | Map<String, String> | Map with range start and end values |
 | NULL | null |  |
+
+## Large Results
+
+By default, Camel reads all rows of a page into memory. For a large result, read the rows one after the other with `outputType=STREAM_LIST` and a Split with `streaming`:
+
+**Java**
+
+```java
+from("direct:allOrders")
+    .to("google-bigquery-sql:my-project:select * from shop.orders"
+        + "?outputType=STREAM_LIST&pageSize=1000")
+    .split(body()).streaming()
+        .log("${body[item]}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:allOrders"/>
+  <to uri="google-bigquery-sql:my-project:select * from shop.orders?outputType=STREAM_LIST&amp;pageSize=1000"/>
+  <split streaming="true">
+    <simple>${body}</simple>
+    <log message="${body[item]}"/>
+  </split>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:allOrders
+      steps:
+        - to:
+            uri: google-bigquery-sql:my-project:select * from shop.orders
+            parameters:
+              outputType: STREAM_LIST
+              pageSize: 1000
+        - split:
+            streaming: true
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body[item]}"
+```
+
+Without `streaming`, the Split reads all rows into memory first.
+
+To get one page for each call, such as for a web page with a _Next_ button, set only `pageSize`. The headers `CamelGoogleBigQueryNextPageToken` and `CamelGoogleBigQueryJobId` then say where to go on. For the next page, send them back as `CamelGoogleBigQueryPageToken` and `CamelGoogleBigQueryJobId`.
+
+## Try It Without an Account
+
+Start a local server with `camel infra run google bigquery`, and use the class from [Google BigQuery](google-bigquery-component.md#_try_it_without_an_account) with `connectionFactory=#bigquery`.
 
 ## Configuring Options
 

@@ -1,6 +1,6 @@
 # Google Pubsub
 
-The Google Pubsub component provides access to [Cloud Pub/Sub Infrastructure](https://cloud.google.com/pubsub/) via the [Google Cloud Java Client for Google Cloud Pub/Sub](https://github.com/googleapis/java-pubsub).
+Send messages to a topic of Google Cloud Pub/Sub, and receive messages from a subscription.
 
 -   **Category**: Cloud, Messaging
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -43,124 +43,25 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-The Google Pubsub Component uses the following URI format:
-
-```
-google-pubsub://project-id:destinationName?[options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (21) | [Component Options](#_generated_component) (11) | [Message Headers](#_generated_headers) (9) | [Message Body](#_generated_body)
 
-Destination Name can be either a topic or a subscription name.
+## Example
 
-## Usage
-
-### Producer Endpoints
-
-Producer endpoints can accept and deliver to PubSub individual and grouped exchanges alike. Grouped exchanges have `Exchange.GROUPED_EXCHANGE` property set.
-
-Google PubSub expects the payload to be byte\[\] array, Producer endpoints will send, in this order:
-
--   String body as `byte[]` encoded as UTF-8
-    
--   `byte[]` body as is
-    
--   any other body that the Camel type converter can convert to `byte[]`, as the result of that conversion. This sends the content of a stream, a stream cache, a `java.io.File`, a `java.nio.file.Path` or the file of the [File](file-component.md) consumer, so `from("file:inbox").to("google-pubsub:project:topic")` publishes the content of each file.
-    
--   everything else is passed to the `serializer`, which by default uses Java serialization (`ObjectOutputStream`), so for example a `Map` or a POJO is sent as Java-serialized bytes. Set a custom `serializer` to send such bodies in another format, or marshal the body (for example to JSON) before the producer.
-    
-
-A message without a body is not sent: the producer fails with an `InvalidPayloadException`.
-
-A Map set as message header `GooglePubsubConstants.ATTRIBUTES` will be sent as PubSub attributes.
-
-Google PubSub supports ordered message delivery.
-
-To enable this, set the options `messageOrderingEnabled` to true, and the `pubsubEndpoint` to a regional endpoint, such as `us-east1-pubsub.googleapis.com:443`.
-
-When producing messages set the message header `GooglePubsubConstants.ORDERING_KEY` . This will be set as the PubSub orderingKey for the message.
-
-For more information, see [Ordering messages](https://cloud.google.com/pubsub/docs/ordering).
-
-Once exchange has been delivered to PubSub the PubSub Message ID will be assigned to the header `GooglePubsubConstants.MESSAGE_ID`.
-
-### Consumer Endpoints
-
-Google PubSub will redeliver the message if it has not been acknowledged within the time period set as a configuration option on the subscription.
-
-The component will acknowledge the message once exchange processing has been completed.
-
-If the route throws an exception, the exchange is marked as failed, and the component will NACK the message. It will be redelivered immediately.
-
-An exception that the route handles does not fail the exchange, so the component ACKs the message and Pub/Sub does not redeliver it. This is the case with `doTry` and `doCatch`, with `onException(…​).handled(true)`, and with a Dead Letter Channel error handler. Only an exception that is still on the exchange when it completes makes the component NACK the message. So a message that a Dead Letter Channel handled does not reach the dead-letter topic of the subscription (see [Delivery Attempts and Dead Letter Queues](#_delivery_attempts_and_dead_letter_queues)). To decide yourself, use `ackMode=NONE` (see [Manual Acknowledgement](#_manual_acknowledgement)).
-
-The component acks or nacks the message it received, also when the route changed or removed the `GooglePubsubConstants.ACK_ID` header (the Acknowledgement ID of the message), or replaced the message. With manual acknowledgement and the synchronous consumer, the Acknowledgement IDs are taken from the exchange given to `ack` or `nack` (see [Manual Acknowledgement](#_manual_acknowledgement)).
-
-When the consumer cannot get messages (Pub/Sub cannot be reached, a missing permission or subscription, credentials that cannot be loaded), it logs the failure (the first one in a row at ERROR, the next ones in one WARN line), gives it to the exception handler (with `bridgeErrorHandler=true`, to the error handler of the route), and subscribes or pulls again every 5 seconds until the cause is gone. Meanwhile, with the consumer health checks of Camel enabled, the readiness check of the consumer of the route (`consumer:<routeId>`) is DOWN with the failure.
-
-With the default streaming pull, the Pub/Sub client library sends the ACKs, NACKs and ack deadline extensions in the background. When such a call fails, for example with `DEADLINE_EXCEEDED`, the library logs it (logger `com.google.cloud.pubsub.v1.StreamingSubscriberConnection`), and sends it again when the error is retryable. The failure does not reach the route or its error handler. A message whose ACK is lost is delivered again, so make the route idempotent, for example with the [Idempotent Consumer](eips/idempotentConsumer-eip.md) EIP.
-
-#### Concurrency and ack deadline
-
-By default, the consumer starts `concurrentConsumers` subscribers (default 1), each with its own streaming pull. The Pub/Sub client library calls the route on a thread pool of its own, by default 5 threads per subscriber. So the messages are processed in parallel, and not in the order they were published. With message ordering enabled on the subscription, the client library delivers the messages of one ordering key one at a time. While a message is processed, the client library extends its ack deadline, for at most `maxAckExtensionPeriod` seconds (default 3600).
-
-With `synchronousPull=true`, each of the `concurrentConsumers` loops sends pull requests of up to `maxMessagesPerPoll` messages (default 1). The loop processes the messages of one pull response one after the other, on its own thread. The synchronous pull does not extend the ack deadline of the messages. A message that still waits in the batch when the ack deadline of the subscription expires is delivered again. Keep `maxMessagesPerPoll` times the processing time of one message below the ack deadline of the subscription.
-
-### Delivery Attempts and Dead Letter Queues
-
-When a subscription has a [dead-letter policy](https://cloud.google.com/pubsub/docs/dead-letter-topics) configured, the component exposes the delivery attempt count via the header `GooglePubsubConstants.DELIVERY_ATTEMPT`. This header contains an `Integer` representing the approximate number of times the message has been delivered. The first delivery will have a value of `1`.
-
-> **Note**
-> The delivery attempt header is only available when the subscription has a dead-letter policy configured. Without a dead-letter policy, the header will not be set.
-
-This allows routes to implement custom retry logic based on the delivery attempt count:
-
-_Java-only: inline Processor with lambda expression accessing delivery attempt header_
-
-```java
-from("google-pubsub:{{project.name}}:{{subscription.name}}")
-    .process(exchange -> {
-        Integer deliveryAttempt = exchange.getIn().getHeader(GooglePubsubConstants.DELIVERY_ATTEMPT, Integer.class);
-        if (deliveryAttempt != null && deliveryAttempt > 3) {
-            // Custom handling for messages that have been redelivered multiple times
-            log.warn("Message has been delivered {} times", deliveryAttempt);
-        }
-        // Process the message
-    });
-```
-
-With a dead-letter policy, after the configured maximum delivery attempts are exceeded, the message will automatically be forwarded to the dead-letter topic by Google PubSub.
-
-#### Automatic Max Delivery Attempts Enforcement
-
-The component can enforce the subscription’s `maxDeliveryAttempts` setting at the consumer level. When enabled, messages whose delivery attempt count is greater than or equal to the configured maximum will be automatically nacked without processing, allowing Pub/Sub to route them to the dead-letter topic. This prevents infinite redelivery loops that can occur with short retry delays.
-
-The `maxDeliveryAttempts` value is resolved as follows:
-
-1.  If explicitly set via the endpoint option, that value is used.
-    
-2.  If not explicitly set, the component attempts to auto-fetch the value from the subscription’s dead-letter policy at consumer startup.
-    
-3.  If auto-fetch fails (e.g., insufficient permissions or no dead-letter policy), enforcement is disabled and a warning is logged.
-    
-4.  A value of `0` disables enforcement.
-    
+This route sends each file of a folder to the topic `orders`:
 
 **Java**
 
 ```java
-from("google-pubsub:{{project.name}}:{{subscription.name}}?maxDeliveryAttempts=5")
-    .to("direct:process");
+from("file:outbox")
+    .to("google-pubsub:my-project:orders");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="google-pubsub:{{project.name}}:{{subscription.name}}?maxDeliveryAttempts=5"/>
-  <to uri="direct:process"/>
+  <from uri="file:outbox"/>
+  <to uri="google-pubsub:my-project:orders"/>
 </route>
 ```
 
@@ -169,108 +70,249 @@ from("google-pubsub:{{project.name}}:{{subscription.name}}?maxDeliveryAttempts=5
 ```yaml
 - route:
     from:
-      uri: google-pubsub:{{project.name}}:{{subscription.name}}
-      parameters:
-        maxDeliveryAttempts: 5
+      uri: file:outbox
       steps:
         - to:
-            uri: direct:process
+            uri: google-pubsub:my-project:orders
 ```
 
-### Message Body
+And this one receives the messages, from the **subscription** `orders-camel`:
 
-The consumer endpoint returns the content of the message as `byte[]`. Exactly as the underlying system sends it. It is up for the route to convert/unmarshall the contents.
+**Java**
 
-### Authentication Configuration
+```java
+from("google-pubsub:my-project:orders-camel")
+    .convertBodyTo(String.class)
+    .log("Order ${body}");
+```
 
-By default, this component acquires credentials using `GoogleCredentials.getApplicationDefault()`. This behavior can be disabled by setting _authenticate_ option to `false`, in which case requests to Google API will be made without authentication details. This is only desirable when developing against an emulator. This behavior can be altered by supplying a path to a service account key file.
+**XML**
 
-The `serviceAccountKey` option (on the component or on the endpoint) is loaded as a resource, so it takes these forms:
+```xml
+<route>
+  <from uri="google-pubsub:my-project:orders-camel"/>
+  <convertBodyTo type="String"/>
+  <log message="Order ${body}"/>
+</route>
+```
 
--   a path without a prefix, or with `classpath:`, loads the key file from the classpath
-    
--   `file:` loads the key file from the file system
-    
--   `http:` or `https:` downloads the key file
-    
--   `base64:` followed by the content of the key file, base64 encoded on one line
-    
--   `ref:` followed by the name of a bean of type `String` in the registry, whose value is the content of the key file
-    
+**YAML**
 
-For example, with the key file base64 encoded in the environment variable `GCP_KEY_B64`:
+```yaml
+- route:
+    from:
+      uri: google-pubsub:my-project:orders-camel
+      steps:
+        - convertBodyTo:
+            type: String
+        - log:
+            message: "Order ${body}"
+```
+
+The address has your project, and then the name of a topic (to send) or of a subscription (to receive). Each subscription of a topic gets all messages. When two applications use the same subscription, they share the messages.
+
+Camel does not create topics and subscriptions. Do this once:
+
+```bash
+gcloud pubsub topics create orders --project my-project
+gcloud pubsub subscriptions create orders-camel --topic orders --project my-project
+```
+
+A message is bytes. So convert it to text, or unmarshal it from JSON.
+
+## Login
+
+On Google Cloud, such as on GKE or Cloud Run, you need no setting. Camel takes the service account of the place where it runs. On your own machine, it takes your user, after `gcloud auth application-default login`.
+
+Everywhere else, use the key file of a service account:
 
 ```properties
-camel.component.google-pubsub.service-account-key=base64:{{env:GCP_KEY_B64}}
+camel.component.google-pubsub.service-account-key = file:/etc/camel/google-key.json
 ```
 
-#### Using the Pub/Sub emulator
+See [Login](google-summary.md#_login) on the Google page for more ways, such as from another cloud without a key file.
 
-To use the [Pub/Sub emulator](https://cloud.google.com/pubsub/docs/emulator), set the `endpoint` option to the host and port of the emulator, and `authenticate` to `false`. The component then connects to the emulator over a plain-text gRPC connection, without credentials.
+## Send Messages
+
+-   **Text, bytes, files and streams** are sent as they are. Without a body, the call fails.
+    
+-   **Turn a `Map` or a Java object into JSON first**, with a `marshal`. Otherwise, Camel sends it in the serialized form of Java, which only Java can read. You can change this with a `serializer` of your own.
+    
+-   **The headers** of your message are sent as attributes, and the receiver gets them as headers again. Headers that start with `Camel` are not sent.
+    
+-   **After the call**, the header `CamelGooglePubsubMessageId` has the ID that Google gave to the message.
+    
+-   **To send many messages in one go**, use an [Aggregate](eips/aggregate-eip.md) with the `GroupedExchangeAggregationStrategy` before this endpoint.
+    
+
+### Keep the Order
+
+Pub/Sub does not keep the order of messages by default. To keep it for the messages that belong together, such as all of one customer, give them the same key:
+
+**Java**
+
+```java
+from("direct:changes")
+    .setHeader("CamelGooglePubsubOrderingKey", simple("${header.customerId}"))
+    .to("google-pubsub:my-project:changes?messageOrderingEnabled=true"
+        + "&pubsubEndpoint=europe-west1-pubsub.googleapis.com:443");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:changes"/>
+  <setHeader name="CamelGooglePubsubOrderingKey">
+    <simple>${header.customerId}</simple>
+  </setHeader>
+  <to uri="google-pubsub:my-project:changes?messageOrderingEnabled=true&amp;pubsubEndpoint=europe-west1-pubsub.googleapis.com:443"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:changes
+      steps:
+        - setHeader:
+            name: CamelGooglePubsubOrderingKey
+            expression:
+              simple:
+                expression: "${header.customerId}"
+        - to:
+            uri: google-pubsub:my-project:changes
+            parameters:
+              messageOrderingEnabled: true
+              pubsubEndpoint: europe-west1-pubsub.googleapis.com:443
+```
+
+Google needs a regional endpoint for this, and the subscription must be created with `--enable-message-ordering`. See [Ordering messages](https://cloud.google.com/pubsub/docs/ordering).
+
+## Receive Messages
+
+-   **When your route is done**, Camel tells Pub/Sub that the message is processed (_ack_).
+    
+-   **When your route fails**, Camel gives the message back (_nack_), and Pub/Sub sends it again at once.
+    
+-   **When your route handles the error**, such as with `onException` and `handled(true)`, a `doTry`, or a Dead Letter Channel, this counts as success. Pub/Sub does not send the message again.
+    
+-   **A message can come twice**, such as when the ack gets lost on the way. Use an [Idempotent Consumer](eips/idempotentConsumer-eip.md) with the header `CamelGooglePubsubMessageId`.
+    
+-   **When Camel cannot reach Pub/Sub**, or the subscription does not exist, it logs an `ERROR` the first time, and tries again every 5 seconds. Meanwhile, the health check of the route is down.
+    
+
+### How Many at Once
+
+Camel processes up to 5 messages at the same time, so they do not stay in order. Only the messages with the same ordering key come one after the other. With `concurrentConsumers=4`, there are 4 times as many.
+
+A slow route is not a problem: Camel tells Pub/Sub that it still works on the message, for up to an hour (`maxAckExtensionPeriod`).
+
+To process **one message at a time**, use `synchronousPull=true`. Then each of the `concurrentConsumers` gets up to `maxMessagesPerPoll` messages, and works on one after the other. But here, Camel does not ask for more time. So all messages of one pull must be done before the ack deadline of the subscription, which is 10 seconds by default. Otherwise, they come again.
+
+### When a Message Always Fails
+
+Without a limit, Pub/Sub sends a message that fails again and again. So give the subscription a [dead letter topic](https://cloud.google.com/pubsub/docs/dead-letter-topics). After 5 to 100 tries, the message goes there:
+
+```bash
+gcloud pubsub subscriptions update orders-camel --project my-project \
+  --dead-letter-topic orders-failed --max-delivery-attempts 5
+```
+
+The header `CamelGooglePubsubDeliveryAttempt` has the number of this try, such as to send a mail before the last one:
+
+**Java**
+
+```java
+from("google-pubsub:my-project:orders-camel")
+    .filter(simple("${header.CamelGooglePubsubDeliveryAttempt} >= 4"))
+        .log("Last try for ${header.CamelGooglePubsubMessageId}")
+    .end()
+    .to("bean:orders");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="google-pubsub:my-project:orders-camel"/>
+  <filter>
+    <simple>${header.CamelGooglePubsubDeliveryAttempt} &gt;= 4</simple>
+    <log message="Last try for ${header.CamelGooglePubsubMessageId}"/>
+  </filter>
+  <to uri="bean:orders"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: google-pubsub:my-project:orders-camel
+      steps:
+        - filter:
+            expression:
+              simple:
+                expression: "${header.CamelGooglePubsubDeliveryAttempt} >= 4"
+            steps:
+              - log:
+                  message: "Last try for ${header.CamelGooglePubsubMessageId}"
+        - to:
+            uri: bean:orders
+```
+
+This header is only there when the subscription has a dead letter topic.
+
+When your route starts, Camel reads the limit from the subscription. It gives a message that has reached it back, without your route. You can also set the limit yourself with `maxDeliveryAttempts`, or turn this off with `0`. When Camel may not read the subscription, it logs a `WARN`, and does without it.
+
+### Say Yourself When It Is Done
+
+With `ackMode=NONE`, Camel does not tell Pub/Sub anything. Your route does this, with the object in a header:
+
+_Java-only: the acknowledgement is a call of a method_
+
+```java
+from("google-pubsub:my-project:orders-camel?ackMode=NONE")
+    .to("bean:orders")
+    .process(e -> e.getMessage()
+        .getHeader("CamelGooglePubsubAcknowledge",
+            GooglePubsubAcknowledge.class)
+        .ack(e));
+```
+
+To give the message back, call `nack(e)`.
+
+After an Aggregate, do this for each message in the group. With `synchronousPull=true`, one call is enough: when the body is the list of a `GroupedExchangeAggregationStrategy`, `ack(e)` is for all messages in it. They must come from the same subscription, and be done before the ack deadline.
+
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like the one of Google. It needs Docker:
+
+```bash
+camel infra run google pub-sub --background
+```
+
+Tell Camel to use it, and to log in without credentials:
 
 ```properties
-camel.component.google-pubsub.endpoint=localhost:8085
-camel.component.google-pubsub.authenticate=false
+camel.component.google-pubsub.endpoint = localhost:4588
+camel.component.google-pubsub.authenticate = false
 ```
 
-Or in Java:
+Then create the topic and the subscription, as you would in Google:
 
-```java
-GooglePubsubComponent pubsub = context.getComponent("google-pubsub", GooglePubsubComponent.class);
-pubsub.setEndpoint("localhost:8085");
-pubsub.setAuthenticate(false);
+```bash
+URL=http://localhost:4588/v1/projects/my-project
+
+curl -X PUT $URL/topics/orders
+curl -X PUT $URL/subscriptions/orders-camel -H "Content-Type: application/json" \
+  -d '{"topic": "projects/my-project/topics/orders"}'
 ```
 
-The `endpoint` option is a component option only: an `endpoint` parameter in an endpoint URI fails as an unknown option. The `pubsubEndpoint` endpoint option is something else: it sets a regional Pub/Sub endpoint of Google Cloud.
-
-The component does not create topics or subscriptions. Create them in the emulator before the routes start, for example with the Pub/Sub admin client of the Google Cloud Java client.
-
-#### Workload Identity on GKE and other Google-managed environments
-
-Because the default is Application Default Credentials, a workload that already carries a Google identity needs no credential configuration at all: leave `serviceAccountKey` unset and ADC resolves the identity attached to the workload. On GKE with [Workload Identity](https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity) that is the GCP service account bound to the pod’s Kubernetes service account; the same applies on Compute Engine and Cloud Run.
-
-```java
-// on GKE with Workload Identity, Compute Engine or Cloud Run: nothing to configure
-from("google-pubsub:my-project:my-subscription")
-    .to("direct:process");
-```
-
-> **Note**
-> Configuring [Workload Identity Federation](https://cloud.google.com/iam/docs/workload-identity-federation) for an external identity provider (an explicit WIF credential configuration file for AWS, Azure or GitHub Actions), or service account impersonation, is not exposed as an endpoint option by the Google components.
-
-### Manual Acknowledgement
-
-By default, the PubSub consumer will acknowledge messages once the exchange has been processed, or negative-acknowledge them if the exchange has failed.
-
-If the _ackMode_ option is set to `NONE`, the component will not acknowledge messages, and it is up to the route to do so. In this case, a `GooglePubsubAcknowledge` object is stored in the header `GooglePubsubConstants.GOOGLE_PUBSUB_ACKNOWLEDGE` and can be used to acknowledge messages:
-
-_Java-only: inline Processor with lambda expression for manual acknowledgement_
-
-```java
-from("google-pubsub:{{project.name}}:{{subscription.name}}?ackMode=NONE")
-    .process(exchange -> {
-        GooglePubsubAcknowledge acknowledge = exchange.getIn().getHeader(GooglePubsubConstants.GOOGLE_PUBSUB_ACKNOWLEDGE, GooglePubsubAcknowledge.class);
-        acknowledge.ack(exchange); // or .nack(exchange)
-    });
-```
-
-Manual acknowledgement works with both the asynchronous and synchronous consumers. The synchronous consumer (`synchronousPull=true`) uses the acknowledgement id stored in the header `GooglePubsubConstants.ACK_ID` of the exchange given to `ack` or `nack`. The asynchronous consumer acknowledges the message the `GooglePubsubAcknowledge` object was taken from, whatever the exchange given.
-
-With the synchronous consumer, `ack` or `nack` of an aggregated exchange whose body is a `List<Exchange>`, such as the result of the `GroupedExchangeAggregationStrategy`, applies to every grouped message, in one request:
-
-_Java-only: manual acknowledgement of an aggregated exchange with the synchronous consumer_
-
-```java
-from("google-pubsub:{{project.name}}:{{subscription.name}}?synchronousPull=true&ackMode=NONE&maxMessagesPerPoll=10")
-    .aggregate(constant(true), new GroupedExchangeAggregationStrategy()).completionSize(10)
-    .process(exchange -> {
-        List<Exchange> grouped = exchange.getIn().getBody(List.class);
-        GooglePubsubAcknowledge acknowledge = grouped.get(0).getIn().getHeader(GooglePubsubConstants.GOOGLE_PUBSUB_ACKNOWLEDGE, GooglePubsubAcknowledge.class);
-        acknowledge.ack(exchange); // acknowledges the 10 grouped messages
-    });
-```
-
-The request goes to the subscription of the `GooglePubsubAcknowledge` used, so every grouped exchange must come from that same subscription, that is from the same consumer endpoint. The synchronous consumer does not extend the ack deadline of the messages it pulls, so the aggregated exchange must be acknowledged before the ack deadline of the subscription expires, otherwise the grouped messages are delivered again. With the asynchronous consumer, acknowledge each grouped exchange with its own `GooglePubsubAcknowledge` header.
+The option `endpoint` is only on the component. The endpoint option `pubsubEndpoint` is something else: it chooses a region of the real Google.
 
 ## Configuring Options
 

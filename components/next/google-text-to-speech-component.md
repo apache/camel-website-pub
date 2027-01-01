@@ -1,6 +1,6 @@
 # Google Cloud Text To Speech
 
-The Google Cloud Text-to-Speech component provides access to [Google Cloud Text-to-Speech API](https://cloud.google.com/text-to-speech) via the [Google Cloud Text-to-Speech Client for Java](https://github.com/googleapis/java-texttospeech).
+Turn text into speech. Google reads your text aloud, and you get an audio file.
 
 -   **Category**: Cloud, AI
 -   **Use it as**: Producer only (`to`)
@@ -33,47 +33,28 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## Authentication Configuration
-
-Google Cloud Text-to-Speech component authentication is targeted for use with the GCP Service Accounts. For more information, please refer to [Google Cloud Authentication](https://github.com/googleapis/google-cloud-java#authentication).
-
-When you have the **service account key**, you can provide authentication credentials to your application code. Google security credentials can be set through the component endpoint:
-
-_Java-only: constructing the endpoint URI programmatically_
-
-```java
-String endpoint = "google-text-to-speech://synthesize?serviceAccountKey=/home/user/Downloads/my-key.json";
-```
-
-Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
-
-```
-export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
-```
-
-## URI Format
-
-```
-google-text-to-speech://operation[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (10) | [Component Options](#_generated_component) (2) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
-For example, in order to synthesize speech from text, use the following snippet:
+## Example
+
+This route makes an MP3 file of each text file:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("google-text-to-speech://synthesize?serviceAccountKey=/home/user/Downloads/my-key.json");
+from("file:texts")
+    .to("google-text-to-speech:synthesize?languageCode=en-GB"
+        + "&audioEncoding=MP3")
+    .to("file:audio?fileName=${file:name.noext}.mp3");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
-  <to uri="google-text-to-speech://synthesize?serviceAccountKey=/home/user/Downloads/my-key.json"/>
+  <from uri="file:texts"/>
+  <to uri="google-text-to-speech:synthesize?languageCode=en-GB&amp;audioEncoding=MP3"/>
+  <to uri="file:audio?fileName=${file:name.noext}.mp3"/>
 </route>
 ```
 
@@ -82,146 +63,65 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: file:texts
       steps:
         - to:
-            uri: google-text-to-speech://synthesize
+            uri: google-text-to-speech:synthesize
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-```
-
-## Usage
-
-### Message body
-
-For the `synthesize` operation, the message body should contain the text to synthesize as a `String`.
-
-For the `listVoices` operation, the message body is ignored.
-
-When `pojoRequest=true`, the body should be the request of the Google Cloud SDK for the operation instead: a `com.google.cloud.texttospeech.v1.SynthesizeSpeechRequest` for `synthesize`, and a `com.google.cloud.texttospeech.v1.ListVoicesRequest` for `listVoices`. Another body fails with an `InvalidPayloadException`.
-
-### Google Cloud Text-to-Speech Producer operations
-
-Google Cloud Text-to-Speech component provides the following operations on the producer side:
-
--   synthesize
-    
--   listVoices
-    
-
-The operation is specified as part of the endpoint URI (e.g., `google-text-to-speech://synthesize`). You can override the operation at runtime by setting the `CamelGoogleCloudTextToSpeechOperation` message header, also when `pojoRequest=true`.
-
-### Advanced component configuration
-
-If you need to have more control over the `TextToSpeechClient` instance configuration, you can create your own instance and refer to it in your Camel google-text-to-speech component configuration:
-
-**Java**
-
-```java
-from("direct:start")
-    .to("google-text-to-speech://synthesize?client=#myTextToSpeechClient");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="google-text-to-speech://synthesize?client=#myTextToSpeechClient"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-text-to-speech://synthesize
-            parameters:
-              client: "#myTextToSpeechClient"
-```
-
-### Google Cloud Text-to-Speech Producer Operation examples
-
--   `synthesize`: this operation converts text to speech audio. The message body should contain the text to synthesize as a `String`.
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setBody(constant("Hello, how are you today?"))
-    .to("google-text-to-speech://synthesize?serviceAccountKey=/home/user/Downloads/my-key.json&languageCode=en-US&audioEncoding=MP3")
-    .log("body:${body}")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>Hello, how are you today?</constant>
-  </setBody>
-  <to uri="google-text-to-speech://synthesize?serviceAccountKey=/home/user/Downloads/my-key.json&amp;languageCode=en-US&amp;audioEncoding=MP3"/>
-  <log message="body:${body}"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "Hello, how are you today?"
-        - to:
-            uri: google-text-to-speech://synthesize
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              languageCode: en-US
+              languageCode: en-GB
               audioEncoding: MP3
-        - log:
-            message: "body:${body}"
         - to:
-            uri: mock:result
+            uri: file:audio
+            parameters:
+              fileName: "${file:name.noext}.mp3"
 ```
 
-This operation will return a `byte[]` containing the synthesized audio content.
+The body is the text. After the call, it is the audio, as bytes.
 
--   `synthesize` with voice customization:
-    
+## Login
+
+On Google Cloud, such as on GKE or Cloud Run, you need no setting. Camel takes the service account of the place where it runs. On your own machine, it takes your user, after `gcloud auth application-default login`.
+
+Everywhere else, use the key file of a service account:
+
+```bash
+export GOOGLE_APPLICATION_CREDENTIALS=/etc/camel/google-key.json
+```
+
+Or set the option `serviceAccountKey=file:/etc/camel/google-key.json` on each endpoint. See [Login](google-summary.md#_login) on the Google page for more ways, such as from another cloud without a key file.
+
+## The Voice
+
+ 
+| Option | What it does |
+| --- | --- |
+| `languageCode=fr-FR` | The language. The default is `en-US` |
+| `voiceName=fr-FR-Wavenet-A` | One voice of this language. See the [list of voices](https://cloud.google.com/text-to-speech/docs/list-voices-and-types), where you can also hear them |
+| `speakingRate=1.2` | Faster (above 1) or slower (below 1) |
+| `pitch=-2.0` | Higher (above 0) or lower (below 0) |
+| `audioEncoding=OGG_OPUS` | The format. Others are `MP3` and `LINEAR16` (WAV) |
+
+To get the names of the voices in your route, use the operation `listVoices`:
 
 **Java**
 
 ```java
-from("direct:start")
-    .setBody(constant("Bonjour, comment allez-vous?"))
-    .to("google-text-to-speech://synthesize?serviceAccountKey=/home/user/Downloads/my-key.json&languageCode=fr-FR&voiceName=fr-FR-Wavenet-A&audioEncoding=OGG_OPUS&speakingRate=1.2&pitch=-2.0")
-    .log("body:${body}")
-    .to("mock:result");
+from("direct:voices")
+    .to("google-text-to-speech:listVoices?languageCode=fr-FR")
+    .split(body())
+        .log("${body.name}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>Bonjour, comment allez-vous?</constant>
-  </setBody>
-  <to uri="google-text-to-speech://synthesize?serviceAccountKey=/home/user/Downloads/my-key.json&amp;languageCode=fr-FR&amp;voiceName=fr-FR-Wavenet-A&amp;audioEncoding=OGG_OPUS&amp;speakingRate=1.2&amp;pitch=-2.0"/>
-  <log message="body:${body}"/>
-  <to uri="mock:result"/>
+  <from uri="direct:voices"/>
+  <to uri="google-text-to-speech:listVoices?languageCode=fr-FR"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.name}"/>
+  </split>
 </route>
 ```
 
@@ -230,179 +130,47 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:voices
       steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "Bonjour, comment allez-vous?"
         - to:
-            uri: google-text-to-speech://synthesize
+            uri: google-text-to-speech:listVoices
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
               languageCode: fr-FR
-              voiceName: fr-FR-Wavenet-A
-              audioEncoding: OGG_OPUS
-              speakingRate: 1.2
-              pitch: -2.0
-        - log:
-            message: "body:${body}"
-        - to:
-            uri: mock:result
-```
-
-This operation will return a `byte[]` with the audio in OGG\_OPUS format using a specific French voice.
-
--   `listVoices`: this operation lists available voices
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .to("google-text-to-speech://listVoices?serviceAccountKey=/home/user/Downloads/my-key.json&languageCode=en-US")
-    .log("body:${body}")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="google-text-to-speech://listVoices?serviceAccountKey=/home/user/Downloads/my-key.json&amp;languageCode=en-US"/>
-  <log message="body:${body}"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-text-to-speech://listVoices
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              languageCode: en-US
-        - log:
-            message: "body:${body}"
-        - to:
-            uri: mock:result
-```
-
-This operation will return a `List<Voice>` with the available voices for the language in the `languageCode` option. Without the `languageCode` option, it returns the voices of all languages: the default value of the option (`en-US`) applies to `synthesize` only.
-
--   Using POJO request for full control:
-    
-
-_Java-only: Google Cloud SDK SynthesizeSpeechRequest builder_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        SynthesisInput input = SynthesisInput.newBuilder()
-            .setText("Hello world")
-            .build();
-        VoiceSelectionParams voice = VoiceSelectionParams.newBuilder()
-            .setLanguageCode("en-US")
-            .setName("en-US-Wavenet-D")
-            .build();
-        AudioConfig audioConfig = AudioConfig.newBuilder()
-            .setAudioEncoding(AudioEncoding.MP3)
-            .build();
-        SynthesizeSpeechRequest request = SynthesizeSpeechRequest.newBuilder()
-            .setInput(input)
-            .setVoice(voice)
-            .setAudioConfig(audioConfig)
-            .build();
-        exchange.getIn().setBody(request);
-    })
-    .to("google-text-to-speech://synthesize?serviceAccountKey=/home/user/Downloads/my-key.json&pojoRequest=true")
-    .log("body:${body}")
-    .to("mock:result");
-```
-
-When using `pojoRequest=true`, the body should be a `SynthesizeSpeechRequest` and the audio bytes are returned as body.
-
--   Using POJO request to list voices:
-    
-
-_Java-only: Google Cloud SDK ListVoicesRequest builder_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        ListVoicesRequest request = ListVoicesRequest.newBuilder()
-            .setLanguageCode("fr-FR")
-            .build();
-        exchange.getIn().setBody(request);
-    })
-    .to("google-text-to-speech://listVoices?serviceAccountKey=/home/user/Downloads/my-key.json&pojoRequest=true")
-    .log("body:${body}")
-    .to("mock:result");
-```
-
-When using `pojoRequest=true` with `listVoices`, the body should be a `ListVoicesRequest` and the `List<Voice>` is returned as body. The `languageCode` option is not used then: the request says which voices to list.
-
--   Overriding the operation at runtime via header:
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setBody(constant("Hello world"))
-    .setHeader("CamelGoogleCloudTextToSpeechOperation", constant("synthesize"))
-    .to("google-text-to-speech://listVoices?serviceAccountKey=/home/user/Downloads/my-key.json")
-    .log("body:${body}")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>Hello world</constant>
-  </setBody>
-  <setHeader name="CamelGoogleCloudTextToSpeechOperation">
-    <constant>synthesize</constant>
-  </setHeader>
-  <to uri="google-text-to-speech://listVoices?serviceAccountKey=/home/user/Downloads/my-key.json"/>
-  <log message="body:${body}"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
+        - split:
             expression:
-              constant:
-                expression: Hello world
-        - setHeader:
-            name: CamelGoogleCloudTextToSpeechOperation
-            expression:
-              constant:
-                expression: synthesize
-        - to:
-            uri: google-text-to-speech://listVoices
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-        - log:
-            message: "body:${body}"
-        - to:
-            uri: mock:result
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.name}"
+```
+
+Without `languageCode`, you get the voices of all languages.
+
+## More Control
+
+-   **For settings that have no option**, such as text with pauses (SSML), set `pojoRequest=true`. Then the body is the request of the Google library: a `SynthesizeSpeechRequest`, or a `ListVoicesRequest` for `listVoices`. Camel does not use the other options then.
+    
+-   **To choose the operation in the route**, set the header `CamelGoogleCloudTextToSpeechOperation`.
+    
+-   **For other settings of the connection**, make a `TextToSpeechClient` bean, and use it with `client=#myClient`.
+    
+
+_Java-only: speech with a pause, as SSML_
+
+```java
+from("direct:ssml")
+    .process(e -> e.getMessage().setBody(
+        SynthesizeSpeechRequest.newBuilder()
+            .setInput(SynthesisInput.newBuilder().setSsml(
+                "<speak>One<break time='1s'/>two</speak>"))
+            .setVoice(VoiceSelectionParams.newBuilder()
+                .setLanguageCode("en-GB"))
+            .setAudioConfig(AudioConfig.newBuilder()
+                .setAudioEncoding(AudioEncoding.MP3))
+            .build()))
+    .to("google-text-to-speech:synthesize?pojoRequest=true")
+    .to("file:audio?fileName=pause.mp3");
 ```
 
 ## Configuring Options

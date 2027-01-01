@@ -1,10 +1,9 @@
 # Google Mail
 
-The Google Mail component provides access to [Gmail](http://gmail.com/) via the [Google Mail Web APIs](https://developers.google.com/gmail/api/v1/reference/).
+Work with a Gmail mailbox: send mails, write drafts, and change labels. To get new mails, use the [Google Mail Stream](google-mail-stream-component.md) component.
 
-Google Mail uses the [OAuth 2.0 protocol](https://developers.google.com/accounts/docs/OAuth2) for authenticating a Google account and authorizing access to user data. Before you can use this component, you will need to [create an account and generate OAuth credentials](https://developers.google.com/gmail/api/auth/web-server). Credentials consist of a `clientId`, `clientSecret`, and a `refreshToken`. A handy resource for generating a long-lived `refreshToken` is the [OAuth playground](https://developers.google.com/oauthplayground).
-
-In the case of a [service account](https://developers.google.com/identity/protocols/oauth2#serviceaccount), credentials consist of a JSON-file (serviceAccountKey). You can also use [delegation domain-wide authority](https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority) (delegate) and one, several, or all possible [GMail API Auth Scopes](https://developers.google.com/gmail/api/auth/scopes).
+> **Tip**
+> If you only want to send mails, the [Mail](mail-component.md) component is easier to set up. It works with every mail server.
 
 -   **Category**: Cloud, API, Mail
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -49,244 +48,239 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-The GoogleMail Component uses the following URI format:
-
-```
-google-mail://endpoint-prefix/endpoint?[options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (32) | [Component Options](#_generated_component) (13) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
-> **Note**
-> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details. The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` of the Google API are never set on the request from options or headers: the client always calls the API with the credential of the endpoint.
+## Example
 
-## Data Type Transformer: update-message-labels
-
-The `google-mail:update-message-labels` data type transformer builds a `ModifyMessageRequest` from exchange variables, resolving label names to Gmail label IDs automatically.
-
-This is useful for modifying Gmail message labels (categorizing, archiving, starring, moving, etc.) without manually calling the labels/list API.
-
-The transformer calls the Gmail API with the credentials configured on the `google-mail` component (for example `camel.component.google-mail.clientId`, `clientSecret` and `refreshToken`, or `serviceAccountKey` and `delegate`). Credentials set only on an endpoint URI do not apply to the transformer.
-
-### Exchange Variables
-
-  
-| Variable | Type | Description |
-| --- | --- | --- |
-| `addLabels` | `String` (comma-separated) or `List<String>` | Label names to add to the message. |
-| `removeLabels` | `String` (comma-separated) or `List<String>` | Label names to remove from the message. |
-
-At least one of the two variables must be set.
-
-Both system labels (INBOX, UNREAD, STARRED, SPAM, TRASH, IMPORTANT, etc.) and custom user-defined labels are resolved via the Gmail labels/list API.
-
-### Examples
-
-The `messages/modify` method takes the `ModifyMessageRequest` from the body with `inBody=modifyMessageRequest`, and the id of the message from the `CamelGoogleMailId` header, which `google-mail-stream` sets.
+This route sends a mail. The transformer `google-mail:draft` makes a mail from the body and the headers, and `messages/send` sends it:
 
 **Java**
 
 ```java
-from("google-mail-stream:0")
-    .setVariable("addLabels", constant("Work"))
-    .setVariable("removeLabels", constant("INBOX,UNREAD"))
-    .transformDataType(new DataType("google-mail:update-message-labels"))
-    .to("google-mail:messages/modify?userId=me&inBody=modifyMessageRequest");
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: "google-mail-stream:0"
-      steps:
-        - setVariable:
-            name: addLabels
-            expression:
-              constant:
-                expression: "Work"
-        - setVariable:
-            name: removeLabels
-            expression:
-              constant:
-                expression: "INBOX,UNREAD"
-        - transformDataType:
-            toType: "google-mail:update-message-labels"
-        - to:
-            uri: "google-mail:messages/modify"
-            parameters:
-              userId: me
-              inBody: modifyMessageRequest
+from("direct:sendMail")
+    .setHeader("CamelGoogleMailStreamTo", constant("ann@example.com"))
+    .setHeader("CamelGoogleMailStreamSubject", constant("Your order"))
+    .setBody(constant("It is on its way."))
+    .transformDataType("google-mail:draft")
+    .setBody(simple("${body.message}"))
+    .to("google-mail:messages/send?userId=me&inBody=content");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="google-mail-stream:0"/>
-    <setVariable name="addLabels">
-        <constant>Work</constant>
-    </setVariable>
-    <setVariable name="removeLabels">
-        <constant>INBOX,UNREAD</constant>
-    </setVariable>
-    <transformDataType toType="google-mail:update-message-labels"/>
-    <to uri="google-mail:messages/modify?userId=me&amp;inBody=modifyMessageRequest"/>
+  <from uri="direct:sendMail"/>
+  <setHeader name="CamelGoogleMailStreamTo">
+    <constant>ann@example.com</constant>
+  </setHeader>
+  <setHeader name="CamelGoogleMailStreamSubject">
+    <constant>Your order</constant>
+  </setHeader>
+  <setBody>
+    <constant>It is on its way.</constant>
+  </setBody>
+  <transformDataType toType="google-mail:draft"/>
+  <setBody>
+    <simple>${body.message}</simple>
+  </setBody>
+  <to uri="google-mail:messages/send?userId=me&amp;inBody=content"/>
 </route>
-```
-
-## Data Type Transformer: draft
-
-The `google-mail:draft` transformer converts a String body into a Gmail `Draft` using mail headers from the exchange.
-
-It works with `google-mail-stream`, which sets headers like `threadId`, `messageId`, `from`, `to`, `cc`, `bcc`, and `subject` automatically when consuming messages. You can also set these headers manually to create drafts from scratch.
-
-### Headers
-
-The transformer reads the following headers:
-
-  
-| Header | Type | Description |
-| --- | --- | --- |
-| `CamelGoogleMailStreamThreadId` | `String` | Thread ID for the conversation (optional, used for replies) |
-| `CamelGoogleMailStreamMessageId` | `String` | Message ID to reply to (optional, sets In-Reply-To and References headers) |
-| `CamelGoogleMailStreamFrom` | `String` | From address (optional) |
-| `CamelGoogleMailStreamTo` | `String` | To address (optional) |
-| `CamelGoogleMailStreamCc` | `String` | CC address (optional) |
-| `CamelGoogleMailStreamBcc` | `String` | BCC address (optional) |
-| `CamelGoogleMailStreamSubject` | `String` | Email subject (optional) |
-
-All headers are optional.
-
-### Message Body
-
-The message body is a `String` with the email content (plain text or HTML).
-
-Content type defaults to `text/plain; charset=UTF-8`. For HTML, set `Exchange.CONTENT_TYPE` to `text/html; charset=UTF-8`.
-
-The transformer:
-
--   Builds an RFC 2822 MIME message and encodes it as Base64 URL-safe (required by Gmail API)
-    
--   Sets `In-Reply-To` and `References` headers when `messageId` is present
-    
--   Associates the draft with the correct thread when `threadId` is present
-    
-
-### Examples
-
-**Java**
-
-```java
-// Create a draft reply from a received message
-from("google-mail-stream:0")
-    .setBody(constant("Thank you for your message. I will respond soon."))
-    .transformDataType(new DataType("google-mail:draft"))
-    .to("google-mail:drafts/create?userId=me&inBody=content");
-
-// Create a new draft (no threading)
-from("direct:newDraft")
-    .setBody(constant("This is a new draft message"))
-    .setHeader("CamelGoogleMailStreamFrom", constant("sender@example.com"))
-    .setHeader("CamelGoogleMailStreamTo", constant("recipient@example.com"))
-    .setHeader("CamelGoogleMailStreamSubject", constant("New Draft"))
-    .transformDataType(new DataType("google-mail:draft"))
-    .to("google-mail:drafts/create?userId=me&inBody=content");
 ```
 
 **YAML**
 
 ```yaml
-# Create a draft reply from a received message
 - route:
     from:
-      uri: "google-mail-stream:0"
+      uri: direct:sendMail
       steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "Thank you for your message. I will respond soon."
-        - transformDataType:
-            toType: "google-mail:draft"
-        - to:
-            uri: "google-mail:drafts/create"
-            parameters:
-              userId: me
-              inBody: content
-
-# Create a new draft (no threading)
-- route:
-    from:
-      uri: "direct:newDraft"
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "This is a new draft message"
-        - setHeader:
-            name: CamelGoogleMailStreamFrom
-            expression:
-              constant:
-                expression: "sender@example.com"
         - setHeader:
             name: CamelGoogleMailStreamTo
             expression:
               constant:
-                expression: "recipient@example.com"
+                expression: ann@example.com
         - setHeader:
             name: CamelGoogleMailStreamSubject
             expression:
               constant:
-                expression: "New Draft"
+                expression: Your order
+        - setBody:
+            expression:
+              constant:
+                expression: It is on its way.
         - transformDataType:
-            toType: "google-mail:draft"
+            toType: google-mail:draft
+        - setBody:
+            expression:
+              simple:
+                expression: "${body.message}"
         - to:
-            uri: "google-mail:drafts/create"
+            uri: google-mail:messages/send
             parameters:
               userId: me
               inBody: content
+```
+
+The user `me` is the person who allowed your application to work with the mailbox.
+
+## Login
+
+Your application works with the mails of a person, and this person must allow it. Do this once, as in [Login to Google Workspace](google-summary.md#_login_to_google_workspace): turn on the Gmail API, and get these three values:
+
+```properties
+camel.component.google-mail.client-id = {{env:GOOGLE_CLIENT_ID}}
+camel.component.google-mail.client-secret = {{env:GOOGLE_CLIENT_SECRET}}
+camel.component.google-mail.refresh-token = {{env:GOOGLE_REFRESH_TOKEN}}
+camel.component.google-mail.application-name = my-app
+```
+
+The scope that you need is `[https://www.googleapis.com/auth/gmail.modify](https://www.googleapis.com/auth/gmail.modify)`.
+
+## Answer a Mail With a Draft
+
+This route gets each new mail, and writes an answer. It saves the answer as a draft, so a person can read it before it is sent:
+
+**Java**
+
+```java
+from("google-mail-stream:inbox?delay=30000")
+    .setHeader("CamelGoogleMailStreamTo",
+        simple("${header.CamelGoogleMailStreamFrom}"))
+    .removeHeader("CamelGoogleMailStreamFrom")
+    .setBody(constant("Thank you. We will answer soon."))
+    .transformDataType("google-mail:draft")
+    .to("google-mail:drafts/create?userId=me&inBody=content");
 ```
 
 **XML**
 
 ```xml
-<routes>
-  <!-- Create a draft reply from a received message -->
-  <route>
-      <from uri="google-mail-stream:0"/>
-      <setBody>
-          <constant>Thank you for your message. I will respond soon.</constant>
-      </setBody>
-      <transformDataType toType="google-mail:draft"/>
-      <to uri="google-mail:drafts/create?userId=me&amp;inBody=content"/>
-  </route>
-  <!-- Create a new draft (no threading) -->
-  <route>
-      <from uri="direct:newDraft"/>
-      <setBody>
-          <constant>This is a new draft message</constant>
-      </setBody>
-      <setHeader name="CamelGoogleMailStreamFrom">
-          <constant>sender@example.com</constant>
-      </setHeader>
-      <setHeader name="CamelGoogleMailStreamTo">
-          <constant>recipient@example.com</constant>
-      </setHeader>
-      <setHeader name="CamelGoogleMailStreamSubject">
-          <constant>New Draft</constant>
-      </setHeader>
-      <transformDataType toType="google-mail:draft"/>
-      <to uri="google-mail:drafts/create?userId=me&amp;inBody=content"/>
-  </route>
-</routes>
+<route>
+  <from uri="google-mail-stream:inbox?delay=30000"/>
+  <setHeader name="CamelGoogleMailStreamTo">
+    <simple>${header.CamelGoogleMailStreamFrom}</simple>
+  </setHeader>
+  <removeHeader name="CamelGoogleMailStreamFrom"/>
+  <setBody>
+    <constant>Thank you. We will answer soon.</constant>
+  </setBody>
+  <transformDataType toType="google-mail:draft"/>
+  <to uri="google-mail:drafts/create?userId=me&amp;inBody=content"/>
+</route>
 ```
 
-## More Information
+**YAML**
 
-For more information on the endpoints and options see API documentation at: [https://developers.google.com/gmail/api/v1/reference/](https://developers.google.com/gmail/api/v1/reference/)
+```yaml
+- route:
+    from:
+      uri: google-mail-stream:inbox
+      parameters:
+        delay: 30000
+      steps:
+        - setHeader:
+            name: CamelGoogleMailStreamTo
+            expression:
+              simple:
+                expression: "${header.CamelGoogleMailStreamFrom}"
+        - removeHeader:
+            name: CamelGoogleMailStreamFrom
+        - setBody:
+            expression:
+              constant:
+                expression: Thank you. We will answer soon.
+        - transformDataType:
+            toType: google-mail:draft
+        - to:
+            uri: google-mail:drafts/create
+            parameters:
+              userId: me
+              inBody: content
+```
+
+The transformer makes the mail from the headers below. After `google-mail-stream`, they are still the ones of the customer’s mail. So this route makes the sender the one who gets the answer, and removes the old sender.
+
+ 
+| Header | What it is in the new mail |
+| --- | --- |
+| `CamelGoogleMailStreamTo`, `CamelGoogleMailStreamCc`, `CamelGoogleMailStreamBcc` | The people who get it |
+| `CamelGoogleMailStreamFrom` | The sender. Leave it out to use the address of the mailbox |
+| `CamelGoogleMailStreamSubject` | The subject |
+| `CamelGoogleMailStreamThreadId` and `CamelGoogleMailStreamMessageId` | The mail that this one answers. `google-mail-stream` sets them, so Gmail shows the two together |
+| `Content-Type` | Set it to `text/html; charset=UTF-8` to send HTML |
+
+## Change Labels
+
+In Gmail, a folder is a label, and so are _unread_ and _starred_. This route moves each new mail from the inbox to the label `Work`:
+
+**Java**
+
+```java
+from("google-mail-stream:inbox?delay=30000")
+    .setVariable("addLabels", constant("Work"))
+    .setVariable("removeLabels", constant("INBOX,UNREAD"))
+    .transformDataType("google-mail:update-message-labels")
+    .to("google-mail:messages/modify"
+        + "?userId=me&inBody=modifyMessageRequest");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="google-mail-stream:inbox?delay=30000"/>
+  <setVariable name="addLabels">
+    <constant>Work</constant>
+  </setVariable>
+  <setVariable name="removeLabels">
+    <constant>INBOX,UNREAD</constant>
+  </setVariable>
+  <transformDataType toType="google-mail:update-message-labels"/>
+  <to uri="google-mail:messages/modify?userId=me&amp;inBody=modifyMessageRequest"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: google-mail-stream:inbox
+      parameters:
+        delay: 30000
+      steps:
+        - setVariable:
+            name: addLabels
+            expression:
+              constant:
+                expression: Work
+        - setVariable:
+            name: removeLabels
+            expression:
+              constant:
+                expression: INBOX,UNREAD
+        - transformDataType:
+            toType: google-mail:update-message-labels
+        - to:
+            uri: google-mail:messages/modify
+            parameters:
+              userId: me
+              inBody: modifyMessageRequest
+```
+
+The variables have the names of the labels, such as `INBOX`, `UNREAD`, `STARRED`, `SPAM` and `TRASH`, or your own ones. Set at least one of the two variables. The ID of the mail comes from the header `CamelGoogleMailId`.
+
+The transformer asks Gmail for the labels, with the login of the **component**. A login that is only on the endpoint does not work here.
+
+## Call Any Method
+
+Each method of the Google API has an address of its own: `google-mail:apiName/methodName`. The parameters of the method are options. You can also set them in the route, as headers. And with `inBody`, you say which one is the body.
+
+All methods are in the option tables below, and in the [documentation of the Gmail API](https://developers.google.com/gmail/api/reference/rest).
+
+> **Note**
+> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details. The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` of the Google API are never set on the request from options or headers: the client always calls the API with the credential of the endpoint.
 
 ## Configuring Options
 

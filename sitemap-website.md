@@ -1,4 +1,4 @@
-urls[1034]{loc,lastmod}:
+urls[1033]{loc,lastmod}:
   https://camel.apache.org/blog/,2027-01-01T00:00:00+00:00
   https://camel.apache.org/blog/2027/01/2026-numbers/,2027-01-01T00:00:00+00:00
   https://camel.apache.org/categories/Community/,2027-01-01T00:00:00+00:00
@@ -1006,7 +1006,6 @@ urls[1034]{loc,lastmod}:
   https://camel.apache.org/security/CVE-2014-0002.md,2014-03-21T00:38:59+00:00
   https://camel.apache.org/security/CVE-2014-0003.md,2014-03-21T00:38:59+00:00
   https://camel.apache.org/security/CVE-2013-4330.md,2013-10-04T13:55:09+00:00
-  https://camel.apache.org/.well-known/security.txt,
   https://camel.apache.org/acknowledgments/,
   https://camel.apache.org/projects/,
   https://camel.apache.org/community/articles/,

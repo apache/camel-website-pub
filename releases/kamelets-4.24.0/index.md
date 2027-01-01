@@ -2,6 +2,12 @@
 
 ## New and Noteworthy
 
+## Security fixes in this release
+
+This release fixes the following 1 published vulnerability. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2026-132172](../../security/CVE-2026-132172.md) High spring-rabbitmq Kamelets Disable TLS Certificate and Host Name Verification for amqps
+
 ## Supported Java version
 
 This version supports Java 21 and 25.

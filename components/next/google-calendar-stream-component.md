@@ -1,10 +1,6 @@
 # Google Calendar Stream
 
-The Google Calendar Stream component provides access to [Calendar](https://calendar.google.com) via the [Google Calendar Web APIs](https://developers.google.com/calendar/overview). This component provides the streaming feature for Calendar events.
-
-Google Calendar uses the [OAuth 2.0 protocol](https://developers.google.com/accounts/docs/OAuth2) for authenticating a Google account and authorizing access to user data. Before you can use this component, you will need to [create an account and generate OAuth credentials](https://developers.google.com/calendar/auth). Credentials consist of a `clientId`, `clientSecret`, and a `refreshToken`. A handy resource for generating a long-lived `refreshToken` is the [OAuth playground](https://developers.google.com/oauthplayground).
-
-In the case of a [service account](https://developers.google.com/identity/protocols/oauth2#serviceaccount), credentials consist of a JSON-file (serviceAccountKey). You can also use [delegation domain-wide authority](https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority) (delegate) and one, several, or all possible [Calendar API Auth Scopes](https://developers.google.com/calendar/api/guides/auth).
+Get a message for each new event in a Google calendar. To add events, use the [Google Calendar](google-calendar-component.md) component.
 
 -   **Category**: Cloud
 -   **Use it as**: Consumer only (`from`)
@@ -50,21 +46,30 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-The Google Calendar Component uses the following URI format:
-
-```
-google-calendar-stream://index?[options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (38) | [Component Options](#_generated_component) (23) | [Message Headers](#_generated_headers) (2) | [Message Body](#_generated_body)
 
-## Usage
+## Example
 
-The consumer polls a calendar and sends each event as a message, with its id in the `CamelGoogleCalendarEventId` header. With `syncFlow=false`, each poll reads all result pages, deduplicated by an in-memory cursor. `maxResults` controls the API page size rather than the total number of events delivered by a poll.
+This route gets each event that is new or has changed:
 
-With `considerLastUpdate`, each poll starts from the last update of the events it has already seen: when set to `true`, the `updatedMin` filter is applied and results are ordered by update time, so only events modified since the previous poll (including deletions) are returned. With the default `considerLastUpdate=false`, the consumer scans all events matching the other filters on every poll and relies on the in-memory cursor to filter out already-delivered events.
+**Java**
+
+```java
+from("google-calendar-stream:events?calendarId=primary"
+        + "&considerLastUpdate=true&delay=60000")
+    .log("${header.CamelGoogleCalendarEventId}: ${body.summary}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="google-calendar-stream:events?calendarId=primary&amp;considerLastUpdate=true&amp;delay=60000"/>
+  <log message="${header.CamelGoogleCalendarEventId}: ${body.summary}"/>
+</route>
+```
+
+**YAML**
 
 ```yaml
 - route:
@@ -73,14 +78,42 @@ With `considerLastUpdate`, each poll starts from the last update of the events i
       parameters:
         calendarId: primary
         considerLastUpdate: true
-        clientId: "{{google.clientId}}"
-        clientSecret: "{{google.clientSecret}}"
-        refreshToken: "{{google.refreshToken}}"
-        applicationName: camel-example
+        delay: 60000
       steps:
         - log:
-            message: "Event ${header.CamelGoogleCalendarEventId}: ${body.summary}"
+            message: "${header.CamelGoogleCalendarEventId}: ${body.summary}"
 ```
+
+The body is the event (`Event`), with methods such as `body.start` and `body.attendees`. The name after `google-calendar-stream:` can be anything.
+
+## Login
+
+Your application works with the calendar of a person, and this person must allow it. Do this once, as in [Login to Google Workspace](google-summary.md#_login_to_google_workspace): turn on the Google Calendar API, and get these three values:
+
+```properties
+camel.component.google-calendar-stream.client-id = {{env:GOOGLE_CLIENT_ID}}
+camel.component.google-calendar-stream.client-secret = {{env:GOOGLE_CLIENT_SECRET}}
+camel.component.google-calendar-stream.refresh-token = {{env:GOOGLE_REFRESH_TOKEN}}
+camel.component.google-calendar-stream.application-name = my-app
+```
+
+The scope that you need is `[https://www.googleapis.com/auth/calendar.readonly](https://www.googleapis.com/auth/calendar.readonly)`.
+
+## Which Events
+
+ 
+| Option | Which events you get |
+| --- | --- |
+| Nothing set | Each event that is not over yet, and the same event again when it has changed. Each poll reads all events, and Camel leaves out the ones that it knows |
+| `considerLastUpdate=true` | The same, and also events that were deleted. After the first poll, Google sends only what is new, so this is faster |
+| `syncFlow=true` | The same as above, with the [synchronization](https://developers.google.com/calendar/api/guides/sync) of Google. It does not work together with `query` or `considerLastUpdate` |
+| `consumeFromNow=false` | Events of the past too |
+| `query=review` | Only events with this word |
+| `delay=60000` | Looks for events once a minute. The default is half a second, which uses up your quota for nothing |
+
+Camel remembers in memory which events you have seen. **After a restart, you get them again.** To avoid this, add an [Idempotent Consumer](eips/idempotentConsumer-eip.md) that saves the IDs.
+
+A deleted event has the status `cancelled`: check it with `${body.status}`.
 
 ## Configuring Options
 

@@ -1,8 +1,8 @@
 # MINA SFTP
 
-The MINA SFTP component provides access to remote file systems over the SFTP protocol using Apache MINA SSHD library.
+Read files from an SFTP server, and write files to it. SFTP works over SSH, so all is encrypted.
 
-This component is designed as a near drop-in replacement for the JSch-based `sftp` component, requiring only a URI scheme change from `sftp://` to `mina-sftp://`. Most configuration options remain the same for supported features.
+This component does the same as [SFTP](sftp-component.md), with another library: Apache MINA SSHD and not JSch. To change a route, write `mina-sftp:` in place of `sftp:`. It has no proxy and no Kerberos login. See [Change from SFTP to MINA SFTP](others/mina-sftp-migration.md) for the other differences.
 
 > **Tip**
 > Is this the right one? See [Which one should I use](../../manual/choosing.md#_files_on_another_machine) for files on another machine.
@@ -52,274 +52,18 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI format
-
-```
-mina-sftp://[username@]host[:port]/directoryName[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (133) | [Component Options](#_generated_component) (5) | [Message Headers](#_generated_headers) (17) | [Message Body](#_generated_body)
 
-Where **directoryName** represents the underlying directory. The directory name is a relative path.
+## Example
 
-## Sub-Pages
-
-For detailed documentation on specific topics, see:
-
--   [Authentication](others/mina-sftp-authentication.md) - Password, public key, certificates, and authentication priority
-    
--   [SSH Security](others/mina-sftp-security.md) - Host key verification, ciphers, key exchange protocols, and algorithm recommendations
-    
--   [Migration from JSch](others/mina-sftp-migration.md) - Migration guide, behavioral differences, deprecated parameters, and logging
-    
-
-## Username Resolution
-
-When no username is specified in the URI, the mina-sftp component follows the same username resolution order as the JSch-based camel-sftp component, matching standard SSH client behavior.
-
-### Resolution Priority Order
-
-  
-| Priority | Source | Description |
-| --- | --- | --- |
-| 1 (highest) | URI parameter | Username specified directly in URI: `mina-sftp://myuser@host/path` |
-| 2 | SSH config file | `User` directive in `~/.ssh/config` for the target host |
-| 3 (lowest) | OS username | `System.getProperty("user.name")` - current operating system user |
-
-### SSH Config Resolution
-
-The component reads the user’s `~/.ssh/config` file (if it exists) and applies matching `Host` entries. For example:
-
-```none
-# ~/.ssh/config
-Host myserver.example.com
-    User deployuser
-
-Host *.internal.example.com
-    User admin
-
-Host *
-    User defaultuser
-```
-
-With this configuration: \* `mina-sftp://myserver.example.com/path` uses username `deployuser` \* `mina-sftp://app.internal.example.com/path` uses username `admin` \* `mina-sftp://other.example.com/path` uses username `defaultuser`
-
-### OS Username Fallback
-
-If the SSH config file exists but does not contain a `User` directive for the target host, the component falls back to the operating system username (`System.getProperty("user.name")`).
-
-> **Important**
-> The OS username fallback only occurs when the SSH config file exists. If no `~/.ssh/config` file exists at all, the connection will fail with "No username specified when the session was created".
-
-### Explicit Username Recommended
-
-For production deployments, always specify the username explicitly in the URI to ensure predictable behavior across different environments:
+This route reads the files in the folder `orders` of the server, and saves them in the local folder `inbox`. After that, it moves each one to the folder `done` on the server:
 
 **Java**
 
 ```java
-// Recommended: explicit username
-from("mina-sftp://deployuser@host/path?password=secret")
-    .to("file:local");
-
-// Not recommended: relies on SSH config or OS username
-from("mina-sftp://host/path?password=secret")
-    .to("file:local");
-```
-
-**XML**
-
-```xml
-<routes>
-  <!-- Recommended: explicit username -->
-  <route>
-    <from uri="mina-sftp://deployuser@host/path?password=secret"/>
-    <to uri="file:local"/>
-  </route>
-  <!-- Not recommended: relies on SSH config or OS username -->
-  <route>
-    <from uri="mina-sftp://host/path?password=secret"/>
-    <to uri="file:local"/>
-  </route>
-</routes>
-```
-
-**YAML**
-
-```yaml
-# Recommended: explicit username
-- route:
-    from:
-      uri: mina-sftp://deployuser@host/path
-      parameters:
-        password: secret
-      steps:
-        - to:
-            uri: file:local
-
-# Not recommended: relies on SSH config or OS username
-- route:
-    from:
-      uri: mina-sftp://host/path
-      parameters:
-        password: secret
-      steps:
-        - to:
-            uri: file:local
-```
-
-### Compatibility with camel-sftp
-
-This username resolution behavior is identical to the JSch-based camel-sftp component, ensuring seamless migration. Both components:
-
--   Check the URI for an explicit username first
-    
--   Fall back to `~/.ssh/config` if no username in URI
-    
--   Fall back to OS username if SSH config exists but has no `User` directive
-    
-
-## Examples
-
-### Upload Files
-
-**Java**
-
-```java
-from("file:inbox")
-    .to("mina-sftp://user@sftp.example.com/upload?password=secret");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="file:inbox"/>
-  <to uri="mina-sftp://user@sftp.example.com/upload?password=secret"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - to:
-            uri: mina-sftp://user@sftp.example.com/upload
-            parameters:
-              password: secret
-```
-
-### Download Files
-
-**Java**
-
-```java
-from("mina-sftp://user@sftp.example.com/download?password=secret&delete=true")
-    .to("file:outbox");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="mina-sftp://user@sftp.example.com/download?password=secret&amp;delete=true"/>
-  <to uri="file:outbox"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: mina-sftp://user@sftp.example.com/download
-      parameters:
-        password: secret
-        delete: true
-      steps:
-        - to:
-            uri: file:outbox
-```
-
-### Poll and Move
-
-**Java**
-
-```java
-from("mina-sftp://user@host/inbox?password=secret&move=.done")
-    .to("file:local");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="mina-sftp://user@host/inbox?password=secret&amp;move=.done"/>
-  <to uri="file:local"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: mina-sftp://user@host/inbox
-      parameters:
-        password: secret
-        move: .done
-      steps:
-        - to:
-            uri: file:local
-```
-
-### Filter by Extension
-
-**Java**
-
-```java
-from("mina-sftp://user@host/data?password=secret&antInclude=*.csv")
-    .to("direct:process-csv");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="mina-sftp://user@host/data?password=secret&amp;antInclude=*.csv"/>
-  <to uri="direct:process-csv"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: mina-sftp://user@host/data
-      parameters:
-        password: secret
-        antInclude: "*.csv"
-      steps:
-        - to:
-            uri: direct:process-csv
-```
-
-### Using Local Work Directory
-
-Camel supports consuming from remote SFTP servers and downloading the files directly into a local work directory, with the `localWorkDirectory` option. This avoids reading the entire remote file content into memory as it is streamed directly into the local file using `FileOutputStream`.
-
-Camel will store to a local file with the same name as the remote file, though with `.inprogress` as the extension while the file is being downloaded. Afterward, the file is renamed to remove the `.inprogress` suffix. And finally, when the Exchange is done (also when it failed), the local file is deleted. If the download itself fails, the partly written `.inprogress` file is deleted at once.
-
-So if you want to download files from a remote SFTP server and store them as files, then you need to route to a file endpoint such as:
-
-**Java**
-
-```java
-from("mina-sftp://user@sftp.example.com/download?password=secret&localWorkDirectory=/tmp")
+from("mina-sftp:localhost:2222/orders?username=admin&password=admin"
+        + "&move=done")
+    .log("Order ${header.CamelFileName}")
     .to("file:inbox");
 ```
 
@@ -327,7 +71,8 @@ from("mina-sftp://user@sftp.example.com/download?password=secret&localWorkDirect
 
 ```xml
 <route>
-  <from uri="mina-sftp://user@sftp.example.com/download?password=secret&amp;localWorkDirectory=/tmp"/>
+  <from uri="mina-sftp:localhost:2222/orders?username=admin&amp;password=admin&amp;move=done"/>
+  <log message="Order ${header.CamelFileName}"/>
   <to uri="file:inbox"/>
 </route>
 ```
@@ -337,57 +82,34 @@ from("mina-sftp://user@sftp.example.com/download?password=secret&localWorkDirect
 ```yaml
 - route:
     from:
-      uri: mina-sftp://user@sftp.example.com/download
+      uri: mina-sftp:localhost:2222/orders
       parameters:
-        password: secret
-        localWorkDirectory: /tmp
+        username: admin
+        password: admin
+        move: done
       steps:
+        - log:
+            message: "Order ${header.CamelFileName}"
         - to:
             uri: file:inbox
 ```
 
-The `java.io.File` handle of the local work file is the message body. The first file producer of the route uses a `java.io.File.rename` to move the local work file to its target, instead of a file copy, as the work file is meant to be deleted anyway.
-
-> **Important**
-> After that rename, the first file producer updates the message body’s `java.io.File` handle to the renamed target file and clears `CamelFileLocalWorkPath`, so a later step or second file producer in the same route pipeline can read the written file. However, an exchange copy made before that rename (for example by a `multicast`, `wireTap`, or `aggregate`) still has the `CamelFileLocalWorkPath` header, so a file producer in that copy fails with a `GenericFileOperationFailedException` saying that the local work file does not exist (with `parallelProcessing`, the branches race and the losing branch may instead fail after falling back to streaming). For such copies, write the file once before branching or convert the body first, for example with `convertBodyTo(byte[].class)`:
-
-```java
-from("mina-sftp://user@sftp.example.com/download?password=secret&localWorkDirectory=/tmp")
-    .convertBodyTo(byte[].class)
-    .multicast()
-    .to("file:inbox")
-    .to("file:archive");
-```
-
-## Read locks
-
-The mina-sftp consumer supports the read locks `none`, `rename` and `changed`. `readLock=false` and `readLock=off` mean `none`. Any other `readLock` value, such as the `markerFile`, `fileLock`, `idempotent`, `idempotent-changed` and `idempotent-rename` read locks of the [File](file-component.md) component, fails when the consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentException: ReadLock invalid`. The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy` is set, as it does not apply then.
-
-## Checking whether a file exists
-
-The `mina-sftp` component checks whether a remote file exists with a single `lstat` request, whatever the number of files in the directory. This applies to `fileExist=Ignore`, `Fail` and `Move`, to `tempFileName` and `tempPrefix`, to a producer `doneFileName`, and to `readLock=changed`, which reads the size and modification time of the file with the same request on every check. So the `fastExistsCheck` option makes no difference for these checks with `mina-sftp`.
-
-The answer comes from the server for the path itself. A symbolic link is not followed, as in a directory listing: a dangling link exists, and `readLock=changed` compares the size and modification time of the link, not those of its target.
-
-When the server answers the request with another status than "no such file", for example because it does not permit or support it on the path, the component lists the directory instead and compares the names. When the server does not answer that listing either, or the connection fails, the check fails with an error, rather than answering that the file is missing.
-
-## Error Handling
-
-### Connection Retry
+And this one sends your local files to the folder `reports` of the server:
 
 **Java**
 
 ```java
-from("mina-sftp://user@host/path?password=secret&maximumReconnectAttempts=5&reconnectDelay=2000")
-    .to("file:local");
+from("file:outbox")
+    .to("mina-sftp:localhost:2222/reports?username=admin"
+        + "&password=admin&tempPrefix=.up-");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="mina-sftp://user@host/path?password=secret&amp;maximumReconnectAttempts=5&amp;reconnectDelay=2000"/>
-  <to uri="file:local"/>
+  <from uri="file:outbox"/>
+  <to uri="mina-sftp:localhost:2222/reports?username=admin&amp;password=admin&amp;tempPrefix=.up-"/>
 </route>
 ```
 
@@ -396,247 +118,224 @@ from("mina-sftp://user@host/path?password=secret&maximumReconnectAttempts=5&reco
 ```yaml
 - route:
     from:
-      uri: mina-sftp://user@host/path
-      parameters:
-        password: secret
-        maximumReconnectAttempts: 5
-        reconnectDelay: 2000
+      uri: file:outbox
       steps:
         - to:
-            uri: file:local
+            uri: mina-sftp:localhost:2222/reports
+            parameters:
+              username: admin
+              password: admin
+              tempPrefix: .up-
 ```
 
-### Error Messages
+With `tempPrefix`, a file gets its real name when it is complete. So nobody reads half of it.
 
-The component provides clear error messages for common failure scenarios:
-
-#### Connection Errors
-
--   **Host unreachable**: `Cannot connect to {host}:{port}`
-    
--   **Connection timeout**: `Connection timed out after {timeout}ms`
-    
-
-#### Authentication Errors
-
--   **Login rejected** (wrong credentials): `Login rejected by {host}:{port}: No more authentication methods available`
-    
-    When the server definitively rejects the credentials, `mina-sftp` throws `GenericFileOperationFailedException` immediately, without retrying. Transient connection failures (server unreachable, network error) are still retried up to `maximumReconnectAttempts` times.
-    
--   **Authentication timeout**: `Authentication timed out after {timeout}ms`
-    
-
-#### Configuration Errors
-
--   **Invalid chmod**: `Invalid chmod value: '999'. Must be a valid octal number (e.g., 644, 755)`
-    
--   **Invalid cipher**: `Unknown or unsupported cipher: xxx. Available ciphers: [aes128-ctr, aes256-ctr, …​]`
-    
--   **Invalid key exchange**: `Unknown or unsupported key exchange protocol: xxx. Available protocols: [curve25519-sha256, …​]`
-    
--   **Invalid host key algorithm**: `Unknown or unsupported server host key algorithm: xxx. Available algorithms: [ssh-ed25519, …​]`
-    
-
-#### Host Key Verification Errors
-
--   **Unknown host**: `Host key verification failed: server 'hostname:port' is not in the known_hosts file`
-    
--   **Key mismatch**: `Host key verification failed: the host key for 'hostname:port' has changed!`
-    
--   **Expired certificate**: `Host certificate has expired. Valid until <date>, current time: <date>`
-    
-
-#### Unsupported Features
-
--   **Proxy**: `Proxy not supported in mina-sftp, use sftp component`
-    
-
-The error messages include available options where applicable, making it easier to correct configuration issues.
-
-## Compression
-
-The mina-sftp component supports SSH data compression to reduce bandwidth usage for large file transfers over slow or metered connections.
-
-To enable compression, set the `compression` option to a value between 1 and 10:
-
-```java
-from("mina-sftp://user@host/path?password=secret&compression=5")
-    .to("file:local");
-```
-
-When compression is enabled, the component configures the following algorithms in order of preference:
-
-1.  `zlib@openssh.com` (OpenSSH delayed compression - preferred for security)
-    
-2.  `zlib` (standard zlib compression)
-    
-3.  `none` (fallback if server doesn’t support compression)
-    
-
-If the server does not support compression, the connection falls back to uncompressed transfer and logs a WARNING.
-
-> **Note**
-> Unlike the JSch-based `sftp` component which requires manually adding a zlib JAR to the classpath, Apache MINA SSHD includes built-in compression support. No additional dependencies are needed.
-
-By default (`compression=0`), compression is disabled to minimize CPU overhead.
-
-## Connection Keep-Alive
-
-The component supports SSH keep-alive (heartbeat) functionality to prevent connections from being dropped during long idle periods and to detect unresponsive servers.
-
-### Configuration Options
-
-   
-| Option | Default | Type | Description |
-| --- | --- | --- | --- |
-| `serverAliveInterval` | `0` | int (ms) | Interval in milliseconds between keep-alive messages. Set to `0` to disable (default). |
-| `serverAliveCountMax` | `1` | int | Maximum number of consecutive unanswered keep-alive messages before the connection is terminated. |
-
-### Preventing Connection Drops
-
-```java
-// Send keep-alive every 30 seconds, terminate after 3 unanswered (90s max detection time)
-from("mina-sftp://user@host/path?password=secret&serverAliveInterval=30000&serverAliveCountMax=3")
-    .to("file:local");
-```
-
-### Behavioral Difference: serverAliveCountMax with Zero or Negative Values
-
-> **Important**
-> There is a behavioral difference between `mina-sftp` and `sftp` components when `serverAliveCountMax` is set to `0` or a negative value.
-
-  
-| Value | mina-sftp (MINA SSHD) | sftp (JSch) |
-| --- | --- | --- |
-| `> 0` | Terminate connection after N unanswered heartbeats | Terminate connection after N unanswered heartbeats |
-| `= 0` | **Fire-and-forget mode**: heartbeats sent but no reply expected | No keep-alive messages are sent |
-| `< 0` | Same as `0` (fire-and-forget mode) | No keep-alive messages are sent |
-
-Always use positive values for `serverAliveCountMax` for consistent behavior when migrating.
-
-## Local Interface Binding
-
-In multi-homed environments (servers with multiple network interfaces), specify which local network interface the SFTP connection should use:
-
-```java
-from("mina-sftp://user@host/path?password=secret&bindAddress=192.168.1.100")
-    .to("file:local");
-```
-
-### Bind Address Formats
-
-  
-| Format | Example | Description |
-| --- | --- | --- |
-| IPv4 address | `192.168.1.100` | Bind to IP, ephemeral port |
-| IPv4 with port | `192.168.1.100:5000` | Bind to IP and specific port |
-| IPv6 address | `::1` | Bind to IPv6, ephemeral port |
-| IPv6 with port | `[::1]:5000` | Bind to IPv6 and port (bracketed notation) |
-| Hostname | `localhost` | Bind to hostname, ephemeral port |
-> **Note**
-> Port specification is a mina-sftp enhancement not available in the JSch-based `sftp` component.
-
-When `bindAddress` is not specified, the operating system’s routing table determines which local interface is used.
-
-## SFTP Buffer Size Configuration
-
-Configure buffer sizes for SFTP read and write operations to optimize file transfer performance:
-
-```java
-// Configure 64KB read buffer and 32KB write buffer
-from("mina-sftp://user@host/path?password=secret&readBufferSize=65536&writeBufferSize=32768")
-    .to("file:local");
-```
-
-  
-| Option | Default | Description |
-| --- | --- | --- |
-| `readBufferSize` | MINA default | Size in bytes of each SFTP read request sent to the server. Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped. |
-| `writeBufferSize` | MINA default | Size in bytes of each SFTP write request sent to the server. Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped. |
-> **Important**
-> The maximum effective buffer size is `129536` bytes (~126.5 KB). Values above this limit are capped silently, as larger SFTP data frames can cause data corruption in Apache MINA SSHD (see SSHD-1069). Values in the range 1–255 are rejected with an exception at connect time.
-
-The deprecated `bulkRequests` parameter is still accepted for backward compatibility but new configurations should use `readBufferSize` and `writeBufferSize` directly.
-
-## TCP\_NODELAY
-
-The component sets `TCP_NODELAY` on its connections, as the JSch-based `sftp` component does.
-
-Apache MINA SSHD leaves `TCP_NODELAY` off by default. A small request, such as one that reads the next part of a directory listing or deletes a file, would then wait for the server to acknowledge the previous reply (Nagle’s algorithm and delayed acknowledgements). A consumer sends many such requests: an OpenSSH server returns about 100 entries per directory listing request.
-
-In a benchmark against an OpenSSH server on the same host, with `maxMessagesPerPoll=1000`:
-
--   one poll of a directory of 10,000 files took 66 ms with `TCP_NODELAY` off and 18 ms with it on;
-    
--   consuming and deleting 5,000 files took 2.1 s with it off and 1.5 s with it on.
-    
-
-The `org.apache.sshd.config.tcp-nodelay` system property of Apache MINA SSHD does not apply to the connections of this component.
-
-## File and Directory Permissions (chmod)
-
-Set POSIX file permissions on uploaded files and created directories:
-
-```java
-// Set file permissions to rw-r--r-- (644) and directory permissions to rwxr-xr-x (755)
-from("file:/data/outbound")
-    .to("mina-sftp://user@host/uploads?password=secret&chmod=644&chmodDirectory=755");
-```
-
-Common permission values:
-
-  
-| Value | Permissions | Description |
-| --- | --- | --- |
-| `755` | `rwxr-xr-x` | Owner full, group/others read+execute |
-| `644` | `rw-r—​r--` | Owner read+write, group/others read-only |
-| `600` | `rw-------` | Owner read+write only |
-
-Values are validated at endpoint startup. Invalid values cause a clear error message.
-
-> **Important**
-> The `chmod` and `chmodDirectory` options only work on POSIX-compatible SFTP servers. Windows SFTP servers may ignore these settings.
-
-### Directory permissions and the setgid bit
-
-With `chmodDirectory`, Camel sends a `chmod` request for each directory it creates, also for the intermediate directories of the path. The server decides what the request does. On a POSIX server, `chmod` silently clears the setgid bit (such as `2770`) when the user is not a member of the group that owns the directory, and the server still replies with success. This happens, for example, when a directory is created below a setgid parent: it inherits the group of the parent, and a user outside that group ends with `770` instead of `2770`. A directory created afterwards below it gets the primary group of the user instead, so it keeps the bit and the result looks inconsistent.
-
-To keep the setgid bit on all the directories, add the user of the SFTP connection to the group that owns the directory, or make that group the primary group of the user.
-
-## Symbolic Links
-
-The consumer follows symbolic links to their target files, within the starting directory unless `jailStartingDirectory=false` (see below). The producer writes to symlink targets.
-
-With `jailStartingDirectory` enabled (the default), the consumer resolves a listed file that the server reports as a symbolic link before it accepts the file, one path segment at a time with the `lstat` and `readlink` requests. A link whose target is outside the starting directory, or cannot be resolved (such as a dangling link), is skipped and logged at WARN the first time. A link whose target contains a backslash (`\`) is skipped too, as a server may take it as a path separator or as part of a name. Links that resolve inside the starting directory, and a starting directory that is itself a link, work as usual. Set `jailStartingDirectory=false` to follow links to other directories, such as the links in `data` below when `data` is the starting directory. Only the files that the listing reports as links are resolved (a server that lists the attributes of the target instead does not show them as links), and the check and the download that follows are not atomic, so the permissions and link settings of the SFTP server still matter.
-
-> **Note**
-> **Absolute symlinks in chroot environments**: If the SFTP server uses a chroot jail, absolute symlinks may not resolve correctly. Use **relative symlinks** for maximum compatibility.
+To try them, start an SFTP server with the Camel CLI. It needs no Docker:
 
 ```bash
-# Relative symlink (works in chroot) - RECOMMENDED
-ln -s ../actual-data/file.txt data/link.txt
-
-# Absolute symlink (may fail in chroot)
-ln -s /home/user/actual-data/file.txt data/link.txt
+camel infra run sftp --background
+camel run orders.camel.yaml
 ```
 
-## Thread Safety
+Put a file into the folder `outbox`. The output of the first command says where the server has its files, as `homeDirectory`.
 
-The mina-sftp component handles thread safety internally. The underlying MINA SSHD session and SFTP client are not thread-safe, so the component uses internal locking to ensure safe concurrent access.
+Reading and writing work as with [FTP](ftp-component.md): what happens to a file after your route, and which options you need. See [Reading Files](others/ftp-reading.md) for filters, large files and several instances of your application. The option `passiveMode` is not for SFTP.
 
-Multiple Camel routes can safely share the same SFTP endpoint. Each endpoint maintains its own connection. For high-throughput scenarios, consider using multiple endpoints.
+## Check the Server First
 
-## Filename Encoding
+> **Warning**
+> By default, Camel accepts every server. Somebody between you and the server can pretend to be the server, and get your password and your files. Turn the check on in production.
 
-By default, MINA SSHD uses UTF-8 encoding for filenames. For legacy servers using different regional encodings, configure the `filenameEncoding` option:
+Get the key of the server once, and compare it with what the owner of the server tells you:
+
+```bash
+ssh-keyscan -p 22 sftp.example.com > known_hosts
+```
+
+Then turn the check on, on **each** endpoint:
+
+**Java**
 
 ```java
-// Connect to a legacy server using GBK encoding for Chinese filenames
-from("mina-sftp://user@host/path?password=secret&filenameEncoding=GBK")
-    .to("file:local");
+from("mina-sftp:shop@sftp.example.com/orders"
+        + "?privateKeyFile=/etc/camel/id_ed25519"
+        + "&strictHostKeyChecking=yes"
+        + "&knownHostsFile=/etc/camel/known_hosts")
+    .to("file:inbox");
 ```
 
-Supported encodings include GBK, GB2312, Shift-JIS, EUC-JP, ISO-8859-1, and Windows-1252.
+**XML**
+
+```xml
+<route>
+  <from uri="mina-sftp:shop@sftp.example.com/orders?privateKeyFile=/etc/camel/id_ed25519&amp;strictHostKeyChecking=yes&amp;knownHostsFile=/etc/camel/known_hosts"/>
+  <to uri="file:inbox"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: mina-sftp:shop@sftp.example.com/orders
+      parameters:
+        privateKeyFile: /etc/camel/id_ed25519
+        strictHostKeyChecking: yes
+        knownHostsFile: /etc/camel/known_hosts
+      steps:
+        - to:
+            uri: file:inbox
+```
+
+Now Camel only connects when the server has this key. See [The Key of the Server](others/mina-sftp-security.md#_host_key_verification) for other ways to do it.
+
+## Log In With a Key
+
+Most servers want a key and not a password:
+
+**Java**
+
+```java
+from("mina-sftp:shop@sftp.example.com/orders"
+        + "?privateKeyFile=/etc/camel/id_ed25519"
+        + "&move=done")
+    .to("file:inbox");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="mina-sftp:shop@sftp.example.com/orders?privateKeyFile=/etc/camel/id_ed25519&amp;move=done"/>
+  <to uri="file:inbox"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: mina-sftp:shop@sftp.example.com/orders
+      parameters:
+        privateKeyFile: /etc/camel/id_ed25519
+        move: done
+      steps:
+        - to:
+            uri: file:inbox
+```
+
+When the key has a password of its own, add `privateKeyPassphrase`. See [Login](others/mina-sftp-authentication.md) for keys from other places, and for certificates.
+
+## The Address
+
+```
+mina-sftp:[user@]host[:port]/folder[?options]
+```
+
+-   **The folder** starts where the server puts you after the login. So `/orders` and `orders` are the same folder, and there are no absolute paths. Camel logs a `WARN` when you try one with `//`.
+    
+-   **When the folder is missing**, Camel creates it, also to read from it. So a typing mistake gives you an empty new folder, and no error. Set `autoCreate=false` to get the error.
+    
+-   **The port** is 22 when you leave it out.
+    
+-   **The password** goes into `RAW(...)`, or a plus sign and an `&` in it get lost. Better, use a property such as `RAW({{sftp.password}})`.
+    
+-   **The user** should always be there. Without it, Camel takes the `User` of this host from your file `~/.ssh/config`, or the user of the operating system. Without this file, the route does not start.
+    
+
+## Settings for the Connection
+
+ 
+| Option | What it does |
+| --- | --- |
+| `compression=1` | Compresses the data, when the server can do it too. Otherwise, you get a `WARN`, and the files are sent as they are. Any number above 0 does the same. You need no other library |
+| `serverAliveInterval=30000` | Sends a message every 30 seconds. So a firewall does not close the connection, and a dead one is noticed. It is off by default |
+| `serverAliveCountMax=3` | How many of these messages may get no answer, before Camel gives up. The default is 1. With `0`, Camel sends them and never gives up |
+| `bindAddress=192.168.1.100` | The address of your machine to connect from, when it has several. It can have a port: `192.168.1.100:5000` or `[::1]:5000` |
+| `readBufferSize=65536` and `writeBufferSize` | How many bytes go in one request. Try larger ones when the server is far away. The largest is 129,536, and a higher number counts as this one |
+| `filenameEncoding=GBK` | For old servers with names of files that are not in UTF-8 |
+
+Each endpoint has its own connection, and sends one file at a time. To be faster, use several endpoints.
+
+## Permissions, Links and Read Locks
+
+To set the permissions of the files and folders that Camel creates, use `chmod` and `chmodDirectory`:
+
+**Java**
+
+```java
+from("file:outbox")
+    .to("mina-sftp:shop@sftp.example.com/reports"
+        + "?privateKeyFile=/etc/camel/id_ed25519"
+        + "&chmod=640&chmodDirectory=750");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="file:outbox"/>
+  <to uri="mina-sftp:shop@sftp.example.com/reports?privateKeyFile=/etc/camel/id_ed25519&amp;chmod=640&amp;chmodDirectory=750"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: file:outbox
+      steps:
+        - to:
+            uri: mina-sftp:shop@sftp.example.com/reports
+            parameters:
+              privateKeyFile: /etc/camel/id_ed25519
+              chmod: 640
+              chmodDirectory: 750
+```
+
+-   **`chmodDirectory=2770` can end as `770`.** The server drops the first digit (`setgid`) without an error, when the user is not in the group of the folder. Add the user to this group.
+    
+-   **A link to a place outside of your folder is skipped**, and Camel logs a `WARN` the first time. Set `jailStartingDirectory=false` to follow it. Links to files inside of your folder work.
+    
+-   **To leave files alone that are still being written**, use `readLock=changed` or `readLock=rename`. The default is `none`. The other ones of the [File](file-component.md) component do not work here, and the route does not start.
+    
+-   **When Camel checks whether a file exists**, a link counts as a file, also when its target is gone.
+    
+
+## When It Does Not Work
+
+A route that reads logs a `WARN` that starts with `Cannot connect/login to`, and has the cause in it. A route that writes fails with a `GenericFileOperationFailedException`.
+
+ 
+| Cause | What to do |
+| --- | --- |
+| `Connection refused`, or a timeout | Check the host, the port and the firewall |
+| `No more authentication methods available` | The user, the password or the key is wrong, or the server does not know the key |
+| `Server key did not validate` | The server has another key than the one in your `known_hosts`, or none there. For a port other than 22, the line must start with `[host]:port` |
+| `Session is being closed` | The server does not want to talk to you. OpenSSH does this for some seconds after a few failed logins, so look for the first error in the log |
+| `Cannot change directory to` | The folder does not exist. It starts at the folder of the login |
+| `Unknown or unsupported cipher` | A typing mistake in `ciphers`. The message has all names that work. The same is there for the other algorithms |
+| `No username specified when the session was created` | Put the user into the address: `mina-sftp:shop@...` |
+
+-   **After a wrong password**, Camel does not try again at once, as some servers lock the user after a few tries. But the next poll and the next message do try again.
+    
+-   **After other failures**, Camel tries `maximumReconnectAttempts` times (3 by default), and waits `reconnectDelay` in between (1 second).
+    
+-   **A route that reads** hides the problem, and your health check stays green. Set `throwExceptionOnConnectFailed=true` to change this, as for [FTP](others/ftp-connections.md#_when_the_server_is_down).
+    
+
+## More About MINA SFTP
+
+ 
+| Page | What is on it |
+| --- | --- |
+| [Login](others/mina-sftp-authentication.md) | Keys from other places, certificates, and the order of the login methods |
+| [Security](others/mina-sftp-security.md) | The key of the server, and which algorithms to use |
+| [Change from SFTP](others/mina-sftp-migration.md) | What is different from the `sftp` component, and how to see the log of the library |
+| [Reading Files](others/ftp-reading.md) | Filters, large files, one file by its name, and several instances of your application |
 
 ## Configuring Options
 

@@ -1,10 +1,6 @@
 # Google Sheets
 
-The Google Sheets component provides access to [Google Sheets](http://google.com/sheets) via the [Google Sheets Web APIs](https://developers.google.com/sheets/api/reference/rest/).
-
-Google Sheets uses the [OAuth 2.0 protocol](https://developers.google.com/accounts/docs/OAuth2) for authenticating a Google account and authorizing access to user data. Before you can use this component, you will need to [create an account and generate OAuth credentials](https://developers.google.com/google-apps/sheets/auth). Credentials consist of a `clientId`, `clientSecret`, and a `refreshToken`. A handy resource for generating a long-lived `refreshToken` is the [OAuth playground](https://developers.google.com/oauthplayground).
-
-In the case of a [service account](https://developers.google.com/identity/protocols/oauth2#serviceaccount), credentials consist of a JSON-file (serviceAccountKey). You can also use [delegation domain-wide authority](https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority) (delegate) and one, several, or all possible [Sheets API Auth Scopes](https://developers.google.com/sheets/api/guides/authorizing).
+Write to Google Sheets, and read from them. To get one message for each row, use the [Google Sheets Stream](google-sheets-stream-component.md) component.
 
 -   **Category**: Cloud, Document
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -49,29 +45,45 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-The GoogleSheets Component uses the following URI format:
-
-```
-google-sheets://endpoint-prefix/endpoint?[options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (33) | [Component Options](#_generated_component) (14) | [Message Headers](#_generated_headers) (1) | [Message Body](#_generated_body)
 
-Endpoint prefix can be one of:
+## Example
 
--   spreadsheets
-    
--   data
-    
+This route adds a row at the end of the sheet `Orders`:
 
-> **Note**
-> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details. The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` of the Google API are never set on the request from options or headers: the client always calls the API with the credential of the endpoint.
+_Java-only: the row is an object of the Google library_
 
-## Usage
+```java
+from("direct:newOrder")
+    .process(e -> e.getMessage().setBody(
+        new ValueRange().setValues(List.of(
+            List.of("1001", "mug", 2)))))
+    .to("google-sheets:data/append?spreadsheetId={{sheet.id}}"
+        + "&range=Orders&inBody=values&valueInputOption=USER_ENTERED");
+```
 
-The endpoint is the API name and the method name, such as `data/get`. The parameters of the method are endpoint options or headers with the `CamelGoogleSheets.` prefix. The following route reads a range of a spreadsheet; the result is a `ValueRange` with the rows in `values`:
+And this one reads the sheet. It needs no Java:
+
+**Java**
+
+```java
+from("direct:readOrders")
+    .to("google-sheets:data/get?spreadsheetId={{sheet.id}}"
+        + "&range=Orders!A2:C")
+    .log("${body[values]}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:readOrders"/>
+  <to uri="google-sheets:data/get?spreadsheetId={{sheet.id}}&amp;range=Orders!A2:C"/>
+  <log message="${body[values]}"/>
+</route>
+```
+
+**YAML**
 
 ```yaml
 - route:
@@ -81,29 +93,60 @@ The endpoint is the API name and the method name, such as `data/get`. The parame
         - to:
             uri: google-sheets:data/get
             parameters:
-              spreadsheetId: "{{google.spreadsheetId}}"
-              range: "Orders!A1:C10"
-              clientId: "{{google.clientId}}"
-              clientSecret: "{{google.clientSecret}}"
-              refreshToken: "{{google.refreshToken}}"
-              applicationName: camel-example
+              spreadsheetId: "{{sheet.id}}"
+              range: "Orders!A2:C"
         - log:
-            message: "Rows: ${body.values}"
+            message: "${body[values]}"
 ```
 
-The values of a spreadsheet are read and written with the `data` API, such as `data/get`, `data/update` and `data/append`; the `spreadsheets` API works on the spreadsheet itself, such as `spreadsheets/create` and `spreadsheets/get`.
+The ID of the sheet is the long part of its address in the browser. The range is the name of the sheet, and the cells when you do not want all.
 
-The consumer calls the method on every poll and sends one message with the result, such as the `ValueRange` of `data/get` with all the rows of the range. No method returns a list, so the `splitResult` option has no effect on this component: it does not give one message per row. For one message per row, use the [Google Sheets Stream](google-sheets-stream-component.md) component with `splitResults=true`.
+## Login
 
-## ValueInputOption
+Your application works with the sheets of a person, and this person must allow it. Do this once, as in [Login to Google Workspace](google-summary.md#_login_to_google_workspace): turn on the Google Sheets API, and get these three values:
 
-The `data/append` and `data/update` APIs require the value input option, set as the following header (or the `valueInputOption` endpoint option), with one of the enum values. The `data/batchUpdate` API carries it in the request body (`BatchUpdateValuesRequest`) instead:
+```properties
+camel.component.google-sheets.client-id = {{env:GOOGLE_CLIENT_ID}}
+camel.component.google-sheets.client-secret = {{env:GOOGLE_CLIENT_SECRET}}
+camel.component.google-sheets.refresh-token = {{env:GOOGLE_REFRESH_TOKEN}}
+camel.component.google-sheets.application-name = my-app
+```
 
-<table class="tableblock frame-all grid-all stretch"><colgroup><col> <col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top"><strong>Header</strong></td><td class="tableblock halign-left valign-top"><strong>Enum</strong></td><td class="tableblock halign-left valign-top"><strong>Description</strong></td></tr><tr><td class="tableblock halign-left valign-top"><code>CamelGoogleSheets.valueInputOption</code></td><td class="tableblock halign-left valign-top"><code>RAW</code></td><td class="tableblock halign-left valign-top">The values the user has entered will not be parsed and will be stored as-is.</td></tr><tr><td class="tableblock halign-left valign-top"><code>CamelGoogleSheets.valueInputOption</code></td><td class="tableblock halign-left valign-top"><code>USER_ENTERED</code></td><td class="tableblock halign-left valign-top">The values will be parsed as if the user typed them into the UI. Numbers will stay as numbers, but strings may be converted to numbers, dates, etc. following the same rules that are applied when entering text into a cell via the Google Sheets UI.</td></tr></tbody></table>
+The scope that you need is `[https://www.googleapis.com/auth/spreadsheets](https://www.googleapis.com/auth/spreadsheets)`.
 
-## More information
+## What You Can Do
 
-For more information on the endpoints and options see API documentation at: [https://developers.google.com/sheets/api/reference/rest/](https://developers.google.com/sheets/api/reference/rest/)
+ 
+| Address | What it does |
+| --- | --- |
+| `google-sheets:data/get` | Reads the cells of a range |
+| `google-sheets:data/update` | Writes to a range, over what is there |
+| `google-sheets:data/append` | Adds rows below the last one |
+| `google-sheets:spreadsheets/create` | Makes a new document. The body is a `Spreadsheet` |
+| `google-sheets:spreadsheets/get` | Reads the names of the sheets, and other facts |
+
+When you start a route with this component, each poll gives you one message with the whole range. The option `splitResult` does not change this.
+
+## Numbers, Dates and Formulas
+
+`data/append` and `data/update` need the option `valueInputOption`, or the header `CamelGoogleSheets.valueInputOption`:
+
+ 
+| Value | What it does |
+| --- | --- |
+| `USER_ENTERED` | The same as when a person types it. `31/1/2027` is a date, and `=A1*2` is a formula |
+| `RAW` | A text stays a text |
+> **Warning**
+> With `USER_ENTERED`, a text from outside that starts with `=` becomes a formula. Use `RAW` for such data.
+
+## Call Any Method
+
+Each method of the Google API has an address of its own: `google-sheets:apiName/methodName`. The parameters of the method are options. You can also set them in the route, as headers. And with `inBody`, you say which one is the body.
+
+All methods are in the option tables below, and in the [documentation of the Sheets API](https://developers.google.com/sheets/api/reference/rest).
+
+> **Note**
+> This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details. The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` of the Google API are never set on the request from options or headers: the client always calls the API with the credential of the endpoint.
 
 ## Configuring Options
 

@@ -1,252 +1,189 @@
-# MINA SFTP SSH Security
+# MINA SFTP - Security
 
 [Back to MINA SFTP Component](../mina-sftp-component.md)
 
-This page covers SSH security configuration for the MINA SFTP component, including host key verification, cipher selection, key exchange protocols, and algorithm security recommendations.
+How to be sure that you talk to the right server, and which algorithms to use.
 
-## Host Key Verification
+## The Key of the Server
 
-The MINA SFTP component supports comprehensive host key verification to protect against Man-in-the-Middle (MITM) attacks.
+By default, `strictHostKeyChecking` is `no`, and Camel accepts every server. Set it to `yes`, and give Camel a file with the keys of your servers:
 
-### Strict Host Key Checking
-
-When `strictHostKeyChecking=yes`, the server’s host key must match an entry in the known hosts source:
+**Java**
 
 ```java
-from("mina-sftp://user@host/path?password=secret&strictHostKeyChecking=yes")
-    .to("file:local");
+from("mina-sftp:shop@sftp.example.com/orders"
+        + "?privateKeyFile=/etc/camel/id_ed25519"
+        + "&strictHostKeyChecking=yes"
+        + "&knownHostsFile=/etc/camel/known_hosts")
+    .to("file:inbox");
 ```
 
-### Known Hosts Sources (Priority Order)
+**XML**
 
-The component checks for known hosts in this priority order:
+```xml
+<route>
+  <from uri="mina-sftp:shop@sftp.example.com/orders?privateKeyFile=/etc/camel/id_ed25519&amp;strictHostKeyChecking=yes&amp;knownHostsFile=/etc/camel/known_hosts"/>
+  <to uri="file:inbox"/>
+</route>
+```
 
-1.  **Byte array** (`knownHosts`): Directly configured as byte array
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: mina-sftp:shop@sftp.example.com/orders
+      parameters:
+        privateKeyFile: /etc/camel/id_ed25519
+        strictHostKeyChecking: yes
+        knownHostsFile: /etc/camel/known_hosts
+      steps:
+        - to:
+            uri: file:inbox
+```
+
+Camel takes the first of these that you have set:
+
+1.  `knownHosts`, a bean with the bytes of the file
     
-2.  **URI/Classpath** (`knownHostsUri`): Loaded from classpath or file URI
+2.  `knownHostsUri`, such as `classpath:ssh/known_hosts`
     
-3.  **File path** (`knownHostsFile`): Loaded from filesystem
+3.  `knownHostsFile`
     
-4.  **User default** (`useUserKnownHostsFile=true`): Uses `~/.ssh/known_hosts`
+4.  The file `~/.ssh/known_hosts` of the user who runs the application. Turn this off with `useUserKnownHostsFile=false`
     
+
+For a port other than 22, the line in the file must start with the host in brackets and the port, as `ssh-keyscan -p` writes it:
+
+```
+[sftp.example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5...
+```
+
+When the key is not the right one, the connection fails with `Server key did not validate`.
+
+### While You Develop
+
+With `autoCreateKnownHostsFile=true` and a `knownHostsFile`, Camel trusts a new server the first time, and saves its key. Do not use it in production.
+
+### Servers With a Certificate
+
+When your servers have certificates, put the key of your certificate authority into `known_hosts`, once for all servers:
+
+```
+@cert-authority *.example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5...
+```
+
+When the certificate is not valid, the connection fails, even if the file has a line with the key of this server too.
+
+### Your Own Check
+
+_Java-only: accept only the key with this fingerprint_
 
 ```java
-// Custom known hosts file
-from("mina-sftp://user@host/path?password=secret&strictHostKeyChecking=yes&knownHostsFile=/path/to/known_hosts")
-    .to("file:local");
+import org.apache.camel.BindToRegistry;
+import org.apache.sshd.client.keyverifier.ServerKeyVerifier;
+import org.apache.sshd.common.config.keys.KeyUtils;
 
-// Known hosts from classpath
-from("mina-sftp://user@host/path?password=secret&strictHostKeyChecking=yes&knownHostsUri=classpath:ssh/known_hosts")
-    .to("file:local");
+public class ServerCheck {
+
+    @BindToRegistry
+    public ServerKeyVerifier onlyOurServer() {
+        return (session, address, key) -> KeyUtils
+                .getFingerPrint(key)
+                .equals("SHA256:tMNSf+WbUEgnOdgm7SX03yPH2l2lZfwo4eWnJQ1abEQ");
+    }
+}
 ```
 
-### Auto-Create Known Hosts File (Development Only)
+Use it with `serverKeyVerifier=#onlyOurServer`. Camel then ignores all other options about the key of the server.
 
-For development environments, enable automatic trust-on-first-use:
+## Algorithms
+
+You need to set nothing here: the two sides choose the best algorithm that both know. Set a list when your company has rules for it, or when the server is old. Your list **replaces** the one of the library:
+
+**Java**
 
 ```java
-from("mina-sftp://user@host/path?password=secret&autoCreateKnownHostsFile=true&knownHostsFile=/tmp/dev_known_hosts")
-    .to("file:local");
+from("mina-sftp:shop@sftp.example.com/orders"
+        + "?privateKeyFile=/etc/camel/id_ed25519"
+        + "&ciphers=aes256-gcm@openssh.com,aes256-ctr"
+        + "&keyExchangeProtocols=mlkem768x25519-sha256,ecdh-sha2-nistp256"
+        + "&serverHostKeys=ssh-ed25519,rsa-sha2-512")
+    .to("file:inbox");
 ```
 
-> **Caution**
-> Auto-create weakens security by automatically trusting new hosts. Only use for development.
+**XML**
 
-### Disable Host Key Checking (Testing Only)
-
-```java
-from("mina-sftp://user@localhost/test?password=secret&strictHostKeyChecking=no&useUserKnownHostsFile=false")
-    .to("mock:result");
+```xml
+<route>
+  <from uri="mina-sftp:shop@sftp.example.com/orders?privateKeyFile=/etc/camel/id_ed25519&amp;ciphers=aes256-gcm@openssh.com,aes256-ctr&amp;keyExchangeProtocols=mlkem768x25519-sha256,ecdh-sha2-nistp256&amp;serverHostKeys=ssh-ed25519,rsa-sha2-512"/>
+  <to uri="file:inbox"/>
+</route>
 ```
 
-> **Caution**
-> Disabling host key checking is insecure. Only use for testing.
+**YAML**
 
-### Certificate-Based Host Verification
-
-For enterprise environments using OpenSSH host certificates, use `@cert-authority` entries in your known\_hosts file:
-
-```none
-# Trust this CA for all hosts in example.com domain
-@cert-authority *.example.com ssh-rsa AAAAB3NzaC1yc2E... Production CA
-
-# Trust this CA for a specific host
-@cert-authority server.example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5... Specific CA
+```yaml
+- route:
+    from:
+      uri: mina-sftp:shop@sftp.example.com/orders
+      parameters:
+        privateKeyFile: /etc/camel/id_ed25519
+        ciphers: "aes256-gcm@openssh.com,aes256-ctr"
+        keyExchangeProtocols: "mlkem768x25519-sha256,ecdh-sha2-nistp256"
+        serverHostKeys: "ssh-ed25519,rsa-sha2-512"
+      steps:
+        - to:
+            uri: file:inbox
 ```
 
-When both `@cert-authority` entries and regular host key entries are present:
-
--   Certificate verification takes precedence if the server presents a certificate and a matching CA exists
-    
--   If certificate verification fails, the connection is rejected (does NOT fall back to regular entries)
-    
--   If the server presents a plain public key, regular known hosts verification is used
-    
-
-### Custom ServerKeyVerifier
-
-For advanced use cases, provide a custom `ServerKeyVerifier` for enterprise key management integration:
-
-```java
-ServerKeyVerifier myVerifier = (session, remoteAddress, serverKey) -> {
-    return verifyAgainstEnterpriseKeyStore(serverKey);
-};
-context.getRegistry().bind("myVerifier", myVerifier);
-```
-
-```java
-from("mina-sftp://user@host/path?password=secret&serverKeyVerifier=#myVerifier")
-    .to("file:local");
-```
-
-When a custom verifier is provided, it is used **exclusively** — all other host key options are ignored.
-
-### Host Key Verification Error Messages
-
--   **Unknown host**: `Host key verification failed: server 'hostname:port' is not in the known_hosts file.`
-    
--   **Key mismatch**: `Host key verification failed: the host key for 'hostname:port' has changed!`
-    
--   **Untrusted CA**: `Certificate is signed by untrusted CA.`
-    
--   **Expired certificate**: `Host certificate has expired.`
-    
--   **Principal mismatch**: `Hostname '<hostname>' is not listed in certificate principals.`
-    
-
-## Cipher Configuration
-
-Specify which SSH cipher algorithms to use with the `ciphers` option:
-
-```java
-from("mina-sftp://user@host/path?password=secret&ciphers=aes256-gcm@openssh.com,chacha20-poly1305@openssh.com,aes256-ctr")
-    .to("file:local");
-```
-
-Ciphers are offered to the server in the order specified. The first mutually supported cipher is used.
-
-### Available Ciphers
-
-   
-| Cipher Name | Algorithm | Mode | Notes |
-| --- | --- | --- | --- |
-| `aes128-ctr` | AES-128 | CTR | Standard, widely supported |
-| `aes192-ctr` | AES-192 | CTR | Standard |
-| `aes256-ctr` | AES-256 | CTR | Recommended for high security |
-| `aes128-gcm@openssh.com` | AES-128 | GCM | Authenticated encryption |
-| `aes256-gcm@openssh.com` | AES-256 | GCM | Recommended - authenticated encryption |
-| `chacha20-poly1305@openssh.com` | ChaCha20 | AEAD | Modern, fast on CPUs without AES-NI |
-| `aes128-cbc` | AES-128 | CBC | Legacy, avoid if possible |
-| `aes192-cbc` | AES-192 | CBC | Legacy |
-| `aes256-cbc` | AES-256 | CBC | Legacy, avoid if possible |
-| `3des-cbc` | Triple DES | CBC | Deprecated |
-| `blowfish-cbc` | Blowfish | CBC | Legacy |
-> **Note**
-> Unlike JSch, Apache MINA SSHD supports modern algorithms like ChaCha20-Poly1305 and AES-GCM. Invalid cipher names are validated before connecting.
-
-## Key Exchange Protocol Configuration
-
-Specify key exchange algorithms with the `keyExchangeProtocols` option:
-
-```java
-from("mina-sftp://user@host/path?password=secret&keyExchangeProtocols=curve25519-sha256,ecdh-sha2-nistp256")
-    .to("file:local");
-```
-
-### Post-Quantum Key Exchange
-
-The hybrid post-quantum key exchanges are proposed to any server that offers them, with no configuration, so a connection is protected against harvest-now-decrypt-later attacks by default. They are implemented through Bouncy Castle, which `camel-mina-sftp` brings on the classpath.
-
-`sshd-core` proposes `sntrup761x25519-sha512` first, under its name and under its `sntrup761x25519-sha512@openssh.com` alias, and the ML-KEM groups after it. When `keyExchangeProtocols` is not set, Camel moves `mlkem768x25519-sha256` ahead of the two `sntrup761x25519-sha512` entries and keeps the rest of that order, so that, like the OpenSSH 10 client, it proposes ML-KEM first: the pure-Java `sntrup761x25519-sha512` costs tens of milliseconds of CPU per key exchange. A server that offers both, such as OpenSSH 9.9 or later, therefore negotiates ML-KEM, and an OpenSSH server from 9.0 to 9.8 offers only the `sntrup761x25519-sha512@openssh.com` alias and negotiates it.
-
-Note that `keyExchangeProtocols` **replaces** the proposal rather than adding to it: an endpoint that pins a list of classical algorithms never negotiates a post-quantum one. Check any value configured before Camel 4.24. To require the post-quantum exchange, and fail rather than fall back, pin the proposal to the hybrids alone:
-
-```java
-from("mina-sftp://user@host/path?password=secret&keyExchangeProtocols=mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com")
-    .to("file:local");
-```
-
-With Bouncy Castle on the classpath, Apache MINA SSHD also registers it as the security provider of all its cryptography, not only of the key exchange: key factories, key pair generation, key agreement, signatures and digests come from Bouncy Castle rather than from the JDK providers, which matters on a JVM configured for FIPS. The registration is switched off with the `-Dorg.apache.sshd.security.provider.BC.enabled=false` system property.
-
-### Available Key Exchange Protocols
+The first one of the list that the server knows is used. With a wrong name, the connection fails, and the message has all names that work.
 
   
-| Protocol Name | Description | Recommended |
+| Option | Good ones | Only for old servers |
 | --- | --- | --- |
-| `mlkem768x25519-sha256` | Hybrid ML-KEM-768 with X25519 (post-quantum) | Yes |
-| `mlkem768nistp256-sha256` | Hybrid ML-KEM-768 with NIST P-256 (post-quantum) | Yes |
-| `mlkem1024nistp384-sha384` | Hybrid ML-KEM-1024 with NIST P-384 (post-quantum) | Yes |
-| `sntrup761x25519-sha512` | Hybrid Streamlined NTRU Prime with X25519 (post-quantum) | Yes |
-| `sntrup761x25519-sha512@openssh.com` | The same exchange under the name that OpenSSH servers before 9.9 use (post-quantum) | Yes |
-| `curve25519-sha256` | Modern Curve25519 with SHA-256 | Yes |
-| `curve25519-sha256@libssh.org` | Curve25519 (libssh.org variant) | Yes |
-| `curve448-sha512` | Curve448 with SHA-512 | Yes |
-| `ecdh-sha2-nistp256` | ECDH with NIST P-256 | Yes |
-| `ecdh-sha2-nistp384` | ECDH with NIST P-384 | Yes |
-| `ecdh-sha2-nistp521` | ECDH with NIST P-521 | Yes |
-| `diffie-hellman-group14-sha256` | DH Group14 (2048-bit) with SHA-256 | Yes |
-| `diffie-hellman-group16-sha512` | DH Group16 (4096-bit) with SHA-512 | Yes |
-| `diffie-hellman-group18-sha512` | DH Group18 (8192-bit) with SHA-512 | Yes |
-| `diffie-hellman-group-exchange-sha256` | DH Group Exchange with SHA-256 | Yes |
-| `diffie-hellman-group14-sha1` | DH Group14 with SHA-1 | Deprecated |
-| `diffie-hellman-group1-sha1` | DH Group1 (1024-bit) with SHA-1 | Deprecated |
-| `diffie-hellman-group-exchange-sha1` | DH Group Exchange with SHA-1 | Deprecated |
+| `ciphers` | `aes256-gcm@openssh.com`, `aes128-gcm@openssh.com`, `chacha20-poly1305@openssh.com`, `aes256-ctr`, `aes128-ctr` | All that end with `-cbc` |
+| `keyExchangeProtocols` | `mlkem768x25519-sha256`, `curve25519-sha256`, `ecdh-sha2-nistp256`, `diffie-hellman-group16-sha512` | All that end with `-sha1` |
+| `serverHostKeys` | `ssh-ed25519`, `rsa-sha2-512`, `rsa-sha2-256`, `ecdsa-sha2-nistp256` | `ssh-rsa`, `ssh-dss` |
 
-## Server Host Key Configuration
+For FIPS, do not use the ones with `25519` or `chacha20`.
 
-Specify accepted server host key algorithms with `serverHostKeys`:
+## Safe From Quantum Computers
+
+You need to do nothing. Camel offers the server a key exchange that a quantum computer cannot break later (ML-KEM), and OpenSSH 9.9 and later takes it. OpenSSH 9.0 to 9.8 takes another one, `sntrup761x25519-sha512@openssh.com`.
+
+But a list in `keyExchangeProtocols` replaces this. So look at a list that was made before Camel 4.24. To allow **only** these, and to fail with all other servers:
+
+**Java**
 
 ```java
-from("mina-sftp://user@host/path?password=secret&serverHostKeys=ssh-ed25519,rsa-sha2-512")
-    .to("file:local");
+from("mina-sftp:shop@sftp.example.com/orders"
+        + "?privateKeyFile=/etc/camel/id_ed25519"
+        + "&keyExchangeProtocols=mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com")
+    .to("file:inbox");
 ```
 
-### Available Server Host Key Algorithms
+**XML**
 
-  
-| Algorithm Name | Description | Recommended |
-| --- | --- | --- |
-| `ssh-ed25519` | EdDSA Ed25519 (modern, fast) | Yes |
-| `rsa-sha2-512` | RSA with SHA-512 | Yes |
-| `rsa-sha2-256` | RSA with SHA-256 | Yes |
-| `ecdsa-sha2-nistp256` | ECDSA with NIST P-256 | Yes |
-| `ecdsa-sha2-nistp384` | ECDSA with NIST P-384 | Yes |
-| `ecdsa-sha2-nistp521` | ECDSA with NIST P-521 | Yes |
-| `ssh-rsa` | RSA with SHA-1 | Deprecated |
-| `ssh-dss` | DSA | Deprecated |
-
-OpenSSH certificate variants are also supported (e.g., `ssh-ed25519-cert-v01@openssh.com`, `rsa-sha2-256-cert-v01@openssh.com`).
-
-## Algorithm Security Recommendations
-
-### Recommended Secure Configuration
-
-```java
-from("mina-sftp://user@host/path?password=secret"
-    + "&keyExchangeProtocols=mlkem768x25519-sha256,curve25519-sha256,ecdh-sha2-nistp256,diffie-hellman-group16-sha512"
-    + "&serverHostKeys=ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256"
-    + "&ciphers=aes256-gcm@openssh.com,chacha20-poly1305@openssh.com,aes256-ctr")
-    .to("file:local");
+```xml
+<route>
+  <from uri="mina-sftp:shop@sftp.example.com/orders?privateKeyFile=/etc/camel/id_ed25519&amp;keyExchangeProtocols=mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com"/>
+  <to uri="file:inbox"/>
+</route>
 ```
 
-### Algorithms to Avoid
+**YAML**
 
- 
-| Algorithm | Reason |
-| --- | --- |
-| `diffie-hellman-group1-sha1` | 1024-bit DH is too weak; SHA-1 is deprecated |
-| `diffie-hellman-group14-sha1` | SHA-1 is deprecated |
-| `ssh-rsa` | Uses SHA-1 for signatures |
-| `ssh-dss` | DSA is deprecated |
+```yaml
+- route:
+    from:
+      uri: mina-sftp:shop@sftp.example.com/orders
+      parameters:
+        privateKeyFile: /etc/camel/id_ed25519
+        keyExchangeProtocols: "mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com"
+      steps:
+        - to:
+            uri: file:inbox
+```
 
-### Compliance Considerations
-
-For FIPS/PCI-DSS compliance:
-
--   Use only NIST-approved curves (P-256, P-384, P-521) for ECDH and ECDSA
-    
--   Use RSA with SHA-256 or SHA-512
-    
--   Use AES-128 or AES-256 in CTR or GCM mode
-    
--   Avoid Curve25519/Ed25519 if strict FIPS compliance is required
+For this, `camel-mina-sftp` brings the library Bouncy Castle. Apache MINA SSHD then uses it for all its work with keys, and not the one of Java. When you have rules for this, such as FIPS, turn it off with the system property `org.apache.sshd.security.provider.BC.enabled=false`.
