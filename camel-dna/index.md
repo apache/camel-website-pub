@@ -81,6 +81,32 @@ camel run jms-to-file.camel.yaml
 
 No Maven project. No build step. No manual wiring. Just one YAML file and one command.
 
+## And when an AI agent is the sender
+
+Change the first endpoint, and the same route is a tool that an AI agent can call ([Preview, since Camel 4.22](../components/next/ai-tool-component.md)):
+
+```yaml
+- route:
+    from:
+      uri: ai-tool:save-note
+      parameters:
+        tags: notes
+        description: Save a note to a file
+        parameter.text: string
+        parameter.text.description: The text of the note
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${header.text}"
+        - to:
+            uri: file
+            parameters:
+              directoryName: test
+```
+
+In 2007 nobody had an AI agent in mind. It is still one endpoint, some steps, and another endpoint.
+
 ## What changed, what didn’t
 
 |  | **Camel 1.0** (2007) | **Camel CLI** (today) |
@@ -93,7 +119,7 @@ No Maven project. No build step. No manual wiring. Just one YAML file and one co
 | **Dependencies** | Declared in pom.xml | Auto-downloaded |
 | **Components** | 19 | 350+ |
 | **Patterns (EIPs)** | ~20 | 65+ |
-| **Contributors** | A handful | 1,500+ |
+| **Contributors** | A handful | 1,600+ |
 | **Lines of code** | Tens of thousands | Millions |
 
 What stayed the same: **`from("test-jms:queue:test.queue").to("file://test")`**

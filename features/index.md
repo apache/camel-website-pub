@@ -451,4 +451,4 @@ camel init hello.yaml
 camel run hello.yaml
 ```
 
-[Get started with the Camel CLI](../manual/camel-jbang-getting-started.md) [When to use Camel](../when-to-use/index.md)
+[Get started with the Camel CLI](../manual/camel-jbang-getting-started.md) [Secure by default](../secure-by-default/index.md)

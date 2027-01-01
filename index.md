@@ -61,8 +61,8 @@ Prompt:
 
 - [100+ known organizations in production](https://camel.apache.org/community/user-stories/index.md)
 - Since 2007 open source
-- 99.8% of reported bugs fixed
-- 1,500+ contributors
+- 1 day median bug fix time
+- 1,600+ contributors
 
 ## Route messages from Kafka to a database
 
@@ -141,7 +141,7 @@ An agent that wires systems together on the spot has no retries, ordering, secur
 - **Reliable by design** (QA): Over 1,200 bug fixes in Camel 4.24, and chaos testing that breaks your routes on purpose while you develop them, before production does. [Read more](https://camel.apache.org/blog/2026/12/camel424-whatsnew/index.md)
 - **Battle-tested routing** (EIP): Route, transform, filter, split, and aggregate with the Enterprise Integration Patterns catalog, in production since 2007. [Read more](https://camel.apache.org/components/latest/eips/enterprise-integration-patterns.md)
 - **Standard build, standard deploy** (K8s): A standard Java app on Spring Boot, Quarkus or Camel Main. Run it on Kubernetes the way you already run Spring Boot or Quarkus: no operator to install, nothing new to learn. [Read more](https://camel.apache.org/manual/camel-jbang-kubernetes.md)
-- **Open source** (OSS): Apache License 2.0, 1,500+ contributors. Fully open community, no vendor lock-in. [Read more](https://camel.apache.org/community/)
+- **Open source** (OSS): Apache License 2.0, 1,600+ contributors. Fully open community, no vendor lock-in. [Read more](https://camel.apache.org/community/)
 
 [See all the features](https://camel.apache.org/features/index.md)
 
