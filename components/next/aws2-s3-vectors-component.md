@@ -1,10 +1,6 @@
 # AWS S3 Vectors
 
-The AWS S3 Vectors component stores and queries vector embeddings using [Amazon S3 Vectors](https://aws.amazon.com/s3/features/vectors/).
-
-Prerequisites
-
-You need an AWS account with access to S3 Vectors. See [Amazon S3 Vectors](https://aws.amazon.com/s3/features/vectors/).
+Store vectors in Amazon S3, and find the ones that are most alike. With this, you can search texts by their meaning.
 
 -   **Category**: Cloud, AI
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -41,102 +37,35 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-s3-vectors://vectorBucketName[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (48) | [Component Options](#_generated_component) (33) | [Message Headers](#_generated_headers) (21) | [Message Body](#_generated_body)
 
-You can append query options to the URI:
+## Example
 
-`?option1=value&option2=value&…​`
-
-## Usage
-
-### Producer Operations
-
--   `putVectors` - Insert vectors
-    
--   `queryVectors` - Search similar vectors
-    
--   `deleteVectors` - Delete vectors
-    
--   `getVectors` - Retrieve vectors by ID
-    
--   `createVectorBucket` - Create bucket
-    
--   `deleteVectorBucket` - Delete bucket
-    
--   `listVectorBuckets` - List buckets (the first page of the result only)
-    
--   `describeVectorBucket` - Get bucket info
-    
--   `createVectorIndex` - Create index
-    
--   `deleteVectorIndex` - Delete index
-    
--   `listVectorIndexes` - List indexes (the first page of the result only)
-    
--   `describeVectorIndex` - Get index info
-    
-
-`listVectorBuckets` and `listVectorIndexes` send a single request, so they return the first page of the buckets or indexes that S3 Vectors returns, not all of them.
-
-### Bucket and index of an operation
-
-Each operation uses the vector bucket of the endpoint URI and the `vectorIndexName` option. The `CamelAwsS3VectorsVectorBucketName` and `CamelAwsS3VectorsVectorIndexName` headers override them for a single message. These headers are inputs only: neither the producer nor the consumer sets them, so a route that reads from one bucket and writes to another one does not write back into the bucket it reads from.
-
-### Vector keys
-
-`putVectors` puts the vector under the key of the `CamelAwsS3VectorsVectorId` header, or under the exchange id when the header is not set, and sets the header to the key it used.
-
-`getVectors` and `deleteVectors` take their keys from the message body when the body holds keys: a `String`, or a `Collection` or an array whose elements are all Strings. Otherwise they take the keys from the `CamelAwsS3VectorsVectorId` header (a `String` or a list of Strings). Keys that are not Strings, such as a list of numbers, fail with an `IllegalArgumentException`. As the body comes first, a `getVectors` after a `putVectors` in the same route gets the keys of its body, not the key that the `putVectors` left in the header.
-
-`getVectors` returns the vectors with their data and their metadata.
-
-### Vector data and metadata
-
-The vector of `putVectors` and `queryVectors` is a `List` of numbers, a `float[]` or a `double[]`. A `null` element fails with an `IllegalArgumentException` that names its position.
-
-The `CamelAwsS3VectorsVectorMetadata` header of `putVectors` is a `Map` whose values may be Strings, numbers, booleans, or lists of these. Any other value fails with an `IllegalArgumentException` that names its key.
-
-### Metadata filter and distance
-
-The `CamelAwsS3VectorsMetadataFilter` header of `queryVectors` and the `consumerMetadataFilter` option of the consumer are JSON objects with the [filter operators of S3 Vectors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-metadata-filtering.html), such as `{"genre": {"$eq": "drama"}}` or `{"$and": [{"genre": "drama"}, {"year": {"$gte": 2020}}]}`. Only the vectors whose metadata match the filter are returned. A filter that is not a valid JSON object fails with an `IllegalArgumentException`: the producer fails the exchange, and the consumer does not start.
-
-`queryVectors` and the consumer return the vectors with their metadata and their distance from the query vector. The distance is computed with the distance metric of the index (`cosine` or `euclidean`): the lower, the closer. S3 Vectors has no similarity threshold, so the `similarityThreshold` option and the `CamelAwsS3VectorsSimilarityThreshold` and `CamelAwsS3VectorsSimilarityScore` headers are deprecated and do nothing. To keep only the close vectors, filter on the distance, such as `.filter(simple("${header.CamelAwsS3VectorsDistance} < 0.3"))` after the consumer.
-
-### Index data type and distance metric
-
-The `dataType` option of `createVectorIndex` is `float32`, the only data type of S3 Vectors. The `distanceMetric` option is `cosine` (the default) or `euclidean`.
-
-### Paging listVectorBuckets, listVectorIndexes and queryVectors
-
-S3 Vectors answers these three operations one page at a time. Set `CamelAwsS3VectorsMaxResults` to choose how many entries `listVectorBuckets` and `listVectorIndexes` return per call; `queryVectors` uses the `topK` option (or the `CamelAwsS3VectorsTopK` header) as its page size instead.
-
-When more entries follow, the producer sets `CamelAwsS3VectorsIsTruncated` to `true` and `CamelAwsS3VectorsNextToken` to the token of the next page. Send that token back in `CamelAwsS3VectorsNextToken` to read on. On the last page the producer sets `CamelAwsS3VectorsIsTruncated` to `false` and **removes** `CamelAwsS3VectorsNextToken`, so a route that loops while the header is present stops by itself.
-
-### Consumer
-
-The consumer polls for vectors using similarity search. It tracks processed vector IDs to avoid duplicates.
-
-Each consumed vector is a `QueryOutputVector` in the message body, with its metadata. The consumer sets the `CamelAwsS3VectorsVectorId` header to the key of the vector and the `CamelAwsS3VectorsDistance` header to its distance from the `consumerQueryVector`.
-
-## Examples
-
-The vector in the message body is a `List` of numbers, a `float[]` or a `double[]`. The YAML DSL has no way to write such a list as a constant, so the YAML examples build it with a Groovy expression and need `camel-groovy` on the classpath.
-
-### Insert Vectors
+A language model turns a text into a list of numbers, a vector. Texts with a similar meaning have similar vectors. This route makes a vector of a question with [LangChain4j Embeddings](langchain4j-embeddings-component.md), and looks for the three nearest texts:
 
 **Java**
 
 ```java
-from("direct:insert")
-    .setHeader(AWS2S3VectorsConstants.VECTOR_ID, constant("doc-001"))
-    .setBody(constant(Arrays.asList(0.1f, 0.2f, 0.3f)))
-    .to("aws2-s3-vectors://my-bucket?operation=putVectors&vectorIndexName=my-index");
+from("direct:question")
+    .to("langchain4j-embeddings:ask")
+    .setBody(simple("${header.CamelLangChain4jEmbeddingsVector}"))
+    .to("aws2-s3-vectors:my-texts?operation=queryVectors"
+        + "&vectorIndexName=docs&topK=3")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:question"/>
+  <to uri="langchain4j-embeddings:ask"/>
+  <setBody>
+    <simple>${header.CamelLangChain4jEmbeddingsVector}</simple>
+  </setBody>
+  <to uri="aws2-s3-vectors:my-texts?operation=queryVectors&amp;vectorIndexName=docs&amp;topK=3"/>
+  <log message="${body}"/>
+</route>
 ```
 
 **YAML**
@@ -144,73 +73,76 @@ from("direct:insert")
 ```yaml
 - route:
     from:
-      uri: direct:insert
+      uri: direct:question
       steps:
-        - setHeader:
-            name: CamelAwsS3VectorsVectorId
-            expression:
-              constant:
-                expression: doc-001
+        - to:
+            uri: langchain4j-embeddings:ask
         - setBody:
             expression:
-              groovy:
-                expression: "[0.1, 0.2, 0.3]"
+              simple:
+                expression: "${header.CamelLangChain4jEmbeddingsVector}"
         - to:
-            uri: aws2-s3-vectors://my-bucket
-            parameters:
-              operation: putVectors
-              vectorIndexName: my-index
-```
-
-### Query Similar Vectors
-
-**Java**
-
-```java
-from("direct:search")
-    .setBody(constant(Arrays.asList(0.15f, 0.25f, 0.35f)))
-    .setHeader(AWS2S3VectorsConstants.TOP_K, constant(5))
-    .to("aws2-s3-vectors://my-bucket?operation=queryVectors&vectorIndexName=my-index")
-    .log("Found ${body.size} similar vectors");
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:search
-      steps:
-        - setBody:
-            expression:
-              groovy:
-                expression: "[0.15, 0.25, 0.35]"
-        - setHeader:
-            name: CamelAwsS3VectorsTopK
-            expression:
-              constant:
-                expression: "5"
-        - to:
-            uri: aws2-s3-vectors://my-bucket
+            uri: aws2-s3-vectors:my-texts
             parameters:
               operation: queryVectors
-              vectorIndexName: my-index
+              vectorIndexName: docs
+              topK: 3
         - log:
-            message: "Found ${body.size} similar vectors"
+            message: "${body}"
 ```
 
-### Consumer Polling
+The word after the colon is the name of the vector bucket. The vectors are in an index of this bucket.
+
+The body is then a list, with the nearest one first. Each has the `key` of the vector, its `metadata`, and the `distance`: the lower, the nearer.
+
+## Store Vectors
+
+The body is the vector: a `List` of numbers, a `float[]` or a `double[]`. The text itself is not in S3 Vectors, so put it, or the place where it is, into the metadata:
+
+_Java-only: the metadata is a map_
+
+```java
+from("file:texts?noop=true")
+    .convertBodyTo(String.class)
+    .setVariable("text", body())
+    .to("langchain4j-embeddings:ask")
+    .setBody(simple("${header.CamelLangChain4jEmbeddingsVector}"))
+    .setHeader("CamelAwsS3VectorsVectorId", header("CamelFileName"))
+    .process(e -> e.getMessage().setHeader("CamelAwsS3VectorsVectorMetadata",
+        Map.of("text", e.getVariable("text", String.class),
+            "language", "en")))
+    .to("aws2-s3-vectors:my-texts?operation=putVectors&vectorIndexName=docs");
+```
+
+-   The header `CamelAwsS3VectorsVectorId` is the key. A vector with the same key gets replaced. Without the header, Camel uses the ID of the exchange.
+    
+-   The values in the map can be texts, numbers, `true` or `false`, or lists of them.
+    
+
+Use the same language model to store and to search. Otherwise the vectors do not fit together.
+
+## Create the Bucket and the Index
+
+Do this once, before the first vector:
 
 **Java**
 
 ```java
-from("aws2-s3-vectors://my-bucket?"
-    + "vectorIndexName=my-index"
-    + "&consumerQueryVector=0.1,0.2,0.3"
-    + "&delay=5000"
-    + "&maxMessagesPerPoll=10")
-    .log("Vector ID: ${header.CamelAwsS3VectorsVectorId}")
-    .to("direct:process");
+from("direct:create")
+    .to("aws2-s3-vectors:my-texts?operation=createVectorBucket")
+    .to("aws2-s3-vectors:my-texts?operation=createVectorIndex"
+        + "&vectorIndexName=docs&vectorDimensions=1536"
+        + "&distanceMetric=cosine");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:create"/>
+  <to uri="aws2-s3-vectors:my-texts?operation=createVectorBucket"/>
+  <to uri="aws2-s3-vectors:my-texts?operation=createVectorIndex&amp;vectorIndexName=docs&amp;vectorDimensions=1536&amp;distanceMetric=cosine"/>
+</route>
 ```
 
 **YAML**
@@ -218,29 +150,51 @@ from("aws2-s3-vectors://my-bucket?"
 ```yaml
 - route:
     from:
-      uri: aws2-s3-vectors://my-bucket
-      parameters:
-        vectorIndexName: my-index
-        consumerQueryVector: "0.1,0.2,0.3"
-        delay: 5000
-        maxMessagesPerPoll: 10
+      uri: direct:create
       steps:
-        - log:
-            message: "Vector ID: ${header.CamelAwsS3VectorsVectorId}"
         - to:
-            uri: direct:process
+            uri: aws2-s3-vectors:my-texts
+            parameters:
+              operation: createVectorBucket
+        - to:
+            uri: aws2-s3-vectors:my-texts
+            parameters:
+              operation: createVectorIndex
+              vectorIndexName: docs
+              vectorDimensions: 1536
+              distanceMetric: cosine
 ```
 
-### Query with a Metadata Filter
+`vectorDimensions` is how many numbers a vector has. This depends on your language model, and you cannot change it later. Camel uses 1536 when you do not set it.
+
+`distanceMetric` says how the distance is measured, `cosine` or `euclidean`. Use the one that the maker of your model recommends. For most models for texts, this is `cosine`, which is also the default.
+
+## Search Only Some Vectors
+
+Filter by the metadata with a JSON text in the header `CamelAwsS3VectorsMetadataFilter`:
 
 **Java**
 
 ```java
-from("direct:search")
-    .setBody(constant(Arrays.asList(0.15f, 0.25f, 0.35f)))
-    .setHeader(AWS2S3VectorsConstants.METADATA_FILTER, constant("{\"genre\": {\"$eq\": \"drama\"}}"))
-    .to("aws2-s3-vectors://my-bucket?operation=queryVectors&vectorIndexName=my-index")
-    .log("Found ${body.size} similar drama vectors");
+from("direct:english")
+    .setHeader("CamelAwsS3VectorsMetadataFilter",
+        constant("{\"language\": {\"$eq\": \"en\"}}"))
+    .to("aws2-s3-vectors:my-texts?operation=queryVectors"
+        + "&vectorIndexName=docs&topK=3")
+    .log("${body.size} texts found");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:english"/>
+  <setHeader name="CamelAwsS3VectorsMetadataFilter">
+    <constant>{"language": {"$eq": "en"}}</constant>
+  </setHeader>
+  <to uri="aws2-s3-vectors:my-texts?operation=queryVectors&amp;vectorIndexName=docs&amp;topK=3"/>
+  <log message="${body.size} texts found"/>
+</route>
 ```
 
 **YAML**
@@ -248,36 +202,48 @@ from("direct:search")
 ```yaml
 - route:
     from:
-      uri: direct:search
+      uri: direct:english
       steps:
-        - setBody:
-            expression:
-              groovy:
-                expression: "[0.15, 0.25, 0.35]"
         - setHeader:
             name: CamelAwsS3VectorsMetadataFilter
             expression:
               constant:
-                expression: '{"genre": {"$eq": "drama"}}'
+                expression: '{"language": {"$eq": "en"}}'
         - to:
-            uri: aws2-s3-vectors://my-bucket
+            uri: aws2-s3-vectors:my-texts
             parameters:
               operation: queryVectors
-              vectorIndexName: my-index
+              vectorIndexName: docs
+              topK: 3
         - log:
-            message: "Found ${body.size} similar drama vectors"
+            message: "${body.size} texts found"
 ```
 
-### Create Index
+AWS has a [list of the operators](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-metadata-filtering.html), such as `$gte`, `$in` and `$and`.
+
+> **Note**
+> The search always gives the nearest vectors, also when they are far away. AWS has no limit for the distance. So check the `distance` of each result, and drop the ones that are too far. The option `similarityThreshold` is deprecated, and does nothing.
+
+## Read Vectors
+
+As a consumer, Camel asks again and again for the vectors nearest to a fixed one, and routes each of them:
 
 **Java**
 
 ```java
-from("direct:createIndex")
-    .setHeader(AWS2S3VectorsConstants.VECTOR_DIMENSIONS, constant(1536))
-    .setHeader(AWS2S3VectorsConstants.DATA_TYPE, constant("float32"))
-    .setHeader(AWS2S3VectorsConstants.DISTANCE_METRIC, constant("cosine"))
-    .to("aws2-s3-vectors://my-bucket?operation=createVectorIndex&vectorIndexName=my-index");
+from("aws2-s3-vectors:my-texts?vectorIndexName=docs"
+        + "&consumerQueryVector=0.1,0.2,0.3&delay=5000")
+    .log("${header.CamelAwsS3VectorsVectorId} has the distance"
+        + " ${header.CamelAwsS3VectorsDistance}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="aws2-s3-vectors:my-texts?vectorIndexName=docs&amp;consumerQueryVector=0.1,0.2,0.3&amp;delay=5000"/>
+  <log message="${header.CamelAwsS3VectorsVectorId} has the distance ${header.CamelAwsS3VectorsDistance}"/>
+</route>
 ```
 
 **YAML**
@@ -285,29 +251,58 @@ from("direct:createIndex")
 ```yaml
 - route:
     from:
-      uri: direct:createIndex
+      uri: aws2-s3-vectors:my-texts
+      parameters:
+        vectorIndexName: docs
+        consumerQueryVector: "0.1,0.2,0.3"
+        delay: 5000
       steps:
-        - setHeader:
-            name: CamelAwsS3VectorsVectorDimensions
-            expression:
-              constant:
-                expression: "1536"
-        - setHeader:
-            name: CamelAwsS3VectorsDataType
-            expression:
-              constant:
-                expression: float32
-        - setHeader:
-            name: CamelAwsS3VectorsDistanceMetric
-            expression:
-              constant:
-                expression: cosine
-        - to:
-            uri: aws2-s3-vectors://my-bucket
-            parameters:
-              operation: createVectorIndex
-              vectorIndexName: my-index
+        - log:
+            message: "${header.CamelAwsS3VectorsVectorId} has the distance ${header.CamelAwsS3VectorsDistance}"
 ```
+
+The body is one vector with its metadata. Camel routes each vector only once, but it forgets this when it stops. With `deleteAfterRead=true`, it deletes the vector after the route.
+
+A poll looks only at the `topK` nearest vectors, 10 by default. When Camel has routed these, it finds no other ones, unless a new vector is nearer. So this does not read a whole index. To filter by the metadata, use `consumerMetadataFilter`.
+
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-s3-vectors.use-default-credentials-provider = true
+camel.component.aws2-s3-vectors.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right of each operation that you use, such as `s3vectors:QueryVectors`.
+
+For a search, it also needs `s3vectors:GetVectors`, as Camel asks for the metadata too.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsS3VectorsOperation`. The names of all headers start with `CamelAwsS3Vectors`, which is left out here.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| **Vectors** |
+| `putVectors` | Stores the vector of the body | `VectorId`, `VectorMetadata` |
+| `queryVectors` | Finds the nearest vectors. The body, or the header, is the vector | `QueryVector`, `TopK`, `MetadataFilter`, `NextToken` |
+| `getVectors`, `deleteVectors` | Reads or deletes vectors. The body, or the header, has one key or a list of keys | `VectorId` |
+| **Buckets and indexes** |
+| `createVectorBucket`, `describeVectorBucket`, `deleteVectorBucket` | Creates, shows or deletes the bucket |  |
+| `listVectorBuckets` | Lists the buckets | `MaxResults`, `NextToken` |
+| `createVectorIndex` | Creates the index | `VectorDimensions`, `DistanceMetric`, `DataType` |
+| `describeVectorIndex`, `deleteVectorIndex` | Shows or deletes the index |  |
+| `listVectorIndexes` | Lists the indexes of the bucket | `MaxResults`, `NextToken` |
+
+To use another bucket or index for one message, set the headers `CamelAwsS3VectorsVectorBucketName` and `CamelAwsS3VectorsVectorIndexName`. They win over the URI.
+
+A long answer comes in pages. When the header `CamelAwsS3VectorsIsTruncated` is `true`, call the same operation again. The header `CamelAwsS3VectorsNextToken` has the token of the next page already. Camel removes it after the last page.
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

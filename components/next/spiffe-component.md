@@ -221,7 +221,7 @@ The successful policy publishes the same token-free `CamelSpiffeJwtIdentity` pro
 
 ## Mutual TLS with SPIFFE (SSLContextParameters)
 
-For X.509-based zero-trust mTLS, the component provides `org.apache.camel.component.spiffe.SpiffeSSLContextParameters`, an `SSLContextParameters` whose `SSLContext` is backed by the SPIFFE Workload API. The X.509-SVID and trust bundles are fetched live and rotated automatically, so any Camel component that accepts an `sslContextParameters` reference (camel-http, camel-netty-http, camel-jetty, camel-vertx-http, …​) can obtain SPIFFE mTLS.
+For X.509-based zero-trust mTLS, the component provides `org.apache.camel.component.spiffe.SpiffeSSLContextParameters`, an `SSLContextParameters` whose `SSLContext` is backed by the SPIFFE Workload API. The X.509-SVID and trust bundles are fetched live and rotated automatically, so any Camel component that accepts an `sslContextParameters` reference (camel-http, camel-undertow, camel-jetty, camel-vertx-http, …​) can obtain SPIFFE mTLS.
 
 Peer authentication must be constrained explicitly: set `acceptedSpiffeIds` to an allow-list of peer SPIFFE IDs, or `acceptAnySpiffeId=true` to accept any SVID that validates against the trust bundle. The two are mutually exclusive, and setting neither fails closed.
 
@@ -370,7 +370,7 @@ getCamelContext().getRegistry().bind("spiffeSsl", serverSsl);
 SpiffeSecurityPolicy spiffePolicy = new SpiffeSecurityPolicy("spiffe://example.org/frontend");
 getCamelContext().getRegistry().bind("spiffePolicy", spiffePolicy);
 
-from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
+from("undertow:https://0.0.0.0:8443/orders?sslContextParameters=#spiffeSsl")
     .policy(spiffePolicy)
     .to("direct:handleOrder");
 ```
@@ -392,7 +392,7 @@ from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
         acceptedSpiffeIds: spiffe://example.org/frontend
 - route:
     from:
-      uri: netty-http:https://0.0.0.0:8443
+      uri: undertow:https://0.0.0.0:8443/orders
       parameters:
         sslContextParameters: "#spiffeSsl"
       steps:
@@ -418,11 +418,11 @@ from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
 >  
 > | Consumer | Authenticated peer source |
 > | --- | --- |
-> | `netty-http` | The channel’s `SslHandler` session. |
 > | `servlet`, `jetty` | The secure servlet request’s container-authenticated `jakarta.servlet.request.X509Certificate` attribute. |
 > | `undertow` | The real TLS session supplied by the connection’s `SSLSessionInfo`. Forwarded SSL information without a TLS session is rejected. |
 > | `platform-http` with the Vert.x engine | The server request’s actual `sslSession()`. |
 > | `netty` | The existing `CamelNettySSLSession` message header remains supported. |
+> | `netty-http` | The channel’s `SslHandler` session. |
 > | Other engines and TLS-terminating reverse proxies | No automatic peer authentication support. The proxy’s connection identity does not prove the original client’s identity. |
 >
 > These adapters publish a `org.apache.camel.spi.TlsPeerCertificateProvider` in the `CamelTlsPeerCertificates` exchange property. This typed contract is for trusted consumers integrating actual authenticated server TLS state. It is never populated from HTTP identity or certificate headers. A TLS connection without a client certificate is recorded as an unverified peer, which fails closed; a plain connection leaves the property absent, and the policy then falls back to the session header. Custom consumers must uphold the same provenance contract.
@@ -443,7 +443,7 @@ The policy answers "is the peer who they claim to be"; it is designed to **compo
 **Java**
 
 ```java
-from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
+from("undertow:https://0.0.0.0:8443/orders?sslContextParameters=#spiffeSsl")
     .policy(spiffePolicy)   // authenticates the peer, sets CamelSpiffePeerId
     .policy(opaPolicy)      // opaPolicy.setIncludeProperties("CamelSpiffePeerId")
     .to("direct:handleOrder");
@@ -460,7 +460,7 @@ from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
         includeProperties: CamelSpiffePeerId
 - route:
     from:
-      uri: netty-http:https://0.0.0.0:8443
+      uri: undertow:https://0.0.0.0:8443/orders
       parameters:
         sslContextParameters: "#spiffeSsl"
       steps:

@@ -1,10 +1,6 @@
 # AWS Parameter Store
 
-The AWS Parameter Store component supports [AWS Systems Manager Parameter Store](https://aws.amazon.com/systems-manager/features/#Parameter_Store) service.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Systems Manager Parameter Store. More information is available at [AWS Systems Manager Parameter Store](https://aws.amazon.com/systems-manager/features/#Parameter_Store).
+Use the values in AWS Systems Manager Parameter Store as placeholders, such as addresses and passwords. You can also read and change them from a route.
 
 -   **Category**: Cloud, Management
 -   **Use it as**: Producer only (`to`)
@@ -41,108 +37,52 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws-parameter-store://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (14) | [Message Body](#_generated_body)
 
-### Static credentials, Default Credential Provider and Profile Credentials Provider
+## Use a Parameter
 
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Using AWS Parameter Store Property Function
-
-To use this function, you’ll need to provide credentials to AWS Systems Manager Parameter Store as environment variables:
-
-```bash
-export CAMEL_VAULT_AWS_ACCESS_KEY=accessKey
-export CAMEL_VAULT_AWS_SECRET_KEY=secretKey
-export CAMEL_VAULT_AWS_REGION=region
-```
-
-You can also configure the credentials in the `application.properties` file such as:
-
-```properties
-camel.vault.aws.accessKey = accessKey
-camel.vault.aws.secretKey = secretKey
-camel.vault.aws.region = region
-```
-
-> **Note**
-> if you’re running the application on a Kubernetes based cloud platform, you can initialize the environment variables from a Secret or Configmap to enhance security. You can also enhance security by [setting a Secret property placeholder](../../manual/using-propertyplaceholder.md#_resolving_property_placeholders_on_cloud) which will be initialized at application runtime only.
-
-If you want instead to use the [AWS default credentials provider](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html), you’ll need to provide the following env variables:
-
-```bash
-export CAMEL_VAULT_AWS_USE_DEFAULT_CREDENTIALS_PROVIDER=true
-export CAMEL_VAULT_AWS_REGION=region
-```
-
-You can also configure the credentials in the `application.properties` file such as:
+Most applications only need to read a parameter. For this, write a placeholder with `aws-parameterstore:` and the name of the parameter:
 
 ```properties
 camel.vault.aws.defaultCredentialsProvider = true
-camel.vault.aws.region = region
+camel.vault.aws.region = eu-west-1
+
+db.host = {{aws-parameterstore:/shop/db/host}}
+db.port = {{aws-parameterstore:/shop/db/port:5432}}
+db.password = {{aws-parameterstore:/shop/db/password}}
 ```
 
-It is also possible to specify a particular profile name for accessing AWS Parameter Store:
+The name can have slashes, to keep the parameters of an application together. The text after the second colon is a default value, for when there is no such parameter. A placeholder works in your routes too.
 
-```bash
-export CAMEL_VAULT_AWS_USE_PROFILE_CREDENTIALS_PROVIDER=true
-export CAMEL_VAULT_AWS_PROFILE_NAME=test-account
-export CAMEL_VAULT_AWS_REGION=region
-```
+A `SecureString`, which AWS keeps encrypted, is decrypted for you.
 
-You can also configure the credentials in the `application.properties` file such as:
+Your user or role needs the right `ssm:GetParameter`, and `kms:Decrypt` for a `SecureString` with a key of your own. This login, with `camel.vault.aws`, is only for the placeholders. The next sections need the one of the component.
 
-```properties
-camel.vault.aws.profileCredentialsProvider = true
-camel.vault.aws.profileName = test-account
-camel.vault.aws.region = region
-```
+Camel reads a parameter once, when it starts. It does not look for changes, as it can do for [AWS Secrets Manager](aws-secrets-manager-component.md). [Secrets and Vaults](../../manual/vaults.md) has the other ways to log in, and compares the vaults.
 
-> **Note**
-> `camel.vault.aws` configuration only applies to the AWS Parameter Store properties function (E.g when resolving properties). When using the `operation` option to create, get, list parameters etc., you should provide the usual options for connecting to AWS Services.
+## Work with Parameters in a Route
 
-At this point, you’ll be able to reference a property in the following way:
+This route reads all parameters under `/shop/db`:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("{{aws-parameterstore:/myapp/config/endpoint}}");
+from("direct:readAll")
+    .setHeader("CamelAwsParameterStorePath", constant("/shop/db"))
+    .to("aws-parameter-store:parameters?operation=getParametersByPath")
+    .log("${body.parameters.size} parameters");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <to uri="{{aws-parameterstore:/myapp/config/endpoint}}"/>
+  <from uri="direct:readAll"/>
+  <setHeader name="CamelAwsParameterStorePath">
+    <constant>/shop/db</constant>
+  </setHeader>
+  <to uri="aws-parameter-store:parameters?operation=getParametersByPath"/>
+  <log message="${body.parameters.size} parameters"/>
 </route>
 ```
 
@@ -151,313 +91,50 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "{{aws-parameterstore:/myapp/config/endpoint}}"
-```
-
-Where `/myapp/config/endpoint` will be the name (path) of the parameter stored in the AWS Systems Manager Parameter Store.
-
-You could specify a default value in case the parameter is not present on AWS Parameter Store:
-
-**Java**
-
-```java
-from("direct:start")
-    .to("{{aws-parameterstore:/myapp/config/endpoint:http://localhost:8080}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="{{aws-parameterstore:/myapp/config/endpoint:http://localhost:8080}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "{{aws-parameterstore:/myapp/config/endpoint:http://localhost:8080}}"
-```
-
-In this case, if the parameter doesn’t exist, the property will fall back to "http://localhost:8080" as value.
-
-### Parameter Store Hierarchies
-
-AWS Parameter Store supports hierarchical parameter names. You can organize parameters into hierarchies using forward slashes:
-
-**Java**
-
-```java
-from("direct:start")
-    .log("Database host is {{aws-parameterstore:/myapp/database/host}}")
-    .log("Database port is {{aws-parameterstore:/myapp/database/port}}")
-    .log("Database user is {{aws-parameterstore:/myapp/database/username}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <log message="Database host is {{aws-parameterstore:/myapp/database/host}}"/>
-    <log message="Database port is {{aws-parameterstore:/myapp/database/port}}"/>
-    <log message="Database user is {{aws-parameterstore:/myapp/database/username}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            message: "Database host is {{aws-parameterstore:/myapp/database/host}}"
-        - log:
-            message: "Database port is {{aws-parameterstore:/myapp/database/port}}"
-        - log:
-            message: "Database user is {{aws-parameterstore:/myapp/database/username}}"
-```
-
-### SecureString Parameters
-
-AWS Parameter Store supports SecureString parameters which are encrypted using AWS KMS. The Parameter Store properties function automatically decrypts SecureString parameters:
-
-**Java**
-
-```java
-from("direct:start")
-    .log("API Key is {{aws-parameterstore:/myapp/secrets/api-key}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <log message="API Key is {{aws-parameterstore:/myapp/secrets/api-key}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            message: "API Key is {{aws-parameterstore:/myapp/secrets/api-key}}"
-```
-
-The only requirement is adding the camel-aws-parameter-store jar to your Camel application.
-
-### Testing AWS Parameter Store Property Function with Localstack
-
-For testing purpose you might want to test the function on Localstack. To make this easier you can use the following two properties in combination with the others:
-
-```properties
-camel.vault.aws.overrideEndpoint = true
-camel.vault.aws.uriEndpointOverride = <localstack_url>
-```
-
-With this you could be able to retrieve parameters with the function directly from the Localstack instance.
-
-### Parameter Store Producer operations
-
-Camel-AWS-Parameter-Store component provides the following operation on the producer side:
-
--   getParameter
-    
--   getParameters
-    
--   getParametersByPath
-    
--   putParameter
-    
--   deleteParameter
-    
--   deleteParameters
-    
--   describeParameters
-    
--   getParameterHistory
-    
-
-#### getParameter
-
-This operation retrieves a single parameter value by name.
-
-**Java**
-
-```java
-from("direct:getParameter")
-    .setHeader(ParameterStoreConstants.PARAMETER_NAME, constant("/myapp/config/endpoint"))
-    .to("aws-parameter-store://test?operation=getParameter");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:getParameter"/>
-    <setHeader name="CamelAwsParameterStoreName">
-        <constant>/myapp/config/endpoint</constant>
-    </setHeader>
-    <to uri="aws-parameter-store://test?operation=getParameter"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:getParameter
-      steps:
-        - setHeader:
-            name: CamelAwsParameterStoreName
-            expression:
-              constant:
-                expression: /myapp/config/endpoint
-        - to:
-            uri: aws-parameter-store://test
-            parameters:
-              operation: getParameter
-```
-
-#### getParameters
-
-This operation retrieves multiple parameters by their names.
-
-**Java**
-
-```java
-from("direct:getParameters")
-    .setHeader(ParameterStoreConstants.PARAMETER_NAMES, constant("/myapp/config/host,/myapp/config/port"))
-    .to("aws-parameter-store://test?operation=getParameters");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:getParameters"/>
-    <setHeader name="CamelAwsParameterStoreNames">
-        <constant>/myapp/config/host,/myapp/config/port</constant>
-    </setHeader>
-    <to uri="aws-parameter-store://test?operation=getParameters"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:getParameters
-      steps:
-        - setHeader:
-            name: CamelAwsParameterStoreNames
-            expression:
-              constant:
-                expression: "/myapp/config/host,/myapp/config/port"
-        - to:
-            uri: aws-parameter-store://test
-            parameters:
-              operation: getParameters
-```
-
-#### getParametersByPath
-
-This operation retrieves all parameters within a hierarchy.
-
-**Java**
-
-```java
-from("direct:getParametersByPath")
-    .setHeader(ParameterStoreConstants.PARAMETER_PATH, constant("/myapp/config"))
-    .setHeader(ParameterStoreConstants.RECURSIVE, constant(true))
-    .to("aws-parameter-store://test?operation=getParametersByPath");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:getParametersByPath"/>
-    <setHeader name="CamelAwsParameterStorePath">
-        <constant>/myapp/config</constant>
-    </setHeader>
-    <setHeader name="CamelAwsParameterStoreRecursive">
-        <constant>true</constant>
-    </setHeader>
-    <to uri="aws-parameter-store://test?operation=getParametersByPath"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:getParametersByPath
+      uri: direct:readAll
       steps:
         - setHeader:
             name: CamelAwsParameterStorePath
             expression:
               constant:
-                expression: /myapp/config
-        - setHeader:
-            name: CamelAwsParameterStoreRecursive
-            expression:
-              constant:
-                expression: "true"
+                expression: /shop/db
         - to:
-            uri: aws-parameter-store://test
+            uri: aws-parameter-store:parameters
             parameters:
               operation: getParametersByPath
+        - log:
+            message: "${body.parameters.size} parameters"
 ```
 
-#### putParameter
+The word `parameters` after the colon in the endpoint is only a label.
 
-This operation creates or updates a parameter.
+This one writes a password. The body is the value:
 
 **Java**
 
 ```java
-from("direct:putParameter")
-    .setHeader(ParameterStoreConstants.PARAMETER_NAME, constant("/myapp/config/endpoint"))
-    .setHeader(ParameterStoreConstants.PARAMETER_TYPE, constant("String"))
-    .setBody(constant("http://localhost:8080"))
-    .to("aws-parameter-store://test?operation=putParameter");
+from("direct:savePassword")
+    .setHeader("CamelAwsParameterStoreName", constant("/shop/db/password"))
+    .setHeader("CamelAwsParameterStoreType", constant("SecureString"))
+    .setHeader("CamelAwsParameterStoreOverwrite", constant("true"))
+    .to("aws-parameter-store:parameters?operation=putParameter");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:putParameter"/>
-    <setHeader name="CamelAwsParameterStoreName">
-        <constant>/myapp/config/endpoint</constant>
-    </setHeader>
-    <setHeader name="CamelAwsParameterStoreType">
-        <constant>String</constant>
-    </setHeader>
-    <setBody>
-        <constant>http://localhost:8080</constant>
-    </setBody>
-    <to uri="aws-parameter-store://test?operation=putParameter"/>
+  <from uri="direct:savePassword"/>
+  <setHeader name="CamelAwsParameterStoreName">
+    <constant>/shop/db/password</constant>
+  </setHeader>
+  <setHeader name="CamelAwsParameterStoreType">
+    <constant>SecureString</constant>
+  </setHeader>
+  <setHeader name="CamelAwsParameterStoreOverwrite">
+    <constant>true</constant>
+  </setHeader>
+  <to uri="aws-parameter-store:parameters?operation=putParameter"/>
 </route>
 ```
 
@@ -466,252 +143,102 @@ from("direct:putParameter")
 ```yaml
 - route:
     from:
-      uri: direct:putParameter
+      uri: direct:savePassword
       steps:
         - setHeader:
             name: CamelAwsParameterStoreName
             expression:
               constant:
-                expression: /myapp/config/endpoint
-        - setHeader:
-            name: CamelAwsParameterStoreType
-            expression:
-              constant:
-                expression: String
-        - setBody:
-            expression:
-              constant:
-                expression: "http://localhost:8080"
-        - to:
-            uri: aws-parameter-store://test
-            parameters:
-              operation: putParameter
-```
-
-For SecureString parameters:
-
-**Java**
-
-```java
-from("direct:putSecureParameter")
-    .setHeader(ParameterStoreConstants.PARAMETER_NAME, constant("/myapp/secrets/api-key"))
-    .setHeader(ParameterStoreConstants.PARAMETER_TYPE, constant("SecureString"))
-    .setBody(constant("my-secret-api-key"))
-    .to("aws-parameter-store://test?operation=putParameter");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:putSecureParameter"/>
-    <setHeader name="CamelAwsParameterStoreName">
-        <constant>/myapp/secrets/api-key</constant>
-    </setHeader>
-    <setHeader name="CamelAwsParameterStoreType">
-        <constant>SecureString</constant>
-    </setHeader>
-    <setBody>
-        <constant>my-secret-api-key</constant>
-    </setBody>
-    <to uri="aws-parameter-store://test?operation=putParameter"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:putSecureParameter
-      steps:
-        - setHeader:
-            name: CamelAwsParameterStoreName
-            expression:
-              constant:
-                expression: /myapp/secrets/api-key
+                expression: /shop/db/password
         - setHeader:
             name: CamelAwsParameterStoreType
             expression:
               constant:
                 expression: SecureString
-        - setBody:
+        - setHeader:
+            name: CamelAwsParameterStoreOverwrite
             expression:
               constant:
-                expression: my-secret-api-key
+                expression: "true"
         - to:
-            uri: aws-parameter-store://test
+            uri: aws-parameter-store:parameters
             parameters:
               operation: putParameter
 ```
 
-#### deleteParameter
+Without the header `CamelAwsParameterStoreOverwrite`, the route fails when the parameter exists.
 
-This operation deletes a single parameter.
+## Login
 
-**Java**
+Tell Camel to log in the same way as the AWS command line:
 
-```java
-from("direct:deleteParameter")
-    .setHeader(ParameterStoreConstants.PARAMETER_NAME, constant("/myapp/config/old-endpoint"))
-    .to("aws-parameter-store://test?operation=deleteParameter");
+```properties
+camel.component.aws-parameter-store.use-default-credentials-provider = true
+camel.component.aws-parameter-store.region = eu-west-1
 ```
 
-**XML**
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
 
-```xml
-<route>
-    <from uri="direct:deleteParameter"/>
-    <setHeader name="CamelAwsParameterStoreName">
-        <constant>/myapp/config/old-endpoint</constant>
-    </setHeader>
-    <to uri="aws-parameter-store://test?operation=deleteParameter"/>
-</route>
+Your user or role needs the right of each operation that you use, such as `ssm:GetParametersByPath` and `ssm:PutParameter`.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsParameterStoreOperation`. The names of all headers start with `CamelAwsParameterStore`, which is left out here.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| `getParameter` | Reads one parameter. The body is the value, as a text | `Name`, `WithDecryption` |
+| `getParameters` | Reads up to 10 parameters | `Names`, `WithDecryption` |
+| `getParametersByPath` | Reads the parameters under a path. See the note below | `Path`, `Recursive`, `WithDecryption`, `MaxResults` |
+| `putParameter` | Creates a parameter, or changes it | `Name`, `Type`, `Overwrite`, `Description`, `Tier`, `KmsKeyId`, `Value` |
+| `deleteParameter` | Deletes one parameter | `Name` |
+| `deleteParameters` | Deletes up to 10 parameters | `Names` |
+| `describeParameters` | Lists the parameters, without their values | `MaxResults` |
+| `getParameterHistory` | Reads the older values of a parameter | `Name`, `WithDecryption`, `MaxResults` |
+> **Warning**
+> In a route, a `SecureString` comes **encrypted**, unless you set the header `CamelAwsParameterStoreWithDecryption` to `true`. Only the placeholder decrypts it by itself.
+
+-   **Several names** go into one header with commas between them.
+    
+-   **After `getParameter`**, the body is the value. After the other operations, it is the response of AWS, such as with `${body.parameters}`.
+    
+-   **`getParametersByPath`** gives the parameters directly under the path. With the header `CamelAwsParameterStoreRecursive` set to `true`, it also gives those further down.
+    
+-   **A long list is cut off.** `getParametersByPath` gives at most 10 parameters in one call. To read the next page, use `pojoRequest=true`, and put the token of the last response into your request.
+    
+
+With `pojoRequest=true`, the body is a request that you have made with the AWS library, and Camel sends it as it is.
+
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+```bash
+camel infra run aws ssm --background
 ```
 
-**YAML**
+For the placeholders, tell Camel to use it:
 
-```yaml
-- route:
-    from:
-      uri: direct:deleteParameter
-      steps:
-        - setHeader:
-            name: CamelAwsParameterStoreName
-            expression:
-              constant:
-                expression: /myapp/config/old-endpoint
-        - to:
-            uri: aws-parameter-store://test
-            parameters:
-              operation: deleteParameter
+```properties
+camel.vault.aws.accessKey = accesskey
+camel.vault.aws.secretKey = secretkey
+camel.vault.aws.region = us-east-1
+camel.vault.aws.overrideEndpoint = true
+camel.vault.aws.uriEndpointOverride = http://localhost:4566
 ```
 
-#### deleteParameters
+For the routes, set the same for the component:
 
-This operation deletes multiple parameters.
-
-**Java**
-
-```java
-from("direct:deleteParameters")
-    .setHeader(ParameterStoreConstants.PARAMETER_NAMES, constant("/myapp/config/old1,/myapp/config/old2"))
-    .to("aws-parameter-store://test?operation=deleteParameters");
+```properties
+camel.component.aws-parameter-store.access-key = accesskey
+camel.component.aws-parameter-store.secret-key = secretkey
+camel.component.aws-parameter-store.region = us-east-1
+camel.component.aws-parameter-store.override-endpoint = true
+camel.component.aws-parameter-store.uri-endpoint-override = http://localhost:4566
 ```
 
-**XML**
-
-```xml
-<route>
-    <from uri="direct:deleteParameters"/>
-    <setHeader name="CamelAwsParameterStoreNames">
-        <constant>/myapp/config/old1,/myapp/config/old2</constant>
-    </setHeader>
-    <to uri="aws-parameter-store://test?operation=deleteParameters"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:deleteParameters
-      steps:
-        - setHeader:
-            name: CamelAwsParameterStoreNames
-            expression:
-              constant:
-                expression: "/myapp/config/old1,/myapp/config/old2"
-        - to:
-            uri: aws-parameter-store://test
-            parameters:
-              operation: deleteParameters
-```
-
-#### describeParameters
-
-This operation lists parameter metadata.
-
-**Java**
-
-```java
-from("direct:describeParameters")
-    .setHeader(ParameterStoreConstants.MAX_RESULTS, constant(10))
-    .to("aws-parameter-store://test?operation=describeParameters");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:describeParameters"/>
-    <setHeader name="CamelAwsParameterStoreMaxResults">
-        <constant>10</constant>
-    </setHeader>
-    <to uri="aws-parameter-store://test?operation=describeParameters"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:describeParameters
-      steps:
-        - setHeader:
-            name: CamelAwsParameterStoreMaxResults
-            expression:
-              constant:
-                expression: "10"
-        - to:
-            uri: aws-parameter-store://test
-            parameters:
-              operation: describeParameters
-```
-
-#### getParameterHistory
-
-This operation retrieves the history of a parameter.
-
-**Java**
-
-```java
-from("direct:getParameterHistory")
-    .setHeader(ParameterStoreConstants.PARAMETER_NAME, constant("/myapp/config/endpoint"))
-    .to("aws-parameter-store://test?operation=getParameterHistory");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:getParameterHistory"/>
-    <setHeader name="CamelAwsParameterStoreName">
-        <constant>/myapp/config/endpoint</constant>
-    </setHeader>
-    <to uri="aws-parameter-store://test?operation=getParameterHistory"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:getParameterHistory
-      steps:
-        - setHeader:
-            name: CamelAwsParameterStoreName
-            expression:
-              constant:
-                expression: /myapp/config/endpoint
-        - to:
-            uri: aws-parameter-store://test
-            parameters:
-              operation: getParameterHistory
-```
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

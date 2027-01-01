@@ -49,7 +49,7 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-Jump to: [Endpoint Options](#_generated_endpoint) (32) | [Component Options](#_generated_component) (31) | [Message Headers](#_generated_headers) (26) | [Message Body](#_generated_body)
+Jump to: [Endpoint Options](#_generated_endpoint) (32) | [Component Options](#_generated_component) (31) | [Message Headers](#_generated_headers) (27) | [Message Body](#_generated_body)
 
 ## Usage
 
@@ -80,7 +80,7 @@ There are three different Credential Types: `AZURE_IDENTITY`, `TOKEN_CREDENTIAL`
 
 -   Provide an implementation of `com.azure.core.credential.TokenCredential` into the Camel’s Registry, e.g., using the `com.azure.identity.DefaultAzureCredentialBuilder().build();` API. See the documentation [here about Azure-AD authentication](https://docs.microsoft.com/en-us/azure/active-directory/authentication/overview-authentication).
     
--   Set `fullyQualifiedNamespace` to the namespace of the Service Bus, such as `mynamespace.servicebus.windows.net`. A credential has no namespace of its own (unlike a connection string), so without it the client fails to build with `'fullyQualifiedNamespace' cannot be null`.
+-   Set `fullyQualifiedNamespace` to the namespace of the Service Bus, such as `mynamespace.servicebus.windows.net`. A credential has no namespace of its own (unlike a connection string), so without it the endpoint fails to start.
     
 
 For example, with a service principal (a client secret of an app registration in Microsoft Entra ID):
@@ -132,10 +132,21 @@ from("azure-servicebus:myQueue?credentialType=TOKEN_CREDENTIAL&tokenCredential=#
 
 -   This will use `com.azure.identity.DefaultAzureCredentialBuilder().build();` instance. This will follow the Default Azure Credential Chain. See the documentation [here about Azure-AD authentication](https://docs.microsoft.com/en-us/azure/active-directory/authentication/overview-authentication).
     
+-   Set `fullyQualifiedNamespace`, as with `TOKEN_CREDENTIAL`, and `credentialType=AZURE_IDENTITY`: with `fullyQualifiedNamespace` alone, the credential type is `CONNECTION_STRING`, and the endpoint fails to start without a `connectionString`.
+    
 
 ### Custom Client Instance
 
-It is possible to provide a custom client instance on either the consumer or producer endpoints. `com.azure.messaging.servicebus.ServiceBusSenderClient` for sending messages and `com.azure.messaging.servicebus.ServiceBusProcessorClient` to receive messages. A custom `ServiceBusProcessorClient` hands its messages to the `processMessage` callback it was built with, not to the route: the consumer only starts and stops it. When clients are bound to the Camel registry, they will be autowired into the Service Bus component.
+The producer can send with your own `com.azure.messaging.servicebus.ServiceBusSenderClient`. Bind it to the Camel registry, and refer to it with the `senderClient` option:
+
+```java
+from("direct:start")
+    .to("azure-servicebus:orders?senderClient=#mySenderClient");
+```
+
+The client sends to the queue or topic it was built for, whatever the endpoint URI names, so it is not autowired: a client in the registry is used only by the endpoints that refer to it.
+
+The `processorClient` option of the consumer is deprecated. A `com.azure.messaging.servicebus.ServiceBusProcessorClient` hands its messages to the `processMessage` callback it was built with, not to the route: the consumer only starts and stops it. Set the connection options on the endpoint instead, and the consumer builds a client that hands its messages to the route.
 
 ### Message Body
 
@@ -144,6 +155,10 @@ In the producer, this component accepts a message body of `String`, `byte[]` and
 In the consumer, the returned message body will be of type `com.azure.core.util.BinaryData`, which converts to `String`, `byte[]` and `InputStream`.
 
 The producer sends the message headers as application properties of the Service Bus message, but only headers with a value of type `String`, `Boolean`, `Byte`, `Short`, `Integer`, `Long`, `Float`, `Double`, `Character`, `Date` or `UUID`. Headers of other types, and headers whose names start with `Camel` or `camel`, are not sent.
+
+The entries of the `CamelAzureServiceBusApplicationProperties` header, a `Map`, are sent as application properties too. Entries whose names start with `Camel` or `camel` are not sent, but values of any type that the Azure SDK supports are, such as an `OffsetDateTime`. The `headerFilterStrategy` option changes which headers and which entries of this map are sent.
+
+For a session-enabled queue or topic, set the session id with the `sessionId` option, or per message with the `CamelAzureServiceBusSessionId` header, which overrides the option. The consumer sets this header too, so a route from one session-enabled queue to another keeps the session of each message. Remove the header before the producer to use the `sessionId` option instead.
 
 ### Consumer: settlement and concurrency
 
@@ -231,6 +246,13 @@ The time can also be set with the `scheduledEnqueueTime` option, or as a string 
 ```java
 from("direct:start")
   .to("azure-servicebus:test?connectionString=test&producerOperation=scheduleMessages&scheduledEnqueueTime=2026-11-18T23:00:00+01:00");
+```
+
+After `scheduleMessages`, the `CamelAzureServiceBusScheduledSequenceNumbers` header has the sequence numbers of the scheduled messages, as a `List<Long>` with one number per message. Keep them to cancel the messages before they are enqueued, for example with a `ServiceBusSenderClient` of the same queue or topic in the registry:
+
+```java
+from("direct:cancel")
+  .bean("mySenderClient", "cancelScheduledMessages(${header.CamelAzureServiceBusScheduledSequenceNumbers})");
 ```
 
 -   `receiveMessages`
@@ -385,7 +407,7 @@ Enum values:
 | **maxConcurrentCalls** (consumer) | The maximum number of messages that the processor client hands to the route at the same time (concurrent calls of its message callback), at least 1. With sessionEnabled it is per session, so up to maxConcurrentSessions times maxConcurrentCalls messages. A call ends when the route continues asynchronously, so an asynchronous route can have more exchanges in flight. | 1 | int |
 | **maxConcurrentSessions** (consumer) | The maximum number of sessions the consumer processes at the same time, each with up to maxConcurrentCalls messages at the same time. Only used when sessionEnabled is true. | 1 | int |
 | **prefetchCount** (consumer) | The number of messages the processor client fetches from Service Bus ahead of the ones it is processing. 0 (the default) turns prefetch off: the consumer asks for a message only when a call is free to process it. In PEEK\_LOCK receive mode, the lock of a prefetched message already runs while the message waits in the buffer. |  | int |
-| **processorClient** (consumer) | **Autowired** A ServiceBusProcessorClient to use instead of one that the consumer builds. The consumer only starts it, and stops it (without closing it) when the consumer stops: the client hands its messages to the processMessage callback it was built with, not to the route, and the consumer options (such as serviceBusReceiveMode, maxAutoLockRenewDuration or enableDeadLettering) do not apply to it. |  | ServiceBusProcessorClient |
+| **processorClient** (consumer) | **Deprecated** A ServiceBusProcessorClient to use instead of one that the consumer builds. The consumer only starts it, and stops it (without closing it) when the consumer stops: the client hands its messages to the processMessage callback it was built with, not to the route, and the consumer options (such as serviceBusReceiveMode, maxAutoLockRenewDuration or enableDeadLettering) do not apply to it. Deprecation note: The route gets no message from this client. Remove the option and set the connection options on the endpoint: the consumer then builds a client that hands its messages to the route. |  | ServiceBusProcessorClient |
 | **serviceBusReceiveMode** (consumer) | 
 
 How the consumer receives messages. PEEK\_LOCK: Service Bus locks each message, and the consumer completes it when its exchange succeeds, or abandons it (dead-letters it with enableDeadLettering) when the exchange fails, so that Service Bus delivers it again, up to the maximum delivery count of the queue or subscription. RECEIVE\_AND\_DELETE: Service Bus deletes each message when it delivers it, so the message of a failed exchange is lost.
@@ -459,9 +481,9 @@ Enum values:
 
  | sendMessages | ServiceBusProducerOperationDefinition |
 | **scheduledEnqueueTime** (producer) | Sets OffsetDateTime at which the message should appear in the Service Bus queue or topic. Used only by the scheduleMessages producer operation; sendMessages sends the message at once. In an endpoint URI or a property use an ISO-8601 date-time with an offset, such as 2026-11-18T22:00:00Z or 2026-11-18T23:00:00+01:00. |  | OffsetDateTime |
-| **senderClient** (producer) | **Autowired** A ServiceBusSenderClient to use instead of one that the producer builds. It sends to the queue or topic it was built for, so the connection options (such as connectionString, serviceBusType and topicOrQueueName) do not apply to it, and the producer does not close it. |  | ServiceBusSenderClient |
+| **senderClient** (producer) | A ServiceBusSenderClient to use instead of one that the producer builds. It sends to the queue or topic it was built for, so the connection options (such as connectionString, serviceBusType and topicOrQueueName) do not apply to it, and the producer does not close it. |  | ServiceBusSenderClient |
 | **serviceBusTransactionContext** (producer) | The ServiceBusTransactionContext (the id of a transaction created with createTransaction() of a Service Bus client) to send or schedule the messages in. The producer does not commit or roll back the transaction. The CamelAzureServiceBusServiceBusTransactionContext header overrides it. |  | ServiceBusTransactionContext |
-| **sessionId** (producer) | The session id that the producer sets on every message it sends, as a session-enabled queue or topic needs one. The CamelAzureServiceBusSessionId header is not used. |  | String |
+| **sessionId** (producer) | The session id that the producer sets on every message it sends, as a session-enabled queue or topic needs one. The CamelAzureServiceBusSessionId header overrides it. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **connectionString** (security) | Sets the connection string for a Service Bus namespace or a specific Service Bus resource. Connection strings commonly contain characters with a special meaning in URIs (the SharedAccessKey is a Base64 value that may contain plus, slash or equals characters): when configuring the connection string directly in an endpoint URI, wrap the value with RAW() so it is not URI-decoded. |  | String |
 | **credentialType** (security) | 
@@ -536,7 +558,7 @@ Enum values:
 | **maxConcurrentCalls** (consumer) | The maximum number of messages that the processor client hands to the route at the same time (concurrent calls of its message callback), at least 1. With sessionEnabled it is per session, so up to maxConcurrentSessions times maxConcurrentCalls messages. A call ends when the route continues asynchronously, so an asynchronous route can have more exchanges in flight. | 1 | int |
 | **maxConcurrentSessions** (consumer) | The maximum number of sessions the consumer processes at the same time, each with up to maxConcurrentCalls messages at the same time. Only used when sessionEnabled is true. | 1 | int |
 | **prefetchCount** (consumer) | The number of messages the processor client fetches from Service Bus ahead of the ones it is processing. 0 (the default) turns prefetch off: the consumer asks for a message only when a call is free to process it. In PEEK\_LOCK receive mode, the lock of a prefetched message already runs while the message waits in the buffer. |  | int |
-| **processorClient** (consumer) | **Autowired** A ServiceBusProcessorClient to use instead of one that the consumer builds. The consumer only starts it, and stops it (without closing it) when the consumer stops: the client hands its messages to the processMessage callback it was built with, not to the route, and the consumer options (such as serviceBusReceiveMode, maxAutoLockRenewDuration or enableDeadLettering) do not apply to it. |  | ServiceBusProcessorClient |
+| **processorClient** (consumer) | **Deprecated** A ServiceBusProcessorClient to use instead of one that the consumer builds. The consumer only starts it, and stops it (without closing it) when the consumer stops: the client hands its messages to the processMessage callback it was built with, not to the route, and the consumer options (such as serviceBusReceiveMode, maxAutoLockRenewDuration or enableDeadLettering) do not apply to it. Deprecation note: The route gets no message from this client. Remove the option and set the connection options on the endpoint: the consumer then builds a client that hands its messages to the route. |  | ServiceBusProcessorClient |
 | **serviceBusReceiveMode** (consumer) | 
 
 How the consumer receives messages. PEEK\_LOCK: Service Bus locks each message, and the consumer completes it when its exchange succeeds, or abandons it (dead-letters it with enableDeadLettering) when the exchange fails, so that Service Bus delivers it again, up to the maximum delivery count of the queue or subscription. RECEIVE\_AND\_DELETE: Service Bus deletes each message when it delivers it, so the message of a failed exchange is lost.
@@ -593,9 +615,9 @@ Enum values:
 
  | sendMessages | ServiceBusProducerOperationDefinition |
 | **scheduledEnqueueTime** (producer) | Sets OffsetDateTime at which the message should appear in the Service Bus queue or topic. Used only by the scheduleMessages producer operation; sendMessages sends the message at once. In an endpoint URI or a property use an ISO-8601 date-time with an offset, such as 2026-11-18T22:00:00Z or 2026-11-18T23:00:00+01:00. |  | OffsetDateTime |
-| **senderClient** (producer) | **Autowired** A ServiceBusSenderClient to use instead of one that the producer builds. It sends to the queue or topic it was built for, so the connection options (such as connectionString, serviceBusType and topicOrQueueName) do not apply to it, and the producer does not close it. |  | ServiceBusSenderClient |
+| **senderClient** (producer) | A ServiceBusSenderClient to use instead of one that the producer builds. It sends to the queue or topic it was built for, so the connection options (such as connectionString, serviceBusType and topicOrQueueName) do not apply to it, and the producer does not close it. |  | ServiceBusSenderClient |
 | **serviceBusTransactionContext** (producer) | The ServiceBusTransactionContext (the id of a transaction created with createTransaction() of a Service Bus client) to send or schedule the messages in. The producer does not commit or roll back the transaction. The CamelAzureServiceBusServiceBusTransactionContext header overrides it. |  | ServiceBusTransactionContext |
-| **sessionId** (producer) | The session id that the producer sets on every message it sends, as a session-enabled queue or topic needs one. The CamelAzureServiceBusSessionId header is not used. |  | String |
+| **sessionId** (producer) | The session id that the producer sets on every message it sends, as a session-enabled queue or topic needs one. The CamelAzureServiceBusSessionId header overrides it. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **connectionString** (security) | Sets the connection string for a Service Bus namespace or a specific Service Bus resource. Connection strings commonly contain characters with a special meaning in URIs (the SharedAccessKey is a Base64 value that may contain plus, slash or equals characters): when configuring the connection string directly in an endpoint URI, wrap the value with RAW() so it is not URI-decoded. |  | String |
 | **credentialType** (security) | 
@@ -626,7 +648,7 @@ The Azure ServiceBus component supports the following message header(s), which i
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAzureServiceBusApplicationProperties** (common) Constant: [`APPLICATION_PROPERTIES`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#APPLICATION_PROPERTIES) | (producer) A map of application properties to set on the message. The headers that headerFilterStrategy lets through are added to it, replacing an entry of the same name. A Content-Type entry also sets the content type of the message. (consumer) The application properties of the received message. |  | Map |
+| **CamelAzureServiceBusApplicationProperties** (common) Constant: [`APPLICATION_PROPERTIES`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#APPLICATION_PROPERTIES) | (producer) A map of application properties to set on the message, without the entries whose names headerFilterStrategy filters, such as those that start with Camel. The headers that headerFilterStrategy lets through are added to it, replacing an entry of the same name. A Content-Type entry also sets the content type of the message. (consumer) The application properties of the received message. |  | Map |
 | **CamelAzureServiceBusContentType** (consumer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#CONTENT_TYPE) | Gets the content type of the message. |  | String |
 | **CamelAzureServiceBusDeadLetterErrorDescription** (consumer) Constant: [`DEAD_LETTER_ERROR_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#DEAD_LETTER_ERROR_DESCRIPTION) | Gets the description for a message that has been dead-lettered. |  | String |
 | **CamelAzureServiceBusDeadLetterReason** (consumer) Constant: [`DEAD_LETTER_REASON`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#DEAD_LETTER_REASON) | Gets the reason a message was dead-lettered. |  | String |
@@ -644,7 +666,6 @@ The Azure ServiceBus component supports the following message header(s), which i
 | **CamelAzureServiceBusReplyTo** (consumer) Constant: [`REPLY_TO`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#REPLY_TO) | Gets the address of an entity to send replies to. |  | String |
 | **CamelAzureServiceBusReplyToSessionId** (consumer) Constant: [`REPLY_TO_SESSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#REPLY_TO_SESSION_ID) | The session id augmenting the ReplyTo address, which a reply should be sent with. |  | String |
 | **CamelAzureServiceBusSequenceNumber** (consumer) Constant: [`SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#SEQUENCE_NUMBER) | Gets the unique number assigned to a message by Service Bus. |  | long |
-| **CamelAzureServiceBusSessionId** (consumer) Constant: [`SESSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#SESSION_ID) | Gets the session id of the message. |  | String |
 | **CamelAzureServiceBusSubject** (consumer) Constant: [`SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#SUBJECT) | Gets the subject for the message. |  | String |
 | **CamelAzureServiceBusTimeToLive** (consumer) Constant: [`TIME_TO_LIVE`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#TIME_TO_LIVE) | Gets the duration before this message expires. |  | Duration |
 | **CamelAzureServiceBusTo** (consumer) Constant: [`TO`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#TO) | The "to" address of the received message, which the broker does not use (it is meant for routing scenarios such as auto-forward chaining). |  | String |
@@ -666,6 +687,8 @@ Enum values:
 
  |  | ServiceBusProducerOperationDefinition |
 | **CamelAzureServiceBusCorrelationId** (common) Constant: [`CORRELATION_ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#CORRELATION_ID) | (producer) The correlation id to set on the message, or on every message of a List body. (consumer) The correlation id of the received message. |  | String |
+| **CamelAzureServiceBusSessionId** (common) Constant: [`SESSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#SESSION_ID) | (producer) The session id to set on the message, or on every message of a List body, overriding the sessionId option. (consumer) The session id of the received message. |  | String |
+| **CamelAzureServiceBusScheduledSequenceNumbers** (producer) Constant: [`SCHEDULED_SEQUENCE_NUMBERS`](https://javadoc.io/doc/org.apache.camel/camel-azure-servicebus/latest/org/apache/camel/component/azure/servicebus/ServiceBusConstants.html#SCHEDULED_SEQUENCE_NUMBERS) | The sequence numbers that Service Bus gave to the messages scheduled by the scheduleMessages operation, one per message, in the order of a List body. A scheduled message is cancelled by its sequence number. |  | List |
 
 ## Message Body
 

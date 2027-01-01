@@ -1,10 +1,6 @@
 # AWS CloudTrail
 
-The AWS CloudTrail component supports receiving events from Amazon CloudTrail service.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon CloudTrail. More information is available at [AWS CloudTrail](https://aws.amazon.com/cloudtrail/)
+Get a message when somebody changes something in your AWS account, such as a new user or a bucket that is now public.
 
 -   **Category**: Cloud, Management, Monitoring
 -   **Use it as**: Consumer only (`from`)
@@ -50,72 +46,85 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws-cloudtrail://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (40) | [Component Options](#_generated_component) (24) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
-## Usage
+## Example
 
-### Static credentials, Default Credential Provider and Profile Credentials Provider
+This route logs who has changed what in IAM:
 
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
+**Java**
 
-The order of evaluation for Default Credentials Provider is the following:
+```java
+from("aws-cloudtrail:changes?eventSource=iam.amazonaws.com")
+    .log("${header.CamelAwsCloudTrailEventName} by ${header.CamelAwsCloudTrailEventUsername}");
+```
 
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
+**XML**
 
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
+```xml
+<route>
+  <from uri="aws-cloudtrail:changes?eventSource=iam.amazonaws.com"/>
+  <log message="${header.CamelAwsCloudTrailEventName} by ${header.CamelAwsCloudTrailEventUsername}"/>
+</route>
+```
 
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### CloudTrail Events consumed
-
-The CloudTrail consumer will use an API method called LookupEvents.
-
-This method will only take into account management events like create/update/delete of resources. The consumer does not set the event category of the lookup, so `LookupEvents` returns no CloudTrail Insights events, even when Insights is enabled.
-
-This means you won’t consume the events registered in the CloudTrail logs stored on S3, in case of creation of a new Trail.
-
-This is important to notice, and it must be taken into account when using this component.
-
-CloudTrail can make an event visible to `LookupEvents` some minutes after its event time, so a newer event can be returned first. Each poll looks up the events from the newest event time already seen, so it does not return such a late event. Every `lookBackInterval` (1 minute by default) the consumer therefore also looks up the events from `lookBackWindow` (10 minutes by default) before now up to the newest event time seen, and routes those it has not routed yet (by event id). Events with an event time before the start of the consumer are not routed, and an event that becomes visible more than `lookBackWindow` after its event time is still missed.
-
-The normal polls send the same `LookupEvents` requests regardless of these options. The late-event lookup adds `ceil(N / maxResults)` requests per `lookBackInterval`, at most one per poll, where N is the number of events (of the `eventSource`, if set) in its range, and none when the newest event time seen is older than `lookBackWindow`. With the defaults this is one request per minute while at most 50 events fall in 10 minutes, and 20 requests per minute with 1000 events in 10 minutes. AWS allows two `LookupEvents` requests per second per account and Region; the polls themselves send at least one request every `delay` (5 seconds by default), and one more per further page of new events. Set `lookBackWindow=0` to disable the late-event lookup. A negative `lookBackWindow`, or a `lookBackInterval` of 0 or less while the late-event lookup is enabled, fails the start of the consumer.
-
-### Example
-
-The following route consumes the management events of S3 and logs who did what:
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: aws-cloudtrail:trail
+      uri: aws-cloudtrail:changes
       parameters:
-        eventSource: s3.amazonaws.com
-        region: eu-west-1
-        accessKey: "{{aws.access-key}}"
-        secretKey: "{{aws.secret-key}}"
+        eventSource: iam.amazonaws.com
       steps:
         - log:
             message: "${header.CamelAwsCloudTrailEventName} by ${header.CamelAwsCloudTrailEventUsername}"
 ```
+
+The body is the whole event as JSON, in bytes. To use its fields, turn it into a `Map` with an `unmarshal`, such as `${body[sourceIPAddress]}`.
+
+With the option `eventSource`, you get the events of one AWS service. Without it, you get all. The word `changes` after the colon is only a label. You do not need to set up a trail.
+
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws-cloudtrail.use-default-credentials-provider = true
+camel.component.aws-cloudtrail.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right `cloudtrail:LookupEvents`.
+
+## What You Get, and When
+
+-   **Only changes to your account**, which AWS calls _management events_. You do not get who has read an object in S3, and no Insights events.
+    
+-   **Some minutes late.** AWS needs up to 15 minutes until it shows an event, and about 5 in most cases.
+    
+-   **Only what happens after the start.** Camel does not remember what it has read, so the events while your application is down are lost for it.
+    
+-   **With two instances**, both get all events.
+    
+
+To know of a change within seconds, and to lose nothing, send the events to a queue with a rule in [EventBridge](aws2-eventbridge-component.md).
+
+### Late Events
+
+A newer event can show up before an older one. So once a minute, Camel looks again at the last 10 minutes, and routes what it has not seen yet. Each event comes only once.
+
+ 
+| Option | What it does |
+| --- | --- |
+| `lookBackWindow` | How far back to look: 10 minutes by default. An event that shows up later than this is lost. `0` turns this off |
+| `lookBackInterval` | How often to look back: once a minute by default |
+| `delay` | How long to wait between two polls: 5 seconds by default |
+
+AWS allows only **two requests per second** for all applications of your account in a region. Each poll needs at least one. Looking back needs one request for 50 events, once per `lookBackInterval`. So in a busy account, set `eventSource`.
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

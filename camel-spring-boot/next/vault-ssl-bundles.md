@@ -82,7 +82,7 @@ For the full set of supported JKS and PEM bundle options, see the [Spring Boot S
 
 ## Refreshing SSL Bundles When Vault Secrets Rotate
 
-Spring Boot SSL Bundles can be updated through `SslBundleRegistry`. Camel connects the existing Vault refresh and context-reload mechanism to this registry for bundles whose material is configured with Camel Vault placeholders. When a tracked secret changes, Camel re-resolves the Vault placeholders in `spring.ssl.bundle.jks.` **and `spring.ssl.bundle.pem.`**, rebuilds only the affected bundles, and publishes the updates through Spring Boot.
+Spring Boot SSL Bundles can be updated through `SslBundleRegistry`. Camel connects the existing Vault refresh and context-reload mechanism to this registry for bundles whose material is configured with Camel Vault placeholders. When a tracked secret changes, Camel re-resolves the Vault placeholders in `spring.ssl.bundle.jks.*` and `spring.ssl.bundle.pem.*`, rebuilds only the affected bundles, and publishes the updates through Spring Boot.
 
 Enable the relevant Vault provider refresh and Camel context reload. For example, with AWS Secrets Manager:
 
@@ -114,6 +114,6 @@ During a context reload, Camel applies readable bundle updates and keeps the pre
 
 The provider’s existing refresh settings determine when a context reload is triggered. Components that consume the bundle must support Spring SSL bundle update notifications to replace their own TLS resources. For Camel HTTP, enable `camel.component.http.ssl-bundle-hot-reload` so its connection managers are recreated after the bundle update.
 
-Only properties under `spring.ssl.bundle.jks.` **or `spring.ssl.bundle.pem.`** that contain one of the supported Camel Vault placeholders are re-resolved. The integration avoids logging resolved secret values and sanitizes provider failures before logging them; logging performed by provider SDKs or application code is outside this guarantee.
+Only properties under `spring.ssl.bundle.jks.*` or `spring.ssl.bundle.pem.*` that contain one of the supported Camel Vault placeholders are re-resolved. The integration avoids logging resolved secret values and sanitizes provider failures before logging them; logging performed by provider SDKs or application code is outside this guarantee.
 
 Early resolution follows Spring Boot property-source precedence. Command-line arguments, environment variables, and config-tree sources can therefore override values from application configuration files. This precedence behaviour applies to the early-resolution parsers used by Camel Vault and other Camel secret integrations, not only SSL bundles.

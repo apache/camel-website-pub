@@ -1,12 +1,6 @@
 # AWS Security Hub
 
-The AWS Security Hub component allows you to interact with [AWS Security Hub](https://aws.amazon.com/security-hub/) to manage security findings.
-
-AWS Security Hub provides a comprehensive view of your security state in AWS and helps you check your environment against security industry standards and best practices.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Security Hub. More information is available at [Amazon Security Hub](https://aws.amazon.com/security-hub/).
+Send security findings to AWS Security Hub, and read and change the ones that are there.
 
 -   **Category**: Cloud, Security
 -   **Use it as**: Producer only (`to`)
@@ -42,210 +36,121 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws-security-hub://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (23) | [Message Body](#_generated_body)
 
-## Usage
+## Example
 
-### Static credentials, Default Credential Provider and Profile Credentials Provider
+This route sends a finding:
 
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### AWS Security Hub Producer operations
-
-Camel-AWS Security Hub component provides the following operation on the producer side:
-
--   batchImportFindings
-    
--   getFindings
-    
--   batchUpdateFindings
-    
--   getFindingHistory
-    
--   describeHub
-    
--   listEnabledProductsForImport
-    
--   getFindingAggregator
-    
-
-The SDK model headers (`CamelAwsSecurityHubFilters`, `CamelAwsSecurityHubNote`, `CamelAwsSecurityHubSeverity` and `CamelAwsSecurityHubWorkflow`) must hold the AWS SDK object of the type the header lists, such as `AwsSecurityFindingFilters`. A value of another type, such as JSON text, fails the exchange with an `IllegalArgumentException`, as there is no type converter for these classes. To send a request built elsewhere, set `pojoRequest=true` and put the request object, such as `GetFindingsRequest`, in the body.
-
-The `CamelAwsSecurityHubNextToken` header is both an input and an output of `getFindings`, `getFindingHistory` and `listEnabledProductsForImport`: the operation sends the token in the header, and then sets the header to the token of the next page. A route that calls a different list operation afterwards must remove the header first, for example with `removeHeader("CamelAwsSecurityHubNextToken")`, or that operation sends a token it does not know.
-
-#### BatchImportFindings
-
-Import security findings into Security Hub. This is the primary way to send findings from custom integrations.
-
-The findings are taken from the `CamelAwsSecurityHubFindings` header, or else from the body, which can be a `Collection` or an array of `AwsSecurityFinding`, or one `AwsSecurityFinding`. An element of another type fails the exchange with an `IllegalArgumentException`.
-
-When Security Hub does not import some of the findings, the exchange fails with an `IllegalStateException` whose message names the failed finding ids with their error codes and messages. The `CamelAwsSecurityHubFailedCount` and `CamelAwsSecurityHubSuccessCount` headers, and the response in the body, are set before the exchange fails.
-
-_Java-only: uses inline Processor with AWS SDK builder API_
+_Java-only: a finding is an object of the AWS library_
 
 ```java
-from("direct:importFindings")
-    .process(exchange -> {
-        AwsSecurityFinding finding = AwsSecurityFinding.builder()
-            .schemaVersion("2018-10-08")
-            .id("my-finding-id")
-            .productArn("arn:aws:securityhub:us-east-1:123456789012:product/123456789012/default")
-            .generatorId("my-generator")
-            .awsAccountId("123456789012")
-            .types("Software and Configuration Checks/Vulnerabilities/CVE")
-            .createdAt("2024-01-15T00:00:00.000Z")
-            .updatedAt("2024-01-15T00:00:00.000Z")
-            .severity(Severity.builder().label(SeverityLabel.HIGH).build())
-            .title("Critical vulnerability found")
-            .description("A critical vulnerability was detected")
-            .resources(Resource.builder()
-                .type("AwsEc2Instance")
-                .id("arn:aws:ec2:us-east-1:123456789012:instance/i-1234567890abcdef0")
-                .build())
-            .build();
-        exchange.getIn().setBody(List.of(finding));
-    })
-    .to("aws-security-hub://findings?operation=batchImportFindings")
-    .to("mock:result");
+from("direct:report")
+    .setBody(e -> AwsSecurityFinding.builder()
+        .schemaVersion("2018-10-08")
+        .id("scan-4711")
+        .productArn("arn:aws:securityhub:eu-west-1:123456789012"
+            + ":product/123456789012/default")
+        .generatorId("image-scanner")
+        .awsAccountId("123456789012")
+        .types("Software and Configuration Checks/Vulnerabilities/CVE")
+        .createdAt(Instant.now().toString())
+        .updatedAt(Instant.now().toString())
+        .severity(s -> s.label(SeverityLabel.HIGH))
+        .title("Old library in the image shop")
+        .description("The image shop:1.4 has a library with a known problem")
+        .resources(r -> r.type("Container").id("shop:1.4"))
+        .build())
+    .to("aws-security-hub:findings?operation=batchImportFindings");
 ```
 
-#### GetFindings
+All these fields are required. The word `findings` after the colon in the endpoint is only a label. The `productArn` is the one for your own findings: put in your region and the number of your account.
 
-Retrieve security findings from Security Hub with optional filtering.
+The body can also be a list with up to 100 findings. When you send one again with the same `id`, AWS changes the one that it has.
 
-_Java-only: uses inline Processor with AWS SDK builder API_
+**When AWS refuses a finding**, the route fails, and the error says which one and why. The others are stored. The headers `CamelAwsSecurityHubSuccessCount` and `CamelAwsSecurityHubFailedCount` have the numbers.
 
-```java
-from("direct:getFindings")
-    .process(exchange -> {
-        AwsSecurityFindingFilters filters = AwsSecurityFindingFilters.builder()
-            .severityLabel(StringFilter.builder()
-                .comparison(StringFilterComparison.EQUALS)
-                .value("CRITICAL")
-                .build())
-            .build();
-        exchange.getIn().setHeader(SecurityHubConstants.FILTERS, filters);
-        exchange.getIn().setHeader(SecurityHubConstants.MAX_RESULTS, 10);
-    })
-    .to("aws-security-hub://findings?operation=getFindings")
-    .to("mock:result");
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws-security-hub.use-default-credentials-provider = true
+camel.component.aws-security-hub.region = eu-west-1
 ```
 
-#### BatchUpdateFindings
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
 
-Update security findings with notes, severity changes, workflow status, etc.
+Your user or role needs the right of each operation that you use, such as `securityhub:BatchImportFindings`.
 
-_Java-only: uses inline Processor with AWS SDK builder API and Java constants_
+Security Hub must be turned on in the account and the region.
+
+## Read and Change Findings
+
+This route reads the critical findings that nobody has worked on:
+
+_Java-only: the filter is an object of the AWS library_
 
 ```java
-from("direct:updateFindings")
-    .process(exchange -> {
-        List<AwsSecurityFindingIdentifier> identifiers = List.of(
+from("direct:newFindings")
+    .setHeader("CamelAwsSecurityHubFilters", constant(
+        AwsSecurityFindingFilters.builder()
+            .severityLabel(f -> f.comparison("EQUALS").value("CRITICAL"))
+            .workflowStatus(f -> f.comparison("EQUALS").value("NEW"))
+            .build()))
+    .to("aws-security-hub:findings?operation=getFindings")
+    .split(simple("${body.findings}"))
+        .log("${body.title}")
+    .end();
+```
+
+And this one marks a finding as done:
+
+_Java-only: the headers are objects of the AWS library_
+
+```java
+from("direct:done")
+    .process(e -> {
+        Message m = e.getMessage();
+        m.setHeader("CamelAwsSecurityHubFindingIdentifiers", List.of(
             AwsSecurityFindingIdentifier.builder()
-                .id("my-finding-id")
-                .productArn("arn:aws:securityhub:us-east-1:123456789012:product/123456789012/default")
-                .build()
-        );
-        exchange.getIn().setHeader(SecurityHubConstants.FINDING_IDENTIFIERS, identifiers);
-
-        NoteUpdate note = NoteUpdate.builder()
-            .text("Reviewed and confirmed as false positive")
-            .updatedBy("security-team")
-            .build();
-        exchange.getIn().setHeader(SecurityHubConstants.NOTE, note);
-
-        WorkflowUpdate workflow = WorkflowUpdate.builder()
-            .status(WorkflowStatus.RESOLVED)
-            .build();
-        exchange.getIn().setHeader(SecurityHubConstants.WORKFLOW, workflow);
+                .id(m.getHeader("findingId", String.class))
+                .productArn(m.getHeader("productArn", String.class))
+                .build()));
+        m.setHeader("CamelAwsSecurityHubWorkflow",
+            WorkflowUpdate.builder().status("RESOLVED").build());
+        m.setHeader("CamelAwsSecurityHubNote",
+            NoteUpdate.builder().text("The image is updated")
+                .updatedBy("shop-team").build());
     })
-    .to("aws-security-hub://findings?operation=batchUpdateFindings")
-    .to("mock:result");
+    .to("aws-security-hub:findings?operation=batchUpdateFindings");
 ```
 
-#### DescribeHub
+> **Note**
+> These headers need the objects of the AWS library. A JSON text in them fails.
 
-Get information about the Security Hub configuration in your account.
+## All Operations
 
-By default the producer describes the hub of the account in the region of the client. To describe the hub of a given ARN, set the `CamelAwsSecurityHubHubArn` header.
+Set the operation with the option `operation`, or for one message with the header `CamelAwsSecurityHubOperation`. Without it, the operation is `batchImportFindings`. The names of all headers start with `CamelAwsSecurityHub`, which is left out here.
 
-**Java**
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| `batchImportFindings` | Sends findings, from the body or the header | `Findings` |
+| `getFindings` | Reads findings | `Filters`, `MaxResults`, `NextToken` |
+| `batchUpdateFindings` | Changes findings | `FindingIdentifiers`, `Workflow`, `Note`, `Severity`, `VerificationState`, `Confidence`, `Criticality`, `Types`, `UserDefinedFields`, `RelatedFindings` |
+| `getFindingHistory` | Shows what has changed in a finding | `FindingId`, `ProductArn`, `MaxResults`, `NextToken` |
+| `getFindingAggregator` | Shows how findings of several regions come together | `FindingAggregatorArn` |
+| `describeHub` | Shows the settings of Security Hub | `HubArn` |
+| `listEnabledProductsForImport` | Lists the products that may send findings | `MaxResults`, `NextToken` |
 
-```java
-from("direct:describeHub")
-    .to("aws-security-hub://hub?operation=describeHub")
-    .to("mock:result");
-```
+A list comes in pages. When the header `CamelAwsSecurityHubNextToken` is there after a call, call it again to get the next page. Remove this header before you call **another** operation, as the token is only for this one.
 
-**XML**
+With `pojoRequest=true`, the body is a request that you have made with the AWS library, and Camel sends it as it is.
 
-```xml
-<route>
-  <from uri="direct:describeHub"/>
-  <to uri="aws-security-hub://hub?operation=describeHub"/>
-  <to uri="mock:result"/>
-</route>
-```
+TIP: The newer version of Security Hub uses the [OCSF](https://schema.ocsf.io/) format for its findings. Camel reads it with the [OCSF](dataformats/ocsf-dataformat.md) data format.
 
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:describeHub
-      steps:
-        - to:
-            uri: aws-security-hub://hub
-            parameters:
-              operation: describeHub
-        - to:
-            uri: mock:result
-```
-
-### OCSF Integration
-
-AWS Security Hub uses the [Open Cybersecurity Schema Framework (OCSF)](https://schema.ocsf.io/) for findings. You can use the Camel OCSF DataFormat to work with security events in a vendor-neutral format, then convert them for import into Security Hub.
-
-_Java-only: uses inline Processor with class literal and method reference_
-
-```java
-from("direct:ocsfToSecurityHub")
-    .unmarshal().ocsf(DetectionFinding.class)
-    .process(exchange -> {
-        DetectionFinding ocsf = exchange.getIn().getBody(DetectionFinding.class);
-        // Convert OCSF finding to AWS Security Finding format
-        AwsSecurityFinding finding = convertToAwsFinding(ocsf);
-        exchange.getIn().setBody(List.of(finding));
-    })
-    .to("aws-security-hub://findings?operation=batchImportFindings");
-```
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

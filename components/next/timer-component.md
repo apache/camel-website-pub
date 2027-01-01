@@ -82,6 +82,14 @@ With `includeMetadata=true`, when the timer fires, the consumer adds the followi
 
 With the default `includeMetadata=false` (since Camel 4.1), the consumer sets none of these properties, nor the headers.
 
+### Firing first at a date and time
+
+The `time` option sets the date and time of the first fire, for example `time=2027-03-01T08:00:00`. The value is a full date and time. A `pattern` without a year, such as `HH:mm:ss`, fails when the endpoint is created.
+
+To fire at a time of day, use a cron expression with the [Quartz](quartz-component.md) component, for example `quartz:daily?cron=0+30+23**?+` for each day at 23:30. A consumer that polls, such as the [File](file-component.md) component, can use `scheduler=quartz` with `scheduler.cron`.
+
+A time in the past fires at once, and the next fire comes one `period` later. This is also so with `fixedRate=true`: the fires between that time and the start of the route are not made up for.
+
 ### Long-running routes and overlapping fires
 
 Each timer name has one `java.util.Timer` with one thread, and the route runs on that thread. A fire does not start while the route still processes the previous one on that thread. So when the route takes longer than `period`, the next fire starts as soon as the route completes. With the default fixed delay, each fire is planned one `period` after the previous fire started. With `fixedRate=true`, the fires that are late come in quick succession to catch up.
@@ -256,9 +264,9 @@ Enum values:
 
  |  | ExchangePattern |
 | **daemon** (advanced) | Specifies whether the thread associated with the timer endpoint runs as a daemon. The default value is true. | true | boolean |
-| **pattern** (advanced) | The java.text.SimpleDateFormat pattern to parse the time option with, instead of the default patterns. |  | String |
+| **pattern** (advanced) | The java.text.SimpleDateFormat pattern to parse the time option with, instead of the default patterns. The pattern must have a year. |  | String |
 | **synchronous** (advanced) | Whether the consumer processes each exchange synchronously, so the firing thread waits until the route has completed it. If false, the next fire can start while an asynchronous step of the route still processes the previous exchange. | false | boolean |
-| **time** (advanced) | The date and time of the first fire, which replaces the delay option. In a URI the value is parsed in the default time zone of the JVM with the pattern yyyy-MM-dd’T’HH:mm:ss, or yyyy-MM-dd HH:mm:ss if it has no T, unless the pattern option is set. |  | Date |
+| **time** (advanced) | The date and time of the first fire, which replaces the delay option. A time in the past fires at once. In a URI the value is a full date and time, parsed in the default time zone of the JVM with the pattern yyyy-MM-dd’T’HH:mm:ss, or yyyy-MM-dd HH:mm:ss if it has no T, unless the pattern option is set. To fire at a time of day, use a cron expression with the quartz component instead. |  | Date |
 | **timer** (advanced) | A custom java.util.Timer to schedule the fires on, instead of the timer that the component shares between the consumers of the same timer name. The daemon option is not used, and Camel does not cancel this timer. The period, delay, fixedRate and time options still set the schedule of the fires. |  | Timer |
 | **runLoggingLevel** (scheduler) | 
 

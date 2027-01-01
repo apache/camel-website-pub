@@ -1,27 +1,6 @@
 # AWS Comprehend
 
-The AWS2 Comprehend component supports natural language processing (NLP) operations using [AWS Comprehend](https://aws.amazon.com/comprehend/). It provides capabilities such as:
-
--   Language detection
-    
--   Entity recognition (people, places, organizations, dates, etc.)
-    
--   Key phrase extraction
-    
--   Sentiment analysis
-    
--   Syntax analysis (part-of-speech tagging)
-    
--   PII (Personally Identifiable Information) detection
-    
--   Toxic content detection
-    
--   Custom document classification
-    
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Comprehend. More information is available at [Amazon Comprehend](https://aws.amazon.com/comprehend/).
+Find out what is in a text with Amazon Comprehend: its language, if it is friendly or angry, which names and places are in it, and if it has personal data.
 
 -   **Category**: Cloud, AI
 -   **Use it as**: Producer only (`to`)
@@ -57,98 +36,35 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-comprehend://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (21) | [Component Options](#_generated_component) (24) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
-Required Comprehend component options
+## Example
 
-You have to provide the comprehendClient in the Registry or your accessKey and secretKey to access the [Amazon Comprehend](https://aws.amazon.com/comprehend/) service.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Comprehend Producer operations
-
-Camel-AWS Comprehend component provides the following operations on the producer side:
-
- 
-| Operation | Description |
-| --- | --- |
-| `detectDominantLanguage` | Detects the dominant language of the input text. Returns language codes with confidence scores. |
-| `detectEntities` | Identifies entities in the text such as persons, locations, organizations, dates, quantities, and more. |
-| `detectKeyPhrases` | Extracts key phrases (noun phrases) that represent the main points in the text. |
-| `detectSentiment` | Analyzes the sentiment of the text and returns POSITIVE, NEGATIVE, NEUTRAL, or MIXED with confidence scores. |
-| `detectSyntax` | Performs syntactic analysis, providing part-of-speech tags for each word in the text. |
-| `detectPiiEntities` | Detects personally identifiable information (PII) such as emails, phone numbers, SSN, credit cards, etc. |
-| `detectToxicContent` | Analyzes text for toxic content including profanity, hate speech, threats, and more. |
-| `classifyDocument` | Classifies a document using a custom classification model (requires a trained endpoint). |
-| `containsPiiEntities` | Checks if the text contains PII and returns labels indicating the types of PII found. |
-
-### Language Code Requirement
-
-Most operations (except `detectDominantLanguage` and `classifyDocument`) require a language code to be specified. You can set it:
-
--   As an endpoint option: `languageCode=en`
-    
--   As a message header: `CamelAwsComprehendLanguageCode`
-    
-
-Common language codes: `en` (English), `es` (Spanish), `fr` (French), `de` (German), `it` (Italian), `pt` (Portuguese), `ja` (Japanese), `ko` (Korean), `zh` (Chinese), `ar` (Arabic).
-
-## Examples
-
-### Detect Dominant Language
-
-Automatically detect the language of the input text:
+This route looks at the feedback of customers, and sends the negative ones to somebody:
 
 **Java**
 
 ```java
-from("direct:detectLanguage")
-    .setBody(constant("This is a sample text written in English."))
-    .to("aws2-comprehend://test?operation=detectDominantLanguage&useDefaultCredentialsProvider=true&region=us-east-1")
-    .log("Detected language: ${header.CamelAwsComprehendDetectedLanguage}");
+from("direct:feedback")
+    .to("aws2-comprehend:shop?operation=detectSentiment&languageCode=en")
+    .choice()
+        .when(header("CamelAwsComprehendDetectedSentiment").isEqualTo("NEGATIVE"))
+            .to("direct:callCustomer")
+    .end();
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:detectLanguage"/>
-  <setBody>
-    <constant>This is a sample text written in English.</constant>
-  </setBody>
-  <to uri="aws2-comprehend://test?operation=detectDominantLanguage&amp;useDefaultCredentialsProvider=true&amp;region=us-east-1"/>
-  <log message="Detected language: ${header.CamelAwsComprehendDetectedLanguage}"/>
+  <from uri="direct:feedback"/>
+  <to uri="aws2-comprehend:shop?operation=detectSentiment&amp;languageCode=en"/>
+  <choice>
+    <when>
+      <simple>${header.CamelAwsComprehendDetectedSentiment} == 'NEGATIVE'</simple>
+      <to uri="direct:callCustomer"/>
+    </when>
+  </choice>
 </route>
 ```
 
@@ -157,168 +73,54 @@ from("direct:detectLanguage")
 ```yaml
 - route:
     from:
-      uri: direct:detectLanguage
+      uri: direct:feedback
       steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "This is a sample text written in English."
         - to:
-            uri: aws2-comprehend://test
-            parameters:
-              operation: detectDominantLanguage
-              useDefaultCredentialsProvider: true
-              region: us-east-1
-        - log:
-            message: "Detected language: ${header.CamelAwsComprehendDetectedLanguage}"
-```
-
-The result body will contain a list of `DominantLanguage` objects with language codes and confidence scores. The detected language code and score are also set as message headers.
-
-### Detect Entities
-
-Extract named entities from text:
-
-**Java**
-
-```java
-from("direct:detectEntities")
-    .setBody(constant("Amazon was founded by Jeff Bezos in Seattle, Washington in 1994."))
-    .to("aws2-comprehend://test?operation=detectEntities&languageCode=en&useDefaultCredentialsProvider=true&region=us-east-1")
-    .log("Found ${body.size()} entities")
-    .split(body())
-        .log("Entity: ${body.text} - Type: ${body.type} - Score: ${body.score}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:detectEntities"/>
-  <setBody>
-    <constant>Amazon was founded by Jeff Bezos in Seattle, Washington in 1994.</constant>
-  </setBody>
-  <to uri="aws2-comprehend://test?operation=detectEntities&amp;languageCode=en&amp;useDefaultCredentialsProvider=true&amp;region=us-east-1"/>
-  <log message="Found ${body.size()} entities"/>
-  <split>
-    <simple>${body}</simple>
-    <log message="Entity: ${body.text} - Type: ${body.type} - Score: ${body.score}"/>
-  </split>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:detectEntities
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "Amazon was founded by Jeff Bezos in Seattle, Washington in 1994."
-        - to:
-            uri: aws2-comprehend://test
-            parameters:
-              operation: detectEntities
-              languageCode: en
-              useDefaultCredentialsProvider: true
-              region: us-east-1
-        - log:
-            message: "Found ${body.size()} entities"
-        - split:
-            expression:
-              simple:
-                expression: "${body}"
-            steps:
-              - log:
-                  message: "Entity: ${body.text} - Type: ${body.type} - Score: ${body.score}"
-```
-
-This will detect entities like: \* Jeff Bezos (PERSON) \* Amazon (ORGANIZATION) \* Seattle (LOCATION) \* Washington (LOCATION) \* 1994 (DATE)
-
-### Detect Sentiment
-
-Analyze the sentiment of text:
-
-**Java**
-
-```java
-from("direct:analyzeSentiment")
-    .setBody(constant("I love this product! It works perfectly and exceeded my expectations."))
-    .to("aws2-comprehend://test?operation=detectSentiment&languageCode=en&useDefaultCredentialsProvider=true&region=us-east-1")
-    .log("Sentiment: ${header.CamelAwsComprehendDetectedSentiment}")
-    .log("Sentiment scores: ${header.CamelAwsComprehendDetectedSentimentScore}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:analyzeSentiment"/>
-  <setBody>
-    <constant>I love this product! It works perfectly and exceeded my expectations.</constant>
-  </setBody>
-  <to uri="aws2-comprehend://test?operation=detectSentiment&amp;languageCode=en&amp;useDefaultCredentialsProvider=true&amp;region=us-east-1"/>
-  <log message="Sentiment: ${header.CamelAwsComprehendDetectedSentiment}"/>
-  <log message="Sentiment scores: ${header.CamelAwsComprehendDetectedSentimentScore}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:analyzeSentiment
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "I love this product! It works perfectly and exceeded my expectations."
-        - to:
-            uri: aws2-comprehend://test
+            uri: aws2-comprehend:shop
             parameters:
               operation: detectSentiment
               languageCode: en
-              useDefaultCredentialsProvider: true
-              region: us-east-1
-        - log:
-            message: "Sentiment: ${header.CamelAwsComprehendDetectedSentiment}"
-        - log:
-            message: "Sentiment scores: ${header.CamelAwsComprehendDetectedSentimentScore}"
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.CamelAwsComprehendDetectedSentiment} == 'NEGATIVE'"
+                steps:
+                  - to:
+                      uri: direct:callCustomer
 ```
 
-The sentiment will be one of: POSITIVE, NEGATIVE, NEUTRAL, or MIXED.
+AWS answers with `POSITIVE`, `NEGATIVE`, `NEUTRAL` or `MIXED`, in the header `CamelAwsComprehendDetectedSentiment`. The word `shop` after the colon is only a label.
 
-### Detect Key Phrases
+> **Caution**
+> The body is the answer of AWS after each operation, and no longer your text. Keep the text in a [variable](../../manual/variables.md) when you need it later. Or set the option `variableReceive` on the [To](eips/to-eip.md), so that the answer goes into a variable, and your text stays in the body.
 
-Extract key phrases from text:
+## The Language of the Text
+
+Most operations need to know the language. Set `languageCode`, such as `en`. When you do not know it, ask first. This route puts the answer into a variable, so that the text stays in the body:
 
 **Java**
 
 ```java
-from("direct:detectKeyPhrases")
-    .setBody(constant("Apache Camel is an open source integration framework that provides rule-based routing and mediation."))
-    .to("aws2-comprehend://test?operation=detectKeyPhrases&languageCode=en&useDefaultCredentialsProvider=true&region=us-east-1")
-    .split(body())
-        .log("Key phrase: ${body.text} (score: ${body.score})");
+from("direct:anyLanguage")
+    .toV("aws2-comprehend:shop?operation=detectDominantLanguage", null, "found")
+    .setHeader("CamelAwsComprehendLanguageCode",
+        simple("${variable.header:found.CamelAwsComprehendDetectedLanguage}"))
+    .to("aws2-comprehend:shop?operation=detectEntities")
+    .log("${body}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:detectKeyPhrases"/>
-  <setBody>
-    <constant>Apache Camel is an open source integration framework that provides rule-based routing and mediation.</constant>
-  </setBody>
-  <to uri="aws2-comprehend://test?operation=detectKeyPhrases&amp;languageCode=en&amp;useDefaultCredentialsProvider=true&amp;region=us-east-1"/>
-  <split>
-    <simple>${body}</simple>
-    <log message="Key phrase: ${body.text} (score: ${body.score})"/>
-  </split>
+  <from uri="direct:anyLanguage"/>
+  <to uri="aws2-comprehend:shop?operation=detectDominantLanguage" variableReceive="found"/>
+  <setHeader name="CamelAwsComprehendLanguageCode">
+    <simple>${variable.header:found.CamelAwsComprehendDetectedLanguage}</simple>
+  </setHeader>
+  <to uri="aws2-comprehend:shop?operation=detectEntities"/>
+  <log message="${body}"/>
 </route>
 ```
 
@@ -327,329 +129,101 @@ from("direct:detectKeyPhrases")
 ```yaml
 - route:
     from:
-      uri: direct:detectKeyPhrases
+      uri: direct:anyLanguage
       steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "Apache Camel is an open source integration framework that provides rule-based routing and mediation."
         - to:
-            uri: aws2-comprehend://test
-            parameters:
-              operation: detectKeyPhrases
-              languageCode: en
-              useDefaultCredentialsProvider: true
-              region: us-east-1
-        - split:
-            expression:
-              simple:
-                expression: "${body}"
-            steps:
-              - log:
-                  message: "Key phrase: ${body.text} (score: ${body.score})"
-```
-
-### Detect PII Entities
-
-Identify personally identifiable information in text:
-
-**Java**
-
-```java
-from("direct:detectPii")
-    .setBody(constant("Contact John at john.doe@example.com or call 555-123-4567. His SSN is 123-45-6789."))
-    .to("aws2-comprehend://test?operation=detectPiiEntities&languageCode=en&useDefaultCredentialsProvider=true&region=us-east-1")
-    .split(body())
-        .log("PII found: ${body.type} at position ${body.beginOffset}-${body.endOffset}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:detectPii"/>
-  <setBody>
-    <constant>Contact John at john.doe@example.com or call 555-123-4567. His SSN is 123-45-6789.</constant>
-  </setBody>
-  <to uri="aws2-comprehend://test?operation=detectPiiEntities&amp;languageCode=en&amp;useDefaultCredentialsProvider=true&amp;region=us-east-1"/>
-  <split>
-    <simple>${body}</simple>
-    <log message="PII found: ${body.type} at position ${body.beginOffset}-${body.endOffset}"/>
-  </split>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:detectPii
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "Contact John at john.doe@example.com or call 555-123-4567. His SSN is 123-45-6789."
-        - to:
-            uri: aws2-comprehend://test
-            parameters:
-              operation: detectPiiEntities
-              languageCode: en
-              useDefaultCredentialsProvider: true
-              region: us-east-1
-        - split:
-            expression:
-              simple:
-                expression: "${body}"
-            steps:
-              - log:
-                  message: "PII found: ${body.type} at position ${body.beginOffset}-${body.endOffset}"
-```
-
-This detects PII types such as EMAIL, PHONE, SSN, CREDIT\_DEBIT\_NUMBER, etc.
-
-### Detect Syntax (Part-of-Speech Tagging)
-
-Analyze the grammatical structure of text:
-
-**Java**
-
-```java
-from("direct:detectSyntax")
-    .setBody(constant("The quick brown fox jumps over the lazy dog."))
-    .to("aws2-comprehend://test?operation=detectSyntax&languageCode=en&useDefaultCredentialsProvider=true&region=us-east-1")
-    .split(body())
-        .log("Token: ${body.text} - POS: ${body.partOfSpeech.tag}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:detectSyntax"/>
-  <setBody>
-    <constant>The quick brown fox jumps over the lazy dog.</constant>
-  </setBody>
-  <to uri="aws2-comprehend://test?operation=detectSyntax&amp;languageCode=en&amp;useDefaultCredentialsProvider=true&amp;region=us-east-1"/>
-  <split>
-    <simple>${body}</simple>
-    <log message="Token: ${body.text} - POS: ${body.partOfSpeech.tag}"/>
-  </split>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:detectSyntax
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "The quick brown fox jumps over the lazy dog."
-        - to:
-            uri: aws2-comprehend://test
-            parameters:
-              operation: detectSyntax
-              languageCode: en
-              useDefaultCredentialsProvider: true
-              region: us-east-1
-        - split:
-            expression:
-              simple:
-                expression: "${body}"
-            steps:
-              - log:
-                  message: "Token: ${body.text} - POS: ${body.partOfSpeech.tag}"
-```
-
-Returns part-of-speech tags like NOUN, VERB, ADJ (adjective), DET (determiner), etc.
-
-### Detect Toxic Content
-
-Analyze text for toxic content:
-
-**Java**
-
-```java
-from("direct:detectToxic")
-    .setBody(constant("This is a friendly and polite message."))
-    .to("aws2-comprehend://test?operation=detectToxicContent&languageCode=en&useDefaultCredentialsProvider=true&region=us-east-1")
-    .log("Toxicity analysis: ${body}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:detectToxic"/>
-  <setBody>
-    <constant>This is a friendly and polite message.</constant>
-  </setBody>
-  <to uri="aws2-comprehend://test?operation=detectToxicContent&amp;languageCode=en&amp;useDefaultCredentialsProvider=true&amp;region=us-east-1"/>
-  <log message="Toxicity analysis: ${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:detectToxic
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "This is a friendly and polite message."
-        - to:
-            uri: aws2-comprehend://test
-            parameters:
-              operation: detectToxicContent
-              languageCode: en
-              useDefaultCredentialsProvider: true
-              region: us-east-1
-        - log:
-            message: "Toxicity analysis: ${body}"
-```
-
-Returns toxicity scores for categories like PROFANITY, HATE\_SPEECH, VIOLENCE\_OR\_THREAT, INSULT, etc.
-
-### Using a POJO as body
-
-For more control, you can pass AWS SDK request objects directly by setting `pojoRequest=true`:
-
-_Java-only: uses lambda expression and AWS SDK request builder API_
-
-```java
-from("direct:pojoRequest")
-    .setBody(exchange -> DetectSentimentRequest.builder()
-            .text("I am very happy with this service!")
-            .languageCode("en")
-            .build())
-    .to("aws2-comprehend://test?operation=detectSentiment&pojoRequest=true&useDefaultCredentialsProvider=true&region=us-east-1")
-    .log("Sentiment: ${header.CamelAwsComprehendDetectedSentiment}");
-```
-
-### Setting Operation and Language via Headers
-
-You can dynamically set the operation and language code using message headers:
-
-_Java-only: uses Java enum constant for operation header value_
-
-```java
-from("direct:dynamicOperation")
-    .setHeader("CamelAwsComprehendOperation", constant(Comprehend2Operations.detectEntities))
-    .setHeader("CamelAwsComprehendLanguageCode", constant("en"))
-    .setBody(constant("Apple Inc. is headquartered in Cupertino, California."))
-    .to("aws2-comprehend://test?useDefaultCredentialsProvider=true&region=us-east-1")
-    .log("Detected entities: ${body}");
-```
-
-### Using with Static Credentials
-
-If you need to use explicit credentials:
-
-**Java**
-
-```java
-from("direct:withCredentials")
-    .setBody(constant("Bonjour, comment allez-vous?"))
-    .to("aws2-comprehend://test?operation=detectDominantLanguage&accessKey=YOUR_ACCESS_KEY&secretKey=YOUR_SECRET_KEY&region=eu-west-1")
-    .log("Detected language: ${header.CamelAwsComprehendDetectedLanguage}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:withCredentials"/>
-  <setBody>
-    <constant>Bonjour, comment allez-vous?</constant>
-  </setBody>
-  <to uri="aws2-comprehend://test?operation=detectDominantLanguage&amp;accessKey=YOUR_ACCESS_KEY&amp;secretKey=YOUR_SECRET_KEY&amp;region=eu-west-1"/>
-  <log message="Detected language: ${header.CamelAwsComprehendDetectedLanguage}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:withCredentials
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "Bonjour, comment allez-vous?"
-        - to:
-            uri: aws2-comprehend://test
+            uri: aws2-comprehend:shop
+            variableReceive: found
             parameters:
               operation: detectDominantLanguage
-              accessKey: YOUR_ACCESS_KEY
-              secretKey: YOUR_SECRET_KEY
-              region: eu-west-1
+        - setHeader:
+            name: CamelAwsComprehendLanguageCode
+            expression:
+              simple:
+                expression: "${variable.header:found.CamelAwsComprehendDetectedLanguage}"
+        - to:
+            uri: aws2-comprehend:shop
+            parameters:
+              operation: detectEntities
         - log:
-            message: "Detected language: ${header.CamelAwsComprehendDetectedLanguage}"
+            message: "${body}"
 ```
 
-### Content Moderation Pipeline Example
+AWS answers with a list of languages. Camel puts the first one into the header `CamelAwsComprehendDetectedLanguage`, and how sure it is into `CamelAwsComprehendDetectedLanguageScore`, from 0 to 1. With `variableReceive`, they are in the variable and not in the message, so the route reads them from there.
 
-A practical example combining multiple Comprehend operations for content moderation:
+Comprehend knows more languages than it can work with. See the [list](https://docs.aws.amazon.com/comprehend/latest/dg/supported-languages.html) of AWS.
 
-_Java-only: uses choice/when/otherwise with inline comments_
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-comprehend.use-default-credentials-provider = true
+camel.component.aws2-comprehend.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right of each operation that you use, such as `comprehend:DetectSentiment`.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsComprehendOperation`. Without it, the operation is `detectDominantLanguage`. The body is the text, and becomes the answer:
+
+  
+| Operation | What it finds | The body afterwards |
+| --- | --- | --- |
+| `detectDominantLanguage` | The language | A list. The best one is also in the headers |
+| `detectSentiment` | If the text is friendly or angry | The answer of AWS, with the scores |
+| `detectEntities` | Names of persons and places, organisations, dates and numbers | A list, each with `text`, `type` and `score` |
+| `detectKeyPhrases` | The main phrases | A list, each with `text` and `score` |
+| `detectSyntax` | Nouns, verbs and so on | A list, one for each word |
+| `detectPiiEntities` | Where personal data is, such as mail addresses and card numbers | A list, each with `type`, and the place as `beginOffset` and `endOffset` |
+| `containsPiiEntities` | Which kinds of personal data are in the text | A list, each with `name` and `score` |
+| `detectToxicContent` | Insults, threats and hate speech | A list, with `toxicity` from 0 to 1, and a score for each kind |
+| `classifyDocument` | The class of the text, with your own model | The answer of AWS, with `classes` |
+
+For `classifyDocument`, set the ARN of the endpoint of your model with the option `endpointArn`, or the header `CamelAwsComprehendEndpointArn`. An endpoint costs money for as long as it runs. This operation and `detectDominantLanguage` need no `languageCode`.
+
+### Hide Personal Data
+
+`detectPiiEntities` gives you only the place of the data, and not the data itself. This route uses it to hide the data. It starts with the last place, so that the other ones stay right:
+
+_Java-only: the loop over the places needs code_
 
 ```java
-from("direct:moderateContent")
-    .setHeader("originalText", simple("${body}"))
-    // First, detect the language
-    .to("aws2-comprehend://test?operation=detectDominantLanguage&useDefaultCredentialsProvider=true&region=us-east-1")
-    .setHeader("detectedLanguage", simple("${header.CamelAwsComprehendDetectedLanguage}"))
-    .log("Language detected: ${header.detectedLanguage}")
-    // Restore original text and check for toxic content
-    .setBody(simple("${header.originalText}"))
-    .setHeader("CamelAwsComprehendLanguageCode", simple("${header.detectedLanguage}"))
-    .to("aws2-comprehend://test?operation=detectToxicContent&useDefaultCredentialsProvider=true&region=us-east-1")
-    .choice()
-        .when(simple("${body[0].toxicity} > 0.5"))
-            .log("WARNING: High toxicity detected!")
-            .to("direct:flagContent")
-        .otherwise()
-            .log("Content is safe")
-            .to("direct:approveContent");
+from("direct:hidePersonalData")
+    .setVariable("text", body())
+    .to("aws2-comprehend:shop?operation=detectPiiEntities&languageCode=en")
+    .process(e -> {
+        var text = new StringBuilder(e.getVariable("text", String.class));
+        List<PiiEntity> places = e.getMessage().getBody(List.class);
+        places.stream()
+            .sorted(Comparator.comparing(PiiEntity::beginOffset).reversed())
+            .forEach(p -> text.replace(p.beginOffset(), p.endOffset(),
+                "[" + p.typeAsString() + "]"));
+        e.getMessage().setBody(text.toString());
+    })
+    .log("${body}");
 ```
 
-### Customer Feedback Analysis Example
+## Your Own Request
 
-Analyze customer feedback for sentiment and key topics:
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
 
-_Java-only: uses body() method reference and choice/when/otherwise with inline comments_
+_Java-only: the request is an object of the AWS library_
 
 ```java
-from("kafka:customer-feedback")
-    .log("Processing feedback: ${body}")
-    // Keep the text, as each operation replaces the body with its result
-    .setVariable("feedback", body())
-    // Analyze sentiment
-    .to("aws2-comprehend://test?operation=detectSentiment&languageCode=en&useDefaultCredentialsProvider=true&region=us-east-1")
-    .setHeader("sentiment", simple("${header.CamelAwsComprehendDetectedSentiment}"))
-    // Restore the text and extract key phrases
-    .setBody(variable("feedback"))
-    .to("aws2-comprehend://test?operation=detectKeyPhrases&languageCode=en&useDefaultCredentialsProvider=true&region=us-east-1")
-    .setHeader("keyPhrases", body())
-    .log("Sentiment: ${header.sentiment}, Key topics: ${header.keyPhrases}")
-    // Route based on sentiment
-    .choice()
-        .when(simple("${header.sentiment} == 'NEGATIVE'"))
-            .to("direct:handleNegativeFeedback")
-        .when(simple("${header.sentiment} == 'POSITIVE'"))
-            .to("direct:handlePositiveFeedback")
-        .otherwise()
-            .to("direct:handleNeutralFeedback");
+from("direct:classify")
+    .process(e -> e.getMessage().setBody(ClassifyDocumentRequest.builder()
+        .endpointArn("arn:aws:comprehend:eu-west-1:123456789012"
+            + ":document-classifier-endpoint/mails")
+        .text(e.getMessage().getBody(String.class))
+        .build()))
+    .to("aws2-comprehend:shop?operation=classifyDocument&pojoRequest=true");
 ```
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

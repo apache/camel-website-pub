@@ -1,21 +1,6 @@
 # AWS StepFunctions
 
-The AWS2 Step Functions component supports the following operations on [AWS Step Functions](https://aws.amazon.com/step-functions/):
-
--   Create, delete, update, describe, list state machines.
-    
--   Create, delete, describe, list activities.
-    
--   Start, start sync, stop, list, describe executions.
-    
--   Get activities task.
-    
--   Get execution history
-    
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Step Functions. More information is available at [AWS Step Functions](https://aws.amazon.com/step-functions/).
+Start a workflow of AWS Step Functions from a route, and get its result.
 
 -   **Category**: Cloud, Serverless
 -   **Use it as**: Producer only (`to`)
@@ -51,108 +36,36 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-step-functions://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (22) | [Message Body](#_generated_body)
 
-Required Step Functions component options
+## Example
 
-You have to provide the awsSfnClient in the Registry or your accessKey and secretKey to access the [AWS Step Functions](https://aws.amazon.com/step-functions/) service.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Step Functions Producer operations
-
-Camel-AWS Step Functions component provides the following operation on the producer side:
-
--   createStateMachine
-    
--   deleteStateMachine
-    
--   updateStateMachine
-    
--   describeStateMachine
-    
--   listStateMachines
-    
--   createActivity
-    
--   deleteActivity
-    
--   describeActivity
-    
--   getActivityTask
-    
--   listActivities
-    
--   startExecution
-    
--   startSyncExecution
-    
--   stopExecution
-    
--   describeExecution
-    
--   listExecutions
-    
--   getExecutionHistory
-    
-
-The startExecution and startSyncExecution operations take the input of the execution from the `CamelAwsStepFunctionsExecutionInput` header, which must be JSON text (a String, a byte array or a stream). A value of another type, such as a `Map`, is not turned into JSON: the exchange fails.
-
-The startSyncExecution operation waits for the execution to end, and sets the body to the `StartSyncExecutionResponse` of the AWS SDK, which holds the output. It sets the `CamelAwsStepFunctionsExecutionStatus` header to the status of the execution (`SUCCEEDED`, `FAILED` or `TIMED_OUT`), and, when the execution failed, the `CamelAwsStepFunctionsExecutionError` and `CamelAwsStepFunctionsExecutionCause` headers. The exchange does not fail when the execution did not succeed: check the status header.
-
-The listStateMachines, listActivities, listExecutions and getExecutionHistory operations return one page of results, the response of the AWS SDK, which has a `nextToken()` when there are more. To read the next page, set the `CamelAwsStepFunctionsNextToken` header to that token and call the operation again. The producer does not set this header from the response, so remove it before calling another of these operations.
-
-## Examples
-
-### Producer Examples
-
--   createStateMachine: this operation will create a state machine
-    
+This route starts a workflow with the JSON of the body as its input:
 
 **Java**
 
 ```java
-from("direct:createStateMachine")
-    .to("aws2-step-functions://test?awsSfnClient=#awsSfnClient&operation=createStateMachine");
+from("direct:order")
+    .setHeader("CamelAwsStepFunctionsStateMachineArn",
+        constant("arn:aws:states:eu-west-1:123456789012:stateMachine:orders"))
+    .setHeader("CamelAwsStepFunctionsExecutionInput", simple("${body}"))
+    .to("aws2-step-functions:orders?operation=startExecution")
+    .log("Started ${body.executionArn}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:createStateMachine"/>
-  <to uri="aws2-step-functions://test?awsSfnClient=#awsSfnClient&amp;operation=createStateMachine"/>
+  <from uri="direct:order"/>
+  <setHeader name="CamelAwsStepFunctionsStateMachineArn">
+    <constant>arn:aws:states:eu-west-1:123456789012:stateMachine:orders</constant>
+  </setHeader>
+  <setHeader name="CamelAwsStepFunctionsExecutionInput">
+    <simple>${body}</simple>
+  </setHeader>
+  <to uri="aws2-step-functions:orders?operation=startExecution"/>
+  <log message="Started ${body.executionArn}"/>
 </route>
 ```
 
@@ -161,28 +74,179 @@ from("direct:createStateMachine")
 ```yaml
 - route:
     from:
-      uri: direct:createStateMachine
+      uri: direct:order
       steps:
+        - setHeader:
+            name: CamelAwsStepFunctionsStateMachineArn
+            expression:
+              constant:
+                expression: "arn:aws:states:eu-west-1:123456789012:stateMachine:orders"
+        - setHeader:
+            name: CamelAwsStepFunctionsExecutionInput
+            expression:
+              simple:
+                expression: "${body}"
         - to:
-            uri: aws2-step-functions://test
+            uri: aws2-step-functions:orders
             parameters:
-              awsSfnClient: "#awsSfnClient"
-              operation: createStateMachine
+              operation: startExecution
+        - log:
+            message: "Started ${body.executionArn}"
 ```
 
-### Using a POJO as body
+The workflow runs in the background, and the route goes on at once. The word `orders` after the colon is only a label.
 
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body. In AWS Step Functions, there are multiple operations you can submit, as an example for Create state machine request, you can do something like:
+> **Caution**
+> Camel does not take the input from the body, only from the header. It must be JSON text. Turn a Java object or a `Map` into JSON first, with [Jackson](dataformats/jackson3-dataformat.md).
 
-_Java-only: using a POJO request body with the AWS SDK builder_
+## Wait for the Result
+
+With `startSyncExecution`, the route waits until the workflow ends. AWS allows this only for workflows of the type `EXPRESS`, which run up to 5 minutes:
+
+**Java**
 
 ```java
-from("direct:start")
-  .setBody(CreateStateMachineRequest.builder().name("state-machine").build())
-  .to("aws2-step-functions://test?awsSfnClient=#awsSfnClient&operation=createStateMachine&pojoRequest=true")
+from("direct:price")
+    .setHeader("CamelAwsStepFunctionsStateMachineArn",
+        constant("arn:aws:states:eu-west-1:123456789012:stateMachine:price"))
+    .setHeader("CamelAwsStepFunctionsExecutionInput", simple("${body}"))
+    .to("aws2-step-functions:orders?operation=startSyncExecution")
+    .choice()
+        .when(header("CamelAwsStepFunctionsExecutionStatus").isEqualTo("SUCCEEDED"))
+            .setBody(simple("${body.output}"))
+        .otherwise()
+            .throwException(IllegalStateException.class,
+                "Failed: ${header.CamelAwsStepFunctionsExecutionCause}")
+    .end();
 ```
 
-In this way, you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
+**XML**
+
+```xml
+<route>
+  <from uri="direct:price"/>
+  <setHeader name="CamelAwsStepFunctionsStateMachineArn">
+    <constant>arn:aws:states:eu-west-1:123456789012:stateMachine:price</constant>
+  </setHeader>
+  <setHeader name="CamelAwsStepFunctionsExecutionInput">
+    <simple>${body}</simple>
+  </setHeader>
+  <to uri="aws2-step-functions:orders?operation=startSyncExecution"/>
+  <choice>
+    <when>
+      <simple>${header.CamelAwsStepFunctionsExecutionStatus} == 'SUCCEEDED'</simple>
+      <setBody>
+        <simple>${body.output}</simple>
+      </setBody>
+    </when>
+    <otherwise>
+      <throwException exceptionType="java.lang.IllegalStateException"
+                      message="Failed: ${header.CamelAwsStepFunctionsExecutionCause}"/>
+    </otherwise>
+  </choice>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:price
+      steps:
+        - setHeader:
+            name: CamelAwsStepFunctionsStateMachineArn
+            expression:
+              constant:
+                expression: "arn:aws:states:eu-west-1:123456789012:stateMachine:price"
+        - setHeader:
+            name: CamelAwsStepFunctionsExecutionInput
+            expression:
+              simple:
+                expression: "${body}"
+        - to:
+            uri: aws2-step-functions:orders
+            parameters:
+              operation: startSyncExecution
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.CamelAwsStepFunctionsExecutionStatus} == 'SUCCEEDED'"
+                steps:
+                  - setBody:
+                      expression:
+                        simple:
+                          expression: "${body.output}"
+            otherwise:
+              steps:
+                - throwException:
+                    exceptionType: java.lang.IllegalStateException
+                    message: "Failed: ${header.CamelAwsStepFunctionsExecutionCause}"
+```
+
+> **Warning**
+> A workflow that fails does not fail the route. Look at the header `CamelAwsStepFunctionsExecutionStatus`, as above. It is `SUCCEEDED`, `FAILED` or `TIMED_OUT`. The reason is in the headers `CamelAwsStepFunctionsExecutionError` and `CamelAwsStepFunctionsExecutionCause`.
+
+For a workflow of the type `STANDARD`, keep the `executionArn` of `startExecution`, and ask with `describeExecution` if it is done.
+
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-step-functions.use-default-credentials-provider = true
+camel.component.aws2-step-functions.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right of each operation that you use, such as `states:StartExecution`.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsStepFunctionsOperation`. The names of all headers start with `CamelAwsStepFunctions`, which is left out here. The body is always the answer of AWS.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| **Run a workflow** |
+| `startExecution`, `startSyncExecution` | Starts a workflow | `StateMachineArn`, `ExecutionInput`, `ExecutionName`, `ExecutionTraceHeader` |
+| `describeExecution` | Shows the state and the output | `ExecutionArn` |
+| `stopExecution` | Stops it | `ExecutionArn` |
+| `getExecutionHistory` | Shows each step that ran | `ExecutionArn`, `ExecutionHistoryMaxResults`, `ExecutionHistoryReverseOrder`, `ExecutionHistoryIncludeExecutionData`, `NextToken` |
+| `listExecutions` | Lists the runs of a workflow | `StateMachineArn`, `ExecutionMaxResults`, `NextToken` |
+| **Manage workflows** |
+| `createStateMachine` | Creates a workflow | `StateMachineName`, `StateMachineDefinition`, `StateMachineRoleArn`, `StateMachineType` |
+| `updateStateMachine` | Changes a workflow | `StateMachineArn`, `StateMachineDefinition`, `StateMachineRoleArn` |
+| `describeStateMachine`, `deleteStateMachine` | Shows or deletes a workflow | `StateMachineArn` |
+| `listStateMachines` | Lists the workflows | `StateMachinesMaxResults`, `NextToken` |
+| **Activities** |
+| `createActivity` | Creates an activity, a step that your own program does | `ActivityName` |
+| `getActivityTask` | Asks for work. AWS waits up to 60 seconds when there is none | `ActivityArn` |
+| `describeActivity`, `deleteActivity` | Shows or deletes an activity | `ActivityArn` |
+| `listActivities` | Lists the activities | `ActivitiesMaxResults`, `NextToken` |
+
+A list comes in pages. When there are more, `${body.nextToken}` has the token of the next page. Put it into the header `CamelAwsStepFunctionsNextToken` yourself, and call the same operation again. Remove the header before you call another list operation.
+
+## Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+_Java-only: the request is an object of the AWS library_
+
+```java
+from("direct:running")
+    .setBody(constant(ListExecutionsRequest.builder()
+        .stateMachineArn(
+            "arn:aws:states:eu-west-1:123456789012:stateMachine:orders")
+        .statusFilter(ExecutionStatus.RUNNING)
+        .build()))
+    .to("aws2-step-functions:orders?operation=listExecutions"
+        + "&pojoRequest=true");
+```
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

@@ -1,10 +1,6 @@
 # AWS Bedrock Agent
 
-The AWS Bedrock Agent component works with the ingestion jobs of the knowledge bases of the [AWS Bedrock](https://aws.amazon.com/bedrock/) service: an ingestion job syncs a data source into a knowledge base. The producer starts, lists and gets ingestion jobs, and the consumer polls the state of one ingestion job.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Bedrock. More information is available at [Amazon Bedrock](https://aws.amazon.com/bedrock/).
+Load new and changed documents into a knowledge base of Amazon Bedrock, and see when this is done.
 
 -   **Category**: AI, Cloud
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -50,85 +46,245 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws-bedrock-agent://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (42) | [Component Options](#_generated_component) (26) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
-Required Bedrock Agent component options
+## Example
 
-You have to provide the bedrockAgentClient in the Registry or your accessKey and secretKey to access the [Amazon Bedrock](https://aws.amazon.com/bedrock/) service.
+A knowledge base does not see new files in its bucket by itself. You start a job that loads them. This route does it each night:
 
-## Usage
+**Java**
 
-### Static credentials, Default Credential Provider and Profile Credentials Provider
+```java
+from("quartz:load?cron=0 0 2 * * ?")
+    .to("aws-bedrock-agent:docs?operation=startIngestionJob"
+        + "&knowledgeBaseId=KB12345678&dataSourceId=DS12345678")
+    .log("Started the job ${body}");
+```
 
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
+**XML**
 
-The order of evaluation for Default Credentials Provider is the following:
+```xml
+<route>
+  <from uri="quartz:load?cron=0 0 2 * * ?"/>
+  <to uri="aws-bedrock-agent:docs?operation=startIngestionJob&amp;knowledgeBaseId=KB12345678&amp;dataSourceId=DS12345678"/>
+  <log message="Started the job ${body}"/>
+</route>
+```
 
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Bedrock Agent Producer operations
-
-The producer supports the following operations, set with the `operation` option or the `CamelAwsBedrockAgentOperation` header:
-
--   startIngestionJob: starts an ingestion job of the data source `dataSourceId` into the knowledge base `knowledgeBaseId`. The body is set to the id of the new ingestion job.
-    
--   listIngestionJobs: lists the ingestion jobs of the data source `dataSourceId` of the knowledge base `knowledgeBaseId`. The body is set to the list of `IngestionJobSummary` of the AWS SDK. The list is one page: the `CamelAwsBedrockAgentMaxResults` header sets its size, and when there are more ingestion jobs, the `CamelAwsBedrockAgentNextToken` header is set to the token of the next page. Send it back in the same header to get that page; the header is removed on the last page.
-    
--   getIngestionJob: gets the ingestion job `ingestionJobId` of the data source `dataSourceId` of the knowledge base `knowledgeBaseId`. The body is set to the `IngestionJob` of the AWS SDK, the `CamelAwsBedrockAgentIngestionJobStatus` header to its status, and the `CamelAwsBedrockAgentIngestionJobFailureReasons` header to its failure reasons, if it has any.
-    
-
-The knowledge base, data source and ingestion job ids are taken from the `CamelAwsBedrockAgentKnowledgeBaseId`, `CamelAwsBedrockAgentDataSourceId` and `CamelAwsBedrockAgentIngestionJobId` headers, and else from the `knowledgeBaseId`, `dataSourceId` and `ingestionJobId` options. So the options are the defaults of the endpoint, and a header overrides them for one message, for example to get the ingestion job that startIngestionJob returned in the body.
-
-With `pojoRequest=true`, the body is the request of the AWS SDK instead (`StartIngestionJobRequest`, `ListIngestionJobsRequest` or `GetIngestionJobRequest`), and the ids are taken from it.
-
-### Bedrock Agent Consumer
-
-The consumer polls the ingestion job `ingestionJobId` of the data source `dataSourceId` of the knowledge base `knowledgeBaseId`; the three options must be set. On every poll it sends an exchange with the `IngestionJob` of the AWS SDK as the body and the `CamelAwsBedrockAgentIngestionJobStatus` and `CamelAwsBedrockAgentIngestionJobFailureReasons` headers, as the getIngestionJob operation does. It does so on every poll, also when the job did not change since the previous poll, so filter on the status to act once the job is done, and set the poll `delay` to how often the job should be checked.
-
-### Example
-
-The following route starts an ingestion job, which syncs a data source into a knowledge base:
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: direct:ingest
+      uri: quartz:load
+      parameters:
+        cron: "0 0 2 * * ?"
       steps:
         - to:
-            uri: aws-bedrock-agent:agent
+            uri: aws-bedrock-agent:docs
             parameters:
               operation: startIngestionJob
               knowledgeBaseId: KB12345678
               dataSourceId: DS12345678
-              region: us-east-1
-              accessKey: "{{aws.access-key}}"
-              secretKey: "{{aws.secret-key}}"
         - log:
-            message: "${body}"
+            message: "Started the job ${body}"
 ```
+
+The data source is the place where the documents are, such as a bucket in S3. The body is then the ID of the job. The job runs in the background, and the route goes on at once. The word `docs` after the colon is only a label.
+
+> **Note**
+> This component only works with these jobs. To ask questions to the knowledge base, use [AWS Bedrock Agent Runtime](aws-bedrock-agent-runtime-component.md).
+
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws-bedrock-agent.use-default-credentials-provider = true
+camel.component.aws-bedrock-agent.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the rights `bedrock:StartIngestionJob`, `bedrock:GetIngestionJob` and `bedrock:ListIngestionJobs`.
+
+## Wait Until the Job Is Done
+
+Put the ID of the job into the header `CamelAwsBedrockAgentIngestionJobId`, and ask for the state until it is done:
+
+**Java**
+
+```java
+from("direct:loadAndWait")
+    .to("aws-bedrock-agent:docs?operation=startIngestionJob"
+        + "&knowledgeBaseId=KB12345678&dataSourceId=DS12345678")
+    .setHeader("CamelAwsBedrockAgentIngestionJobId", body())
+    .setHeader("CamelAwsBedrockAgentIngestionJobStatus",
+        constant("STARTING"))
+    .loopDoWhile(simple("${header.CamelAwsBedrockAgentIngestionJobStatus}"
+            + " in 'STARTING,IN_PROGRESS,STOPPING'"))
+        .delay(5000).end()
+        .to("aws-bedrock-agent:docs?operation=getIngestionJob"
+            + "&knowledgeBaseId=KB12345678&dataSourceId=DS12345678")
+    .end()
+    .log("${header.CamelAwsBedrockAgentIngestionJobStatus}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:loadAndWait"/>
+  <to uri="aws-bedrock-agent:docs?operation=startIngestionJob&amp;knowledgeBaseId=KB12345678&amp;dataSourceId=DS12345678"/>
+  <setHeader name="CamelAwsBedrockAgentIngestionJobId">
+    <simple>${body}</simple>
+  </setHeader>
+  <setHeader name="CamelAwsBedrockAgentIngestionJobStatus">
+    <constant>STARTING</constant>
+  </setHeader>
+  <loop doWhile="true">
+    <simple>${header.CamelAwsBedrockAgentIngestionJobStatus} in 'STARTING,IN_PROGRESS,STOPPING'</simple>
+    <delay>
+      <constant>5000</constant>
+    </delay>
+    <to uri="aws-bedrock-agent:docs?operation=getIngestionJob&amp;knowledgeBaseId=KB12345678&amp;dataSourceId=DS12345678"/>
+  </loop>
+  <log message="${header.CamelAwsBedrockAgentIngestionJobStatus}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:loadAndWait
+      steps:
+        - to:
+            uri: aws-bedrock-agent:docs
+            parameters:
+              operation: startIngestionJob
+              knowledgeBaseId: KB12345678
+              dataSourceId: DS12345678
+        - setHeader:
+            name: CamelAwsBedrockAgentIngestionJobId
+            expression:
+              simple:
+                expression: "${body}"
+        - setHeader:
+            name: CamelAwsBedrockAgentIngestionJobStatus
+            expression:
+              constant:
+                expression: STARTING
+        - loop:
+            doWhile: true
+            expression:
+              simple:
+                expression: "${header.CamelAwsBedrockAgentIngestionJobStatus} in 'STARTING,IN_PROGRESS,STOPPING'"
+            steps:
+              - delay:
+                  expression:
+                    constant:
+                      expression: "5000"
+              - to:
+                  uri: aws-bedrock-agent:docs
+                  parameters:
+                    operation: getIngestionJob
+                    knowledgeBaseId: KB12345678
+                    dataSourceId: DS12345678
+        - log:
+            message: "${header.CamelAwsBedrockAgentIngestionJobStatus}"
+```
+
+> **Warning**
+> A job that fails does **not** fail your route. At the end, the state is `COMPLETE`, `FAILED` or `STOPPED`. The reasons are in the header `CamelAwsBedrockAgentIngestionJobFailureReasons`.
+
+With `COMPLETE`, some documents can still be missing. `${body.statistics.numberOfDocumentsFailed}` has their number.
+
+## Watch a Job
+
+The consumer looks at one job, again and again:
+
+**Java**
+
+```java
+from("aws-bedrock-agent:docs?knowledgeBaseId=KB12345678"
+        + "&dataSourceId=DS12345678&ingestionJobId=JOB1234567&delay=30000")
+    .filter(simple("${header.CamelAwsBedrockAgentIngestionJobStatus}"
+            + " == 'COMPLETE'"))
+        .log("The documents are loaded");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="aws-bedrock-agent:docs?knowledgeBaseId=KB12345678&amp;dataSourceId=DS12345678&amp;ingestionJobId=JOB1234567&amp;delay=30000"/>
+  <filter>
+    <simple>${header.CamelAwsBedrockAgentIngestionJobStatus} == 'COMPLETE'</simple>
+    <log message="The documents are loaded"/>
+  </filter>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: aws-bedrock-agent:docs
+      parameters:
+        knowledgeBaseId: KB12345678
+        dataSourceId: DS12345678
+        ingestionJobId: JOB1234567
+        delay: 30000
+      steps:
+        - filter:
+            expression:
+              simple:
+                expression: "${header.CamelAwsBedrockAgentIngestionJobStatus} == 'COMPLETE'"
+            steps:
+              - log:
+                  message: "The documents are loaded"
+```
+
+The body is the `IngestionJob` of the AWS library.
+
+> **Caution**
+> You get a message on **each** look, also when nothing has changed, and also after the job is done. As the ID of the job is fixed in the endpoint, the loop above is the better choice for most routes.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsBedrockAgentOperation`. There is no default.
+
+  
+| Operation | What it does | The body |
+| --- | --- | --- |
+| `startIngestionJob` | Starts a job | The ID of the job |
+| `getIngestionJob` | Shows one job | The `IngestionJob` of the AWS library |
+| `listIngestionJobs` | Lists the jobs of a data source | A list of `IngestionJobSummary` |
+
+The options `knowledgeBaseId`, `dataSourceId` and `ingestionJobId` say which ones. For one message, the headers `CamelAwsBedrockAgentKnowledgeBaseId`, `CamelAwsBedrockAgentDataSourceId` and `CamelAwsBedrockAgentIngestionJobId` replace them.
+
+The list comes in pages. When there are more, the header `CamelAwsBedrockAgentNextToken` is set. Call the same step again to get the next page. On the last page, Camel removes the header. Set the size of a page with `CamelAwsBedrockAgentMaxResults`.
+
+## Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+_Java-only: the request is an object of the AWS library_
+
+```java
+from("direct:failed")
+    .setBody(constant(ListIngestionJobsRequest.builder()
+        .knowledgeBaseId("KB12345678").dataSourceId("DS12345678")
+        .filters(f -> f.attribute("STATUS").operator("EQ").values("FAILED"))
+        .build()))
+    .to("aws-bedrock-agent:docs?operation=listIngestionJobs"
+        + "&pojoRequest=true");
+```
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client), with the option `bedrockAgentClient`.
 
 ## Configuring Options
 

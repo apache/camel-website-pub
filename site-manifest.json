@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1798818564918,
+  "generated": 1798837408550,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -23469,13 +23469,13 @@
               "module": "others",
               "path": "aws-bedrock-examples.adoc",
               "url": "/components/next/others/aws-bedrock-examples.html",
-              "title": "AWS Bedrock - Examples"
+              "title": "AWS Bedrock - Conversations and Tools"
             },
             {
               "module": "others",
               "path": "aws-bedrock-models.adoc",
               "url": "/components/next/others/aws-bedrock-models.html",
-              "title": "AWS Bedrock - Supported Models"
+              "title": "AWS Bedrock - Requests in the Format of a Model"
             },
             {
               "module": "others",
@@ -23505,13 +23505,13 @@
               "module": "others",
               "path": "azure-storage-blob-consumer.adoc",
               "url": "/components/next/others/azure-storage-blob-consumer.html",
-              "title": "Azure Storage Blob - Consumer Examples"
+              "title": "Azure Storage Blob - Reading Blobs"
             },
             {
               "module": "others",
               "path": "azure-storage-blob-operations.adoc",
               "url": "/components/next/others/azure-storage-blob-operations.html",
-              "title": "Azure Storage Blob - Producer Operations"
+              "title": "Azure Storage Blob - Writing and Managing Blobs"
             },
             {
               "module": "others",

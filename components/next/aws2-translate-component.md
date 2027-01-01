@@ -1,10 +1,6 @@
 # AWS Translate
 
-The AWS2 Translate component translates text from a source language into a target language with [Amazon Translate](https://aws.amazon.com/translate/).
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Translate. More information is available at [Amazon Translate](https://aws.amazon.com/translate/).
+Translate a text into another language with Amazon Translate.
 
 -   **Category**: Cloud, Management
 -   **Use it as**: Producer only (`to`)
@@ -49,125 +45,128 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-translate://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (25) | [Message Headers](#_generated_headers) (4) | [Message Body](#_generated_body)
 
-Required Translate component options
+## Example
 
-You have to provide the translateClient in the Registry or your accessKey and secretKey to access the [Amazon Translate](https://aws.amazon.com/translate/) service.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Translate Producer operations
-
-Camel-AWS Translate component provides the following operation on the producer side:
-
--   translateText
-    
-
-### Source and target language
-
-Each language is taken from its option, or else from its header:
-
--   the source language from the `sourceLanguage` option, or else the `CamelAwsTranslateSourceLanguage` header;
-    
--   the target language from the `targetLanguage` option, or else the `CamelAwsTranslateTargetLanguage` header.
-    
-
-So one language can be set as an option and the other as a header. With `autodetectSourceLanguage=true`, the source language is `auto`, and Amazon Translate detects it.
-
-When the target language is missing, or the source language is missing and `autodetectSourceLanguage` is not enabled, the producer fails with an `IllegalArgumentException` that names the option and the header to set.
-
-## Examples
-
-### Translate Text example
+The body is the text, and becomes the translation:
 
 **Java**
 
 ```java
-from("direct:start")
-  .setHeader(Translate2Constants.SOURCE_LANGUAGE, constant(Translate2LanguageEnum.ITALIAN))
-  .setHeader(Translate2Constants.TARGET_LANGUAGE, constant(Translate2LanguageEnum.GERMAN))
-  .setBody(constant("Ciao"))
-  .to("aws2-translate://test?translateClient=#amazonTranslateClient&operation=translateText");
+from("direct:toGerman")
+    .to("aws2-translate:shop?sourceLanguage=en&targetLanguage=de")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:toGerman"/>
+  <to uri="aws2-translate:shop?sourceLanguage=en&amp;targetLanguage=de"/>
+  <log message="${body}"/>
+</route>
 ```
 
 **YAML**
 
-In YAML, the headers are the language codes, `it` and `de`:
+```yaml
+- route:
+    from:
+      uri: direct:toGerman
+      steps:
+        - to:
+            uri: aws2-translate:shop
+            parameters:
+              sourceLanguage: en
+              targetLanguage: de
+        - log:
+            message: "${body}"
+```
+
+The word `shop` after the colon is only a label.
+
+## Choose the Languages
+
+When you do not know the language of the text, let AWS find it with `autodetectSourceLanguage=true`. When the target depends on the message, leave out the option, and set the header:
+
+**Java**
+
+```java
+from("direct:toCustomer")
+    .setHeader("CamelAwsTranslateTargetLanguage", simple("${header.language}"))
+    .to("aws2-translate:shop?autodetectSourceLanguage=true");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:toCustomer"/>
+  <setHeader name="CamelAwsTranslateTargetLanguage">
+    <simple>${header.language}</simple>
+  </setHeader>
+  <to uri="aws2-translate:shop?autodetectSourceLanguage=true"/>
+</route>
+```
+
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:toCustomer
       steps:
-        - setHeader:
-            name: CamelAwsTranslateSourceLanguage
-            expression:
-              constant:
-                expression: it
         - setHeader:
             name: CamelAwsTranslateTargetLanguage
             expression:
-              constant:
-                expression: de
-        - setBody:
-            expression:
-              constant:
-                expression: Ciao
+              simple:
+                expression: "${header.language}"
         - to:
-            uri: aws2-translate:test
+            uri: aws2-translate:shop
             parameters:
-              translateClient: "#amazonTranslateClient"
-              operation: translateText
+              autodetectSourceLanguage: true
 ```
 
-As a result, you’ll get an exchange containing the translated text.
+> **Note**
+> The options win over the headers here. A header has no effect when the option is set too.
 
-### Using a POJO as body
+AWS has a [list of the languages](https://docs.aws.amazon.com/translate/latest/dg/what-is-languages.html) and their codes. To find the language with `autodetectSourceLanguage`, AWS uses Amazon Comprehend, and your user or role needs the right `comprehend:DetectDominantLanguage` too.
 
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body. In AWS Translate, the only operation available is TranslateText, so you can do something like:
+To keep your own terms, such as the names of your products, put the names of your [custom terminologies](https://docs.aws.amazon.com/translate/latest/dg/how-custom-terminology.html) into the header `CamelAwsTranslateTerminologyNames`.
 
-_Java-only: uses AWS SDK POJO request builder as message body_
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-translate.use-default-credentials-provider = true
+camel.component.aws2-translate.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right `translate:TranslateText`.
+
+## Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+_Java-only: the request is an object of the AWS library_
 
 ```java
-from("direct:start")
-  .setBody(constant(TranslateTextRequest.builder().sourceLanguageCode(Translate2LanguageEnum.ITALIAN.toString())
-                    .targetLanguageCode(Translate2LanguageEnum.GERMAN.toString()).text("Ciao").build()))
-  .to("aws2-translate://test?translateClient=#amazonTranslateClient&operation=translateText&pojoRequest=true");
+from("direct:formal")
+    .process(e -> e.getMessage().setBody(TranslateTextRequest.builder()
+        .sourceLanguageCode("en")
+        .targetLanguageCode("de")
+        .settings(s -> s.formality(Formality.FORMAL))
+        .text(e.getMessage().getBody(String.class))
+        .build()))
+    .to("aws2-translate:shop?pojoRequest=true");
 ```
 
-In this way, you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

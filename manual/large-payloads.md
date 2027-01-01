@@ -72,7 +72,7 @@ More routes are [below](#_examples).
 
 ## The dev Profile
 
-`camel run` uses the `dev` [profile](profiles.md), and there Camel keeps the last messages for tools, such as `camel trace`. For this, it reads the whole body of a message into memory, also when the body is a file. So even a route that only copies a file fails when the file is larger than the memory, or larger than 2 GB. There are two ways out:
+`camel run` uses the `dev` [profile](profiles.md), and there Camel keeps the last messages for tools, such as `camel trace`. From a large body that is a file or a cached stream, it reads only the start. But it reads other bodies as a whole into memory, such as an XML source, or a remote file with `streamDownload=true` when stream caching is off for the route. There are two ways out:
 
 -   Use the `prod` profile, with `camel run --profile=prod`.
     
@@ -118,9 +118,7 @@ Even when the components stream, the following steps load the whole body into me
     
 -   unmarshalling the whole body with a data format, such as JSON or XML
     
--   the tools of the [dev profile](#_the_dev_profile)
-    
--   tracing the body with the [Tracer](tracer.md) or the [Backlog Tracer](tracer.md#_keep_messages_for_a_tool); the body is converted before it is clipped to the maximum number of characters
+-   the tools of the [dev profile](#_the_dev_profile), the [Tracer](tracer.md) and the [Backlog Tracer](tracer.md#_keep_messages_for_a_tool), when the body is not a file or a cached stream
     
 -   the [Split](../components/4.22.x/eips/split-eip.md) EIP without `streaming()`
     

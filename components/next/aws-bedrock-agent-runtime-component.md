@@ -1,10 +1,6 @@
 # AWS Bedrock Agent Runtime
 
-The AWS2 Bedrock component supports invoking a supported LLM model from [AWS Bedrock](https://aws.amazon.com/bedrock/) service.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Bedrock. More information is available at [Amazon Bedrock](https://aws.amazon.com/bedrock/).
+Get answers from your own documents with a knowledge base of Amazon Bedrock, and run its flows and agents from a route.
 
 -   **Category**: AI, Cloud
 -   **Use it as**: Producer only (`to`)
@@ -49,128 +45,217 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws-bedrock-agent-runtime://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (31) | [Component Options](#_generated_component) (34) | [Message Headers](#_generated_headers) (26) | [Message Body](#_generated_body)
 
-Required Bedrock component options
+## Example
 
-You have to provide the bedrockAgentRuntimeClient or the bedrockAgentRuntimeAsyncClient in the Registry or your accessKey and secretKey to access the [Amazon Bedrock](https://aws.amazon.com/bedrock/) service. When you provide only one of the two clients, the endpoint builds the other one from the credentials, region, proxy and endpoint override options, and without credentials options that client uses the default credentials provider chain of the AWS SDK.
+A knowledge base has your documents, for example from a bucket in S3. This route asks a question about them:
 
-## Usage
+**Java**
 
-### Supported operations
+```java
+from("direct:ask")
+    .setBody(constant("How long can I return my order?"))
+    .to("aws-bedrock-agent-runtime:docs?operation=retrieveAndGenerate"
+        + "&knowledgeBaseId=KB12345678&modelId={{model}}")
+    .log("${body}");
+```
 
-The component supports the following operations on the `operation` URI option:
+**XML**
 
--   `retrieveAndGenerate` — Query a Bedrock Knowledge Base and generate a grounded response from the selected model.
-    
--   `retrieve` — Run a semantic search against a Bedrock Knowledge Base and return the matched chunks without LLM generation.
-    
--   `invokeFlow` — Invoke a Bedrock Flow by id/alias and stream the resulting events back as Camel message headers.
-    
--   `invokeAgent` — Invoke a deployed Bedrock Agent by id/alias and stream the response back.
-    
--   `invokeInlineAgent` — Invoke an agent defined inline at invocation time (foundation model plus instruction).
-    
+```xml
+<route>
+  <from uri="direct:ask"/>
+  <setBody>
+    <constant>How long can I return my order?</constant>
+  </setBody>
+  <to uri="aws-bedrock-agent-runtime:docs?operation=retrieveAndGenerate&amp;knowledgeBaseId=KB12345678&amp;modelId={{model}}"/>
+  <log message="${body}"/>
+</route>
+```
 
-The `CamelAwsBedrockAgentRuntimeOperation` header overrides the `operation` option per exchange. With neither set, the exchange fails with an `IllegalArgumentException`.
+**YAML**
 
-### Retrieving from a Bedrock Knowledge Base
+```yaml
+- route:
+    from:
+      uri: direct:ask
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: How long can I return my order?
+        - to:
+            uri: aws-bedrock-agent-runtime:docs
+            parameters:
+              operation: retrieveAndGenerate
+              knowledgeBaseId: KB12345678
+              modelId: "{{model}}"
+        - log:
+            message: "${body}"
+```
 
-The `retrieve` operation performs a semantic search against a Bedrock Knowledge Base and returns the matching chunks without invoking an LLM. Use this when you want to plug retrieval into your own generation step, inspect retrieval quality, or build pagination on top of the knowledge base.
+```properties
+model = arn:aws:bedrock:eu-west-1::foundation-model/amazon.nova-lite-v1:0
+```
 
-Mandatory options:
+Bedrock looks for the parts of your documents that fit the question, and the model writes an answer from them. The answer is text in the body. The header `CamelAwsBedrockAgentRuntimeCitations` says which documents it comes from. The word `docs` after the colon is only a label.
 
--   `knowledgeBaseId` — the id of the Bedrock Knowledge Base to query.
-    
+Set the model with its ARN, as AWS asks for. To load new documents into the knowledge base, use [AWS Bedrock Agent](aws-bedrock-agent-component.md).
 
-The body of the in-message is the search query as a `String`. A `Map` or a Jackson `JsonNode` body is sent as JSON text, and another body is converted to a `String`. When `pojoRequest=true`, the body must be a `RetrieveRequest` (any retrieval-config knobs in that POJO are honored verbatim).
+To ask a second question in the same conversation, keep the header `CamelAwsBedrockAgentRuntimeSessionId` from the first answer, and send it again.
 
-The retrieval configuration can be tuned per exchange via the following headers:
+## Login
 
--   `CamelAwsBedrockAgentRuntimeNumberOfResults` (Integer) — maximum number of chunks to return.
-    
--   `CamelAwsBedrockAgentRuntimeSearchType` (String) — overrides the search type (`HYBRID` or `SEMANTIC`).
-    
--   `CamelAwsBedrockAgentRuntimeNextToken` (String) — pagination token returned by a previous call.
-    
+Tell Camel to log in the same way as the AWS command line:
 
-The producer surfaces the matched chunks as the out-message body (a `List<KnowledgeBaseRetrievalResult>`) and on the following headers:
+```properties
+camel.component.aws-bedrock-agent-runtime.use-default-credentials-provider = true
+camel.component.aws-bedrock-agent-runtime.region = eu-west-1
+```
 
--   `CamelAwsBedrockAgentRuntimeRetrievedResults` — the same `List<KnowledgeBaseRetrievalResult>` available on the body.
-    
--   `CamelAwsBedrockAgentRuntimeNextToken` — present when the response carries a pagination token.
-    
--   `CamelAwsBedrockAgentRuntimeRetrieveGuardrailAction` — present when the knowledge base applies a guardrail action.
-    
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
 
-### Invoking a Bedrock Flow
+Your user or role needs the rights `bedrock:RetrieveAndGenerate`, `bedrock:Retrieve` and `bedrock:InvokeModel`.
 
-The `invokeFlow` operation streams flow events using the AWS SDK async client; the producer transparently allocates a `BedrockAgentRuntimeAsyncClient` when the endpoint is configured with `operation=invokeFlow`. When the `CamelAwsBedrockAgentRuntimeOperation` header picks `invokeFlow`, `invokeAgent` or `invokeInlineAgent` on an endpoint of another operation, the async client is created when the first exchange needs it.
+For flows and agents, it needs `bedrock:InvokeFlow`, `bedrock:InvokeAgent` or `bedrock:InvokeInlineAgent`.
 
-Mandatory options:
+## Only Search
 
--   `flowIdentifier` — the unique id of the flow to invoke (overridable via the `CamelAwsBedrockAgentRuntimeFlowIdentifier` header).
-    
--   `flowAliasIdentifier` — the unique id of the flow alias to invoke (overridable via the `CamelAwsBedrockAgentRuntimeFlowAliasIdentifier` header).
-    
+The operation `retrieve` gives you the parts that fit, without an answer from a model. Use it to look at what the search finds, or to ask another model:
 
-Optional options:
+**Java**
 
--   `enableTrace` — when `true`, the producer collects the emitted ``FlowTraceEvent`s into the `CamelAwsBedrockAgentRuntimeFlowTraces`` header (overridable via `CamelAwsBedrockAgentRuntimeFlowEnableTrace`).
-    
+```java
+from("direct:search")
+    .setHeader("CamelAwsBedrockAgentRuntimeNumberOfResults", constant(5))
+    .to("aws-bedrock-agent-runtime:docs?operation=retrieve"
+        + "&knowledgeBaseId=KB12345678")
+    .split(body())
+        .log("${body.score}: ${body.content.text}");
+```
 
-The body of the in-message can be:
+**XML**
 
--   a `String` — wrapped in a single `FlowInput` targeting node `FlowInputNode`, output `document`;
-    
--   a `FlowInput` instance — used as the sole input to the flow;
-    
--   a `List<FlowInput>` — passed verbatim to the request (use this form to chain multiple flow inputs);
-    
--   a `Map` or a Jackson `JsonNode` — marshalled to JSON text and used as above;
-    
--   another body, such as a `byte[]`, an `InputStream` or a file, is converted to a `String` and used as above.
-    
+```xml
+<route>
+  <from uri="direct:search"/>
+  <setHeader name="CamelAwsBedrockAgentRuntimeNumberOfResults">
+    <constant>5</constant>
+  </setHeader>
+  <to uri="aws-bedrock-agent-runtime:docs?operation=retrieve&amp;knowledgeBaseId=KB12345678"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.score}: ${body.content.text}"/>
+  </split>
+</route>
+```
 
-When `pojoRequest=true`, the body must be an `InvokeFlowRequest` and is sent unchanged.
+**YAML**
 
-The producer collects emitted events into headers:
+```yaml
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - setHeader:
+            name: CamelAwsBedrockAgentRuntimeNumberOfResults
+            expression:
+              constant:
+                expression: 5
+        - to:
+            uri: aws-bedrock-agent-runtime:docs
+            parameters:
+              operation: retrieve
+              knowledgeBaseId: KB12345678
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.score}: ${body.content.text}"
+```
 
--   `CamelAwsBedrockAgentRuntimeFlowOutputs` — the list of \`FlowOutputEvent\`s emitted by the flow.
-    
--   `CamelAwsBedrockAgentRuntimeFlowTraces` — the list of \`FlowTraceEvent\`s (only when tracing is enabled).
-    
--   `CamelAwsBedrockAgentRuntimeFlowCompletionReason` — the completion reason reported by the flow (when present).
-    
+The body is a list of `KnowledgeBaseRetrievalResult`. These headers change the search. Their names start with `CamelAwsBedrockAgentRuntime`, which is left out here:
 
-The out-message body is the document of the last `FlowOutputEvent` (decoded as `String` when the document is a string, otherwise the raw `Document`). When the flow emits no outputs, the body is left untouched.
+ 
+| Header | What it does |
+| --- | --- |
+| `NumberOfResults` | The most parts that you want |
+| `SearchType` | `SEMANTIC` searches by meaning, and `HYBRID` also by words |
+| `NextToken` | The token of the next page. Camel sets it when there is one. Call the same step again to get that page |
 
-### Invoking a Bedrock Agent
+When the knowledge base has a guardrail, the header `RetrieveGuardrailAction` says what it did.
 
-The `invokeAgent` operation invokes a deployed Bedrock Agent. Like `invokeFlow` it uses the AWS SDK async client, and the producer transparently allocates a `BedrockAgentRuntimeAsyncClient` when the endpoint is configured with `operation=invokeAgent`.
+## Run a Flow
 
-Mandatory options:
+A flow is a workflow with prompts that you draw in the console of Amazon Bedrock. Start it with the operation `invokeFlow`:
 
--   `agentId` — the unique id of the agent to invoke (overridable via the `CamelAwsBedrockAgentRuntimeAgentId` header).
-    
--   `agentAliasId` — the unique id of the agent alias (overridable via the `CamelAwsBedrockAgentRuntimeAgentAliasId` header).
-    
+**Java**
 
-The in-message body is the input text sent to the agent. A `Map` or a Jackson `JsonNode` body is sent as JSON text, and another body is converted to a `String`. When `pojoRequest=true`, the body must be an `InvokeAgentRequest` and is sent unchanged.
+```java
+from("direct:flow")
+    .to("aws-bedrock-agent-runtime:flow?operation=invokeFlow"
+        + "&flowIdentifier=FLOW123456&flowAliasIdentifier=ALIAS12345")
+    .log("${header.CamelAwsBedrockAgentRuntimeFlowCompletionReason}: ${body}");
+```
 
-The agent APIs are session based. Set `sessionId` on the endpoint, or the `CamelAwsBedrockAgentRuntimeSessionId` header, to continue an existing conversation; when neither is supplied a random session id is generated for the invocation. The session id used is always echoed back on the `CamelAwsBedrockAgentRuntimeSessionId` header of the out-message so a route can reuse it on the next call.
+**XML**
+
+```xml
+<route>
+  <from uri="direct:flow"/>
+  <to uri="aws-bedrock-agent-runtime:flow?operation=invokeFlow&amp;flowIdentifier=FLOW123456&amp;flowAliasIdentifier=ALIAS12345"/>
+  <log message="${header.CamelAwsBedrockAgentRuntimeFlowCompletionReason}: ${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:flow
+      steps:
+        - to:
+            uri: aws-bedrock-agent-runtime:flow
+            parameters:
+              operation: invokeFlow
+              flowIdentifier: FLOW123456
+              flowAliasIdentifier: ALIAS12345
+        - log:
+            message: "${header.CamelAwsBedrockAgentRuntimeFlowCompletionReason}: ${body}"
+```
+
+The text of the body goes to the node `FlowInputNode` of the flow. A `Map` is sent as JSON text. For other nodes, send a `FlowInput` of the AWS library, or a list of them.
+
+The body is then the last output of the flow. When the flow has more than one, they are all in the header `CamelAwsBedrockAgentRuntimeFlowOutputs`. When it has none, the body does not change. With `enableTrace=true`, the header `CamelAwsBedrockAgentRuntimeFlowTraces` says what each node did.
+
+The headers `CamelAwsBedrockAgentRuntimeFlowIdentifier`, `CamelAwsBedrockAgentRuntimeFlowAliasIdentifier` and `CamelAwsBedrockAgentRuntimeFlowEnableTrace` replace the options for one message.
+
+## Ask an Agent
+
+> **Important**
+> AWS calls these agents _Bedrock Agents Classic_ now. They are closed for new customers since 30 July 2026. If you already use them, they go on working. This is about the operations `invokeAgent` and `invokeInlineAgent`, and not about knowledge bases. AWS says to use [Bedrock AgentCore](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-classic-maintenance-mode.html) for new agents. To build an agent with Camel, see [LangChain4j Agent](langchain4j-agent-component.md).
 
 **Java**
 
 ```java
 from("direct:agent")
-    .to("aws-bedrock-agent-runtime://label?operation=invokeAgent&agentId=RAWAGENTID&agentAliasId=RAWALIASID");
+    .to("aws-bedrock-agent-runtime:agent?operation=invokeAgent"
+        + "&agentId=AGENT12345&agentAliasId=ALIAS12345")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:agent"/>
+  <to uri="aws-bedrock-agent-runtime:agent?operation=invokeAgent&amp;agentId=AGENT12345&amp;agentAliasId=ALIAS12345"/>
+  <log message="${body}"/>
+</route>
 ```
 
 **YAML**
@@ -181,72 +266,115 @@ from("direct:agent")
       uri: direct:agent
       steps:
         - to:
-            uri: aws-bedrock-agent-runtime:label
+            uri: aws-bedrock-agent-runtime:agent
             parameters:
               operation: invokeAgent
-              agentId: RAWAGENTID
-              agentAliasId: RAWALIASID
+              agentId: AGENT12345
+              agentAliasId: ALIAS12345
+        - log:
+            message: "${body}"
 ```
 
-### Invoking an inline Bedrock Agent
+The question and the answer are text in the body. The headers `CamelAwsBedrockAgentRuntimeAgentId` and `CamelAwsBedrockAgentRuntimeAgentAliasId` replace the options for one message.
 
-The `invokeInlineAgent` operation defines the agent at invocation time instead of referencing a deployed one.
+An agent remembers the conversation by its session. Without one, Camel makes a new session for each message. The header `CamelAwsBedrockAgentRuntimeSessionId` has its ID after the call. Send the same header with the next question to go on.
 
-Mandatory options:
+### What You Get Back
 
--   `foundationModel` — the model backing the agent (overridable via the `CamelAwsBedrockAgentRuntimeAgentFoundationModel` header).
-    
--   `instruction` — the instruction given to the agent (overridable via the `CamelAwsBedrockAgentRuntimeAgentInstruction` header).
-    
+The names of these headers start with `CamelAwsBedrockAgentRuntime`, which is left out here:
 
-For the richer inline options (action groups, knowledge bases, collaborators, guardrails), set `pojoRequest=true` and send an `InvokeInlineAgentRequest` body, which is passed to AWS unchanged.
+ 
+| Header | What it has |
+| --- | --- |
+| `SessionId` | The session, for the next question |
+| `Citations` | The documents that the answer comes from |
+| `AgentReturnControl` | What the agent wants you to do, when it gives the work back to you |
+| `AgentFiles` | The files that the agent has made |
+| `AgentTraces` | The steps of the agent, with `enableTrace=true` |
 
-### Agent response and streaming output
+With `streamOutputMode=chunks`, the body is a list with the pieces of the answer. The route waits until the agent is done, also with this option.
 
-Both agent operations stream their response. The producer collects the emitted events into headers:
+### An Agent Without a Setup
 
--   `CamelAwsBedrockAgentRuntimeAgentTraces` — the trace events (only when tracing is enabled via `enableTrace` or the `CamelAwsBedrockAgentRuntimeAgentEnableTrace` header).
-    
--   `CamelAwsBedrockAgentRuntimeAgentReturnControl` — the return-control payloads, emitted when the agent asks the caller to fulfil an action.
-    
--   `CamelAwsBedrockAgentRuntimeAgentFiles` — the files emitted by the agent.
-    
--   `CamelAwsBedrockAgentRuntimeCitations` — the citations attributed to the response chunks.
-    
+The operation `invokeInlineAgent` needs no agent in AWS. You say with each call which model it uses, and what it must do:
 
-The out-message body depends on `streamOutputMode`:
+**Java**
 
--   `complete` (the default) — the response chunks are accumulated and the body is the full text as a `String`.
-    
--   `chunks` — the body is the `List<String>` of individual chunks.
-    
+```java
+from("direct:inline")
+    .to("aws-bedrock-agent-runtime:agent?operation=invokeInlineAgent"
+        + "&foundationModel={{agentModel}}&instruction={{instruction}}")
+    .log("${body}");
+```
 
-The mode can be overridden per exchange with the `CamelAwsBedrockAgentRuntimeAgentStreamOutputMode` header.
+**XML**
 
-### Static credentials, Default Credential Provider and Profile Credentials Provider
+```xml
+<route>
+  <from uri="direct:inline"/>
+  <to uri="aws-bedrock-agent-runtime:agent?operation=invokeInlineAgent&amp;foundationModel={{agentModel}}&amp;instruction={{instruction}}"/>
+  <log message="${body}"/>
+</route>
+```
 
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
+**YAML**
 
-The order of evaluation for Default Credentials Provider is the following:
+```yaml
+- route:
+    from:
+      uri: direct:inline
+      steps:
+        - to:
+            uri: aws-bedrock-agent-runtime:agent
+            parameters:
+              operation: invokeInlineAgent
+              foundationModel: "{{agentModel}}"
+              instruction: "{{instruction}}"
+        - log:
+            message: "${body}"
+```
 
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
+```properties
+agentModel = eu.amazon.nova-2-lite-v1:0
+instruction = You help the customers of a shop. Answer in two sentences or less.
+```
 
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
+AWS wants an instruction with at least 40 characters. For tools, knowledge bases and guardrails, make an `InvokeInlineAgentRequest` with the AWS library, and set `pojoRequest=true`.
 
-Only one of static, default and profile credentials could be used at the same time.
+## All Operations
 
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
+Set the operation with the option `operation`, or for one message with the header `CamelAwsBedrockAgentRuntimeOperation`. There is no default.
+
+  
+| Operation | Needs | What you get |
+| --- | --- | --- |
+| `retrieveAndGenerate` | `knowledgeBaseId`, `modelId` | The answer as text |
+| `retrieve` | `knowledgeBaseId` | A list of `KnowledgeBaseRetrievalResult` |
+| `invokeFlow` | `flowIdentifier`, `flowAliasIdentifier` | The last output of the flow |
+| `invokeAgent` | `agentId`, `agentAliasId` | The answer as text |
+| `invokeInlineAgent` | `foundationModel`, `instruction` | The answer as text |
+
+## Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+_Java-only: the request is an object of the AWS library_
+
+```java
+from("direct:returns")
+    .setBody(e -> RetrieveRequest.builder()
+        .knowledgeBaseId("KB12345678")
+        .retrievalQuery(q -> q.text(e.getMessage().getBody(String.class)))
+        .retrievalConfiguration(c -> c.vectorSearchConfiguration(v -> v
+            .filter(RetrievalFilter.fromEqualsValue(f -> f
+                .key("topic").value(Document.fromString("returns"))))))
+        .build())
+    .to("aws-bedrock-agent-runtime:docs?operation=retrieve&pojoRequest=true");
+```
+
+This one searches only in documents that have the value `returns` in the field `topic`.
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client), with the option `bedrockAgentRuntimeClient`. Flows and agents use `bedrockAgentRuntimeAsyncClient`.
 
 ## Configuring Options
 

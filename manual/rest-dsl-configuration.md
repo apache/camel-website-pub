@@ -49,10 +49,10 @@ The names are for Java, XML and YAML. As a property, `bindingMode` is `camel.res
   
 | Option | What it does | Default |
 | --- | --- | --- |
-| `component` | The component that serves the requests: `platform-http`, `servlet`, `jetty`, `netty-http` or `undertow`. When not set, Camel uses the one that is in the project. |  |
+| `component` | The component that serves the requests: `platform-http` (recommended), `servlet`, `jetty`, `undertow` or `netty-http`. When not set, Camel uses the one that is in the project. |  |
 | `contextPath` | A path in front of all services, such as `/api` |  |
 | `host` | The host name to listen on |  |
-| `port` | The port, for `jetty`, `netty-http` and `undertow`, which start their own server. The others use the port of the server they run on: `camel.server.port` with Camel Main, `server.port` with Spring Boot, and the one of the servlet container. |  |
+| `port` | The port, for `jetty`, `undertow` and `netty-http`, which start their own server. The others use the port of the server they run on: `camel.server.port` with Camel Main, `server.port` with Spring Boot, and the one of the servlet container. |  |
 | `scheme` | `http` or `https` |  |
 
 ### JSON and XML
@@ -152,20 +152,20 @@ restConfiguration()
 
 ## OAuth Bearer Token Validation
 
-To check the token of the `Authorization` header of each request, set `oauthProfile`. It works with `platform-http`, `servlet`, `jetty`, `netty-http` and `undertow`:
+To check the token of the `Authorization` header of each request, set `oauthProfile`. It works with `platform-http`, `servlet`, `jetty`, `undertow` and `netty-http`:
 
 **Java**
 
 ```java
 restConfiguration()
-    .component("netty-http")
+    .component("platform-http")
     .endpointProperty("oauthProfile", "myprofile");
 ```
 
 **XML**
 
 ```xml
-<restConfiguration component="netty-http">
+<restConfiguration component="platform-http">
     <endpointProperty key="oauthProfile" value="myprofile"/>
 </restConfiguration>
 ```
@@ -174,7 +174,7 @@ restConfiguration()
 
 ```yaml
 - restConfiguration:
-    component: netty-http
+    component: platform-http
     endpointProperty:
       - key: oauthProfile
         value: myprofile

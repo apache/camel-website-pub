@@ -79,17 +79,20 @@ The other vaults have a form of their own, see their sections below.
 
 ### Version Syntax
 
-HashiCorp Vault, IBM Secrets Manager and CyberArk Conjur can return a specific version of a secret, with the `@` suffix:
+Without a version, you get the current value. To read one version of a secret, put it at the end with an `@`:
 
-```text
-{{hashicorp:secret:route@2}}                              (1)
-{{hashicorp:secret:route:defaultValue@2}}                 (2)
-{{hashicorp:secret:database#username:admin@2}}            (3)
-{{ibm:default:route@2}}                                   (4)
-{{cyberark:route@2}}                                      (5)
-```
+ 
+| Placeholder | Gives |
+| --- | --- |
+| `{{hashicorp:secret:route@2}}` | Version 2 of the secret `route` |
+| `{{hashicorp:secret:route:changeit@2}}` | The same, or `changeit`. The version comes after the default value. |
+| `{{hashicorp:secret:database#username@2}}` | The field `username` in version 2 of the secret `database` |
+| `{{aws:route@2cd551fc-a160-44ac-b904-8ecffd53a7c0}}` | AWS, Azure and IBM have no numbers: use the ID of the version |
 
-<table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>HashiCorp: secret <code>route</code> at version 2, from the <code>secret</code> engine.</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>HashiCorp: secret <code>route</code> at version 2, with a default value.</td></tr><tr><td><i class="conum" data-value="3"></i><b>3</b></td><td>HashiCorp: field <code>username</code> of secret <code>database</code> at version 2.</td></tr><tr><td><i class="conum" data-value="4"></i><b>4</b></td><td>IBM: secret <code>route</code> at version 2, from the <code>default</code> secret group.</td></tr><tr><td><i class="conum" data-value="5"></i><b>5</b></td><td>CyberArk: secret <code>route</code> at version 2.</td></tr></tbody></table>
+This works in the same way for AWS Secrets Manager, Azure, CyberArk, Google, HashiCorp and IBM.
+
+> **Warning**
+> Because of this, a default value cannot have an `@` in it, such as a mail address: Camel takes the text after the `@` as the version.
 
 ## When the vault does not answer
 

@@ -1,13 +1,9 @@
 # AWS RedshiftData
 
-The AWS2 Redshift Data component supports the following operations on [AWS Redshift](https://aws.amazon.com/redshift/):
+Run SQL in Amazon Redshift, the data warehouse of AWS. Camel uses the Redshift Data API, so you need no JDBC driver and no open connection.
 
--   listDatabases, listSchemas, listStatements, listTables, describeTable, executeStatement, batchExecuteStatement, cancelStatement, describeStatement, getStatementResult
-    
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Redshift. More information is available at [AWS Redshift](https://aws.amazon.com/redshift/).
+> **Tip**
+> For many small statements, or to read rows as maps, use [SQL](sql-component.md) with the JDBC driver of Redshift. This component fits for a few statements that may take long, and from places that cannot connect to the cluster, such as a Lambda function.
 
 -   **Category**: Cloud, Serverless, Database, Big Data
 -   **Use it as**: Producer only (`to`)
@@ -43,90 +39,50 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-redshift-data://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (31) | [Message Body](#_generated_body)
 
-Required Redshift Data component options
+## Example
 
-You have to provide the awsRedshiftDataClient in the Registry or your accessKey and secretKey to access the [AWS Redshift](https://aws.amazon.com/redshift/) service.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Redshift Producer operations
-
-Camel-AWS Redshift Data component provides the following operation on the producer side:
-
--   listDatabases
-    
--   listSchemas
-    
--   listStatements
-    
--   listTables
-    
--   describeTable
-    
--   executeStatement
-    
--   batchExecuteStatement
-    
--   cancelStatement
-    
--   describeStatement
-    
--   getStatementResult
-    
-
-## Examples
-
-### Producer Examples
-
--   listDatabases: this operation will list redshift databases
-    
+This route counts the orders, waits for the result, and reads it:
 
 **Java**
 
 ```java
-from("direct:listDatabases")
-    .to("aws2-redshift-data://test?awsRedshiftDataClient=#awsRedshiftDataClient&operation=listDatabases");
+from("direct:count")
+    .setHeader("CamelAwsRedshiftDataWorkGroupName", constant("shop-wg"))
+    .setHeader("CamelAwsRedshiftDataDatabase", constant("dev"))
+    .setHeader("CamelAwsRedshiftDataSqlStatement",
+        constant("SELECT count(*) FROM orders"))
+    .setHeader("CamelAwsRedshiftDataWaitTimeSeconds", constant("30"))
+    .to("aws2-redshift-data:shop?operation=executeStatement")
+    .setHeader("CamelAwsRedshiftDataStatementId", simple("${body.id}"))
+    .to("aws2-redshift-data:shop?operation=getStatementResult")
+    .log("${body.records}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:listDatabases"/>
-  <to uri="aws2-redshift-data://test?awsRedshiftDataClient=#awsRedshiftDataClient&amp;operation=listDatabases"/>
+  <from uri="direct:count"/>
+  <setHeader name="CamelAwsRedshiftDataWorkGroupName">
+    <constant>shop-wg</constant>
+  </setHeader>
+  <setHeader name="CamelAwsRedshiftDataDatabase">
+    <constant>dev</constant>
+  </setHeader>
+  <setHeader name="CamelAwsRedshiftDataSqlStatement">
+    <constant>SELECT count(*) FROM orders</constant>
+  </setHeader>
+  <setHeader name="CamelAwsRedshiftDataWaitTimeSeconds">
+    <constant>30</constant>
+  </setHeader>
+  <to uri="aws2-redshift-data:shop?operation=executeStatement"/>
+  <setHeader name="CamelAwsRedshiftDataStatementId">
+    <simple>${body.id}</simple>
+  </setHeader>
+  <to uri="aws2-redshift-data:shop?operation=getStatementResult"/>
+  <log message="${body.records}"/>
 </route>
 ```
 
@@ -135,28 +91,219 @@ from("direct:listDatabases")
 ```yaml
 - route:
     from:
-      uri: direct:listDatabases
+      uri: direct:count
       steps:
+        - setHeader:
+            name: CamelAwsRedshiftDataWorkGroupName
+            expression:
+              constant:
+                expression: shop-wg
+        - setHeader:
+            name: CamelAwsRedshiftDataDatabase
+            expression:
+              constant:
+                expression: dev
+        - setHeader:
+            name: CamelAwsRedshiftDataSqlStatement
+            expression:
+              constant:
+                expression: SELECT count(*) FROM orders
+        - setHeader:
+            name: CamelAwsRedshiftDataWaitTimeSeconds
+            expression:
+              constant:
+                expression: "30"
         - to:
-            uri: aws2-redshift-data://test
+            uri: aws2-redshift-data:shop
             parameters:
-              awsRedshiftDataClient: "#awsRedshiftDataClient"
-              operation: listDatabases
+              operation: executeStatement
+        - setHeader:
+            name: CamelAwsRedshiftDataStatementId
+            expression:
+              simple:
+                expression: "${body.id}"
+        - to:
+            uri: aws2-redshift-data:shop
+            parameters:
+              operation: getStatementResult
+        - log:
+            message: "${body.records}"
 ```
 
-### Using a POJO as body
+Redshift runs a statement in the background, so you need two steps:
 
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as body. In AWS Redshift Data there are multiple operations you can submit, as an example for List Databases request, you can do something like:
+1.  `executeStatement` starts it. The body is the answer of AWS, with the ID of the statement. With `CamelAwsRedshiftDataWaitTimeSeconds`, Redshift waits up to that time before it answers. Without it, the answer comes at once.
+    
+2.  `getStatementResult` reads the rows, with the ID from the first step. It fails when the statement is not done yet.
+    
 
-_Java-only: using a POJO request body with the AWS SDK builder_
+The word `shop` after the colon is only a label.
+
+## Check a Long Statement
+
+> **Warning**
+> A statement with an error in it does **not** fail the step `executeStatement`. You see the error when you ask for the state, or when you read the result.
+
+For a statement that takes long, such as a `COPY` or an `UPDATE`, ask for its state until it is done:
+
+**Java**
 
 ```java
-from("direct:start")
-  .setBody(ListDatabases.builder().database("database1").build())
-  .to("aws2-redshift-data://test?awsRedshiftDataClient=#awsRedshiftDataClient&operation=listDatabases&pojoRequest=true")
+from("direct:load")
+    .setHeader("CamelAwsRedshiftDataStatementId", simple("${body.id}"))
+    .loopDoWhile(simple(
+        "${body.statusAsString} !in 'FINISHED,FAILED,ABORTED'"))
+        .delay(5000).end()
+        .to("aws2-redshift-data:shop?operation=describeStatement")
+    .end()
+    .log("The statement is ${body.statusAsString}");
 ```
 
-In this way you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
+**XML**
+
+```xml
+<route>
+  <from uri="direct:load"/>
+  <setHeader name="CamelAwsRedshiftDataStatementId">
+    <simple>${body.id}</simple>
+  </setHeader>
+  <loop doWhile="true">
+    <simple>${body.statusAsString} !in 'FINISHED,FAILED,ABORTED'</simple>
+    <delay>
+      <constant>5000</constant>
+    </delay>
+    <to uri="aws2-redshift-data:shop?operation=describeStatement"/>
+  </loop>
+  <log message="The statement is ${body.statusAsString}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:load
+      steps:
+        - setHeader:
+            name: CamelAwsRedshiftDataStatementId
+            expression:
+              simple:
+                expression: "${body.id}"
+        - loop:
+            doWhile: true
+            expression:
+              simple:
+                expression: "${body.statusAsString} !in 'FINISHED,FAILED,ABORTED'"
+            steps:
+              - delay:
+                  expression:
+                    constant:
+                      expression: 5000
+              - to:
+                  uri: aws2-redshift-data:shop
+                  parameters:
+                    operation: describeStatement
+        - log:
+            message: "The statement is ${body.statusAsString}"
+```
+
+The status is `FINISHED`, `FAILED` or `ABORTED` at the end. After `describeStatement`, the text of the error is in `${body.error}`.
+
+To not ask at all, set the header `CamelAwsRedshiftDataWithEvent` to `true`. Redshift then sends an event to [AWS EventBridge](aws2-eventbridge-component.md) when the statement is done.
+
+## Which Database and User
+
+Each message says where to run the statement. The names of the headers start with `CamelAwsRedshiftData`, which is left out here:
+
+ 
+| Your database | Headers |
+| --- | --- |
+| Redshift Serverless | `WorkGroupName`, `Database` |
+| A cluster, with a user of the database | `ClusterIdentifier`, `Database`, `DbUser` |
+| With a user and password from AWS Secrets Manager | `SecretArn`, `Database`, and the workgroup or the cluster |
+
+The operations that ask about a statement, such as `getStatementResult`, need only its ID.
+
+## Values in the SQL
+
+> **Caution**
+> Do not put text from outside into the SQL. Somebody could send SQL instead of a value. Use parameters.
+
+Write `:name` in the SQL, and give the values in a header. They are objects of the AWS library, so this needs Java:
+
+_Java-only: the parameters are objects of the AWS library_
+
+```java
+from("direct:ordersOfShop")
+    .setHeader("CamelAwsRedshiftDataWorkGroupName", constant("shop-wg"))
+    .setHeader("CamelAwsRedshiftDataDatabase", constant("dev"))
+    .setHeader("CamelAwsRedshiftDataSqlStatement",
+        constant("SELECT id, total FROM orders WHERE shop = :shop"))
+    .process(e -> e.getMessage().setHeader("CamelAwsRedshiftDataSqlParameterList",
+        List.of(SqlParameter.builder()
+            .name("shop")
+            .value(e.getMessage().getHeader("shop", String.class))
+            .build())))
+    .to("aws2-redshift-data:shop?operation=executeStatement");
+```
+
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-redshift-data.use-default-credentials-provider = true
+camel.component.aws2-redshift-data.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right of each operation that you use, such as `redshift-data:ExecuteStatement` and `redshift-data:GetStatementResult`. Without a secret, it also needs `redshift-serverless:GetCredentials`, or `redshift:GetClusterCredentials` for a cluster.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsRedshiftDataOperation`. The names of all headers start with `CamelAwsRedshiftData`, which is left out here. All operations except the four that take a `StatementId` or list statements also need the headers of [Which Database and User](#_which_database_and_user).
+
+The body is always the answer of AWS, as an object of its library.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| **Statements** |
+| `executeStatement` | Starts one statement | `SqlStatement`, `SqlParameterList`, `StatementName`, `WaitTimeSeconds`, `WithEvent`, `ResultFormat`, `ClientToken` |
+| `batchExecuteStatement` | Starts up to 40 statements, one after the other. When one fails, all are undone | `SqlStatementList`, `SqlParameterList`, `StatementName`, `WaitTimeSeconds`, `WithEvent`, `ExecutionMode` |
+| `describeStatement` | Shows the state of a statement | `StatementId` |
+| `getStatementResult` | Reads the rows of a statement | `StatementId`, `NextToken`, `WaitTimeSeconds` |
+| `cancelStatement` | Stops a statement | `StatementId` |
+| `listStatements` | Lists the latest statements. Without `Status`, only the finished ones | `Status`, `StatementName`, `RoleLevel`, `StatementsMaxResults`, `NextToken` |
+| **Databases and tables** |
+| `listDatabases` | Lists the databases | `DatabasesMaxResults`, `NextToken` |
+| `listSchemas` | Lists the schemas | `SchemaPattern`, `SchemasMaxResults`, `NextToken` |
+| `listTables` | Lists the tables | `SchemaPattern`, `TablePattern`, `TablesMaxResults`, `NextToken` |
+| `describeTable` | Lists the columns of a table | `Schema`, `Table`, `DescribeTableMaxResults`, `NextToken` |
+
+Long lists and results come in pages. `${body.nextToken}` has the token of the next page. Put it into the header `CamelAwsRedshiftDataNextToken`, and call the operation again.
+
+Statements do not share a session, so a temporary table is gone in the next one. Set `CamelAwsRedshiftDataSessionKeepAliveSeconds` to keep the session open, and send `${body.sessionId}` in the header `CamelAwsRedshiftDataSessionId` with the next statement.
+
+## Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+_Java-only: the request is an object of the AWS library_
+
+```java
+from("direct:tables")
+    .setBody(constant(ListTablesRequest.builder()
+        .workgroupName("shop-wg")
+        .database("dev")
+        .schemaPattern("public")
+        .build()))
+    .to("aws2-redshift-data:shop?operation=listTables&pojoRequest=true");
+```
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

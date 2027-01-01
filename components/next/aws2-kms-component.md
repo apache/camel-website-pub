@@ -1,10 +1,6 @@
 # AWS Key Management Service (KMS)
 
-The AWS2 KMS component supports the ability to work with keys stored in [AWS KMS](https://aws.amazon.com/kms/) instances.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon KMS. More information is available at [Amazon KMS](https://aws.amazon.com/kms/).
+Encrypt and decrypt data with a key that never leaves AWS. You can also create and manage the keys.
 
 -   **Category**: Cloud, Management
 -   **Use it as**: Producer only (`to`)
@@ -50,104 +46,35 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-kms://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (15) | [Message Body](#_generated_body)
 
-Required KMS component options
+## Example
 
-You have to provide the amazonKmsClient in the Registry or your accessKey and secretKey to access the [Amazon KMS](https://aws.amazon.com/kms/) service.
+This route encrypts the files of a folder:
 
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### KMS Producer operations
-
-Camel-AWS KMS component provides the following operation on the producer side:
-
--   listKeys
-    
--   createKey
-    
--   disableKey
-    
--   scheduleKeyDeletion
-    
--   describeKey
-    
--   enableKey
-    
--   encrypt: encrypts the plaintext bytes in the body with the key of the `CamelAwsKMSKeyId` header. The optional `CamelAwsKMSEncryptionContext`, `CamelAwsKMSEncryptionAlgorithm` and `CamelAwsKMSGrantTokens` headers give the encryption context, algorithm and grant tokens. The body of the result is the `EncryptResponse`, whose ciphertext blob is the encrypted data.
-    
--   decrypt: decrypts the ciphertext bytes in the body. The `CamelAwsKMSKeyId` header is optional, as KMS can tell the key from the ciphertext of a symmetric key. The encryption context header must hold the same context that encrypt used. The body of the result is the `DecryptResponse`, whose plaintext is the decrypted data: treat it as secret and do not log it.
-    
--   generateDataKey: generates a data key for envelope encryption with the key of the `CamelAwsKMSKeyId` header. The `CamelAwsKMSDataKeySpec` header (`AES_128` or `AES_256`) or the `CamelAwsKMSNumberOfBytes` header gives its length. The body of the result is the `GenerateDataKeyResponse`, which holds the plaintext data key and its ciphertext: treat the plaintext as secret, use it to encrypt the data locally, store only the ciphertext, and do not log the plaintext.
-    
-
-The `operation` option is not required: the `CamelAwsKMSOperation` header can give the operation per message.
-
-The producer has a health check that calls `listKeys` with a limit of 1. When producer health checks are enabled (`camel.health.producersEnabled=true`), the credentials need the `kms:ListKeys` permission, or the health check reports DOWN.
-
-Encrypting and then decrypting needs a step in between, as the `EncryptResponse` body cannot go straight into decrypt: extract its ciphertext blob first, for example with the Simple expression `simple("${body.ciphertextBlob.asByteArray}")`.
-
-_Java-only: encrypt, extract the ciphertext blob, then decrypt_
+**Java**
 
 ```java
-from("direct:encrypt")
-    .setHeader(KMS2Constants.KEY_ID, constant("123"))
-    .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=encrypt")
+from("file:plain")
+    .setHeader("CamelAwsKMSKeyId", constant("alias/orders"))
+    .to("aws2-kms:keys?operation=encrypt")
     .setBody(simple("${body.ciphertextBlob.asByteArray}"))
-    .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=decrypt");
-```
-
-## Examples
-
-### Producer Examples
-
--   listKeys: this operation will list the available keys in KMS
-    
-
-**Java**
-
-```java
-from("direct:listKeys")
-    .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=listKeys");
+    .to("file:encrypted");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:listKeys"/>
-  <to uri="aws2-kms://test?kmsClient=#amazonKmsClient&amp;operation=listKeys"/>
+  <from uri="file:plain"/>
+  <setHeader name="CamelAwsKMSKeyId">
+    <constant>alias/orders</constant>
+  </setHeader>
+  <to uri="aws2-kms:keys?operation=encrypt"/>
+  <setBody>
+    <simple>${body.ciphertextBlob.asByteArray}</simple>
+  </setBody>
+  <to uri="file:encrypted"/>
 </route>
 ```
 
@@ -156,110 +83,46 @@ from("direct:listKeys")
 ```yaml
 - route:
     from:
-      uri: direct:listKeys
-      steps:
-        - to:
-            uri: aws2-kms://test
-            parameters:
-              kmsClient: "#amazonKmsClient"
-              operation: listKeys
-```
-
--   createKey: this operation will create a key in KMS
-    
-
-**Java**
-
-```java
-from("direct:createKey")
-    .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=createKey");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:createKey"/>
-  <to uri="aws2-kms://test?kmsClient=#amazonKmsClient&amp;operation=createKey"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:createKey
-      steps:
-        - to:
-            uri: aws2-kms://test
-            parameters:
-              kmsClient: "#amazonKmsClient"
-              operation: createKey
-```
-
--   disableKey: this operation will disable a key in KMS
-    
-
-**Java**
-
-```java
-from("direct:disableKey")
-    .setHeader(KMS2Constants.KEY_ID, constant("123"))
-    .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=disableKey");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:disableKey"/>
-    <setHeader name="CamelAwsKMSKeyId">
-        <constant>123</constant>
-    </setHeader>
-    <to uri="aws2-kms://test?kmsClient=#amazonKmsClient&amp;operation=disableKey"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:disableKey
+      uri: file:plain
       steps:
         - setHeader:
             name: CamelAwsKMSKeyId
             expression:
               constant:
-                expression: "123"
+                expression: alias/orders
         - to:
-            uri: aws2-kms://test
+            uri: aws2-kms:keys
             parameters:
-              kmsClient: "#amazonKmsClient"
-              operation: disableKey
+              operation: encrypt
+        - setBody:
+            expression:
+              simple:
+                expression: "${body.ciphertextBlob.asByteArray}"
+        - to:
+            uri: file:encrypted
 ```
 
--   enableKey: this operation will enable a key in KMS
-    
+And this one decrypts them:
 
 **Java**
 
 ```java
-from("direct:enableKey")
-    .setHeader(KMS2Constants.KEY_ID, constant("123"))
-    .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=enableKey");
+from("file:encrypted")
+    .to("aws2-kms:keys?operation=decrypt")
+    .setBody(simple("${body.plaintext.asByteArray}"))
+    .to("file:decrypted");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:enableKey"/>
-    <setHeader name="CamelAwsKMSKeyId">
-        <constant>123</constant>
-    </setHeader>
-    <to uri="aws2-kms://test?kmsClient=#amazonKmsClient&amp;operation=enableKey"/>
+  <from uri="file:encrypted"/>
+  <to uri="aws2-kms:keys?operation=decrypt"/>
+  <setBody>
+    <simple>${body.plaintext.asByteArray}</simple>
+  </setBody>
+  <to uri="file:decrypted"/>
 </route>
 ```
 
@@ -268,33 +131,110 @@ from("direct:enableKey")
 ```yaml
 - route:
     from:
-      uri: direct:enableKey
+      uri: file:encrypted
       steps:
-        - setHeader:
-            name: CamelAwsKMSKeyId
-            expression:
-              constant:
-                expression: "123"
         - to:
-            uri: aws2-kms://test
+            uri: aws2-kms:keys
             parameters:
-              kmsClient: "#amazonKmsClient"
-              operation: enableKey
+              operation: decrypt
+        - setBody:
+            expression:
+              simple:
+                expression: "${body.plaintext.asByteArray}"
+        - to:
+            uri: file:decrypted
 ```
 
-### Using a POJO as body
+The component gives you the response of AWS, so the `setBody` takes the bytes out of it. To decrypt, you do not need the key ID, as AWS finds it in the data.
 
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body. In AWS KMS there are multiple operations you can submit, as an example for List keys request, you can do something like:
+The key can be an ID, an ARN, or an alias as here. The word `keys` after the colon is only a label.
 
-_Java-only: using a POJO request body with the AWS SDK builder_
+> **Important**
+> AWS encrypts at most **4 KB** in this way. For more, see [More Than 4 KB](#_more_than_4_kb).
+
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-kms.use-default-credentials-provider = true
+camel.component.aws2-kms.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the rights `kms:Encrypt` and `kms:Decrypt`, for this key.
+
+## More Than 4 KB
+
+Let AWS make a data key. You encrypt the data with it on your side, and store the encrypted key next to the data:
+
+-   Call `operation=generateDataKey`, with the header `CamelAwsKMSDataKeySpec` set to `AES_256`.
+    
+-   `${body.plaintext.asByteArray}` is the key. Encrypt the data with it, such as with the [Crypto](dataformats/crypto-dataformat.md) data format. Do not log it or store it.
+    
+-   `${body.ciphertextBlob.asByteArray}` is the same key, encrypted. Store it with the data. To read the data later, decrypt this key first.
+    
+
+When you store the data in S3, you do not need this, as [S3](aws2-s3-component.md) can encrypt each object with your key.
+
+### Bind the Data to Something
+
+With the header `CamelAwsKMSEncryptionContext`, a `Map` of texts such as the number of the order, you get the data back only with the same map. It is not secret, and AWS writes it to its log.
+
+For a key with a public and a private part, set the header `CamelAwsKMSEncryptionAlgorithm`, and the header `CamelAwsKMSKeyId` also to decrypt.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsKMSOperation`. The names of all headers start with `CamelAwsKMS`, which is left out here.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| `encrypt` | Encrypts the body | `KeyId`, `EncryptionContext`, `EncryptionAlgorithm`, `GrantTokens` |
+| `decrypt` | Decrypts the body | `EncryptionContext`, `KeyId`, `EncryptionAlgorithm`, `GrantTokens` |
+| `generateDataKey` | Makes a data key | `KeyId`, `DataKeySpec`, `NumberOfBytes`, `EncryptionContext`, `GrantTokens` |
+| `createKey` | Creates a key. Afterwards, `KeyId` and `KeyArn` say which | `Description` |
+| `describeKey` | Shows a key | `KeyId` |
+| `listKeys` | Lists the keys. When `IsTruncated` is `true`, call it again for the next page | `Limit`, `Marker` |
+| `enableKey`, `disableKey` | Turns a key on or off | `KeyId` |
+| `scheduleKeyDeletion` | Deletes a key after some days. **Nobody can read the data after that** | `KeyId`, `PendingWindowInDays` |
+
+## Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+_Java-only: the request is an object of the AWS library_
 
 ```java
-from("direct:createUser")
-     .setBody(ListKeysRequest.builder().limit(10).build())
-     .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=listKeys&pojoRequest=true")
+from("direct:someKeys")
+    .setBody(constant(ListKeysRequest.builder().limit(10).build()))
+    .to("aws2-kms:keys?operation=listKeys&pojoRequest=true")
+    .log("${body.keys.size} keys");
 ```
 
-In this way, you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
+> **Note**
+> With `camel.health.producers-enabled = true`, the health check needs the right `kms:ListKeys`. Without it, the check is down.
+
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+```bash
+camel infra run aws kms --background
+```
+
+Tell Camel to use it:
+
+```properties
+camel.component.aws2-kms.access-key = accesskey
+camel.component.aws2-kms.secret-key = secretkey
+camel.component.aws2-kms.region = us-east-1
+camel.component.aws2-kms.override-endpoint = true
+camel.component.aws2-kms.uri-endpoint-override = http://localhost:4566
+```
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

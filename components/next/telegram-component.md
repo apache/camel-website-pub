@@ -430,16 +430,18 @@ from("telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHer
 
 The Telegram component supports usage in the **webhook mode** using the **camel-webhook** component.
 
-To enable webhook mode, users need first to add a REST implementation to their application. Maven users, for example, can add **netty-http** to their `pom.xml` file:
+To enable webhook mode, the application needs a REST component that receives the calls of the webhook, such as [Platform HTTP](platform-http-component.md), which uses the HTTP server of the runtime. With Camel Main, add `camel-platform-http-main` to the `pom.xml` file, and turn on the HTTP server with `camel.server.enabled=true`:
 
 ```xml
 <dependency>
     <groupId>org.apache.camel</groupId>
-    <artifactId>camel-netty-http</artifactId>
+    <artifactId>camel-platform-http-main</artifactId>
     <version>x.x.x</version>
     <!-- use the same version as your Camel core version -->
 </dependency>
 ```
+
+With Spring Boot, add `camel-platform-http-starter` instead. `camel run` has the HTTP server already.
 
 Once done, you need to prepend the webhook URI to the telegram URI you want to use.
 

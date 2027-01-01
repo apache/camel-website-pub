@@ -1,25 +1,6 @@
 # AWS Config Service
 
-The AWS Config component manages the rules and conformance packs of [AWS Config](https://aws.amazon.com/config/), the AWS service that records the configuration of your AWS resources and evaluates it against the rules you define.
-
-The producer supports the following operations, set with the `operation` option or the `CamelAwsConfigOperation` header:
-
--   `putConfigRule`: adds or updates a config rule. The `CamelAwsConfigRuleSource` header (the owner of the rule: `AWS`, `CUSTOM_LAMBDA` or `CUSTOM_POLICY`) is required; `CamelAwsConfigRuleName` and `CamelAwsConfigRuleSourceIdentifier` set the rule name and the identifier of the rule.
-    
--   `removeConfigRule`: deletes the config rule named by the `CamelAwsConfigRuleName` header.
-    
--   `describeRuleCompliance`: describes the compliance of the config rules, or of the rule named by the `CamelAwsConfigRuleName` header.
-    
--   `putConformancePack`: adds or updates the conformance pack named by the `CamelAwsConformancePackName` header, from the template in S3 (`CamelAwsConfigConformacePackS3TemplateURI`) or the template body (`CamelAwsConfigConformacePackTemplateBody`).
-    
--   `removeConformancePack`: deletes the conformance pack named by the `CamelAwsConformancePackName` header.
-    
-
-With `pojoRequest=true`, each operation takes the AWS SDK request as the message body instead (such as a `PutConfigRuleRequest` for `putConfigRule`).
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Config. More information is available at [Amazon Config](https://aws.amazon.com/config/).
+Set up the rules of AWS Config from a route, and ask if your resources follow them.
 
 -   **Category**: Cloud, Management
 -   **Use it as**: Producer only (`to`)
@@ -56,48 +37,41 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws-config://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
-Required Config component options
+## Example
 
-You have to provide the ConfigClient in the Registry or your accessKey and secretKey to access the [Amazon Config](https://aws.amazon.com/config/) service.
+This route adds a rule of AWS, which checks that all your S3 buckets keep old versions:
 
-## Usage
+**Java**
 
-### Static credentials, Default Credential Provider and Profile Credentials Provider
+```java
+from("direct:addRule")
+    .setHeader("CamelAwsConfigRuleName", constant("buckets-with-versions"))
+    .setHeader("CamelAwsConfigRuleSource", constant("AWS"))
+    .setHeader("CamelAwsConfigRuleSourceIdentifier", constant("S3_BUCKET_VERSIONING_ENABLED"))
+    .to("aws-config:rules?operation=putConfigRule");
+```
 
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
+**XML**
 
-The order of evaluation for Default Credentials Provider is the following:
+```xml
+<route>
+  <from uri="direct:addRule"/>
+  <setHeader name="CamelAwsConfigRuleName">
+    <constant>buckets-with-versions</constant>
+  </setHeader>
+  <setHeader name="CamelAwsConfigRuleSource">
+    <constant>AWS</constant>
+  </setHeader>
+  <setHeader name="CamelAwsConfigRuleSourceIdentifier">
+    <constant>S3_BUCKET_VERSIONING_ENABLED</constant>
+  </setHeader>
+  <to uri="aws-config:rules?operation=putConfigRule"/>
+</route>
+```
 
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Example
-
-The following route adds the AWS managed rule that checks that S3 buckets have versioning enabled. The rule comes from the headers: its name, its owner (`AWS`) and the identifier of the managed rule:
+**YAML**
 
 ```yaml
 - route:
@@ -108,7 +82,7 @@ The following route adds the AWS managed rule that checks that S3 buckets have v
             name: CamelAwsConfigRuleName
             expression:
               constant:
-                expression: s3-bucket-versioning-enabled
+                expression: buckets-with-versions
         - setHeader:
             name: CamelAwsConfigRuleSource
             expression:
@@ -120,13 +94,110 @@ The following route adds the AWS managed rule that checks that S3 buckets have v
               constant:
                 expression: S3_BUCKET_VERSIONING_ENABLED
         - to:
-            uri: aws-config:config
+            uri: aws-config:rules
             parameters:
               operation: putConfigRule
-              region: eu-west-1
-              accessKey: "{{aws.access-key}}"
-              secretKey: "{{aws.secret-key}}"
 ```
+
+The name is your choice. AWS has a [list of its rules](https://docs.aws.amazon.com/config/latest/developerguide/managed-rules-by-aws-config.html). The word `rules` after the colon is only a label.
+
+And this one asks every morning if the rule is followed:
+
+**Java**
+
+```java
+from("quartz:check?cron=0+0+7+*+*+?")
+    .setHeader("CamelAwsConfigRuleName", constant("buckets-with-versions"))
+    .to("aws-config:rules?operation=describeRuleCompliance")
+    .log("${body.complianceByConfigRules}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="quartz:check?cron=0+0+7+*+*+?"/>
+  <setHeader name="CamelAwsConfigRuleName">
+    <constant>buckets-with-versions</constant>
+  </setHeader>
+  <to uri="aws-config:rules?operation=describeRuleCompliance"/>
+  <log message="${body.complianceByConfigRules}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: quartz:check
+      parameters:
+        cron: "0+0+7+*+*+?"
+      steps:
+        - setHeader:
+            name: CamelAwsConfigRuleName
+            expression:
+              constant:
+                expression: buckets-with-versions
+        - to:
+            uri: aws-config:rules
+            parameters:
+              operation: describeRuleCompliance
+        - log:
+            message: "${body.complianceByConfigRules}"
+```
+
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws-config.use-default-credentials-provider = true
+camel.component.aws-config.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right of each operation that you use, such as `config:PutConfigRule` and `config:DescribeComplianceByConfigRule`.
+
+AWS Config must be turned on in the account and the region.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsConfigOperation`. The answer of AWS is the new body.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| `putConfigRule` | Creates a rule, or changes it | `CamelAwsConfigRuleName`, `CamelAwsConfigRuleSource`, `CamelAwsConfigRuleSourceIdentifier` |
+| `removeConfigRule` | Deletes a rule | `CamelAwsConfigRuleName` |
+| `describeRuleCompliance` | Says if the rule is followed, or all rules without the header | `CamelAwsConfigRuleName` |
+| `putConformancePack` | Creates a conformance pack, which is a set of rules in a YAML template, or changes it | `CamelAwsConformancePackName`, and the template in `CamelAwsConfigConformacePackTemplateBody`, or its place in S3 in `CamelAwsConfigConformacePackS3TemplateURI` |
+| `removeConformancePack` | Deletes a conformance pack | `CamelAwsConformancePackName` |
+> **Note**
+> The two headers for the template are really written `Conformace`, without the second `n`.
+
+For a rule of your own, set `CamelAwsConfigRuleSource` to `CUSTOM_LAMBDA`, and `CamelAwsConfigRuleSourceIdentifier` to the ARN of the Lambda function. For settings without a header, such as the parameters of a rule, make the request with the AWS library, and set `pojoRequest=true`.
+
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+```bash
+camel infra run aws config --background
+```
+
+Tell Camel to use it:
+
+```properties
+camel.component.aws-config.access-key = accesskey
+camel.component.aws-config.secret-key = secretkey
+camel.component.aws-config.region = us-east-1
+camel.component.aws-config.override-endpoint = true
+camel.component.aws-config.uri-endpoint-override = http://localhost:4566
+```
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

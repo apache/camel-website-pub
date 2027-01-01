@@ -1,13 +1,9 @@
 # AWS Security Token Service (STS)
 
-The AWS2 STS component supports the assumeRole, getSessionToken and getFederationToken operations of [AWS STS](https://aws.amazon.com/sts/).
+Get temporary credentials for AWS in a route, to pass them on or to use them yourself.
 
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon STS. More information is available at [Amazon STS](https://aws.amazon.com/sts/).
-
-> **Note**
-> The default region of the AWS2 STS component is aws-global, which sends the requests to the global endpoint `sts.amazonaws.com`. Set the `region` option, such as `eu-west-1`, to use the regional endpoint of STS in that region.
+> **Tip**
+> To let Camel itself work with a role, you do not need this component. See [Login](aws-summary.md#_login).
 
 -   **Category**: Cloud, Management
 -   **Use it as**: Producer only (`to`)
@@ -52,108 +48,39 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-sts://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (17) | [Component Options](#_generated_component) (18) | [Message Headers](#_generated_headers) (13) | [Message Body](#_generated_body)
 
-Required STS component options
+## Example
 
-You have to provide the `stsClient` option (an `StsClient` in the Registry), your accessKey and secretKey, or set useDefaultCredentialsProvider or useProfileCredentialsProvider to true, to access the [Amazon STS](https://aws.amazon.com/sts/) service.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### STS Producer operations
-
-Camel-AWS STS component provides the following operation on the producer side:
-
--   assumeRole
-    
--   getSessionToken
-    
--   getFederationToken
-    
-
-### The duration of the credentials
-
-`assumeRole` takes its session length from `CamelAwsStsAssumeRoleDurationSeconds`. `getSessionToken` and `getFederationToken` take theirs from `CamelAwsStsDurationSeconds` (900 to 129600 seconds; without it STS uses its own default of 43200 seconds, 12 hours, for both). The credentials of the account root user are capped at 3600 seconds by STS. All three headers are used only when `pojoRequest` is false.
-
-### Multi-factor authentication with getSessionToken
-
-When the policy of the user enforces MFA, `getSessionToken` needs the device and a one-time code from it. Set both `CamelAwsStsSerialNumber` — the ARN of a virtual device such as `arn:aws:iam::123456789012:mfa/user`, or the serial number of a hardware one — and `CamelAwsStsTokenCode`. Setting only one of the two fails the exchange.
-
-```java
-from("direct:mfa")
-    .setHeader(STS2Constants.SERIAL_NUMBER, constant("arn:aws:iam::123456789012:mfa/user"))
-    .setHeader(STS2Constants.TOKEN_CODE, header("oneTimeCode"))
-    .setHeader(STS2Constants.DURATION_SECONDS, constant(3600))
-    .to("aws2-sts://test?operation=getSessionToken");
-```
-
-The one-time code is valid once and only for a short time, so read it from the message that carries it rather than storing it in the route.
-
-### The temporary credentials
-
-The body of the message is the response of the AWS SDK, such as an `AssumeRoleResponse`, and its `credentials()` hold the temporary credentials.
-
-The producer also sets the `CamelAwsStsAccessKeyId` and `CamelAwsStsExpiration` headers, and for `assumeRole` the `CamelAwsStsAssumedRoleArn` header. It does not set headers with the secret access key and the session token: take them from the body, such as `${body.credentials().secretAccessKey()}` and `${body.credentials().sessionToken()}` with the [Simple](languages/simple-language.md) language. To keep them for later steps of the route, store them in a variable rather than in a header, as message headers are logged, traced and sent on by many producers.
-
-## Examples
-
-### Producer Examples
-
--   assumeRole: this operation will make an AWS user assume a different role temporary
-    
+This route gets credentials for the role `partner-upload` that work for 15 minutes:
 
 **Java**
 
 ```java
-from("direct:assumeRole")
-    .setHeader(STS2Constants.ROLE_ARN, constant("arn:123"))
-    .setHeader(STS2Constants.ROLE_SESSION_NAME, constant("groot"))
-    .to("aws2-sts://test?stsClient=#amazonSTSClient&operation=assumeRole");
+from("direct:credentials")
+    .setHeader("CamelAwsStsRoleArn", constant("arn:aws:iam::123456789012:role/partner-upload"))
+    .setHeader("CamelAwsStsRoleSessionName", simple("partner-${header.partnerId}"))
+    .setHeader("CamelAwsStsAssumeRoleDurationSeconds", constant("900"))
+    .to("aws2-sts:partners?operation=assumeRole")
+    .log("Valid until ${header.CamelAwsStsExpiration}");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:assumeRole"/>
-    <setHeader name="CamelAwsStsRoleArn">
-        <constant>arn:123</constant>
-    </setHeader>
-    <setHeader name="CamelAwsStsRoleSessionName">
-        <constant>groot</constant>
-    </setHeader>
-    <to uri="aws2-sts://test?stsClient=#amazonSTSClient&amp;operation=assumeRole"/>
+  <from uri="direct:credentials"/>
+  <setHeader name="CamelAwsStsRoleArn">
+    <constant>arn:aws:iam::123456789012:role/partner-upload</constant>
+  </setHeader>
+  <setHeader name="CamelAwsStsRoleSessionName">
+    <simple>partner-${header.partnerId}</simple>
+  </setHeader>
+  <setHeader name="CamelAwsStsAssumeRoleDurationSeconds">
+    <constant>900</constant>
+  </setHeader>
+  <to uri="aws2-sts:partners?operation=assumeRole"/>
+  <log message="Valid until ${header.CamelAwsStsExpiration}"/>
 </route>
 ```
 
@@ -162,41 +89,103 @@ from("direct:assumeRole")
 ```yaml
 - route:
     from:
-      uri: direct:assumeRole
+      uri: direct:credentials
       steps:
         - setHeader:
             name: CamelAwsStsRoleArn
             expression:
               constant:
-                expression: "arn:123"
+                expression: "arn:aws:iam::123456789012:role/partner-upload"
         - setHeader:
             name: CamelAwsStsRoleSessionName
             expression:
+              simple:
+                expression: "partner-${header.partnerId}"
+        - setHeader:
+            name: CamelAwsStsAssumeRoleDurationSeconds
+            expression:
               constant:
-                expression: groot
+                expression: "900"
         - to:
-            uri: aws2-sts://test
+            uri: aws2-sts:partners
             parameters:
-              stsClient: "#amazonSTSClient"
               operation: assumeRole
+        - log:
+            message: "Valid until ${header.CamelAwsStsExpiration}"
 ```
 
--   getSessionToken: this operation will return a temporary session token
+The session name is a text of your choice. It shows up in the logs of AWS, so use something that says who it is for. The word `partners` after the colon is only a label.
+
+### Use the Credentials
+
+The body is the response of AWS. The credentials have three parts, and you need all of them:
+
+ 
+| Simple | What it is |
+| --- | --- |
+| `${body.credentials.accessKeyId}` | The access key. Also in the header `CamelAwsStsAccessKeyId` |
+| `${body.credentials.secretAccessKey}` | The secret key |
+| `${body.credentials.sessionToken}` | The session token |
+| `${body.credentials.expiration}` | When they end. Also in the header `CamelAwsStsExpiration` |
+> **Caution**
+> The secret key and the token are only in the body, so that they do not get into a log by mistake. To keep them for later steps, put them into a [variable](../../manual/variables.md), and not into a header.
+
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-sts.use-default-credentials-provider = true
+camel.component.aws2-sts.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right `sts:AssumeRole`.
+
+The role must also allow your user or role in its trust policy.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsStsOperation`. Without it, the operation is `assumeRole`. The names of all headers start with `CamelAwsSts`, which is left out here.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| `assumeRole` | Credentials for a role | `RoleArn`, `RoleSessionName`, `AssumeRoleDurationSeconds` |
+| `getSessionToken` | Credentials for your own user, such as after a login with a one-time code | `SerialNumber`, `TokenCode`, `DurationSeconds` |
+| `getFederationToken` | Credentials for somebody who is not a user in AWS | `FederatedName`, `DurationSeconds` |
+
+-   **`assumeRole`** gives an hour by default. The role says what the longest time is.
     
+-   **The other two** give 12 hours by default, and you can set from 900 to 129600 seconds. They work only when Camel logs in with the access key of a user, and not with a role.
+    
+
+### With a One-Time Code
+
+When AWS asks your user for a code from a device, send the device and the code:
 
 **Java**
 
 ```java
-from("direct:getSessionToken")
-    .to("aws2-sts://test?stsClient=#amazonSTSClient&operation=getSessionToken");
+from("direct:withCode")
+    .setHeader("CamelAwsStsSerialNumber", constant("arn:aws:iam::123456789012:mfa/anna"))
+    .setHeader("CamelAwsStsTokenCode", simple("${header.code}"))
+    .to("aws2-sts:login?operation=getSessionToken");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:getSessionToken"/>
-  <to uri="aws2-sts://test?stsClient=#amazonSTSClient&amp;operation=getSessionToken"/>
+  <from uri="direct:withCode"/>
+  <setHeader name="CamelAwsStsSerialNumber">
+    <constant>arn:aws:iam::123456789012:mfa/anna</constant>
+  </setHeader>
+  <setHeader name="CamelAwsStsTokenCode">
+    <simple>${header.code}</simple>
+  </setHeader>
+  <to uri="aws2-sts:login?operation=getSessionToken"/>
 </route>
 ```
 
@@ -205,70 +194,61 @@ from("direct:getSessionToken")
 ```yaml
 - route:
     from:
-      uri: direct:getSessionToken
+      uri: direct:withCode
       steps:
+        - setHeader:
+            name: CamelAwsStsSerialNumber
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:mfa/anna"
+        - setHeader:
+            name: CamelAwsStsTokenCode
+            expression:
+              simple:
+                expression: "${header.code}"
         - to:
-            uri: aws2-sts://test
+            uri: aws2-sts:login
             parameters:
-              stsClient: "#amazonSTSClient"
               operation: getSessionToken
 ```
 
--   getFederationToken: this operation will return a temporary federation token
-    
+You need both headers. A code works only once, and only for a short time, so it must come with the message.
 
-**Java**
+## Your Own Request
 
-```java
-from("direct:getFederationToken")
-    .setHeader(STS2Constants.FEDERATED_NAME, constant("federation-account"))
-    .to("aws2-sts://test?stsClient=#amazonSTSClient&operation=getFederationToken");
-```
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
 
-**XML**
-
-```xml
-<route>
-    <from uri="direct:getFederationToken"/>
-    <setHeader name="CamelAwsStsFederatedName">
-        <constant>federation-account</constant>
-    </setHeader>
-    <to uri="aws2-sts://test?stsClient=#amazonSTSClient&amp;operation=getFederationToken"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:getFederationToken
-      steps:
-        - setHeader:
-            name: CamelAwsStsFederatedName
-            expression:
-              constant:
-                expression: federation-account
-        - to:
-            uri: aws2-sts://test
-            parameters:
-              stsClient: "#amazonSTSClient"
-              operation: getFederationToken
-```
-
-### Using a POJO as body
-
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body. In AWS STS, as an example for Assume Role request, you can do something like:
-
-_Java-only: using a POJO request body with the AWS SDK builder_
+_Java-only: the request is an object of the AWS library_
 
 ```java
-from("direct:createUser")
-     .setBody(AssumeRoleRequest.builder().roleArn("arn:123").roleSessionName("groot").build())
-    .to("aws2-sts://test?stsClient=#amazonSTSClient&operation=assumeRole&pojoRequest=true")
+from("direct:readOnly")
+    .setBody(constant(AssumeRoleRequest.builder()
+        .roleArn("arn:aws:iam::123456789012:role/partner-upload")
+        .roleSessionName("partner")
+        .policyArns(p -> p.arn("arn:aws:iam::aws:policy/ReadOnlyAccess"))
+        .build()))
+    .to("aws2-sts:partners?operation=assumeRole&pojoRequest=true");
 ```
 
-In this way, you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+```bash
+camel infra run aws sts --background
+```
+
+Tell Camel to use it:
+
+```properties
+camel.component.aws2-sts.access-key = accesskey
+camel.component.aws2-sts.secret-key = secretkey
+camel.component.aws2-sts.region = us-east-1
+camel.component.aws2-sts.override-endpoint = true
+camel.component.aws2-sts.uri-endpoint-override = http://localhost:4566
+```
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

@@ -1,10 +1,6 @@
 # AWS Simple Email Service (SES)
 
-The AWS2 SES component supports sending emails with [Amazon’s SES](https://aws.amazon.com/ses) service.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon SES. More information is available at [Amazon SES](https://aws.amazon.com/ses).
+Send mails with Amazon SES.
 
 -   **Category**: Cloud, Mail
 -   **Use it as**: Producer only (`to`)
@@ -49,62 +45,33 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-ses://from[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (24) | [Component Options](#_generated_component) (27) | [Message Headers](#_generated_headers) (11) | [Message Body](#_generated_body)
 
-Required SES component options
+## Example
 
-You have to provide the amazonSESClient in the Registry or your accessKey and secretKey to access the [Amazon’s SES](https://aws.amazon.com/ses).
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Advanced SesClient configuration
-
-If you need more control over the `SesClient` instance configuration you can create your own instance and refer to it from the URI:
+This route sends the body of the message as a mail:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("aws2-ses://example@example.com?amazonSESClient=#client");
+from("direct:sendMail")
+    .setHeader("CamelAwsSesTo", simple("${header.customerMail}"))
+    .setHeader("CamelAwsSesSubject", simple("Your order ${header.orderId}"))
+    .to("aws2-ses:shop@example.com");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
-  <to uri="aws2-ses://example@example.com?amazonSESClient=#client"/>
+  <from uri="direct:sendMail"/>
+  <setHeader name="CamelAwsSesTo">
+    <simple>${header.customerMail}</simple>
+  </setHeader>
+  <setHeader name="CamelAwsSesSubject">
+    <simple>Your order ${header.orderId}</simple>
+  </setHeader>
+  <to uri="aws2-ses:shop@example.com"/>
 </route>
 ```
 
@@ -113,99 +80,85 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:sendMail
       steps:
-        - to:
-            uri: aws2-ses://example@example.com
-            parameters:
-              amazonSESClient: "#client"
-```
-
-The `#client` refers to a `SesClient` in the Registry.
-
-### Producer health check
-
-When the producer health check is enabled, it probes SES with `GetSendStatistics`. That call needs the `ses:GetSendStatistics` permission, which is **not** implied by `ses:SendEmail` and `ses:SendRawEmail`. With a policy that only grants the two sending actions, the check reports DOWN with an `AccessDenied` error although the route sends mail correctly. Either grant `ses:GetSendStatistics` as well, or disable the check on the component, for example with `camel.component.aws2-ses.healthCheckProducerEnabled=false`. `healthCheckProducerEnabled` is a component option, not an endpoint option.
-
-Any other SES service error on the probe, throttling included, reports DOWN as well. Each SES endpoint runs its own check, and `GetSendStatistics` has a low rate limit. A deployment with many SES endpoints can reach that limit from the probes alone. If that happens, disable the check as above.
-
-### Message body
-
-The producer sends the message body as follows:
-
- 
-| Body | Sent as |
-| --- | --- |
-| text (a `String`, or any body converted to a `String`) | a plain mail (`sendEmail`) with the body as its text, or its HTML when the `CamelAwsSesHtmlEmail` header is `true`, and the subject, recipients and other fields of the options or headers. |
-| `jakarta.mail.Message` | a raw mail (`sendRawEmail`) with the MIME content of the message. |
-| `software.amazon.awssdk.services.ses.model.RawMessage` | a raw mail (`sendRawEmail`) with the MIME content of the `RawMessage`. |
-| `software.amazon.awssdk.services.ses.model.SendRawEmailRequest` | the request as it is (`sendRawEmail`); the options and headers are not used. |
-
-For a raw mail (a `jakarta.mail.Message` or `RawMessage` body), the source is the `from` option or the `CamelAwsSesFrom` header, and the destinations are the addresses of the `to`, `cc` and `bcc` options or the `CamelAwsSesTo`, `CamelAwsSesCc` and `CamelAwsSesBcc` headers. When none of them is set, SES sends the mail to the recipients of the To, Cc and Bcc headers of the raw mail. The subject is the one of the raw mail.
-
-A message without a body fails with an `InvalidPayloadException`, and nothing is sent to SES.
-
-The `to`, `cc`, `bcc` and `replyToAddresses` options and their headers are a `String`; give several addresses as a comma-separated list, such as `to1@example.com,[to2@example.com](mailto:to2@example.com)`.
-
-## Examples
-
-### Producer Examples
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader(Ses2Constants.SUBJECT, constant("This is my subject"))
-    .setHeader(Ses2Constants.TO, constant("to@example.com"))
-    .setBody(constant("This is my message text."))
-    .to("aws2-ses://from@example.com?accessKey=xxx&secretKey=yyy");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <setHeader name="CamelAwsSesSubject">
-        <constant>This is my subject</constant>
-    </setHeader>
-    <setHeader name="CamelAwsSesTo">
-        <constant>to@example.com</constant>
-    </setHeader>
-    <setBody>
-        <constant>This is my message text.</constant>
-    </setBody>
-    <to uri="aws2-ses://from@example.com?accessKey=xxx&amp;secretKey=yyy"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAwsSesSubject
-            expression:
-              constant:
-                expression: "This is my subject"
         - setHeader:
             name: CamelAwsSesTo
             expression:
-              constant:
-                expression: "to@example.com"
-        - setBody:
+              simple:
+                expression: "${header.customerMail}"
+        - setHeader:
+            name: CamelAwsSesSubject
             expression:
-              constant:
-                expression: "This is my message text."
+              simple:
+                expression: "Your order ${header.orderId}"
         - to:
-            uri: aws2-ses://from@example.com
-            parameters:
-              accessKey: xxx
-              secretKey: yyy
+            uri: aws2-ses:shop@example.com
 ```
+
+The address of the sender is in the endpoint. SES sends only for senders that you have [verified](https://docs.aws.amazon.com/ses/latest/dg/verify-addresses-and-domains.html): an address, or a whole domain. A new account is in the _sandbox_, and can send only to verified addresses too.
+
+The receiver and the subject can also be options, such as `aws2-ses:shop@example.com?to=boss@example.com&subject=Report`. Write several addresses with commas between them. After the call, the header `CamelAwsSesMessageId` has the ID of the mail.
+
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-ses.use-default-credentials-provider = true
+camel.component.aws2-ses.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the rights `ses:SendEmail` and `ses:SendRawEmail`.
+
+## HTML and Attachments
+
+**For HTML**, set the header `CamelAwsSesHtmlEmail` to `true`. The body is then the HTML of the mail.
+
+**For attachments**, or for a mail with both text and HTML, build the mail with Jakarta Mail. SES sends it as it is:
+
+_Java-only: the mail is an object of Jakarta Mail_
+
+```java
+from("direct:sendInvoice")
+    .process(e -> {
+        MimeBodyPart text = new MimeBodyPart();
+        text.setText("Here is your invoice.");
+        MimeBodyPart pdf = new MimeBodyPart();
+        pdf.attachFile("invoices/1001.pdf");
+
+        MimeMessage mail = new MimeMessage((Session) null);
+        mail.setFrom("shop@example.com");
+        mail.setRecipients(Message.RecipientType.TO, "anna@example.com");
+        mail.setSubject("Invoice 1001");
+        mail.setContent(new MimeMultipart(text, pdf));
+        e.getMessage().setBody(mail);
+    })
+    .to("aws2-ses:shop@example.com");
+```
+
+Here, the subject is the one of the mail, and the option and the header are not used. SES sends it to the receivers in the mail. But when you also set `to`, `cc` or `bcc`, as an option or a header, **only these** get it.
+
+If you have such a mail with attachments already, the [Mail](mail-component.md) component can send it too, with the [SMTP server of SES](https://docs.aws.amazon.com/ses/latest/dg/send-email-smtp.html).
+
+ 
+| The body is | What SES sends |
+| --- | --- |
+| A text, or something that Camel can turn into a text | A simple mail with your options and headers |
+| A `jakarta.mail.Message`, or a `RawMessage` of the AWS library | This mail |
+| A `SendRawEmailRequest` of the AWS library | This request. The options and headers are not used |
+
+Without a body, the route fails, and no mail is sent.
+
+## Health Check
+
+With `camel.health.producers-enabled = true`, there is a health check for each endpoint. It needs the right `ses:GetSendStatistics`. Without it, the check is down with `AccessDenied`, although your mails are sent.
+
+AWS allows few of these calls, so with many endpoints the check can be down because of this. To turn it off, set `camel.component.aws2-ses.health-check-producer-enabled = false`. See [Health Check](../../manual/health-check.md).
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

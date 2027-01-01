@@ -426,11 +426,30 @@ And you can test if the type is a certain instance, e.g., for instance a String
 simple("${header.type} is 'java.lang.String'")
 ```
 
-We have added a shorthand for all `java.lang` types, so you can write it as:
+Some types can be written with their short name:
 
 ```java
 simple("${header.type} is 'String'")
+simple("${body} is 'List'")
 ```
+
+The short names that work are:
+
+-   `String`, and the wrappers of the primitive types, such as `Integer` and `Boolean` (a primitive type such as `int` never matches, as a value is always an object)
+    
+-   the types of `java.util`, such as `List`, `Map`, `Set` and `Collection` (since Camel 4.25)
+    
+-   arrays of the types above and of the primitive types, such as `String[]`, `List[]` and `byte[]`, and `Object[]`
+    
+-   `JsonObject` and `JsonArray` of `camel-util-json`, and `Json` for the `Jsonable` interface that both implement
+    
+
+Any other type needs its fully qualified class name, such as `java.lang.Number`.
+
+The short names of the `java.util` types work with the `is` operator only. A function that takes a type, such as `${bodyAs(type)}`, `${headerAs(key,type)}` or `${type:name}`, needs the fully qualified class name, such as `java.util.List`.
+
+> **Note**
+> A JSON text in the message body is a `String` (or a stream), not a `List` or a `Map`. Unmarshal it first, for example with `unmarshal().json()`, before `${body} is 'List'` can match.
 
 Ranges are also supported. The range interval requires numbers and both from and end are inclusive. For instance, to test whether a value is between 100 and 199:
 

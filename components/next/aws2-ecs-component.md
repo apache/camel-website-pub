@@ -1,10 +1,6 @@
 # AWS Elastic Container Service (ECS)
 
-The AWS2 ECS component supports create, delete, describe and list clusters [AWS ECS](https://aws.amazon.com/ecs/) clusters instances.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon ECS. More information is available at [Amazon ECS](https://aws.amazon.com/ecs/).
+Create, look at and delete the clusters of Amazon ECS. A cluster is a group of containers that belong together.
 
 -   **Category**: Cloud, Management
 -   **Use it as**: Producer only (`to`)
@@ -49,76 +45,31 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-ecs://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
-Required ECS component options
+## Example
 
-You have to provide the amazonECSClient in the Registry or your accessKey and secretKey to access the [Amazon ECS](https://aws.amazon.com/ecs/) service.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### ECS Producer operations
-
-Camel-AWS ECS component provides the following operation on the producer side:
-
--   listClusters
-    
--   createCluster
-    
--   describeCluster
-    
--   deleteCluster
-    
-
-## Producer Examples
-
--   listClusters: this operation will list the available clusters in ECS
-    
+This route shows the state of a cluster:
 
 **Java**
 
 ```java
-from("direct:listClusters")
-    .to("aws2-ecs://test?ecsClient=#amazonEcsClient&operation=listClusters");
+from("direct:state")
+    .setHeader("CamelAwsECSClusterName", constant("shop"))
+    .to("aws2-ecs:shop?operation=describeCluster")
+    .log("The cluster is ${body.clusters[0].status}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:listClusters"/>
-  <to uri="aws2-ecs://test?ecsClient=#amazonEcsClient&amp;operation=listClusters"/>
+  <from uri="direct:state"/>
+  <setHeader name="CamelAwsECSClusterName">
+    <constant>shop</constant>
+  </setHeader>
+  <to uri="aws2-ecs:shop?operation=describeCluster"/>
+  <log message="The cluster is ${body.clusters[0].status}"/>
 </route>
 ```
 
@@ -127,28 +78,71 @@ from("direct:listClusters")
 ```yaml
 - route:
     from:
-      uri: direct:listClusters
+      uri: direct:state
       steps:
+        - setHeader:
+            name: CamelAwsECSClusterName
+            expression:
+              constant:
+                expression: shop
         - to:
-            uri: aws2-ecs://test
+            uri: aws2-ecs:shop
             parameters:
-              ecsClient: "#amazonEcsClient"
-              operation: listClusters
+              operation: describeCluster
+        - log:
+            message: "The cluster is ${body.clusters[0].status}"
 ```
 
-### Using a POJO as body
+It is `ACTIVE` when the cluster is ready. The word `shop` after the colon is only a label.
 
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as a body. In AWS ECS there are multiple operations you can submit, as an example for List cluster request, you can do something like:
+> **Note**
+> This component manages only the clusters, and not the services and tasks in them. To start a task in ECS, use [AWS EventBridge](aws2-eventbridge-component.md) with a rule that has your task as its target.
 
-_Java-only: using a POJO request body with the AWS SDK builder_
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-ecs.use-default-credentials-provider = true
+camel.component.aws2-ecs.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right of each operation that you use, such as `ecs:DescribeClusters`.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsECSOperation`. The names of all headers start with `CamelAwsECS`, which is left out here. The body is always the answer of AWS.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| `listClusters` | Lists the clusters | `MaxResults`, `NextToken` |
+| `describeCluster` | Shows a cluster | `ClusterName` |
+| `createCluster` | Creates a cluster | `ClusterName` |
+| `deleteCluster` | Deletes a cluster | `ClusterName` |
+
+After all but `listClusters`, the ARN of the cluster is in the header `CamelAwsECSClusterArn`.
+
+A list comes in pages. When the header `CamelAwsECSIsTruncated` is `true`, there is a next page, and `CamelAwsECSNextToken` has its token. Call the same operation again to get it. Set the size of a page with `CamelAwsECSMaxResults`.
+
+## Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+_Java-only: the request is an object of the AWS library_
 
 ```java
-from("direct:start")
-  .setBody(ListClustersRequest.builder().maxResults(10).build())
-  .to("aws2-ecs://test?ecsClient=#amazonEcsClient&operation=listClusters&pojoRequest=true")
+from("direct:newCluster")
+    .setBody(constant(CreateClusterRequest.builder()
+        .clusterName("shop")
+        .capacityProviders("FARGATE", "FARGATE_SPOT")
+        .build()))
+    .to("aws2-ecs:shop?operation=createCluster&pojoRequest=true");
 ```
 
-In this way, you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

@@ -1,10 +1,9 @@
 # AWS Identity and Access Management (IAM)
 
-The AWS2 IAM component supports create, run, start, stop and terminate [AWS IAM](https://aws.amazon.com/iam/) instances.
+Manage the users, groups, roles and policies of an AWS account from a route.
 
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon IAM. More information is available at [Amazon IAM](https://aws.amazon.com/iam/).
+> **Tip**
+> To run a route with a role, you do not need this component. See [Login](aws-summary.md#_login).
 
 -   **Category**: Cloud, Management
 -   **Use it as**: Producer only (`to`)
@@ -50,143 +49,37 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-iam://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (30) | [Message Body](#_generated_body)
 
-> **Note**
-> The AWS2 IAM component works on the aws-global region, and it has aws-global as the default region
+## Example
 
-Required IAM component options
-
-You have to provide the amazonKmsClient in the Registry or your accessKey and secretKey to access the [Amazon IAM](https://aws.amazon.com/iam/) service.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### IAM Producer operations
-
-Camel-AWS2 IAM component provides the following operation on the producer side:
-
--   listAccessKeys
-    
--   createUser
-    
--   deleteUser
-    
--   listUsers
-    
--   getUser
-    
--   createAccessKey
-    
--   deleteAccessKey
-    
--   updateAccessKey
-    
--   createGroup
-    
--   deleteGroup
-    
--   listGroups
-    
--   addUserToGroup
-    
--   removeUserFromGroup
-    
--   createRole
-    
--   deleteRole
-    
--   getRole
-    
--   listRoles
-    
--   createPolicy
-    
--   deletePolicy
-    
--   getPolicy
-    
--   listPolicies
-    
--   attachUserPolicy
-    
--   detachUserPolicy
-    
--   attachGroupPolicy
-    
--   detachGroupPolicy
-    
--   attachRolePolicy
-    
--   detachRolePolicy
-    
--   createInstanceProfile
-    
--   deleteInstanceProfile
-    
--   getInstanceProfile
-    
--   listInstanceProfiles
-    
--   addRoleToInstanceProfile
-    
--   removeRoleFromInstanceProfile
-    
-
-## Examples
-
-### Producer Examples
-
--   createUser: this operation will create a user in IAM
-    
+This route creates a user, and adds it to the group `developers`:
 
 **Java**
 
 ```java
-from("direct:createUser")
-    .setHeader("CamelAwsIAMUsername", constant("camel"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=createUser");
+from("direct:newUser")
+    .setHeader("CamelAwsIAMUsername", simple("${header.name}"))
+    .to("aws2-iam:users?operation=createUser")
+    .log("Created ${header.CamelAwsIAMUserArn}")
+    .setHeader("CamelAwsIAMGroupName", constant("developers"))
+    .to("aws2-iam:users?operation=addUserToGroup");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:createUser"/>
-    <setHeader name="CamelAwsIAMUsername">
-        <constant>camel</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=createUser"/>
+  <from uri="direct:newUser"/>
+  <setHeader name="CamelAwsIAMUsername">
+    <simple>${header.name}</simple>
+  </setHeader>
+  <to uri="aws2-iam:users?operation=createUser"/>
+  <log message="Created ${header.CamelAwsIAMUserArn}"/>
+  <setHeader name="CamelAwsIAMGroupName">
+    <constant>developers</constant>
+  </setHeader>
+  <to uri="aws2-iam:users?operation=addUserToGroup"/>
 </route>
 ```
 
@@ -195,157 +88,63 @@ from("direct:createUser")
 ```yaml
 - route:
     from:
-      uri: direct:createUser
+      uri: direct:newUser
       steps:
         - setHeader:
             name: CamelAwsIAMUsername
             expression:
-              constant:
-                expression: camel
+              simple:
+                expression: "${header.name}"
         - to:
-            uri: aws2-iam://test
+            uri: aws2-iam:users
             parameters:
-              iamClient: "#amazonIAMClient"
               operation: createUser
-```
-
--   deleteUser: this operation will delete a user in IAM
-    
-
-**Java**
-
-```java
-from("direct:deleteUser")
-    .setHeader("CamelAwsIAMUsername", constant("camel"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=deleteUser");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:deleteUser"/>
-    <setHeader name="CamelAwsIAMUsername">
-        <constant>camel</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=deleteUser"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:deleteUser
-      steps:
-        - setHeader:
-            name: CamelAwsIAMUsername
-            expression:
-              constant:
-                expression: camel
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: deleteUser
-```
-
--   listUsers: this operation will list the users in IAM
-    
-
-**Java**
-
-```java
-from("direct:listUsers")
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=listUsers");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:listUsers"/>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=listUsers"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:listUsers
-      steps:
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: listUsers
-```
-
--   createGroup: this operation will add a group in IAM
-    
-
-**Java**
-
-```java
-from("direct:createGroup")
-    .setHeader("CamelAwsIAMGroupName", constant("camel"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=createGroup");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:createGroup"/>
-    <setHeader name="CamelAwsIAMGroupName">
-        <constant>camel</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=createGroup"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:createGroup
-      steps:
+        - log:
+            message: "Created ${header.CamelAwsIAMUserArn}"
         - setHeader:
             name: CamelAwsIAMGroupName
             expression:
               constant:
-                expression: camel
+                expression: developers
         - to:
-            uri: aws2-iam://test
+            uri: aws2-iam:users
             parameters:
-              iamClient: "#amazonIAMClient"
-              operation: createGroup
+              operation: addUserToGroup
 ```
 
--   deleteGroup: this operation will delete a group in IAM
-    
+The word `users` after the colon is only a label. The group must exist.
+
+And this one creates a policy from a JSON file, and gives it to a role:
 
 **Java**
 
 ```java
-from("direct:deleteGroup")
-    .setHeader("CamelAwsIAMGroupName", constant("camel"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=deleteGroup");
+from("file:policies?includeExt=json")
+    .convertBodyTo(String.class)
+    .setHeader("CamelAwsIAMPolicyName", simple("${file:onlyname.noext}"))
+    .setHeader("CamelAwsIAMPolicyDocument", simple("${body}"))
+    .to("aws2-iam:policies?operation=createPolicy")
+    .setHeader("CamelAwsIAMRoleName", constant("orders-app"))
+    .to("aws2-iam:policies?operation=attachRolePolicy");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:deleteGroup"/>
-    <setHeader name="CamelAwsIAMGroupName">
-        <constant>camel</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=deleteGroup"/>
+  <from uri="file:policies?includeExt=json"/>
+  <convertBodyTo type="String"/>
+  <setHeader name="CamelAwsIAMPolicyName">
+    <simple>${file:onlyname.noext}</simple>
+  </setHeader>
+  <setHeader name="CamelAwsIAMPolicyDocument">
+    <simple>${body}</simple>
+  </setHeader>
+  <to uri="aws2-iam:policies?operation=createPolicy"/>
+  <setHeader name="CamelAwsIAMRoleName">
+    <constant>orders-app</constant>
+  </setHeader>
+  <to uri="aws2-iam:policies?operation=attachRolePolicy"/>
 </route>
 ```
 
@@ -354,977 +153,125 @@ from("direct:deleteGroup")
 ```yaml
 - route:
     from:
-      uri: direct:deleteGroup
+      uri: file:policies
+      parameters:
+        includeExt: json
       steps:
-        - setHeader:
-            name: CamelAwsIAMGroupName
-            expression:
-              constant:
-                expression: camel
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: deleteGroup
-```
-
--   listGroups: this operation will list the groups in IAM
-    
-
-**Java**
-
-```java
-from("direct:listGroups")
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=listGroups");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:listGroups"/>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=listGroups"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:listGroups
-      steps:
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: listGroups
-```
-
-#### Role Operations
-
--   createRole: this operation will create a role in IAM
-    
-
-**Java**
-
-```java
-from("direct:createRole")
-    .setHeader("CamelAwsIAMRoleName", constant("myRole"))
-    .setHeader("CamelAwsIAMAssumeRolePolicyDocument", constant("{...}"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=createRole");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:createRole"/>
-    <setHeader name="CamelAwsIAMRoleName">
-        <constant>myRole</constant>
-    </setHeader>
-    <setHeader name="CamelAwsIAMAssumeRolePolicyDocument">
-        <constant>{...}</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=createRole"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:createRole
-      steps:
-        - setHeader:
-            name: CamelAwsIAMRoleName
-            expression:
-              constant:
-                expression: myRole
-        - setHeader:
-            name: CamelAwsIAMAssumeRolePolicyDocument
-            expression:
-              constant:
-                expression: "{...}"
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: createRole
-```
-
--   deleteRole: this operation will delete a role in IAM
-    
-
-**Java**
-
-```java
-from("direct:deleteRole")
-    .setHeader("CamelAwsIAMRoleName", constant("myRole"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=deleteRole");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:deleteRole"/>
-    <setHeader name="CamelAwsIAMRoleName">
-        <constant>myRole</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=deleteRole"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:deleteRole
-      steps:
-        - setHeader:
-            name: CamelAwsIAMRoleName
-            expression:
-              constant:
-                expression: myRole
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: deleteRole
-```
-
--   getRole: this operation will get a role in IAM
-    
-
-**Java**
-
-```java
-from("direct:getRole")
-    .setHeader("CamelAwsIAMRoleName", constant("myRole"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=getRole");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:getRole"/>
-    <setHeader name="CamelAwsIAMRoleName">
-        <constant>myRole</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=getRole"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:getRole
-      steps:
-        - setHeader:
-            name: CamelAwsIAMRoleName
-            expression:
-              constant:
-                expression: myRole
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: getRole
-```
-
--   listRoles: this operation will list the roles in IAM
-    
-
-**Java**
-
-```java
-from("direct:listRoles")
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=listRoles");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:listRoles"/>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=listRoles"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:listRoles
-      steps:
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: listRoles
-```
-
-#### Policy Operations
-
--   createPolicy: this operation will create a policy in IAM
-    
-
-**Java**
-
-```java
-from("direct:createPolicy")
-    .setHeader("CamelAwsIAMPolicyName", constant("myPolicy"))
-    .setHeader("CamelAwsIAMPolicyDocument", constant("{...}"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=createPolicy");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:createPolicy"/>
-    <setHeader name="CamelAwsIAMPolicyName">
-        <constant>myPolicy</constant>
-    </setHeader>
-    <setHeader name="CamelAwsIAMPolicyDocument">
-        <constant>{...}</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=createPolicy"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:createPolicy
-      steps:
+        - convertBodyTo:
+            type: String
         - setHeader:
             name: CamelAwsIAMPolicyName
             expression:
-              constant:
-                expression: myPolicy
+              simple:
+                expression: "${file:onlyname.noext}"
         - setHeader:
             name: CamelAwsIAMPolicyDocument
             expression:
-              constant:
-                expression: "{...}"
+              simple:
+                expression: "${body}"
         - to:
-            uri: aws2-iam://test
+            uri: aws2-iam:policies
             parameters:
-              iamClient: "#amazonIAMClient"
               operation: createPolicy
-```
-
--   deletePolicy: this operation will delete a policy in IAM
-    
-
-**Java**
-
-```java
-from("direct:deletePolicy")
-    .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=deletePolicy");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:deletePolicy"/>
-    <setHeader name="CamelAwsIAMPolicyArn">
-        <constant>arn:aws:iam::123456789012:policy/myPolicy</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=deletePolicy"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:deletePolicy
-      steps:
-        - setHeader:
-            name: CamelAwsIAMPolicyArn
-            expression:
-              constant:
-                expression: "arn:aws:iam::123456789012:policy/myPolicy"
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: deletePolicy
-```
-
--   getPolicy: this operation will get a policy in IAM
-    
-
-**Java**
-
-```java
-from("direct:getPolicy")
-    .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=getPolicy");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:getPolicy"/>
-    <setHeader name="CamelAwsIAMPolicyArn">
-        <constant>arn:aws:iam::123456789012:policy/myPolicy</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=getPolicy"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:getPolicy
-      steps:
-        - setHeader:
-            name: CamelAwsIAMPolicyArn
-            expression:
-              constant:
-                expression: "arn:aws:iam::123456789012:policy/myPolicy"
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: getPolicy
-```
-
--   listPolicies: this operation will list the policies in IAM
-    
-
-**Java**
-
-```java
-from("direct:listPolicies")
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=listPolicies");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:listPolicies"/>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=listPolicies"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:listPolicies
-      steps:
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: listPolicies
-```
-
-#### Policy Attachment Operations
-
--   attachUserPolicy: this operation will attach a policy to a user
-    
-
-**Java**
-
-```java
-from("direct:attachUserPolicy")
-    .setHeader("CamelAwsIAMUsername", constant("camel"))
-    .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=attachUserPolicy");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:attachUserPolicy"/>
-    <setHeader name="CamelAwsIAMUsername">
-        <constant>camel</constant>
-    </setHeader>
-    <setHeader name="CamelAwsIAMPolicyArn">
-        <constant>arn:aws:iam::123456789012:policy/myPolicy</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=attachUserPolicy"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:attachUserPolicy
-      steps:
-        - setHeader:
-            name: CamelAwsIAMUsername
-            expression:
-              constant:
-                expression: camel
-        - setHeader:
-            name: CamelAwsIAMPolicyArn
-            expression:
-              constant:
-                expression: "arn:aws:iam::123456789012:policy/myPolicy"
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: attachUserPolicy
-```
-
--   detachUserPolicy: this operation will detach a policy from a user
-    
-
-**Java**
-
-```java
-from("direct:detachUserPolicy")
-    .setHeader("CamelAwsIAMUsername", constant("camel"))
-    .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=detachUserPolicy");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:detachUserPolicy"/>
-    <setHeader name="CamelAwsIAMUsername">
-        <constant>camel</constant>
-    </setHeader>
-    <setHeader name="CamelAwsIAMPolicyArn">
-        <constant>arn:aws:iam::123456789012:policy/myPolicy</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=detachUserPolicy"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:detachUserPolicy
-      steps:
-        - setHeader:
-            name: CamelAwsIAMUsername
-            expression:
-              constant:
-                expression: camel
-        - setHeader:
-            name: CamelAwsIAMPolicyArn
-            expression:
-              constant:
-                expression: "arn:aws:iam::123456789012:policy/myPolicy"
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: detachUserPolicy
-```
-
--   attachGroupPolicy: this operation will attach a policy to a group
-    
-
-**Java**
-
-```java
-from("direct:attachGroupPolicy")
-    .setHeader("CamelAwsIAMGroupName", constant("myGroup"))
-    .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=attachGroupPolicy");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:attachGroupPolicy"/>
-    <setHeader name="CamelAwsIAMGroupName">
-        <constant>myGroup</constant>
-    </setHeader>
-    <setHeader name="CamelAwsIAMPolicyArn">
-        <constant>arn:aws:iam::123456789012:policy/myPolicy</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=attachGroupPolicy"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:attachGroupPolicy
-      steps:
-        - setHeader:
-            name: CamelAwsIAMGroupName
-            expression:
-              constant:
-                expression: myGroup
-        - setHeader:
-            name: CamelAwsIAMPolicyArn
-            expression:
-              constant:
-                expression: "arn:aws:iam::123456789012:policy/myPolicy"
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: attachGroupPolicy
-```
-
--   detachGroupPolicy: this operation will detach a policy from a group
-    
-
-**Java**
-
-```java
-from("direct:detachGroupPolicy")
-    .setHeader("CamelAwsIAMGroupName", constant("myGroup"))
-    .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=detachGroupPolicy");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:detachGroupPolicy"/>
-    <setHeader name="CamelAwsIAMGroupName">
-        <constant>myGroup</constant>
-    </setHeader>
-    <setHeader name="CamelAwsIAMPolicyArn">
-        <constant>arn:aws:iam::123456789012:policy/myPolicy</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=detachGroupPolicy"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:detachGroupPolicy
-      steps:
-        - setHeader:
-            name: CamelAwsIAMGroupName
-            expression:
-              constant:
-                expression: myGroup
-        - setHeader:
-            name: CamelAwsIAMPolicyArn
-            expression:
-              constant:
-                expression: "arn:aws:iam::123456789012:policy/myPolicy"
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: detachGroupPolicy
-```
-
--   attachRolePolicy: this operation will attach a policy to a role
-    
-
-**Java**
-
-```java
-from("direct:attachRolePolicy")
-    .setHeader("CamelAwsIAMRoleName", constant("myRole"))
-    .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=attachRolePolicy");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:attachRolePolicy"/>
-    <setHeader name="CamelAwsIAMRoleName">
-        <constant>myRole</constant>
-    </setHeader>
-    <setHeader name="CamelAwsIAMPolicyArn">
-        <constant>arn:aws:iam::123456789012:policy/myPolicy</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=attachRolePolicy"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:attachRolePolicy
-      steps:
         - setHeader:
             name: CamelAwsIAMRoleName
             expression:
               constant:
-                expression: myRole
-        - setHeader:
-            name: CamelAwsIAMPolicyArn
-            expression:
-              constant:
-                expression: "arn:aws:iam::123456789012:policy/myPolicy"
+                expression: orders-app
         - to:
-            uri: aws2-iam://test
+            uri: aws2-iam:policies
             parameters:
-              iamClient: "#amazonIAMClient"
               operation: attachRolePolicy
 ```
 
--   detachRolePolicy: this operation will detach a policy from a role
-    
+After `createPolicy`, the header `CamelAwsIAMPolicyArn` has the ARN of the policy, and `attachRolePolicy` reads it from there.
 
-**Java**
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-iam.use-default-credentials-provider = true
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+IAM is the same in all regions, so you do not set one. Only for AWS in China and for AWS GovCloud, set `region`.
+
+Your user or role needs the right of each operation that you use, such as `iam:CreateUser`.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsIAMOperation`. The names of all headers start with `CamelAwsIAM`, which is left out here. The answer of AWS is the new body, as an object of the AWS library.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| **Users** |
+| `createUser` | Creates a user. Sets `UserArn` and `UserId` | `Username` |
+| `getUser`, `deleteUser` | Shows or deletes a user | `Username` |
+| `listUsers` | Lists the users | `MaxItems`, `Marker` |
+| **Access keys** |
+| `createAccessKey` | Creates a key. **The body has the secret**, and AWS shows it only once | `Username` |
+| `updateAccessKey` | Turns a key on or off, with `Active` or `Inactive` | `AccessKeyID`, `AccessKeyStatus`, `Username` |
+| `deleteAccessKey` | Deletes a key | `AccessKeyID`, `Username` |
+| `listAccessKeys` | Lists the keys, without the secrets | `Username`, `MaxItems`, `Marker` |
+| **Groups** |
+| `createGroup` | Creates a group. Sets `GroupArn` and `GroupId` | `GroupName`, `GroupPath` |
+| `deleteGroup` | Deletes a group | `GroupName` |
+| `listGroups` | Lists the groups | `MaxItems`, `Marker` |
+| `addUserToGroup`, `removeUserFromGroup` | Changes the users of a group | `GroupName`, `Username` |
+| **Roles** |
+| `createRole` | Creates a role. Sets `RoleArn` and `RoleId` | `RoleName`, `AssumeRolePolicyDocument`, `RolePath`, `RoleDescription` |
+| `getRole`, `deleteRole` | Shows or deletes a role | `RoleName` |
+| `listRoles` | Lists the roles | `MaxItems`, `Marker` |
+| **Policies** |
+| `createPolicy` | Creates a policy. Sets `PolicyArn` and `PolicyId` | `PolicyName`, `PolicyDocument`, `PolicyPath`, `PolicyDescription` |
+| `getPolicy`, `deletePolicy` | Shows or deletes a policy | `PolicyArn` |
+| `listPolicies` | Lists the policies, also the ones of AWS | `MaxItems`, `Marker` |
+| **Give a policy to somebody, or take it away** |
+| `attachUserPolicy`, `detachUserPolicy` | For a user | `Username`, `PolicyArn` |
+| `attachGroupPolicy`, `detachGroupPolicy` | For a group | `GroupName`, `PolicyArn` |
+| `attachRolePolicy`, `detachRolePolicy` | For a role | `RoleName`, `PolicyArn` |
+| **Instance profiles** |
+| `createInstanceProfile` | Creates an instance profile, which gives a role to an EC2 machine. Sets `InstanceProfileArn` and `InstanceProfileId` | `InstanceProfileName`, `InstanceProfilePath` |
+| `getInstanceProfile`, `deleteInstanceProfile` | Shows or deletes an instance profile | `InstanceProfileName` |
+| `listInstanceProfiles` | Lists the instance profiles | `MaxItems`, `Marker` |
+| `addRoleToInstanceProfile`, `removeRoleFromInstanceProfile` | Changes the role of an instance profile | `InstanceProfileName`, `RoleName` |
+
+A list comes in pages. When the header `CamelAwsIAMIsTruncated` is `true`, copy the header `CamelAwsIAMNextMarker` to `CamelAwsIAMMarker`, and call it again.
+
+## Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+_Java-only: the request is an object of the AWS library_
 
 ```java
-from("direct:detachRolePolicy")
-    .setHeader("CamelAwsIAMRoleName", constant("myRole"))
-    .setHeader("CamelAwsIAMPolicyArn", constant("arn:aws:iam::123456789012:policy/myPolicy"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=detachRolePolicy");
+from("direct:newUserWithTag")
+    .setBody(constant(CreateUserRequest.builder().userName("anna")
+        .tags(Tag.builder().key("team").value("shop").build()).build()))
+    .to("aws2-iam:users?operation=createUser&pojoRequest=true");
 ```
 
-**XML**
+## Try It Without an Account
 
-```xml
-<route>
-    <from uri="direct:detachRolePolicy"/>
-    <setHeader name="CamelAwsIAMRoleName">
-        <constant>myRole</constant>
-    </setHeader>
-    <setHeader name="CamelAwsIAMPolicyArn">
-        <constant>arn:aws:iam::123456789012:policy/myPolicy</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=detachRolePolicy"/>
-</route>
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+```bash
+camel infra run aws iam --background
 ```
 
-**YAML**
+Tell Camel to use it:
 
-```yaml
-- route:
-    from:
-      uri: direct:detachRolePolicy
-      steps:
-        - setHeader:
-            name: CamelAwsIAMRoleName
-            expression:
-              constant:
-                expression: myRole
-        - setHeader:
-            name: CamelAwsIAMPolicyArn
-            expression:
-              constant:
-                expression: "arn:aws:iam::123456789012:policy/myPolicy"
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: detachRolePolicy
+```properties
+camel.component.aws2-iam.access-key = accesskey
+camel.component.aws2-iam.secret-key = secretkey
+camel.component.aws2-iam.override-endpoint = true
+camel.component.aws2-iam.uri-endpoint-override = http://localhost:4566
 ```
 
-#### Instance Profile Operations
-
--   createInstanceProfile: this operation will create an instance profile in IAM
-    
-
-**Java**
-
-```java
-from("direct:createInstanceProfile")
-    .setHeader("CamelAwsIAMInstanceProfileName", constant("myInstanceProfile"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=createInstanceProfile");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:createInstanceProfile"/>
-    <setHeader name="CamelAwsIAMInstanceProfileName">
-        <constant>myInstanceProfile</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=createInstanceProfile"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:createInstanceProfile
-      steps:
-        - setHeader:
-            name: CamelAwsIAMInstanceProfileName
-            expression:
-              constant:
-                expression: myInstanceProfile
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: createInstanceProfile
-```
-
--   deleteInstanceProfile: this operation will delete an instance profile in IAM
-    
-
-**Java**
-
-```java
-from("direct:deleteInstanceProfile")
-    .setHeader("CamelAwsIAMInstanceProfileName", constant("myInstanceProfile"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=deleteInstanceProfile");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:deleteInstanceProfile"/>
-    <setHeader name="CamelAwsIAMInstanceProfileName">
-        <constant>myInstanceProfile</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=deleteInstanceProfile"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:deleteInstanceProfile
-      steps:
-        - setHeader:
-            name: CamelAwsIAMInstanceProfileName
-            expression:
-              constant:
-                expression: myInstanceProfile
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: deleteInstanceProfile
-```
-
--   getInstanceProfile: this operation will get an instance profile in IAM
-    
-
-**Java**
-
-```java
-from("direct:getInstanceProfile")
-    .setHeader("CamelAwsIAMInstanceProfileName", constant("myInstanceProfile"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=getInstanceProfile");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:getInstanceProfile"/>
-    <setHeader name="CamelAwsIAMInstanceProfileName">
-        <constant>myInstanceProfile</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=getInstanceProfile"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:getInstanceProfile
-      steps:
-        - setHeader:
-            name: CamelAwsIAMInstanceProfileName
-            expression:
-              constant:
-                expression: myInstanceProfile
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: getInstanceProfile
-```
-
--   listInstanceProfiles: this operation will list the instance profiles in IAM
-    
-
-**Java**
-
-```java
-from("direct:listInstanceProfiles")
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=listInstanceProfiles");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:listInstanceProfiles"/>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=listInstanceProfiles"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:listInstanceProfiles
-      steps:
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: listInstanceProfiles
-```
-
--   addRoleToInstanceProfile: this operation will add a role to an instance profile
-    
-
-**Java**
-
-```java
-from("direct:addRoleToInstanceProfile")
-    .setHeader("CamelAwsIAMInstanceProfileName", constant("myInstanceProfile"))
-    .setHeader("CamelAwsIAMRoleName", constant("myRole"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=addRoleToInstanceProfile");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:addRoleToInstanceProfile"/>
-    <setHeader name="CamelAwsIAMInstanceProfileName">
-        <constant>myInstanceProfile</constant>
-    </setHeader>
-    <setHeader name="CamelAwsIAMRoleName">
-        <constant>myRole</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=addRoleToInstanceProfile"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:addRoleToInstanceProfile
-      steps:
-        - setHeader:
-            name: CamelAwsIAMInstanceProfileName
-            expression:
-              constant:
-                expression: myInstanceProfile
-        - setHeader:
-            name: CamelAwsIAMRoleName
-            expression:
-              constant:
-                expression: myRole
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: addRoleToInstanceProfile
-```
-
--   removeRoleFromInstanceProfile: this operation will remove a role from an instance profile
-    
-
-**Java**
-
-```java
-from("direct:removeRoleFromInstanceProfile")
-    .setHeader("CamelAwsIAMInstanceProfileName", constant("myInstanceProfile"))
-    .setHeader("CamelAwsIAMRoleName", constant("myRole"))
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=removeRoleFromInstanceProfile");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:removeRoleFromInstanceProfile"/>
-    <setHeader name="CamelAwsIAMInstanceProfileName">
-        <constant>myInstanceProfile</constant>
-    </setHeader>
-    <setHeader name="CamelAwsIAMRoleName">
-        <constant>myRole</constant>
-    </setHeader>
-    <to uri="aws2-iam://test?iamClient=#amazonIAMClient&amp;operation=removeRoleFromInstanceProfile"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:removeRoleFromInstanceProfile
-      steps:
-        - setHeader:
-            name: CamelAwsIAMInstanceProfileName
-            expression:
-              constant:
-                expression: myInstanceProfile
-        - setHeader:
-            name: CamelAwsIAMRoleName
-            expression:
-              constant:
-                expression: myRole
-        - to:
-            uri: aws2-iam://test
-            parameters:
-              iamClient: "#amazonIAMClient"
-              operation: removeRoleFromInstanceProfile
-```
-
-### Using a POJO as body
-
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as a body. In AWS IAM, there are multiple operations you can submit, as an example for Create User request, you can do something like:
-
-_Java-only: requires AWS SDK builder_
-
-```java
-from("direct:createUser")
-     .setBody(CreateUserRequest.builder().userName("camel").build())
-    .to("aws2-iam://test?iamClient=#amazonIAMClient&operation=createUser&pojoRequest=true")
-```
-
-In this way, you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

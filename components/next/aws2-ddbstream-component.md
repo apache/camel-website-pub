@@ -1,10 +1,6 @@
 # AWS DynamoDB Streams
 
-The AWS2 DynamoDB Stream component supports receiving messages from Amazon DynamoDB Stream service.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon DynamoDB Streams. More information are available at [AWS DynamoDB](https://aws.amazon.com/dynamodb/)
+Get a message for each item that is added, changed or deleted in a table of Amazon DynamoDB.
 
 -   **Category**: Cloud, Messaging
 -   **Use it as**: Consumer only (`from`)
@@ -51,79 +47,145 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-ddbstream://table-name[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (38) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
-The stream needs to be created prior to it being used.  
-You can append query options to the URI in the following format, ?options=value&option2=value&…​
+## Example
 
-Required DynamoDBStream component options
+This route logs each change in the table `orders`:
 
-You have to provide the credentials to access the stream: the `accessKey` and `secretKey` options, one of the credentials providers (see below), or your own `DynamoDbStreamsClient` with the `amazonDynamoDbStreamsClient` option.
+**Java**
 
-## Usage
+```java
+from("aws2-ddbstream:orders")
+    .log("${header.CamelAwsDdbStreamEventName} ${body.dynamodb.keys[id].s}");
+```
 
-### Static credentials, Default Credential Provider and Profile Credentials Provider
+**XML**
 
-You have the possibility of avoiding the usage of explicit static credentials, by specifying the useDefaultCredentialsProvider option and set it to true.
+```xml
+<route>
+  <from uri="aws2-ddbstream:orders"/>
+  <log message="${header.CamelAwsDdbStreamEventName} ${body.dynamodb.keys[id].s}"/>
+</route>
+```
 
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - aws.accessKeyId and aws.secretAccessKey
-    
--   Environment variables - AWS\_ACCESS\_KEY\_ID and AWS\_SECRET\_ACCESS\_KEY.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable AWS\_CONTAINER\_CREDENTIALS\_RELATIVE\_URI is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Example
-
-The following route consumes the changes of the `orders` table from now on (`FROM_LATEST`). The body of each message is a change record of the stream:
+**YAML**
 
 ```yaml
 - route:
     from:
       uri: aws2-ddbstream:orders
-      parameters:
-        streamIteratorType: FROM_LATEST
-        region: eu-west-1
-        accessKey: "{{aws.access-key}}"
-        secretKey: "{{aws.secret-key}}"
       steps:
         - log:
-            message: "Change in the orders table: ${body}"
+            message: "${header.CamelAwsDdbStreamEventName} ${body.dynamodb.keys[id].s}"
 ```
 
-### Coping with Downtime
+It logs `INSERT 1001` for a new item, `MODIFY 1001` when the item has changed, and `REMOVE 1001` when it is deleted.
 
-#### AWS DynamoDB Streams outage of less than 24 hours
+The table needs a _stream_. Turn it on once, and say what the messages have inside. With `NEW_AND_OLD_IMAGES`, it is the whole item, before and after the change:
 
-The consumer will resume from the last seen sequence number (as implemented for [CAMEL-9515](https://issues.apache.org/jira/browse/CAMEL-9515)), so you should receive a flood of events in quick succession, as long as the outage did not also include DynamoDB itself.
+```bash
+aws dynamodb update-table --table-name orders \
+  --stream-specification StreamEnabled=true,StreamViewType=NEW_AND_OLD_IMAGES
+```
 
-### AWS DynamoDB Streams outage of more than 24 hours
+Without a stream, each poll fails with `There is no stream associated with table configured`.
 
-Given that AWS only retain 24 hours worth of changes, you will have missed change events no matter what mitigations are in place.
+## Login
 
-### Message Body
+Tell Camel to log in the same way as the AWS command line:
 
-The Message body is instance of "software.amazon.awssdk.services.dynamodb.model.Record", for more information about it, have a look at the [related javadoc](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/dynamodb/model/Record.html)
+```properties
+camel.component.aws2-ddbstream.use-default-credentials-provider = true
+camel.component.aws2-ddbstream.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the rights `dynamodb:ListStreams`, `dynamodb:DescribeStream`, `dynamodb:GetShardIterator` and `dynamodb:GetRecords`.
+
+## What You Get
+
+The body is a [`Record`](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/dynamodb/model/Record.html) of the AWS library:
+
+ 
+| In your route | What it is |
+| --- | --- |
+| `${header.CamelAwsDdbStreamEventName}` | `INSERT`, `MODIFY` or `REMOVE` |
+| `${body.dynamodb.keys[id].s}` | The key of the item, here with the name `id` |
+| `${body.dynamodb?.newImage[total].n}` | A value after the change. There is none after a `REMOVE` |
+| `${body.dynamodb?.oldImage[total].n}` | The value before the change. There is none for an `INSERT` |
+
+Write `.s` for a text, `.n` for a number, and `.bool` for yes or no. The question mark is for a value that is not there: without it, the route fails then.
+
+To send the change on as JSON, turn it into a text first:
+
+**Java**
+
+```java
+from("aws2-ddbstream:orders")
+    .transformDataType("aws2-ddb:application-x-struct")
+    .to("kafka:changes");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="aws2-ddbstream:orders"/>
+  <transformDataType toType="aws2-ddb:application-x-struct"/>
+  <to uri="kafka:changes"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: aws2-ddbstream:orders
+      steps:
+        - transformDataType:
+            toType: aws2-ddb:application-x-struct
+        - to:
+            uri: kafka:changes
+```
+
+## Do Not Miss a Change
+
+> **Warning**
+> Camel keeps the place in the stream only in memory. By default, the route starts with the changes that come from now on. **What changed while your application was down is lost for it.**
+
+DynamoDB keeps the changes for 24 hours. With `streamIteratorType=FROM_START`, the route gets all of them again at each start. Then it can get a change twice, so use an [Idempotent Consumer](eips/idempotentConsumer-eip.md) with the header `CamelAwsDdbStreamEventId`, and a repository that survives a restart.
+
+-   **When AWS does not answer for a while**, and your application runs on, Camel goes on where it was, if this is within the 24 hours.
+    
+-   **When your route fails** for a change, Camel logs the error and goes on with the next one. So handle the error in the route, such as with a [Dead Letter Channel](eips/dead-letter-channel.md).
+    
+-   **When you run the application twice**, both get all changes.
+    
+
+When you cannot live with this, let AWS Lambda read the stream and send the changes to a queue, and read them with [SQS](aws2-sqs-component.md).
+
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+```bash
+camel infra run aws dynamodb --background
+```
+
+Tell Camel to use it:
+
+```properties
+camel.component.aws2-ddbstream.access-key = accesskey
+camel.component.aws2-ddbstream.secret-key = secretkey
+camel.component.aws2-ddbstream.region = us-east-1
+camel.component.aws2-ddbstream.override-endpoint = true
+camel.component.aws2-ddbstream.uri-endpoint-override = http://localhost:4566
+```
+
+Use the [DynamoDB](aws2-ddb-component.md) component to write to the table.
 
 ## Configuring Options
 

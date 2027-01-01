@@ -1,10 +1,6 @@
 # AWS Athena
 
-The AWS2 Athena component supports running queries with [AWS Athena](https://aws.amazon.com/athena/) and working with results.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Athena. More information is available at [AWS Athena](https://aws.amazon.com/athena/).
+Ask questions in SQL about files in S3, such as CSV, JSON or Parquet files. Amazon Athena reads the files where they are, so you need no database.
 
 -   **Category**: Cloud, Database
 -   **Use it as**: Producer only (`to`)
@@ -49,47 +45,37 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-athena://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (37) | [Component Options](#_generated_component) (40) | [Message Headers](#_generated_headers) (23) | [Message Body](#_generated_body)
 
-Required Athena component options
+## Example
 
-You have to provide the amazonAthenaClient in the Registry or your accessKey and secretKey to access the [AWS Athena](https://aws.amazon.com/athena/) service.
-
-## Usage
-
-### Where the SQL comes from
-
-The `startQueryExecution` operation, which is the default operation, runs the SQL of the `CamelAwsAthenaQueryString` header, and when the header is not set, the SQL of the `queryString` option.
-
-The message body is used as the SQL only when the `useMessageBodyForSql` option is set to `true`. A non-empty body then takes precedence over the header and the option. When no SQL is found, the exchange fails with an `IllegalArgumentException`.
-
-For example, to run the same query each time a message arrives, whatever its body:
+This route counts the orders of each shop, waits for the answer, and reads it:
 
 **Java**
 
 ```java
-from("direct:start")
-    .setHeader(Athena2Constants.QUERY_STRING, constant("SELECT 1"))
-    .to("aws2-athena://label?outputLocation=s3://bucket/path/")
-    .to("mock:result");
+from("direct:report")
+    .setHeader("CamelAwsAthenaQueryString",
+        constant("SELECT shop, count(*) AS orders"
+            + " FROM orders GROUP BY shop"))
+    .to("aws2-athena:report?database=shop"
+        + "&outputLocation=s3://my-results/reports/&waitTimeout=60000")
+    .to("aws2-athena:report?operation=getQueryResults"
+        + "&outputType=SelectList")
+    .log("${body.resultSet.rows}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
+  <from uri="direct:report"/>
   <setHeader name="CamelAwsAthenaQueryString">
-    <constant>SELECT 1</constant>
+    <constant>SELECT shop, count(*) AS orders FROM orders GROUP BY shop</constant>
   </setHeader>
-  <to uri="aws2-athena://label?outputLocation=s3://bucket/path/"/>
-  <to uri="mock:result"/>
+  <to uri="aws2-athena:report?database=shop&amp;outputLocation=s3://my-results/reports/&amp;waitTimeout=60000"/>
+  <to uri="aws2-athena:report?operation=getQueryResults&amp;outputType=SelectList"/>
+  <log message="${body.resultSet.rows}"/>
 </route>
 ```
 
@@ -98,835 +84,69 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:report
       steps:
         - setHeader:
             name: CamelAwsAthenaQueryString
             expression:
               constant:
-                expression: SELECT 1
+                expression: SELECT shop, count(*) AS orders FROM orders GROUP BY shop
         - to:
-            uri: aws2-athena://label
+            uri: aws2-athena:report
             parameters:
-              outputLocation: s3://bucket/path/
+              database: shop
+              outputLocation: s3://my-results/reports/
+              waitTimeout: 60000
         - to:
-            uri: mock:result
-```
-
-The examples below set the SQL in the message body, so they set `useMessageBodyForSql=true`.
-
-## Examples
-
-### Producer Examples
-
-For example, to run a simple query, wait up to 60 seconds for completion, and log the results:
-
-**Java**
-
-```java
-from("direct:start")
-    .setBody(constant("SELECT 1"))
-    .to("aws2-athena://label?useMessageBodyForSql=true&waitTimeout=60000&outputLocation=s3://bucket/path/")
-    .to("aws2-athena://label?operation=getQueryResults&outputType=StreamList")
-    .split(body()).streaming()
-    .to("log:out")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>SELECT 1</constant>
-  </setBody>
-  <to uri="aws2-athena://label?useMessageBodyForSql=true&amp;waitTimeout=60000&amp;outputLocation=s3://bucket/path/"/>
-  <to uri="aws2-athena://label?operation=getQueryResults&amp;outputType=StreamList"/>
-  <split streaming="true">
-    <simple>${body}</simple>
-    <to uri="log:out"/>
-    <to uri="mock:result"/>
-  </split>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: SELECT 1
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              useMessageBodyForSql: true
-              waitTimeout: "60000"
-              outputLocation: s3://bucket/path/
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: getQueryResults
-              outputType: StreamList
-        - split:
-            expression:
-              simple:
-                expression: "${body}"
-            streaming: true
-            steps:
-              - to:
-                  uri: log:out
-              - to:
-                  uri: mock:result
-```
-
-Similarly, running the query and returning a path to the results in S3:
-
-**Java**
-
-```java
-from("direct:start")
-    .setBody(constant("SELECT 1"))
-    .to("aws2-athena://label?useMessageBodyForSql=true&waitTimeout=60000&outputLocation=s3://bucket/path/")
-    .to("aws2-athena://label?operation=getQueryResults&outputType=S3Pointer")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>SELECT 1</constant>
-  </setBody>
-  <to uri="aws2-athena://label?useMessageBodyForSql=true&amp;waitTimeout=60000&amp;outputLocation=s3://bucket/path/"/>
-  <to uri="aws2-athena://label?operation=getQueryResults&amp;outputType=S3Pointer"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: SELECT 1
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              useMessageBodyForSql: true
-              waitTimeout: "60000"
-              outputLocation: s3://bucket/path/
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: getQueryResults
-              outputType: S3Pointer
-        - to:
-            uri: mock:result
-```
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Athena Producer operations
-
-The Camel-AWS Athena component provides the following operation on the producer side:
-
--   getQueryExecution
-    
--   getQueryResults
-    
--   listQueryExecutions
-    
--   startQueryExecution
-    
-
-### Advanced AmazonAthena configuration
-
-If your Camel Application is running behind a firewall or if you need to have more control over the `AthenaClient` instance configuration, you can create your own instance and refer to it in your Camel aws2-athena component configuration:
-
-**Java**
-
-```java
-from("direct:start")
-    .to("aws2-athena://MyQuery?amazonAthenaClient=#client")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="aws2-athena://MyQuery?amazonAthenaClient=#client"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: aws2-athena://MyQuery
-            parameters:
-              amazonAthenaClient: "#client"
-        - to:
-            uri: mock:result
-```
-
-### Overriding query parameters with message headers
-
-Message headers listed in "Message headers evaluated by the Athena producer" override the corresponding query parameters listed in "Query Parameters".
-
-For example:
-
-**Java**
-
-```java
-from("direct:start")
-     .setHeader(Athena2Constants.OUTPUT_LOCATION, constant("s3://other/location/"))
-     .to("aws2-athena:label?outputLocation=s3://foo/bar/")
-     .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAwsAthenaOutputLocation">
-    <constant>s3://other/location/</constant>
-  </setHeader>
-  <to uri="aws2-athena:label?outputLocation=s3://foo/bar/"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAwsAthenaOutputLocation
-            expression:
-              constant:
-                expression: "s3://other/location/"
-        - to:
-            uri: aws2-athena:label
-            parameters:
-              outputLocation: "s3://foo/bar/"
-        - to:
-            uri: mock:result
-```
-
-Will cause the output location to be `s3://other/location/`.
-
-The `CamelAwsAthenaOutputLocation` and `CamelAwsAthenaNextToken` headers are also results of the operations. A result is not taken as the input of a later operation in the same route:
-
--   The `CamelAwsAthenaOutputLocation` header set by getQueryExecution, by getQueryResults with `S3Pointer`, and by startQueryExecution with a `waitTimeout` is the file with the results of that query. A later startQueryExecution does not use it, and puts its results under the `outputLocation` option instead.
-    
--   The `CamelAwsAthenaNextToken` header that listQueryExecutions sets is used only by a later listQueryExecutions, and the one that getQueryResults sets only by a later getQueryResults for the same query.
-    
-
-A header that the route sets itself is always used.
-
-### Athena Producer Operation examples
-
--   getQueryExecution: this operation returns information about a query given its query execution ID
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .to("aws2-athena://label?operation=getQueryExecution&queryExecutionId=11111111-1111-1111-1111-111111111111")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="aws2-athena://label?operation=getQueryExecution&amp;queryExecutionId=11111111-1111-1111-1111-111111111111"/>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: getQueryExecution
-              queryExecutionId: 11111111-1111-1111-1111-111111111111
-        - to:
-            uri: mock:result
-```
-
-The preceding example will yield a [GetQueryExecutionResponse](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/athena/model/GetQueryExecutionResponse.html) in the body, whose `queryExecution()` is the [Athena QueryExecution](https://docs.aws.amazon.com/athena/latest/APIReference/API_QueryExecution.html).
-
-The getQueryExecution operation also supports retrieving the query execution ID from a header (`CamelAwsAthenaQueryExecutionId`), and since startQueryExecution sets the same header, upon starting a query, these operations can be used together:
-
-**Java**
-
-```java
-from("direct:start")
-    .setBody(constant("SELECT 1"))
-    .to("aws2-athena://label?operation=startQueryExecution&useMessageBodyForSql=true&outputLocation=s3://bucket/path/")
-    .to("aws2-athena://label?operation=getQueryExecution")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>SELECT 1</constant>
-  </setBody>
-  <to uri="aws2-athena://label?operation=startQueryExecution&amp;useMessageBodyForSql=true&amp;outputLocation=s3://bucket/path/"/>
-  <to uri="aws2-athena://label?operation=getQueryExecution"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: SELECT 1
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: startQueryExecution
-              useMessageBodyForSql: true
-              outputLocation: s3://bucket/path/
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: getQueryExecution
-        - to:
-            uri: mock:result
-```
-
-The preceding example will yield a GetQueryExecutionResponse in the body for the query that was just started.
-
--   getQueryResults: this operation returns the results of a query that has succeeded. The results are returned in the body in one of three formats.
-    
-
-`StreamList` - the default - returns a [GetQueryResultsIterable](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/athena/paginators/GetQueryResultsIterable.html) in the body that can page through all results:
-
-**Java**
-
-```java
-from("direct:start")
-    .setBody(constant("SELECT 1"))
-    .to("aws2-athena://label?operation=startQueryExecution&useMessageBodyForSql=true&waitTimeout=60000&outputLocation=s3://bucket/path/")
-    .to("aws2-athena://label?operation=getQueryResults&outputType=StreamList")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>SELECT 1</constant>
-  </setBody>
-  <to uri="aws2-athena://label?operation=startQueryExecution&amp;useMessageBodyForSql=true&amp;waitTimeout=60000&amp;outputLocation=s3://bucket/path/"/>
-  <to uri="aws2-athena://label?operation=getQueryResults&amp;outputType=StreamList"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: SELECT 1
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: startQueryExecution
-              useMessageBodyForSql: true
-              waitTimeout: "60000"
-              outputLocation: s3://bucket/path/
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: getQueryResults
-              outputType: StreamList
-        - to:
-            uri: mock:result
-```
-
-The output of StreamList can be processed in various ways:
-
-_Java-only: AWS SDK GetQueryResultsResponse processing_
-
-```java
-from("direct:start")
-    .setBody(constant("SELECT * FROM (VALUES (1, 'a'), (2, 'b')) AS t (id, name)"))
-    .to("aws2-athena://label?operation=startQueryExecution&useMessageBodyForSql=true&waitTimeout=60000&outputLocation=s3://bucket/path/")
-    .to("aws2-athena://label?operation=getQueryResults&outputType=StreamList")
-    .split(body()).streaming()
-    .process(exchange -> {
-        GetQueryResultsResponse page = exchange.getMessage().getBody(GetQueryResultsResponse.class);
-        for (Row row : page.resultSet().rows()) {
-          String line = row.data().stream()
-              .map(Datum::varCharValue)
-              .collect(Collectors.joining(","));
-          System.out.println(line);
-        }
-    })
-    .to("mock:result");
-```
-
-The preceding example will print the results of the query as CSV to the console.
-
-`SelectList` - returns a [GetQueryResultsResponse](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/athena/model/GetQueryResultsResponse.html) in the body containing at most 1,000 rows, plus the NextToken value as a header (`CamelAwsAthenaNextToken`), which can be used for manual pagination of results:
-
-**Java**
-
-```java
-from("direct:start")
-    .setBody(constant("SELECT 1"))
-    .to("aws2-athena://label?operation=startQueryExecution&useMessageBodyForSql=true&waitTimeout=60000&outputLocation=s3://bucket/path/")
-    .to("aws2-athena://label?operation=getQueryResults&outputType=SelectList")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>SELECT 1</constant>
-  </setBody>
-  <to uri="aws2-athena://label?operation=startQueryExecution&amp;useMessageBodyForSql=true&amp;waitTimeout=60000&amp;outputLocation=s3://bucket/path/"/>
-  <to uri="aws2-athena://label?operation=getQueryResults&amp;outputType=SelectList"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: SELECT 1
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: startQueryExecution
-              useMessageBodyForSql: true
-              waitTimeout: "60000"
-              outputLocation: s3://bucket/path/
-        - to:
-            uri: aws2-athena://label
+            uri: aws2-athena:report
             parameters:
               operation: getQueryResults
               outputType: SelectList
-        - to:
-            uri: mock:result
+        - log:
+            message: "${body.resultSet.rows}"
 ```
 
-The preceding example will return a [GetQueryResultsResponse](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/athena/model/GetQueryResultsResponse.html) in the body plus the NextToken value as a header (`CamelAwsAthenaNextToken`), which can be used to manually page through the results 1,000 rows at a time.
+A query takes some seconds, so you need two steps:
 
-`S3Pointer` - returns the S3 location of the results of the query as text:
-
-**Java**
-
-```java
-from("direct:start")
-    .setBody(constant("SELECT 1"))
-    .to("aws2-athena://label?operation=startQueryExecution&useMessageBodyForSql=true&waitTimeout=60000&outputLocation=s3://bucket/path/")
-    .to("aws2-athena://label?operation=getQueryResults&outputType=S3Pointer")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>SELECT 1</constant>
-  </setBody>
-  <to uri="aws2-athena://label?operation=startQueryExecution&amp;useMessageBodyForSql=true&amp;waitTimeout=60000&amp;outputLocation=s3://bucket/path/"/>
-  <to uri="aws2-athena://label?operation=getQueryResults&amp;outputType=S3Pointer"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: SELECT 1
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: startQueryExecution
-              useMessageBodyForSql: true
-              waitTimeout: "60000"
-              outputLocation: s3://bucket/path/
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: getQueryResults
-              outputType: S3Pointer
-        - to:
-            uri: mock:result
-```
-
-The preceding example will return the S3 location of the results of the query as text in the body. The location will also be set in a header (`CamelAwsAthenaOutputLocation`). The location is given whatever the state of the query: the file is complete only when the `CamelAwsAthenaQueryExecutionState` header is `SUCCEEDED`. A query without a result configuration, as with managed query results, has no location, and the body and header are null.
-
--   listQueryExecutions: this operation returns a list of query execution IDs
+1.  The first step starts the query, and waits up to one minute until it is done. This is the operation `startQueryExecution`, the default one.
+    
+2.  The second step reads the rows. It knows which query, as the first step has put its ID into the header `CamelAwsAthenaQueryExecutionId`.
     
 
-**Java**
+Athena writes each result as a file to S3. Say where with `outputLocation`, and end it with a `/`. You can leave it out when your workgroup in Athena has a place for the results. The word `report` after the colon is only a label.
 
-```java
-from("direct:start")
-    .to("aws2-athena://label?operation=listQueryExecutions")
-    .to("mock:result");
-```
+## Check That the Query Worked
 
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="aws2-athena://label?operation=listQueryExecutions"/>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: listQueryExecutions
-        - to:
-            uri: mock:result
-```
-
-The preceding example will return a ListQueryExecutionsResponse in the body, whose `queryExecutionIds()` lists the ids of the query executions, plus the NextToken value as a header (`CamelAwsAthenaNextToken`) that can be used for manual pagination of results.
-
--   startQueryExecution: this operation starts the execution of a query. It supports waiting for the query to complete before proceeding, and retrying the query based on a set of configurable failure conditions:
-    
+> **Warning**
+> A query that fails, or that is not done in time, does **not** fail your route. Check the header `CamelAwsAthenaQueryExecutionState`.
 
 **Java**
 
 ```java
-from("direct:start")
-    .setBody(constant("SELECT 1"))
-    .to("aws2-athena://label?operation=startQueryExecution&useMessageBodyForSql=true&outputLocation=s3://bucket/path/")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <setBody>
-        <constant>SELECT 1</constant>
-    </setBody>
-    <to uri="aws2-athena://label?operation=startQueryExecution&amp;useMessageBodyForSql=true&amp;outputLocation=s3://bucket/path/"/>
-    <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: SELECT 1
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: startQueryExecution
-              useMessageBodyForSql: true
-              outputLocation: "s3://bucket/path/"
-        - to:
-            uri: mock:result
-```
-
-The preceding example will start the query `SELECT 1` and configure the results to be saved to `s3://bucket/path/`, but will not wait for the query to complete. The body is then empty, and the id of the query is in the `CamelAwsAthenaQueryExecutionId` header.
-
-**Java**
-
-```java
-from("direct:start")
-    .setBody(constant("SELECT 1"))
-    .to("aws2-athena://label?operation=startQueryExecution&useMessageBodyForSql=true&waitTimeout=60000&outputLocation=s3://bucket/path/")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>SELECT 1</constant>
-  </setBody>
-  <to uri="aws2-athena://label?operation=startQueryExecution&amp;useMessageBodyForSql=true&amp;waitTimeout=60000&amp;outputLocation=s3://bucket/path/"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: SELECT 1
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: startQueryExecution
-              useMessageBodyForSql: true
-              waitTimeout: "60000"
-              outputLocation: s3://bucket/path/
-        - to:
-            uri: mock:result
-```
-
-The preceding example will start a query and wait up to 60 seconds for it to reach a status that indicates it is complete (one of SUCCEEDED, FAILED, CANCELLED, or UNKNOWN\_TO\_SDK\_VERSION). Upon failure, the query would not be retried. The body is then the GetQueryExecutionResponse of the last check: a query that fails, or still runs after the wait, does not fail the exchange, so check the state of the query in the `CamelAwsAthenaQueryExecutionState` header.
-
-**Java**
-
-```java
-from("direct:start")
-    .setBody(constant("SELECT 1"))
-    .to("aws2-athena://label?operation=startQueryExecution&useMessageBodyForSql=true&waitTimeout=60000&initialDelay=10000&delay=1000&maxAttempts=3&retry=retryable&outputLocation=s3://bucket/path/")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>SELECT 1</constant>
-  </setBody>
-  <to uri="aws2-athena://label?operation=startQueryExecution&amp;useMessageBodyForSql=true&amp;waitTimeout=60000&amp;initialDelay=10000&amp;delay=1000&amp;maxAttempts=3&amp;retry=retryable&amp;outputLocation=s3://bucket/path/"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: SELECT 1
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: startQueryExecution
-              useMessageBodyForSql: true
-              waitTimeout: "60000"
-              initialDelay: "10000"
-              delay: "1000"
-              maxAttempts: 3
-              retry: retryable
-              outputLocation: s3://bucket/path/
-        - to:
-            uri: mock:result
-```
-
-The preceding example will start a query and wait up to 60 seconds for it to reach a status that indicates it is complete (one of SUCCEEDED, FAILED, CANCELLED, or UNKNOWN\_TO\_SDK\_VERSION). Upon failure, the query would be automatically retried up to two more times if the failure state indicates the query may succeed upon retry (Athena queries that fail with states such as `GENERIC_INTERNAL_ERROR` or "resource limit exhaustion" will sometimes succeed if retried). While waiting for the query to complete, the query status would first be checked after an initial delay of 10 seconds, and subsequently every 1 second until the query completes.
-
-### Putting it all together
-
-**Java**
-
-```java
-from("direct:start")
-    .setBody(constant("SELECT 1"))
-    .to("aws2-athena://label?useMessageBodyForSql=true&waitTimeout=60000&maxAttempts=3&retry=retryable&outputLocation=s3://bucket/path/")
-    .to("aws2-athena://label?operation=getQueryResults&outputType=StreamList")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>SELECT 1</constant>
-  </setBody>
-  <to uri="aws2-athena://label?useMessageBodyForSql=true&amp;waitTimeout=60000&amp;maxAttempts=3&amp;retry=retryable&amp;outputLocation=s3://bucket/path/"/>
-  <to uri="aws2-athena://label?operation=getQueryResults&amp;outputType=StreamList"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: SELECT 1
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              useMessageBodyForSql: true
-              waitTimeout: "60000"
-              maxAttempts: 3
-              retry: retryable
-              outputLocation: s3://bucket/path/
-        - to:
-            uri: aws2-athena://label
-            parameters:
-              operation: getQueryResults
-              outputType: StreamList
-        - to:
-            uri: mock:result
-```
-
-The preceding example will start the query and wait up to 60 seconds for it to complete. Upon completion, getQueryResults put the results of the query into the body of the message for further processing.
-
-For the sake of completeness, a similar outcome could be achieved with the following:
-
-**Java**
-
-```java
-from("direct:start")
-    .setBody(constant("SELECT 1"))
-    .to("aws2-athena://label?operation=startQueryExecution&useMessageBodyForSql=true&outputLocation=s3://bucket/path/")
-    .loopDoWhile(simple("${header.CamelAwsAthenaQueryExecutionState} != 'SUCCEEDED'"))
-      .delay(1_000)
-      .to("aws2-athena://label?operation=getQueryExecution")
+from("direct:safe")
+    .to("aws2-athena:report?database=shop"
+        + "&outputLocation=s3://my-results/reports/&waitTimeout=60000")
+    .filter(simple(
+        "${header.CamelAwsAthenaQueryExecutionState} != 'SUCCEEDED'"))
+        .throwException(IllegalStateException.class,
+            "The query has the state "
+                + "${header.CamelAwsAthenaQueryExecutionState}")
     .end()
-    .to("aws2-athena://label?operation=getQueryResults&outputType=StreamList")
-    .to("mock:result");
+    .to("aws2-athena:report?operation=getQueryResults&outputType=SelectList");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>SELECT 1</constant>
-  </setBody>
-  <to uri="aws2-athena://label?operation=startQueryExecution&amp;useMessageBodyForSql=true&amp;outputLocation=s3://bucket/path/"/>
-  <loop doWhile="true">
+  <from uri="direct:safe"/>
+  <to uri="aws2-athena:report?database=shop&amp;outputLocation=s3://my-results/reports/&amp;waitTimeout=60000"/>
+  <filter>
     <simple>${header.CamelAwsAthenaQueryExecutionState} != 'SUCCEEDED'</simple>
-    <delay>
-      <constant>1000</constant>
-    </delay>
-    <to uri="aws2-athena://label?operation=getQueryExecution"/>
-  </loop>
-  <to uri="aws2-athena://label?operation=getQueryResults&amp;outputType=StreamList"/>
-  <to uri="mock:result"/>
+    <throwException exceptionType="java.lang.IllegalStateException"
+        message="The query has the state ${header.CamelAwsAthenaQueryExecutionState}"/>
+  </filter>
+  <to uri="aws2-athena:report?operation=getQueryResults&amp;outputType=SelectList"/>
 </route>
 ```
 
@@ -935,42 +155,132 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:safe
       steps:
-        - setBody:
-            expression:
-              constant:
-                expression: SELECT 1
         - to:
-            uri: aws2-athena://label
+            uri: aws2-athena:report
             parameters:
-              operation: startQueryExecution
-              useMessageBodyForSql: true
-              outputLocation: s3://bucket/path/
-        - loop:
-            doWhile: true
+              database: shop
+              outputLocation: s3://my-results/reports/
+              waitTimeout: 60000
+        - filter:
             expression:
               simple:
                 expression: "${header.CamelAwsAthenaQueryExecutionState} != 'SUCCEEDED'"
             steps:
-              - delay:
-                  expression:
-                    constant:
-                      expression: "1000"
-              - to:
-                  uri: aws2-athena://label
-                  parameters:
-                    operation: getQueryExecution
+              - throwException:
+                  exceptionType: java.lang.IllegalStateException
+                  message: "The query has the state ${header.CamelAwsAthenaQueryExecutionState}"
         - to:
-            uri: aws2-athena://label
+            uri: aws2-athena:report
             parameters:
               operation: getQueryResults
-              outputType: StreamList
-        - to:
-            uri: mock:result
+              outputType: SelectList
 ```
 
-Caution: the preceding example would block indefinitely, however, if the query did not complete with a status of SUCCEEDED.
+The state is `SUCCEEDED`, `FAILED`, `CANCELLED`, or `RUNNING` and `QUEUED` when the time was too short. The reason is in `${body.queryExecution.status.stateChangeReason}`.
+
+### Wait and Try Again
+
+Without `waitTimeout`, Camel only starts the query and goes on. The body is then empty, and the ID is in the header.
+
+  
+| Option | Default | What it does |
+| --- | --- | --- |
+| `waitTimeout` | `0` | How long to wait for the query, in milliseconds |
+| `initialDelay` | `1000` | The time before the first look at the state |
+| `delay` | `2000` | The time between two looks |
+| `maxAttempts` | `1` | How many times to start the query when it fails. `1` means no second time |
+| `retry` | `never` | Which failures start it again: `retryable` when AWS says that it can work later, `generic` for an error inside Athena, `exhausted` when the query needed more than Athena had, or `always`. Use a comma between them |
+| `resetWaitTimeoutOnRetry` | `true` | Each start gets the whole `waitTimeout` |
+
+For example, `waitTimeout=60000&maxAttempts=3&retry=retryable,generic`. A query that only takes too long is not started again. The header `CamelAwsAthenaStartQueryExecutionAttempts` says how often Camel has started the query.
+
+## Read the Result
+
+The option `outputType` says how you get the rows:
+
+  
+| Output type | The body | Use it for |
+| --- | --- | --- |
+| `StreamList` (the default) | The pages of the result, which Camel reads one by one while you split | Large results |
+| `SelectList` | One page, with up to 1000 rows | Small results |
+| `S3Pointer` | The path of the CSV file in S3, as a text | Working with the file |
+> **Note**
+> The first row of a `SELECT` has the names of the columns, and not data. All values are texts.
+
+A page is an object of the AWS library. In Java, this route makes a list of texts from each row, one page at a time:
+
+_Java-only: the rows are objects of the AWS library_
+
+```java
+from("direct:allRows")
+    .to("aws2-athena:report?operation=getQueryResults")
+    .split(body()).streaming()
+        .process(e -> {
+            var page = e.getMessage().getBody(GetQueryResultsResponse.class);
+            List<List<String>> rows = page.resultSet().rows().stream()
+                .map(row -> row.data().stream().map(Datum::varCharValue).toList())
+                .toList();
+            e.getMessage().setBody(rows);
+        })
+        .log("${body}");
+```
+
+With `SelectList`, `CamelAwsAthenaIsTruncated` is `true` when there are more rows. Call the same step again for the next page, as the header `CamelAwsAthenaNextToken` is already there.
+
+### Work with the File
+
+The result is also a CSV file in S3. `getQueryResults` with `outputType=S3Pointer` gives you its path, such as `s3://my-results/reports/5f1c….csv`. The path is also in the header `CamelAwsAthenaOutputLocation` after a query that Camel has waited for. Read the file with [AWS S3](aws2-s3-component.md).
+
+The path is there before the file is complete. So check the state first.
+
+## Where the SQL Comes From
+
+Camel takes the first one that it finds:
+
+1.  The body, but only with `useMessageBodyForSql=true`
+    
+2.  The header `CamelAwsAthenaQueryString`
+    
+3.  The option `queryString`
+    
+
+Without any of them, the route fails.
+
+> **Caution**
+> Do not put text from outside into the SQL, such as `WHERE shop = '${header.shop}'`. Somebody could send SQL instead of a name. Check the value first, for example that it is a number or one of a few known names.
+
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-athena.use-default-credentials-provider = true
+camel.component.aws2-athena.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the rights `athena:StartQueryExecution`, `athena:GetQueryExecution` and `athena:GetQueryResults`.
+
+It also needs rights on the files: to read your data and the tables in AWS Glue, and to write to the bucket of the results.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsAthenaOperation`. The names of all headers start with `CamelAwsAthena`, which is left out here.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| `startQueryExecution` | Starts a query, and can wait for it. The body is then the state of the query | `QueryString`, `Database`, `OutputLocation`, `WorkGroup`, `WaitTimeout`, `ClientRequestToken` |
+| `getQueryExecution` | Asks for the state of a query | `QueryExecutionId` |
+| `getQueryResults` | Reads the result of a query | `QueryExecutionId`, `OutputType`, `MaxResults`, `NextToken` |
+| `listQueryExecutions` | Lists the IDs of the latest queries of a workgroup | `WorkGroup`, `MaxResults`, `NextToken` |
+
+A header wins over the option with the same name. Camel does not use a result as input by mistake: the path of the last result in `CamelAwsAthenaOutputLocation` is not the place for the next one.
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

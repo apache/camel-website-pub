@@ -1,592 +1,219 @@
-# AWS Bedrock - Supported Models
+# AWS Bedrock - Requests in the Format of a Model
 
 [Back to AWS Bedrock Component](../aws-bedrock-component.md)
 
-## Supported AWS Bedrock Models
+Each family of models has its own JSON format. For text, you do not need it: use the operation [converse](../aws-bedrock-component.md), which is the same for all. Use the invoke operations on this page for vectors, for images, and for a setting that only one model has.
 
--   Titan Text Express V1 with id `amazon.titan-text-express-v1` Express is a large language model for text generation. It is useful for a wide range of advanced, general language tasks such as open-ended text generation and conversational chat, as well as support within Retrieval Augmented Generation (RAG).
-    
+## Text
 
-Json schema for request
+This route asks Claude in its own format, and reads the text from the answer:
 
-```json
-{
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "type": "object",
-  "properties": {
-    "inputText": {
-      "type": "string"
-    },
-    "textGenerationConfig": {
-      "type": "object",
-      "properties": {
-        "maxTokenCount": {
-          "type": "integer"
-        },
-        "stopSequences": {
-          "type": "array",
-          "items": [
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "temperature": {
-          "type": "integer"
-        },
-        "topP": {
-          "type": "integer"
-        }
-      },
-      "required": [
-        "maxTokenCount",
-        "stopSequences",
-        "temperature",
-        "topP"
-      ]
-    }
-  },
-  "required": [
-    "inputText",
-    "textGenerationConfig"
-  ]
-}
+**Java**
+
+```java
+from("direct:claude")
+    .setBody().body(String.class, text -> Map.of(
+        "anthropic_version", "bedrock-2023-05-31",
+        "max_tokens", 500,
+        "messages", List.of(Map.of("role", "user", "content", text))))
+    .setHeader("CamelAwsBedrockContentType", constant("application/json"))
+    .setHeader("CamelAwsBedrockAcceptContentType",
+        constant("application/json"))
+    .to("aws-bedrock:claude?operation=invokeTextModel&modelId={{claude}}")
+    .setBody().jq(".content[0].text")
+    .log("${body}");
 ```
 
--   Titan Text Lite V1 with id `amazon.titan-text-lite-v1` Lite is a light weight efficient model, ideal for fine-tuning of English-language tasks.
-    
+**XML**
 
-Json schema for request
-
-```json
-{
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "type": "object",
-  "properties": {
-    "inputText": {
-      "type": "string"
-    },
-    "textGenerationConfig": {
-      "type": "object",
-      "properties": {
-        "maxTokenCount": {
-          "type": "integer"
-        },
-        "stopSequences": {
-          "type": "array",
-          "items": [
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "temperature": {
-          "type": "integer"
-        },
-        "topP": {
-          "type": "integer"
-        }
-      },
-      "required": [
-        "maxTokenCount",
-        "stopSequences",
-        "temperature",
-        "topP"
-      ]
-    }
-  },
-  "required": [
-    "inputText",
-    "textGenerationConfig"
-  ]
-}
+```xml
+<route>
+  <from uri="direct:claude"/>
+  <setBody>
+    <groovy>
+      [anthropic_version: 'bedrock-2023-05-31', max_tokens: 500,
+       messages: [[role: 'user', content: body]]]
+    </groovy>
+  </setBody>
+  <setHeader name="CamelAwsBedrockContentType">
+    <constant>application/json</constant>
+  </setHeader>
+  <setHeader name="CamelAwsBedrockAcceptContentType">
+    <constant>application/json</constant>
+  </setHeader>
+  <to uri="aws-bedrock:claude?operation=invokeTextModel&amp;modelId={{claude}}"/>
+  <setBody>
+    <jq>.content[0].text</jq>
+  </setBody>
+  <log message="${body}"/>
+</route>
 ```
 
--   Titan Image Generator G1 with id `amazon.titan-image-generator-v1` It generates images from text, and allows users to upload and edit an existing image. Users can edit an image with a text prompt (without a mask) or parts of an image with an image mask. You can extend the boundaries of an image with outpainting, and fill in an image with inpainting.
-    
+**YAML**
 
-Json schema for request
-
-```json
-{
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "type": "object",
-  "properties": {
-    "textToImageParams": {
-      "type": "object",
-      "properties": {
-        "text": {
-          "type": "string"
-        },
-        "negativeText": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "text",
-        "negativeText"
-      ]
-    },
-    "taskType": {
-      "type": "string"
-    },
-    "imageGenerationConfig": {
-      "type": "object",
-      "properties": {
-        "cfgScale": {
-          "type": "integer"
-        },
-        "seed": {
-          "type": "integer"
-        },
-        "quality": {
-          "type": "string"
-        },
-        "width": {
-          "type": "integer"
-        },
-        "height": {
-          "type": "integer"
-        },
-        "numberOfImages": {
-          "type": "integer"
-        }
-      },
-      "required": [
-        "cfgScale",
-        "seed",
-        "quality",
-        "width",
-        "height",
-        "numberOfImages"
-      ]
-    }
-  },
-  "required": [
-    "textToImageParams",
-    "taskType",
-    "imageGenerationConfig"
-  ]
-}
+```yaml
+- route:
+    from:
+      uri: direct:claude
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |
+                  [anthropic_version: 'bedrock-2023-05-31', max_tokens: 500,
+                   messages: [[role: 'user', content: body]]]
+        - setHeader:
+            name: CamelAwsBedrockContentType
+            expression:
+              constant:
+                expression: application/json
+        - setHeader:
+            name: CamelAwsBedrockAcceptContentType
+            expression:
+              constant:
+                expression: application/json
+        - to:
+            uri: aws-bedrock:claude
+            parameters:
+              operation: invokeTextModel
+              modelId: "{{claude}}"
+        - setBody:
+            expression:
+              jq:
+                expression: ".content[0].text"
+        - log:
+            message: "${body}"
 ```
 
--   Titan Embeddings G1 with id `amazon.titan-embed-text-v1` The Amazon Titan Embeddings G1 - Text – Text v1.2 can intake up to 8k tokens and outputs a vector of 1,536 dimensions. The model also works in 25+ different language
-    
-
-Json schema for request
-
-```json
-{
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "type": "object",
-  "properties": {
-    "inputText": {
-      "type": "string"
-    }
-  },
-  "required": [
-    "inputText"
-  ]
-}
+```properties
+claude = eu.anthropic.claude-haiku-5-5
 ```
 
--   Jurassic2-Ultra with id `ai21.j2-ultra-v1` Jurassic-2 Ultra is AI21’s most powerful model for complex tasks that require advanced text generation and comprehension.
-    
+The body can be JSON text, or a `Map`, which Camel turns into JSON. Both headers are required. The examples need `camel-groovy` (XML and YAML) and `camel-jq`.
 
-Json schema for request
+What you get in the body depends on the family:
 
-```json
-{
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "type": "object",
-  "properties": {
-    "prompt": {
-      "type": "string"
-    },
-    "maxTokens": {
-      "type": "integer"
-    },
-    "temperature": {
-      "type": "integer"
-    },
-    "topP": {
-      "type": "integer"
-    },
-    "stopSequences": {
-      "type": "array",
-      "items": [
-        {
-          "type": "string"
-        }
-      ]
-    },
-    "presencePenalty": {
-      "type": "object",
-      "properties": {
-        "scale": {
-          "type": "integer"
-        }
-      },
-      "required": [
-        "scale"
-      ]
-    },
-    "frequencyPenalty": {
-      "type": "object",
-      "properties": {
-        "scale": {
-          "type": "integer"
-        }
-      },
-      "required": [
-        "scale"
-      ]
-    }
-  },
-  "required": [
-    "prompt",
-    "maxTokens",
-    "temperature",
-    "topP",
-    "stopSequences",
-    "presencePenalty",
-    "frequencyPenalty"
-  ]
-}
+  
+| Model | The smallest request | What `invokeTextModel` gives you |
+| --- | --- | --- |
+| Claude | `{"anthropic_version": "bedrock-2023-05-31", "max_tokens": 500, "messages": [{"role": "user", "content": "Hello"}]}` | The whole JSON. The text is in `.content[0].text` |
+| Amazon Nova | `{"messages": [{"role": "user", "content": [{"text": "Hello"}]}]}` | The whole JSON. The text is in `.output.message.content[0].text` |
+| Mistral | `{"messages": [{"role": "user", "content": "Hello"}]}` | The whole JSON. The text is in `.choices[0].message.content` |
+| Llama | `{"prompt": "Hello"}` | The text |
+
+Camel finds the family in the model ID. Models of other makers, such as DeepSeek, OpenAI or Qwen, give an error here. Use `converse` for them.
+
+> **Caution**
+> `invokeTextModel` and `invokeTextModelStreaming` only know the prefixes `us.`, `eu.`, `apac.` and `us-gov.` of an inference profile. With another one, such as `global.` or `jp.`, the step fails. For `invokeTextModel`, this happens after the model has answered, so you pay for the call. Use `converse`, which works with all of them.
+
+With `invokeTextModelStreaming`, the request is the same, and you get the text, or with `streamOutputMode=chunks` a list of pieces. The headers `CamelAwsBedrockCompletionReason`, `CamelAwsBedrockTokenCount` and `CamelAwsBedrockChunkCount` say more.
+
+## Vectors
+
+The route is on the component page: [Turn Text into a Vector](../aws-bedrock-component.md#_turn_text_into_a_vector). The requests are:
+
+   
+| Model | Model ID | Request | Where the vector is |
+| --- | --- | --- | --- |
+| Titan Text Embeddings V2 | `amazon.titan-embed-text-v2:0` | `{"inputText": "Hello", "dimensions": 1024}`. The size can be 256, 512 or 1024 | `.embedding` |
+| Cohere Embed v4 | `cohere.embed-v4:0` | `{"input_type": "search_document", "texts": ["Hello"], "output_dimension": 1536}`. The size can be 256, 512, 1024 or 1536 | `.embeddings[0]` |
+
+With Cohere, use `search_document` for the texts that you store, and `search_query` for the question. One request can have up to 96 texts.
+
+Use the same model and the same size for the texts and for the question. Vectors of two models do not fit together.
+
+## Images
+
+This route makes a picture from a text, and writes it to a file:
+
+**Java**
+
+```java
+from("direct:picture")
+    .setBody().body(String.class, text -> Map.of("prompt", text))
+    .setHeader("CamelAwsBedrockContentType", constant("application/json"))
+    .setHeader("CamelAwsBedrockAcceptContentType",
+        constant("application/json"))
+    .to("aws-bedrock:picture?operation=invokeImageModel"
+        + "&modelId=stability.stable-image-core-v1:1&region=us-west-2")
+    .setBody().jq(".[0]")
+    .unmarshal().base64()
+    .to("file:pictures?fileName=picture.png");
 ```
 
--   Jurassic2-Mid with id `ai21.j2-mid-v1` Jurassic-2 Mid is less powerful than Ultra, yet carefully designed to strike the right balance between exceptional quality and affordability.
-    
+**XML**
 
-Json schema for request
-
-```json
-{
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "type": "object",
-  "properties": {
-    "prompt": {
-      "type": "string"
-    },
-    "maxTokens": {
-      "type": "integer"
-    },
-    "temperature": {
-      "type": "integer"
-    },
-    "topP": {
-      "type": "integer"
-    },
-    "stopSequences": {
-      "type": "array",
-      "items": [
-        {
-          "type": "string"
-        }
-      ]
-    },
-    "presencePenalty": {
-      "type": "object",
-      "properties": {
-        "scale": {
-          "type": "integer"
-        }
-      },
-      "required": [
-        "scale"
-      ]
-    },
-    "frequencyPenalty": {
-      "type": "object",
-      "properties": {
-        "scale": {
-          "type": "integer"
-        }
-      },
-      "required": [
-        "scale"
-      ]
-    }
-  },
-  "required": [
-    "prompt",
-    "maxTokens",
-    "temperature",
-    "topP",
-    "stopSequences",
-    "presencePenalty",
-    "frequencyPenalty"
-  ]
-}
+```xml
+<route>
+  <from uri="direct:picture"/>
+  <setBody>
+    <groovy>[prompt: body]</groovy>
+  </setBody>
+  <setHeader name="CamelAwsBedrockContentType">
+    <constant>application/json</constant>
+  </setHeader>
+  <setHeader name="CamelAwsBedrockAcceptContentType">
+    <constant>application/json</constant>
+  </setHeader>
+  <to uri="aws-bedrock:picture?operation=invokeImageModel&amp;modelId=stability.stable-image-core-v1:1&amp;region=us-west-2"/>
+  <setBody>
+    <jq>.[0]</jq>
+  </setBody>
+  <unmarshal>
+    <base64/>
+  </unmarshal>
+  <to uri="file:pictures?fileName=picture.png"/>
+</route>
 ```
 
--   Claude Instant V1.2 with id `anthropic.claude-instant-v1` A fast, affordable yet still very capable model, which can handle a range of tasks including casual dialogue, text analysis, summarization, and document question-answering.
-    
+**YAML**
 
-Json schema for request
-
-```json
-{
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "type": "object",
-  "properties": {
-    "prompt": {
-      "type": "string"
-    },
-    "max_tokens_to_sample": {
-      "type": "integer"
-    },
-    "stop_sequences": {
-      "type": "array",
-      "items": [
-        {
-          "type": "string"
-        }
-      ]
-    },
-    "temperature": {
-      "type": "number"
-    },
-    "top_p": {
-      "type": "integer"
-    },
-    "top_k": {
-      "type": "integer"
-    },
-    "anthropic_version": {
-      "type": "string"
-    }
-  },
-  "required": [
-    "prompt",
-    "max_tokens_to_sample",
-    "stop_sequences",
-    "temperature",
-    "top_p",
-    "top_k",
-    "anthropic_version"
-  ]
-}
+```yaml
+- route:
+    from:
+      uri: direct:picture
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: "[prompt: body]"
+        - setHeader:
+            name: CamelAwsBedrockContentType
+            expression:
+              constant:
+                expression: application/json
+        - setHeader:
+            name: CamelAwsBedrockAcceptContentType
+            expression:
+              constant:
+                expression: application/json
+        - to:
+            uri: aws-bedrock:picture
+            parameters:
+              operation: invokeImageModel
+              modelId: "stability.stable-image-core-v1:1"
+              region: us-west-2
+        - setBody:
+            expression:
+              jq:
+                expression: ".[0]"
+        - unmarshal:
+            base64: {}
+        - to:
+            uri: file:pictures
+            parameters:
+              fileName: picture.png
 ```
 
--   Claude 2 with id `anthropic.claude-v2` Anthropic’s highly capable model across a wide range of tasks from sophisticated dialogue and creative content generation to detailed instruction following.
+The body after the call is the JSON list `images` of the answer. Each image is a text in Base64.
+
+> **Note**
+> AWS ends Stable Image Core on 9 May 2027, and the older image models of Amazon are gone. Look at the [list of models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html) of AWS before you start.
+
+## All Models
+
+-   The [list of models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html) has the IDs and the regions.
     
-
-Json schema for request
-
-```json
-{
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "type": "object",
-  "properties": {
-    "prompt": {
-      "type": "string"
-    },
-    "max_tokens_to_sample": {
-      "type": "integer"
-    },
-    "stop_sequences": {
-      "type": "array",
-      "items": [
-        {
-          "type": "string"
-        }
-      ]
-    },
-    "temperature": {
-      "type": "number"
-    },
-    "top_p": {
-      "type": "integer"
-    },
-    "top_k": {
-      "type": "integer"
-    },
-    "anthropic_version": {
-      "type": "string"
-    }
-  },
-  "required": [
-    "prompt",
-    "max_tokens_to_sample",
-    "stop_sequences",
-    "temperature",
-    "top_p",
-    "top_k",
-    "anthropic_version"
-  ]
-}
-```
-
--   Claude 2.1 with id `anthropic.claude-v2:1` An update to Claude 2 that features double the context window, plus improvements across reliability, hallucination rates, and evidence-based accuracy in long document and RAG contexts.
+-   [Request formats](https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters.html) has all fields for each family.
     
-
-Json schema for request
-
-```json
-{
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "type": "object",
-  "properties": {
-    "prompt": {
-      "type": "string"
-    },
-    "max_tokens_to_sample": {
-      "type": "integer"
-    },
-    "stop_sequences": {
-      "type": "array",
-      "items": [
-        {
-          "type": "string"
-        }
-      ]
-    },
-    "temperature": {
-      "type": "number"
-    },
-    "top_p": {
-      "type": "integer"
-    },
-    "top_k": {
-      "type": "integer"
-    },
-    "anthropic_version": {
-      "type": "string"
-    }
-  },
-  "required": [
-    "prompt",
-    "max_tokens_to_sample",
-    "stop_sequences",
-    "temperature",
-    "top_p",
-    "top_k",
-    "anthropic_version"
-  ]
-}
-```
-
--   Claude 3 Sonnet with id `anthropic.claude-3-sonnet-20240229-v1:0` Claude 3 Sonnet by Anthropic strikes the ideal balance between intelligence and speed—particularly for enterprise workloads.
-    
-
-Json schema for request
-
-```json
-{
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "type": "object",
-  "properties": {
-    "messages": {
-      "type": "array",
-      "items": [
-        {
-          "type": "object",
-          "properties": {
-            "role": {
-              "type": "string"
-            },
-            "content": {
-              "type": "array",
-              "items": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "type": "string"
-                    },
-                    "text": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "type",
-                    "text"
-                  ]
-                }
-              ]
-            }
-          },
-          "required": [
-            "role",
-            "content"
-          ]
-        }
-      ]
-    },
-    "max_tokens": {
-      "type": "integer"
-    },
-    "anthropic_version": {
-      "type": "string"
-    }
-  },
-  "required": [
-    "messages",
-    "max_tokens",
-    "anthropic_version"
-  ]
-}
-```
-
--   Claude 3 Haiku with id `anthropic.claude-3-haiku-20240307-v1:0` Claude 3 Haiku is Anthropic’s fastest, most compact model for near-instant responsiveness. It answers simple queries and requests with speed.
-    
-
-Json schema for request
-
-```json
-{
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "type": "object",
-  "properties": {
-    "messages": {
-      "type": "array",
-      "items": [
-        {
-          "type": "object",
-          "properties": {
-            "role": {
-              "type": "string"
-            },
-            "content": {
-              "type": "array",
-              "items": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "type": "string"
-                    },
-                    "text": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "type",
-                    "text"
-                  ]
-                }
-              ]
-            }
-          },
-          "required": [
-            "role",
-            "content"
-          ]
-        }
-      ]
-    },
-    "max_tokens": {
-      "type": "integer"
-    },
-    "anthropic_version": {
-      "type": "string"
-    }
-  },
-  "required": [
-    "messages",
-    "max_tokens",
-    "anthropic_version"
-  ]
-}
-```
+-   [Model lifecycle](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html) says which models will end, and when.

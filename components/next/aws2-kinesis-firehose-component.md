@@ -1,10 +1,6 @@
 # AWS Kinesis Firehose
 
-The AWS2 Kinesis Firehose component supports sending messages to Amazon Kinesis Firehose service (Batch not supported).
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Kinesis Firehose. More information is available at [AWS Kinesis Firehose](https://aws.amazon.com/kinesis/firehose/)
+Send records to Amazon Data Firehose (before: Kinesis Data Firehose). Firehose collects them for some minutes, and writes them as files to S3, or to Redshift, OpenSearch or Snowflake.
 
 -   **Category**: Cloud, Messaging
 -   **Use it as**: Producer only (`to`)
@@ -48,68 +44,31 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```text
-aws2-kinesis-firehose://delivery-stream-name[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (20) | [Message Headers](#_generated_headers) (7) | [Message Body](#_generated_body)
 
-The stream needs to be created prior to it being used.
+## Example
 
-## URI Options
-
-Required Kinesis Firehose component options
-
-You have to provide the FirehoseClient in the Registry with proxies and relevant credentials configured.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Amazon Kinesis Firehose configuration
-
-You then have to reference the FirehoseClient in the `amazonKinesisFirehoseClient` URI option.
+This route sends each order from a JMS queue to the delivery stream `orders`:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("aws2-kinesis-firehose://mykinesisdeliverystream?amazonKinesisFirehoseClient=#kinesisClient")
-    .to("log:out?showAll=true");
+from("jms:queue:orders")
+    .convertBodyTo(String.class)
+    .setBody(simple("${body}\\n"))
+    .to("aws2-kinesis-firehose:orders");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
-  <to uri="aws2-kinesis-firehose://mykinesisdeliverystream?amazonKinesisFirehoseClient=#kinesisClient"/>
-  <to uri="log:out?showAll=true"/>
+  <from uri="jms:queue:orders"/>
+  <convertBodyTo type="String"/>
+  <setBody>
+    <simple>${body}\n</simple>
+  </setBody>
+  <to uri="aws2-kinesis-firehose:orders"/>
 </route>
 ```
 
@@ -118,54 +77,65 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: jms:queue:orders
       steps:
+        - convertBodyTo:
+            type: String
+        - setBody:
+            expression:
+              simple:
+                expression: '${body}\n'
         - to:
-            uri: aws2-kinesis-firehose://mykinesisdeliverystream
-            parameters:
-              amazonKinesisFirehoseClient: "#kinesisClient"
-        - to:
-            uri: log:out
-            parameters:
-              showAll: true
+            uri: aws2-kinesis-firehose:orders
 ```
 
-### Providing AWS Credentials
+Firehose joins the records to one file, **without anything between them**. So add a line break, as above, when each record should be a line of its own.
 
-It is recommended that the credentials are obtained by using the [DefaultAWSCredentialsProviderChain](http://docs.aws.amazon.com/AWSJavaSDK/latest/javadoc/com/amazonaws/auth/DefaultAWSCredentialsProviderChain.html) that is the default when creating a new ClientConfiguration instance, however, a different [AWSCredentialsProvider](http://docs.aws.amazon.com/AWSJavaSDK/latest/javadoc/com/amazonaws/auth/AWSCredentialsProvider.html) can be specified when calling createClient(…​).
+The delivery stream must exist. After the call, the header `CamelAwsKinesisFirehoseRecordId` has the ID of the record.
 
-### Kinesis Firehose Producer operations
+## Login
 
-Camel-AWS s3 component provides the following operation on the producer side:
+Tell Camel to log in the same way as the AWS command line:
 
--   SendBatchRecord
-    
--   CreateDeliveryStream
-    
--   DeleteDeliveryStream
-    
--   DescribeDeliveryStream
-    
--   UpdateDestination
-    
+```properties
+camel.component.aws2-kinesis-firehose.use-default-credentials-provider = true
+camel.component.aws2-kinesis-firehose.region = eu-west-1
+```
 
-### Send Batch Records Example
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
 
-You can send an iterable of Kinesis Record (as the following example shows), or you can send directly a PutRecordBatchRequest POJO instance in the body.
+Your user or role needs the rights `firehose:PutRecord` and `firehose:PutRecordBatch`.
 
-_Java-only: uses AWS SDK `Record` builders_
+## Send Many Records in One Go
+
+With `operation=sendBatchRecord`, one request sends up to 500 records. The body is a list of them:
+
+_Java-only: the records are objects of the AWS library_
 
 ```java
-from("direct:start")
-    .process(exchange -> {
-        exchange.getIn().setBody(List.of(
-            Record.builder().data(SdkBytes.fromString("Test1", Charset.defaultCharset())).build(),
-            Record.builder().data(SdkBytes.fromString("Test2", Charset.defaultCharset())).build()));
-    })
-    .to("aws2-kinesis-firehose://cc?amazonKinesisFirehoseClient=#FirehoseClient&operation=sendBatchRecord");
+from("direct:batch")
+    .process(e -> e.getMessage().setBody(List.of(
+        Record.builder()
+            .data(SdkBytes.fromUtf8String("First\n")).build(),
+        Record.builder()
+            .data(SdkBytes.fromUtf8String("Second\n")).build())))
+    .to("aws2-kinesis-firehose:orders?operation=sendBatchRecord")
+    .log("${header.CamelAwsKinesisFirehoseFailedRecordCount} failed");
 ```
 
-In the deliveryStream you’ll find "Test1Test2".
+**The route does not fail when Firehose refuses some of them.** So check the header `CamelAwsKinesisFirehoseFailedRecordCount`.
+
+## Manage Delivery Streams
+
+With the option `operation`, or the header `CamelAwsKinesisFirehoseOperation`, a route can also manage delivery streams. They do not use the name in the address of the endpoint:
+
+ 
+| Operation | What it needs |
+| --- | --- |
+| `createDeliveryStream` | A `CreateDeliveryStreamRequest` of the AWS library as the body |
+| `updateDestination` | An `UpdateDestinationRequest` as the body |
+| `describeDeliveryStream` | The name in the header `CamelAwsKinesisFirehoseDeliveryStreamName`. Afterwards, the status is in the header `CamelAwsKinesisFirehoseDeliveryStreamStatus` |
+| `deleteDeliveryStream` | The name in the same header |
 
 ## Configuring Options
 

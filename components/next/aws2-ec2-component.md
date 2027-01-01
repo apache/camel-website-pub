@@ -1,10 +1,6 @@
 # AWS Elastic Compute Cloud (EC2)
 
-The AWS2 EC2 component supports the ability to create, run, start, stop and terminate [AWS EC2](https://aws.amazon.com/ec2/) instances.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon EC2. More information is available at [Amazon EC2](https://aws.amazon.com/ec2/).
+Start, stop and look at virtual machines in Amazon EC2. AWS calls them instances.
 
 -   **Category**: Cloud, Management
 -   **Use it as**: Producer only (`to`)
@@ -50,138 +46,32 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-ec2://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (18) | [Message Body](#_generated_body)
 
-Required EC2 component options
+## Example
 
-You have to provide the amazonEc2Client in the Registry or your accessKey and secretKey to access the [Amazon EC2](https://aws.amazon.com/ec2/) service.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Supported producer operations
-
--   createAndRunInstances
-    
--   startInstances
-    
--   stopInstances
-    
--   terminateInstances
-    
--   describeInstances
-    
--   describeInstancesStatus
-    
--   rebootInstances
-    
--   monitorInstances
-    
--   unmonitorInstances
-    
--   createTags
-    
--   deleteTags
-    
-
-### JSON data type transformer
-
-The `aws2-ec2:application-json` data type transformer converts AWS EC2 response payloads to JSON strings. It accepts:
-
--   An AWS SDK v2 response or model object, such as `DescribeInstancesResponse`, `RunInstancesResponse`, `TerminateInstancesResponse`, `StartInstancesResponse`, `StopInstancesResponse` or an `Instance` — serializes it to JSON with the AWS member names of its fields.
-    
--   A `List` of AWS SDK v2 model objects — serializes it to a JSON array.
-    
--   A `String`, `byte[]` or `InputStream` body — passes through unchanged.
-    
--   Other body types pass through unchanged without setting a `Content-Type` header.
-    
-
-The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or remove the header when the body passes through.
-
-The JSON keys are the AWS member names of the SDK model fields (`Reservations`, `Instances`, `InstanceId`, …​), the names of the AWS API and CLI output, not the Java field names. Fields without a value are omitted, including the lists and maps that the SDK leaves unset; a list or map that is set to an empty value is written as `[]` or `{}`. `Instant` fields are written as epoch milliseconds, `SdkBytes` fields as Base64 strings and enum members as their AWS string value (for example `running` or `STANDARD_IA`). The SDK transport metadata (`sdkHttpResponse`, `responseMetadata`) is not a modeled field and is left out.
-
-```yaml
-- route:
-    from:
-      uri: direct:describeInstances
-      steps:
-        - to:
-            uri: aws2-ec2://TestDomain
-            parameters:
-              operation: describeInstances
-        - transformDataType:
-            toType: aws2-ec2:application-json
-        - log:
-            message: "JSON result: ${body}"
-```
-
-## Examples
-
-### Producer Examples
-
--   createAndRunInstances: this operation will create an EC2 instance and run it
-    
+This route stops two test machines each evening from Monday to Friday, to save money:
 
 **Java**
 
 ```java
-from("direct:createAndRun")
-     .setHeader("CamelAwsEC2ImageId", constant("ami-fd65ba94"))
-     .setHeader("CamelAwsEC2InstanceType", constant(InstanceType.T2_MICRO))
-     .setHeader("CamelAwsEC2InstanceMinCount", constant("1"))
-     .setHeader("CamelAwsEC2InstanceMaxCount", constant("1"))
-     .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=createAndRunInstances");
+from("quartz:evening?cron=0+0+19+?+*+MON-FRI")
+    .setHeader("CamelAwsEC2InstancesIds",
+        constant("i-0a1b2c3d4e5f60001,i-0a1b2c3d4e5f60002"))
+    .to("aws2-ec2:test?operation=stopInstances")
+    .log("${body.stoppingInstances.size} machines stop now");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:createAndRun"/>
-  <setHeader name="CamelAwsEC2ImageId">
-    <constant>ami-fd65ba94</constant>
+  <from uri="quartz:evening?cron=0+0+19+?+*+MON-FRI"/>
+  <setHeader name="CamelAwsEC2InstancesIds">
+    <constant>i-0a1b2c3d4e5f60001,i-0a1b2c3d4e5f60002</constant>
   </setHeader>
-  <setHeader name="CamelAwsEC2InstanceType">
-    <constant>t2.micro</constant>
-  </setHeader>
-  <setHeader name="CamelAwsEC2InstanceMinCount">
-    <constant>1</constant>
-  </setHeader>
-  <setHeader name="CamelAwsEC2InstanceMaxCount">
-    <constant>1</constant>
-  </setHeader>
-  <to uri="aws2-ec2://TestDomain?accessKey=xxxx&amp;secretKey=xxxx&amp;operation=createAndRunInstances"/>
+  <to uri="aws2-ec2:test?operation=stopInstances"/>
+  <log message="${body.stoppingInstances.size} machines stop now"/>
 </route>
 ```
 
@@ -190,18 +80,127 @@ from("direct:createAndRun")
 ```yaml
 - route:
     from:
-      uri: direct:createAndRun
+      uri: quartz:evening
+      parameters:
+        cron: "0 0 19 ? * MON-FRI"
+      steps:
+        - setHeader:
+            name: CamelAwsEC2InstancesIds
+            expression:
+              constant:
+                expression: i-0a1b2c3d4e5f60001,i-0a1b2c3d4e5f60002
+        - to:
+            uri: aws2-ec2:test
+            parameters:
+              operation: stopInstances
+        - log:
+            message: "${body.stoppingInstances.size} machines stop now"
+```
+
+The header can be a text with commas, or a list. The word `test` after the colon is only a label. The time comes from [Quartz](quartz-component.md).
+
+## Look at Your Machines
+
+`describeInstances` gives all machines of the region. AWS puts them in groups, which it calls reservations:
+
+**Java**
+
+```java
+from("direct:machines")
+    .to("aws2-ec2:test?operation=describeInstances")
+    .transformDataType("aws2-ec2:application-json")
+    .log("${body}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:machines"/>
+  <to uri="aws2-ec2:test?operation=describeInstances"/>
+  <transformDataType toType="aws2-ec2:application-json"/>
+  <log message="${body}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:machines
+      steps:
+        - to:
+            uri: aws2-ec2:test
+            parameters:
+              operation: describeInstances
+        - transformDataType:
+            toType: aws2-ec2:application-json
+        - log:
+            message: "${body}"
+```
+
+The answer is an object of the AWS library. The step [Transform Data Type](eips/transformDataType-eip.md) turns it into JSON, with the same names as the AWS command line has, such as `Reservations` and `InstanceId`. A time is written in milliseconds since 1970. Camel then also sets the header `Content-Type` to `application/json`.
+
+To ask only for some machines, set the header `CamelAwsEC2InstancesIds`. To filter in another way, such as by tag, make [your own request](#_using_a_pojo_as_body).
+
+A list comes in pages. When the header `CamelAwsEC2IsTruncated` is `true`, there is a next page, and `CamelAwsEC2NextToken` has its token. Call the same operation again to get it. Set the size of a page with `CamelAwsEC2MaxResults`.
+
+## Create Machines
+
+You must set the image, the type, and how many you want, at least and at most:
+
+**Java**
+
+```java
+from("direct:newMachine")
+    .setHeader("CamelAwsEC2ImageId", constant("ami-0123456789abcdef0"))
+    .setHeader("CamelAwsEC2InstanceType", constant("t3.micro"))
+    .setHeader("CamelAwsEC2InstanceMinCount", constant("1"))
+    .setHeader("CamelAwsEC2InstanceMaxCount", constant("1"))
+    .to("aws2-ec2:test?operation=createAndRunInstances")
+    .log("New machine ${body.instances[0].instanceId}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:newMachine"/>
+  <setHeader name="CamelAwsEC2ImageId">
+    <constant>ami-0123456789abcdef0</constant>
+  </setHeader>
+  <setHeader name="CamelAwsEC2InstanceType">
+    <constant>t3.micro</constant>
+  </setHeader>
+  <setHeader name="CamelAwsEC2InstanceMinCount">
+    <constant>1</constant>
+  </setHeader>
+  <setHeader name="CamelAwsEC2InstanceMaxCount">
+    <constant>1</constant>
+  </setHeader>
+  <to uri="aws2-ec2:test?operation=createAndRunInstances"/>
+  <log message="New machine ${body.instances[0].instanceId}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:newMachine
       steps:
         - setHeader:
             name: CamelAwsEC2ImageId
             expression:
               constant:
-                expression: "ami-fd65ba94"
+                expression: ami-0123456789abcdef0
         - setHeader:
             name: CamelAwsEC2InstanceType
             expression:
               constant:
-                expression: "t2.micro"
+                expression: t3.micro
         - setHeader:
             name: CamelAwsEC2InstanceMinCount
             expression:
@@ -213,67 +212,82 @@ from("direct:createAndRun")
               constant:
                 expression: "1"
         - to:
-            uri: aws2-ec2://TestDomain
+            uri: aws2-ec2:test
             parameters:
-              accessKey: xxxx
-              secretKey: xxxx
               operation: createAndRunInstances
+        - log:
+            message: "New machine ${body.instances[0].instanceId}"
 ```
 
--   startInstances: this operation will start a list of EC2 instances
-    
+> **Warning**
+> A machine costs money until you end it with `terminateInstances`. This deletes the machine for good. `stopInstances` only turns it off, and its disk still costs money.
 
-The `CamelAwsEC2InstancesIds` header is a collection of instance IDs, or a String of IDs separated by commas (such as `i-1,i-2`), which can be set from XML and YAML routes too.
+## Login
 
-_Java-only: sets a collection header for instance IDs_
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-ec2.use-default-credentials-provider = true
+camel.component.aws2-ec2.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right of each operation that you use, such as `ec2:StopInstances`.
+
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+```bash
+camel infra run aws ec2 --background
+```
+
+Tell Camel to use it:
+
+```properties
+camel.component.aws2-ec2.access-key = accesskey
+camel.component.aws2-ec2.secret-key = secretkey
+camel.component.aws2-ec2.region = us-east-1
+camel.component.aws2-ec2.override-endpoint = true
+camel.component.aws2-ec2.uri-endpoint-override = http://localhost:4566
+```
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsEC2Operation`. The names of all headers start with `CamelAwsEC2`, which is left out here. The body is always the answer of AWS.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| `describeInstances` | Shows the machines | `InstancesIds`, `MaxResults`, `NextToken` |
+| `describeInstancesStatus` | Shows if they run and are healthy | `InstancesIds`, `MaxResults`, `NextToken` |
+| `startInstances`, `stopInstances`, `rebootInstances` | Turns machines on or off, or starts them again | `InstancesIds` |
+| `createAndRunInstances` | Creates machines | `ImageId`, `InstanceType`, `InstanceMinCount`, `InstanceMaxCount`, `InstancesKeyPair`, `InstanceSecurityGroups`, `SubnetId`, `InstanceMonitoring`, `InstanceEbsOptimized`, `InstanceKernelId`, `InstancesPlacement`, `InstancesClientToken` |
+| `terminateInstances` | Deletes machines | `InstancesIds` |
+| `monitorInstances`, `unmonitorInstances` | Turns the detailed monitoring on or off | `InstancesIds` |
+| `createTags`, `deleteTags` | Adds or removes tags | `InstancesIds`, `InstancesTags` |
+
+`CamelAwsEC2InstanceSecurityGroups` is a list of names, and `CamelAwsEC2InstancesTags` is a list of `Tag` objects of the AWS library. After `rebootInstances`, the body is still your message, as AWS has no answer.
+
+## Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+_Java-only: the request is an object of the AWS library_
 
 ```java
-from("direct:start")
-     .process(exchange -> {
-         exchange.getIn().setHeader("CamelAwsEC2InstancesIds", List.of("myinstance"));
-     })
-     .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=startInstances");
+from("direct:testMachines")
+    .setBody(constant(DescribeInstancesRequest.builder()
+        .filters(
+            Filter.builder().name("tag:stage").values("test").build(),
+            Filter.builder().name("instance-state-name")
+                .values("running").build())
+        .build()))
+    .to("aws2-ec2:test?operation=describeInstances&pojoRequest=true");
 ```
 
--   stopInstances: this operation will stop a list of EC2 instances
-    
-
-_Java-only: sets a collection header for instance IDs_
-
-```java
-from("direct:stop")
-     .process(exchange -> {
-         exchange.getIn().setHeader("CamelAwsEC2InstancesIds", List.of("myinstance"));
-     })
-     .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=stopInstances");
-```
-
--   terminateInstances: this operation will terminate a list of EC2 instances
-    
-
-_Java-only: sets a collection header for instance IDs_
-
-```java
-from("direct:terminate")
-     .process(exchange -> {
-         exchange.getIn().setHeader("CamelAwsEC2InstancesIds", List.of("myinstance"));
-     })
-     .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=terminateInstances");
-```
-
-### Using a POJO as body
-
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as a body. In AWS EC2 there are multiple operations you can submit, as an example for Create and run an instance, you can do something like:
-
-_Java-only: using AWS SDK RunInstancesRequest as POJO body_
-
-```java
-from("direct:start")
-  .setBody(RunInstancesRequest.builder().imageId("test-1").instanceType(InstanceType.T2_MICRO).build())
-  .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=createAndRunInstances&pojoRequest=true");
-```
-
-In this way, you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

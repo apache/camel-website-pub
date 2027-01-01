@@ -52,7 +52,7 @@ from("direct:getLogo")
 
 -   **The key** is in the header `CamelAwsS3Key`, or else in the option `keyName`. Operations for a whole bucket, such as `listObjects`, need no key.
     
--   **The bucket** is the one of the endpoint, or else of the header `CamelAwsS3OverrideBucketName`.
+-   **The bucket** is the one of the endpoint, or else of the header `CamelAwsS3OverrideBucketName`. With [toD](../eips/toD-eip.md), such as `toD("aws2-s3:${header.bucket}")`, all the buckets share one endpoint and one S3 client.
     
 -   **The operation** can also be in the header `CamelAwsS3Operation`.
     

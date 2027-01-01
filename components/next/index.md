@@ -48,7 +48,7 @@ Number of Core Components: 30 in 27 JAR artifacts (0 deprecated)
 
 Below is the list of non-core components that are provided by Apache Camel.
 
-Number of Non-Core Components: 385 in 324 JAR artifacts (14 deprecated)
+Number of Non-Core Components: 385 in 324 JAR artifacts (15 deprecated)
 
   
 | Component | Description | Status |
@@ -111,7 +111,7 @@ Number of Non-Core Components: 385 in 324 JAR artifacts (14 deprecated)
 | [AWS Simple Queue Service (SQS)](aws2-sqs-component.md) `camel-aws2-sqs` | Send messages to and receive messages from a queue of Amazon Simple Queue Service (SQS). (Cloud, Messaging) | Stable, since 3.1 |
 | [AWS StepFunctions](aws2-step-functions-component.md) `camel-aws2-step-functions` | Manage the state machines and activities of AWS Step Functions, and start, stop and inspect their executions. (Cloud, Serverless) | Stable, since 4.0 |
 | [AWS Textract](aws2-textract-component.md) `camel-aws2-textract` | Detect the text of documents and analyze their forms, tables, invoices and receipts with Amazon Textract. (Cloud, Document) | Stable, since 4.15 |
-| [AWS Timestream](aws2-timestream-component.md) `camel-aws2-timestream` | Write records to and query the time-series data of Amazon Timestream for LiveAnalytics, and manage its databases, tables, batch load tasks and scheduled queries. (Cloud, Database) | Stable, since 4.1 |
+| [AWS Timestream](aws2-timestream-component.md) `camel-aws2-timestream` | Write records to and query the time-series data of Amazon Timestream for LiveAnalytics, and manage its databases, tables, batch load tasks and scheduled queries. (Cloud, Database) | Stable, deprecated, since 4.1 |
 | [AWS Transcribe](aws2-transcribe-component.md) `camel-aws2-transcribe` | Transcribe speech in audio and video files in S3 to text with Amazon Transcribe, and manage its custom vocabularies, vocabulary filters and language models. (Cloud, Messaging) | Stable, since 4.15 |
 | [AWS Translate](aws2-translate-component.md) `camel-aws2-translate` | Translate text from a source language into a target language with Amazon Translate. (Cloud, Management) | Stable, since 3.1 |
 | [Azure CosmosDB](azure-cosmosdb-component.md) `camel-azure-cosmosdb` | Store, read and query items in Azure Cosmos DB, and receive the changes of a container from its change feed. (Cloud, Database) | Stable, since 3.10 |

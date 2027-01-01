@@ -112,7 +112,7 @@ All the decision events of an exchange share its exchange id, and each keeps its
 **Java**
 
 ```java
-from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
+from("undertow:https://0.0.0.0:8443/documents?sslContextParameters=#spiffeSsl")
     .policy(spiffeIdentity)
     .policy(opaAuthorization)
     .process(mapVerifiedIdentity)
@@ -128,7 +128,7 @@ from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
 
 ```xml
 <route>
-  <from uri="netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl"/>
+  <from uri="undertow:https://0.0.0.0:8443/documents?sslContextParameters=#spiffeSsl"/>
   <policy ref="spiffeIdentity">
     <policy ref="opaAuthorization">
       <process ref="mapVerifiedIdentity"/>
@@ -147,7 +147,7 @@ from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
 ```yaml
 - route:
     from:
-      uri: netty-http:https://0.0.0.0:8443
+      uri: undertow:https://0.0.0.0:8443/documents
       parameters:
         sslContextParameters: "#spiffeSsl"
       steps:

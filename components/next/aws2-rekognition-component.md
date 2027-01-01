@@ -1,10 +1,6 @@
 # AWS Rekognition
 
-The AWS2 Rekognition component supports analyzing images (faces, labels, text, celebrities and protective equipment), managing face collections and users, and running media analysis jobs on [AWS Rekognition](https://aws.amazon.com/rekognition/). The operations are listed under Usage.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Rekognition. More information is available at [AWS Rekognition](https://aws.amazon.com/rekognition/).
+Find out what is in a picture with Amazon Rekognition: things, texts, faces, or content that you do not want on your site.
 
 -   **Category**: Cloud, AI
 -   **Use it as**: Producer only (`to`)
@@ -40,185 +36,114 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-rekognition://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (35) | [Message Body](#_generated_body)
 
-Required Rekognition component options
+## Example
 
-You have to provide the `awsRekognitionClient` in the Camel Registry or your accessKey and secretKey to access the [AWS Rekognition](https://aws.amazon.com/rekognition/) service.
+This route reads pictures from a folder, and asks what is on them:
 
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Rekognition Producer operations
-
-Camel-AWS Rekognition component provides the following operation on the producer side:
-
--   associateFaces
-    
--   compareFaces
-    
--   createCollection
-    
--   createUser
-    
--   deleteCollection
-    
--   deleteFaces
-    
--   deleteUser
-    
--   describeCollection
-    
--   detectFaces
-    
--   detectLabels
-    
--   detectModerationLabels
-    
--   detectProtectiveEquipment
-    
--   detectText
-    
--   disassociateFaces
-    
--   getCelebrityInfo
-    
--   getMediaAnalysisJob
-    
--   indexFaces
-    
--   listCollections
-    
--   listMediaAnalysisJobs
-    
--   listFaces
-    
--   listUsers
-    
--   recognizeCelebrities
-    
--   searchFaces
-    
--   searchFacesByImage
-    
--   searchUsers
-    
--   searchUsersByImage
-    
--   startMediaAnalysisJob
-    
-
-### The input image
-
-The operations that analyze an image (detectFaces, detectLabels, detectModerationLabels, detectProtectiveEquipment, detectText, indexFaces, recognizeCelebrities, searchFacesByImage and searchUsersByImage) read the image from the `CamelAwsRekognitionImage` header, which holds an `software.amazon.awssdk.services.rekognition.model.Image` of the AWS SDK. The compareFaces operation reads the two images from the `CamelAwsRekognitionSourceImage` and `CamelAwsRekognitionTargetImage` headers, which hold an `Image` as well.
-
-An `Image` holds either the bytes of the image or the location of an object in Amazon S3. The message body is not used as the image, and neither is a byte array in the image header: build the `Image` from it.
-
-_Java-only: building the Image from the bytes in the message body_
+_Java-only: the picture is an object of the AWS library_
 
 ```java
-from("direct:detectFaces")
-    .process(exchange -> {
-        byte[] bytes = exchange.getMessage().getBody(byte[].class);
-        Image image = Image.builder().bytes(SdkBytes.fromByteArray(bytes)).build();
-        exchange.getMessage().setHeader(Rekognition2Constants.IMAGE, image);
-    })
-    .to("aws2-rekognition://test?awsRekognitionClient=#awsRekognitionClient&operation=detectFaces");
+from("file:photos")
+    .process(e -> e.getMessage().setHeader("CamelAwsRekognitionImage",
+        Image.builder()
+            .bytes(SdkBytes.fromByteArray(e.getMessage().getBody(byte[].class)))
+            .build()))
+    .to("aws2-rekognition:photos?operation=detectLabels")
+    .split(simple("${body.labels}"))
+        .log("${body.name}: ${body.confidence}%");
 ```
 
-An image stored in Amazon S3 is given as `Image.builder().s3Object(S3Object.builder().bucket("my-bucket").name("photo.jpg").build()).build()`.
+> **Warning**
+> The picture must be in the header `CamelAwsRekognitionImage`, as an object of the AWS library. Camel does not take it from the body, and not as bytes.
 
-The `CamelAwsRekognitionFacialAttributes` header of detectFaces and the `CamelAwsRekognitionDetectionAttributes` header of indexFaces hold the names of the facial attributes to return, such as `DEFAULT` or `ALL`, as a collection of Strings (or of `Attribute` values of the AWS SDK), or as a comma separated String.
+For a picture in S3, give its place:
 
-## Examples
-
-### Producer Examples
-
--   createCollection: this operation will create a collection with the id of the `CamelAwsRekognitionCollectionId` header
-    
-
-**Java**
+_Java-only: the picture is an object of the AWS library_
 
 ```java
-from("direct:createCollection")
-    .setHeader(Rekognition2Constants.COLLECTION_ID, constant("my-collection"))
-    .to("aws2-rekognition://test?awsRekognitionClient=#awsRekognitionClient&operation=createCollection");
+from("direct:photoInS3")
+    .process(e -> e.getMessage().setHeader("CamelAwsRekognitionImage",
+        Image.builder()
+            .s3Object(s -> s.bucket("my-photos")
+                .name(e.getMessage().getHeader("file", String.class)))
+            .build()))
+    .to("aws2-rekognition:photos?operation=detectModerationLabels");
 ```
 
-**XML**
+With your own XML or YAML route, put this step into a [bean](bean-component.md). A picture in the header can have 5 MB, and one in S3 can have 15 MB. The word `photos` after the colon is only a label.
 
-```xml
-<route>
-  <from uri="direct:createCollection"/>
-  <setHeader name="CamelAwsRekognitionCollectionId">
-    <constant>my-collection</constant>
-  </setHeader>
-  <to uri="aws2-rekognition://test?awsRekognitionClient=#awsRekognitionClient&amp;operation=createCollection"/>
-</route>
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-rekognition.use-default-credentials-provider = true
+camel.component.aws2-rekognition.region = eu-west-1
 ```
 
-**YAML**
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
 
-```yaml
-- route:
-    from:
-      uri: direct:createCollection
-      steps:
-        - setHeader:
-            name: CamelAwsRekognitionCollectionId
-            expression:
-              constant:
-                expression: my-collection
-        - to:
-            uri: aws2-rekognition://test
-            parameters:
-              awsRekognitionClient: "#awsRekognitionClient"
-              operation: createCollection
-```
+Your user or role needs the right of each operation that you use, such as `rekognition:DetectLabels`.
 
-### Using a POJO as body
+For a picture in S3, it also needs `s3:GetObject`.
 
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body. In AWS Rekognition, there are multiple operations you can submit, as an example for Create Collection request, you can do something like:
+## All Operations
 
-_Java-only: using a POJO request body with the AWS SDK builder_
+Set the operation with the option `operation`, or for one message with the header `CamelAwsRekognitionOperation`. The names of all headers start with `CamelAwsRekognition`, which is left out here. The body is always the answer of AWS.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| **Look at a picture** |
+| `detectLabels` | Things and places | `Image`, `MaxLabels`, `MinConfidence`, `Features` |
+| `detectText` | Texts, such as on a sign | `Image`, `WordFilter` |
+| `detectModerationLabels` | Content that you may not want, such as violence | `Image`, `MinConfidence` |
+| `detectFaces` | Faces, with their place and mood | `Image`, `FacialAttributes` |
+| `recognizeCelebrities` | Known persons | `Image` |
+| `getCelebrityInfo` | More about a known person | `CelebrityId` |
+| `detectProtectiveEquipment` | Helmets, gloves and masks | `Image`, `ProtectiveEquipmentSummarizationAttributes` |
+| `compareFaces` | If the face of one picture is also in another one | `SourceImage`, `TargetImage`, `SimilarityThreshold` |
+| **Your collection of faces** |
+| `createCollection`, `describeCollection`, `deleteCollection` | Creates, shows or deletes a collection | `CollectionId` |
+| `listCollections` | Lists the collections | `MaxResults`, `NextToken` |
+| `indexFaces` | Adds the faces of a picture | `CollectionId`, `Image`, `ExternalImageId`, `MaxFaces` |
+| `searchFacesByImage` | Finds the face of a picture | `CollectionId`, `Image`, `FaceMatchThreshold`, `MaxFaces` |
+| `searchFaces` | Finds faces like one of the collection | `CollectionId`, `FaceId`, `FaceMatchThreshold`, `MaxFaces` |
+| `listFaces` | Lists the faces | `CollectionId`, `MaxResults`, `NextToken` |
+| `deleteFaces` | Deletes faces | `CollectionId`, `FaceIds` |
+| **Persons with several faces** |
+| `createUser`, `deleteUser` | Creates or deletes a person | `CollectionId`, `UserId` |
+| `associateFaces`, `disassociateFaces` | Adds faces to a person, or removes them | `CollectionId`, `UserId`, `FaceIds` |
+| `searchUsers` | Finds persons like a face or a person | `CollectionId`, `FaceId`, `UserId`, `MaxUsers` |
+| `searchUsersByImage` | Finds the person of a picture | `CollectionId`, `Image`, `MaxUsers` |
+| `listUsers` | Lists the persons | `CollectionId`, `MaxResults`, `NextToken` |
+| **Many pictures at once** |
+| `startMediaAnalysisJob`, `getMediaAnalysisJob`, `listMediaAnalysisJobs` | Checks many pictures in S3 for unwanted content | `JobName`, `JobId`, `Input`, `OutputConfig`, `OperationsConfig` |
+> **Note**
+> AWS does not accept new customers for the last group, the analysis of many pictures in one job. Existing customers can still use it. See the [list](https://docs.aws.amazon.com/general/latest/gr/maintenance_services.html) of AWS. The other operations are not affected.
+
+> **Caution**
+> Many countries have strict laws for the recognition of faces. Check them before you store faces in a collection.
+
+## Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+_Java-only: the request is an object of the AWS library_
 
 ```java
-from("direct:start")
-  .setBody(CreateCollectionRequest.builder().collectionId("test-collection").build())
-  .to("aws2-rekognition://test?awsRekognitionClient=#awsRekognitionClient&operation=createCollection&pojoRequest=true")
+from("direct:newCollection")
+    .setBody(constant(CreateCollectionRequest.builder()
+        .collectionId("staff")
+        .tags(Map.of("team", "security"))
+        .build()))
+    .to("aws2-rekognition:photos?operation=createCollection"
+        + "&pojoRequest=true");
 ```
 
-In this way, you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

@@ -27,9 +27,9 @@ You can enable the OpenApi api from the rest-dsl by configuring the `apiContextP
 _Java-only: Rest DSL configuration with class literals_
 
 ```java
-restConfiguration().component("netty-http").bindingMode(RestBindingMode.json)
+restConfiguration().component("platform-http").bindingMode(RestBindingMode.json)
     .dataFormatProperty("prettyPrint", "true")
-    .contextPath("/").port(8080)
+    .contextPath("/")
     .apiContextPath("/api-doc")
         .apiProperty("api.title", "User API").apiProperty("api.version", "1.2.3")
         .apiProperty("cors", "true");
@@ -211,7 +211,7 @@ The OpenAPI document lists the URL of the API in its `servers` field. By default
 _Java-only: programmatic restConfiguration builder API_
 
 ```java
-restConfiguration().component("netty-http")
+restConfiguration().component("platform-http")
     .apiProperty("schemes", "https")
     .host("localhost")
     .port(8080);
@@ -231,7 +231,7 @@ Without an `X-Forwarded-Proto` header, the server URL is only the path.
 _Java-only: programmatic restConfiguration builder API_
 
 ```java
-restConfiguration().component("netty-http")
+restConfiguration().component("platform-http")
     .useXForwardHeaders(true);
 ```
 

@@ -1,10 +1,6 @@
 # AWS Transcribe
 
-The AWS2 Transcribe component supports Automatically convert speech to text [AWS Transcribe](https://aws.amazon.com/transcribe/)
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Transcribe. More information is available at [Amazon Transcribe](https://aws.amazon.com/transcribe/).
+Turn speech into text with Amazon Transcribe. The sound or video file must be in S3.
 
 -   **Category**: Cloud, Messaging
 -   **Use it as**: Producer only (`to`)
@@ -40,84 +36,193 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-transcribe://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (23) | [Message Headers](#_generated_headers) (23) | [Message Body](#_generated_body)
 
-Required Transcribe component options
+## Example
 
-You have to provide the transcribeClient in the Registry or your accessKey and secretKey to access the [Amazon Transcribe](https://aws.amazon.com/transcribe/) service.
+This route starts a job for a recording in S3:
 
-## Usage
+**Java**
 
-### Static credentials, Default Credential Provider and Profile Credentials Provider
+```java
+from("direct:recording")
+    .setHeader("CamelAwsTranscribeTranscriptionJobName", simple("call-${header.callId}"))
+    .setHeader("CamelAwsTranscribeLanguageCode", constant("en-US"))
+    .setHeader("CamelAwsTranscribeMediaUri",
+        simple("s3://my-recordings/${header.callId}.mp3"))
+    .to("aws2-transcribe:calls?operation=startTranscriptionJob")
+    .log("The job is ${body.transcriptionJob.transcriptionJobStatusAsString}");
+```
 
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
+**XML**
 
-The order of evaluation for Default Credentials Provider is the following:
+```xml
+<route>
+  <from uri="direct:recording"/>
+  <setHeader name="CamelAwsTranscribeTranscriptionJobName">
+    <simple>call-${header.callId}</simple>
+  </setHeader>
+  <setHeader name="CamelAwsTranscribeLanguageCode">
+    <constant>en-US</constant>
+  </setHeader>
+  <setHeader name="CamelAwsTranscribeMediaUri">
+    <simple>s3://my-recordings/${header.callId}.mp3</simple>
+  </setHeader>
+  <to uri="aws2-transcribe:calls?operation=startTranscriptionJob"/>
+  <log message="The job is ${body.transcriptionJob.transcriptionJobStatusAsString}"/>
+</route>
+```
 
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-Without any of these options, the component itself reads the Java system properties `aws.accessKeyId` and `aws.secretKey` (not `aws.secretAccessKey`), or else the environment variables `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, as static credentials.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Example
-
-The following route starts a transcription job for an audio file in S3. The job comes from the headers:
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: direct:transcribe
+      uri: direct:recording
       steps:
         - setHeader:
             name: CamelAwsTranscribeTranscriptionJobName
             expression:
-              constant:
-                expression: meeting-2026-10-17
+              simple:
+                expression: "call-${header.callId}"
         - setHeader:
             name: CamelAwsTranscribeLanguageCode
             expression:
               constant:
                 expression: en-US
         - setHeader:
-            name: CamelAwsTranscribeMediaFormat
-            expression:
-              constant:
-                expression: mp3
-        - setHeader:
             name: CamelAwsTranscribeMediaUri
             expression:
-              constant:
-                expression: s3://my-audio/meeting.mp3
+              simple:
+                expression: "s3://my-recordings/${header.callId}.mp3"
         - to:
-            uri: aws2-transcribe:transcribe
+            uri: aws2-transcribe:calls
             parameters:
               operation: startTranscriptionJob
-              region: eu-west-1
-              accessKey: "{{aws.access-key}}"
-              secretKey: "{{aws.secret-key}}"
+        - log:
+            message: "The job is ${body.transcriptionJob.transcriptionJobStatusAsString}"
 ```
+
+The job runs in the background, and the route goes on at once. The name of the job is your choice, and you can use it only once. The word `calls` after the colon is only a label.
+
+## Get the Text
+
+Ask for the job with its name until it is done:
+
+**Java**
+
+```java
+from("direct:getText")
+    .setHeader("CamelAwsTranscribeTranscriptionJobName", simple("call-${header.callId}"))
+    .to("aws2-transcribe:calls?operation=getTranscriptionJob")
+    .log("${body.transcriptionJob.transcriptionJobStatusAsString}"
+        + " ${body.transcriptionJob?.transcript?.transcriptFileUri}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:getText"/>
+  <setHeader name="CamelAwsTranscribeTranscriptionJobName">
+    <simple>call-${header.callId}</simple>
+  </setHeader>
+  <to uri="aws2-transcribe:calls?operation=getTranscriptionJob"/>
+  <log message="${body.transcriptionJob.transcriptionJobStatusAsString} ${body.transcriptionJob?.transcript?.transcriptFileUri}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:getText
+      steps:
+        - setHeader:
+            name: CamelAwsTranscribeTranscriptionJobName
+            expression:
+              simple:
+                expression: "call-${header.callId}"
+        - to:
+            uri: aws2-transcribe:calls
+            parameters:
+              operation: getTranscriptionJob
+        - log:
+            message: "${body.transcriptionJob.transcriptionJobStatusAsString} ${body.transcriptionJob?.transcript?.transcriptFileUri}"
+```
+
+When the status is `COMPLETED`, the text is in a JSON file, and `transcriptFileUri` is the address to download it from. The address works only for some minutes, so get it when you need it. In the JSON, the text is in `results.transcripts[0].transcript`. When the status is `FAILED`, the reason is in `failureReason`.
+
+To not ask again and again, let [AWS EventBridge](aws2-eventbridge-component.md) tell you. AWS sends an event with the type `Transcribe Job State Change` when a job is done.
+
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-transcribe.use-default-credentials-provider = true
+camel.component.aws2-transcribe.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the rights `transcribe:StartTranscriptionJob` and `transcribe:GetTranscriptionJob`.
+
+It also needs `s3:GetObject` for the recordings.
+
+## All Operations
+
+Set the operation with the option `operation`. This component has no header for it. The names of all headers start with `CamelAwsTranscribe`, which is left out here. The body is always the answer of AWS.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| **Jobs** |
+| `startTranscriptionJob` | Starts a job | `TranscriptionJobName`, `LanguageCode`, `MediaUri`, `MediaFormat` |
+| `getTranscriptionJob`, `deleteTranscriptionJob` | Shows or deletes a job | `TranscriptionJobName` |
+| `listTranscriptionJobs` | Lists the jobs | `Status`, `JobNameContains`, `MaxResults`, `NextToken` |
+| **Words that Transcribe should know** |
+| `createVocabulary`, `updateVocabulary` | Stores a list of words, such as the names of your products | `VocabularyName`, `LanguageCode`, `VocabularyPhrases`, `VocabularyFileUri` |
+| `getVocabulary`, `deleteVocabulary` | Shows or deletes a list | `VocabularyName` |
+| `listVocabularies` | Lists the lists | `MaxResults`, `NextToken` |
+| **Words to hide** |
+| `createVocabularyFilter`, `updateVocabularyFilter` | Stores a list of words that must not be in the text | `VocabularyFilterName`, `VocabularyPhrases` |
+| `getVocabularyFilter`, `deleteVocabularyFilter` | Shows or deletes a list | `VocabularyFilterName` |
+| `listVocabularyFilters` | Lists the lists | `MaxResults`, `NextToken` |
+| **Your own language models** |
+| `createLanguageModel` | Trains a model with your texts in S3 | `LanguageModelName`, `LanguageCode`, `BaseModelName`, `InputDataS3Uri`, `DataAccessRoleArn` |
+| `describeLanguageModel`, `deleteLanguageModel` | Shows or deletes a model | `LanguageModelName` |
+| `listLanguageModels` | Lists the models | `MaxResults`, `NextToken` |
+| **Tags** |
+| `tagResource` | Adds tags to a job, a list or a model | `ResourceArn`, `Tags` |
+| `untagResource` | Removes tags | `ResourceArn`, `TagKeys` |
+| `listTagsForResource` | Lists the tags | `ResourceArn` |
+
+Recordings of doctors have operations of their own, such as `startMedicalTranscriptionJob`, `getMedicalTranscriptionJob` and `createMedicalVocabulary`. They use the headers `MedicalTranscriptionJobName`, `Specialty`, `Type` and `OutputBucketName`.
+
+## Your Own Request
+
+The headers above cannot use your word list in a job, or tell the speakers apart. For this, make the request with the AWS library, and set `pojoRequest=true`:
+
+_Java-only: the request is an object of the AWS library_
+
+```java
+from("direct:meeting")
+    .process(e -> e.getMessage().setBody(StartTranscriptionJobRequest.builder()
+        .transcriptionJobName("meeting-" + e.getExchangeId())
+        .identifyLanguage(true)
+        .media(m -> m.mediaFileUri("s3://my-recordings/meeting.mp3"))
+        .outputBucketName("my-texts")
+        .settings(s -> s.showSpeakerLabels(true).maxSpeakerLabels(4))
+        .build()))
+    .to("aws2-transcribe:calls?operation=startTranscriptionJob"
+        + "&pojoRequest=true");
+```
+
+With `outputBucketName`, AWS writes the text into your own bucket, where you can read it with [AWS S3](aws2-s3-component.md).
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

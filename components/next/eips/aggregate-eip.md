@@ -346,7 +346,7 @@ Adding a message and sending a group on are two separate jobs:
 
 So a slow step in the Aggregate does not stop the messages that come in. Up to 1,000 complete groups wait for their turn. When there are more, the thread of the incoming message must do the work itself, which slows down the sender. To change these numbers, see [Threading Model](../../../manual/threading-model.md).
 
-But a slow _strategy_ stops all others, as only one message is added at a time. With `optimisticLocking`, messages of different groups are added at the same time. The strategy must then be safe for many threads, and the repository must support it: the default one does, and so do JDBC and Redis. When two messages change the same group, the second one tries again, see `optimisticLockRetryPolicy`.
+But a slow _strategy_ stops all others, as only one message is added at a time. With `optimisticLocking`, messages of different groups are added at the same time. The strategy must then be safe for many threads, and the repository must support it: the default one does, and so do JDBC, Redis, Hazelcast and JCache. On the last three, also set `optimistic` to `true`. When two messages change the same group, the second one tries again, see `optimisticLockRetryPolicy`.
 
 With an instance of `SynchronousExecutorService` as the `executorService`, there is no other thread: the message that completes the group also runs the steps in the Aggregate. Errors still do not reach its sender.
 

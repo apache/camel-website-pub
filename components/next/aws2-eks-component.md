@@ -1,10 +1,6 @@
 # AWS Elastic Kubernetes Service (EKS)
 
-The AWS2 EKS component supports create, delete, describe and list clusters [AWS EKS](https://aws.amazon.com/eks/) clusters instances.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon EKS. More information is available at [Amazon EKS](https://aws.amazon.com/eks/).
+Create, look at and delete the clusters of Amazon EKS. A cluster is a Kubernetes that AWS runs for you.
 
 -   **Category**: Cloud, Management
 -   **Use it as**: Producer only (`to`)
@@ -49,78 +45,31 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-eks://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (8) | [Message Body](#_generated_body)
 
-Required EKS component options
+## Example
 
-You have to provide the eksClient in the Registry or your accessKey and secretKey to access the [Amazon EKS](https://aws.amazon.com/eks/) service.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### EKS Producer operations
-
-Camel-AWS EKS component provides the following operation on the producer side:
-
--   listClusters
-    
--   createCluster
-    
--   describeCluster
-    
--   deleteCluster
-    
-
-## Examples
-
-### Producer Examples
-
--   listClusters: this operation will list the available clusters in EKS
-    
+This route shows the state of a cluster:
 
 **Java**
 
 ```java
-from("direct:listClusters")
-    .to("aws2-eks://test?eksClient=#amazonEksClient&operation=listClusters");
+from("direct:state")
+    .setHeader("CamelAwsEKSClusterName", constant("shop"))
+    .to("aws2-eks:shop?operation=describeCluster")
+    .log("The cluster is ${body.cluster.statusAsString}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:listClusters"/>
-  <to uri="aws2-eks://test?eksClient=#amazonEksClient&amp;operation=listClusters"/>
+  <from uri="direct:state"/>
+  <setHeader name="CamelAwsEKSClusterName">
+    <constant>shop</constant>
+  </setHeader>
+  <to uri="aws2-eks:shop?operation=describeCluster"/>
+  <log message="The cluster is ${body.cluster.statusAsString}"/>
 </route>
 ```
 
@@ -129,28 +78,75 @@ from("direct:listClusters")
 ```yaml
 - route:
     from:
-      uri: direct:listClusters
+      uri: direct:state
       steps:
+        - setHeader:
+            name: CamelAwsEKSClusterName
+            expression:
+              constant:
+                expression: shop
         - to:
-            uri: aws2-eks://test
+            uri: aws2-eks:shop
             parameters:
-              eksClient: "#amazonEksClient"
-              operation: listClusters
+              operation: describeCluster
+        - log:
+            message: "The cluster is ${body.cluster.statusAsString}"
 ```
 
-### Using a POJO as body
+It is `ACTIVE` when the cluster is ready. The word `shop` after the colon is only a label.
 
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as a body. In AWS EKS there are multiple operations you can submit, as an example for List cluster request, you can do something like:
+> **Note**
+> This component manages only the clusters, and not what runs in them. For this, use the [Kubernetes components](kubernetes-summary.md).
 
-_Java-only: using a POJO request body with the AWS SDK builder_
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-eks.use-default-credentials-provider = true
+camel.component.aws2-eks.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right of each operation that you use, such as `eks:DescribeCluster`.
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsEKSOperation`. The names of all headers start with `CamelAwsEKS`, which is left out here. The body is always the answer of AWS.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| `listClusters` | Lists the clusters | `MaxResults`, `NextToken` |
+| `describeCluster` | Shows a cluster | `ClusterName` |
+| `createCluster` | Creates a cluster | `ClusterName`, `RoleARN`, `VPCConfig` |
+| `deleteCluster` | Deletes a cluster | `ClusterName` |
+
+After all but `listClusters`, the ARN of the cluster is in the header `CamelAwsEKSClusterArn`.
+
+`CamelAwsEKSVPCConfig` is a `VpcConfigRequest` of the AWS library, with the networks for the cluster. AWS needs it. It takes a while until a new cluster is ready.
+
+A list comes in pages. When the header `CamelAwsEKSIsTruncated` is `true`, there is a next page, and `CamelAwsEKSNextToken` has its token. Call the same operation again to get it. Set the size of a page with `CamelAwsEKSMaxResults`.
+
+## Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+_Java-only: the request is an object of the AWS library_
 
 ```java
-from("direct:start")
-  .setBody(ListClustersRequest.builder().maxResults(12).build())
-  .to("aws2-eks://test?eksClient=#amazonEksClient&operation=listClusters&pojoRequest=true")
+from("direct:newCluster")
+    .setBody(constant(CreateClusterRequest.builder()
+        .name("shop")
+        .version("1.35")
+        .roleArn("arn:aws:iam::123456789012:role/eks-cluster")
+        .resourcesVpcConfig(v -> v.subnetIds("subnet-0a1b", "subnet-0c2d"))
+        .build()))
+    .to("aws2-eks:shop?operation=createCluster&pojoRequest=true");
 ```
 
-In this way, you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

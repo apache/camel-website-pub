@@ -4,11 +4,11 @@ The REST Postman component configures rest producers and contract-first rest con
 
 -   [http](http-component.md)
     
--   [netty-http](netty-http-component.md)
+-   [vertx-http](vertx-http-component.md)
     
 -   [undertow](undertow-component.md)
     
--   [vertx-http](vertx-http-component.md)
+-   [netty-http](netty-http-component.md)
     
 
 It is the Postman equivalent of [rest-openapi](rest-openapi-component.md). Use it when a Postman Collection is the description of the API you have, rather than an OpenAPI specification.
@@ -435,7 +435,7 @@ Enum values:
 | **mockIncludePattern** (consumer (advanced)) | Comma separated Ant-style patterns of the files that missingRequest=mock answers from, for a request without a saved example response in the collection. A file is used when its path without the extension ends with the request path, such as camel-mock/pets/1.json for GET /pets/1. | classpath:camel-mock/\*\* | String |
 | **host** (producer) | The scheme, host name and port to send the requests to, in the form `http[s]://hostname[:port]`. If set, it replaces the host of every request URL in the collection. If not set, the host comes from the request URL, then from the REST configuration, and for a collection loaded over HTTP from the address it was loaded from. |  | String |
 | **runFailFast** (producer) | When the endpoint runs more than one request, that is when it selects a folder or the whole collection, whether to stop and fail on the first request that fails. When false every request is attempted and the failure is recorded in its result. | true | boolean |
-| **componentName** (producer (advanced)) | Name of the Camel component that performs the HTTP requests, which must implement the RestProducerFactory SPI, as http, vertx-http, undertow and netty-http do. If not set, a component with that capability already in the Camel context or the registry is used, or else the first of http, vertx-http, undertow and netty-http on the classpath. |  | String |
+| **componentName** (producer (advanced)) | Name of the Camel component that performs the HTTP requests, which must implement the RestProducerFactory SPI, as http, vertx-http and undertow do. If not set, a component with that capability already in the Camel context or the registry is used, or else the first of http, vertx-http, undertow and netty-http on the classpath. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **queryParameterMode** (producer (advanced)) | 
 
@@ -559,7 +559,7 @@ Enum values:
 | **host** (producer) | The scheme, host name and port to send the requests to, in the form `http[s]://hostname[:port]`. If set, it replaces the host of every request URL in the collection. If not set, the host comes from the request URL, then from the REST configuration, and for a collection loaded over HTTP from the address it was loaded from. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **runFailFast** (producer) | When the endpoint runs more than one request, that is when it selects a folder or the whole collection, whether to stop and fail on the first request that fails. When false every request is attempted and the failure is recorded in its result. | true | boolean |
-| **componentName** (producer (advanced)) | Name of the Camel component that performs the HTTP requests, which must implement the RestProducerFactory SPI, as http, vertx-http, undertow and netty-http do. If not set, a component with that capability already in the Camel context or the registry is used, or else the first of http, vertx-http, undertow and netty-http on the classpath. |  | String |
+| **componentName** (producer (advanced)) | Name of the Camel component that performs the HTTP requests, which must implement the RestProducerFactory SPI, as http, vertx-http and undertow do. If not set, a component with that capability already in the Camel context or the registry is used, or else the first of http, vertx-http, undertow and netty-http on the classpath. |  | String |
 | **queryParameterMode** (producer (advanced)) | 
 
 How to treat the query parameters declared in the collection. With placeholder the parameter names are bound to message headers and the values in the collection are ignored as sample data. With literal the values in the collection are sent as-is.

@@ -610,3 +610,26 @@ By the action, which the CamelJCacheAction header can set: the value of the key 
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
+
+## Aggregation Repository
+
+`JCacheAggregationRepository` keeps the groups of the [Aggregate](eips/aggregate-eip.md) EIP in a cache:
+
+```java
+JCacheAggregationRepository repository = new JCacheAggregationRepository();
+repository.setCamelContext(getContext());
+repository.setCacheName("orders");
+repository.setOptimistic(true);
+
+from("direct:orders")
+    .aggregate(header("orderId"), new GroupedBodyAggregationStrategy())
+        .aggregationRepository(repository)
+        .optimisticLocking()
+        .completionSize(3)
+    .to("direct:completeOrder");
+```
+
+Use optimistic locking when several routes or nodes can add a message to the same group. Turn it on in both places, the repository and the Aggregate EIP. A group is then only written when it is still the one that was read, and otherwise the Aggregate EIP reads it again and retries.
+
+> **Note**
+> A distributed cache can do this update on another node. With optimistic locking, `camel-jcache` must also be on the classpath of that node, for example of the Hazelcast server when your application is a Hazelcast client.

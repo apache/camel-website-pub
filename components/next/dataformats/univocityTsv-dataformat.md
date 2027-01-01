@@ -151,8 +151,8 @@ The options change what you get. All values are strings:
  
 | Options | Result |
 | --- | --- |
-| none | : a list for each row, also for the line with the names |
-| `headerExtractionEnabled=true` |  |
+| none | `[[name, qty], [apple, 5]]`: a list for each row, also for the line with the names |
+| `headerExtractionEnabled=true` | `[[apple, 5]]` |
 | `headerExtractionEnabled=true` and `asMap=true` | `[{name=apple, qty=5}]` |
 
 For a file without a line with names, set the headers as above to get maps.

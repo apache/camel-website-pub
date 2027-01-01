@@ -72,7 +72,7 @@ The provider owns its I/O deadlines, cache freshness and authorization-data prov
 Authenticate the transport first. A `SpiffeSecurityPolicy` on a consumer configured for verified mutual TLS records `CamelSpiffePeerId` as an exchange property. These examples enter `direct:verifiedWorkload` only from that authenticated route segment:
 
 ```java
-from("netty-http:https://0.0.0.0:8443/orders?sslContextParameters=#spiffeSsl")
+from("undertow:https://0.0.0.0:8443/orders?sslContextParameters=#spiffeSsl")
     .policy(spiffePolicy) // configured to verify/authorize the peer certificate
     .to("direct:verifiedWorkload");
 ```

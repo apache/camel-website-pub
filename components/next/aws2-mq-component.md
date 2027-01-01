@@ -1,10 +1,9 @@
 # AWS MQ
 
-The AWS2 MQ component supports create, run, start, stop and terminate [AWS MQ](https://aws.amazon.com/amazon-mq/) instances.
+Create, look at, restart and delete the message brokers of Amazon MQ. They are ActiveMQ or RabbitMQ brokers that AWS runs for you.
 
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon MQ. More information is available at [Amazon MQ](https://aws.amazon.com/amazon-mq/).
+> **Note**
+> This component does not send or receive messages. For this, use [ActiveMQ 6.x](activemq6-component.md), [ActiveMQ 5.x](activemq-component.md) or [RabbitMQ](spring-rabbitmq-component.md) with the address of your broker.
 
 -   **Category**: Cloud, Management
 -   **Use it as**: Producer only (`to`)
@@ -49,82 +48,32 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-mq://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (19) | [Component Options](#_generated_component) (22) | [Message Headers](#_generated_headers) (15) | [Message Body](#_generated_body)
 
-Required MQ component options
+## Example
 
-You have to provide the amazonMqClient in the Registry or your accessKey and secretKey to access the [Amazon MQ](https://aws.amazon.com/amazon-mq/) service.
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### MQ Producer operations
-
-Camel-AWS MQ component provides the following operation on the producer side:
-
--   listBrokers
-    
--   createBroker
-    
--   deleteBroker
-    
--   rebootBroker
-    
--   updateBroker
-    
--   describeBroker
-    
-
-## Examples
-
-### Producer Examples
-
--   listBrokers: this operation will list the available MQ Brokers in AWS
-    
+This route shows if a broker runs:
 
 **Java**
 
 ```java
-from("direct:listBrokers")
-    .to("aws2-mq://test?amazonMqClient=#amazonMqClient&operation=listBrokers");
+from("direct:state")
+    .setHeader("CamelAwsMQBrokerID",
+        constant("b-1234a5b6-78cd-901e-2fgh-3i45j6k178l9"))
+    .to("aws2-mq:shop?operation=describeBroker")
+    .log("The broker is ${header.CamelAwsMQBrokerState}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:listBrokers"/>
-  <to uri="aws2-mq://test?amazonMqClient=#amazonMqClient&amp;operation=listBrokers"/>
+  <from uri="direct:state"/>
+  <setHeader name="CamelAwsMQBrokerID">
+    <constant>b-1234a5b6-78cd-901e-2fgh-3i45j6k178l9</constant>
+  </setHeader>
+  <to uri="aws2-mq:shop?operation=describeBroker"/>
+  <log message="The broker is ${header.CamelAwsMQBrokerState}"/>
 </route>
 ```
 
@@ -133,134 +82,94 @@ from("direct:listBrokers")
 ```yaml
 - route:
     from:
-      uri: direct:listBrokers
-      steps:
-        - to:
-            uri: aws2-mq://test
-            parameters:
-              amazonMqClient: "#amazonMqClient"
-              operation: listBrokers
-```
-
--   createBroker: this operation will create an MQ Broker in AWS
-    
-
-_Java-only: uses AWS SDK enum types and `User` builder_
-
-```java
-from("direct:createBroker")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelAwsMQBrokerName", "test");
-        exchange.getIn().setHeader("CamelAwsMQBrokerDeploymentMode", DeploymentMode.SINGLE_INSTANCE);
-        exchange.getIn().setHeader("CamelAwsMQBrokerInstanceType", "mq.t2.micro");
-        exchange.getIn().setHeader("CamelAwsMQBrokerEngine", EngineType.ACTIVEMQ.name());
-        exchange.getIn().setHeader("CamelAwsMQBrokerEngineVersion", "5.15.6");
-        exchange.getIn().setHeader("CamelAwsMQBrokerPubliclyAccessible", false);
-        exchange.getIn().setHeader("CamelAwsMQBrokerUsers",
-            List.of(User.builder().username("camel").password("camelpwd").build()));
-    })
-    .to("aws2-mq://test?amazonMqClient=#amazonMqClient&operation=createBroker");
-```
-
-The `CamelAwsMQBrokerEngineVersion` and `CamelAwsMQBrokerUsers` headers are optional. Without the engine version, Amazon MQ uses the latest version of the engine. Without users, the request has no users, which Amazon MQ accepts for a broker with OAuth 2.0 and rejects for a broker that needs a user.
-
--   deleteBroker: this operation will delete an MQ Broker in AWS
-    
-
-**Java**
-
-```java
-from("direct:deleteBroker")
-    .setHeader("CamelAwsMQBrokerID", constant("123"))
-    .to("aws2-mq://test?amazonMqClient=#amazonMqClient&operation=deleteBroker");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:deleteBroker"/>
-    <setHeader name="CamelAwsMQBrokerID">
-        <constant>123</constant>
-    </setHeader>
-    <to uri="aws2-mq://test?amazonMqClient=#amazonMqClient&amp;operation=deleteBroker"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:deleteBroker
+      uri: direct:state
       steps:
         - setHeader:
             name: CamelAwsMQBrokerID
             expression:
               constant:
-                expression: "123"
+                expression: b-1234a5b6-78cd-901e-2fgh-3i45j6k178l9
         - to:
-            uri: aws2-mq://test
+            uri: aws2-mq:shop
             parameters:
-              amazonMqClient: "#amazonMqClient"
-              operation: deleteBroker
+              operation: describeBroker
+        - log:
+            message: "The broker is ${header.CamelAwsMQBrokerState}"
 ```
 
--   rebootBroker: this operation will reboot an MQ Broker in AWS
-    
+It is `RUNNING` when the broker is ready. Each operation needs the ID of the broker, and not its name. `listBrokers` shows both. The word `shop` after the colon is only a label.
 
-**Java**
+## Create a Broker
+
+_Java-only: the users are objects of the AWS library_
 
 ```java
-from("direct:rebootBroker")
-    .setHeader("CamelAwsMQBrokerID", constant("123"))
-    .to("aws2-mq://test?amazonMqClient=#amazonMqClient&operation=rebootBroker");
+from("direct:newBroker")
+    .setHeader("CamelAwsMQBrokerName", constant("orders"))
+    .setHeader("CamelAwsMQBrokerEngine", constant("ACTIVEMQ"))
+    .setHeader("CamelAwsMQBrokerEngineVersion", constant("5.19"))
+    .setHeader("CamelAwsMQBrokerDeploymentMode", constant("SINGLE_INSTANCE"))
+    .setHeader("CamelAwsMQBrokerInstanceType", constant("mq.m5.large"))
+    .setHeader("CamelAwsMQBrokerPubliclyAccessible", constant(false))
+    .process(e -> e.getMessage().setHeader("CamelAwsMQBrokerUsers",
+        List.of(User.builder()
+            .username("camel")
+            .password(e.getContext().resolvePropertyPlaceholders("{{mq.password}}"))
+            .build())))
+    .to("aws2-mq:shop?operation=createBroker")
+    .log("New broker ${header.CamelAwsMQBrokerID}");
 ```
 
-**XML**
+It takes a while until the broker is ready, and it costs money from then on. Keep the password in a [vault](../../manual/vaults.md).
 
-```xml
-<route>
-    <from uri="direct:rebootBroker"/>
-    <setHeader name="CamelAwsMQBrokerID">
-        <constant>123</constant>
-    </setHeader>
-    <to uri="aws2-mq://test?amazonMqClient=#amazonMqClient&amp;operation=rebootBroker"/>
-</route>
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-mq.use-default-credentials-provider = true
+camel.component.aws2-mq.region = eu-west-1
 ```
 
-**YAML**
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
 
-```yaml
-- route:
-    from:
-      uri: direct:rebootBroker
-      steps:
-        - setHeader:
-            name: CamelAwsMQBrokerID
-            expression:
-              constant:
-                expression: "123"
-        - to:
-            uri: aws2-mq://test
-            parameters:
-              amazonMqClient: "#amazonMqClient"
-              operation: rebootBroker
-```
+Your user or role needs the right of each operation that you use, such as `mq:DescribeBroker`.
 
-### Using a POJO as body
+## All Operations
 
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body. In AWS MQ, there are multiple operations you can submit, as an example for List brokers request, you can do something like:
+Set the operation with the option `operation`, or for one message with the header `CamelAwsMQOperation`. The names of all headers start with `CamelAwsMQ`, which is left out here. The body is always the answer of AWS.
 
-_Java-only: uses AWS SDK POJO request builder as message body_
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| `listBrokers` | Lists the brokers | `MaxResults`, `NextToken` |
+| `describeBroker` | Shows a broker | `BrokerID` |
+| `createBroker` | Creates a broker | `BrokerName`, `BrokerEngine`, `BrokerEngineVersion`, `BrokerDeploymentMode`, `BrokerInstanceType`, `BrokerUsers`, `BrokerPubliclyAccessible` |
+| `rebootBroker` | Restarts a broker | `BrokerID` |
+| `updateBroker` | Gives a broker another configuration, from the next restart on | `BrokerID`, `ConfigurationID` |
+| `deleteBroker` | Deletes a broker | `BrokerID` |
+
+`CamelAwsMQConfigurationID` is a `ConfigurationId` object of the AWS library, with the ID and the revision. `createBroker` and `describeBroker` also put the ARN of the broker into the header `CamelAwsMQBrokerArn`.
+
+A list comes in pages. When the header `CamelAwsMQIsTruncated` is `true`, there is a next page, and `CamelAwsMQNextToken` has its token. Call the same operation again to get it. Set the size of a page with `CamelAwsMQMaxResults`.
+
+## Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+_Java-only: the request is an object of the AWS library_
 
 ```java
-from("direct:aws2-mq")
-     .setBody(ListBrokersRequest.builder().maxResults(10).build())
-     .to("aws2-mq://test?amazonMqClient=#amazonMqClient&operation=listBrokers&pojoRequest=true")
+from("direct:newVersion")
+    .setBody(constant(UpdateBrokerRequest.builder()
+        .brokerId("b-1234a5b6-78cd-901e-2fgh-3i45j6k178l9")
+        .engineVersion("5.19")
+        .autoMinorVersionUpgrade(true)
+        .build()))
+    .to("aws2-mq:shop?operation=updateBroker&pojoRequest=true");
 ```
 
-In this way, you’ll pass the request directly without the need of passing headers and options specifically related to this operation.
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

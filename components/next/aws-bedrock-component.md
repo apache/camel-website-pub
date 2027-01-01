@@ -1,10 +1,6 @@
 # AWS Bedrock
 
-The AWS2 Bedrock component supports invoking a supported LLM model from [AWS Bedrock](https://aws.amazon.com/bedrock/) service.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Bedrock. More information is available at [Amazon Bedrock](https://aws.amazon.com/bedrock/).
+Ask the AI models of Amazon Bedrock from a route, such as Claude, Amazon Nova, Llama or Mistral.
 
 -   **Category**: AI, Cloud
 -   **Use it as**: Producer only (`to`)
@@ -49,364 +45,561 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws-bedrock://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (27) | [Component Options](#_generated_component) (30) | [Message Headers](#_generated_headers) (23) | [Message Body](#_generated_body)
 
-Required Bedrock component options
+## Example
 
-You have to provide the bedrockRuntimeClient or the bedrockRuntimeAsyncClient in the Registry or your accessKey and secretKey to access the [Amazon Bedrock](https://aws.amazon.com/bedrock/) service. When you provide only one of the two clients, the endpoint builds the other one from the credentials, region, proxy and endpoint override options, and without credentials options that client uses the default credentials provider chain of the AWS SDK.
+This route sends a question to a model, and logs the answer:
 
-## Usage
+**Java**
 
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Bedrock Producer operations
-
-Camel-AWS Bedrock component provides the following operation on the producer side:
-
--   invokeTextModel
-    
--   invokeImageModel
-    
--   invokeEmbeddingsModel
-    
--   invokeTextModelStreaming
-    
--   invokeImageModelStreaming (deprecated)
-    
--   invokeEmbeddingsModelStreaming (deprecated)
-    
--   converse
-    
--   converseStream
-    
--   applyGuardrail
-    
-
-The operation must match the model type. Text-generation models are used with `invokeTextModel`, image-generation models (for example `amazon.titan-image-generator-v1`, `amazon.nova-canvas-v1:0`, the `stability.*` models) with `invokeImageModel`, and embedding models (for example `amazon.titan-embed-text-v1`, `cohere.embed-english-v3`) with `invokeEmbeddingsModel`. Invoking `invokeTextModel` with an image, embedding, rerank or video/speech model fails fast with an `IllegalArgumentException` that names the model and points to the operation to use instead.
-
-The operation is set with the `operation` option or the `CamelAwsBedrockOperation` header: with neither, the producer fails with an `IllegalArgumentException`.
-
-The invoke operations send the message body as the request of the model, in the format the model expects (usually JSON), with the `CamelAwsBedrockContentType` and `CamelAwsBedrockAcceptContentType` headers. A String, a byte\[\], an InputStream or a file is sent as it is, and a `Map` or a Jackson `JsonNode` is marshalled to JSON. Marshal another POJO to JSON first. A message with no body fails with an `InvalidPayloadException`.
-
-With `pojoRequest=true`, the body is the request of the AWS SDK, and the model of the request is used to read the response, so the `modelId` option is not needed.
-
-### Streaming Support
-
-The streaming operations (`invokeTextModelStreaming`, `invokeImageModelStreaming`, `invokeEmbeddingsModelStreaming`) enable real-time streaming of model responses, providing lower latency and better user experience for interactive applications.
-
-The streaming operations give the generated text. The image generation and embedding models do not stream their response, so the three streaming operations work the same way, and an image or embedding model fails with an `IllegalArgumentException` that points to `invokeImageModel` or `invokeEmbeddingsModel`.
-
-> **Note**
-> The `invokeImageModelStreaming` and `invokeEmbeddingsModelStreaming` operations are deprecated and will be removed in a later release. Use `invokeImageModel` or `invokeEmbeddingsModel` with an image generation or embedding model, and `invokeTextModelStreaming` to stream the text of a text model.
-
-#### Streaming Output Modes
-
-Two streaming modes are supported:
-
-**Complete Mode (default)**: Accumulates all chunks and returns the complete response as a single message. This is the simplest mode and behaves similarly to non-streaming operations, but with lower time-to-first-token.
-
-**Chunks Mode**: Returns the chunks as a List in a single message, once the model has finished. Useful when you need to process chunks individually, for example with a split.
-
-#### Streaming Configuration Options
-
--   `streamOutputMode`: Set to "complete" (default) or "chunks"
-    
--   `includeStreamingMetadata`: Whether to include metadata headers (default: true)
-    
-
-#### Streaming Metadata Headers
-
-When `includeStreamingMetadata` is true, the following headers are set:
-
--   `CamelAwsBedrockCompletionReason`: The reason the model stopped generating (e.g., "FINISH", "end\_turn", "stop")
-    
--   `CamelAwsBedrockTokenCount`: The number of tokens generated (if provided by the model)
-    
--   `CamelAwsBedrockChunkCount`: The number of chunks received
-    
-
-#### Supported Models for Streaming
-
-All text generation models support streaming: - Amazon Titan (all text models) - Anthropic Claude (all versions) - Meta Llama (all versions) - Mistral AI (all models) - Cohere Command models - Amazon Nova models - AI21 Labs Jamba models
-
-A cross-region inference profile id (for example `us.anthropic.claude-3-haiku-20240307-v1:0`) or an inference profile ARN can be used as the model id, as with `invokeTextModel`.
-
-### Converse API Support
-
-The Converse API provides a unified, model-agnostic interface for conversational AI interactions with AWS Bedrock models. It offers several advantages over the legacy InvokeModel API:
-
--   **Unified Interface**: Single API across all supported models (Claude, Llama, Mistral, etc.)
-    
--   **Multi-turn Conversations**: Native support for conversation history with user/assistant roles
-    
--   **Tool Use & Function Calling**: Built-in support for tools and function calling
-    
--   **System Prompts**: First-class support for system-level instructions
-    
--   **Structured Responses**: Consistent response format across all models
-    
--   **Streaming Support**: Real-time streaming with the `converseStream` operation
-    
-
-#### Converse Operations
-
-Two operations are provided:
-
-**converse**: Standard request-response conversation
-
-```none
-aws-bedrock://label?operation=converse&modelId=anthropic.claude-3-sonnet-20240229-v1:0
+```java
+from("direct:ask")
+    .setBody(constant("What is Apache Camel?"))
+    .to("aws-bedrock:chat?operation=converse&modelId={{model}}")
+    .log("${body}");
 ```
 
-**converseStream**: Streaming conversation with real-time chunk delivery
+**XML**
 
-```none
-aws-bedrock://label?operation=converseStream&modelId=anthropic.claude-3-sonnet-20240229-v1:0
+```xml
+<route>
+  <from uri="direct:ask"/>
+  <setBody>
+    <constant>What is Apache Camel?</constant>
+  </setBody>
+  <to uri="aws-bedrock:chat?operation=converse&amp;modelId={{model}}"/>
+  <log message="${body}"/>
+</route>
 ```
 
-#### Converse Configuration Options
-
-Converse API uses message headers for configuration:
-
--   `CamelAwsBedrockConverseMessages`: List of Message objects representing the conversation. When the header is not set, the message body as text is sent as one user message, so a route in YAML or XML (or a Kamelet) can call `converse` with a text prompt. Without the header and without a body, the exchange fails.
-    
--   `CamelAwsBedrockConverseSystem`: List of SystemContentBlock for system-level instructions
-    
--   `CamelAwsBedrockConverseInferenceConfig`: InferenceConfiguration for temperature, maxTokens, etc.
-    
--   `CamelAwsBedrockConverseToolConfig`: ToolConfiguration for function calling support
-    
--   `CamelAwsBedrockConverseAdditionalFields`: Document for model-specific additional fields
-    
-
-For streaming operations, you can also use: - `CamelAwsBedrockStreamOutputMode`: Set to "complete" (default) or "chunks"
-
-For example, the same prompt for every model, with a guardrail, from a text body:
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: timer:t
-      parameters:
-        repeatCount: 1
+      uri: direct:ask
       steps:
         - setBody:
             expression:
               constant:
-                expression: "What is Apache Camel?"
+                expression: What is Apache Camel?
         - to:
-            uri: aws-bedrock:label
+            uri: aws-bedrock:chat
             parameters:
               operation: converse
-              modelId: anthropic.claude-3-haiku-20240307-v1:0
-              region: us-east-1
-              guardrailIdentifier: abc123
-              guardrailVersion: 1
+              modelId: "{{model}}"
         - log:
             message: "${body}"
 ```
 
-#### Converse Response Headers
+The model is in `application.properties`, so you can change it without a change of the route:
 
-When a conversation completes, the following headers are set:
+```properties
+model = eu.amazon.nova-2-lite-v1:0
+```
 
--   `CamelAwsBedrockConverseStopReason`: Why the model stopped (e.g., "end\_turn", "max\_tokens")
+The question goes in as text, and the answer comes back as text. This is the operation `converse`. It works the same with every model that can chat, so start with it. The word `chat` after the colon is only a label.
+
+> **Note**
+> A model does not remember. Each call is a new conversation, unless you send the earlier messages too. See [Conversations and Tools](others/aws-bedrock-examples.md).
+
+## Choose a Model
+
+AWS adds and removes models often. Take the ID from the [list of models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html) of AWS. There are two kinds of IDs:
+
+  
+| Kind | Example | What it means |
+| --- | --- | --- |
+| Model ID | `amazon.titan-embed-text-v2:0` | The model runs in your region |
+| Inference profile ID | `eu.amazon.nova-2-lite-v1:0` | AWS sends the call to one of several regions, here in Europe. Other prefixes are `us.` and `global.` |
+
+Most new models only work with an inference profile. If AWS answers that on-demand throughput is not supported, add the prefix. The ARN of a profile works too.
+
+Before the first call, check these points:
+
+-   The model must be available in your region.
     
--   `CamelAwsBedrockConverseUsage`: TokenUsage object with input/output token counts
+-   For some models of Anthropic, you fill out a form about your use case once per account.
     
--   `CamelAwsBedrockConverseOutputMessage`: The complete Message object from the model (converse only)
-    
--   `CamelAwsBedrockGuardrailTrace`: The GuardrailTraceAssessment, when a guardrail with trace enabled is applied
-    
--   `CamelAwsBedrockChunkCount`: (streaming only) Number of chunks received
+-   Models that AWS sells through its Marketplace also need the right to subscribe, such as `aws-marketplace:Subscribe`. Models of Amazon, Meta and Mistral do not.
     
 
-#### Supported Models for Converse API
+AWS explains this in [Access to models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html).
 
-The Converse API supports all modern foundation models on Bedrock:
+> **Note**
+> `camel validate` only knows older model IDs, and reports a newer one as an error when it is in the route. The route works. With the ID in `application.properties`, as above, there is no error.
 
--   Anthropic Claude 3 family (Haiku, Sonnet, Opus)
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws-bedrock.use-default-credentials-provider = true
+camel.component.aws-bedrock.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right `bedrock:InvokeModel`.
+
+To stream, it also needs `bedrock:InvokeModelWithResponseStream`, and for guardrails `bedrock:ApplyGuardrail` and `bedrock:GetGuardrail`.
+
+## Tell the Model How to Answer
+
+Put a short instruction into the question itself. This works in every DSL:
+
+**Java**
+
+```java
+from("direct:summary")
+    .setBody(simple("Summarize this email in one sentence:\\n\\n${body}"))
+    .to("aws-bedrock:chat?operation=converse&modelId={{model}}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:summary"/>
+  <setBody>
+    <simple>Summarize this email in one sentence:\n\n${body}</simple>
+  </setBody>
+  <to uri="aws-bedrock:chat?operation=converse&amp;modelId={{model}}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:summary
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Summarize this email in one sentence:\n\n${body}"
+        - to:
+            uri: aws-bedrock:chat
+            parameters:
+              operation: converse
+              modelId: "{{model}}"
+```
+
+For a system prompt or a limit of the answer, set headers. They take objects of the AWS library, so this is Java:
+
+_Java-only: the headers take objects of the AWS library_
+
+```java
+from("direct:support")
+    .setHeader("CamelAwsBedrockConverseSystem", constant(List.of(
+        SystemContentBlock.fromText("You help the customers of a shop."))))
+    .setHeader("CamelAwsBedrockConverseInferenceConfig", constant(
+        InferenceConfiguration.builder().maxTokens(500).build()))
+    .to("aws-bedrock:chat?operation=converse&modelId={{model}}");
+```
+
+  
+| Header | Type | What it does |
+| --- | --- | --- |
+| `CamelAwsBedrockConverseSystem` | `List<SystemContentBlock>` | The system prompt: who the model is, and what it must do |
+| `CamelAwsBedrockConverseInferenceConfig` | `InferenceConfiguration` | The longest answer (`maxTokens`), `temperature`, `topP` and `stopSequences` |
+| `CamelAwsBedrockConverseMessages` | `List<Message>` | The whole conversation. Camel then does not look at the body |
+| `CamelAwsBedrockConverseToolConfig` | `ToolConfiguration` | The tools that the model can ask for |
+| `CamelAwsBedrockConverseAdditionalFields` | `Document` | Settings that only this model has |
+> **Caution**
+> These headers stay on the message. When a second `converse` step follows in the same route, it uses them again. Remove them first when you do not want this, above all `CamelAwsBedrockConverseMessages`.
+
+## Check the Answer
+
+> **Warning**
+> An answer that was cut off or blocked does **not** fail your route. Check the header `CamelAwsBedrockConverseStopReason`.
+
+**Java**
+
+```java
+from("direct:checked")
+    .to("aws-bedrock:chat?operation=converse&modelId={{model}}")
+    .filter(header("CamelAwsBedrockConverseStopReason").isNotEqualTo("end_turn"))
+        .log(LoggingLevel.WARN,
+            "No full answer: ${header.CamelAwsBedrockConverseStopReason}")
+    .end();
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:checked"/>
+  <to uri="aws-bedrock:chat?operation=converse&amp;modelId={{model}}"/>
+  <filter>
+    <simple>${header.CamelAwsBedrockConverseStopReason} != 'end_turn'</simple>
+    <log message="No full answer: ${header.CamelAwsBedrockConverseStopReason}"
+         loggingLevel="WARN"/>
+  </filter>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:checked
+      steps:
+        - to:
+            uri: aws-bedrock:chat
+            parameters:
+              operation: converse
+              modelId: "{{model}}"
+        - filter:
+            expression:
+              simple:
+                expression: "${header.CamelAwsBedrockConverseStopReason} != 'end_turn'"
+            steps:
+              - log:
+                  message: "No full answer: ${header.CamelAwsBedrockConverseStopReason}"
+                  loggingLevel: WARN
+```
+
+ 
+| Stop reason | What happened |
+| --- | --- |
+| `end_turn` | The model is done. This is the normal case |
+| `max_tokens` | The answer is cut off at `maxTokens` |
+| `guardrail_intervened` | Your guardrail has blocked the question or the answer |
+| `content_filtered` | The filter of the model has blocked it |
+| `tool_use` | The model wants the result of a tool |
+
+The header `CamelAwsBedrockConverseUsage` says what the call has used, for example `${header.CamelAwsBedrockConverseUsage.totalTokens}`. The header `CamelAwsBedrockConverseOutputMessage` has the answer as an object of the AWS library.
+
+## Streaming
+
+The operation `converseStream` gets the answer in pieces. The option `streamOutputMode` says what is in the body:
+
+-   `complete` (the default): the whole answer as one text, the same as with `converse`.
     
--   Anthropic Claude 3.5 family (Sonnet v2, Haiku)
-    
--   Amazon Nova family (Micro, Lite, Pro)
-    
--   Meta Llama 3.x models
-    
--   Mistral AI models
-    
--   Cohere Command R models
+-   `chunks`: a list with the pieces.
     
 
 > **Note**
-> Legacy models (Claude 2.x, Claude Instant) are not supported by the Converse API. Use the `invokeTextModel` operation for those models.
+> The route waits in both cases until the model is done. So streaming does not show the first words earlier.
 
-### Guardrails Support
+**Java**
 
-AWS Bedrock Guardrails enable you to implement safeguards for your generative AI applications based on your use cases and responsible AI policies. Guardrails can filter harmful content, block sensitive topics, remove personally identifiable information (PII), and enhance content safety and privacy in generative AI applications.
-
-The Camel AWS Bedrock component provides comprehensive support for guardrails through:
-
--   **Converse API Integration**: Apply guardrails to conversational interactions
-    
--   **Streaming Support**: Use guardrails with real-time streaming responses
-    
--   **Standalone Validation**: Check content against guardrails without invoking a model
-    
--   **Flexible Configuration**: Configure guardrails at endpoint level or per-message
-    
-
-#### Guardrails Configuration Options
-
-**Endpoint-level Configuration** (applies to all requests):
-
--   `guardrailIdentifier`: The ID or ARN of the guardrail to apply
-    
--   `guardrailVersion`: The version of the guardrail (default: "DRAFT")
-    
--   `guardrailTrace`: Whether to return trace information (default: false)
-    
--   `guardrailStreamProcessingMode`: How converseStream applies the guardrail to the streamed response, `sync` or `async` (default: `sync`). See Guardrails with converseStream below.
-    
-
-**Message-level Configuration** (per-message override via headers):
-
--   `CamelAwsBedrockGuardrailConfig`: GuardrailConfiguration object for converse operations (converseStream also takes a GuardrailStreamConfiguration)
-    
--   `CamelAwsBedrockGuardrailIdentifier`: Guardrail identifier String for the applyGuardrail operation (overrides the endpoint `guardrailIdentifier`)
-    
--   `CamelAwsBedrockGuardrailContent`: Content blocks for applyGuardrail operation
-    
--   `CamelAwsBedrockGuardrailSource`: Source type - "INPUT" or "OUTPUT" for applyGuardrail
-    
-
-#### Guardrails Operations
-
-**converse with Guardrails**: Apply guardrails to conversational model invocations
-
-```none
-aws-bedrock://label?operation=converse&modelId=anthropic.claude-3-sonnet-20240229-v1:0
-    &guardrailIdentifier=abc123xyz&guardrailVersion=DRAFT&guardrailTrace=true
+```java
+from("direct:chunks")
+    .to("aws-bedrock:chat?operation=converseStream&modelId={{model}}"
+        + "&streamOutputMode=chunks")
+    .log("${body.size} pieces, ${header.CamelAwsBedrockConverseStopReason}");
 ```
 
-**converseStream with Guardrails**: Apply guardrails to streaming conversations
+**XML**
 
-```none
-aws-bedrock://label?operation=converseStream&modelId=anthropic.claude-3-sonnet-20240229-v1:0
-    &guardrailIdentifier=abc123xyz&guardrailVersion=DRAFT
+```xml
+<route>
+  <from uri="direct:chunks"/>
+  <to uri="aws-bedrock:chat?operation=converseStream&amp;modelId={{model}}&amp;streamOutputMode=chunks"/>
+  <log message="${body.size} pieces, ${header.CamelAwsBedrockConverseStopReason}"/>
+</route>
 ```
 
-#### Guardrails with converseStream
+**YAML**
 
-Bedrock applies a guardrail to a streamed response in one of two processing modes, which the `guardrailStreamProcessingMode` option chooses for the guardrail of the `guardrailIdentifier` option:
-
--   `sync` (default): Bedrock buffers the response chunks and checks them with the guardrail before it sends them. This adds some latency, but every chunk the producer receives has been checked.
-    
--   `async`: Bedrock sends the chunks as soon as the model produces them and checks them in the background. Chunks that the guardrail would block can reach the producer before Bedrock blocks the rest of the stream, and the guardrail cannot mask sensitive information.
-    
-
-The `guardrailTrace` option does not change the processing mode. When the `CamelAwsBedrockGuardrailConfig` header is a `GuardrailStreamConfiguration`, its `streamProcessingMode` is used; a `GuardrailConfiguration` has none, so Bedrock uses `sync`.
-
-```none
-aws-bedrock://label?operation=converseStream&modelId=anthropic.claude-3-sonnet-20240229-v1:0
-    &guardrailIdentifier=abc123xyz&guardrailTrace=true&guardrailStreamProcessingMode=async
+```yaml
+- route:
+    from:
+      uri: direct:chunks
+      steps:
+        - to:
+            uri: aws-bedrock:chat
+            parameters:
+              operation: converseStream
+              modelId: "{{model}}"
+              streamOutputMode: chunks
+        - log:
+            message: "${body.size} pieces, ${header.CamelAwsBedrockConverseStopReason}"
 ```
 
-**applyGuardrail**: Standalone operation to validate content against a guardrail without invoking a model. The content is the `CamelAwsBedrockGuardrailContent` header, or else the message body as text.
+The headers are the same as with `converse`, without `CamelAwsBedrockConverseOutputMessage`. The header `CamelAwsBedrockChunkCount` has the number of pieces. Set `includeStreamingMetadata=false` to get no headers.
 
-```none
-aws-bedrock://label?operation=applyGuardrail&guardrailIdentifier=abc123xyz
-    &guardrailVersion=DRAFT
+## Guardrails
+
+A guardrail checks the question and the answer. It blocks topics that you do not want, or hides personal data. Create it in the console of Amazon Bedrock, and use its ID:
+
+**Java**
+
+```java
+from("direct:safe")
+    .to("aws-bedrock:chat?operation=converse&modelId={{model}}"
+        + "&guardrailIdentifier=abc123xyz&guardrailVersion=1")
+    .log("${header.CamelAwsBedrockConverseStopReason}: ${body}");
 ```
 
-#### Guardrails Response Headers
+**XML**
 
-When using guardrails, the following headers may be set in the response:
+```xml
+<route>
+  <from uri="direct:safe"/>
+  <to uri="aws-bedrock:chat?operation=converse&amp;modelId={{model}}&amp;guardrailIdentifier=abc123xyz&amp;guardrailVersion=1"/>
+  <log message="${header.CamelAwsBedrockConverseStopReason}: ${body}"/>
+</route>
+```
 
--   `CamelAwsBedrockGuardrailTrace`: Trace information from guardrail evaluation (when trace is enabled)
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:safe
+      steps:
+        - to:
+            uri: aws-bedrock:chat
+            parameters:
+              operation: converse
+              modelId: "{{model}}"
+              guardrailIdentifier: abc123xyz
+              guardrailVersion: 1
+        - log:
+            message: "${header.CamelAwsBedrockConverseStopReason}: ${body}"
+```
+
+When the guardrail blocks something, the body has the text that you wrote for this case in the console, and the stop reason is `guardrail_intervened`.
+
+Without `guardrailVersion`, AWS takes the version `DRAFT`, which is the one that you edit. Use a number in production. With `guardrailTrace=true`, the header `CamelAwsBedrockGuardrailTrace` says what the guardrail has found.
+
+For one message, set the header `CamelAwsBedrockGuardrailConfig` in Java, with a `GuardrailConfiguration` of the AWS library. It replaces the options.
+
+> **Note**
+> The operations `invokeTextModel`, `invokeImageModel` and `invokeEmbeddingsModel` do not use the guardrail options.
+
+### Check a Text Without a Model
+
+The operation `applyGuardrail` checks any text, for example before you store it, or before you send it to a model somewhere else. The text is in the body:
+
+**Java**
+
+```java
+from("direct:comment")
+    .setProperty("comment", body())
+    .to("aws-bedrock:check?operation=applyGuardrail"
+        + "&guardrailIdentifier=abc123xyz&guardrailVersion=1")
+    .filter(body().isEqualTo("GUARDRAIL_INTERVENED"))
+        .log("Blocked: ${header.CamelAwsBedrockGuardrailOutput[0].text}")
+        .stop()
+    .end()
+    .setBody(exchangeProperty("comment"))
+    .to("direct:store");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:comment"/>
+  <setProperty name="comment">
+    <simple>${body}</simple>
+  </setProperty>
+  <to uri="aws-bedrock:check?operation=applyGuardrail&amp;guardrailIdentifier=abc123xyz&amp;guardrailVersion=1"/>
+  <filter>
+    <simple>${body} == 'GUARDRAIL_INTERVENED'</simple>
+    <log message="Blocked: ${header.CamelAwsBedrockGuardrailOutput[0].text}"/>
+    <stop/>
+  </filter>
+  <setBody>
+    <exchangeProperty>comment</exchangeProperty>
+  </setBody>
+  <to uri="direct:store"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:comment
+      steps:
+        - setProperty:
+            name: comment
+            expression:
+              simple:
+                expression: "${body}"
+        - to:
+            uri: aws-bedrock:check
+            parameters:
+              operation: applyGuardrail
+              guardrailIdentifier: abc123xyz
+              guardrailVersion: "1"
+        - filter:
+            expression:
+              simple:
+                expression: "${body} == 'GUARDRAIL_INTERVENED'"
+            steps:
+              - log:
+                  message: "Blocked: ${header.CamelAwsBedrockGuardrailOutput[0].text}"
+              - stop: {}
+        - setBody:
+            expression:
+              exchangeProperty:
+                expression: comment
+        - to:
+            uri: direct:store
+```
+
+> **Caution**
+> The body is then `NONE` or `GUARDRAIL_INTERVENED`, and no longer your text. So keep the text first, as above.
+
+When the guardrail only hides personal data, the body is also `GUARDRAIL_INTERVENED`, and the header `CamelAwsBedrockGuardrailOutput` has the cleaned text. Set the header `CamelAwsBedrockGuardrailSource` to `OUTPUT` when the text is the answer of a model. The details are in the header `CamelAwsBedrockGuardrailAssessments`.
+
+### Guardrails and Streaming
+
+With `converseStream`, the option `guardrailStreamProcessingMode` says when the guardrail checks the pieces:
+
+-   `sync` (the default): before you get them. This takes a little longer.
     
--   `CamelAwsBedrockGuardrailOutput`: Output content blocks from applyGuardrail
-    
--   `CamelAwsBedrockGuardrailAssessments`: Detailed assessments from applyGuardrail
-    
--   `CamelAwsBedrockGuardrailUsage`: Token usage for guardrail evaluation
+-   `async`: while you already get them. Text that the guardrail does not allow can come through, and it cannot hide personal data.
     
 
-#### Creating a Guardrail in AWS
+To choose this for one message, put a `GuardrailStreamConfiguration` into the header `CamelAwsBedrockGuardrailConfig`.
 
-Before using guardrails, you need to create and configure one in the AWS Bedrock console:
+## Turn Text into a Vector
 
-1.  Navigate to AWS Bedrock Console → Guardrails
-    
-2.  Click "Create guardrail"
-    
-3.  Configure filters:
-    
-    -   **Content filters**: Block harmful content (hate, violence, sexual, etc.)
-        
-    -   **Denied topics**: Block specific topics you define
-        
-    -   **Word filters**: Block or mask custom words/phrases
-        
-    -   **PII filters**: Detect and redact personally identifiable information
-        
-    
-4.  Save and note your Guardrail ID (e.g., `abc123xyz`)
-    
+To search by meaning, you need the text as a list of numbers, which is called an embedding. The operation `converse` cannot do this. Use `invokeEmbeddingsModel`, which takes a request in the format of the model:
 
-#### Supported Models for Guardrails
+**Java**
 
-Guardrails work with all models that support the Converse API:
+```java
+from("direct:embed")
+    .setBody().body(String.class, text -> Map.of("inputText", text))
+    .setHeader("CamelAwsBedrockContentType", constant("application/json"))
+    .setHeader("CamelAwsBedrockAcceptContentType",
+        constant("application/json"))
+    .to("aws-bedrock:embed?operation=invokeEmbeddingsModel"
+        + "&modelId=amazon.titan-embed-text-v2:0")
+    .setBody(simple("${body.body.asUtf8String}"))
+    .unmarshal().json()
+    .log("${body[embedding]}");
+```
 
--   Anthropic Claude 3 family (Haiku, Sonnet, Opus)
-    
--   Anthropic Claude 3.5 family (Sonnet v2, Haiku)
-    
--   Amazon Nova family (Micro, Lite, Pro)
-    
--   Meta Llama 3.x models
-    
--   Mistral AI models
-    
--   Cohere Command R models
-    
+**XML**
 
-## Sub-Pages
+```xml
+<route>
+  <from uri="direct:embed"/>
+  <setBody>
+    <groovy>[inputText: body]</groovy>
+  </setBody>
+  <setHeader name="CamelAwsBedrockContentType">
+    <constant>application/json</constant>
+  </setHeader>
+  <setHeader name="CamelAwsBedrockAcceptContentType">
+    <constant>application/json</constant>
+  </setHeader>
+  <to uri="aws-bedrock:embed?operation=invokeEmbeddingsModel&amp;modelId=amazon.titan-embed-text-v2:0"/>
+  <setBody>
+    <simple>${body.body.asUtf8String}</simple>
+  </setBody>
+  <unmarshal>
+    <json/>
+  </unmarshal>
+  <log message="${body[embedding]}"/>
+</route>
+```
 
-For more details on specific features, see:
+**YAML**
 
--   [Supported Models](others/aws-bedrock-models.md) - Complete list of supported AWS Bedrock models with JSON request schemas
+```yaml
+- route:
+    from:
+      uri: direct:embed
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: "[inputText: body]"
+        - setHeader:
+            name: CamelAwsBedrockContentType
+            expression:
+              constant:
+                expression: application/json
+        - setHeader:
+            name: CamelAwsBedrockAcceptContentType
+            expression:
+              constant:
+                expression: application/json
+        - to:
+            uri: aws-bedrock:embed
+            parameters:
+              operation: invokeEmbeddingsModel
+              modelId: "amazon.titan-embed-text-v2:0"
+        - setBody:
+            expression:
+              simple:
+                expression: "${body.body.asUtf8String}"
+        - unmarshal:
+            json: {}
+        - log:
+            message: "${body[embedding]}"
+```
+
+Camel makes the JSON from the `Map`, so quotes in the text do no harm. The answer is an object of the AWS library, and its `body` is the JSON.
+
+Store the vector for example with [S3 Vectors](aws2-s3-vectors-component.md). Other models, and images, are in [Requests in the Format of a Model](others/aws-bedrock-models.md).
+
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsBedrockOperation`. There is no default.
+
+  
+| Operation | The body | What you get |
+| --- | --- | --- |
+| **For every chat model** |
+| `converse` | The question as text | The answer as text |
+| `converseStream` | The question as text | The answer as text, or as a list of pieces |
+| **Guardrails** |
+| `applyGuardrail` | The text to check | `NONE` or `GUARDRAIL_INTERVENED` |
+| **In the format of a model** |
+| `invokeTextModel` | JSON, or a `Map` | Depends on the model, see [Requests in the Format of a Model](others/aws-bedrock-models.md) |
+| `invokeTextModelStreaming` | JSON, or a `Map` | The answer as text, or as a list of pieces |
+| `invokeEmbeddingsModel` | JSON, or a `Map` | The `InvokeModelResponse` of the AWS library |
+| `invokeImageModel` | JSON, or a `Map` | A JSON list with the images, in Base64 |
+
+`invokeImageModelStreaming` and `invokeEmbeddingsModelStreaming` are deprecated, as these models do not stream.
+
+## Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+_Java-only: the request is an object of the AWS library_
+
+```java
+from("direct:own")
+    .setBody(e -> ConverseRequest.builder()
+        .modelId("eu.amazon.nova-2-lite-v1:0")
+        .messages(Message.builder()
+            .role(ConversationRole.USER)
+            .content(ContentBlock.fromText(
+                e.getMessage().getBody(String.class)))
+            .build())
+        .build())
+    .to("aws-bedrock:chat?operation=converse&pojoRequest=true");
+```
+
+The request then has the model, so you can leave out `modelId`.
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client), with the option `bedrockRuntimeClient` or `bedrockRuntimeAsyncClient`. The streaming operations use the second one. When you give only one of them, Camel makes the other one from the options of the endpoint.
+
+## More
+
+-   [Conversations and Tools](others/aws-bedrock-examples.md): a chat that remembers, and a model that calls your code.
     
--   [Examples](others/aws-bedrock-examples.md) - Producer examples for text, image, embeddings, streaming, conversation, and guardrails
+-   [Requests in the Format of a Model](others/aws-bedrock-models.md): text, images and vectors with `invokeTextModel` and the other invoke operations.
+    
+-   [AWS Bedrock Agent Runtime](aws-bedrock-agent-runtime-component.md): answers from your own documents.
+    
+-   [LangChain4j Agent](langchain4j-agent-component.md): the same models with `provider=bedrock`, where your routes are the tools, with memory.
     
 
 ## Configuring Options

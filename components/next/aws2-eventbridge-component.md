@@ -1,13 +1,6 @@
 # AWS Eventbridge
 
-The AWS2 Eventbridge component manages the rules and targets of an [AWS Eventbridge](https://aws.amazon.com/eventbridge/) event bus, sends events to it, and consumes its events.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Eventbridge. More information is available at [Amazon Eventbridge](https://aws.amazon.com/eventbridge/).
-
-> **Note**
-> To create a rule that triggers on an action by an AWS service that does not emit events, you can base the rule on API calls made by that service. The API calls are recorded by AWS CloudTrail, so you’ll need to have CloudTrail enabled. For more information, check [Services Supported by CloudTrail Event History](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html).
+Send events to an event bus in Amazon EventBridge, and receive the events of a rule. A rule picks the events that somebody wants, and EventBridge sends them to its targets.
 
 -   **Category**: Cloud, Management
 -   **Use it as**: Consumer (`from`) and producer (`to`)
@@ -54,521 +47,33 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-eventbridge://eventbusNameOrArn[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (48) | [Component Options](#_generated_component) (32) | [Message Headers](#_generated_headers) (17) | [Message Body](#_generated_body)
 
-The path is the name or the ARN of the event bus, such as `default`.
+## Example
 
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### AWS2-Eventbridge Producer operations
-
-Camel-AWS2-Eventbridge component provides the following operation on the producer side:
-
--   putRule
-    
--   putTargets
-    
--   removeTargets
-    
--   deleteRule
-    
--   enableRule
-    
--   disableRule
-    
--   listRules
-    
--   describeRule
-    
--   listTargetsByRule
-    
--   listRuleNamesByTarget
-    
--   putEvent
-    
--   PutRule: this operation creates a rule related to an eventbus
-    
+This route sends an event to the bus `default`:
 
 **Java**
 
 ```java
-from("direct:putRule")
-    .setHeader("CamelAwsEventbridgeRuleName", constant("firstrule"))
-    .to("aws2-eventbridge://test?operation=putRule&eventPatternFile=file:src/test/resources/eventpattern.json")
-    .to("mock:result");
+from("direct:orderPaid")
+    .setHeader("CamelAwsEventbridgeSource", constant("com.example.shop"))
+    .setHeader("CamelAwsEventbridgeDetailType", constant("OrderPaid"))
+    .to("aws2-eventbridge:default?operation=putEvent");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:putRule"/>
-  <setHeader name="CamelAwsEventbridgeRuleName">
-    <constant>firstrule</constant>
-  </setHeader>
-  <to uri="aws2-eventbridge://test?operation=putRule&amp;eventPatternFile=file:src/test/resources/eventpattern.json"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:putRule
-      steps:
-        - setHeader:
-            name: CamelAwsEventbridgeRuleName
-            expression:
-              constant:
-                expression: firstrule
-        - to:
-            uri: aws2-eventbridge://test
-            parameters:
-              operation: putRule
-              eventPatternFile: "file:src/test/resources/eventpattern.json"
-        - to:
-            uri: mock:result
-```
-
-This operation will create a rule named _firstrule_, and it will use a json file for defining the EventPattern. The event pattern is taken from the `CamelAwsEventbridgeEventPattern` header, else from the file of the `eventPatternFile` option; the operation fails when neither is set.
-
--   PutTargets: this operation will add a target to the rule
-    
-
-_Java-only: uses AWS SDK `Target.builder()` to construct target objects_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelAwsEventbridgeRuleName", "firstrule");
-        Target target = Target.builder().id("sqs-queue")
-                .arn("arn:aws:sqs:eu-west-1:780410022472:camel-connector-test")
-                .build();
-        List<Target> targets = new ArrayList<>();
-        targets.add(target);
-        exchange.getIn().setHeader("CamelAwsEventbridgeTargets", targets);
-    })
-    .to("aws2-eventbridge://test?operation=putTargets")
-    .to("mock:result");
-```
-
-This operation will add the target sqs-queue with the arn reported to the targets of the _firstrule_ rule.
-
--   RemoveTargets: this operation will remove a collection of targets from the rule
-    
-
-_Java-only: uses `List<String>` to specify target IDs for removal_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelAwsEventbridgeRuleName", "firstrule");
-        List<String> ids = new ArrayList<>();
-        ids.add("sqs-queue");
-        exchange.getIn().setHeader("CamelAwsEventbridgeTargetsIds", ids);
-    })
-    .to("aws2-eventbridge://test?operation=removeTargets")
-    .to("mock:result");
-```
-
-This operation will remove the target sqs-queue from the _firstrule_ rule.
-
--   DeleteRule: this operation will delete a rule related to an eventbus
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAwsEventbridgeRuleName", constant("firstrule"))
-    .to("aws2-eventbridge://test?operation=deleteRule")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAwsEventbridgeRuleName">
-    <constant>firstrule</constant>
-  </setHeader>
-  <to uri="aws2-eventbridge://test?operation=deleteRule"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAwsEventbridgeRuleName
-            expression:
-              constant:
-                expression: firstrule
-        - to:
-            uri: aws2-eventbridge://test
-            parameters:
-              operation: deleteRule
-        - to:
-            uri: mock:result
-```
-
-This operation will remove the _firstrule_ rule from the test eventbus.
-
--   EnableRule: this operation will enable a rule related to an eventbus
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAwsEventbridgeRuleName", constant("firstrule"))
-    .to("aws2-eventbridge://test?operation=enableRule")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAwsEventbridgeRuleName">
-    <constant>firstrule</constant>
-  </setHeader>
-  <to uri="aws2-eventbridge://test?operation=enableRule"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAwsEventbridgeRuleName
-            expression:
-              constant:
-                expression: firstrule
-        - to:
-            uri: aws2-eventbridge://test
-            parameters:
-              operation: enableRule
-        - to:
-            uri: mock:result
-```
-
-This operation will enable the _firstrule_ rule from the test eventbus.
-
--   DisableRule: this operation will disable a rule related to an eventbus
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAwsEventbridgeRuleName", constant("firstrule"))
-    .to("aws2-eventbridge://test?operation=disableRule")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAwsEventbridgeRuleName">
-    <constant>firstrule</constant>
-  </setHeader>
-  <to uri="aws2-eventbridge://test?operation=disableRule"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAwsEventbridgeRuleName
-            expression:
-              constant:
-                expression: firstrule
-        - to:
-            uri: aws2-eventbridge://test
-            parameters:
-              operation: disableRule
-        - to:
-            uri: mock:result
-```
-
-This operation will disable the _firstrule_ rule from the test eventbus.
-
--   ListRules: this operation will list all the rules related to an eventbus with prefix first
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAwsEventbridgeRuleNamePrefix", constant("first"))
-    .to("aws2-eventbridge://test?operation=listRules")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAwsEventbridgeRuleNamePrefix">
-    <constant>first</constant>
-  </setHeader>
-  <to uri="aws2-eventbridge://test?operation=listRules"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAwsEventbridgeRuleNamePrefix
-            expression:
-              constant:
-                expression: first
-        - to:
-            uri: aws2-eventbridge://test
-            parameters:
-              operation: listRules
-        - to:
-            uri: mock:result
-```
-
-This operation will list all the rules with prefix first from the test eventbus.
-
--   DescribeRule: this operation will describe a specified rule related to an eventbus
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAwsEventbridgeRuleName", constant("firstrule"))
-    .to("aws2-eventbridge://test?operation=describeRule")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAwsEventbridgeRuleName">
-    <constant>firstrule</constant>
-  </setHeader>
-  <to uri="aws2-eventbridge://test?operation=describeRule"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAwsEventbridgeRuleName
-            expression:
-              constant:
-                expression: firstrule
-        - to:
-            uri: aws2-eventbridge://test
-            parameters:
-              operation: describeRule
-        - to:
-            uri: mock:result
-```
-
-This operation will describe the _firstrule_ rule from the test eventbus.
-
--   ListTargetsByRule: this operation will return a list of targets associated with a rule
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAwsEventbridgeRuleName", constant("firstrule"))
-    .to("aws2-eventbridge://test?operation=listTargetsByRule")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAwsEventbridgeRuleName">
-    <constant>firstrule</constant>
-  </setHeader>
-  <to uri="aws2-eventbridge://test?operation=listTargetsByRule"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAwsEventbridgeRuleName
-            expression:
-              constant:
-                expression: firstrule
-        - to:
-            uri: aws2-eventbridge://test
-            parameters:
-              operation: listTargetsByRule
-        - to:
-            uri: mock:result
-```
-
-This operation will return a list of targets associated with the _firstrule_ rule.
-
--   ListRuleNamesByTarget: this operation will return a list of rules associated with a target
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAwsEventbridgeTargetArn", constant("arn:aws:sqs:eu-west-1:123456789012:my-queue"))
-    .to("aws2-eventbridge://test?operation=listRuleNamesByTarget")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAwsEventbridgeTargetArn">
-    <constant>arn:aws:sqs:eu-west-1:123456789012:my-queue</constant>
-  </setHeader>
-  <to uri="aws2-eventbridge://test?operation=listRuleNamesByTarget"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAwsEventbridgeTargetArn
-            expression:
-              constant:
-                expression: "arn:aws:sqs:eu-west-1:123456789012:my-queue"
-        - to:
-            uri: aws2-eventbridge://test
-            parameters:
-              operation: listRuleNamesByTarget
-        - to:
-            uri: mock:result
-```
-
-This operation will return a list of rules associated with a target.
-
--   PutEvent: this operation will send an event to the event bus, with the message body as the detail of the event, which must be a JSON object as text
-    
-
-**Java**
-
-```java
-from("direct:start")
-    .setHeader("CamelAwsEventbridgeResourcesArn", constant("arn:aws:sqs:eu-west-1:780410022472:camel-connector-test"))
-    .setHeader("CamelAwsEventbridgeSource", constant("com.pippo"))
-    .setHeader("CamelAwsEventbridgeDetailType", constant("peppe"))
-    .setBody(constant("{\"message\": \"Test Event\"}"))
-    .to("aws2-eventbridge://test?operation=putEvent")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAwsEventbridgeResourcesArn">
-    <constant>arn:aws:sqs:eu-west-1:780410022472:camel-connector-test</constant>
-  </setHeader>
+  <from uri="direct:orderPaid"/>
   <setHeader name="CamelAwsEventbridgeSource">
-    <constant>com.pippo</constant>
+    <constant>com.example.shop</constant>
   </setHeader>
   <setHeader name="CamelAwsEventbridgeDetailType">
-    <constant>peppe</constant>
+    <constant>OrderPaid</constant>
   </setHeader>
-  <setBody>
-    <constant>{"message": "Test Event"}</constant>
-  </setBody>
-  <to uri="aws2-eventbridge://test?operation=putEvent"/>
-  <to uri="mock:result"/>
+  <to uri="aws2-eventbridge:default?operation=putEvent"/>
 </route>
 ```
 
@@ -577,108 +82,45 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:orderPaid
       steps:
-        - setHeader:
-            name: CamelAwsEventbridgeResourcesArn
-            expression:
-              constant:
-                expression: "arn:aws:sqs:eu-west-1:780410022472:camel-connector-test"
         - setHeader:
             name: CamelAwsEventbridgeSource
             expression:
               constant:
-                expression: com.pippo
+                expression: com.example.shop
         - setHeader:
             name: CamelAwsEventbridgeDetailType
             expression:
               constant:
-                expression: peppe
-        - setBody:
-            expression:
-              constant:
-                expression: '{"message": "Test Event"}'
+                expression: OrderPaid
         - to:
-            uri: aws2-eventbridge://test
+            uri: aws2-eventbridge:default
             parameters:
               operation: putEvent
-        - to:
-            uri: mock:result
 ```
 
-This operation will return the `PutEventsResponse` with the ID of the sent event. The exchange fails when EventBridge rejects the event, for example a detail that is not a JSON object is rejected with `MalformedDetail`; the exception gives the error code and message of the rejected event, and the `CamelAwsEventbridgeFailedEntryCount` header is still set. A message without a body fails with an `InvalidPayloadException`. The `CamelAwsEventbridgeResourcesArn` header is optional: without it the event has no resources.
+The body must be a **JSON object** as a text, such as `{"order": 1001}`. The two headers say who sends the event, and what has happened. You choose the texts.
 
-### Updating the rule
-
-To update a rule, you’ll need to perform the putRule operation again. There is no explicit update rule operation in the Java SDK.
-
-## Consuming Events from EventBridge
-
-Since Camel 4.19, the component supports consuming events from EventBridge rules using an SQS-backed polling pattern.
-
-AWS EventBridge is an event router, not a message queue — it does not provide a pull-based API. The consumer works by wiring an SQS queue as a target of the specified EventBridge rule and then polling that queue for events. This is the standard AWS pattern for programmatically consuming EventBridge events.
-
-### How It Works
-
-1.  On startup the consumer creates an SQS queue (unless you provide one via `queueUrl`).
-    
-2.  It sets an SQS queue policy that allows only the EventBridge rule given by `ruleName` to send messages (an `aws:SourceArn` condition with the ARN of the rule, which the consumer gets with `DescribeRule`). A queue given with `queueUrl` keeps its own policy.
-    
-3.  It adds the queue as a target of the EventBridge rule specified by `ruleName`.
-    
-4.  It polls the SQS queue on schedule, delivering each event into the Camel route.
-    
-5.  Successfully processed messages are deleted from the queue; failed messages remain for retry.
-    
-6.  On shutdown the target of an auto-created queue is removed and the queue is deleted (configurable). A queue given with `queueUrl` keeps its target, so it collects the events while no consumer runs, and all the consumers that share it use the same target (its id is derived from the queue ARN).
-    
-
-The consumer creates its SQS client from the same options as the EventBridge client. With a custom `eventbridgeClient`, the SQS client takes the region and the credentials of that client, unless the `region` option or the credentials options are set, so the queue is in the region and the account of the rule.
-
-With `overrideEndpoint=true`, the SQS client sends its requests to the URI of `uriEndpointOverride` too, which works for a local emulator that serves both services, such as LocalStack. A private endpoint (VPC endpoint) of EventBridge serves only EventBridge: set the private endpoint of SQS with `sqsUriEndpointOverride`, which the SQS client uses instead of `uriEndpointOverride` (it also needs `overrideEndpoint=true`):
-
-```java
-from("aws2-eventbridge://default?ruleName=my-rule&overrideEndpoint=true"
-        + "&uriEndpointOverride=https://vpce-0123456789abcdef0-abcdefgh.events.eu-west-1.vpce.amazonaws.com"
-        + "&sqsUriEndpointOverride=https://vpce-0123456789abcdef0-ijklmnop.sqs.eu-west-1.vpce.amazonaws.com")
-    .to("direct:process");
-```
-
-An auto-created queue has a random part in its name, so every consumer has its own queue, which is deleted on shutdown. With `deleteQueueOnShutdown=false`, the consumer creates a durable queue instead: its name is `camel-eventbridge-<rule name>-<hash of the event bus and the rule name>`, so the next start reuses the queue (SQS `CreateQueue` returns the existing queue), and the queue keeps its target on shutdown, like a queue given with `queueUrl`. The queue collects the events while the consumer is stopped, and the consumers of the rule that use `deleteQueueOnShutdown=false` share one queue (they compete for the events instead of each getting a copy). Delete the queue yourself when the route is no longer used.
-
-### Consumer Configuration Options
-
-   
-| Option | Default | Type | Description |
-| --- | --- | --- | --- |
-| `ruleName` |  | String | **Required.** The EventBridge rule name to consume events from. |
-| `queueUrl` |  | String | URL of an existing SQS queue to use. If omitted, a queue is auto-created. |
-| `autoCreateQueue` | `true` | boolean | Whether to auto-create an SQS queue and wire it as the rule target. |
-| `deleteQueueOnShutdown` | `true` | boolean | Whether to delete the auto-created queue and remove the EventBridge target on shutdown. When `false`, the queue has a name derived from the event bus and the rule name, the next start reuses it, and its target stays on the rule. |
-| `maxMessagesPerPoll` | `10` | int | Maximum number of SQS messages to receive per poll cycle. |
-| `waitTimeSeconds` | `20` | int | SQS long-polling wait time in seconds. |
-| `visibilityTimeout` | `30` | int | Seconds that received messages are hidden from subsequent polls. |
-| `sqsUriEndpointOverride` |  | String | URI of the SQS endpoint for the SQS client of the consumer, used with `overrideEndpoint=true` instead of `uriEndpointOverride`, for example the private endpoint (VPC endpoint) of SQS. |
-
-Standard `ScheduledPollConsumer` options (`delay`, `initialDelay`, `greedy`, etc.) are also available.
-
-### Consumer Example — Auto-Created Queue
+And this one receives all events that the rule `orders-paid` picks:
 
 **Java**
 
 ```java
-from("aws2-eventbridge://default?ruleName=my-rule&delay=5000")
-    .log("Received EventBridge event: ${body}")
-    .to("direct:process");
+from("aws2-eventbridge:default?ruleName=orders-paid")
+    .unmarshal().json()
+    .log("Order ${body[detail][order]}");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="aws2-eventbridge://default?ruleName=my-rule&amp;delay=5000"/>
-    <log message="Received EventBridge event: ${body}"/>
-    <to uri="direct:process"/>
+  <from uri="aws2-eventbridge:default?ruleName=orders-paid"/>
+  <unmarshal>
+    <json/>
+  </unmarshal>
+  <log message="Order ${body[detail][order]}"/>
 </route>
 ```
 
@@ -687,36 +129,100 @@ from("aws2-eventbridge://default?ruleName=my-rule&delay=5000")
 ```yaml
 - route:
     from:
-      uri: aws2-eventbridge://default
+      uri: aws2-eventbridge:default
       parameters:
-        ruleName: my-rule
-        delay: 5000
+        ruleName: orders-paid
       steps:
+        - unmarshal:
+            json: {}
         - log:
-            message: "Received EventBridge event: ${body}"
-        - to:
-            uri: direct:process
+            message: "Order ${body[detail][order]}"
 ```
 
-The consumer auto-creates an SQS queue, wires it to the `my-rule` EventBridge rule, and polls every 5 seconds.
+The body is the whole event as JSON. What you have sent is in the field `detail`. The fields `source`, `detail-type`, `time` and others are next to it.
 
-### Consumer Example — User-Provided Queue
+The rule must exist. See [Make a Rule](#_make_a_rule).
+
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-eventbridge.use-default-credentials-provider = true
+camel.component.aws2-eventbridge.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right `events:PutEvents` to send. To receive, see [Rights](#_iam_permissions).
+
+## How Receiving Works
+
+EventBridge only sends events to targets. So Camel makes a queue in SQS, adds it as a target of your rule, and reads from the queue.
+
+![An application sends events to an event bus. The rule orders-paid picks some of them, and EventBridge sends these to an SQS queue that Camel has made. The Camel route reads from the queue](_images/aws2-eventbridge-consumer.svg)
+
+-   **When your route is done**, Camel deletes the event from the queue.
+    
+-   **When your route fails**, the event comes again after 30 seconds (`visibilityTimeout`). So your route can get an event twice.
+    
+
+> **Warning**
+> By default, Camel deletes the queue when the route stops. **Events that come while your application is down are lost for it.**
+
+These are your choices:
+
+  
+|  | Events while the application is down | Two instances of the application |
+| --- | --- | --- |
+| By default | Lost | Each has its own queue, and both get all events |
+| `deleteQueueOnShutdown=false` | Wait in the queue | Share one queue, and each event goes to one of them |
+| `queueUrl=https://sqs…​`, your own queue | Wait in the queue | Share the queue |
+
+With `deleteQueueOnShutdown=false`, delete the queue and its target yourself when you do not need the route any more.
+
+Your own queue must allow the rule to send to it. Camel does not change its access policy, but it adds the queue as a target of the rule, and leaves it there.
+
+### Rights
+
+To receive events, your user or role needs:
+
+-   `events:DescribeRule`, `events:PutTargets` and `events:RemoveTargets`
+    
+-   `sqs:GetQueueAttributes`, `sqs:ReceiveMessage` and `sqs:DeleteMessage`
+    
+-   `sqs:CreateQueue`, `sqs:SetQueueAttributes` and `sqs:DeleteQueue`, when Camel makes the queue
+    
+
+## Make a Rule
+
+Most people make their rules with the tool that they use for the rest of AWS, or with the AWS command line:
+
+```bash
+aws events put-rule --name orders-paid \
+  --event-pattern '{"source": ["com.example.shop"], "detail-type": ["OrderPaid"]}'
+```
+
+A route can do it too. It reads the pattern from a file:
 
 **Java**
 
 ```java
-from("aws2-eventbridge://default?ruleName=my-rule&autoCreateQueue=false&queueUrl=https://sqs.us-east-1.amazonaws.com/123456789012/my-queue")
-    .log("Received: ${body}")
-    .to("direct:process");
+from("timer:setup?repeatCount=1")
+    .setHeader("CamelAwsEventbridgeRuleName", constant("orders-paid"))
+    .to("aws2-eventbridge:default?operation=putRule"
+        + "&eventPatternFile=file:orders-paid.json");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="aws2-eventbridge://default?ruleName=my-rule&amp;autoCreateQueue=false&amp;queueUrl=https://sqs.us-east-1.amazonaws.com/123456789012/my-queue"/>
-  <log message="Received: ${body}"/>
-  <to uri="direct:process"/>
+  <from uri="timer:setup?repeatCount=1"/>
+  <setHeader name="CamelAwsEventbridgeRuleName">
+    <constant>orders-paid</constant>
+  </setHeader>
+  <to uri="aws2-eventbridge:default?operation=putRule&amp;eventPatternFile=file:orders-paid.json"/>
 </route>
 ```
 
@@ -725,102 +231,102 @@ from("aws2-eventbridge://default?ruleName=my-rule&autoCreateQueue=false&queueUrl
 ```yaml
 - route:
     from:
-      uri: aws2-eventbridge://default
+      uri: timer:setup
       parameters:
-        ruleName: my-rule
-        autoCreateQueue: false
-        queueUrl: "https://sqs.us-east-1.amazonaws.com/123456789012/my-queue"
-      steps:
-        - log:
-            message: "Received: ${body}"
-        - to:
-            uri: direct:process
-```
-
-Use this when you manage the SQS queue and its policy yourself.
-
-### Consumer Example — Combined Producer and Consumer
-
-**Java**
-
-```java
-// First create the rule
-from("direct:setup")
-    .setHeader("CamelAwsEventbridgeRuleName", constant("my-rule"))
-    .to("aws2-eventbridge://default?operation=putRule&eventPatternFile=file:eventpattern.json");
-
-// Consume events matching the rule
-from("aws2-eventbridge://default?ruleName=my-rule&delay=2000")
-    .log("Event: ${body}")
-    .to("mock:events");
-```
-
-**XML**
-
-```xml
-<routes>
-  <!-- First create the rule -->
-  <route>
-    <from uri="direct:setup"/>
-    <setHeader name="CamelAwsEventbridgeRuleName">
-      <constant>my-rule</constant>
-    </setHeader>
-    <to uri="aws2-eventbridge://default?operation=putRule&amp;eventPatternFile=file:eventpattern.json"/>
-  </route>
-  <!-- Consume events matching the rule -->
-  <route>
-    <from uri="aws2-eventbridge://default?ruleName=my-rule&amp;delay=2000"/>
-    <log message="Event: ${body}"/>
-    <to uri="mock:events"/>
-  </route>
-</routes>
-```
-
-**YAML**
-
-```yaml
-# First create the rule
-- route:
-    from:
-      uri: direct:setup
+        repeatCount: 1
       steps:
         - setHeader:
             name: CamelAwsEventbridgeRuleName
             expression:
               constant:
-                expression: my-rule
+                expression: orders-paid
         - to:
-            uri: aws2-eventbridge://default
+            uri: aws2-eventbridge:default
             parameters:
               operation: putRule
-              eventPatternFile: "file:eventpattern.json"
-
-# Consume events matching the rule
-- route:
-    from:
-      uri: aws2-eventbridge://default
-      parameters:
-        ruleName: my-rule
-        delay: 2000
-      steps:
-        - log:
-            message: "Event: ${body}"
-        - to:
-            uri: mock:events
+              eventPatternFile: file:orders-paid.json
 ```
 
-### IAM Permissions
+The pattern can also be in the header `CamelAwsEventbridgeEventPattern`. When the rule exists, it is changed.
 
-The consumer’s IAM principal needs the following permissions:
+A pattern has lists of values. An event must have one value of each list. See [Event patterns](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html). Many services of AWS send events to the bus `default`, so a rule can also pick these.
 
--   `events:PutTargets` and `events:RemoveTargets` on the EventBridge rule
+### Send Events
+
+-   **When EventBridge refuses the event**, such as because the body is not a JSON object, the route fails, and the error says why.
     
--   `events:DescribeRule` on the EventBridge rule (if auto-creating)
+-   **When no rule picks the event**, nothing happens, and there is no error.
     
--   `sqs:CreateQueue`, `sqs:DeleteQueue`, `sqs:SetQueueAttributes` (if auto-creating)
+-   **After the call**, the body is the `PutEventsResponse` of AWS, which has the ID of the event.
     
--   `sqs:GetQueueAttributes`, `sqs:ReceiveMessage`, `sqs:DeleteMessage` on the SQS queue
+-   **To say which things in AWS the event is about**, set the header `CamelAwsEventbridgeResourcesArn`, with the ARNs and commas between them.
     
+
+## All Operations
+
+> **Warning**
+> Without the option `operation`, the endpoint does a `putRule`, and does not send an event.
+
+The names of all headers start with `CamelAwsEventbridge`, which is left out here.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| `putEvent` | Sends an event | `Source`, `DetailType`, `ResourcesArn` |
+| `putRule` | Creates a rule, or changes it | `RuleName`, `EventPattern` |
+| `enableRule`, `disableRule`, `describeRule`, `deleteRule` | Turns a rule on or off, shows it, or deletes it. Remove its targets before you delete it | `RuleName` |
+| `listRules` | Lists the rules of the bus | `RuleNamePrefix`, `Limit` |
+| `putTargets` | Adds targets to a rule | `RuleName`, `Targets` |
+| `removeTargets` | Removes targets from a rule | `RuleName`, `TargetsIds`, a list of their IDs |
+| `listTargetsByRule` | Lists the targets of a rule | `RuleName`, `Limit` |
+| `listRuleNamesByTarget` | Lists the rules with this target | `TargetArn`, `Limit` |
+
+A list comes in pages. When the header `CamelAwsEventbridgeIsTruncated` is `true`, call it again, with the header `CamelAwsEventbridgeNextToken` that the last call has set.
+
+This route sends the events of a rule to a queue:
+
+_Java-only: the targets are objects of the AWS library_
+
+```java
+from("direct:addTarget")
+    .setHeader("CamelAwsEventbridgeRuleName", constant("orders-paid"))
+    .setHeader("CamelAwsEventbridgeTargets", constant(List.of(
+        Target.builder().id("shop-queue")
+            .arn("arn:aws:sqs:eu-west-1:123456789012:shop").build())))
+    .to("aws2-eventbridge:default?operation=putTargets");
+```
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel then sends the body as it is.
+
+## In a Private Network
+
+When your application reaches AWS only through private addresses (_VPC endpoints_), give both of them, as the consumer also needs SQS:
+
+```properties
+camel.component.aws2-eventbridge.override-endpoint = true
+camel.component.aws2-eventbridge.uri-endpoint-override = https://vpce-0a1b.events.eu-west-1.vpce.amazonaws.com
+camel.component.aws2-eventbridge.sqs-uri-endpoint-override = https://vpce-0c2d.sqs.eu-west-1.vpce.amazonaws.com
+```
+
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+```bash
+camel infra run aws event-bridge --background
+```
+
+Tell Camel to use it:
+
+```properties
+camel.component.aws2-eventbridge.access-key = accesskey
+camel.component.aws2-eventbridge.secret-key = secretkey
+camel.component.aws2-eventbridge.region = us-east-1
+camel.component.aws2-eventbridge.override-endpoint = true
+camel.component.aws2-eventbridge.uri-endpoint-override = http://localhost:4566
+```
+
+The server has SQS too, so you can also receive events. For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

@@ -1,255 +1,34 @@
-# Azure Storage Blob - Producer Operations
+# Azure Storage Blob - Writing and Managing Blobs
 
 [Back to Azure Storage Blob Component](../azure-storage-blob-component.md)
 
-## Common Pattern
+The examples use the login of [the component page](../azure-storage-blob-component.md#_login). The name of the blob is in the option `blobName`, or in the header `CamelAzureStorageBlobBlobName`.
 
-Most producer operations follow the same pattern: set the `operation` parameter on the endpoint URI, optionally override the container or blob name via headers, and send the exchange.
+> **Caution**
+> The header is stronger than the option. When your route starts with an `azure-storage-blob` consumer, the header has the name of the blob that came in. To write to another name, set the header again. When the content has changed too, see [Read, Change and Write](../azure-storage-blob-component.md#_read_change_and_write).
+
+## Write a Large File
+
+For files of hundreds of megabytes, use `uploadBlockBlobChunked`. It sends several parts at the same time:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("azure-storage-blob://camelazure/container1?blobName=hello.txt&operation=getBlob&serviceClient=#client")
-    .to("mock:result");
+from("file:videos")
+    .setHeader("CamelAzureStorageBlobBlobName", simple("${file:name}"))
+    .to("azure-storage-blob:myaccount/videos?operation=uploadBlockBlobChunked"
+        + "&blockSize=52428800&maxConcurrency=4");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
-  <to uri="azure-storage-blob://camelazure/container1?blobName=hello.txt&amp;operation=getBlob&amp;serviceClient=#client"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: azure-storage-blob://camelazure/container1
-            parameters:
-              blobName: hello.txt
-              operation: getBlob
-              serviceClient: "#client"
-        - to:
-            uri: mock:result
-```
-
-You can override the container name or blob name at runtime using the `CamelAzureStorageBlobBlobContainerName` and `CamelAzureStorageBlobBlobName` headers respectively. The consumer sets `CamelAzureStorageBlobBlobName` to the name of the blob it consumed, so a producer later in the same route uses that name instead of its own `blobName`. Remove the header before the producer to use its `blobName`.
-
-A container has no directories: a `/` in the blob name makes a virtual folder, such as `blobName=folder1/file1.txt`, or the `CamelAzureStorageBlobBlobName` header set to `folder1/file1.txt`. The `fileDir` option is the local directory that the consumer and `downloadBlobToFile` download into: the upload operations do not use it.
-
-When `operation` is not set, the producer runs `listBlobContainers`: set `operation=uploadBlockBlob`, for example, to upload the message body.
-
-## Operations Reference
-
-The following table lists all available producer operations. Operations marked **Java-only** require programmatic objects (PageRange, BlobBlock, etc.) that cannot be expressed in XML or YAML.
-
-  
-| Operation | Description | Notes |
-| --- | --- | --- |
-| `listBlobContainers` | List all blob containers in the storage account. The default operation. | Optional `ListBlobContainersOptions` in the `CamelAzureStorageBlobListBlobContainersOptions` header (Java-only) |
-| `createBlobContainer` | Create a new blob container. |  |
-| `deleteBlobContainer` | Delete a blob container. |  |
-| `listBlobs` | List blobs in a container. |  |
-| `listBlobVersions` | List all versions of blobs in a container. Versioning must be enabled on the storage account. | Use `CamelAzureStorageBlobPrefix` header to filter by blob name |
-| `getBlob` | Download a blob. Writes to the body when the body is an `OutputStream`; any other body is replaced by an `InputStream` of the blob content. | See [getBlob](#getBlob) |
-| `deleteBlob` | Delete a blob. |  |
-| `downloadBlobToFile` | Download a blob directly to a file. Use the `fileDir` option to set the target directory. |  |
-| `downloadLink` | Generate a download link for a blob. The link is returned in the `CamelAzureStorageBlobDownloadLink` header. |  |
-| `uploadBlockBlob` | Upload a block blob. The body is used as the blob content. |  |
-| `uploadBlockBlobChunked` | Upload a large file using chunked parallel uploads. | See [uploadBlockBlobChunked](#uploadBlockBlobChunked) |
-| `stageBlockBlobList` | Stage a list of blocks for later commit. | Java-only (requires `List<BlobBlock>` body) |
-| `commitBlobBlockList` | Commit a list of previously staged blocks. | Java-only (requires `List<Block>` body) |
-| `getBlobBlockList` | Get the list of committed and uncommitted blocks for a block blob. |  |
-| `createAppendBlob` | Create an append blob. |  |
-| `commitAppendBlob` | Append content to an append blob. The body is used as the content to append. |  |
-| `createPageBlob` | Create a page blob. |  |
-| `uploadPageBlob` | Upload data to a page blob at the range specified by the `CamelAzureStorageBlobPageBlobRange` header. | Java-only (requires `PageRange` header) |
-| `resizePageBlob` | Resize a page blob. | Java-only (requires `PageRange` header) |
-| `clearPageBlob` | Clear a range of pages in a page blob. | Java-only (requires `PageRange` header) |
-| `getPageBlobRanges` | Get the page ranges for a page blob. | Java-only (requires `PageRange` header) |
-| `copyBlob` | Copy a blob from one container to another. | See [copyBlob](#copyBlob) |
-| `createBlobSnapshot` | Create a snapshot of a blob. The snapshot ID is returned in the `CamelAzureStorageBlobSnapshotId` header. |  |
-| `setBlobTags` | Set index tags on a blob. | Java-only (requires `Map<String, String>` via `CamelAzureStorageBlobTags` header) |
-| `getBlobTags` | Get the index tags of a blob. |  |
-| `findBlobsByTags` | Find blobs across containers by tag filter expression. | See [findBlobsByTags](#findBlobsByTags) |
-| `setBlobLegalHold` | Place or clear a legal hold on a blob. | See [setBlobLegalHold](#setBlobLegalHold) |
-| `setBlobImmutabilityPolicy` | Set an immutability policy on a blob. | Java-only (requires `OffsetDateTime` and `BlobImmutabilityPolicyMode`) |
-| `setBlobTier` | Change the access tier of a blob (Hot, Cool, Cold, Archive). | See [setBlobTier](#setBlobTier) |
-| `undeleteBlob` | Restore a soft-deleted blob. |  |
-
-## Operation Details
-
-This section covers operations that require special configuration beyond the common pattern.
-
-### getBlob
-
-You can either set an `OutputStream` in the exchange body and write the data to it:
-
-_Java-only: programmatic OutputStream handling_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelAzureStorageBlobBlobContainerName", "overridenName");
-        exchange.getIn().setBody(outputStream);
-    })
-    .to("azure-storage-blob://camelazure/container1?blobName=blob&operation=getBlob&serviceClient=#client")
-    .to("mock:result");
-```
-
-Only a body that is an `OutputStream` is written to. Any other body, or no body, is replaced by an `InputStream` of the blob content, which can be processed further downstream. So a `File`, `Path` or the file of a file consumer in the body is not written to: to save a blob into a file, use the `downloadBlobToFile` operation, or a `file` endpoint after `getBlob`.
-
-### uploadBlockBlobChunked
-
-This operation is recommended for uploading large files (larger than 256MB) as it uses chunked parallel uploads for memory efficiency.
-
-**Java**
-
-```java
-from("file://data?noop=true")
-    .log("Uploading file: ${header.CamelFileName}")
-    .toD("azure-storage-blob://camelazure/container1?blobName=${header.CamelFileName}&operation=uploadBlockBlobChunked&blockSize=52428800&maxConcurrency=4&serviceClient=#client")
-    .log("Upload completed: ${header.CamelFileName}");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="file://data?noop=true"/>
-  <log message="Uploading file: ${header.CamelFileName}"/>
-  <toD uri="azure-storage-blob://camelazure/container1?blobName=${header.CamelFileName}&amp;operation=uploadBlockBlobChunked&amp;blockSize=52428800&amp;maxConcurrency=4&amp;serviceClient=#client"/>
-  <log message="Upload completed: ${header.CamelFileName}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: file://data
-      parameters:
-        noop: true
-      steps:
-        - log:
-            message: "Uploading file: ${header.CamelFileName}"
-        - toD:
-            uri: azure-storage-blob://camelazure/container1
-            parameters:
-              blobName: "${header.CamelFileName}"
-              operation: uploadBlockBlobChunked
-              blockSize: 52428800
-              maxConcurrency: 4
-              serviceClient: "#client"
-        - log:
-            message: "Upload completed: ${header.CamelFileName}"
-```
-
-The `blockSize` and `maxConcurrency` options control memory usage and upload speed:
-
--   `blockSize`: Size of each chunk (default: 4MB, max: 4000MB). Larger blocks = fewer requests but more memory.
-    
--   `maxConcurrency`: Number of parallel uploads (default: 8). Higher = faster but more memory.
-    
--   Memory usage is approximately `blockSize × maxConcurrency`.
-    
-
-### stageBlockBlobList and commitBlobBlockList
-
-These two operations work together for multi-block uploads. Both require Java-specific objects in the body.
-
-_Java-only: staging blocks_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        final List<BlobBlock> blocks = new LinkedList<>();
-        blocks.add(BlobBlock.createBlobBlock(new ByteArrayInputStream("Hello".getBytes())));
-        blocks.add(BlobBlock.createBlobBlock(new ByteArrayInputStream("From".getBytes())));
-        blocks.add(BlobBlock.createBlobBlock(new ByteArrayInputStream("Camel".getBytes())));
-        exchange.getIn().setBody(blocks);
-    })
-    .to("azure-storage-blob://camelazure/container1?blobName=blob&operation=stageBlockBlobList&serviceClient=#client")
-    .to("mock:result");
-```
-
-_Java-only: committing blocks_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        final List<Block> blockIds = new LinkedList<>();
-        blockIds.add(new Block().setName("id-1"));
-        blockIds.add(new Block().setName("id-2"));
-        blockIds.add(new Block().setName("id-3"));
-        exchange.getIn().setBody(blockIds);
-    })
-    .to("azure-storage-blob://camelazure/container1?blobName=blob&operation=commitBlobBlockList&serviceClient=#client")
-    .to("mock:result");
-```
-
-### Page Blob Operations
-
-The `uploadPageBlob`, `resizePageBlob`, `clearPageBlob`, and `getPageBlobRanges` operations all require a `PageRange` object set via the `CamelAzureStorageBlobPageBlobRange` header.
-
-_Java-only: uploading to a page blob_
-
-```java
-from("direct:start")
-    .process(exchange -> {
-        byte[] dataBytes = new byte[512];
-        new Random().nextBytes(dataBytes);
-        final InputStream dataStream = new ByteArrayInputStream(dataBytes);
-        final PageRange pageRange = new PageRange().setStart(0).setEnd(511);
-        exchange.getIn().setHeader("CamelAzureStorageBlobPageBlobRange", pageRange);
-        exchange.getIn().setBody(dataStream);
-    })
-    .to("azure-storage-blob://camelazure/container1?blobName=blob&operation=uploadPageBlob&serviceClient=#client")
-    .to("mock:result");
-```
-
-The same pattern applies to `resizePageBlob`, `clearPageBlob`, and `getPageBlobRanges` — set the `PageRange` header and change the `operation` parameter.
-
-### copyBlob
-
-To copy a blob between containers (or across accounts), set the source container and account via headers:
-
-**Java**
-
-```java
-from("direct:copyBlob")
-    .setHeader("CamelAzureStorageBlobBlobName", constant("file.txt"))
-    .setHeader("CamelAzureStorageBlobSourceBlobContainerName", constant("containerblob1"))
-    .setHeader("CamelAzureStorageBlobSourceBlobAccountName", constant("account"))
-    .to("azure-storage-blob://account/containerblob2?operation=copyBlob&sourceBlobAccessKey=RAW(accessKey)")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:copyBlob"/>
+  <from uri="file:videos"/>
   <setHeader name="CamelAzureStorageBlobBlobName">
-    <constant>file.txt</constant>
+    <simple>${file:name}</simple>
   </setHeader>
-  <setHeader name="CamelAzureStorageBlobSourceBlobContainerName">
-    <constant>containerblob1</constant>
-  </setHeader>
-  <setHeader name="CamelAzureStorageBlobSourceBlobAccountName">
-    <constant>account</constant>
-  </setHeader>
-  <to uri="azure-storage-blob://account/containerblob2?operation=copyBlob&amp;sourceBlobAccessKey=RAW(accessKey)"/>
-  <to uri="mock:result"/>
+  <to uri="azure-storage-blob:myaccount/videos?operation=uploadBlockBlobChunked&amp;blockSize=52428800&amp;maxConcurrency=4"/>
 </route>
 ```
 
@@ -258,99 +37,359 @@ from("direct:copyBlob")
 ```yaml
 - route:
     from:
-      uri: direct:copyBlob
+      uri: file:videos
       steps:
         - setHeader:
             name: CamelAzureStorageBlobBlobName
             expression:
-              constant:
-                expression: file.txt
-        - setHeader:
-            name: CamelAzureStorageBlobSourceBlobContainerName
-            expression:
-              constant:
-                expression: containerblob1
+              simple:
+                expression: "${file:name}"
+        - to:
+            uri: azure-storage-blob:myaccount/videos
+            parameters:
+              operation: uploadBlockBlobChunked
+              blockSize: 52428800
+              maxConcurrency: 4
+```
+
+Each part has the size `blockSize`, in bytes (here 50 MiB), and `maxConcurrency` is how many go at the same time. This needs about 200 MiB of memory here, which is one times the other. A file of up to 256 MiB still goes in one request. Change this with `maxSingleUploadSize`.
+
+## Read One Blob
+
+The operation `getBlob` gives you the blob in the body, as a stream:
+
+**Java**
+
+```java
+from("direct:report")
+    .to("azure-storage-blob:myaccount/reports?operation=getBlob"
+        + "&blobName=july.csv")
+    .to("file:in?fileName=july.csv");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:report"/>
+  <to uri="azure-storage-blob:myaccount/reports?operation=getBlob&amp;blobName=july.csv"/>
+  <to uri="file:in?fileName=july.csv"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:report
+      steps:
+        - to:
+            uri: azure-storage-blob:myaccount/reports
+            parameters:
+              operation: getBlob
+              blobName: july.csv
+        - to:
+            uri: file:in
+            parameters:
+              fileName: july.csv
+```
+
+`downloadBlobToFile` with the option `fileDir` does the same in one step. When the blob does not exist, both fail with the status 404. When the body is an `OutputStream`, `getBlob` writes into it.
+
+## Make a Link
+
+With a link, somebody without an account can download the blob for a limited time:
+
+**Java**
+
+```java
+from("direct:link")
+    .to("azure-storage-blob:myaccount/reports?operation=downloadLink"
+        + "&blobName=july.pdf&downloadLinkExpiration=600000")
+    .log("${header.CamelAzureStorageBlobDownloadLink}");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:link"/>
+  <to uri="azure-storage-blob:myaccount/reports?operation=downloadLink&amp;blobName=july.pdf&amp;downloadLinkExpiration=600000"/>
+  <log message="${header.CamelAzureStorageBlobDownloadLink}"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:link
+      steps:
+        - to:
+            uri: azure-storage-blob:myaccount/reports
+            parameters:
+              operation: downloadLink
+              blobName: july.pdf
+              downloadLinkExpiration: 600000
+        - log:
+            message: "${header.CamelAzureStorageBlobDownloadLink}"
+```
+
+The link works for 10 minutes here. The time is in milliseconds, and the default is one hour. The link can only read this blob.
+
+> **Caution**
+> Camel signs the link with the key of the account. So this operation needs a login with `accessKey`, and does not work with `AZURE_IDENTITY`.
+
+## Copy a Blob
+
+This route copies `july.pdf` from the container `reports` to the container `archive`:
+
+**Java**
+
+```java
+from("direct:copy")
+    .setHeader("CamelAzureStorageBlobSourceBlobAccountName", constant("myaccount"))
+    .setHeader("CamelAzureStorageBlobSourceBlobContainerName", constant("reports"))
+    .to("azure-storage-blob:myaccount/archive?operation=copyBlob"
+        + "&blobName=july.pdf&sourceBlobAccessKey=RAW({{azure.key}})");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:copy"/>
+  <setHeader name="CamelAzureStorageBlobSourceBlobAccountName">
+    <constant>myaccount</constant>
+  </setHeader>
+  <setHeader name="CamelAzureStorageBlobSourceBlobContainerName">
+    <constant>reports</constant>
+  </setHeader>
+  <to uri="azure-storage-blob:myaccount/archive?operation=copyBlob&amp;blobName=july.pdf&amp;sourceBlobAccessKey=RAW({{azure.key}})"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:copy
+      steps:
         - setHeader:
             name: CamelAzureStorageBlobSourceBlobAccountName
             expression:
               constant:
-                expression: account
+                expression: myaccount
+        - setHeader:
+            name: CamelAzureStorageBlobSourceBlobContainerName
+            expression:
+              constant:
+                expression: reports
         - to:
-            uri: azure-storage-blob://account/containerblob2
+            uri: azure-storage-blob:myaccount/archive
             parameters:
               operation: copyBlob
-              sourceBlobAccessKey: "RAW(accessKey)"
+              blobName: july.pdf
+              sourceBlobAccessKey: "RAW({{azure.key}})"
+```
+
+The copy has the same name. The source can be in another account. `sourceBlobAccessKey` is the key of the account of the source.
+
+## Find Blobs by Tags
+
+Tags are names and values on a blob, and Azure can search for them. Put them on a blob with a `Map`:
+
+**Java**
+
+```java
+from("direct:tag")
+    .setBody(constant(Map.of("customer", "42", "state", "open")))
+    .to("azure-storage-blob:myaccount/orders?operation=setBlobTags"
+        + "&blobName=order1.csv");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:tag"/>
+  <setBody>
+    <groovy>[customer: '42', state: 'open']</groovy>
+  </setBody>
+  <to uri="azure-storage-blob:myaccount/orders?operation=setBlobTags&amp;blobName=order1.csv"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:tag
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: "[customer: '42', state: 'open']"
         - to:
-            uri: mock:result
+            uri: azure-storage-blob:myaccount/orders
+            parameters:
+              operation: setBlobTags
+              blobName: order1.csv
 ```
 
-This copies `file.txt` from `containerblob1` to `containerblob2` within the same account.
+This replaces all tags that the blob has. Find the blobs of a customer in all containers of the account:
 
-### findBlobsByTags
-
-Use the `CamelAzureStorageBlobTagFilter` header with a tag filter expression to find blobs across containers:
+**Java**
 
 ```java
-from("direct:findBlobsByTags")
-    .setHeader("CamelAzureStorageBlobTagFilter", constant("\"Environment\" = 'Production' AND \"Status\" = 'Active'"))
-    .to("azure-storage-blob://camelazure?operation=findBlobsByTags&serviceClient=#client")
-    .log("Matching blobs: ${body}")
-    .to("mock:result");
+from("direct:find")
+    .setBody(constant("\"customer\" = '42' AND \"state\" = 'open'"))
+    .to("azure-storage-blob:myaccount?operation=findBlobsByTags")
+    .split(body())
+        .log("${body.containerName}/${body.name}");
 ```
 
-### setBlobLegalHold
+**XML**
 
-Use the `CamelAzureStorageBlobLegalHold` header with `true` to place or `false` to clear a legal hold:
-
-```java
-from("direct:setLegalHold")
-    .setHeader("CamelAzureStorageBlobLegalHold", constant(true))
-    .to("azure-storage-blob://camelazure/container1?blobName=hello.txt&operation=setBlobLegalHold&serviceClient=#client")
-    .to("mock:result");
+```xml
+<route>
+  <from uri="direct:find"/>
+  <setBody>
+    <constant>"customer" = '42' AND "state" = 'open'</constant>
+  </setBody>
+  <to uri="azure-storage-blob:myaccount?operation=findBlobsByTags"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.containerName}/${body.name}"/>
+  </split>
+</route>
 ```
 
-### setBlobTier
+**YAML**
 
-_Java-only: requires AccessTier and RehydratePriority enum objects_
+```yaml
+- route:
+    from:
+      uri: direct:find
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "\"customer\" = '42' AND \"state\" = 'open'"
+        - to:
+            uri: azure-storage-blob:myaccount
+            parameters:
+              operation: findBlobsByTags
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.containerName}/${body.name}"
+```
+
+A new tag can take a moment until the search finds it. With `AZURE_IDENTITY`, tags need the role _Storage Blob Data Owner_.
+
+## Add to a Blob
+
+An append blob is good for a log, as you can only add to its end. The operation `commitAppendBlob` creates the blob when it is not there:
+
+**Java**
 
 ```java
-// move a blob to the COOL tier for less frequent access
-from("direct:moveToCool")
+from("direct:audit")
+    .setBody(simple("${date:now:HH:mm:ss} ${body}\\n"))
+    .to("azure-storage-blob:myaccount/logs?operation=commitAppendBlob"
+        + "&blobName=audit.log");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:audit"/>
+  <setBody>
+    <simple>${date:now:HH:mm:ss} ${body}\n</simple>
+  </setBody>
+  <to uri="azure-storage-blob:myaccount/logs?operation=commitAppendBlob&amp;blobName=audit.log"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:audit
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${date:now:HH:mm:ss} ${body}\n"
+        - to:
+            uri: azure-storage-blob:myaccount/logs
+            parameters:
+              operation: commitAppendBlob
+              blobName: audit.log
+```
+
+You cannot add to a blob that `uploadBlockBlob` has made.
+
+## Cheaper Storage
+
+Blobs that you seldom read cost less in another tier:
+
+_Java-only: the tier is an object of the Azure library_
+
+```java
+from("direct:cool")
     .setHeader("CamelAzureStorageBlobAccessTier", constant(AccessTier.COOL))
-    .to("azure-storage-blob://camelazure/container1?blobName=hello.txt&operation=setBlobTier&serviceClient=#client")
-    .to("mock:result");
-
-// rehydrate a blob from ARCHIVE to HOT with high priority
-from("direct:rehydrate")
-    .setHeader("CamelAzureStorageBlobAccessTier", constant(AccessTier.HOT))
-    .setHeader("CamelAzureStorageBlobRehydratePriority", constant(RehydratePriority.HIGH))
-    .to("azure-storage-blob://camelazure/container1?blobName=archived.txt&operation=setBlobTier&serviceClient=#client")
-    .to("mock:result");
+    .to("azure-storage-blob:myaccount/reports?operation=setBlobTier"
+        + "&blobName=july.pdf");
 ```
 
-## Reading a Specific Blob Snapshot
+The tiers are `HOT`, `COOL`, `COLD` and `ARCHIVE`. You cannot read a blob in `ARCHIVE`. To get it back, set the tier `HOT` or `COOL`. This takes hours. It is faster, and costs more, with the header `CamelAzureStorageBlobRehydratePriority` set to `RehydratePriority.HIGH`.
 
-The `getBlob`, `downloadBlobToFile` and `downloadLink` operations can target a specific snapshot by setting the `snapshotId` URI parameter or the `CamelAzureStorageBlobSnapshotId` exchange header. When set, the read is scoped to the snapshot version of the blob instead of the live one. The header takes precedence over the URI parameter.
+> **Tip**
+> Azure can do this by itself, with a [lifecycle policy](https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-overview).
+
+## Snapshots and Versions
+
+A snapshot keeps the blob as it is now. This route makes one before it writes the blob again:
 
 **Java**
 
 ```java
-from("direct:readSnapshot")
-    .setHeader("CamelAzureStorageBlobSnapshotId", constant("2026-04-15T10:00:00.0000000Z"))
-    .to("azure-storage-blob://camelazure/container1?blobName=hello.txt&operation=getBlob&serviceClient=#client")
-    .to("mock:result");
+from("direct:save")
+    .to("azure-storage-blob:myaccount/reports?operation=createBlobSnapshot"
+        + "&blobName=plan.txt")
+    .log("The old one is ${header.CamelAzureStorageBlobSnapshotId}")
+    .setBody(constant("The new plan"))
+    .to("azure-storage-blob:myaccount/reports?operation=uploadBlockBlob"
+        + "&blobName=plan.txt")
+    .to("azure-storage-blob:myaccount/reports?operation=getBlob"
+        + "&blobName=plan.txt")
+    .log("It was: ${body}");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:readSnapshot"/>
-  <setHeader name="CamelAzureStorageBlobSnapshotId">
-    <constant>2026-04-15T10:00:00.0000000Z</constant>
-  </setHeader>
-  <to uri="azure-storage-blob://camelazure/container1?blobName=hello.txt&amp;operation=getBlob&amp;serviceClient=#client"/>
-  <to uri="mock:result"/>
+  <from uri="direct:save"/>
+  <to uri="azure-storage-blob:myaccount/reports?operation=createBlobSnapshot&amp;blobName=plan.txt"/>
+  <log message="The old one is ${header.CamelAzureStorageBlobSnapshotId}"/>
+  <setBody>
+    <constant>The new plan</constant>
+  </setBody>
+  <to uri="azure-storage-blob:myaccount/reports?operation=uploadBlockBlob&amp;blobName=plan.txt"/>
+  <to uri="azure-storage-blob:myaccount/reports?operation=getBlob&amp;blobName=plan.txt"/>
+  <log message="It was: ${body}"/>
 </route>
 ```
 
@@ -359,148 +398,128 @@ from("direct:readSnapshot")
 ```yaml
 - route:
     from:
-      uri: direct:readSnapshot
+      uri: direct:save
       steps:
-        - setHeader:
-            name: CamelAzureStorageBlobSnapshotId
+        - to:
+            uri: azure-storage-blob:myaccount/reports
+            parameters:
+              operation: createBlobSnapshot
+              blobName: plan.txt
+        - log:
+            message: "The old one is ${header.CamelAzureStorageBlobSnapshotId}"
+        - setBody:
             expression:
               constant:
-                expression: "2026-04-15T10:00:00.0000000Z"
+                expression: The new plan
         - to:
-            uri: azure-storage-blob://camelazure/container1
-            parameters:
-              blobName: hello.txt
-              operation: getBlob
-              serviceClient: "#client"
-        - to:
-            uri: mock:result
-```
-
-## Reading a Specific Blob Version
-
-When blob versioning is enabled on the storage account, the `getBlob`, `downloadBlobToFile` and `downloadLink` operations can target a specific version by setting the `versionId` URI parameter or the `CamelAzureStorageBlobVersionId` exchange header. When set, the read is scoped to the version of the blob instead of the live one. The header takes precedence over the URI parameter.
-
-**Java**
-
-```java
-from("direct:readVersion")
-    .setHeader("CamelAzureStorageBlobVersionId", constant("2026-04-15T10:00:00.0000000Z"))
-    .to("azure-storage-blob://camelazure/container1?blobName=hello.txt&operation=getBlob&serviceClient=#client")
-    .to("mock:result");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:readVersion"/>
-  <setHeader name="CamelAzureStorageBlobVersionId">
-    <constant>2026-04-15T10:00:00.0000000Z</constant>
-  </setHeader>
-  <to uri="azure-storage-blob://camelazure/container1?blobName=hello.txt&amp;operation=getBlob&amp;serviceClient=#client"/>
-  <to uri="mock:result"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:readVersion
-      steps:
-        - setHeader:
-            name: CamelAzureStorageBlobVersionId
-            expression:
-              constant:
-                expression: "2026-04-15T10:00:00.0000000Z"
-        - to:
-            uri: azure-storage-blob://camelazure/container1
-            parameters:
-              blobName: hello.txt
-              operation: getBlob
-              serviceClient: "#client"
-        - to:
-            uri: mock:result
-```
-
-## Blob Modification During Download (ConditionNotMet)
-
-When downloading a blob via streaming (the `getBlob` operation or the consumer without `fileDir`), the Azure SDK reads the blob in chunks. On the first chunk it captures the blob’s ETag and uses it as an `if-match` condition on subsequent chunk requests. If the blob is modified by another process between chunks (which changes its ETag), Azure returns HTTP 412 `ConditionNotMet`.
-
-This is by design in the Azure SDK — it ensures read consistency so that you do not receive half of one version concatenated with half of another. The error is more likely with larger blobs and slower network connections (e.g., in real Azure environments versus local emulators).
-
-Workarounds:
-
--   Use the `fileDir` option so the consumer downloads the blob atomically to a file via `downloadBlobToFile` instead of streaming.
-    
--   Use blob snapshots — read from an immutable snapshot ID via the `snapshotId` option or the `CamelAzureStorageBlobSnapshotId` header, which cannot be modified.
-    
--   Use blob versioning — read from a specific version via the `versionId` option or the `CamelAzureStorageBlobVersionId` header.
-    
--   Avoid modifying blobs while they are being consumed.
-    
-
-## SAS Token Generation Example
-
-SAS Blob Container tokens can be generated programmatically or via Azure UI. To generate the token with Java code, the following can be done:
-
-_Java-only: programmatic SAS token generation_
-
-```java
-BlobContainerClient blobClient = new BlobContainerClientBuilder()
-        .endpoint(String.format("https://%s.blob.core.windows.net/%s", accountName, containerName))
-        .containerName(containerName)
-        .credential(new StorageSharedKeyCredential(accountName, accessKey))
-        .buildClient();
-
-OffsetDateTime expiryTime = OffsetDateTime.now().plusDays(1);
-
-BlobContainerSasPermission blobContainerSasPermission = new BlobContainerSasPermission()
-        .setWritePermission(true)
-        .setListPermission(true)
-        .setCreatePermission(true)
-        .setDeletePermission(true)
-        .setAddPermission(true)
-        .setReadPermission(true);
-
-BlobServiceSasSignatureValues sasSignatureValues = new BlobServiceSasSignatureValues(expiryTime, blobContainerSasPermission);
-
-return blobClient.generateSas(sasSignatureValues);
-```
-
-The generated SAS token can be then stored to an application.properties file so that it can be loaded by the Camel route, for example:
-
-```properties
-camel.component.azure-storage-blob.sas-token=MY_TOKEN_HERE
-```
-
-**Java**
-
-```java
-from("direct:uploadBlob")
-    .to("azure-storage-blob://account/containerblob2?operation=uploadBlockBlob&credentialType=AZURE_SAS");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="direct:uploadBlob"/>
-  <to uri="azure-storage-blob://account/containerblob2?operation=uploadBlockBlob&amp;credentialType=AZURE_SAS"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:uploadBlob
-      steps:
-        - to:
-            uri: azure-storage-blob://account/containerblob2
+            uri: azure-storage-blob:myaccount/reports
             parameters:
               operation: uploadBlockBlob
-              credentialType: AZURE_SAS
+              blobName: plan.txt
+        - to:
+            uri: azure-storage-blob:myaccount/reports
+            parameters:
+              operation: getBlob
+              blobName: plan.txt
+        - log:
+            message: "It was: ${body}"
 ```
+
+The last step reads the **old** plan, as the header `CamelAzureStorageBlobSnapshotId` is still there. Remove the header to read the new one. The option `snapshotId` does the same.
+
+When your account has versions turned on, Azure keeps each old version by itself. `listBlobVersions` lists them. Read one with the option `versionId` or the header `CamelAzureStorageBlobVersionId`. This works with `getBlob`, `downloadBlobToFile` and `downloadLink`.
+
+## Protect a Blob
+
+With a legal hold, nobody can change or delete the blob until you take the hold away with `false`:
+
+**Java**
+
+```java
+from("direct:hold")
+    .setHeader("CamelAzureStorageBlobLegalHold", constant("true"))
+    .to("azure-storage-blob:myaccount/reports?operation=setBlobLegalHold"
+        + "&blobName=july.pdf");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:hold"/>
+  <setHeader name="CamelAzureStorageBlobLegalHold">
+    <constant>true</constant>
+  </setHeader>
+  <to uri="azure-storage-blob:myaccount/reports?operation=setBlobLegalHold&amp;blobName=july.pdf"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:hold
+      steps:
+        - setHeader:
+            name: CamelAzureStorageBlobLegalHold
+            expression:
+              constant:
+                expression: "true"
+        - to:
+            uri: azure-storage-blob:myaccount/reports
+            parameters:
+              operation: setBlobLegalHold
+              blobName: july.pdf
+```
+
+The account needs the immutability of versions for this. To protect a blob until a certain day, use `setBlobImmutabilityPolicy`, with the day as an `OffsetDateTime` in the header `CamelAzureStorageBlobImmutabilityPolicyExpiryTime`.
+
+## Your Own Blocks and Pages
+
+Use these only when you must decide yourself how a blob is made. This route makes one blob from two parts:
+
+_Java-only: the blocks are objects of the component_
+
+```java
+from("direct:blocks")
+    .process(e -> e.getMessage().setBody(List.of(
+        BlobBlock.createBlobBlock(new ByteArrayInputStream("Hello ".getBytes())),
+        BlobBlock.createBlobBlock(new ByteArrayInputStream("Camel".getBytes())))))
+    .to("azure-storage-blob:myaccount/parts?operation=stageBlockBlobList"
+        + "&blobName=hello.txt&commitBlockListLater=false");
+```
+
+By default, `stageBlockBlobList` only sends the blocks. The blob is there after `commitBlobBlockList`, with the list of the blocks in the body.
+
+A page blob has pages of 512 bytes, which you can change one by one. The range is in a header:
+
+_Java-only: the range is an object of the Azure library_
+
+```java
+from("direct:page")
+    .setBody(constant(new byte[512]))
+    .setHeader("CamelAzureStorageBlobPageBlobRange",
+        constant(new PageRange().setStart(0).setEnd(511)))
+    .to("azure-storage-blob:myaccount/disks?operation=uploadPageBlob"
+        + "&blobName=disk1");
+```
+
+`resizePageBlob`, `clearPageBlob` and `getPageBlobRanges` take the same header.
+
+## Login With a SAS Token
+
+A SAS token gives access to one container for a limited time, so it is safer than the key of the account. Make it with the Azure command line:
+
+```bash
+az storage container generate-sas --account-name myaccount --name reports \
+  --permissions rcwdl --expiry END-DATE --auth-mode login --as-user
+```
+
+Give it to Camel, and keep it secret like a password:
+
+```properties
+camel.component.azure-storage-blob.sas-token = {{env:AZURE_SAS_TOKEN}}
+```
+
+A token that is made with your login, as here, works for 7 days at most, so write a date such as `2027-06-30` for `END-DATE`. The letters are the rights: read, create, write, delete and list.

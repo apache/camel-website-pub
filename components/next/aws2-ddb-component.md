@@ -1,10 +1,6 @@
 # AWS DynamoDB
 
-The AWS2 DynamoDB component supports storing and retrieving data from/to [Amazon’s DynamoDB](https://aws.amazon.com/dynamodb) service.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon DynamoDB. More information is available at [Amazon DynamoDB](https://aws.amazon.com/dynamodb).
+Write items to a table in Amazon DynamoDB, and read, change and delete them.
 
 -   **Category**: Cloud, Database
 -   **Use it as**: Producer only (`to`)
@@ -50,160 +46,189 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-ddb://tableName[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (25) | [Component Options](#_generated_component) (28) | [Message Headers](#_generated_headers) (51) | [Message Body](#_generated_body)
 
-The `tableName` is the DynamoDB table the operations work on. The `CamelAwsDdbTableName` header, when set, names another table for a message.
+## Example
 
-Required DDB component options
+This route stores each JSON file of a folder as an item in the table `orders`:
 
-You have to provide the amazonDDBClient in the Registry or your accessKey and secretKey to access the [Amazon’s DynamoDB](https://aws.amazon.com/dynamodb).
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Advanced AmazonDynamoDB configuration
-
-If you need more control over the `AmazonDynamoDB` instance configuration you can create your own instance and refer to it from the URI:
-
-_Java-only: programmatic `DynamoDbClient` configuration and registry binding_
+**Java**
 
 ```java
-DynamoDbClient client = DynamoDbClient.builder()
-    .region(Region.AP_SOUTHEAST_2)
-    .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(accessKey, secretKey)))
-    .build();
-
-getCamelContext().getRegistry().bind("client", client);
-
-from("direct:start")
-    .to("aws2-ddb://tableName?amazonDDBClient=#client");
+from("file:orders")
+    .transformDataType("aws2-ddb:application-json")
+    .to("aws2-ddb:orders");
 ```
 
-The `#client` refers to a `DynamoDbClient` in the Registry.
+**XML**
 
-### Supported producer operations
+```xml
+<route>
+  <from uri="file:orders"/>
+  <transformDataType toType="aws2-ddb:application-json"/>
+  <to uri="aws2-ddb:orders"/>
+</route>
+```
 
--   BatchGetItems
-    
--   BatchWriteItems
-    
--   BatchExecuteStatement
-    
--   DeleteItem
-    
--   DeleteTable
-    
--   DescribeTable
-    
--   ExecuteStatement
-    
--   GetItem
-    
--   PutItem
-    
--   Query
-    
--   Scan
-    
--   TransactGetItems
-    
--   TransactWriteItems
-    
--   UpdateItem
-    
--   UpdateTable
-    
-
-### Result headers that are also inputs
-
-The operations put their results in headers and keep the body. A few of these headers are also read as input by a later aws2-ddb step of the same route:
-
--   DescribeTable sets `CamelAwsDdbReadCapacity` and `CamelAwsDdbWriteCapacity` to the capacity of the table. A following UpdateTable reads them as the capacity to set, before the `readCapacity` and `writeCapacity` options, so remove them before that UpdateTable.
-    
--   ExecuteStatement sets `CamelAwsDdbNextToken` to the token of the next page of the statement, and reads it as the token of the page to read. A loop can page through the results of a statement with it, but remove it before running another statement.
-    
-
-DescribeTable, DeleteTable and UpdateTable do not set the `CamelAwsDdbTableName` header, so the next step works on the table it is configured with.
+**YAML**
 
 ```yaml
 - route:
     from:
-      uri: direct:resize
+      uri: file:orders
       steps:
+        - transformDataType:
+            toType: aws2-ddb:application-json
         - to:
             uri: aws2-ddb:orders
-            parameters:
-              operation: DescribeTable
-        - log:
-            message: "The orders table reads ${header.CamelAwsDdbReadCapacity} units"
-        - removeHeader:
-            name: CamelAwsDdbReadCapacity
-        - removeHeader:
-            name: CamelAwsDdbWriteCapacity
-        - to:
-            uri: aws2-ddb:orders
-            parameters:
-              operation: UpdateTable
-              readCapacity: 10
-              writeCapacity: 10
 ```
 
-### JSON data type transformer
+DynamoDB wants a type for each value. The transformer `aws2-ddb:application-json` takes care of this. It turns your JSON, such as `{"id": "1001", "customer": "Anna", "total": 25}`, into the headers that the component needs. An item with the same key is replaced.
 
-The `aws2-ddb:application-json` data type transformer turns a JSON body into the headers of PutItem, UpdateItem and DeleteItem. The JSON properties become the attributes of the item. The body can also have a top-level `key` property with the key attributes and a top-level `item` property with the item attributes, such as for UpdateItem.
+This route reads the item with a key:
 
-The route chooses the operation with the `CamelAwsDdbOperation` header or the `operation` exchange property; the transformer then sets the headers of that operation. When the route sets neither, the transformer leaves the operation to the `operation` option of the endpoint, and sets the `CamelAwsDdbItem`, `CamelAwsDdbKey` and `CamelAwsDdbUpdateValues` headers.
+**Java**
 
-The JSON body does not choose the operation: a body with a top-level `operation` property fails, unless the route sets that same operation.
+```java
+from("direct:find")
+    .setBody(simple("{\"id\": \"${header.id}\"}"))
+    .transformDataType("aws2-ddb:application-json")
+    .to("aws2-ddb:orders?operation=GetItem")
+    .log("${header.CamelAwsDdbAttributes[customer].s}");
+```
 
-The body is a JSON object as text (a String, bytes, a stream or a file) or a Jackson `JsonNode`. To store a Java object, marshal it to JSON first, such as with `marshal().json()`. The JSON values become these attribute types:
+**XML**
 
--   a string becomes `S`, a number `N`, a boolean `BOOL` and `null` becomes `NULL`
-    
--   an object becomes an `M` map, with its values mapped the same way
-    
--   an array of unique strings becomes a string set (`SS`), and an array of unique numbers becomes a number set (`NS`)
-    
--   an empty array, an array containing duplicates, or any other array (objects, booleans, mixed types, nested arrays, or arrays containing `null`) becomes a list (`L`), mapping each element recursively
-    
+```xml
+<route>
+  <from uri="direct:find"/>
+  <setBody>
+    <simple>{"id": "${header.id}"}</simple>
+  </setBody>
+  <transformDataType toType="aws2-ddb:application-json"/>
+  <to uri="aws2-ddb:orders?operation=GetItem"/>
+  <log message="${header.CamelAwsDdbAttributes[customer].s}"/>
+</route>
+```
 
-Because uniqueness and element types are evaluated per item, the same attribute can resolve to `SS` on one item (for example, `["a", "b"]`) and `L` on another (for example, `["a", "a"]`); DynamoDB `ADD` operations expecting a set can be rejected on list-typed items.
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:find
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: '{"id": "${header.id}"}'
+        - transformDataType:
+            toType: aws2-ddb:application-json
+        - to:
+            uri: aws2-ddb:orders
+            parameters:
+              operation: GetItem
+        - log:
+            message: "${header.CamelAwsDdbAttributes[customer].s}"
+```
+
+The body of your message stays as it is. The result is in the header `CamelAwsDdbAttributes`, as a map of `AttributeValue` objects of the AWS library. Get a text with `.s`, a number with `.n`, and yes or no with `.bool`. When there is no such item, the map is empty, and this `log` fails. To check it first, use `${header.CamelAwsDdbAttributes.size} > 0`, such as in a [Filter](eips/filter-eip.md).
+
+The table must exist, or see [Create the Table](#_create_the_table).
+
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-ddb.use-default-credentials-provider = true
+camel.component.aws2-ddb.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the rights `dynamodb:DescribeTable` when the route starts, and the one of the operation, such as `dynamodb:PutItem`.
+
+## Change and Delete Items
+
+To change some attributes of an item, and keep the others, put the key and the new values into the JSON:
+
+**Java**
+
+```java
+from("direct:paid")
+    .setBody(simple("{\"key\": {\"id\": \"${header.id}\"}, \"item\": {\"paid\": true}}"))
+    .transformDataType("aws2-ddb:application-json")
+    .to("aws2-ddb:orders?operation=UpdateItem");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:paid"/>
+  <setBody>
+    <simple>{"key": {"id": "${header.id}"}, "item": {"paid": true}}</simple>
+  </setBody>
+  <transformDataType toType="aws2-ddb:application-json"/>
+  <to uri="aws2-ddb:orders?operation=UpdateItem"/>
+</route>
+```
+
+**YAML**
+
+```yaml
+- route:
+    from:
+      uri: direct:paid
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: '{"key": {"id": "${header.id}"}, "item": {"paid": true}}'
+        - transformDataType:
+            toType: aws2-ddb:application-json
+        - to:
+            uri: aws2-ddb:orders
+            parameters:
+              operation: UpdateItem
+```
+
+To delete an item, give only its key:
+
+**Java**
+
+```java
+from("direct:remove")
+    .setBody(simple("{\"id\": \"${header.id}\"}"))
+    .transformDataType("aws2-ddb:application-json")
+    .to("aws2-ddb:orders?operation=DeleteItem");
+```
+
+**XML**
+
+```xml
+<route>
+  <from uri="direct:remove"/>
+  <setBody>
+    <simple>{"id": "${header.id}"}</simple>
+  </setBody>
+  <transformDataType toType="aws2-ddb:application-json"/>
+  <to uri="aws2-ddb:orders?operation=DeleteItem"/>
+</route>
+```
+
+**YAML**
 
 ```yaml
 - route:
     from:
       uri: direct:remove
       steps:
+        - setBody:
+            expression:
+              simple:
+                expression: '{"id": "${header.id}"}'
         - transformDataType:
             toType: aws2-ddb:application-json
         - to:
@@ -212,209 +237,165 @@ Because uniqueness and element types are evaluated per item, the same attribute 
               operation: DeleteItem
 ```
 
-## Examples
+To get the item as it was before, set the header `CamelAwsDdbReturnValues` to `ALL_OLD`. It is then in the header `CamelAwsDdbAttributes`. For `UpdateItem`, `ALL_NEW` gives the item after the change.
 
-### Producer Examples
+> **Important**
+> When a route calls DynamoDB more than once, remove the headers in between, with [Remove Headers](eips/removeHeaders-eip.md) and the pattern `CamelAwsDdb*`. Otherwise, the transformer finds the item of the first call, and does not look at the new body.
 
-In YAML, an operation that needs no AWS SDK objects is set with the `operation` option, such as DescribeTable. The other examples below build `AttributeValue` maps in Java.
+### From JSON to DynamoDB
 
-```yaml
-- route:
-    from:
-      uri: direct:describe
-      steps:
-        - to:
-            uri: aws2-ddb:orders
-            parameters:
-              operation: DescribeTable
-              region: eu-west-1
-              accessKey: "{{aws.access-key}}"
-              secretKey: "{{aws.secret-key}}"
-        - log:
-            message: "Items in the orders table: ${header.CamelAwsDdbTableItemCount}"
-```
+ 
+| JSON | DynamoDB type |
+| --- | --- |
+| A text, number, yes or no, `null` | `S`, `N`, `BOOL`, `NULL` |
+| An object | A map, `M` |
+| An array of texts or of numbers that are all different | A set, `SS` or `NS`. **A set has no order** |
+| Any other array, also an empty one | A list, `L` |
 
--   PutItem: this operation will create an entry into DynamoDB
-    
+So the same field can be a set in one item and a list in another, as `["a", "b"]` is a set, and `["a", "a"]` is a list. Keep this in mind when other programs read the table.
 
-_Java-only: uses AWS SDK `AttributeValue` builders and variable table name_
+The body can be a text, bytes, a file, a stream or a Jackson `JsonNode`. For a Java object, use `marshal().json()` first. When you set the operation with the header `CamelAwsDdbOperation` and not with the option, the transformer knows only `PutItem`, `UpdateItem` and `DeleteItem`.
+
+## Read Many Items
+
+`Query` reads all items with the same partition key, of the table or of an index. `Scan` reads the whole table, which costs more with each item. This route finds the orders of a customer, with an index that has `customer` as its key:
+
+_Java-only: the condition is an object of the AWS library_
 
 ```java
-Map<String, AttributeValue> attributeMap = new HashMap<>();
-attributeMap.put("partitionKey", AttributeValue.builder().s("3000").build());
-attributeMap.put("id", AttributeValue.builder().s("1001").build());
-attributeMap.put("barcode", AttributeValue.builder().s("9002811220001").build());
-
-from("direct:start")
-  .setHeader("CamelAwsDdbOperation",  constant("PutItem"))
-  .setHeader("CamelAwsDdbReturnValues", constant("ALL_OLD"))
-  .setHeader("CamelAwsDdbItem", constant(attributeMap))
-  .to("aws2-ddb://" + tableName + "?amazonDDBClient=#client");
+from("direct:ordersOfCustomer")
+    .process(e -> e.getMessage().setHeader("CamelAwsDdbKeyConditions",
+        Map.of("customer", Condition.builder()
+            .comparisonOperator(ComparisonOperator.EQ)
+            .attributeValueList(AttributeValue.fromS(
+                e.getMessage().getHeader("customer", String.class)))
+            .build())))
+    .setHeader("CamelAwsDdbIndexName", constant("by-customer"))
+    .to("aws2-ddb:orders?operation=Query")
+    .split(header("CamelAwsDdbItems"))
+        .log("${body[id].s}: ${body?[total].n}")
+    .end();
 ```
 
-PutItem does not read the `CamelAwsDdbConsistentRead` and `CamelAwsDdbAttributeNames` headers. To build the item from a JSON body, use the [JSON data type transformer](#_json_data_type_transformer).
+The items are in the header `CamelAwsDdbItems`. More headers say what to read:
 
--   UpdateItem: this operation will update an entry into DynamoDB
-    
+ 
+| Header | What it does |
+| --- | --- |
+| `CamelAwsDdbFilterExpression` | Returns only some of the items, such as `total > :min`. The value of `:min` is in the map `CamelAwsDdbFilterExpressionAttributeValues`. You still pay for all items that were read |
+| `CamelAwsDdbProjectExpression` | Returns only these attributes, such as `id, total` |
+| `CamelAwsDdbScanIndexForward` | With `false`, `Query` gives the last items first |
+| `CamelAwsDdbLimit` | How many items to read at most |
 
-_Java-only: uses AWS SDK `AttributeValue` and `AttributeValueUpdate` builders_
+**DynamoDB stops after 1 MB.** Then the header `CamelAwsDdbIsTruncated` is `true`. To get the next page, copy `CamelAwsDdbLastEvaluatedKey` to `CamelAwsDdbStartKey`, and call it again, such as in a [Loop](eips/loop-eip.md).
+
+A read may not see a change that was made a moment ago. To always get the newest values, set `consistentRead=true`. It costs twice as much.
+
+## Use SQL
+
+DynamoDB also knows a kind of SQL, with the name _PartiQL_:
+
+_Java-only: the parameters are objects of the AWS library_
 
 ```java
-Map<String, AttributeValueUpdate> attributeMap = new HashMap<>();
-attributeMap.put("partitionKey", AttributeValueUpdate.builder().value(AttributeValue.builder().s("3000").build()).build());
-attributeMap.put("sortKey",  AttributeValueUpdate.builder().value(AttributeValue.builder().s("1001").build()).build());
-attributeMap.put("borcode",  AttributeValueUpdate.builder().value(AttributeValue.builder().s("900281122").build()).build());
-
-Map<String, AttributeValue> keyMap = new HashMap<>();
-keyMap.put("partitionKey", AttributeValue.builder().s("3000").build());
-keyMap.put("sortKey", AttributeValue.builder().s("1001").build());
-
-from("direct:start")
-  .setHeader("CamelAwsDdbOperation",  constant("UpdateItem"))
-  .setHeader("CamelAwsDdbUpdateValues",  constant(attributeMap))
-  .setHeader("CamelAwsDdbKey",  constant(keyMap))
-  .to("aws2-ddb://" + tableName + "?amazonDDBClient=#client");
+from("direct:sql")
+    .setHeader("CamelAwsDdbStatement",
+        constant("SELECT id, total FROM \"orders\" WHERE customer = ?"))
+    .process(e -> e.getMessage().setHeader("CamelAwsDdbStatementParameters",
+        List.of(AttributeValue.fromS(
+            e.getMessage().getHeader("customer", String.class)))))
+    .to("aws2-ddb:orders?operation=ExecuteStatement")
+    .log("${header.CamelAwsDdbExecuteStatementItems}");
 ```
 
--   GetItem: this operation will retrieve an entry from DynamoDB
-    
+A `WHERE` without the key of the table reads the whole table, as a `Scan` does.
 
-_Java-only: uses `Processor` with AWS SDK `AttributeValue` builders_
+> **Warning**
+> Always use `?` and the parameters for values that come from a message. When you put them into the text of the statement, a sender can change what the statement does.
+
+When there are more items, the header `CamelAwsDdbNextToken` is set. With the header still there, the next call reads the next page. So remove it before you run another statement.
+
+## All Operations
+
+  
+| Operation | It reads the header | It sets the header |
+| --- | --- | --- |
+| `PutItem` | `CamelAwsDdbItem` | `CamelAwsDdbAttributes` |
+| `GetItem`, `DeleteItem` | `CamelAwsDdbKey` | `CamelAwsDdbAttributes` |
+| `UpdateItem` | `CamelAwsDdbKey`, `CamelAwsDdbUpdateValues` | `CamelAwsDdbAttributes` |
+| `Query` | `CamelAwsDdbKeyConditions` | `CamelAwsDdbItems`, `CamelAwsDdbCount` |
+| `Scan` |  | `CamelAwsDdbItems`, `CamelAwsDdbCount` |
+| `BatchGetItems` | `CamelAwsDdbBatchItems` | `CamelAwsDdbBatchResponse`, and `CamelAwsDdbUnprocessedKeys` with what was not read |
+| `BatchWriteItems` | `CamelAwsDdbBatchWriteItems` | `CamelAwsDdbBatchWriteUnprocessedItems` with what was not written |
+| `TransactWriteItems` | `CamelAwsDdbTransactWriteItems` |  |
+| `TransactGetItems` | `CamelAwsDdbTransactGetItems` | `CamelAwsDdbTransactGetResponse` |
+| `ExecuteStatement` | `CamelAwsDdbStatement`, `CamelAwsDdbStatementParameters` | `CamelAwsDdbExecuteStatementItems` |
+| `BatchExecuteStatement` | `CamelAwsDdbBatchStatements` | `CamelAwsDdbBatchStatementResponse` |
+| `DescribeTable`, `DeleteTable` |  | `CamelAwsDdbTableStatus`, `CamelAwsDdbTableItemCount` and others |
+| `UpdateTable` | `CamelAwsDdbReadCapacity`, `CamelAwsDdbWriteCapacity` | The same as `DescribeTable` |
+
+**The batch operations do not fail when DynamoDB leaves something out**, such as because you write too fast. So check the header with the unprocessed items, and send them again.
+
+This route writes two items together. Either both are stored, or none:
+
+_Java-only: the items are objects of the AWS library_
 
 ```java
-from("direct:get")
-  .process(exchange -> {
-      final Map<String, AttributeValue> keyMap = new HashMap<>();
-      keyMap.put("table-key", AttributeValue.builder().s("1").build());
-
-      exchange.getIn().setHeader("CamelAwsDdbOperation", "GetItem");
-      exchange.getIn().setHeader("CamelAwsDdbAttributeNames", List.of("table-key", "message"));
-      exchange.getIn().setHeader("CamelAwsDdbKey", keyMap);
-  })
-  .to("aws2-ddb://" + tableName + "?amazonDDBClient=#client&consistentRead=true");
+from("direct:transaction")
+    .process(e -> e.getMessage().setHeader("CamelAwsDdbTransactWriteItems",
+        List.of(
+            put("1001", "Anna"),
+            put("1002", "Bob"))))
+    .to("aws2-ddb:orders?operation=TransactWriteItems");
 ```
 
-The `CamelAwsDdbAttributeNames` header limits the attributes of the item that GetItem returns. Leave it out to get the whole item.
-
--   DeleteItem: this operation will delete an entry from DynamoDB
-    
-
-_Java-only: uses `Processor` with AWS SDK `AttributeValue` builders_
+It uses this method of the same class:
 
 ```java
-from("direct:delete")
-  .process(exchange -> {
-      final Map<String, AttributeValue> keyMap = new HashMap<>();
-      keyMap.put("table-key", AttributeValue.builder().s("1").build());
-
-      exchange.getIn().setHeader("CamelAwsDdbOperation", "DeleteItem");
-      exchange.getIn().setHeader("CamelAwsDdbKey", keyMap);
-  })
-  .to("aws2-ddb://" + tableName + "?amazonDDBClient=#client&consistentRead=true");
+static TransactWriteItem put(String id, String customer) {
+    return TransactWriteItem.builder().put(p -> p
+        .tableName("orders")
+        .item(Map.of(
+            "id", AttributeValue.fromS(id),
+            "customer", AttributeValue.fromS(customer)))).build();
+}
 ```
 
--   ExecuteStatement (PartiQL): this operation runs a PartiQL statement against DynamoDB
-    
+The batch, transaction and SQL operations name the table in the request. All others use the one of the endpoint, or the header `CamelAwsDdbTableName`.
 
-_Java-only: uses `Processor` with AWS SDK `AttributeValue` builders_
+After `DescribeTable`, remove the headers `CamelAwsDdbReadCapacity` and `CamelAwsDdbWriteCapacity` before an `UpdateTable` in the same route. Otherwise, it takes the old numbers from there, and not the ones of your options.
 
-```java
-from("direct:partiql")
-  .process(exchange -> {
-      exchange.getIn().setHeader("CamelAwsDdbOperation", "ExecuteStatement");
-      exchange.getIn().setHeader("CamelAwsDdbStatement",
-          "SELECT * FROM \"MyTable\" WHERE \"key\" = ?");
-      exchange.getIn().setHeader("CamelAwsDdbStatementParameters",
-          List.of(AttributeValue.builder().s("myKeyValue").build()));
-      exchange.getIn().setHeader("CamelAwsDdbConsistentRead", true);
-  })
-  .to("aws2-ddb://" + tableName + "?amazonDDBClient=#client");
+## Create the Table
+
+When the route starts, Camel looks whether the table exists. If not, it creates it, when you say how:
+
+```text
+aws2-ddb:orders?keyAttributeName=id&keyAttributeType=HASH&keyScalarType=S&readCapacity=5&writeCapacity=5
 ```
 
--   BatchExecuteStatement (PartiQL batch): this operation runs multiple PartiQL statements in a batch
-    
+The table then has one key, a text with the name `id`. Without these options, the route does not start when the table is missing. This is good for a test. In production, create your tables with the tool that you use for the rest of AWS.
 
-_Java-only: uses `Processor` with AWS SDK `BatchStatementRequest` builders_
+To start without this check, set `enabledInitialDescribeTable=false`. You need this when your user does not have the right `dynamodb:DescribeTable`.
 
-```java
-from("direct:batchPartiql")
-  .process(exchange -> {
-      exchange.getIn().setHeader("CamelAwsDdbOperation", "BatchExecuteStatement");
-      exchange.getIn().setHeader("CamelAwsDdbBatchStatements", List.of(
-          BatchStatementRequest.builder()
-              .statement("INSERT INTO \"MyTable\" VALUE {'key': 'k1', 'data': 'v1'}")
-              .build(),
-          BatchStatementRequest.builder()
-              .statement("INSERT INTO \"MyTable\" VALUE {'key': 'k2', 'data': 'v2'}")
-              .build()));
-  })
-  .to("aws2-ddb://" + tableName + "?amazonDDBClient=#client");
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+```bash
+camel infra run aws dynamodb --background
 ```
 
--   TransactWriteItems: this operation performs a transactional write across one or more tables
-    
+Tell Camel to use it:
 
-_Java-only: uses `Processor` with AWS SDK `TransactWriteItem` builders_
-
-```java
-Map<String, AttributeValue> item = new HashMap<>();
-item.put("key", AttributeValue.builder().s("txKey").build());
-item.put("data", AttributeValue.builder().s("txValue").build());
-
-from("direct:transactWrite")
-  .process(exchange -> {
-      exchange.getIn().setHeader("CamelAwsDdbOperation", "TransactWriteItems");
-      exchange.getIn().setHeader("CamelAwsDdbTransactWriteItems", List.of(
-          TransactWriteItem.builder()
-              .put(Put.builder().tableName("MyTable").item(item).build())
-              .build()));
-  })
-  .to("aws2-ddb://" + tableName + "?amazonDDBClient=#client");
+```properties
+camel.component.aws2-ddb.access-key = accesskey
+camel.component.aws2-ddb.secret-key = secretkey
+camel.component.aws2-ddb.region = us-east-1
+camel.component.aws2-ddb.override-endpoint = true
+camel.component.aws2-ddb.uri-endpoint-override = http://localhost:4566
 ```
 
--   TransactGetItems: this operation performs a transactional read across one or more tables
-    
-
-_Java-only: uses `Processor` with AWS SDK `TransactGetItem` builders_
-
-```java
-Map<String, AttributeValue> key = new HashMap<>();
-key.put("key", AttributeValue.builder().s("txKey").build());
-
-from("direct:transactGet")
-  .process(exchange -> {
-      exchange.getIn().setHeader("CamelAwsDdbOperation", "TransactGetItems");
-      exchange.getIn().setHeader("CamelAwsDdbTransactGetItems", List.of(
-          TransactGetItem.builder()
-              .get(Get.builder().tableName("MyTable").key(key).build())
-              .build()));
-  })
-  .to("aws2-ddb://" + tableName + "?amazonDDBClient=#client");
-```
-
--   BatchWriteItems: this operation puts or deletes multiple items in one or more tables in a single batch
-    
-
-_Java-only: uses AWS SDK `WriteRequest` and `PutRequest` builders_
-
-```java
-Map<String, AttributeValue> item1 = new HashMap<>();
-item1.put("key", AttributeValue.builder().s("bk1").build());
-item1.put("data", AttributeValue.builder().s("bv1").build());
-
-Map<String, List<WriteRequest>> requestItems = new HashMap<>();
-requestItems.put("MyTable", List.of(
-    WriteRequest.builder()
-        .putRequest(PutRequest.builder().item(item1).build())
-        .build()));
-
-from("direct:batchWrite")
-  .process(exchange -> {
-      exchange.getIn().setHeader("CamelAwsDdbOperation", "BatchWriteItems");
-      exchange.getIn().setHeader("CamelAwsDdbBatchWriteItems", requestItems);
-  })
-  .to("aws2-ddb://" + tableName + "?amazonDDBClient=#client");
-```
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

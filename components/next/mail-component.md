@@ -706,7 +706,31 @@ from("imaps://mymailseerver?username=foo&password=secret&searchTerm.subjectOrBod
 Notice we use the `"searchTerm.subjectOrBody"` as a parameter key to indicate that we want to search on mail subject or body, to contain the word "Camel".  
 The class `org.apache.camel.component.mail.SimpleSearchTerm` has a number of options you can configure:
 
-Or to get the new unseen emails going 24 hours back in time, you can do. Notice the "now-24h" syntax. The `fromSentDate`, `toSentDate`, `fromReceivedDate` and `toReceivedDate` options take either `now`, with an optional offset such as `-24h`, or a fixed date in the `yyyy-MM-dd HH:mm:ss` format, such as `2026-11-18 14:30:45`.
+  
+| Option | Default | Description |
+| --- | --- | --- |
+| `unseen` | `true` | Only the mails that are not flagged as SEEN. Set to `false` to also get the seen mails. |
+| `subjectOrBody` |  | The subject or the body contains the text. |
+| `subject` |  | The subject contains the text. |
+| `body` |  | The body contains the text. |
+| `from` |  | The sender (From) contains the text. Only one address, or a part of it. |
+| `to` |  | The recipients (To) contain the text. Only one address, or a part of it. |
+| `fromSentDate` |  | Sent at or after the date. |
+| `toSentDate` |  | Sent at or before the date. |
+| `fromReceivedDate` |  | Received by the mail server at or after the date. |
+| `toReceivedDate` |  | Received by the mail server at or before the date. |
+
+The text options ignore upper and lower case. The date options take one of:
+
+-   `now`, with an optional offset such as `now-24h` or `now-5h30m`. It is computed again at each poll. In an endpoint URI the plus sign is read as a space, so write a date in the future as `RAW(now+24h)`.
+    
+-   a fixed date in the `yyyy-MM-dd HH:mm:ss` format, such as `2026-11-18 14:30:45`, in the time zone of the JVM.
+    
+
+> **Note**
+> An IMAP server searches for dates by day, without the time. For a `now` date, Camel searches for the days that can match, and then checks the time of the mails found. For a fixed date, the mails of the whole day are consumed. POP3 has no dates of receipt, so do not use `fromReceivedDate` and `toReceivedDate` with it.
+
+Or to get the new unseen emails going 24 hours back in time, you can do. Notice the "now-24h" syntax.
 
 **Java**
 

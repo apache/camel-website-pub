@@ -153,7 +153,7 @@ Each different URI is an endpoint of its own, with its own producer and maybe it
 | Kind | Components with this optimization |
 | --- | --- |
 | HTTP | `camel-http`, `camel-jetty`, `camel-netty-http`, `camel-undertow`, `camel-vertx-http` |
-| Messaging | `camel-activemq`, `camel-activemq6`, `camel-amqp`, `camel-hivemq`, `camel-jms`, `camel-kafka`, `camel-paho`, `camel-paho-mqtt5`, `camel-sjms`, `camel-sjms2`, `camel-spring-rabbitmq` |
+| Messaging | `camel-activemq`, `camel-activemq6`, `camel-amqp`, `camel-aws2-sqs`, `camel-hivemq`, `camel-jms`, `camel-kafka`, `camel-paho`, `camel-paho-mqtt5`, `camel-sjms`, `camel-sjms2`, `camel-spring-rabbitmq` |
 | Files | `camel-azure-files`, `camel-file`, `camel-ftp`, `camel-jsch`, `camel-mina-sftp`, `camel-smb` |
 | Others | `camel-caffeine`, `camel-dynamic-router`, `camel-sql` |
 

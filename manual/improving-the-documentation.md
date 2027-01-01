@@ -106,7 +106,8 @@ A summary is an attribute value: it cannot hold a double quote, and a word in br
 | Check | What it does |
 | --- | --- |
 | `mvn generate-resources` in the `docs` folder | Regenerates the symlinks and the navigation of the component pages, and checks the xrefs and navs against your local checkout. It does not know the released versions, so it does not catch an xref to a page that exists only on `main`. |
-| `./local-build.sh quick` in the `docs` folder | Builds the documentation of your checkout into the website. This is what the **PR doc validation** workflow runs on each pull request. See [below](#_local_build_instructions). |
+| `python3 docs/tools/check_links.py` | Finds the duplicate ids and the links to missing sections that stop the build of the website. It takes a few seconds, and is the first step of the **PR doc validation** workflow. |
+| `./local-build.sh quick` in the `docs` folder | Builds the documentation of your checkout into the website. The **PR doc validation** workflow also runs this on each pull request. See [below](#_local_build_instructions). |
 > **Warning**
 > The website build fails on any Antora warning, such as an unresolved xref or a missing image.
 

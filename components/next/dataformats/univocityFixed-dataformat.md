@@ -175,7 +175,7 @@ The options change what you get:
  
 | Option | Result |
 | --- | --- |
-| none |  |
+| none | `[[apple, 5], [kiwi, 1]]` |
 | `asMap=true` | `[{name=apple, qty=5}, {name=kiwi, qty=1}]` |
 | `lazyLoad=true` | An iterator that reads the lines one by one, for large files. Use it with a streaming [Split](../eips/split-eip.md). It keeps the input stream open until the last line is read. When you stop earlier, call its `close` method. |
 

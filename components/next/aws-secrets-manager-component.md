@@ -1,10 +1,6 @@
 # AWS Secrets Manager
 
-The AWS Secrets Manager component supports [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/) service.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon Secrets Manager. More information is available at [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/).
+Use the secrets in AWS Secrets Manager as placeholders, such as for the password of a database. You can also create, read and change secrets from a route.
 
 -   **Category**: Cloud, Management
 -   **Use it as**: Producer only (`to`)
@@ -50,108 +46,70 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws-secrets-manager://label[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (20) | [Component Options](#_generated_component) (23) | [Message Headers](#_generated_headers) (13) | [Message Body](#_generated_body)
 
-### Static credentials, Default Credential Provider and Profile Credentials Provider
+## Use a Secret
 
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Using AWS Secrets Manager Property Function
-
-To use this function, you’ll need to provide credentials to AWS Secrets Manager Service as environment variables:
-
-```bash
-export CAMEL_VAULT_AWS_ACCESS_KEY=accessKey
-export CAMEL_VAULT_AWS_SECRET_KEY=secretKey
-export CAMEL_VAULT_AWS_REGION=region
-```
-
-You can also configure the credentials in the `application.properties` file such as:
-
-```properties
-camel.vault.aws.accessKey = accessKey
-camel.vault.aws.secretKey = secretKey
-camel.vault.aws.region = region
-```
-
-> **Note**
-> if you’re running the application on a Kubernetes based cloud platform, you can initialize the environment variables from a Secret or Configmap to enhance security. You can also enhance security by [setting a Secret property placeholder](../../manual/using-propertyplaceholder.md#_resolving_property_placeholders_on_cloud) which will be initialized at application runtime only.
-
-If you want instead to use the [AWS default credentials provider](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html), you’ll need to provide the following env variables:
-
-```bash
-export CAMEL_VAULT_AWS_USE_DEFAULT_CREDENTIALS_PROVIDER=true
-export CAMEL_VAULT_AWS_REGION=region
-```
-
-You can also configure the credentials in the `application.properties` file such as:
+Most applications only need to read a secret. For this, write a placeholder with `aws:` and the name of the secret, and no route has to do anything:
 
 ```properties
 camel.vault.aws.defaultCredentialsProvider = true
-camel.vault.aws.region = region
+camel.vault.aws.region = eu-west-1
+
+db.user = {{aws:orders-db#username}}
+db.password = {{aws:orders-db#password}}
 ```
 
-It is also possible to specify a particular profile name for accessing AWS Secrets Manager
+The secret `orders-db` is JSON here, and the name of the field is after the `#`. Without the `#`, you get the whole secret. A placeholder works in your routes too.
 
-```bash
-export CAMEL_VAULT_AWS_USE_PROFILE_CREDENTIALS_PROVIDER=true
-export CAMEL_VAULT_AWS_PROFILE_NAME=test-account
-export CAMEL_VAULT_AWS_REGION=region
-```
+To keep an old version, put its ID at the end, such as `{{aws:orders-db#password@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}`.
 
-You can also configure the credentials in the `application.properties` file such as:
+Your user or role needs the right `secretsmanager:GetSecretValue`. This login, with `camel.vault.aws`, is only for the placeholders. The next sections need the one of the component.
+
+[Secrets and Vaults](../../manual/vaults.md) has the rest: a login with a key or a profile, default values, and what happens when AWS does not answer.
+
+With Spring Boot, set `camel.component.aws-secrets-manager.early-resolve-properties=true` to use secrets also for the settings of Spring Boot itself, such as `spring.datasource.password`.
+
+## When a Secret Changes
+
+Camel reads a secret once, when it starts. To get the new value when somebody changes it, or when AWS rotates it, let Camel look for changes:
 
 ```properties
-camel.vault.aws.profileCredentialsProvider = true
-camel.vault.aws.profileName = test-account
-camel.vault.aws.region = region
+camel.vault.aws.refreshEnabled = true
+camel.vault.aws.refreshPeriod = 60000
 ```
 
-> **Note**
-> `camel.vault.aws` configuration only applies to the AWS Secrets Manager properties function (E.g when resolving properties). When using the `operation` option to create, get, list secrets etc., you should provide the usual options for connecting to AWS Services.
+Camel then asks CloudTrail every minute if one of your secrets has changed, and starts the routes again with the new value. Your user or role also needs the right `cloudtrail:LookupEvents`.
 
-At this point, you’ll be able to reference a property in the following way:
+CloudTrail shows a change some minutes late. To know it sooner, let EventBridge send the changes to a queue. See [Read the changes from a queue](../../manual/vaults.md#_read_the_changes_from_a_queue), and [When a reload fails](../../manual/vaults.md#_when_a_reload_fails).
+
+## Work with Secrets in a Route
+
+This route reads a secret, when the name is only known while the route runs:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("{{aws:route}}");
+from("direct:readSecret")
+    .setHeader("CamelAwsSecretsManagerSecretId", simple("${header.shop}-db"))
+    .to("aws-secrets-manager:secrets?operation=getSecret")
+    .unmarshal().json()
+    .log("The user is ${body[username]}");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <to uri="{{aws:route}}"/>
+  <from uri="direct:readSecret"/>
+  <setHeader name="CamelAwsSecretsManagerSecretId">
+    <simple>${header.shop}-db</simple>
+  </setHeader>
+  <to uri="aws-secrets-manager:secrets?operation=getSecret"/>
+  <unmarshal>
+    <json/>
+  </unmarshal>
+  <log message="The user is ${body[username]}"/>
 </route>
 ```
 
@@ -160,379 +118,51 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:readSecret
       steps:
+        - setHeader:
+            name: CamelAwsSecretsManagerSecretId
+            expression:
+              simple:
+                expression: "${header.shop}-db"
         - to:
-            uri: "{{aws:route}}"
-```
-
-Where route will be the name of the secret stored in the AWS Secrets Manager Service.
-
-You could specify a default value in case the secret is not present on AWS Secret Manager:
-
-**Java**
-
-```java
-from("direct:start")
-    .to("{{aws:route:default}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="{{aws:route:default}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "{{aws:route:default}}"
-```
-
-In this case, if the secret doesn’t exist, the property will fall back to "default" as value.
-
-Also, you are able to get a particular field of the secret, if you have, for example, a secret named database of this form:
-
-```bash
-{
-  "username": "admin",
-  "password": "password123",
-  "engine": "postgres",
-  "host": "127.0.0.1",
-  "port": "3128",
-  "dbname": "db"
-}
-```
-
-You’re able to do get single secret value in your route, like for example:
-
-**Java**
-
-```java
-from("direct:start")
-    .log("Username is {{aws:database#username}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <log message="Username is {{aws:database#username}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
+            uri: aws-secrets-manager:secrets
+            parameters:
+              operation: getSecret
+        - unmarshal:
+            json: {}
         - log:
-            message: "Username is {{aws:database#username}}"
+            message: "The user is ${body[username]}"
 ```
 
-Or re-use the property as part of an endpoint.
+The body is the secret, as a text, or as bytes for a binary one. The word `secrets` after the colon is only a label.
 
-You could specify a default value in case the particular field of secret is not present on AWS Secret Manager:
+> **Caution**
+> The secret is now in your message. Do not log the body, and do not send it on.
 
-**Java**
-
-```java
-from("direct:start")
-    .log("Username is {{aws:database#username:admin}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <log message="Username is {{aws:database#username:admin}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            message: "Username is {{aws:database#username:admin}}"
-```
-
-In this case, if the secret doesn’t exist or the secret exists, but the username field is not part of the secret, the property will fall back to "admin" as value.
-
-There is also the syntax to get a particular version of the secret for both the approach, with field/default value specified or only with secret:
-
-**Java**
-
-```java
-from("direct:start")
-    .to("{{aws:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="{{aws:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "{{aws:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"
-```
-
-This approach will return the RAW route secret with the version 'bf9b4f4b-8e63-43fd-a73c-3e2d3748b451'.
-
-**Java**
-
-```java
-from("direct:start")
-    .to("{{aws:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <to uri="{{aws:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: "{{aws:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"
-```
-
-This approach will return the route secret value with version 'bf9b4f4b-8e63-43fd-a73c-3e2d3748b451' or default value in case the secret doesn’t exist or the version doesn’t exist.
-
-**Java**
-
-```java
-from("direct:start")
-    .log("Username is {{aws:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:start"/>
-    <log message="Username is {{aws:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            message: "Username is {{aws:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"
-```
-
-This approach will return the username field of the database secret with version 'bf9b4f4b-8e63-43fd-a73c-3e2d3748b451' or admin in case the secret doesn’t exist or the version doesn’t exist.
-
-For the moment we are not considering the rotation function if any are applied, but it is in the work to be done.
-
-The function reads the string of a secret. A binary secret is read as the UTF-8 text of its bytes, such as a secret created with `binaryPayload=true` from a text body.
-
-The only requirement is adding the camel-aws-secrets-manager jar to your Camel application.
-
-### Testing AWS Secrets Manager Property Function with Localstack
-
-For testing purpose you might want to test the function on Localstack. To make this easier you can use the following two properties in combination with the others:
-
-```properties
-camel.vault.aws.overrideEndpoint = true
-camel.vault.aws.uriEndpointOverride = <localstack_url>
-```
-
-With this you could be able to retrieve secret with the function directly from the Localstack instance.
-
-### Automatic Camel context reloading on Secret Refresh
-
-Being able to reload Camel context on a Secret Refresh could be done by specifying the usual credentials (the same used for AWS Secret Manager Property Function).
-
-With Environment variables:
-
-```bash
-export CAMEL_VAULT_AWS_USE_DEFAULT_CREDENTIALS_PROVIDER=true
-export CAMEL_VAULT_AWS_REGION=region
-```
-
-or as plain Camel main properties:
-
-```properties
-camel.vault.aws.defaultCredentialsProvider = true
-camel.vault.aws.region = region
-```
-
-Or by specifying accessKey/SecretKey and region, instead of using the default credentials provider chain.
-
-To enable the automatic refresh, you’ll need additional properties to set:
-
-```properties
-camel.vault.aws.refreshEnabled=true
-camel.vault.aws.refreshPeriod=60000
-camel.vault.aws.secrets=Secret
-camel.main.context-reload-enabled = true
-```
-
-where `camel.vault.aws.refreshEnabled` will enable the automatic context reload, `camel.vault.aws.refreshPeriod` is the interval of time between two different checks for update events and `camel.vault.aws.secrets` is a regex representing the secrets we want to track for updates.
-
-Note that `camel.vault.aws.secrets` is not mandatory: if not specified the task responsible for checking updates events will take into accounts or the properties with an `aws:` prefix.
-
-If the reload fails (for example a route cannot start because the system it connects to is briefly unreachable), a later check retries it up to `camel.vault.aws.refreshMaxReloadAttempts` times (10 by default). When the limit is reached, the current update is logged as a terminal failure and marked as seen, so later secret rotations can still trigger a reload. With SQS notifications, the message is deleted after a successful reload or when the current update reaches this terminal-failure limit.
-
-### Automatic Camel context reloading on Secret Refresh with Eventbridge and AWS SQS Services
-
-Another option is to use AWS EventBridge in conjunction with the AWS SQS service.
-
-On the AWS side, the following resources need to be created:
-
--   an AWS Couldtrail trail
-    
--   an AWS SQS Queue
-    
--   an Eventbridge rule of the following kind
-    
-
-```json
-{
-  "source": ["aws.secretsmanager"],
-  "detail-type": ["AWS API Call via CloudTrail"],
-  "detail": {
-    "eventSource": ["secretsmanager.amazonaws.com"]
-  }
-}
-```
-
-This rule will make the event related to AWS Secrets Manager filtered
-
--   You need to set the a Rule target to the AWS SQS Queue for Eventbridge rule
-    
--   You need to give permission to the Eventbrige rule, to write on the above SQS Queue. For doing this you’ll need to define a json file like this:
-    
-
-```json
-{
-    "Policy": "{\"Version\":\"2012-10-17\",\"Id\":\"<queue_arn>/SQSDefaultPolicy\",\"Statement\":[{\"Sid\": \"EventsToMyQueue\", \"Effect\": \"Allow\", \"Principal\": {\"Service\": \"events.amazonaws.com\"}, \"Action\": \"sqs:SendMessage\", \"Resource\": \"<queue_arn>\", \"Condition\": {\"ArnEquals\": {\"aws:SourceArn\": \"<eventbridge_rule_arn>\"}}}]}"
-}
-```
-
-Change the values for queue\_arn and eventbridge\_rule\_arn, save the file with policy.json name and run the following command with AWS CLI
-
-```bash
-aws sqs set-queue-attributes --queue-url <queue_url> --attributes file://policy.json
-```
-
-where queue\_url is the AWS SQS Queue URL of the just created Queue.
-
-Now you should be able to set up the configuration on the Camel side. To enable the SQS notification add the following properties:
-
-```properties
-camel.vault.aws.refreshEnabled=true
-camel.vault.aws.refreshPeriod=60000
-camel.vault.aws.secrets=Secret
-camel.main.context-reload-enabled = true
-camel.vault.aws.useSqsNotification=true
-camel.vault.aws.sqsQueueUrl=<queue_url>
-```
-
-where queue\_url is the AWS SQS Queue URL of the just created Queue.
-
-Whenever an event of PutSecretValue for the Secret named 'Secret' will happen, a message will be enqueued in the AWS SQS Queue and consumed on the Camel side and a context reload will be triggered.
-
-The task polls the queue without waiting for messages (`WaitTimeSeconds` is 0, whatever the receive wait time set on the queue): it checks again after the refresh period.
-
-> **Note**
-> The refresh task runs on the thread that runs all the periodic tasks of the Camel context. So that an AWS service that does not answer cannot hold that thread, each call of the task to CloudTrail or SQS times out after 10 seconds (retries included), and the task tries again on its next run.
-
-### Secrets Manager Producer operations
-
-Camel-AWS-Secrets-manager component provides the following operation on the producer side:
-
--   listSecrets
-    
--   createSecret
-    
--   deleteSecret
-    
--   describeSecret
-    
--   rotateSecret
-    
--   getSecret
-    
--   batchGetSecret
-    
--   updateSecret
-    
--   replicateSecretToRegions
-    
--   restoreSecret
-    
--   putSecretValue
-    
-
-The `operation` option selects what to do (the `CamelAwsSecretsManagerOperation` header overrides it per message), and the secret to work on comes from a header: `CamelAwsSecretsManagerSecretName` when creating a secret, `CamelAwsSecretsManagerSecretId` (the name or the ARN) for the other operations. The path of the endpoint is a logical name for the client, not a secret. With `pojoRequest=true` the message body is the AWS SDK request object instead.
-
-#### Creating a secret
-
-The message body is the value of the secret, stored as the string of the secret. With `binaryPayload=true` the bytes of the message body are stored as the binary of the secret instead (a text body is stored as its bytes in the charset of the exchange, UTF-8 by default). The `updateSecret` and `putSecretValue` operations take the value the same way; `updateSecret` without a message body changes only the description from the `CamelAwsSecretsManagerSecretDescription` header, and does not create a new version of the secret value:
+This one creates a secret. The body is its value:
 
 **Java**
 
 ```java
 from("direct:createSecret")
-    .setHeader(SecretsManagerConstants.SECRET_NAME, constant("database"))
-    .setBody(constant("{\"username\":\"camel\",\"password\":\"secret\"}"))
-    .to("aws-secrets-manager:secrets?operation=createSecret&region=eu-west-1&useDefaultCredentialsProvider=true");
+    .setHeader("CamelAwsSecretsManagerSecretName", constant("hamburg-db"))
+    .setBody(constant("{\"username\": \"shop\", \"password\": \"changeit\"}"))
+    .to("aws-secrets-manager:secrets?operation=createSecret");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:createSecret"/>
-    <setHeader name="CamelAwsSecretsManagerSecretName">
-        <constant>database</constant>
-    </setHeader>
-    <setBody>
-        <constant>{"username":"camel","password":"secret"}</constant>
-    </setBody>
-    <to uri="aws-secrets-manager:secrets?operation=createSecret&amp;region=eu-west-1&amp;useDefaultCredentialsProvider=true"/>
+  <from uri="direct:createSecret"/>
+  <setHeader name="CamelAwsSecretsManagerSecretName">
+    <constant>hamburg-db</constant>
+  </setHeader>
+  <setBody>
+    <constant>{"username": "shop", "password": "changeit"}</constant>
+  </setBody>
+  <to uri="aws-secrets-manager:secrets?operation=createSecret"/>
 </route>
 ```
 
@@ -547,167 +177,89 @@ from("direct:createSecret")
             name: CamelAwsSecretsManagerSecretName
             expression:
               constant:
-                expression: database
+                expression: hamburg-db
         - setBody:
             expression:
               constant:
-                expression: '{"username":"camel","password":"secret"}'
+                expression: '{"username": "shop", "password": "changeit"}'
         - to:
             uri: aws-secrets-manager:secrets
             parameters:
               operation: createSecret
-              region: eu-west-1
-              useDefaultCredentialsProvider: true
 ```
 
-#### Getting a secret
+## Login
 
-The message body becomes the value of the secret, and the `CamelAwsSecretsManagerSecretVersionId` response header is set to the version id of the retrieved secret. The body is what the secret has, whatever the `binaryPayload` option says: a `String` for a string secret, and a `byte[]` for a binary secret.
+Tell Camel to log in the same way as the AWS command line:
 
-The `batchGetSecret` operation gets the secrets of the `CamelAwsSecretsManagerSecretIds` header, a `Collection` of names or a comma separated `String`: the body is a `List` of their values (a `String` or a `byte[]` for each secret, as above), and the `CamelAwsSecretsManagerSecretVersionIds` header is the `List` of their version ids, in the same order. When a secret cannot be read, the exchange fails with a message that names the secret, the error code and the error message.
-
-**Java**
-
-```java
-from("direct:getSecret")
-    .setHeader(SecretsManagerConstants.SECRET_ID, constant("database"))
-    .to("aws-secrets-manager:secrets?operation=getSecret&region=eu-west-1&useDefaultCredentialsProvider=true")
-    .log("The database secret is ${body}");
+```properties
+camel.component.aws-secrets-manager.use-default-credentials-provider = true
+camel.component.aws-secrets-manager.region = eu-west-1
 ```
 
-**XML**
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
 
-```xml
-<route>
-    <from uri="direct:getSecret"/>
-    <setHeader name="CamelAwsSecretsManagerSecretId">
-        <constant>database</constant>
-    </setHeader>
-    <to uri="aws-secrets-manager:secrets?operation=getSecret&amp;region=eu-west-1&amp;useDefaultCredentialsProvider=true"/>
-    <log message="The database secret is ${body}"/>
-</route>
-```
+Your user or role needs the right of each operation that you use, such as `secretsmanager:GetSecretValue` and `secretsmanager:CreateSecret`.
 
-**YAML**
+## All Operations
 
-```yaml
-- route:
-    from:
-      uri: direct:getSecret
-      steps:
-        - setHeader:
-            name: CamelAwsSecretsManagerSecretId
-            expression:
-              constant:
-                expression: database
-        - to:
-            uri: aws-secrets-manager:secrets
-            parameters:
-              operation: getSecret
-              region: eu-west-1
-              useDefaultCredentialsProvider: true
-        - log:
-            message: "The database secret is ${body}"
-```
+Set the operation with the option `operation`, or for one message with the header `CamelAwsSecretsManagerOperation`. The names of all headers start with `CamelAwsSecretsManager`, which is left out here. `SecretId` is the name or the ARN of the secret.
 
-#### Deleting a secret
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| `getSecret` | Reads a secret. `SecretVersionId` has the ID of its version afterwards | `SecretId` |
+| `batchGetSecret` | Reads several secrets. The body is a list of them, in the same order. When one fails, the route fails | `SecretIds` |
+| `listSecrets` | Lists the secrets, without their values | `MaxResults`, `NextToken` |
+| `describeSecret` | Shows a secret without its value | `SecretId` |
+| `createSecret` | Creates a secret from the body | `SecretName`, `SecretDescription` |
+| `putSecretValue` | Gives a secret a new value from the body | `SecretId` |
+| `updateSecret` | The same, and also changes the description. Without a body, it changes only the description | `SecretId`, `SecretDescription` |
+| `rotateSecret` | Starts the rotation of a secret, with a Lambda function | `SecretId`, `LambdaRotationFunctionArn` |
+| `replicateSecretToRegions` | Copies a secret to other regions | `SecretId`, `SecretReplicationRegions` |
+| `deleteSecret` | See below | `SecretId`, `SecretForceDeletion` |
+| `restoreSecret` | Brings a deleted secret back | `SecretId` |
 
-The secret is scheduled for deletion with the default recovery window; the `CamelAwsSecretsManagerSecretForceDeletion` header set to `true` deletes it without a retention period:
+-   **Several names** go into one header with commas between them, or as a list.
+    
+-   **A long list** comes in pages. When the header `CamelAwsSecretsManagerIsTruncated` is `true`, call it again, with the header `CamelAwsSecretsManagerNextToken` that the last call has set.
+    
+-   **For a binary secret**, set `binaryPayload=true`. The bytes of the body are then the secret.
+    
+-   **A deleted secret** can be restored for 30 days. With the header `CamelAwsSecretsManagerSecretForceDeletion` set to `true`, it is gone at once.
+    
 
-**Java**
+With `pojoRequest=true`, the body is a request that you have made with the AWS library, and Camel sends it as it is.
 
-```java
-from("direct:deleteSecret")
-    .setHeader(SecretsManagerConstants.SECRET_ID, constant("database"))
-    .to("aws-secrets-manager:secrets?operation=deleteSecret&region=eu-west-1&useDefaultCredentialsProvider=true");
-```
+## Try It Without an Account
 
-**XML**
-
-```xml
-<route>
-    <from uri="direct:deleteSecret"/>
-    <setHeader name="CamelAwsSecretsManagerSecretId">
-        <constant>database</constant>
-    </setHeader>
-    <to uri="aws-secrets-manager:secrets?operation=deleteSecret&amp;region=eu-west-1&amp;useDefaultCredentialsProvider=true"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:deleteSecret
-      steps:
-        - setHeader:
-            name: CamelAwsSecretsManagerSecretId
-            expression:
-              constant:
-                expression: database
-        - to:
-            uri: aws-secrets-manager:secrets
-            parameters:
-              operation: deleteSecret
-              region: eu-west-1
-              useDefaultCredentialsProvider: true
-```
-
-#### Listing the secrets
-
-The message body becomes the `ListSecretsResponse` of the AWS SDK, with the list of the secrets in the region; the `CamelAwsSecretsManagerMaxResults` header limits how many are returned. The producer returns one page: when there are more secrets, the `CamelAwsSecretsManagerIsTruncated` header is `true` and the `CamelAwsSecretsManagerNextToken` header has the token of the next page; send the message again with that header to get the next page:
-
-**Java**
-
-```java
-from("direct:listSecrets")
-    .to("aws-secrets-manager:secrets?operation=listSecrets&region=eu-west-1&useDefaultCredentialsProvider=true")
-    .log("The secrets are ${body}");
-```
-
-**XML**
-
-```xml
-<route>
-    <from uri="direct:listSecrets"/>
-    <to uri="aws-secrets-manager:secrets?operation=listSecrets&amp;region=eu-west-1&amp;useDefaultCredentialsProvider=true"/>
-    <log message="The secrets are ${body}"/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: direct:listSecrets
-      steps:
-        - to:
-            uri: aws-secrets-manager:secrets
-            parameters:
-              operation: listSecrets
-              region: eu-west-1
-              useDefaultCredentialsProvider: true
-        - log:
-            message: "The secrets are ${body}"
-```
-
-### Using AWS Secrets Manager Property Function in Spring Boot for Early resolving properties
-
-AWS Secrets Manager Spring Boot component starter offers the ability to early resolve properties, so the end user could resolve properties directly in the application.properties before both Spring Boot runtime and Camel context will start.
-
-This could be accomplished in the following way. You should specified this property in your application.properties file:
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
 
 ```bash
-camel.component.aws-secrets-manager.early-resolve-properties=true
+camel infra run aws secrets-manager --background
 ```
 
-This will enable the feature so you’ll be able to resolved properties, in your application.properties file, like:
+For the placeholders, tell Camel to use it:
 
-```bash
-foo = aws:database/prod#password
+```properties
+camel.vault.aws.accessKey = accesskey
+camel.vault.aws.secretKey = secretkey
+camel.vault.aws.region = us-east-1
+camel.vault.aws.overrideEndpoint = true
+camel.vault.aws.uriEndpointOverride = http://localhost:4566
 ```
+
+For the routes that work with secrets, set the same for the component:
+
+```properties
+camel.component.aws-secrets-manager.access-key = accesskey
+camel.component.aws-secrets-manager.secret-key = secretkey
+camel.component.aws-secrets-manager.region = us-east-1
+camel.component.aws-secrets-manager.override-endpoint = true
+camel.component.aws-secrets-manager.uri-endpoint-override = http://localhost:4566
+```
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

@@ -1,10 +1,9 @@
 # AWS CloudWatch
 
-The AWS2 Cloudwatch component allows messages to be sent to an [Amazon CloudWatch](https://aws.amazon.com/cloudwatch/) metrics. The implementation of the Amazon API is provided by the [AWS SDK](https://aws.amazon.com/sdkforjava/).
+Send metrics to Amazon CloudWatch, such as the number of orders, and ask for metrics and alarms.
 
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon CloudWatch. More information is available at [Amazon CloudWatch](https://aws.amazon.com/cloudwatch/).
+> **Tip**
+> For metrics about your routes, such as how many messages they have processed, use [Micrometer](micrometer-component.md), which can also send to CloudWatch.
 
 -   **Category**: Cloud, Monitoring
 -   **Use it as**: Producer only (`to`)
@@ -50,64 +49,29 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-cw://namespace[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (22) | [Component Options](#_generated_component) (25) | [Message Headers](#_generated_headers) (14) | [Message Body](#_generated_body)
 
-The metrics will be created if they don’t already exist.
+## Example
 
-Required CW component options
-
-You have to provide the amazonCwClient in the Registry, your accessKey and secretKey, or set useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials to true, to access the [Amazon’s CloudWatch](https://aws.amazon.com/cloudwatch/).
-
-## Usage
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-### Advanced CloudWatchClient configuration
-
-If you need more control over the `CloudWatchClient` instance configuration you can create your own instance and refer to it from the URI:
+This route sends the total of each order as a metric:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("aws2-cw://namespace?amazonCwClient=#client");
+from("direct:order")
+    .setHeader("CamelAwsCwMetricValue", simple("${header.total}"))
+    .to("aws2-cw:Shop?name=OrderTotal&unit=None");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
-  <to uri="aws2-cw://namespace?amazonCwClient=#client"/>
+  <from uri="direct:order"/>
+  <setHeader name="CamelAwsCwMetricValue">
+    <simple>${header.total}</simple>
+  </setHeader>
+  <to uri="aws2-cw:Shop?name=OrderTotal&amp;unit=None"/>
 </route>
 ```
 
@@ -116,76 +80,104 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:order
       steps:
+        - setHeader:
+            name: CamelAwsCwMetricValue
+            expression:
+              simple:
+                expression: "${header.total}"
         - to:
-            uri: aws2-cw://namespace
+            uri: aws2-cw:Shop
             parameters:
-              amazonCwClient: "#client"
+              name: OrderTotal
+              unit: None
 ```
 
-The `#client` refers to a `CloudWatchClient` in the Registry.
+`Shop` is the namespace, which is a name of your choice to keep your metrics together. Without a value, Camel sends `1`, so this is all you need to count something: `aws2-cw:Shop?name=OrdersReceived`.
 
-## Examples
+> **Important**
+> AWS charges for each metric and each call. When you have many messages, collect the values first, see [Many Values in One Call](#_many_values_in_one_call).
 
-### Producer Example
+## Login
 
-**Java**
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-cw.use-default-credentials-provider = true
+camel.component.aws2-cw.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right `cloudwatch:PutMetricData`.
+
+## Describe a Metric
+
+You can set each part as an option of the endpoint, or for one message as a header:
+
+  
+| Header | Option | What it is |
+| --- | --- | --- |
+| `CamelAwsCwMetricName` | `name` | The name. Required |
+| `CamelAwsCwMetricValue` | `value` | The value: `1` by default |
+| `CamelAwsCwMetricUnit` | `unit` | Such as `Count`, `Bytes` or `Seconds`, and `Count` by default. An unknown unit fails |
+| `CamelAwsCwMetricTimestamp` | `timestamp` | The time. In the header, it is an `Instant` or a `Date`. By default, it is now |
+| `CamelAwsCwMetricDimensions` |  | A `Map` to tell values apart, such as with `shop` and `Hamburg`. Each combination is a metric of its own, which you pay |
+| `CamelAwsCwMetricNamespace` | The name after the colon | The namespace |
+
+### Many Values in One Call
+
+When the body is a `MetricDatum` of the AWS library, or a list of them, Camel sends them in one call. This route sends the totals of one minute:
+
+_Java-only: the metrics are objects of the AWS library_
 
 ```java
-from("direct:start")
-  .to("aws2-cw://http://camel.apache.org/aws-cw");
+from("direct:orders")
+    .setBody(e -> MetricDatum.builder().metricName("OrderTotal")
+        .value(e.getMessage().getHeader("total", Double.class))
+        .timestamp(Instant.now()).build())
+    .aggregate(constant(true), new GroupedBodyAggregationStrategy())
+        .completionInterval(60000).completionSize(1000)
+        .to("aws2-cw:Shop")
+    .end();
 ```
 
-**XML**
+AWS takes up to 1,000 values in one call. A longer list fails.
 
-```xml
-<route>
-  <from uri="direct:start"/>
-  <to uri="aws2-cw://http://camel.apache.org/aws-cw"/>
-</route>
+## All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsCwOperation`. Without it, the operation is `putMetricData`. The names of all headers start with `CamelAwsCw`, which is left out here.
+
+  
+| Operation | What it does | Headers that it reads |
+| --- | --- | --- |
+| `putMetricData` | Sends metrics | `MetricName`, `MetricValue`, `MetricUnit`, `MetricTimestamp`, `MetricDimensions`, `MetricNamespace` |
+| `listMetrics` | Lists the metrics of the namespace | `MetricNamespace`, `MetricName`, `MetricDimensions`, `NextToken` |
+| `describeAlarms` | Lists the alarms, such as all with the state `ALARM` | `AlarmName`, `AlarmState`, `MaxResults`, `NextToken` |
+| `describeAlarmsForMetric` | Lists the alarms of one metric | `MetricNamespace`, `MetricName`, `MetricDimensions` |
+
+A list comes in pages. When the header `CamelAwsCwIsTruncated` is `true`, call it again, with the header `CamelAwsCwNextToken` that the last call has set.
+
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+```bash
+camel infra run aws cloud-watch --background
 ```
 
-**YAML**
+Tell Camel to use it:
 
-```yaml
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: aws2-cw://http://camel.apache.org/aws-cw
+```properties
+camel.component.aws2-cw.access-key = accesskey
+camel.component.aws2-cw.secret-key = secretkey
+camel.component.aws2-cw.region = us-east-1
+camel.component.aws2-cw.override-endpoint = true
+camel.component.aws2-cw.uri-endpoint-override = http://localhost:4566
 ```
 
-and sends something like
-
-_Java-only: setting CloudWatch metric headers programmatically_
-
-```java
-exchange.getIn().setHeader(Cw2Constants.METRIC_NAME, "ExchangesCompleted");
-exchange.getIn().setHeader(Cw2Constants.METRIC_VALUE, "2.0");
-exchange.getIn().setHeader(Cw2Constants.METRIC_UNIT, "Count");
-```
-
-### The metric data of putMetricData
-
-The `putMetricData` operation sends the body when it is a `MetricDatum`, or a collection or an array of `MetricDatum` (each element must be a `MetricDatum`, otherwise the exchange fails; an empty collection or array fails the exchange too, as there is no metric to put). For any other body, the metric is built from the headers and the options: `CamelAwsCwMetricName` or the `name` option, `CamelAwsCwMetricValue` or the `value` option (1 by default), `CamelAwsCwMetricUnit` or the `unit` option (`Count` by default), and `CamelAwsCwMetricTimestamp` or the `timestamp` option.
-
-The unit is the name of a `StandardUnit` of the AWS SDK, such as `Count`, `Bytes` or `Kilobytes/Second`, in any case; an unknown unit fails the exchange. The timestamp header is an `Instant` or a `java.util.Date`.
-
-Amazon CloudWatch accepts at most 1000 `MetricDatum` in one `PutMetricData` call. A larger body fails the exchange locally, with a message that gives the size, instead of being rejected by the service after a full round trip; split the body first, for example with the split EIP.
-
-### Operations
-
- 
-| Operation | Description |
-| --- | --- |
-| `putMetricData` | Puts the metric data of the body, or of the headers and options. See [The metric data of putMetricData](#_the_metric_data_of_putmetricdata). |
-| `listMetrics` | Lists the metrics, filtered by the `CamelAwsCwMetricNamespace` and `CamelAwsCwMetricName` headers (or the `namespace` and `name` options) and by the `CamelAwsCwMetricDimensions` header. The body is the `ListMetricsResponse`. The producer sets `CamelAwsCwNextToken` and `CamelAwsCwIsTruncated`; send the next token back in `CamelAwsCwNextToken` for the next page. |
-| `describeAlarms` | Describes the alarms. The body is the `DescribeAlarmsResponse`. |
-| `describeAlarmsForMetric` | Describes the alarms of one metric. The namespace and the metric name are required, from the headers or the options, and the `CamelAwsCwMetricDimensions` header narrows the metric further. The body is the `DescribeAlarmsForMetricResponse`. |
-
-The `CamelAwsCwMetricDimensions` header is a `Map`. Its keys and values are converted to `String`, so a map built with a Simple expression, which often carries numbers or booleans, works; an entry that cannot be converted fails the exchange with a message that names the header.
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 

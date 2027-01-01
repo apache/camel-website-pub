@@ -131,13 +131,20 @@ When several instances of your application read the same table, each row should 
 | --- | --- | --- |
 | Delete the rows (the default) | No | No, one waits for the other |
 | **Delete the rows, with `skipLockedEntity=true`** | No | **Yes** |
-| Mark the rows with `@Consumed` | **Yes, often** | No |
-| Mark the rows, with `skipLockedEntity=true` | **Yes, sometimes** | Yes |
+| Mark the rows with `@Consumed` | No | No, one waits for the other |
+| **Mark the rows, with `skipLockedEntity=true`** | No | **Yes** |
 | **Mark the rows, with a native query that locks** | No | **Yes** |
 
-The reason is that Camel first reads the list, and then locks one row after the other. Another instance can finish a row in between. A deleted row is gone then, but a marked row is still there.
+So use `skipLockedEntity=true` when you want the instances to share the work.
 
-To mark rows safely, let the database lock them in the query. This works with PostgreSQL, MySQL and MariaDB, among others:
+Camel first reads the list, and then locks one row after the other. Another instance can finish a row in between. So Camel reads the row again when it has the lock. If the row has changed, your route does not get it. When it still matches your query, Camel reads it again at once, with its new values.
+
+A row that changes all the time may have to wait long, such as one with a column for the last sign of life. Leave such a column out of the entity, or set `consumeLockEntity=false` to turn the check off.
+
+> **Note**
+> Camel compares the simple fields of the entity, such as texts, numbers, dates and enums. It does not see a change of a relation to another entity, of a collection, or of a field with your own type. It does not check the row with `consumeLockEntity=false`, or with a `lockModeType` that works with the version of the entity: the optimistic ones and `PESSIMISTIC_FORCE_INCREMENT`. And it does not check the row with OpenJPA.
+
+If your `@Consumed` method changes only such a field, or if you use OpenJPA, let the database lock the rows in the query. This works with PostgreSQL, MySQL and MariaDB, among others:
 
 **Java**
 

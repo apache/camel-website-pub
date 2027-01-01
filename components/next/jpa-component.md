@@ -310,8 +310,8 @@ from("jpa:com.example.Ticket?namedQuery=newTickets")
 
 The row then counts as done. So it is deleted, or its `@Consumed` method is called.
 
-> **Warning**
-> **With several instances of your application**, rows can be processed twice, or one instance waits for the other. See [Several Instances](others/jpa-consumer.md#_skipping_the_locked_entities).
+> **Tip**
+> **With several instances of your application**, one instance waits for the other. Use `skipLockedEntity=true` to let them share the work. See [Several Instances](others/jpa-consumer.md#_skipping_the_locked_entities).
 
 ## More About JPA
 

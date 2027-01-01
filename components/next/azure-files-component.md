@@ -61,9 +61,9 @@ Jump to: [Endpoint Options](#_generated_endpoint) (103) | [Component Options](#_
 
 Where **directory** represents the underlying directory. The directory is a relative path and does not include the share name. The relative path can contain nested folders, such as `inbox/spam`. It defaults to the share root directory.
 
-The `autoCreate` option is supported for the directory; when consumer or producer starts, there’s an additional operation performed to create the directory configured for the endpoint. The default value for `autoCreate` is `true`. On the contrary, the share must exist; it is not automatically created.
+The `autoCreate` option is supported for the directory (default `true`). The consumer creates its starting directory when the route starts, while the producer connects and creates missing directories lazily when it writes a file. On the contrary, the share must exist; it is not automatically created.
 
-When the consumer cannot create the directory as the route starts, for example because the identity is not allowed to create directories in the share, or the share refuses the credentials, the route still starts: the consumer logs a WARN and tries again on each poll.
+When the consumer cannot create the directory as the route starts, for example because the identity is not allowed to create directories in the share, or the share refuses the credentials, the route still starts: the consumer logs a WARN and tries again on each poll. A route with a producer also starts when the share is unreachable or refuses credentials, and fails on the exchange when it tries to write.
 
 If no **port** number is provided, Camel will provide default values according to the protocol (https 443).
 

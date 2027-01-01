@@ -92,7 +92,7 @@ You need a second JAR, which has the clock:
 | `camel-quartz` | Add it, unless you use Spring Boot. The Camel CLI adds it for you | The numbers of the days are different, see [Cron Expressions](#_cron_expressions) |
 | `camel-spring` | Spring Boot has it already, so `camel-cron-starter` is all you need | No year |
 > **Note**
-> Do not add `camel-quartz` to a Spring Boot application for this component. With both JARs, it is not certain which one is used, and it can be another one in your IDE than in production. When you want Quartz, use its [own component](quartz-component.md).
+> Do not add `camel-quartz` to a Spring Boot application for this component. With both JARs, you have to [choose one](#_choose_the_service). When you want Quartz, use its [own component](quartz-component.md).
 
 Times are in the time zone of the JVM. This is mostly UTC in a container.
 
@@ -122,6 +122,16 @@ An expression has 5 to 7 parts:
     
 -   With Spring, `*/n` does not work for the day of the week in the form with 5 parts.
     
+
+## Choose the Service
+
+With both JARs, Camel uses the first one on the classpath, and logs a warning. This can be another one in your IDE than in production, and they do not read all schedules the same way: `5` as the day of the week is Friday with Spring, and Thursday with Quartz. Set `cronService` to `quartz` or `spring` to choose:
+
+```properties
+camel.component.cron.cron-service=quartz
+```
+
+You can also write `camel.component.cron.cronService`. The value can also be the name of your own `CamelCronService` bean. With a name that does not exist, the component does not start.
 
 ## Several Instances
 

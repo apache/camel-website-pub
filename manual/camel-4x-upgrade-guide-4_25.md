@@ -5,14 +5,20 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-566 entries in this guide:
+580 entries in this guide:
 
--   202 Breaking
--   326 Behavior change
--   22 Deprecation
--   16 Good to know
+-   205 Breaking
+-   335 Behavior change
+-   23 Deprecation
+-   17 Good to know
 
 ## Upgrading Camel 4.24 to 4.25
+
+### camel-aws2-timestream - deprecated
+
+Deprecation
+
+The `camel-aws2-timestream` component is deprecated. It uses Amazon Timestream for LiveAnalytics, which AWS has closed to new customers since June 20, 2025. The component works as before for existing customers, and there is no decision yet about when to remove it. AWS recommends Amazon Timestream for InfluxDB for new applications.
 
 ### camel-azure-schema-registry - deprecated
 
@@ -163,6 +169,12 @@ With `onException` and `continued(true)`, the route now runs all its steps. Befo
 
 The `onCompletion` of the route now runs for such an error too. Before, it only ran with `noErrorHandler`.
 
+### camel-core - a large file or cached stream is clipped without reading all of it
+
+Behavior change
+
+When a body is clipped for the log, the tracer or the debugger, Camel now reads only the start of a file or a cached stream that is larger than 128 KB and than 4 times the maximum number of characters. The text then ends with the size in bytes, such as `[Body clipped after 1000 chars, total size is 300000 bytes]`, and not with `total length is` and the number of characters. A custom type converter to `String` is not used for such a body.
+
 ### camel-core - a route dump has the rest configuration, and the error handler of all the routes
 
 Behavior change
@@ -253,6 +265,14 @@ Breaking
 A route can now fail where these EIPs left out an option before. To leave out such an option as before, use a builder without it for these EIPs. `enrich`, `pollEnrich` and `toD` can now fail for each message when a file endpoint has `fileName("{{?key}}")` and the property has a value (CAMEL-28992).
 
 `enrich`, `enrichWith`, `pollEnrich` and `pollEnrichWith` now read the builder again when Camel creates their processor. Before, they read it only in the DSL method. So do not change a builder after you pass it to one of them.
+
+### camel-core - error handler: an invalid delayPattern fails the start
+
+Breaking
+
+The `delayPattern` of an error handler, an `onException` or a `RedeliveryPolicy` bean is now checked when it is configured, so a route with an invalid pattern does not start. Before, a pattern that could not be read, such as `5:1000,10:5000` or `5:1s`, failed with a `NumberFormatException` at a redelivery, and with limits that were not in ascending order, such as `10:5000;5:1000`, redeliveries 1 to 9 had no delay.
+
+Write the pattern as `limit:delay` groups with a semicolon between them, without spaces, with the delays in milliseconds and the limits in ascending order, such as `5:1000;10:5000`.
 
 ### camel-core - Failover load balancer in round robin mode waits before it calls all endpoints again
 
@@ -774,6 +794,16 @@ The Cache EIP reads a stream body (such as the body after an HTTP call) into a `
 The `state-store` component fails a `put` or `putIfAbsent` of a body that is not a `String`, a `byte[]`, a stream (converted as before) or `null`, such as a `List` or a `Map`, which the stores kept before (a persistent store when it was `Serializable`). Convert the body first.
 
 The default `replace` and `delete(key, expected)` of `KeyValueRepository` now match a stored `null` with an expected `null`, as the stores that override them do, and the default `putIfAbsent` no longer replaces a stored `null`.
+
+### camel-support - receive with a timeout waits for the first poll of a scheduled consumer
+
+Behavior change
+
+A `PollingConsumer`, which `ConsumerTemplate`, Poll EIP and Poll Enrich EIP use, waits for at least one poll of a scheduled consumer (such as `sql` or `imap`), also when its timeout is shorter. The wait did not include the `initialDelay` of the endpoint, 1 second by default: a first `receive(uri, 500)` returned `null` before the consumer had polled at all. Until the first poll is done, it now waits for at least `initialDelay` plus `delay`, so it can take longer to return `null`. A message is still returned as soon as it arrives. Set a shorter `initialDelay` on the endpoint to wait less.
+
+The minimum wait now also follows the `timeUnit` of the endpoint, on each call: with `delay=5&timeUnit=SECONDS` it is 5 seconds, where it was 5 milliseconds.
+
+Nothing changes for `receiveNoWait` and a timeout of 0, for the file based components, and for the `initialDelay` of an endpoint with a `scheduler` of its own, such as `quartz`.
 
 ### camel-util - more values are shown as xxxxxx in a URI
 
@@ -1538,6 +1568,21 @@ Behavior change
 
 The `sortAttributeName` option of the consumer now compares whole numbers, such as `ApproximateReceiveCount` or `SequenceNumber`, by their value, so `2` comes before `10`. Before, the values were compared as text. A message without the attribute still comes first.
 
+### camel-aws2-sqs - toD uses one endpoint for all queues
+
+Behavior change
+
+A `toD` with the queue name from the message, such as `toD("aws2-sqs:${header.queue}")`, now uses one endpoint and one SQS client for all the queues, instead of one for each queue. The queue name is in the new header `CamelAwsSqsOverrideQueueName` during the send. The messages go to the same queues as before.
+
+-   The endpoint has the text of the expression as its name, as `aws2-sqs://${header.queue}`. Code that looks for the endpoint of one queue no longer finds it, for example `mockEndpoints("aws2-sqs:orders")` in a test, `interceptSendToEndpoint`, or a dashboard that goes by the endpoint uri or the name of a span. Use a pattern such as `aws2-sqs:*`, and check the header.
+    
+-   The queue is looked up, and created or updated as the options of the endpoint say, when the first message for it is sent. If it does not exist, the message fails with a `QueueDoesNotExistException` that has the name of the queue.
+    
+-   If producer health checks are enabled, there is one check for the `toD`, which calls `ListQueues`, instead of one for each queue.
+    
+
+Set `allowOptimisedComponents=false` on the `toD` for the old behavior.
+
 ### camel-aws2-sqs, camel-aws2-kinesis - producer health checks
 
 Behavior change
@@ -1583,6 +1628,12 @@ The `CamelMessageTimestamp` header of the consumer now keeps the milliseconds of
 
 The `CamelAzureEventHubsOffset` header (a `Long`) is deprecated, because the Azure SDK deprecated the numeric offset, which does not work for geo-replicated namespaces. Use the new `CamelAzureEventHubsOffsetString` header (a `String`).
 
+### camel-azure-files - producer connects lazily instead of at route start
+
+Behavior change
+
+The `azure-files` producer now connects lazily on the first exchange instead of when the route starts, matching the other remote file producers. A route with an `azure-files` producer now starts when the share is unreachable or refuses credentials, and fails on the exchange when it tries to write.
+
 ### camel-azure-functions - runtimeVersion now defaults to '~4' and is sent to the SDK
 
 Breaking
@@ -1600,6 +1651,18 @@ A connection string without an `AccountName` segment — such as a SAS URL (`Blo
 Behavior change
 
 `EventhubsReloadTriggerTask` now writes an Event Hubs checkpoint after each event. Previously no checkpoint was written, so after a restart the task started at `EventPosition.latest()` and ignored `SecretNewVersionCreated` events that arrived while the application was down (the application resolves the current secret values when it starts). Now a restart replays the `SecretNewVersionCreated` events since the last checkpoint, up to the retention of the hub, and a matching event triggers a context reload right after startup.
+
+### camel-azure-servicebus - client beans are not autowired, the session id header and the header filter apply to the producer
+
+Breaking
+
+The `senderClient` and `processorClient` options are no longer autowired. Before, a single `ServiceBusSenderClient` bean in the registry got the messages of every `azure-servicebus` producer, whatever queue or topic the URI names, and a single `ServiceBusProcessorClient` bean made every consumer route nothing. Refer to a sender client on the endpoints that should use it, for example `senderClient=#mySenderClient`, and set the connection options on the other endpoints: an endpoint without them now fails to start, unless it names a client.
+
+The `processorClient` option is deprecated, because its messages go to the callback the client was built with, and not to the route. Set the connection options on the endpoint instead.
+
+The producer ignored the `CamelAzureServiceBusSessionId` header. It is now the session id of the message, and overrides the `sessionId` option. The `azure-servicebus` consumer sets this header, so a route from a session-enabled queue or subscription to another queue or topic now keeps the session of each message. Remove the header before the producer to send with the `sessionId` option, or without a session id.
+
+The entries of the `CamelAzureServiceBusApplicationProperties` header are now filtered by name with the `headerFilterStrategy` of the endpoint, as the headers are, so an entry whose name starts with `Camel` or `camel` is no longer sent. The consumer sets this header with all the properties of the received message. To send such an entry, set a `headerFilterStrategy` that lets it through.
 
 ### camel-azure-storage-blob - accessKey and sasToken infer credentialType when it is not set
 
@@ -1827,6 +1890,16 @@ The consumer now sends the `style` option in its `_changes` request. Before, the
 The `heartbeat` option is deprecated. It never had an effect: the consumer polls the normal `_changes` feed, which returns at once, and a heartbeat applies only to a longpoll or continuous feed. Use the `delay` option to set how often the consumer polls.
 
 The consumer now reads the `update_seq` of the database when it starts, not when it is created, so the changes made in between are no longer skipped. The new `since` option sets the start point instead, for example `since=0` to read all the changes of the database.
+
+### camel-cron - cronService works in the configuration, and a wrong name fails
+
+Behavior change
+
+The `cronService` option of the component had no effect when it was set in the configuration, such as `camel.component.cron.cron-service=quartz` in `application.properties`. Camel had chosen the cron service before it set the option. The option now works. An application that has set it may therefore use another cron service than before, and it no longer starts when the name is neither a `CamelCronService` bean nor the id of a cron service on the classpath (`quartz` for camel-quartz, `spring` for camel-spring). Check the value, or remove the option to get the same cron service as before.
+
+Without the option, Camel uses the same cron service as before, and now logs a WARN when there is more than one on the classpath. This is the case for a Spring Boot application with camel-quartz, as it always has camel-spring. Set `cronService` to choose one. They read a number for the day of the week in different ways: `5` is Friday with camel-spring, and Thursday with camel-quartz.
+
+`CronComponent.getService()` now returns `null` until the component is started, or has created its first endpoint.
 
 ### camel-crypto - an unknown bean name in keystoreName, privateKeyName, publicKeyName or certificateName fails at startup
 
@@ -2500,6 +2573,16 @@ Breaking
 
 Since Hazelcast 5.5, the CP Subsystem (`IAtomicLong`, `FencedLock`, etc.) is an Enterprise feature, so application code using CP structures on the same `HazelcastInstance` with Hazelcast Community Edition will now fail. Running cluster members of different minor versions during a rolling upgrade is also an Enterprise-only feature.
 
+### camel-hazelcast, camel-jcache - the aggregation repositories work with optimistic locking
+
+Behavior change
+
+`HazelcastAggregationRepository` and `JCacheAggregationRepository` with `optimistic=true` now complete the groups of an Aggregate EIP with `optimisticLocking()`. Before, the same message was tried again and again, and the sender waited forever. Each group is now stored with a version in the exchange property `CamelAggregationRepositoryVersion`, which the route does not see.
+
+With JCache, `camel-jcache` must now also be on the classpath of the cache nodes that do the update, for example of the Hazelcast server when your application is a Hazelcast client. This is only needed with `optimistic=true`.
+
+A conflict between two threads or nodes is normal with optimistic locking, so it is now logged at `DEBUG` and not at `ERROR`.
+
 ### camel-hivemq - the consumer routes messages in arrival order
 
 Behavior change
@@ -2814,6 +2897,16 @@ Behavior change
 
 When the class name in the URI path cannot be found (for example a typo, as in `jooq:com.foo.BokRecord`), creating a consumer or a producer with the operation `NONE` now fails with an `IllegalArgumentException` that names the class, so the route does not start (with `lazyStartProducer`, the first message fails). Before, the route started, and then the consumer failed at every poll, and the producer for every message, with a `NullPointerException` (wrapped in a `RuntimeCamelException` for the consumer) that did not name the class. A producer with the operation `EXECUTE` or `FETCH` does not use the `entityType`, and still starts.
 
+### camel-jpa - an entity that changed after the query is not routed
+
+Behavior change
+
+The `jpa` consumer runs its query, and then locks the entities one by one. Another application can change an entity between the two, for example when its method with `@Consumed` marks the entity as done. Both applications then routed the same entity. Now the consumer reads the row again after it got the lock. If the row has changed, the entity is not routed. If it still matches the query, the consumer runs the query once more at the end of the poll, and routes it with its new values.
+
+This is one more `select` for each entity. It is not done with `consumeLockEntity=false`, and not with a `lockModeType` that works with the version of the entity: the optimistic ones and `PESSIMISTIC_FORCE_INCREMENT`. The consumer compares the simple fields of the entity, such as texts, numbers, dates and enums, and not its relations, its collections, or fields with a type of your own. There is no check with OpenJPA, which works as before.
+
+An entity that always has another value than its row, such as one that a `@PostLoad` method changes, also waits for this second query. So the route gets it after the other entities of the poll, also when the query has an `order by`. The second query is a batch of its own: the exchange properties `CamelBatchIndex`, `CamelBatchSize` and `CamelBatchComplete` start again. A row that another application changes all the time may have to wait longer.
+
 ### camel-jpa - an unknown entityType fails the endpoint, and the polling consumer closes its EntityManager
 
 Breaking
@@ -3051,6 +3144,14 @@ Behavior change
 The Lumberjack consumer accepts two new options on the endpoint, `maxFrameSize` and `maxDecompressedSize`, that bound how much memory a single frame from a client can use. `maxFrameSize` limits any length or count that a client declares in a frame (a string length, an entries count, a window size or a compressed payload length) before the server buffers that many bytes, and `maxDecompressedSize` limits the inflated size of a compressed frame. `maxFrameSize` defaults to `67108864` (64 MiB) and `maxDecompressedSize` to `134217728` (128 MiB), well above what a Beats client sends (Beats limits a single event to 10 MiB). A frame that declares a value above `maxFrameSize`, or that inflates beyond `maxDecompressedSize`, is rejected and its connection is closed. Set either option to `0` (or a negative value) for no limit.
 
 Some malformed frames are now always rejected, and their connection closed, whatever these options are: a frame that declares a negative length, a compressed frame with a payload length of zero or less, a compressed frame nested in the payload of another compressed frame (Beats never sends one), and a compressed payload that ends with an incomplete frame.
+
+### camel-mail - a searchTerm date with now is searched on the IMAP server
+
+Behavior change
+
+With a date such as `searchTerm.fromSentDate=now-24h`, or `sentNow` and `receivedNow` of `SearchTermBuilder`, the IMAP consumer read every mail of the folder at each poll, and matched the whole search term itself. With `sortTerm`, every poll failed with `Search too complex` if the server supports SORT. Now the server searches, and the consumer only checks the time of the mails found.
+
+The other conditions of the search term, such as `searchTerm.body`, are now matched by the server, as they are without a date with `now`. A server can match text in another way than Jakarta Mail does, so the same search term can find other mails than before. Mails whose body does not match are no longer flagged as SEEN by the search.
 
 ### camel-mail - To default derived from username now only applied when no recipient is configured
 
@@ -4635,6 +4736,12 @@ Behavior change
 
 In a `@CamelSpringBootTest` class, `@UseOverridePropertiesWithPropertiesComponent` now applies its properties directly to the `PropertiesComponent` of each `SpringCamelContext` before the context starts. Before, it registered a `BeanFactoryPostProcessor` after the Spring context had already refreshed, so the returned properties were ignored without a message. Placeholders resolved earlier while creating Spring beans still keep their original values; use `@SpringBootTest(properties = …​)` or `@TestPropertySource` for those.
 
+### camel-test-spring-junit5, camel-test-spring-junit6 - a @Nested class with its own Spring configuration starts its CamelContext
+
+Behavior change
+
+In a `@CamelSpringBootTest` class, a `@Nested` class with its own Spring configuration (`@NestedTestConfiguration(OVERRIDE)` on the nested or the enclosing class, `@ExtendWith(SpringExtension.class)` and `@ContextConfiguration`, without `@CamelSpringBootTest`) now starts its `CamelContext` before its test methods, also when its Spring context was already loaded and cached before the nested class ran. Before, the `CamelContext` was never started, and a call to `camelContext.start()` was ignored, when no test method of the enclosing class ran before the nested class. A workaround that annotates the nested class with `@CamelSpringBootTest`, or the enclosing class with `@TestInstance(Lifecycle.PER_CLASS)`, is no longer needed for this. If the nested test advises the routes in a test method, in a `@BeforeEach` method, or with `@TestInstance(Lifecycle.PER_CLASS)` in a `@BeforeAll` method of the nested class, add `@UseAdviceWith` to the nested class, as otherwise the routes are already running; `@UseAdviceWith` on the nested class is also respected when a test method of the enclosing class ran first and when the Spring context is loaded again for a later test method, such as with `@DirtiesContext`, unless the `CamelContext` was already started before the nested class began, such as a cached context shared with the enclosing class, or the Spring context is discarded before each test method, in which case the `CamelContext` is started in a test or `@BeforeEach` method instead of a `@BeforeAll` method. The other Camel annotations, such as `@MockEndpoints`, `@ExcludeRoutes`, `@DisableJmx` and `@ShutdownTimeout`, are still not applied to a nested class without `@CamelSpringBootTest`: add `@CamelSpringBootTest` to the nested class for those.
+
 ### camel-thrift - the consumer uses the exchangeProtocol option
 
 Breaking
@@ -4659,6 +4766,14 @@ camel-tika is upgraded from Apache Tika 4.1.0 to 4.3.0. The text module of Tika,
     
 
 The detection of text and of its character encoding changed in Tika too, so `tika:detect` and `tika:parse` can report another media type or charset for the same input, for example `US-ASCII` instead of `ISO-8859-1` for plain ASCII text.
+
+### camel-timer - a time option without a date fails, and fixedRate does not catch up from a time in the past
+
+Breaking
+
+A timer whose `pattern` has no year, such as `time=23:30:00&pattern=HH:mm:ss`, now fails when the endpoint is created. The time was in 1970 before, so the timer fired at once and not at that time of day. Use a cron expression with the [Quartz](../components/4.22.x/quartz-component.md) component for a time of day, for example `quartz:daily?cron=0+30+23**?+`.
+
+With `fixedRate=true` and a `time` in the past, the timer now fires at once and then every `period` from the start of the route. Before, it also fired in quick succession for each period since that time, and the later fires kept to the periods counted from that time.
 
 ### camel-timer - fixedRate with a period of 0 or less fires once
 
@@ -4791,6 +4906,12 @@ The `weaviate:embeddings` data type transformer no longer sets the `CamelWeaviat
 Behavior change
 
 The `client` option is now a documented option (in the advanced group) of the component and the endpoint, and it is autowired: when the registry has exactly one `io.weaviate.client6.v1.api.WeaviateClient` bean, the component uses it, and the `scheme`, `host`, `grpcHost`, `grpcPort` and `apiKey` options are then not used. Before, the client could only be set in Java with `WeaviateVectorDbConfiguration.setClient()`, and a `WeaviateClient` bean in the registry was ignored. It can also be set on the endpoint, such as `weaviate:myCollection?client=#myClient`.
+
+### camel-webhook - platform-http is found on the classpath
+
+Good to know
+
+A webhook without a `webhookComponentName`, and without a REST component in the CamelContext or the registry, now also finds `platform-http` on the classpath. It is used when none, or more than one, of `coap`, `jetty`, `servlet`, `undertow` and `netty-http` is on the classpath. Before, the webhook failed to start in both cases. When exactly one of them is on the classpath, the webhook uses that one, as before.
 
 ### camel-webhook - webhookPath for WhatsApp, and the webhookComponentName of the endpoint is checked
 

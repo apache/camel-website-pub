@@ -1,10 +1,6 @@
 # AWS Simple Notification System (SNS)
 
-The AWS2 SNS component allows messages to be sent to an [Amazon Simple Notification](https://aws.amazon.com/sns) Topic. The implementation of the Amazon API is provided by the [AWS SDK](https://aws.amazon.com/sdkforjava/).
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be signed up to use Amazon SNS. More information is available at [Amazon SNS](https://aws.amazon.com/sns).
+Send a message to a topic in Amazon SNS, and SNS sends it to everybody who has subscribed: queues, functions, web addresses, mails and phones.
 
 -   **Category**: Cloud, Messaging, Mobile
 -   **Use it as**: Producer only (`to`)
@@ -50,66 +46,27 @@ Nothing to add. [`camel run`](../../manual/camel-jbang-running.md) downloads `ca
 
 The version comes from the BOM of your runtime, see [Adding Camel to an existing project](../../manual/getting-started.md#_adding_camel_to_an_existing_project).
 
-## URI Format
-
-```
-aws2-sns://topicNameOrArn[?options]
-```
-
 Jump to: [Endpoint Options](#_generated_endpoint) (29) | [Component Options](#_generated_component) (31) | [Message Headers](#_generated_headers) (6) | [Message Body](#_generated_body)
 
-The topic is created when it does not exist only if the option `autoCreateTopic` is `true`, see [Topic Auto-creation](#_topic_auto_creation).
+## Example
 
-## URI Options
-
-Required SNS component options
-
-You have to provide the amazonSNSClient in the Registry or your accessKey and secretKey to access the [Amazon’s SNS](https://aws.amazon.com/sns).
-
-### Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
--   Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-    
--   Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-    
--   Web Identity Token from AWS STS.
-    
--   The shared credentials and config files.
-    
--   Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-    
--   Amazon EC2 Instance profile credentials.
-    
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at [AWS credentials documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html)
-
-## Usage
-
-### Advanced AmazonSNS configuration
-
-If you need more control over the `SnsClient` instance configuration you can create your own instance and refer to it from the URI:
+This route sends the content of each file to the topic `news`:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("aws2-sns://MyTopic?amazonSNSClient=#client");
+from("file:outbox")
+    .convertBodyTo(String.class)
+    .to("aws2-sns:news?subject=News");
 ```
 
 **XML**
 
 ```xml
 <route>
-  <from uri="direct:start"/>
-  <to uri="aws2-sns://MyTopic?amazonSNSClient=#client"/>
+  <from uri="file:outbox"/>
+  <convertBodyTo type="String"/>
+  <to uri="aws2-sns:news?subject=News"/>
 </route>
 ```
 
@@ -118,33 +75,56 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: file:outbox
       steps:
+        - convertBodyTo:
+            type: String
         - to:
-            uri: aws2-sns://MyTopic
+            uri: aws2-sns:news
             parameters:
-              amazonSNSClient: "#client"
+              subject: News
 ```
 
-The `#client` refers to a `AmazonSNS` in the Registry.
+The subject is the one of the mail, for people who have subscribed with a mail address. It can also be in the header `CamelAwsSnsSubject`. SNS takes 100 characters, and Camel cuts off the rest.
 
-### Create a subscription between an AWS SNS Topic and an AWS SQS Queue
+The topic must exist. To let Camel create it, set `autoCreateTopic=true`. In place of the name, you can use the ARN of the topic.
 
-You can create a subscription of an SQS Queue to an SNS Topic in this way:
+After the call, the header `CamelAwsSnsMessageId` has the ID of the message.
+
+## Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+```properties
+camel.component.aws2-sns.use-default-credentials-provider = true
+camel.component.aws2-sns.region = eu-west-1
+```
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See [Login](aws-summary.md#_login) on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the rights `sns:Publish`, and also `sns:ListTopics` when you use the name of the topic and not its ARN.
+
+## Receive the Messages
+
+Camel can only send to a topic. To receive the messages, subscribe a queue to the topic, and receive from the queue with the [SQS](aws2-sqs-component.md) component. Each application has a queue of its own, so no message is lost while it is down.
+
+![A Camel route sends a message to an SNS topic. SNS copies it to two SQS queues, and a Camel route reads from each queue](_images/aws2-sns-fan-out.svg)
+
+The sending route can subscribe the queue when it starts:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("aws2-sns://test-camel-sns1?amazonSNSClient=#amazonSNSClient&subscribeSNStoSQS=true&queueArn=arn:aws:sqs:eu-central-1:123456789012:test_camel");
+from("direct:news")
+    .to("aws2-sns:news?subscribeSNStoSQS=true&queueArn={{queue.arn}}");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <to uri="aws2-sns://test-camel-sns1?amazonSNSClient=#amazonSNSClient&amp;subscribeSNStoSQS=true&amp;queueArn=arn:aws:sqs:eu-central-1:123456789012:test_camel"/>
+  <from uri="direct:news"/>
+  <to uri="aws2-sns:news?subscribeSNStoSQS=true&amp;queueArn={{queue.arn}}"/>
 </route>
 ```
 
@@ -153,129 +133,50 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:news
       steps:
         - to:
-            uri: aws2-sns://test-camel-sns1
+            uri: aws2-sns:news
             parameters:
-              amazonSNSClient: "#amazonSNSClient"
               subscribeSNStoSQS: true
-              queueArn: "arn:aws:sqs:eu-central-1:123456789012:test_camel"
+              queueArn: "{{queue.arn}}"
 ```
 
-The `#amazonSNSClient` refers to a `SnsClient` in the Registry. By specifying `subscribeSNStoSQS` to true and a `queueArn` of an existing SQS Queue, you’ll be able to subscribe your SQS Queue to your SNS Topic.
-
-At this point, you can consume messages coming from SNS Topic through your SQS Queue
-
-**Java**
-
-```java
-from("aws2-sqs://test-camel?amazonSQSClient=#amazonSQSClient&delay=50&maxMessagesPerPoll=5")
-    .to("...");
-```
-
-**XML**
-
-```xml
-<route>
-  <from uri="aws2-sqs://test-camel?amazonSQSClient=#amazonSQSClient&amp;delay=50&amp;maxMessagesPerPoll=5"/>
-  <to uri="..."/>
-</route>
-```
-
-**YAML**
-
-```yaml
-- route:
-    from:
-      uri: aws2-sqs://test-camel
-      parameters:
-        amazonSQSClient: "#amazonSQSClient"
-        delay: 50
-        maxMessagesPerPoll: 5
-      steps:
-        - to:
-            uri: "..."
-```
-
-### Topic Auto-creation
-
-With the option `autoCreateTopic` users are able to avoid the auto-creation of an SNS Topic in case it doesn’t exist. The default for this option is `false`. If set to false, and the topic is given by name and does not exist, the endpoint fails to start with an error that names the topic.
-
-### SNS FIFO
-
-SNS FIFO are supported. While creating the SQS queue, you will subscribe to the SNS topic there is an important point to remember, you’ll need to make possible for the SNS Topic to send the message to the SQS Queue.
-
-This is clear with an example.
-
-Suppose you created an SNS FIFO Topic called `Order.fifo` and an SQS Queue called `QueueSub.fifo`.
-
-In the access Policy of the `QueueSub.fifo` you should submit something like this
+**The queue must allow this**, or no message arrives, and there is no error. Give it an access policy such as this one:
 
 ```json
 {
-  "Version": "2008-10-17",
-  "Id": "__default_policy_ID",
-  "Statement": [
-    {
-      "Sid": "__owner_statement",
-      "Effect": "Allow",
-      "Principal": {
-        "AWS": "arn:aws:iam::780560123482:root"
-      },
-      "Action": "SQS:*",
-      "Resource": "arn:aws:sqs:eu-west-1:780560123482:QueueSub.fifo"
-    },
-    {
-      "Effect": "Allow",
-      "Principal": {
-        "Service": "sns.amazonaws.com"
-      },
-      "Action": "SQS:SendMessage",
-      "Resource": "arn:aws:sqs:eu-west-1:780560123482:QueueSub.fifo",
-      "Condition": {
-        "ArnLike": {
-          "aws:SourceArn": "arn:aws:sns:eu-west-1:780410022472:Order.fifo"
-        }
-      }
-    }
-  ]
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": {"Service": "sns.amazonaws.com"},
+    "Action": "sqs:SendMessage",
+    "Resource": "arn:aws:sqs:eu-west-1:123456789012:news-shop",
+    "Condition": {"ArnEquals": {
+      "aws:SourceArn": "arn:aws:sns:eu-west-1:123456789012:news"}}
+  }]
 }
 ```
 
-This is a critical step to make the subscription work correctly.
-
-### SNS Fifo Topic Message group ID Strategy and message Deduplication ID Strategy
-
-When sending something to the FIFO topic, you’ll need to always set up a message group ID strategy. Without the option `messageGroupIdStrategy`, the producer of a FIFO topic fails to start (unless `batchEnabled` is `true`, as each entry of a batch carries its own message group ID).
-
-If the content-based message deduplication has been enabled on the SNS Fifo topic, where won’t be the need of setting a message deduplication id strategy, otherwise you’ll have to set it.
-
-### Message Subject Length Limitation
-
-AWS SNS has a maximum subject length of 100 characters. If you send a message with a subject longer than 100 characters (for example, when using CloudEvents with long subjects), the subject will be automatically truncated to 100 characters.
-
-This behavior ensures compatibility with AWS SNS constraints while allowing seamless integration with systems like CloudEvents that do not impose such restrictions.
-
-## Examples
-
-### Producer Examples
-
-Sending to a topic
+SNS puts your message into a JSON text, together with the subject and the ID. So the receiver finds it in the field `Message`:
 
 **Java**
 
 ```java
-from("direct:start")
-    .to("aws2-sns://camel-topic?subject=The+subject+message&autoCreateTopic=true");
+from("aws2-sqs:news-shop?waitTimeSeconds=20")
+    .unmarshal().json()
+    .log("${body[Subject]}: ${body[Message]}");
 ```
 
 **XML**
 
 ```xml
 <route>
-    <from uri="direct:start"/>
-    <to uri="aws2-sns://camel-topic?subject=The+subject+message&amp;autoCreateTopic=true"/>
+  <from uri="aws2-sqs:news-shop?waitTimeSeconds=20"/>
+  <unmarshal>
+    <json/>
+  </unmarshal>
+  <log message="${body[Subject]}: ${body[Message]}"/>
 </route>
 ```
 
@@ -284,31 +185,76 @@ from("direct:start")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: aws2-sqs:news-shop
+      parameters:
+        waitTimeSeconds: 20
       steps:
-        - to:
-            uri: aws2-sns://camel-topic
-            parameters:
-              subject: "The+subject+message"
-              autoCreateTopic: true
+        - unmarshal:
+            json: {}
+        - log:
+            message: "${body[Subject]}: ${body[Message]}"
 ```
 
-Sending batch to a topic
+To get only your message, turn on the [raw message delivery](https://docs.aws.amazon.com/sns/latest/dg/sns-large-payload-raw-message-delivery.html) of the subscription in AWS.
 
-_Java-only: requires constructing `PublishBatchRequestEntry` objects programmatically_
+## Headers
+
+The headers of your message go along as _message attributes_: texts, numbers, dates, bytes and lists. Numbers are sent as text. Others, and headers that start with `Camel`, are left out. In AWS, a subscription can have a [filter](https://docs.aws.amazon.com/sns/latest/dg/sns-message-filtering.html), so that it gets only some of the messages, such as the ones with `country` set to `DK`.
+
+To send a different text to mails and to queues, set `messageStructure=json`, and make the body a JSON object:
+
+```json
+{
+  "default": "New order 1001",
+  "email": "Hello, we have got your order 1001.",
+  "sqs": "{\"order\": 1001}"
+}
+```
+
+## Keep the Order With a FIFO Topic
+
+SNS keeps the order only in a _FIFO topic_, for queues that are FIFO too. Its name ends with `.fifo`. It works as for a [FIFO queue](aws2-sqs-component.md#_keep_the_order_with_a_fifo_queue): set `messageGroupIdStrategy`, and for `usePropertyValue` the property `CamelAwsSnsMessageGroupId`. Without this option, the route does not start.
+
+## Send Many Messages in One Go
+
+With `batchEnabled=true`, one request sends up to 10 messages. The body is a list of them:
+
+_Java-only: the messages are objects of the AWS library_
 
 ```java
-from("direct:start")
-     .process(exchange -> {
-          List<PublishBatchRequestEntry> pubList = List.of(
-               PublishBatchRequestEntry.builder().id("message1").message("This is message 1").build(),
-               PublishBatchRequestEntry.builder().id("message2").message("This is message 2").build(),
-               PublishBatchRequestEntry.builder().id("message3").message("This is message 3").build()
-          );
-          exchange.getIn().setBody(pubList);
-  })
-  .to("aws2-sns://camel-topic?subject=The+subject+message&autoCreateTopic=true&batchEnabled=true");
+from("direct:batch")
+    .process(e -> e.getMessage().setBody(List.of(
+        PublishBatchRequestEntry.builder()
+            .id("1").message("First").build(),
+        PublishBatchRequestEntry.builder()
+            .id("2").message("Second").build())))
+    .to("aws2-sns:news?batchEnabled=true")
+    .log("${header.CamelAwsSnsFailedMessageCount} failed");
 ```
+
+**The route does not fail when SNS refuses some of them.** So check the header `CamelAwsSnsFailedMessageCount`. The options `subject` and `messageStructure` and your headers are not used here: set them on each entry.
+
+## Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+```bash
+camel infra run aws sns --background
+```
+
+Tell Camel to use it:
+
+```properties
+camel.component.aws2-sns.access-key = accesskey
+camel.component.aws2-sns.secret-key = secretkey
+camel.component.aws2-sns.region = us-east-1
+camel.component.aws2-sns.override-endpoint = true
+camel.component.aws2-sns.uri-endpoint-override = http://localhost:4566
+```
+
+With `autoCreateTopic=true` on the endpoint, you do not need to create the topic. The server has SQS too, so you can try the whole way with the settings of both components.
+
+For your own client, see [Your Own Client](aws-summary.md#_your_own_client).
 
 ## Configuring Options
 
